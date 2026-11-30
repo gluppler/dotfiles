@@ -25,3 +25,19 @@ exams were unfinished and become their own work track.
 Codex reported a usage limit until 2026-12-04 03:47. Its tasks are saved in
 `docs/egm/pending/`. No Claude agent stands in for the Codex review; the
 proposal stays unapproved by Codex until that review runs.
+
+## 0005 — Tailscale replaces WireGuard (accepted by owner, 2026-12-01)
+
+Charter amendment A5. Interactive login per machine, so no auth key is
+stored. Details in proposal section 10.
+
+## 0006 — A full, themed browser (accepted by owner, 2026-12-01; product open)
+
+Charter amendment A6. Firefox or LibreWolf replaces the minimal browsers of the
+earlier projects, styled to the Kingdom Hearts theme. The proposal recommends
+LibreWolf (D15); the default search engine is D16.
+
+## 0007 — The guide must cover RF, signal integrity and the Smith chart (accepted by owner, 2026-12-01; scope open)
+
+Charter amendment A7. The current guide lacks them. Proposed chapters are in
+`docs/proposal/library-coverage.md`, waiting for the owner's confirmation (D17).

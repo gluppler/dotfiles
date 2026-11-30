@@ -3,7 +3,7 @@
 * **Author:** gluppler, drafted by Claude (Elephant)
 * **Date:** 2026-12-01
 * **Status:** Working draft for the EGM design checkpoint. **Not approved.** No Goldfish review and no Codex review have run (Codex has no usage until 2026-12-04 03:47).
-* **Inputs:** [charter](../CHARTER.md) with amendments A1 to A4, [historical audit](../audit/historical-audit.md).
+* **Inputs:** [charter](../CHARTER.md) with amendments A1 to A7, [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
 Home Manager before implementation. Nix is not installed on the development
@@ -121,7 +121,8 @@ the linux-dotfiles `hyprland.lua` is expressed.
 | Notifications | dunst with sound | A1 | |
 | Status bar with audio, network, Bluetooth, battery, workspaces, tray | **Waybar** | New | Replaces xfce4-panel; see D1 |
 | File manager | Thunar with gvfs (removable media, trash) and thumbnails | A1 | |
-| Browser | Firefox ESR, profile and `userChrome.css` declared in Home Manager | A1 | No wrapper script |
+| Browser | LibreWolf or Firefox ESR (D15), themed; see "Browser" below | A1, A6 | No wrapper script |
+| VPN | Tailscale | A5 | See section 10 |
 | Wallpaper | hyprpaper; the owner chooses the image | New; A1 rule | Path is a host or user setting |
 | Lock screen and idle | hyprlock and hypridle, styled as the greeter | New | Lock before suspend |
 | Authentication prompts | hyprpolkitagent | New | |
@@ -138,6 +139,35 @@ the linux-dotfiles `hyprland.lua` is expressed.
 Daily applications, one per job: zathura (PDF), file-roller (archives), mpv
 (media), imv (images), btop (monitoring), a password manager (D8), restic
 (backup, D13). Communication apps: D11.
+
+### Browser (A6)
+
+One full browser, declared in Home Manager (`programs.librewolf` or
+`programs.firefox`; both modules' availability at the pinned release is
+*(unverified)*), with no launcher wrapper. The Kingdom Hearts styling has four
+parts, all generated from the theme palette:
+
+1. A local **browser theme add-on** built by Nix: colours for the frame, toolbars, tabs, address bar and pop-ups. The theme interface changes little between releases, so most colour work survives updates.
+2. A small **`userChrome.css`** for what the theme interface cannot set: KH Menu font on tabs, the gold selected-tab bar, borders and corner radius. This is the part that can break on a browser update, so it stays small.
+3. **`userContent.css`** for built-in pages (new tab, settings, reader view) where practical.
+4. A local **Kingdom Hearts start page**, used as home and new tab, with a search box and links into the offline library.
+
+Search: a real web search engine as the default (D16), set declaratively with
+`search.force` so the browser cannot replace it.
+
+| | LibreWolf | Firefox ESR |
+| --- | --- | --- |
+| Updates | Follows Firefox releases, about every 4 weeks | One major version a year |
+| Local unsigned theme add-on | Built to allow unsigned add-ons ([Nixpkgs packaging note](https://code.ornl.gov/nix/nixpkgs/-/commit/c423e3dda75c4256081ffa04ab293f32ce2a7df9)) *(verify on the pinned build)* | Mozilla's pages disagree on whether ESR still allows it ([signing help](https://support.mozilla.org/kb/add-on-signing-in-firefox)); without it, colours move into `userChrome.css` |
+| Privacy | Strict by default: fingerprinting resistance, uBlock Origin, no telemetry | Same settings possible through policies, set by us |
+| Defaults that conflict with this design | Clears cookies and site data on close (logins and practice-layer progress are lost); fingerprinting resistance limits the fonts web pages may use (may affect the KH start page). Both must be overridden for the start page and the library | None known |
+| Previous use | The archived FreeBSD project set `BROWSER=librewolf` | linux-dotfiles chose Firefox ESR |
+
+Recommendation: **LibreWolf**, with two overrides (keep site data for the start
+page and the library; let local pages use the KH fonts). The unsigned theme
+add-on keeps the theme in the stable interface and the `userChrome.css` small,
+which offsets LibreWolf's faster updates. If the add-on does not load on the
+pinned build, Firefox ESR becomes the better choice.
 
 ## 6. Kingdom Hearts theme, without limits
 
@@ -158,7 +188,8 @@ base icon theme under the KH icon mappings *(choose during implementation, shown
 * `library/` is packaged as a Nix derivation and installed under `share/doc`. A Wofi entry opens the electronics guide contents in Firefox. There is no reader program (A2).
 * The 58 pinned downloads in `library/sources.lock` become an opt-in module that fetches each file by its SHA256 at build time. They stay out of Git and out of any public binary cache.
 * Language and system manuals come from Nix: `man-pages`, `man-pages-posix`, `documentation.dev.enable`, and per-toolchain documentation inside each dev shell. Which reference archives (cppreference, stdman, Python HTML) exist in the pinned Nixpkgs is *(unverified)*.
-* **Practice layer (A3).** Finishing the quizzes, tests and exams is its own work track, separate from the OS: wire `runtime.js` and `expr.py` into the page builder, write questions with worked answers and hints per chapter, add timed exams, keep every page working without the script, and extend `build.py --check`. One open question: whether Firefox keeps `localStorage` progress for `file://` pages across restarts *(unverified)*.
+* **Practice layer (A3).** Finishing the quizzes, tests and exams is its own work track, separate from the OS: wire `runtime.js` and `expr.py` into the page builder, write questions with worked answers and hints per chapter, add timed exams, keep every page working without the script, and extend `build.py --check`. One open question: whether the browser keeps `localStorage` progress for `file://` pages across restarts *(unverified)*; LibreWolf's clear-on-close default would erase it unless overridden.
+* **Coverage (A7).** The guide has no Smith chart, transmission-line theory, RF, high-speed signal integrity, signals-and-systems mathematics, measurement or hardware-hacking chapters. [library-coverage.md](library-coverage.md) lists the gaps and ten proposed chapters, starting with transmission lines and an interactive Smith chart (D17).
 
 ## 8. Machines
 
@@ -192,6 +223,7 @@ hosts.
 ## 10. Security, storage, boot
 
 * Firewall on with no inbound ports. SSH server off by default; per host, keys only, when needed.
+* **Tailscale (A5):** `services.tailscale.enable` on every host that needs it. Each machine logs in once with `tailscale up` in a browser, so no auth key is ever stored in the repository or the Nix store. The firewall opens only Tailscale's UDP port; `tailscale0` is not marked as a trusted interface, so services still need explicit rules. Tailscale SSH, exit-node use and subnet routing stay off unless a host needs them. MagicDNS must work alongside NetworkManager *(verify in the VM)*. Tailscale's coordination service is run by Tailscale Inc.; self-hosted Headscale is an alternative only if the owner wants it.
 * Admin user in `wheel` with a password for sudo. Users are mutable; the password is set with `passwd` at install, never in the store.
 * Full-disk encryption with LUKS2. Proposal: one encrypted partition with ext4 and a swap file; hibernation only if D4 wants it.
 * Boot menu keeps 10 generations.
@@ -240,6 +272,7 @@ session on the T14, another x86_64 machine, or emulation as a last resort).
 | M5 | Shell, tmux, Neovim, dev shells; startup times measured | |
 | M6 | Library packaged; pinned downloads opt-in | |
 | P1 | Practice layer: quizzes, tests, exams (parallel track) | |
+| P2 | New guide chapters, starting with transmission lines and the Smith chart (parallel track) | D17 |
 | M7 | Profiles: virtualisation, security research, embedded, electronics | |
 | M8 | T14 hardware discovery from a live USB; `hosts/t14` | Owner at the machine |
 | M9 | T14 install and physical acceptance; baseline measurements | Explicit authorization |
@@ -266,3 +299,6 @@ before it is accepted.
 | D12 | Practice layer priority | Parallel track starting at M2 | Independent of the OS |
 | D13 | Backup target | Owner to choose (external disk, home server, or a cloud bucket) | |
 | D14 | How KH assets reach each machine | Add the ZIP and artwork to the Nix store by checksum | Nothing copyrighted in Git; builds stay reproducible |
+| D15 | Browser: LibreWolf or Firefox ESR | LibreWolf, with overrides for site data and fonts on local pages | Allows a local unsigned KH theme add-on; privacy by default; see "Browser" in section 5 |
+| D16 | Default web search engine | Owner to choose (for example DuckDuckGo, Startpage, Kagi, Google) | Set once, declaratively |
+| D17 | Guide chapters to add, and their order | The ten in [library-coverage.md](library-coverage.md), transmission lines and the Smith chart first | Confirms what "the full electrical engineering content" means |

@@ -1016,3 +1016,29 @@ The whole system is designed around the Kingdom Hearts theme, from boot to
 desktop to terminal tools. Section 13 still applies to how it is built: one
 central theme, separate from system function, effects that can be switched
 off without breaking anything, and no copyrighted assets in Git.
+
+### A5 — Tailscale for VPN (2026-12-01)
+
+Owner's words: "we are also switching to tailscale for the vpn".
+
+Tailscale replaces the WireGuard setup of the earlier projects.
+
+### A6 — A full browser, themed (2026-12-01)
+
+Owner's words: "we will be using an actual search engine for this dotfiles
+instead of how we have been doing it for the other dotfiles. search engine
+will be just firefox or librewolf and must be customized to fit the kingdom
+hearts theme."
+
+The browser is Firefox or LibreWolf, not a minimal browser like the earlier
+projects' surf or qutebrowser. Which of the two is an open decision. Either
+way it is styled to the Kingdom Hearts theme.
+
+### A7 — Full electrical engineering coverage in the library (2026-12-01)
+
+Owner's words: "im not sure if the offline docs cover the full electrical
+engineering content i asked for like the black magic smith chart etc".
+
+The owner expects the guide to cover more than it does, including the Smith
+chart and the "black magic" of high-speed and RF design. The gap analysis is
+in `docs/proposal/library-coverage.md`.

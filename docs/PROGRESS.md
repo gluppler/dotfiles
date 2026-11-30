@@ -8,13 +8,14 @@ code exists yet.
 | Step | State | Evidence |
 | --- | --- | --- |
 | Read-only discovery of repo, older projects, Herdr, EGM, tools | Done | This file, [audit](audit/historical-audit.md) |
-| Charter persisted with owner amendments A1 to A4 | Done | [CHARTER.md](CHARTER.md) |
+| Charter persisted with owner amendments A1 to A7 | Done | [CHARTER.md](CHARTER.md) |
 | Offline library imported | Done | [library/](../library/README.md); `python3 -B build.py --check` exit 0 at `library/electronics-src`; tampered copy exit 1 |
 | Historical audit | Done, first pass | [audit/historical-audit.md](audit/historical-audit.md) |
 | Architecture proposal and OS comparison | Draft | [proposal/architecture-proposal.md](proposal/architecture-proposal.md) |
 | Codex independent analysis | **Blocked: Codex usage limit** | Codex pane reported "You've hit your usage limit ... try again at Dec 4th, 2026 3:47 AM". Task saved in [egm/pending/](egm/pending/) |
 | EGM brainstorm Goldfish review | Not started | EGM requires the owner's readiness confirmation before spawning reviewers |
-| Owner decisions D1 to D14 | Open | Proposal section 14 |
+| Guide coverage analysis (Smith chart, RF, signal integrity, hardware hacking missing) | Draft | [proposal/library-coverage.md](proposal/library-coverage.md) |
+| Owner decisions D1 to D17 | Open | Proposal section 14 |
 
 ## Environment facts
 

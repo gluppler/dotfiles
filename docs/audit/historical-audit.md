@@ -82,7 +82,7 @@ into this repository; the original stays where it is.
 | dunst notifications and sound hook | `dunstrc`, `kingdom-notification` | Retain | `services.dunst` |
 | xfce4-panel as the status bar | `hyprland.lua` start hook | Clarify | An X11-era panel on Hyprland: no Hyprland workspace display, and the Xfce package set is being reorganised in NixOS 26.11. Waybar is the usual Hyprland bar and takes the same CSS colours |
 | Thunar file manager | Super+E | Retain | Top-level `thunar` package (the `xfce.*` scope is being removed in 26.11) |
-| Firefox ESR with `userChrome.css`, launched by a wrapper that copies files into a profile | `kingdom-firefox`, `userChrome.css` | Simplify | `programs.firefox` profile with `userChrome` set declaratively; no wrapper script |
+| Firefox ESR with `userChrome.css`, launched by a wrapper that copies files into a profile | `kingdom-firefox`, `userChrome.css` | Simplify | Firefox or LibreWolf (amendment A6) with a declarative profile; the colours and `userChrome.css` carry over; no wrapper script |
 | GTK colours | `gtk.css` | Retain | Home Manager `gtk` settings with CSS from the theme |
 | Qt appearance | Not configured in the source | Clarify | Needs a choice so Qt apps match (the SDDM greeter is themed separately) |
 | SDDM greeter (QML) with menu sounds | `Main.qml`, `MenuSounds.qml`, `check-greeter.py` | Retain | `services.displayManager.sddm` with a theme package built from the QML |
@@ -123,7 +123,7 @@ into this repository; the original stays where it is.
 | `blehid` Bluetooth LE keyboard daemon | `blehid/` (6,758 lines of C) | Remove | It filled a FreeBSD gap. Linux BlueZ handles Bluetooth LE keyboards natively |
 | `mdo` privilege model and ACPI helpers | `docs/AUTHENTICATION.md` | Replace | sudo for the admin user, polkit for desktop actions |
 | tpass password store wrapper | `tpass/`, `bin/pass` | Clarify | Password manager choice is open |
-| WireGuard | `bin/nostromo-vpn`, `docs/WIREGUARD.md` | Optional | NetworkManager or `networking.wg-quick` profile; keys never in the store |
+| WireGuard | `bin/nostromo-vpn`, `docs/WIREGUARD.md` | Replace | Tailscale (amendment A5) |
 | Zephyr and bare-metal toolchain wrappers | `embedded/`, `bin/nostromo-zephyr` | Optional | A project dev shell, not global packages |
 | Rust, Go, LLVM, uv wrappers | `bin/cargo`, `bin/go`, `rustup/` | Replace | Per-project Nix dev shells |
 | Fonts: Michroma, Azeret Mono | `fonts/` | Remove | Superseded by A1 typography (KH Menu fonts plus a monospace font) |

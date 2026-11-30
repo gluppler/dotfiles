@@ -24,6 +24,10 @@ builder does not emit questions or load the script, and no questions have been
 written. Every page must keep working with the script absent. Details are in
 `docs/audit/historical-audit.md`.
 
+The guide also lacks transmission lines, the Smith chart, RF, high-speed
+signal integrity, measurement and hardware-hacking chapters. See
+`docs/proposal/library-coverage.md`.
+
 ## Provenance
 
 Copied on 2026-12-01 from `../freebsd-dotfiles` at commit
