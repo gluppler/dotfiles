@@ -13,7 +13,8 @@ code exists yet.
 | Historical audit | Done, first pass | [audit/historical-audit.md](audit/historical-audit.md) |
 | Architecture proposal and OS comparison | Draft | [proposal/architecture-proposal.md](proposal/architecture-proposal.md) |
 | Codex independent analysis | **Blocked: Codex usage limit** | Codex pane reported "You've hit your usage limit ... try again at Dec 4th, 2026 3:47 AM". Task saved in [egm/pending/](egm/pending/) |
-| EGM brainstorm Goldfish review | Not started | EGM requires the owner's readiness confirmation before spawning reviewers |
+| EGM brainstorm Goldfish review | Done, iteration 1: 7 of 7 lenses completed (8 Blockers, 72 Majors, 41 Nits raw; 7, 24, 16 after merging) | [egm/concepts_brief.md](egm/concepts_brief.md); raw reports in [egm/brainstorm-2026-12-01/](egm/brainstorm-2026-12-01/). Owner asked "run the goldfish review" on 2026-12-01 |
+| Proposal revised for Goldfish findings | Not started | Waits for the owner's answer on how to address the brief |
 | Guide coverage analysis (Smith chart, RF, signal integrity, hardware hacking missing) | Draft | [proposal/library-coverage.md](proposal/library-coverage.md) |
 | Owner decisions D1 to D17 | Open | Proposal section 14 |
 
@@ -21,7 +22,7 @@ code exists yet.
 
 * Development host: MacBook M2, macOS 27.0.1, 16 GB. QEMU present. **Nix not installed** (decision D5).
 * Herdr 0.9.5, running inside Herdr. Claude: workspace `wB`. Codex: agent `dotfiles-codex`, pane `wD:p1`, worktree `/Users/gluppler/.herdr/worktrees/dotfiles/codex` on branch `codex`.
-* EGM: installed for Codex only (`egm@egm`, revision `4693375`, files at `~/.codex/.tmp/marketplaces/egm`). Not installed as a Claude Code plugin, so Claude's Goldfish reviewers run as general-purpose subagents told to read the persona file. Those subagents do not receive the conversation, but do receive `CLAUDE.md`; the plugin adapters avoid that with `omitClaudeMd`. Isolation must be checked with a marker probe before the first review.
+* EGM: installed for Codex only (`egm@egm`, revision `4693375`, files at `~/.codex/.tmp/marketplaces/egm`). Not installed as a Claude Code plugin, so Claude's Goldfish reviewers run as general-purpose subagents told to read the persona file. A marker probe on 2026-12-01 showed these subagents receive no conversation, no `CLAUDE.md` and no memory. They do receive the git status snapshot (branch and commit titles) and the commit-attribution reminder.
 * Branch `design/initial-architecture`. Nothing pushed.
 
 ## Resume Codex when usage returns
@@ -33,5 +34,7 @@ code exists yet.
 
 ## Next step
 
-The owner reviews the proposal and either confirms readiness for the EGM
-Goldfish review or adds constraints. Then the decisions in proposal section 14.
+The owner reads [egm/concepts_brief.md](egm/concepts_brief.md) and decides how
+to address its objections (EGM step 3). The proposal is then revised, and
+Codex reviews the revised commit when its usage returns. The owner decisions
+are listed at the end of the brief, in the order they block work.

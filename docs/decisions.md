@@ -41,3 +41,14 @@ LibreWolf (D15); the default search engine is D16.
 
 Charter amendment A7. The current guide lacks them. Proposed chapters are in
 `docs/proposal/library-coverage.md`, waiting for the owner's confirmation (D17).
+
+## 0008 — Goldfish brainstorm review run (recorded, 2026-12-01)
+
+At the owner's request ("run the goldfish review"), seven Goldfish reviewers
+read commit `2166026` in fresh contexts, one per EGM lens. All seven
+completed. Findings are merged in `docs/egm/concepts_brief.md`; raw reports
+are in `docs/egm/brainstorm-2026-12-01/`. No lens proposed a different
+operating system. Seven Blockers remain open (theme-file lifecycle, garbage
+collection and rollback, practice-layer security policy and progress,
+boot-to-login diagnosis, T14 data capture, x86_64 build host, roadmap order).
+No decision changes until the owner answers; the proposal stays unapproved.

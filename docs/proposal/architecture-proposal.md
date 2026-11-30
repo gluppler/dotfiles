@@ -2,7 +2,7 @@
 
 * **Author:** gluppler, drafted by Claude (Elephant)
 * **Date:** 2026-12-01
-* **Status:** Working draft for the EGM design checkpoint. **Not approved.** No Goldfish review and no Codex review have run (Codex has no usage until 2026-12-04 03:47).
+* **Status:** Working draft for the EGM design checkpoint. **Not approved.** The EGM Goldfish brainstorm reviewed this text at commit `2166026`; its findings are in [concepts_brief.md](../egm/concepts_brief.md) and are not yet applied here. No Codex review has run (Codex has no usage until 2026-12-04 03:47).
 * **Inputs:** [charter](../CHARTER.md) with amendments A1 to A7, [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
