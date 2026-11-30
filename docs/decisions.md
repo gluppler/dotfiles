@@ -52,3 +52,15 @@ operating system. Seven Blockers remain open (theme-file lifecycle, garbage
 collection and rollback, practice-layer security policy and progress,
 boot-to-login diagnosis, T14 data capture, x86_64 build host, roadmap order).
 No decision changes until the owner answers; the proposal stays unapproved.
+
+## 0009 — Full distribution setup; the offline library comes first (accepted by owner, 2026-12-01)
+
+The owner rejected a reduced first system ("it should be a full setup for the
+entire distro", charter A8) and made the offline library the main priority,
+to be reused by a larger project (charter A9). The library's requirements
+were recovered from the freebsd-dotfiles session records and are quoted in
+`library/REQUIREMENTS.md`; `library/INVENTORY.md` records the sources pinned
+and the gaps. The owner confirmed that "black magic" means high-speed and RF
+design: signal integrity and transmission lines. Pinned files are kept in the
+ignored `library/mirror/` and never committed. Writing the missing chapters,
+quizzes and code samples still waits for design approval.

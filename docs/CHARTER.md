@@ -1042,3 +1042,28 @@ engineering content i asked for like the black magic smith chart etc".
 The owner expects the guide to cover more than it does, including the Smith
 chart and the "black magic" of high-speed and RF design. The gap analysis is
 in `docs/proposal/library-coverage.md`.
+
+### A8 — A full setup for the whole distribution (2026-12-01)
+
+Owner's words: "it should be a full setup for the entire distro".
+
+Given in reply to the Goldfish brief's suggestion of a minimal desktop first.
+The target is the complete distribution setup described in this charter. Work
+may still be staged, but no stage redefines the target as a reduced system.
+
+### A9 — The offline library is the main priority (2026-12-01)
+
+Owner's words: "do we have everything for our offline docs? main priority
+should be that", and "since we are using nixos for the new dotfiles, we can
+still look into the linux dotfiles but again focus on the offline docs since
+they will be used for another bigger project. Make sure we have everything
+for the offline docs".
+
+The offline library comes first. It will also be used by a larger project, so
+it stays self-contained in `library/`, with its requirements in
+`library/REQUIREMENTS.md` and its contents and gaps in `library/INVENTORY.md`.
+This replaces the November instruction to update the docs only after all
+other work. The owner's original library requests from November 2026 were
+found in the freebsd-dotfiles session records and are quoted in
+`library/REQUIREMENTS.md`; they supersede the guesswork in
+`docs/proposal/library-coverage.md`.

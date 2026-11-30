@@ -8,14 +8,16 @@ code exists yet.
 | Step | State | Evidence |
 | --- | --- | --- |
 | Read-only discovery of repo, older projects, Herdr, EGM, tools | Done | This file, [audit](audit/historical-audit.md) |
-| Charter persisted with owner amendments A1 to A7 | Done | [CHARTER.md](CHARTER.md) |
+| Charter persisted with owner amendments A1 to A9 | Done | [CHARTER.md](CHARTER.md) |
 | Offline library imported | Done | [library/](../library/README.md); `python3 -B build.py --check` exit 0 at `library/electronics-src`; tampered copy exit 1 |
 | Historical audit | Done, first pass | [audit/historical-audit.md](audit/historical-audit.md) |
 | Architecture proposal and OS comparison | Draft | [proposal/architecture-proposal.md](proposal/architecture-proposal.md) |
 | Codex independent analysis | **Blocked: Codex usage limit** | Codex pane reported "You've hit your usage limit ... try again at Dec 4th, 2026 3:47 AM". Task saved in [egm/pending/](egm/pending/) |
 | EGM brainstorm Goldfish review | Done, iteration 1: 7 of 7 lenses completed (8 Blockers, 72 Majors, 41 Nits raw; 7, 24, 16 after merging) | [egm/concepts_brief.md](egm/concepts_brief.md); raw reports in [egm/brainstorm-2026-12-01/](egm/brainstorm-2026-12-01/). Owner asked "run the goldfish review" on 2026-12-01 |
 | Proposal revised for Goldfish findings | Not started | Waits for the owner's answer on how to address the brief |
-| Guide coverage analysis (Smith chart, RF, signal integrity, hardware hacking missing) | Draft | [proposal/library-coverage.md](proposal/library-coverage.md) |
+| Offline library requirements recovered from the owner's November requests | Done | [library/REQUIREMENTS.md](../library/REQUIREMENTS.md); replaces the guesswork in [proposal/library-coverage.md](proposal/library-coverage.md) |
+| Offline library sources pinned and mirrored locally | Mostly done; ETH retries and two large files pending | [library/INVENTORY.md](../library/INVENTORY.md); files in the ignored `library/mirror/` |
+| Offline library content (quizzes, multi-language code, RF and high-speed chapters, hardware topics) | Not started; waits for design approval | Gap table in [library/INVENTORY.md](../library/INVENTORY.md) |
 | Owner decisions D1 to D17 | Open | Proposal section 14 |
 
 ## Environment facts
@@ -34,7 +36,10 @@ code exists yet.
 
 ## Next step
 
-The owner reads [egm/concepts_brief.md](egm/concepts_brief.md) and decides how
-to address its objections (EGM step 3). The proposal is then revised, and
-Codex reviews the revised commit when its usage returns. The owner decisions
-are listed at the end of the brief, in the order they block work.
+The offline library is the main priority (charter A9). Finish the ETH
+retries and merge their records, then ask the owner to approve the library's
+design: the page format with working quizzes (the current page security
+policy blocks the practice script), the chapter list, and the code languages
+per page. After that, revise the architecture proposal for the Goldfish brief
+(owner decisions are listed at its end), and have Codex review the revised
+commit when its usage returns.

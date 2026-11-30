@@ -1,5 +1,9 @@
 # Electronics guide: coverage and gaps
 
+> **Superseded on 2026-12-01.** The owner's original library requests were found and are quoted in
+> [library/REQUIREMENTS.md](../../library/REQUIREMENTS.md); contents and gaps are in
+> [library/INVENTORY.md](../../library/INVENTORY.md). This page is kept as the earlier analysis.
+
 * **Date:** 2026-12-01
 * **Status:** Draft for the owner. The chapter list in "Proposed additions" needs the owner's confirmation before any writing starts.
 
