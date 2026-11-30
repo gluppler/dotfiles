@@ -8,19 +8,33 @@ ignored by Git and are never committed.
 
 | Group | Records | Mirror state |
 | --- | --- | --- |
-| Earlier library (`doc-*` from freebsd-dotfiles) | 58 | 57 downloaded and SHA256-verified; `doc-feedback-systems` stopped partway (curl failed after HTTP 200), retry needed |
+| Earlier library (`doc-*` from freebsd-dotfiles) | 58 | All downloaded and SHA256-verified against the old pins |
 | cppreference HTML archive | 1 | Copied from `freebsd-dotfiles/.build/downloads`; matches its pin |
 | MIT 6.002 quizzes, exams, homework, labs | 30 | All downloaded; hashes recorded at download |
-| Caltech CHIC | 2 | Downloaded and pinned; Davis, *Linear Circuit Analysis* stopped partway, retry needed. The two YouTube playlists are links only |
+| Caltech CHIC | 3 | Hajimiri's analog draft, Davis's *Linear Circuit Analysis* and its sharing permission. The two YouTube playlists are links only |
 | Cornell ECE4070/MSE6050 2017 | 13 | All downloaded; hashes recorded at download |
 | DocBook XML 4.5 and XSL 1.79.2 (`tool-*`) | 2 | Copied from linux-dotfiles; MD5 matches the pinned BLFS 13.1 book |
 | LFS-family books (`books.lock`) | 11 | Bare git copies in `mirror/books/` |
 | Rust 1.95.0 documentation (`doc-rust-docs`) | 1 | Downloaded; SHA256 matches the `.sha256` file Rust publishes beside it |
 | Rustlings v6.5.0 and Golings v0.8.0 sources | 2 | Downloaded; 94 Rust and 43 Go exercise files. Rustlings includes its solutions |
+| ETH DDCA spring 2026 | 160 | 41 lecture PDFs, 34 lab files, 26 exams and solutions, 57 readings, 1 assignment guide, the MIPS reference card. Five links on the spring 2026 pages were broken; those files come from the spring 2025 course. Lecture `.pptx` copies are not pinned |
 
-## Collected but not yet merged into `sources.lock`
+On 2026-12-01 every one of the 269 records in `sources.lock` matched its file
+in `mirror/` (1.1 GB). `catalogue.txt` gives each one a section and title.
 
-* ETH DDCA spring 2026: 165 files after dropping slide decks that have a PDF copy. The first run pinned 116; 45 were refused with HTTP 403, mostly by the ETH server, and are being retried one at a time. One technical document returns 404. The 43 lecture `.pptx` files are not pinned.
+## Not obtained: five ETH readings
+
+These sites refused or did not answer automated downloads, slowly retried one
+at a time. They were not worked around; each needs a download in a browser,
+then a record added with its SHA256.
+
+| Reading | URL | Result |
+| --- | --- | --- |
+| Gomez-Prado and Ciesielski, "A Tutorial on FPGA Routing" | http://www.gstitt.ece.ufl.edu/courses/fall13/eel4720_5721/reading/Routing.pdf | No connection |
+| Seznec, "An Optimized 2bcgskew Branch Predictor" (1993) | https://www.irisa.fr/caps/people/seznec/Optim2bcgskew.pdf | HTTP 403 |
+| Seznec, "Analysis of the O-GEometric History Length Branch Predictor" (ISCA 2005) | https://www.irisa.fr/caps/people/seznec/ISCA05.pdf | HTTP 403 |
+| Seznec and Michaud, "A Case for (Partially) Tagged Geometric History Length Branch Prediction" (JILP 2006) | https://www.irisa.fr/caps/people/seznec/JILP-COTTAGE.pdf | HTTP 403 |
+| Boole, "The Mathematical Analysis of Logic" (1847) | https://www.gutenberg.org/files/36884/36884-pdf.pdf | Connected, no data sent |
 
 ## Language and tool manuals from Nixpkgs
 
@@ -56,6 +70,6 @@ file. Nothing has been built; these are claims about the package definitions.
 | 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Missing |
 | 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added |
 | 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. Not built or opened yet |
-| 10 Course material offline | MIT and Cornell done; Caltech one file missing; ETH in progress |
+| 10 Course material offline | MIT, Caltech and Cornell done; ETH done except five readings listed above |
 | 11 Logisim recreated, no Java mention | Java sentence removed; recreation not started |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |
