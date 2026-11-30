@@ -992,3 +992,27 @@ or other stuff we wrote for it".
 The offline documentation content from `../freebsd-dotfiles` is part of this
 project. It lives in [`library/`](../library/README.md). The `nostromo-docs`
 reader, its man page and its menu integration are not carried over.
+
+### A3 — Purpose of the library, and the earlier projects (2026-12-01)
+
+Owner's words: "i have given up on those dotfiles since they werent what i
+wanted but they had pieces of things that i liked and cherish like the offline
+docs from freebsd because i wanted an easier way of being able to practice my
+engineering and hardware hacking completely offline and i hope the current
+offline docs have the quizzes, tests, and exams i requested unless it never
+finished."
+
+The library exists so the owner can practise engineering and hardware hacking
+with no network. Quizzes, tests and exams are part of what was requested. The
+earlier projects are abandoned; only the pieces the owner names are carried
+forward.
+
+### A4 — Kingdom Hearts without limits (2026-12-01)
+
+Owner's words: "for the linux-dotfiles i just really liked kingdom hearts and
+wanted to design my dotfiles around that theme with no limits".
+
+The whole system is designed around the Kingdom Hearts theme, from boot to
+desktop to terminal tools. Section 13 still applies to how it is built: one
+central theme, separate from system function, effects that can be switched
+off without breaking anything, and no copyrighted assets in Git.

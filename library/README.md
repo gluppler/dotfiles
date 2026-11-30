@@ -13,6 +13,17 @@ recorded in the architecture proposal.
 | `secret-knowledge/` | Six chapters selected from The Book of Secret Knowledge. | MIT, see `secret-knowledge/LICENSE.md` |
 | `sources.lock` | The 58 `doc-*` records of the source project's downloadable library: name, archive root, SHA256 and URL. Only the records are kept; no document is committed. | Records only; each document keeps its publisher's terms |
 
+## Quizzes, tests and exams: unfinished
+
+The library is for practising engineering and hardware hacking offline. The
+practice layer was started but not finished. `electronics-src/runtime.js`
+checks answers, runs timed exams, recomputes calculators and keeps progress in
+the browser. `electronics-src/expr.py` keeps the page's arithmetic identical to
+the Python that draws the figures. No chapter uses either one yet, the page
+builder does not emit questions or load the script, and no questions have been
+written. Every page must keep working with the script absent. Details are in
+`docs/audit/historical-audit.md`.
+
 ## Provenance
 
 Copied on 2026-12-01 from `../freebsd-dotfiles` at commit
