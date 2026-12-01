@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, begin, dot, end, flow, ground, line, mosfet, phases, rail, rect, sweep, terminal,
                   text, trace, two, wire)
-from page import code, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, note, p, table
 
 NAME = '09-interfaces'
 TITLE = 'Microcontroller hardware'
@@ -103,7 +103,7 @@ def raw(t):
 
 
 def debounced(samples=5):
-    """The output of the debounce code below, sampling raw() every millisecond."""
+    """The output of the debouncing programs below, sampling raw() every millisecond."""
     state, count, changes = 1, 0, [(0, 1)]
     for ms in range(41):
         if raw(ms) == state:
@@ -134,24 +134,6 @@ def bounce():
         text(f, x0 + ms * scale, 196, f'{ms} ms', 'middle', 't s')
     sweep(f, 'cursor', x0, x0 + 40 * scale, 30, 170, 10)
     return f
-
-
-DEBOUNCE = '''
-/* Call every millisecond with the pin's level; 1 is released, with a pull-up.
-   The result changes only after five equal readings in a row. */
-uint8_t debounce(uint8_t raw)
-{
-    static uint8_t state = 1, count;
-
-    if (raw == state) {
-        count = 0;
-    } else if (++count >= 5) {
-        state = raw;
-        count = 0;
-    }
-    return state;
-}
-'''
 
 
 def shifter():
@@ -410,6 +392,10 @@ def sections():
                'Pull-up resistor', 'smaller is faster but draws more current while low'),
             p('A floating input, connected to nothing, reads at random and can draw extra current. Give every '
               'input a defined level: an internal or external pull-up or pull-down, typically 10 to 100 kΩ.'),
+            code_set('pins', r'Resistors for five LEDs, each rounded up to the next standard E12 value so the current '
+                     r'stays at or under the target. Then pull-ups on a 3.3 V bus with 50 pF of wiring: the '
+                     r'smallest a 3 mA pin can pull low, and how rise time and the current while low trade '
+                     r'against each other.'),
         ]),
         ('buttons', 'Buttons and debouncing', [
             p('A switch\'s contacts bounce for a millisecond or more as they close and open, so one press reads '
@@ -417,8 +403,10 @@ def sections():
               'software: only accept a new level once it has been steady for several samples.'),
             fig(bounce(), 'The contact bounces on press and release; the debounced signal, sampled every '
                 'millisecond, changes once each time, five milliseconds after the bouncing stops. The figure '
-                'is computed with the same rule as the code below.'),
-            code(DEBOUNCE),
+                'is computed with the same rule as the programs below.'),
+            code_set('debounce', 'The contact of the figure sampled once a millisecond: six raw changes become '
+                     'two clean ones, each late by the five samples it takes to agree. In Verilog the debouncer '
+                     'is clocked hardware, with a two-flip-flop synchroniser on the pin.'),
             p('In hardware, an RC filter followed by a Schmitt-trigger input, such as a 74HC14, does the same. '
               'Choose $RC$ longer than the bounce, around 10 ms.'),
         ]),
@@ -447,6 +435,10 @@ def sections():
               'a crystal for reliable serial.'),
             p('TX of one device goes to RX of the other, with grounds joined. Logic-level UART is not RS-232, '
               'which swings to ±12 V and is inverted, and must never be connected directly.'),
+            code_set('uart', r'The divisor for each baud rate from a 16 MHz clock and the error left by rounding '
+                     r'it: 57600 and 115200 baud land too far off to be reliable, while a 14.7456 MHz crystal '
+                     r'divides exactly. In Verilog the transmitter is hardware, and the testbench reads the '
+                     r'letter A back off the line in the middle of each bit.'),
         ]),
         ('i2c', 'I2C', [
             p('I2C connects many devices on two open-drain lines, SDA for data and SCL for the clock, each with '
@@ -467,6 +459,9 @@ def sections():
               f'parallel can fall below $R_{{min}}$.'),
             p('A device that stops answering mid-transfer can hold SDA low. Recover by clocking SCL nine times '
               'by hand until SDA is released, then sending a stop.'),
+            code_set('i2c', r'$R_{min}$ and $R_{max}$ for each mode and bus capacitance: fast mode runs out of room '
+                     r'at 400 pF. Pull-ups on several boards add in parallel. In Verilog the two outputs are '
+                     r'open-drain drivers on a pulled-up net, and the line is their wired AND.'),
         ]),
         ('spi', 'SPI', [
             p('SPI uses a clock, SCLK, a line each way, MOSI and MISO, and a chip select per device, CS, '
@@ -478,6 +473,9 @@ def sections():
                   ['2', 'high', 'first edge, falling'], ['3', 'high', 'second edge, rising']),
             p('The mode, bit order and maximum clock are in each device\'s datasheet. Pull CS high with a '
               'resistor so devices stay deselected while the microcontroller boots.'),
+            code_set('spi', 'The four modes from their two bits, and one byte exchanged in mode 0: after eight '
+                     'clocks each end holds the byte the other started with. In Verilog both ends are the same '
+                     'shift register, joined in a ring by MOSI and MISO.'),
         ]),
         ('power', 'Regulators', [
             p('A linear regulator drops the difference between input and output across a transistor, which '
@@ -496,6 +494,10 @@ def sections():
             p('A switcher\'s layout matters as much as its parts: keep the loop through the switch, diode and '
               'input capacitor as small as possible, as the module or chip datasheet shows. Use a linear '
               'regulator after a switcher to feed noise-sensitive analog circuits.'),
+            code_set('regulators', r'The loss in a linear regulator; then a synchronous buck converter '
+                     r'simulated from rest in 40 steps a switching period. With no soft start its output rings '
+                     r'well above 3.3 V before it settles to $D\,V_{in}$, with the inductor and output ripple '
+                     r'the formulas give. Last, boost duty cycles from one lithium cell.'),
         ]),
         ('battery', 'Batteries and sleep', [
             p('A battery-powered device spends most of its time asleep. Its battery life depends on the average '
@@ -514,6 +516,9 @@ def sections():
                   ['Li-ion or LiPo cell', '3.7 V, 4.2 full, 3.0 empty', 'varies', 'needs a protected charger']),
             p('Lithium cells must be charged by a proper charger IC, constant current then constant voltage to '
               '4.2 V, and protected against short circuits and discharge below about 3 V.'),
+            code_set('battery', r'Average current and coin-cell life for each fraction of time awake, at '
+                     r'20 mA awake and 5 µA asleep. Below 0.025% awake, sleep uses more than half the charge, '
+                     r'and only a lower sleep current helps.'),
         ]),
         ('decoupling', 'Decoupling and clocks', [
             p('Every chip draws its supply current in short spikes as its logic switches. A capacitor beside each '
@@ -528,6 +533,9 @@ def sections():
               'gives its load capacitance $C_L$; the pins and tracks add a stray few picofarads:'),
             eq(r'C_1 = C_2 = 2\,(C_L - C_{stray})', 'Crystal load capacitors',
                '$C_L = 12.5$ pF with 4 pF stray: 17 pF, so fit 18 pF'),
+            code_set('decoupling', r'The two capacitors of the figure across frequency: each is a capacitor '
+                     r'below its self-resonance, only its ESR at it, and an inductor above. Then the load '
+                     r'capacitors for four crystals, at the nearest E12 value.'),
         ]),
         ('protection', 'Protecting inputs', [
             p('Inputs connected to the outside world meet static, wrong voltages and reversed power. Each pin has '
@@ -542,6 +550,9 @@ def sections():
                   ['inductive loads, relays, motors',
                    f'a flyback diode across the coil ({link("03-ac", "inductors", "Capacitors, inductors and AC")})'],
                   ['long cables to sensors', 'series resistors and small capacitors at the input']),
+            code_set('protection', r'The series resistor for four overvoltages, rounded up to E12 so the '
+                     r'clamp current stays under 1 mA. With the capacitance of the pin it also makes a '
+                     r'low-pass filter, so a large one slows the input.'),
         ]),
         ('sensors', 'Reading sensors', [
             p('Many sensors change resistance, read through a voltage divider into an ADC '
@@ -557,6 +568,9 @@ def sections():
               '10 kΩ cannot charge it in time and reads low: add a 100 nF capacitor from the ADC pin to '
               'ground, or a slower sampling time. Measure a battery through a divider of large resistors, '
               'with that capacitor, so it drains only microamps.'),
+            code_set('thermistor', r'The divider of the figure read by a 12-bit ADC, each code turned back into a '
+                     r'temperature by the beta equation. Near 25 °C one count is about 0.02 °C, and the steps '
+                     r'grow coarse at the ends. When cold, the source impedance nears the 10 kΩ limit above.'),
             note('Read more: <em>Lessons in Electric Circuits</em>, volumes III and IV, in DOCS → CIRCUITS '
                  'LIBRARY; the Embedded Rust Book, as embedded-book in DOCS → RUST BOOK; and the Tildagon '
                  'hardware reference in DOCS → PCB AND BADGES, a worked example of all of this on a real board. '
