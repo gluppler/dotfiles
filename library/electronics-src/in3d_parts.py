@@ -59,3 +59,34 @@ page.IN3D[('15-capacitors', 'Anti-resonance')] = lambda: curve(
     'close to the axis, turning from capacitive (below) to inductive (above) once. 1 µF with 10 nF swings out in '
     'a loop between the two resonances: at 35.8 MHz it is a resistance of 2.4 Ω, the anti-resonant peak.',
     walls=False, frames=antiresonance_paths())
+
+
+def bead_paths():
+    """Z of the ferrite bead of chapter 16 as frequency rises from 1 MHz to 3 GHz, with no DC and with 0.5 A:
+    resistance along one axis, reactance along the other, in units of 300 Ω."""
+    out = []
+    for name, amps in (('no DC', 0.0), ('0.5 A DC', 0.5)):
+        pts = []
+        for k in range(6001):
+            fq = 10 ** (6 + math.log10(3000) * k / 6000)
+            w = 2 * math.pi * fq
+            ell = 1.5e-6 / (1 + amps / 0.3)
+            g, b = 1 / 800.0, w * 0.25e-12 - 1 / (w * ell)
+            mag = g * g + b * b
+            point = (6 * k / 6000, (0.15 + g / mag) / 300, -b / mag / 300)
+            if not pts or k == 6000 or math.dist(point, pts[-1]) > 0.03:
+                pts.append(point)
+        out.append((name, pts))
+    return out
+
+
+page.IN3D[('16-inductors', 'Bead impedance')] = lambda: curve(
+    'Impedance of a ferrite bead against frequency', None,
+    [((0, 0, 0), (6.6, 0, 0), 'f'), ((0, 0, 0), (0, 2.9, 0), 'R, to 870 Ω'),
+     ((0, 0, 0), (0, 0, 1.5), 'X, to 450 Ω')],
+    'The bead as a point in the complex plane, resistance and reactance, moving as frequency rises from 1 MHz '
+    'to 3 GHz (along). At '
+    'first it is almost pure reactance, a small inductance. The point swings out towards resistance, reaches '
+    '800 Ω of pure resistance near 260 MHz, and then turns capacitive (below). With 0.5 A flowing the ferrite is '
+    'part saturated and the whole path shrinks.',
+    walls=False, frames=bead_paths())
