@@ -3,6 +3,7 @@ import cmath
 import math
 
 import fields
+from books import AOE, BOGATIN, JOHNSON, LUDWIG, POZAR, sources
 from draw import (Figure, Plot, arrow, begin, circle, dimension, dot, end, ground, line, phases, poly, rail, rect,
                   simplify, text, two, wire)
 from page import code_set, eq, fig, p, table, ul, views
@@ -19,12 +20,6 @@ LEDE = ('When a trace or cable is long compared with the edges it carries, it st
 C0 = 299792458.0
 Z0 = 50.0
 
-
-POZAR = '<em>Microwave Engineering</em> (Pozar, 4th ed.)'
-BOGATIN = '<em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.)'
-JOHNSON = '<em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham)'
-LUDWIG = '<em>RF Circuit Design</em> (Ludwig and Bretchko)'
-AOE = '<em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)'
 
 # Where each section comes from, by chapter, section and page: shown together at the end of the page.
 SOURCES = (
@@ -1062,18 +1057,11 @@ def sections():
             code_set('discontinuity'),
         ]),
     ]
-    titles = {key: title for key, title, _ in out}
-    rows = [[f'<a href="#{key}">{titles[key]}</a>', '; '.join(sources) + '.'] for key, sources in SOURCES]
-    out.append(('sources', 'Sources', [
-        p('This chapter was written for the library from the books below and needs none of them: everything '
-          'it teaches is on this page. Each row names a section and the chapters, sections and pages it draws '
-          'on.'),
-        table(['Section', 'Written from'], *rows),
-        ul(f'{POZAR}: ch. 2, "Transmission line theory" (pp. 48–95); ch. 3 for coax, stripline and microstrip; '
-           'ch. 5 for matching.',
-           f'{BOGATIN}: ch. 7–9 (pp. 209–404), transmission lines, reflections and lossy lines.',
-           f'{JOHNSON}: ch. 1 (fundamentals), ch. 4 (transmission lines) and ch. 6 (terminations).',
-           f'{LUDWIG}: ch. 2, "Transmission line analysis".',
-           f'{AOE}: appendix H, transmission lines, pp. 1116–1128.'),
-    ]))
+    out.append(sources(out, SOURCES, (
+        f'{POZAR}: ch. 2, "Transmission line theory" (pp. 48–95); ch. 3 for coax, stripline and microstrip; '
+        'ch. 5 for matching.',
+        f'{BOGATIN}: ch. 7–9 (pp. 209–404), transmission lines, reflections and lossy lines.',
+        f'{JOHNSON}: ch. 1 (fundamentals), ch. 4 (transmission lines) and ch. 6 (terminations).',
+        f'{LUDWIG}: ch. 2, "Transmission line analysis".',
+        f'{AOE}: appendix H, transmission lines, pp. 1116–1128.')))
     return out

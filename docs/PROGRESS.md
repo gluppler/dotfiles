@@ -18,7 +18,7 @@ code exists yet.
 | Offline library requirements recovered from the owner's November requests | Done | [library/REQUIREMENTS.md](../library/REQUIREMENTS.md); replaces the guesswork in [proposal/library-coverage.md](proposal/library-coverage.md) |
 | Offline library sources pinned and mirrored locally | Done: 269 records, all matching the local mirror; five ETH readings need a browser download | [library/INVENTORY.md](../library/INVENTORY.md); files in the ignored `library/mirror/` |
 | Offline library design | Draft for the owner; nine decisions L1 to L9 | [proposal/library-design.md](proposal/library-design.md) |
-| Offline library content (quizzes, multi-language code, RF and high-speed chapters, hardware topics) | In progress by owner request. Done: chapter 13, transmission lines (35 keyed equations, field-solved line cross-sections, 8 programs in C, Rust, Go, Python and Verilog); turnable 3D figures (charter A12): 16 equation views in AC, digital and robotics, 4 models in chapter 13; worked programs in C, Rust, Go, Python and Verilog for the keyed equations of every chapter that has them, 2 to 11 and 13: 77 sets, 385 programs, each set printing identical output in all five languages, with clocked Verilog hardware and testbenches where a circuit fits (gates, adders, counters, PWM, filters, quadrature decoder, stepper sequencer, debouncer, UART, SPI, open-drain I2C, WS2812 transmitter, key-matrix scanner, touch timer, EEPROM header check) | `python3 -B build.py --check` exit 0 and `python3 -B build.py --check-code` exit 0 (385 passed) at `library/electronics-src`, at the chapter 11 commit; earlier, with chapter 13: renderer parity 53 of 53 drawings identical, headless Chromium with no script errors or policy violations on 14 pages |
+| Offline library content (quizzes, multi-language code, RF and high-speed chapters, hardware topics, component chapters) | In progress by owner request. Done: chapter 13, transmission lines (35 keyed equations, field-solved line cross-sections, 8 programs in C, Rust, Go, Python and Verilog); turnable 3D figures (charter A12): 17 equation views in AC, digital, robotics and resistors, 4 models in chapter 13; worked programs in C, Rust, Go, Python and Verilog for the keyed equations of every chapter that has them: 86 sets, 430 programs, each set printing identical output in all five languages, with clocked Verilog hardware and testbenches where a circuit fits (gates, adders, counters, PWM, filters, quadrature decoder, stepper sequencer, debouncer, UART, SPI, open-drain I2C, WS2812 transmitter, key-matrix scanner, touch timer, EEPROM header check, digital potentiometer). Owner request of 2026-12-01: chapters on parts and their variants (resistors, capacitors, magnetics, discretes, ICs and SoCs, memory including DRAM, other parts) and no "read more" pointers. Done: the pointers are gone and citations sit in one closing Sources table (`books.py`); chapter 14, resistors (16 keyed equations, 10 figures, 9 program sets) | `python3 -B build.py --check` exit 0 and `python3 -B build.py --check-code` exit 0 (430 passed) at `library/electronics-src`, at the chapter 14 commit; headless Chromium on chapters 0, 11, 13 and 14: no script errors or policy violations; chapter 13 page byte-identical after the `books.py` refactor |
 | Arm reference pages (charter A10) | Done: 4,285 pages, no links off the machine | `python3 -I build.py --check` exit 0 at `library/arm-src` on 2026-12-01; all pages parse as XML, 65,925 links resolve |
 | Owner's commercial textbooks | Resolved (charter A11): chapters are rewritten from them in our own words, complete on substance, cited by chapter, section and page; the books stay out of the repository | Owner's messages of 2026-12-01 |
 | Owner decisions D1 to D17 | Open | Proposal section 14 |
@@ -39,12 +39,16 @@ code exists yet.
 
 ## Next step
 
-The offline library is the main priority (charter A9). Every chapter with
-keyed equations now has its programs in C, Rust, Go, Python and Verilog
-(charter A12), checked by `build.py --check-code`; new chapters get theirs as
-they are written. Next: the remaining chapters (Smith chart, RF,
-electromagnetism, FPGAs) and the conversion of `library/reference/` and
-`library/secret-knowledge/` to guide pages. The owner still answers decisions L1 to L9 in
+The offline library is the main priority (charter A9). In progress: the
+chapters on parts, by the owner's request of 2026-12-01. Chapter 14,
+resistors, is done; next come 15 capacitors, 16 inductors, ferrites and
+transformers, 17 discrete semiconductors as parts, 18 integrated circuits and
+SoCs, 19 memory (SRAM, DRAM, flash and the rest) and 20 other parts (crystals,
+protection, connectors, switches, relays, displays). Each gets figures,
+keyed equations and programs in five languages, and a closing Sources table.
+After that: the remaining chapters (Smith chart, RF, electromagnetism, FPGAs)
+and the conversion of `library/reference/` and `library/secret-knowledge/` to
+guide pages. The owner still answers decisions L1 to L9 in
 [proposal/library-design.md](proposal/library-design.md); pages can now carry
 a script pinned by hash (charter A12), which a quiz script could use too. After that, revise the architecture proposal for the Goldfish brief
 (owner decisions are listed at its end), and have Codex review the revised
