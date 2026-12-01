@@ -129,15 +129,58 @@ Open textbooks fill the gap:
 | IEEE 1800-2023 SystemVerilog standard | Free through the IEEE GET Program, sign-in needed | The language definition for the Verilog chapter |
 | Yosys, nextpnr, Verilator and Icarus Verilog manuals | Open; to read before pinning | The FPGA tool flow |
 
-Books that are sold and not used: Harris and Harris, *Digital Design and
-Computer Architecture*; Johnson and Graham, *High-Speed Digital Design: A
-Handbook of Black Magic*; Pozar, *Microwave Engineering*; Bogatin, *Signal and
-Power Integrity, Simplified*. The chapters are written from the open sources
-and cite the owner's own books.
+### Reference books
+
+The owner keeps copies of the books below outside the repository. They are
+used the way *The Art of Electronics* is: read while writing, cited by chapter
+and section. No text, figure, problem or solution is copied from them, and
+none is committed, pinned, put on the shelf or passed to the larger project.
+Questions written for the library are original even when a book covers the
+same topic. The open sources above stay the base, so the library does not
+depend on any of these books.
+
+Checked on 2026-12-01: edition and licence from each copyright page, and the
+table of contents from bookmarks, or by OCR for scanned copies.
+
+| Book | Copy | Library chapters it informs |
+| --- | --- | --- |
+| Pozar, *Microwave Engineering*, 4th ed. (2012) | Text | Transmission lines (ch. 2, including 2.4 the Smith chart, 2.5 quarter-wave transformer, 2.8 transients); RF (ch. 4 S-parameters and ABCD matrices, ch. 5 matching: L networks, stubs, multisection, Bode–Fano; ch. 10 noise and distortion; ch. 12 amplifiers; ch. 13 oscillators and mixers; ch. 14 systems); electromagnetism (ch. 1) |
+| Ludwig and Bretchko, *RF Circuit Design* | Scanned; OCR reads cleanly | Smith chart (ch. 3), transmission lines (ch. 2), multiport networks (ch. 4), RF filters (ch. 5), matching and biasing (ch. 8), amplifiers (ch. 9), oscillators and mixers (ch. 10) |
+| Johnson and Graham, *High-Speed Digital Design: A Handbook of Black Magic* | Scanned; OCR reads cleanly | High-speed signal integrity: rise time and bandwidth (ch. 1), logic gates (ch. 2), transmission lines (ch. 4), ground planes and stack-up (ch. 5), terminations (ch. 6), vias (ch. 7), power systems (ch. 8), connectors and ribbon cables (ch. 9–10), clock distribution and oscillators (ch. 11–12); measurement (ch. 3) |
+| Bogatin, *Signal and Power Integrity, Simplified*, 2nd ed. (2010) | Text | High-speed signal integrity: time and frequency domains (ch. 2), the physical basis of R, C and L (ch. 4–6), transmission lines and reflections (ch. 7–8), lossy lines (ch. 9), crosstalk (ch. 10), differential pairs (ch. 11), S-parameters (ch. 12), power distribution (ch. 13); rules of thumb (app. A–B) |
+| Ott, *Electromagnetic Compatibility Engineering* (2009) | Text | EMC and ESD: cabling, grounding, filtering, passive components, shielding (ch. 2–6), digital grounding, power distribution and radiation (ch. 10–12), conducted emissions, immunity, ESD (ch. 13–15), PCB stack-up and mixed-signal layout (ch. 16–17), pre-compliance measurement (ch. 18) |
+| IPC-2221A (2003) | Text | PCB: electrical clearance, conductor sizing and impedance control (section 6), thermal management (7), holes (9). A later revision exists; cite the section |
+| Rappaport, *Wireless Communications*, 2nd ed. (2002) | Scanned; no contents pages; running headers OCR cleanly | Wireless: path loss and link budgets, fading and multipath, modulation, diversity and coding, multiple access, wireless networking. Predates current Wi-Fi and BLE |
+| Liao, *Microwave Devices and Circuits*, 3rd ed. | Scanned; OCR reads cleanly | Minor: transmission lines (ch. 3), waveguides (ch. 4), microstrip (ch. 11). Pozar covers the same ground |
+| Kang and Leblebici, *CMOS Digital Integrated Circuits*, 3rd ed. | Text | Semiconductors and digital logic at transistor level: MOS transistor, inverter switching and interconnect, dynamic logic, memories, low power, chip I/O circuits, design for test |
+| Halliday, Resnick and Walker, *Fundamentals of Physics*, 10th ed.; Serway and Jewett, *Physics for Scientists and Engineers*, 10th ed. | Text | Electromagnetism foundations: charge and fields to Maxwell's equations and electromagnetic waves (Halliday ch. 21–33, Serway ch. 22–33) |
+| Mano and Ciletti, *Digital Design*, 5th ed. (2013) and 6th ed. | Text | Verilog and digital logic: HDL sections in every chapter (3.9, 4.12, 5.6, 6.6, chapter 8 register-transfer level, 8.13 SystemVerilog in the 6th), FPGA lab experiments (9.19). The main Verilog teaching reference, because the Harris copy below is unusable |
+| Harris and Harris, *Digital Design and Computer Architecture, RISC-V Edition* | **Damaged**: syntax errors; body text neither renders nor extracts, only figures | Not usable |
+| Harris and Harris, online chapter 9, "Embedded I/O Systems" (RISC-V edition) | Text | Interfaces and boards: memory-mapped I/O, GPIO, SPI, UART, I2C, PWM, ADC and DAC, LCD and VGA, Bluetooth modules, on the SiFive FE310 |
+| Patterson and Hennessy, *Computer Organization and Design*, RISC-V 2nd ed. and MIPS revised 4th ed. | Text | Computer architecture: instructions, arithmetic, the processor and pipelining, memory hierarchy, parallel processors; logic design basics (app. A) |
+| Bryant and O'Hallaron, *Computer Systems: A Programmer's Perspective*, 3rd ed. | Text | Systems programming and assembly: data representation, x86-64 machine code, optimisation, memory hierarchy, linking, exceptions, virtual memory, system I/O, network programming, concurrency |
+| Kernighan and Ritchie, *The C Programming Language*, 2nd ed.; King, *C Programming*, 2nd ed.; Seacord, *Effective C* (2020); Koenig, *C Traps and Pitfalls* | Text | The C reference page: templates and pitfalls. The C23 draft and cppreference stay the authority |
+| Gourley et al., *HTTP: The Definitive Guide* (2002) | Text | Networking: HTTP/1.1 messages, caching, proxies. The pinned HTTP/2 and HTTP/3 books cover the newer protocols |
+| Silberschatz, Korth and Sudarshan, *Database System Concepts*, 7th ed. | Text | Distributed systems and system design: storage, indexing, transactions, recovery, distributed databases |
+| Cormen et al., *Introduction to Algorithms*, 4th ed.; Sedgewick, *Algorithms*, 4th ed.; Weiss (C++ and Java); Knuth, *TAOCP* vols. 1–2 | Text | Supporting: graph search and data structures for robotics and systems; fixed-point and floating-point arithmetic (Knuth vol. 2) |
+| Stewart and Spivak (calculus); Rosen and Epp (discrete mathematics); Sipser, *Theory of Computation* | Text | Background only: the mathematics behind the signals chapter, Boolean logic and state machines |
+
+Four of the owner's books are under Creative Commons licences. Three are worth
+pinning, from their authors' own sites rather than from these copies: Shotts, *The
+Linux Command Line* (CC BY-NC-ND 3.0, shipped unmodified) for the shell
+reference; Chacon and Straub, *Pro Git*, 2nd ed. (CC BY-NC-SA 3.0); Levin,
+*Discrete Mathematics: An Open Introduction*, 4th ed. (CC BY-NC-SA 4.0).
+Downey's *Think Python* (2012, CC BY-NC 3.0) teaches Python 2 and is not
+needed.
+
+The rest of the folder does not bear on the library: artificial
+intelligence, JavaScript and React, Java, general computer science surveys,
+software engineering, research-paper writing, two saved web pages, and an
+85-page sample of *Clean Code*.
 
 Documents licensed for personal use stay in the ignored `library/mirror/`
 and in a separately installed package (section 8). Nothing paywalled is
-used.
+copied or shipped.
 
 ## 5. Chapters
 
@@ -215,7 +258,7 @@ Each set follows its tool's own format, so the real tool runs it (Q11).
 * **Today:** the guide has no Verilog or FPGA content.
 * **Sources on hand:** ETH lecture 4b (FPGAs and labs), lecture 5 (Verilog), lectures 6 and 6b (timing, verification and testing), nine lab manuals with supplements and files, and exams from 2012 to 2025, most with solutions. The owner's *Art of Electronics* covers programmable logic on pages 764–789 (PAL, CPLD and FPGA devices, HDL entry from page 775, a Verilog example on page 778, place and route, when to use one), according to its subject index.
 * **To obtain:** IEEE 1800-2023, the SystemVerilog standard, which also defines Verilog, is free through the IEEE GET Program after signing in. The owner downloads it; it stays in the ignored mirror.
-* **Not available:** the ETH course textbook (Harris and Harris, *Digital Design and Computer Architecture*) is sold by the publisher and is not used. "A Tutorial on FPGA Routing" did not download (section 9).
+* **Reference books** (section 4): Mano and Ciletti teach Verilog in every chapter and include FPGA lab experiments; Kang and Leblebici cover the transistor level. The owner's copy of the ETH course textbook (Harris and Harris) is damaged and unusable. "A Tutorial on FPGA Routing" did not download (section 9).
 * **Tools in Nixpkgs 26.05:** Icarus Verilog, Verilator, Yosys 0.62, nextpnr, IceStorm, Trellis, openFPGALoader, GTKWave, Surfer, SymbiYosys, Verible, slang and GHDL (package files read on the `nixos-26.05` branch; none built).
 * **The ETH labs use Xilinx Vivado** (lab 1 manual, page 1), which is proprietary and not in Nixpkgs. The guide teaches with the open tools; the lab manuals remain readable for their exercises.
 * **Boards:** simulation needs no board. For hardware, the open toolchain fully supports Lattice iCE40 and ECP5 parts; Xilinx 7-series support is experimental (verify). Decision L5.
