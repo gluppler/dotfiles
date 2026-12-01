@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, arrow, begin, circle, dff, dot, end, gate, head, line, path, phases, rect, sweep, terminal,
                   text, trace, wire)
-from page import code_set, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, p, table
 
 NAME = '06-digital'
 TITLE = 'Digital logic'
@@ -506,8 +506,5 @@ def sections():
                      'interval across the wrap. In Verilog the machine is a clocked module.'),
             p('With $n$ flip-flops a hardware state machine has up to $2^n$ states. Debouncing a button, '
               'decoding a protocol and sequencing a power-up are all state machines.'),
-            note('Read more: MIT 6.002 lectures 4, 5, 13 and 14 (the digital abstraction, gates, speed, state '
-                 'and memory), <em>Lessons in Electric Circuits IV: Digital</em>, and the Logisim guides, all '
-                 'in DOCS → CIRCUITS LIBRARY.'),
         ]),
     ]

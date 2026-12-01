@@ -3,7 +3,7 @@ import random
 
 from draw import (Figure, Plot, arrow, circle, dot, flow, flow_by, ground, head, line, opamp, path, rail, rect,
                   steps, sweep, terminal, text, travel, two, wire)
-from page import code_set, eq, fig, note, ol, p, table
+from page import code_set, eq, fig, ol, p, table
 
 NAME = '05-opamps'
 TITLE = 'Op-amps and comparators'
@@ -515,8 +515,5 @@ def sections():
                r'AD620; the INA128 uses 50 kΩ'),
             code_set('sensors', 'A 1 MΩ feedback resistor turns each microampere into a volt; a gain of 100 turns '
                      'the load cell\'s 10 mV into 1 V for an ADC.'),
-            note('Read more: MIT 6.002 lectures 19 to 21 (the op-amp abstraction, op-amp circuits, positive '
-                 'feedback) and the operational amplifier chapter of <em>Lessons in Electric Circuits III: '
-                 'Semiconductors</em>, in DOCS → CIRCUITS LIBRARY.'),
         ]),
     ]

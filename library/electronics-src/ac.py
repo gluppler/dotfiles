@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, arrow, begin, bjt, circle, dot, end, flow, flow_by, ground, keyframes, line, poly,
                   phases, rail, sampled, sweep, terminal, text, travel, two, wire)
-from page import code_set, eq, fig, note, p, table
+from page import code_set, eq, fig, p, table
 
 NAME = '03-ac'
 TITLE = 'Capacitors, inductors and AC'
@@ -443,8 +443,5 @@ def sections():
               'Units: watts for $P$, volt-amperes reactive for $Q$, volt-amperes for $S$.'),
             code_set('power', 'A capacitor across an inductive load supplies its reactive power locally, so the '
                      'line carries only the current the real power needs.'),
-            note('Read more: MIT 6.002 lectures 12 to 18 (first- and second-order circuits, sinusoidal steady '
-                 'state, impedance, filters) and <em>Lessons in Electric Circuits II: AC</em>, in DOCS → CIRCUITS '
-                 'LIBRARY.'),
         ]),
     ]

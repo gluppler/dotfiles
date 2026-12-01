@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, begin, dot, end, flow, ground, line, mosfet, phases, rail, rect, sweep, terminal,
                   text, trace, two, wire)
-from page import code_set, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, p, table
 
 NAME = '09-interfaces'
 TITLE = 'Microcontroller hardware'
@@ -571,9 +571,6 @@ def sections():
             code_set('thermistor', r'The divider of the figure read by a 12-bit ADC, each code turned back into a '
                      r'temperature by the beta equation. Near 25 °C one count is about 0.02 °C, and the steps '
                      r'grow coarse at the ends. When cold, the source impedance nears the 10 kΩ limit above.'),
-            note('Read more: <em>Lessons in Electric Circuits</em>, volumes III and IV, in DOCS → CIRCUITS '
-                 'LIBRARY; the Embedded Rust Book, as embedded-book in DOCS → RUST BOOK; and the Tildagon '
-                 'hardware reference in DOCS → PCB AND BADGES, a worked example of all of this on a real board. '
-                 'Always check the datasheet of the part in hand: it is the final word on its limits.'),
+            p('Always check the datasheet of the part in hand: it is the final word on its limits.'),
         ]),
     ]

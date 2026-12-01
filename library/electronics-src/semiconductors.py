@@ -3,7 +3,7 @@ import random
 
 from draw import (Figure, Plot, begin, bjt, circle, dot, end, flow, flow_by, ground, line, mosfet, num, phases,
                   poly, rail, rect, sweep, terminal, text, two, wire)
-from page import code_set, eq, fig, note, p, table
+from page import code_set, eq, fig, p, table
 
 NAME = '04-semiconductors'
 TITLE = 'Diodes and transistors'
@@ -448,7 +448,5 @@ def sections():
                   ['AO3400, AO3401', 'N and P MOSFETs, 30 V, a few amperes', 'LED strips, small motors, '
                    'power switching'],
                   ['IRLZ44N', 'logic-level N-MOSFET, 55 V, tens of amperes', 'motors and heaters'], wide=True),
-            note('Read more: MIT 6.002 lectures 4 to 10 (the digital gate, MOSFETs, amplifiers) and <em>Lessons '
-                 'in Electric Circuits III: Semiconductors</em>, in DOCS → CIRCUITS LIBRARY.'),
         ]),
     ]

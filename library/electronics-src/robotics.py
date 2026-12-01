@@ -4,7 +4,7 @@ import random
 
 from draw import (Figure, Plot, arrow, begin, circle, dot, end, head, keyframes, line, num, path, phases, poly,
                   rect, sampled, steps, sweep, text, trace, wire)
-from page import code_set, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, p, table
 
 NAME = '08-robotics'
 TITLE = 'Robotics mathematics'
@@ -716,10 +716,5 @@ def sections():
                      'then h, then position, so every language expands the cells in the same order.'),
             p('With $h = 0$ the same code is Dijkstra\'s algorithm. Real planners add diagonal moves, costs for '
               'rough ground, and a margin around obstacles for the robot\'s width.'),
-            note('Read more, in DOCS → ROBOTICS LIBRARY: <em>A Mathematical Introduction to Robotic '
-                 'Manipulation</em> by Murray, Li and Sastry for frames, kinematics and Jacobians; '
-                 '<em>Introduction to Autonomous Robots</em> by Correll and others for wheeled robots, sensors '
-                 'and the Kalman filter; <em>Planning Algorithms</em> by LaValle for search and motion planning; '
-                 'and <em>Feedback Systems</em> by Åström and Murray for control.'),
         ]),
     ]

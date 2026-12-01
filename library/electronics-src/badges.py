@@ -3,7 +3,7 @@ import struct
 
 from draw import (Figure, Plot, arrow, begin, chip, circle, dimension, dot, end, flow, ground, line, path, phases,
                   poly, rail, rect, sweep, terminal, text, trace, two, wire)
-from page import code_set, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, p, table
 
 NAME = '11-badges'
 TITLE = 'Badges and projects'
@@ -391,13 +391,12 @@ def sections():
               'buttons, often a display, a battery with its charger, and connectors for add-ons.'),
             fig(anatomy(), 'Moving dots show power: USB charges the cell, and the cell feeds the regulator that '
                 'powers everything else at 3.3 V.'),
-            table(['Badge', 'Inside', 'In the docs'],
+            table(['Badge', 'Inside'],
                   ['Tildagon, EMF Camp 2024', 'ESP32-S3, a round GC9A01 LCD, six buttons, LEDs, a 2000 mAh LiPo '
-                   'cell and six hexpansion ports', 'DOCS → PCB AND BADGES, five Tildagon sets'],
+                   'cell and six hexpansion ports'],
                   ['Communicator, Hackaday Supercon 2025', 'ESP32-S3-WROOM-1, an SX1262 LoRa radio, an LCD, a '
-                   'keyboard scanned by a TCA8418, an MCP73831 charger, an AP2112 regulator and SAO ports',
-                   'the schematic'],
-                  ['Vectorscope, Hackaday Supercon 2023', 'a round display and add-on ports', 'the board layers']),
+                   'keyboard scanned by a TCA8418, an MCP73831 charger, an AP2112 regulator and SAO ports'],
+                  ['Vectorscope, Hackaday Supercon 2023', 'a round display and add-on ports']),
             p('Power sets most of a badge\'s design ('
               f'{link("09-interfaces", "battery", "Batteries and sleep")}): a CR2032 coin cell lasts days with a '
               'few LEDs and deep sleep, two AAA cells give more current, and a LiPo cell with a charger runs '
@@ -450,8 +449,25 @@ def sections():
             code_set('header', 'The header of the example in the documentation, built field by field and matching '
                      'it byte for byte, then read back; one flipped bit changes the checksum. In Verilog the '
                      'check is hardware that XORs each byte as it is read from the EEPROM.'),
-            p('Get a vendor and product ID before shipping one: the documentation explains the shared IDs and '
-              'how to flash the EEPROM from a computer with mpremote.'),
+            p('Running the same sum over bytes 1 to 31, the stored checksum included, gives 0 for a good '
+              'header, since a byte XORed with itself cancels. After the header, on the next page boundary at '
+              'the offset it gives, comes a LittleFS filesystem; the badge runs the file app.py from it when '
+              'the hexpansion is plugged in. The page size and total size come from the EEPROM\'s datasheet, '
+              'and the total is in bytes: a 32 kbit AT24C32 holds 4096.'),
+            p('Each design needs its own pair of vendor ID, VID, and product ID, PID: the badge picks the app '
+              'by them. Two vendor IDs are shared, 0xCAFE for anyone and 0xF055 for open-source hardware, and '
+              'the badge team allocates product IDs under them; a maker of many designs can register a vendor '
+              'ID of their own. The unique ID tells apart boards of the same design, and stays 0 if unused.'),
+            table(['Way to load it', 'How', 'Use it for'],
+                  ['from a computer', 'with the badge on USB, MicroPython\'s mpremote runs the badge software\'s '
+                   'prepare_eeprom script, which writes the header to the first page; then the '
+                   'mount_hexpansions script mounts the filesystem and app.py is copied to '
+                   '/hexpansion_N/app.py, N being the port', 'development and boards not yet registered'],
+                  ['over the air', 'once the design is in the badge team\'s firmware register, the Hexpansions '
+                   'app on the badge, firmware 2.0 or later, downloads the files for its VID and PID and '
+                   're-flashes the EEPROM', 'many boards of one design, and updates after shipping']),
+            p('An over-the-air update replaces the whole filesystem and runs only when the user asks for it, so '
+              'give the app a version string it can check and report.'),
         ]),
         ('charlieplexing', 'Charlieplexing LEDs', [
             p('A pin can be high, low, or an input that floats, connected to nothing. Charlieplexing uses all '
@@ -550,7 +566,5 @@ def sections():
                   ['a Tildagon hexpansion', 'the EEPROM header, a MicroPython app', '<a href="#hexpansion">Above</a>'],
                   ['a LoRa messenger', 'SPI radio, 50 Ω antenna track', link('10-pcb', 'impedance',
                                                                              'Controlled impedance')]),
-            note('Read more: DOCS → PCB AND BADGES has the Tildagon documentation, with hexpansions, apps and '
-                 'repairs, the Communicator schematic and the Vectorscope board layers.'),
         ]),
     ]

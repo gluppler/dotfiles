@@ -94,9 +94,8 @@ def sections():
                '<kbd>+</kbd>, <kbd>-</kbd> and <kbd>=</kbd> zoom in, out and back; the figures stay sharp.',
                '<em>Pause motion</em> at the top of every page freezes every figure where it is. With '
                'reduced motion preferred, the figures stay on their first frame.'),
-            p('The DOCS menu reaches every chapter under ELECTRONICS GUIDE. For depth, the library entries '
-              'CIRCUITS LIBRARY (MIT 6.002, Lessons in Electric Circuits, the Logisim manual), ROBOTICS '
-              'LIBRARY and PCB AND BADGES open the books these chapters summarize. Start with ' +
+            p('The DOCS menu reaches every chapter under ELECTRONICS GUIDE. Each chapter is complete on its own, '
+              'with its figures, equations and programs on the page. Start with ' +
               link('01-symbols', label='Schematic symbols') + ' or ' + link('02-dc', label='DC circuits') + '.'),
         ]),
     ]

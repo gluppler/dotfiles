@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, current, dot, flow, ground, keyframes, line, path, rail, rect, terminal, text,
                   travel, two, wire)
-from page import code_set, eq, fig, h3, note, ol, p
+from page import code_set, eq, fig, h3, ol, p
 
 NAME = '02-dc'
 TITLE = 'DC circuits and their laws'
@@ -471,7 +471,5 @@ def sections():
               'milliamperes sags their voltage; a capacitor across the cell supplies the burst instead.'),
             code_set('thevenin', 'The Thévenin example above, a sweep of loads through maximum power transfer, and '
                      'two real cells.'),
-            note('Read more: ' + "MIT 6.002 lectures 2 and 3 (KVL, KCL, node analysis, superposition, Thévenin and "
-                 'Norton) and <em>Lessons in Electric Circuits I: DC</em>, in DOCS → CIRCUITS LIBRARY.'),
         ]),
     ]

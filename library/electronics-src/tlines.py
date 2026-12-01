@@ -5,7 +5,7 @@ import math
 import fields
 from draw import (Figure, Plot, arrow, begin, circle, dimension, dot, end, ground, line, phases, poly, rail, rect,
                   simplify, text, two, wire)
-from page import code_set, eq, fig, note, p, table, ul, views
+from page import code_set, eq, fig, p, table, ul, views
 from solid import Model
 
 NAME = '13-transmission-lines'
@@ -20,15 +20,36 @@ C0 = 299792458.0
 Z0 = 50.0
 
 
-def read(*sources):
-    return note('Read more: ' + '; '.join(sources) + '.')
-
-
 POZAR = '<em>Microwave Engineering</em> (Pozar, 4th ed.)'
 BOGATIN = '<em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.)'
 JOHNSON = '<em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham)'
 LUDWIG = '<em>RF Circuit Design</em> (Ludwig and Bretchko)'
 AOE = '<em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)'
+
+# Where each section comes from, by chapter, section and page: shown together at the end of the page.
+SOURCES = (
+    ('when', (f'{JOHNSON} §1.1–1.3 (knee frequency, time and distance, lumped and distributed) and §4.1',
+        f'{BOGATIN} §2.10 (p. 62) and §7.5 (p. 215)', f'{LUDWIG} §2.1',)),
+    ('model', (f'{POZAR} §2.1–2.2 (pp. 48–56) and §2.7 (p. 78)', f'{BOGATIN} §7.3–7.15 (pp. 212–257)',
+        f'{JOHNSON} §4.2 (the infinite uniform line)', f'{LUDWIG} §2.3–2.7',)),
+    ('geometry', (f'{POZAR} §3.5 (coax, p. 130), §3.7 (stripline, p. 141) and §3.8 (microstrip, p. 147)',
+        f'{BOGATIN} §7.9–7.10 (pp. 227–233) and §7.16–7.19 (pp. 262–279)',
+        f'{JOHNSON} §4.5 (line impedance and propagation delay)', f'{LUDWIG} §2.2, §2.5–2.6 and §2.8',)),
+    ('reflections', (f'{BOGATIN} §8.1–8.3 (pp. 282–290)', f'{POZAR} §2.3 (p. 56)', f'{JOHNSON} §4.4 and §6.5',
+        f'{LUDWIG} §2.9',)),
+    ('standing', (f'{POZAR} §2.3 (p. 56) and the slotted line in §2.4 (p. 63)', f'{LUDWIG} §2.9.3 and §2.11.4',)),
+    ('input', (f'{POZAR} §2.3, "Special cases of lossless terminated lines" (p. 59), and §2.7 (p. 81)',
+        f'{LUDWIG} §2.10', f'{JOHNSON} §4.4 (special transmission-line cases)',)),
+    ('quarter-wave', (f'{POZAR} §2.5 (p. 72) and §5.4 (p. 246)', f'{LUDWIG} §2.10.4',)),
+    ('power', (f'{POZAR} §2.6 (p. 76)', f'{LUDWIG} §2.11',)),
+    ('losses', (f'{POZAR} §2.7 (p. 78) and §3.8 (p. 147)', f'{BOGATIN} ch. 9 (pp. 337–404), especially §9.2, '
+        '§9.11 and §9.14–9.16', f'{JOHNSON} §4.3', f'{BOGATIN} §4 for resistance and the skin effect',)),
+    ('transients', (f'{POZAR} §2.8 (p. 85)', f'{BOGATIN} §7.11–7.12 (pp. 233–243) and §8.4–8.7 (pp. 290–299)',
+        f'{JOHNSON} §4.3 (effects of source and load impedance)', f'{LUDWIG} §2.11',)),
+    ('terminations', (f'{JOHNSON} ch. 6 §6.1–6.6 (end, source and middle terminators, AC biasing, resistor selection, '
+        'crosstalk in terminators)', f'{BOGATIN} §8.9–8.10 (pp. 300–306)',)),
+    ('discontinuities', (f'{BOGATIN} §8.8–8.18 (pp. 299–333)', f'{JOHNSON} §4.4 (capacitive loads)',)),
+)
 
 
 # Calculations shared by the figures and the prose; the code samples repeat them in five languages.
@@ -581,7 +602,7 @@ def sections():
                           f'{-10 * math.log10(1 - g * g):.2f} dB'])
     dip_fast = ramp_reflection(50, 100, -1, 100)
     dip_slow = ramp_reflection(50, 500, -1, 500)
-    return [
+    out = [
         ('when', 'When a wire becomes a line', [
             p('Nothing travels faster than light: about 300 mm per nanosecond in vacuum, and slower in the '
               'insulation around a conductor, by the square root of its relative permittivity. Every circuit-board '
@@ -624,8 +645,6 @@ def sections():
               'their quality factor is high: a long point-to-point wire has a lot of inductance, and driving a '
               'heavy capacitive load through it makes a resonant circuit.'),
             code_set('edge'),
-            read(f'{JOHNSON} §1.1–1.3 (knee frequency, time and distance, lumped and distributed) and §4.1',
-                 f'{BOGATIN} §2.10 (p. 62) and §7.5 (p. 215)', f'{LUDWIG} §2.1'),
         ]),
         ('model', 'The line as a ladder', [
             p('Cut a uniform line into short pieces $\\Delta z$ long. Each piece has series inductance '
@@ -681,8 +700,6 @@ def sections():
                   ['Parallel plates, width $w$, gap $d$', '$\\frac{\\mu d}{w}$',
                    '$\\frac{\\varepsilon^{\\prime} w}{d}$', '$\\frac{2R_s}{w}$',
                    '$\\frac{\\omega\\varepsilon^{\\prime\\prime} w}{d}$'], wide=True),
-            read(f'{POZAR} §2.1–2.2 (pp. 48–56) and §2.7 (p. 78)', f'{BOGATIN} §7.3–7.15 (pp. 212–257)',
-                 f'{JOHNSON} §4.2 (the infinite uniform line)', f'{LUDWIG} §2.3–2.7'),
         ]),
         ('geometry', 'Impedance from shape', [
             p('More capacitance per length lowers $Z_0$: a wider trace, a thinner dielectric or a higher '
@@ -746,9 +763,6 @@ def sections():
               f'disagrees by about 10%, as expected. The line constants it prints, '
               f'{e_eff:.2f} for $\\varepsilon_{{eff}}$ and about 120 pF and 300 nH per metre, are typical of '
               f'any 50 Ω trace on FR-4.'),
-            read(f'{POZAR} §3.5 (coax, p. 130), §3.7 (stripline, p. 141) and §3.8 (microstrip, p. 147)',
-                 f'{BOGATIN} §7.9–7.10 (pp. 227–233) and §7.16–7.19 (pp. 262–279)',
-                 f'{JOHNSON} §4.5 (line impedance and propagation delay)', f'{LUDWIG} §2.2, §2.5–2.6 and §2.8'),
         ]),
         ('reflections', 'Reflections', [
             p('Wherever the impedance a travelling signal sees changes, part of it reflects. The reason is two '
@@ -774,8 +788,6 @@ def sections():
               'the mismatch allowed by a reflection budget, double the budget. A termination resistor and a '
               'line each have a tolerance; add the two and divide by 2 for the worst-case reflection. The line is '
               'usually the less certain, typically ±10%, so 1% resistors are the norm.'),
-            read(f'{BOGATIN} §8.1–8.3 (pp. 282–290)', f'{POZAR} §2.3 (p. 56)', f'{JOHNSON} §4.4 and §6.5',
-                 f'{LUDWIG} §2.9'),
         ]),
         ('standing', 'Standing waves, VSWR and return loss', [
             p('With a steady sine wave on the line, the incident and reflected waves add. At a distance $d$ back '
@@ -805,7 +817,6 @@ def sections():
               'is exactly opposite the incident one there:'),
             eq(r'\theta_\Gamma = 2\beta d_{min} - \pi', 'Reflection angle from a minimum'),
             code_set('reflect'),
-            read(f'{POZAR} §2.3 (p. 56) and the slotted line in §2.4 (p. 63)', f'{LUDWIG} §2.9.3 and §2.11.4'),
         ]),
         ('input', 'Input impedance', [
             p('A length $\\ell$ of line between you and a load changes what you see. Looking into a lossless line '
@@ -832,8 +843,6 @@ def sections():
                'Input impedance of a lossy line'),
             p('A long, lossy line looks like $Z_0$ whatever its load, because the reflection is attenuated '
               'twice before it returns. The Smith chart does all of this graphically.'),
-            read(f'{POZAR} §2.3, "Special cases of lossless terminated lines" (p. 59), and §2.7 (p. 81)',
-                 f'{LUDWIG} §2.10', f'{JOHNSON} §4.4 (special transmission-line cases)'),
         ]),
         ('quarter-wave', 'The quarter-wave transformer', [
             p('Inverting impedances makes a matching network out of one piece of line. A quarter-wave section '
@@ -853,7 +862,6 @@ def sections():
             fig(quarter_wave(), 'The larger the impedance ratio, the narrower the match. Several sections with '
                 'smaller steps, binomial or Chebyshev, widen it.'),
             code_set('input'),
-            read(f'{POZAR} §2.5 (p. 72) and §5.4 (p. 246)', f'{LUDWIG} §2.10.4'),
         ]),
         ('power', 'Source, line and load', [
             p('A generator $V_g$ with internal impedance $Z_g$ drives a line ending in $Z_L$. The line turns '
@@ -870,7 +878,6 @@ def sections():
                'inside the generator, so it is not the most efficient arrangement.'),
             p('Digital design has a different aim: not the most power, but no reflections, so that each edge '
               'arrives once. That means matching at least one end of the line to $Z_0$.'),
-            read(f'{POZAR} §2.6 (p. 76)', f'{LUDWIG} §2.11'),
         ]),
         ('losses', 'Losses', [
             p('Resistance $R$ and leakage $G$ make a wave shrink as $e^{-\\alpha z}$. When the losses are small '
@@ -923,8 +930,6 @@ def sections():
                'Perturbation method and incremental inductance rule',
                '$\\eta$ is the wave impedance of the dielectric'),
             code_set('loss'),
-            read(f'{POZAR} §2.7 (p. 78) and §3.8 (p. 147)', f'{BOGATIN} ch. 9 (pp. 337–404), especially §9.2, '
-                 '§9.11 and §9.14–9.16', f'{JOHNSON} §4.3', f'{BOGATIN} §4 for resistance and the skin effect'),
         ]),
         ('transients', 'Steps on a line', [
             p('When a driver switches, the line in front of it looks like $Z_0$, so the step launched onto it '
@@ -958,8 +963,6 @@ def sections():
             p('For anything more than one or two bounces, simulate: SPICE\'s ideal transmission-line element '
               'handles any number of reflections, and so does the Verilog version of the program above, which '
               'lets the simulator\'s event queue do the bouncing.'),
-            read(f'{POZAR} §2.8 (p. 85)', f'{BOGATIN} §7.11–7.12 (pp. 233–243) and §8.4–8.7 (pp. 290–299)',
-                 f'{JOHNSON} §4.3 (effects of source and load impedance)', f'{LUDWIG} §2.11'),
         ]),
         ('terminations', 'Terminations', [
             p('There are three ways to stop the reflections: absorb them at the far end (end termination), '
@@ -1023,8 +1026,6 @@ def sections():
                    'data must be DC-balanced'],
                   ['Diode', 'Schottky clamps', 'none', 'yes', 'limits overshoot only'], wide=True),
             code_set('terminate'),
-            read(f'{JOHNSON} ch. 6 §6.1–6.6 (end, source and middle terminators, AC biasing, resistor selection, '
-                 'crosstalk in terminators)', f'{BOGATIN} §8.9–8.10 (pp. 300–306)'),
         ]),
         ('discontinuities', 'Discontinuities, stubs and loads', [
             p('Every change in the impedance a signal sees reflects some of it: connectors, vias, branches, '
@@ -1059,19 +1060,20 @@ def sections():
                 f'2 pF dips {abs(dip_fast) * 100:.0f}%; with a 500 ps edge, only {abs(dip_slow) * 100:.0f}%, '
                 f'which is where the four-times rule draws the line. A series inductor bumps upwards instead.'),
             code_set('discontinuity'),
-            read(f'{BOGATIN} §8.8–8.18 (pp. 299–333)', f'{JOHNSON} §4.4 (capacitive loads)'),
-        ]),
-        ('reading', 'Where to read more', [
-            p('Each section above cites the chapters it draws on. In full:'),
-            ul(f'{POZAR}, ch. 2, "Transmission line theory" (pp. 48–95): the line model, field analysis, the '
-               'terminated line, the Smith chart, the quarter-wave transformer, mismatches, lossy lines and '
-               'transients; ch. 3 for coax, stripline and microstrip formulas; ch. 5 for matching.',
-               f'{BOGATIN}, ch. 7–9 (pp. 209–404): the physical basis of transmission lines, reflections and '
-               'terminations, and lossy lines, with many rules of thumb.',
-               f'{JOHNSON}, ch. 1 (fundamentals), ch. 4 (transmission lines) and ch. 6 (terminations).',
-               f'{LUDWIG}, ch. 2, "Transmission line analysis", from the RF point of view.',
-               f'{AOE}, the appendix on transmission lines, pp. 1116–1128.'),
-            p('All of these are the owner\'s reference books, cited here by section and page; this chapter is '
-              'written independently of them.'),
         ]),
     ]
+    titles = {key: title for key, title, _ in out}
+    rows = [[f'<a href="#{key}">{titles[key]}</a>', '; '.join(sources) + '.'] for key, sources in SOURCES]
+    out.append(('sources', 'Sources', [
+        p('This chapter was written for the library from the books below and needs none of them: everything '
+          'it teaches is on this page. Each row names a section and the chapters, sections and pages it draws '
+          'on.'),
+        table(['Section', 'Written from'], *rows),
+        ul(f'{POZAR}: ch. 2, "Transmission line theory" (pp. 48–95); ch. 3 for coax, stripline and microstrip; '
+           'ch. 5 for matching.',
+           f'{BOGATIN}: ch. 7–9 (pp. 209–404), transmission lines, reflections and lossy lines.',
+           f'{JOHNSON}: ch. 1 (fundamentals), ch. 4 (transmission lines) and ch. 6 (terminations).',
+           f'{LUDWIG}: ch. 2, "Transmission line analysis".',
+           f'{AOE}: appendix H, transmission lines, pp. 1116–1128.'),
+    ]))
+    return out

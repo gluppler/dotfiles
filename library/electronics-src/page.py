@@ -315,11 +315,6 @@ def cards(*items):
     return '<div class="cards">' + ''.join(items) + '</div>'
 
 
-def library(entry, title):
-    """Where to read further in the docs menu."""
-    return f'<em>DOCS → {escape(entry)} → {escape(title)}</em>'
-
-
 def link(name, anchor=None, label=None):
     target = f'{name}.html' + (f'#{anchor}' if anchor else '')
     return f'<a href="{target}">{escape(label or name)}</a>'

@@ -3,7 +3,7 @@ import random
 
 from draw import (Figure, Plot, arrow, begin, circle, dot, end, line, phases, rect, steps, sweep, text, travel,
                   wire)
-from page import code_set, eq, fig, note, p, table
+from page import code_set, eq, fig, p, table
 
 NAME = '07-signals'
 TITLE = 'Signals, sampling and control'
@@ -371,8 +371,5 @@ def sections():
             p(f'For this plant $K_u = 8$ and $T_u = 2\\pi/\\sqrt{{3}} \\approx 3.6$ s, giving $K_p = 4.8$, '
               f'$K_i = 2.65$, $K_d = 2.18$: a fast rise, 90% in {zn_rise:.1f} s, but a peak of {zn_peak:.2f}. '
               f'Ziegler–Nichols is a starting point; most loops then need their gains reduced.'),
-            note('Read more: <em>Feedback Systems</em> by Åström and Murray, in DOCS → ROBOTICS LIBRARY, covers '
-                 'all of this in depth; <em>Lessons in Electric Circuits IV: Digital</em> has a chapter on ADCs '
-                 'and DACs, in DOCS → CIRCUITS LIBRARY.'),
         ]),
     ]

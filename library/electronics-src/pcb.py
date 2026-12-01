@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, arrow, begin, circle, dimension, dot, end, flow, ground, line, num, path, phases, poly,
                   rect, text, wire)
-from page import code_set, eq, fig, link, note, ol, p, table
+from page import code_set, eq, fig, link, ol, p, table
 
 NAME = '10-pcb'
 TITLE = 'PCB design'
@@ -467,8 +467,7 @@ def sections():
                   ['I2C devices do not answer', 'missing pull-ups, or the wrong address'],
                   ['USB is not detected', 'D+ and D− swapped, or the CC resistors missing on USB-C'],
                   ['the crystal does not start', 'wrong load capacitors, or long tracks to it']),
-            note('Read more: the PCB Design Tutorial in DOCS → PCB AND BADGES covers layout in depth, and the '
-                 'Tildagon, Communicator and Vectorscope documents there are complete boards to study. '
-                 f'{link("11-badges", label="Badges and projects")} puts these steps to work.'),
+            p(f'{link("11-badges", label="Badges and projects")} puts these steps to work on real '
+              'boards.'),
         ]),
     ]
