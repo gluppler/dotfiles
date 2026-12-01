@@ -3,7 +3,7 @@ import random
 
 from draw import (Figure, Plot, arrow, circle, dot, flow, flow_by, ground, head, line, opamp, path, rail, rect,
                   steps, sweep, terminal, text, travel, two, wire)
-from page import eq, fig, note, ol, p, table
+from page import code_set, eq, fig, note, ol, p, table
 
 NAME = '05-opamps'
 TITLE = 'Op-amps and comparators'
@@ -419,6 +419,8 @@ def sections():
             p('With inputs from four logic pins through $R$, $2R$, $4R$ and $8R$, the summing amplifier is a '
               '4-bit digital-to-analog converter. The difference amplifier measures current through a small '
               'shunt resistor that sits above ground; its accuracy depends on matched resistor pairs.'),
+            code_set('amplifiers', r'The four-bit DAC with $R = 10\,\mathrm{k\Omega}$ and $R_f = 5\,\mathrm{k\Omega}$; '
+                     'on the 12 V rail the difference amplifier ignores the 12 V both inputs share.'),
         ]),
         ('integrator', 'Integrators and differentiators', [
             fig(integrator(), 'A capacitor in place of $R_f$. A steady input drives a steady current '
@@ -429,6 +431,8 @@ def sections():
               'across C limits the DC gain; real differentiators amplify noise, so a small resistor in series '
               'with C limits the high-frequency gain.'),
             eq(r'v_{out} = -RC\,\frac{dv_{in}}{dt}', 'Differentiator'),
+            code_set('integrator', 'A square wave in gives a triangle out, and differentiating the triangle gives the '
+                     'square wave back: the two circuits undo each other.'),
         ]),
         ('active-filters', 'Active filters', [
             p('A capacitor across $R_f$ of an inverting amplifier makes a low-pass filter with gain, its output '
@@ -444,6 +448,9 @@ def sections():
             p('With equal resistors $Q = \\tfrac{1}{2}\\sqrt{C_1/C_2}$, so the maximally flat Butterworth response, '
               '$Q = 1/\\sqrt{2}$, takes $C_1 = 2C_2$. A filter like this in front of an ADC removes frequencies '
               'above half the sampling rate, which would otherwise alias.'),
+            code_set('filters', r'Three Sallen–Key filters with equal resistors: $C_1 = C_2$ gives $Q = 0.5$, '
+                     r'drooping early; $C_1 = 2C_2$ is Butterworth, exactly 3 dB down at $f_c$; $C_1 = 4C_2$ peaks '
+                     'just below $f_c$. All fall 40 dB per decade.'),
         ]),
         ('comparators', 'Comparators and the Schmitt trigger', [
             p('Without feedback the output says which input is higher. Dedicated comparators such as the LM393 '
@@ -461,6 +468,9 @@ def sections():
             p('On a single supply, take the − input to a reference such as half the supply instead of ground. '
               'The 74HC14 is six Schmitt-trigger inverters, and most microcontroller inputs have a little '
               'hysteresis built in.'),
+            code_set('schmitt', 'The same noisy, slow triangle into a plain comparator and into a Schmitt trigger. '
+                     'Noise near zero makes the comparator chatter; the Schmitt trigger switches once per crossing. '
+                     'The noise comes from a fixed pseudo-random sequence, so every language sees the same samples.'),
         ]),
         ('real', 'Real op-amps', [
             p('Gain falls with frequency. Above a corner of a few hertz, the open-loop gain of most op-amps '
@@ -488,6 +498,9 @@ def sections():
                   ['TL072', '±5 to ±15 V', '3 MHz, 13 V/µs', 'JFET inputs, tiny bias current; not rail to rail'],
                   ['NE5532', '±3 to ±20 V', '10 MHz, 9 V/µs', 'low-noise audio'],
                   ['LM393', '2 to 36 V', 'comparator', 'open-collector outputs need pull-ups'], wide=True),
+            code_set('feedback', 'Open loop the output hits the rail after a millivolt. With feedback the gain is '
+                     r'$1/\beta$ to within $1/(1 + A\beta)$. Gain trades against bandwidth, and slew rate limits '
+                     'large signals long before the bandwidth does.'),
         ]),
         ('sensors', 'Reading sensors', [
             p('A photodiode gives a current proportional to light. A transimpedance amplifier holds the diode at '
@@ -500,6 +513,8 @@ def sections():
               'resistor $R_G$:'),
             eq(r'G = 1 + \frac{49.4\,\mathrm{k\Omega}}{R_G}', 'Instrumentation amplifier gain',
                r'AD620; the INA128 uses 50 kΩ'),
+            code_set('sensors', 'A 1 MΩ feedback resistor turns each microampere into a volt; a gain of 100 turns '
+                     'the load cell\'s 10 mV into 1 V for an ADC.'),
             note('Read more: MIT 6.002 lectures 19 to 21 (the op-amp abstraction, op-amp circuits, positive '
                  'feedback) and the operational amplifier chapter of <em>Lessons in Electric Circuits III: '
                  'Semiconductors</em>, in DOCS → CIRCUITS LIBRARY.'),

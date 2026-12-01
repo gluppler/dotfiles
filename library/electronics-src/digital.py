@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, arrow, begin, circle, dff, dot, end, gate, head, line, path, phases, rect, sweep, terminal,
                   text, trace, wire)
-from page import code, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, note, p, table
 
 NAME = '06-digital'
 TITLE = 'Digital logic'
@@ -367,32 +367,6 @@ def traffic():
     return f
 
 
-STATE_MACHINE = r'''
-enum state { GREEN, YELLOW, RED };
-
-struct step { enum state next; unsigned long ms; };
-
-static const struct step table[] = {
-    [GREEN]  = { YELLOW, 30000 },
-    [YELLOW] = { RED,     4000 },
-    [RED]    = { GREEN,  30000 },
-};
-
-static enum state now = GREEN;
-static unsigned long since;
-
-/* Called often from the main loop with a millisecond clock. */
-void tick(unsigned long ms)
-{
-    if (ms - since >= table[now].ms) {    /* unsigned: survives wrap-around */
-        now = table[now].next;
-        since = ms;
-        show(now);
-    }
-}
-'''
-
-
 def sections():
     return [
         ('levels', 'Logic levels and noise margins', [
@@ -410,6 +384,8 @@ def sections():
             p('Mixing families needs care. A 3.3 V output, at best 3.3 V, is not a guaranteed 1 for a 5 V 74HC '
               'input that needs 3.5 V; a 74HCT part, made with TTL input levels, or a level shifter fixes it. '
               'A 5 V output into a 3.3 V input can destroy it unless the input is marked 5 V tolerant.'),
+            code_set('levels', 'Noise margins from the table, and every pairing checked: levels that do not meet '
+                     'need a level shifter or a 74HCT part; "over" needs a 5 V tolerant input or a shifter.'),
         ]),
         ('gates', 'Gates', [
             p('Each gate computes one function of its inputs. The symbols, in both the ANSI and IEC styles, '
@@ -435,6 +411,8 @@ def sections():
               'since in CMOS they take the fewest transistors.'),
             fig(nand_only(), 'NOT is a NAND with its inputs joined; AND is a NAND followed by a NOT; OR is a '
                 'NAND of the inverted inputs, by De Morgan.'),
+            code_set('gates', 'Each identity tried on all eight combinations of A, B and C. The Verilog version builds '
+                     'the gates from its gate primitives and the NAND-only circuits as real netlists.'),
         ]),
         ('kmaps', 'Karnaugh maps', [
             p('To simplify a function of up to four inputs, lay its truth table out as a grid whose rows and '
@@ -464,6 +442,9 @@ def sections():
                 'Until the last carry lands, the outputs pass through wrong values, a glitch, which is why '
                 'circuits sample results only on a clock edge.'),
             eq(r't_{add} \approx n\,t_{carry}', 'Ripple-carry delay'),
+            code_set('adder', 'Negation uses the adder itself: invert, then add 1. Overflow is the carry into the top '
+                     'bit differing from the carry out of it. The carry chain is how many bits the carry actually '
+                     'ripples through for that input; the Verilog version is a netlist of four full adders.'),
         ]),
         ('mux', 'Multiplexers and decoders', [
             p('A multiplexer is a switch made of gates: its select input chooses which data input reaches the '
@@ -472,6 +453,7 @@ def sections():
             eq(r'Y = \overline{S}\,D_0 + S\,D_1', 'Multiplexer'),
             fig(mux(), 'With S = 0 the upper AND passes D0; with S = 1 the lower one passes D1. Heavy wires '
                 'carry 1.'),
+            code_set('mux', 'The 4:1 multiplexer is three 2:1 multiplexers; in Verilog each is four gates.'),
         ]),
         ('memory', 'Latches and flip-flops', [
             p('Feed two gates\' outputs back into each other and the circuit remembers. This SR latch is set by '
@@ -494,6 +476,8 @@ def sections():
                'Maximum clock frequency'),
             p('A signal from outside, such as a button, is not in step with the clock. Pass it through two '
               'flip-flops in a row, a synchroniser, before using it.'),
+            code_set('timing', 'A hold violation cannot be fixed by slowing the clock; it needs more delay between '
+                     'the flip-flops.'),
         ]),
         ('counters', 'Counters and shift registers', [
             p('Flip-flops that each toggle when the one before falls make a binary counter. Each output runs '
@@ -505,6 +489,9 @@ def sections():
               'every bit moves one place along. The 74HC595 takes bits in one at a time and presents them on '
               'eight outputs, so three pins can drive eight LEDs, or many more with chips chained.'),
             fig(shift_register(), 'Bits enter at SER and march right, one place per clock edge.'),
+            code_set('counter', 'Each output\'s frequency found by timing its rising edges, as a logic analyser '
+                     'would. In Verilog the counter and shift register are clocked hardware at 16 MHz and the '
+                     'times come from the simulator.'),
         ]),
         ('fsm', 'State machines', [
             p('A circuit or program whose behaviour depends on what happened before is a state machine: a set '
@@ -514,7 +501,9 @@ def sections():
             fig(traffic(), 'Three states, each with a time limit; the filled circle is the current state.'),
             p('On a microcontroller the same machine is a table and a function called from the main loop, '
               'without blocking delays, so the program can do other work meanwhile:'),
-            code(STATE_MACHINE),
+            code_set('fsm', 'The same table-driven machine in every language, started ten seconds before its '
+                     '32-bit millisecond clock wraps to zero. Subtracting unsigned times still gives the right '
+                     'interval across the wrap. In Verilog the machine is a clocked module.'),
             p('With $n$ flip-flops a hardware state machine has up to $2^n$ states. Debouncing a button, '
               'decoding a protocol and sequencing a power-up are all state machines.'),
             note('Read more: MIT 6.002 lectures 4, 5, 13 and 14 (the digital abstraction, gates, speed, state '
