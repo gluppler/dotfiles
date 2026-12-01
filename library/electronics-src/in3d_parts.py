@@ -29,3 +29,33 @@ page.IN3D[('14-resistors', 'Resistor impedance')] = lambda: curve(
     '(along). 1 Ω climbs the imaginary axis as its inductance takes over; 10 kΩ swings down and in towards zero as '
     'the capacitance across it shorts it; 100 Ω, near √(L/C), stays at 1 the longest. Clipped at ±3.',
     walls=False, frames=resistor_paths())
+
+
+# 15 Capacitors.
+def antiresonance_paths():
+    """Z of two capacitors in parallel, each with 1 nH and 10 mΩ in series, moving through the complex
+    plane as frequency rises from 1 to 300 MHz: 1 µF with 10 nF, and two of 1 µF."""
+    def branch(w, c):
+        return complex(0.010, w * 1e-9 - 1 / (w * c))
+    out = []
+    for name, second in (('1 µF with 10 nF', 10e-9), ('two of 1 µF', 1e-6)):
+        pts = []
+        for k in range(12001):  # finely, then thinned to even steps along the curve, which races near the peak
+            w = 2 * math.pi * 10 ** (6 + math.log10(300) * k / 12000)
+            a, b = branch(w, 1e-6), branch(w, second)
+            z = a * b / (a + b)
+            point = (6 * k / 12000, max(-1.5, min(2.5, z.real)), max(-1.5, min(1.5, z.imag)))
+            if not pts or k == 12000 or math.dist(point, pts[-1]) > 0.03:
+                pts.append(point)
+        out.append((name, pts))
+    return out
+
+
+page.IN3D[('15-capacitors', 'Anti-resonance')] = lambda: curve(
+    'Impedance of two pairs of decoupling capacitors against frequency', None,
+    [((0, 0, 0), (6.4, 0, 0), 'f, 1 to 300 MHz'), ((0, 0, 0), (0, 2.6, 0), 'Re Z, Ω'),
+     ((0, 0, 0), (0, 0, 1.3), 'Im Z, Ω')],
+    'Each pair as a point in the complex plane, in ohms, moving as frequency rises (along). Two of 1 µF stay '
+    'close to the axis, turning from capacitive (below) to inductive (above) once. 1 µF with 10 nF swings out in '
+    'a loop between the two resonances: at 35.8 MHz it is a resistance of 2.4 Ω, the anti-resonant peak.',
+    walls=False, frames=antiresonance_paths())
