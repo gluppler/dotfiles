@@ -1,0 +1,92 @@
+# FABS (vector) — Floating-point absolute value (vector)
+
+[Archive index](../README.md) · [SIMD&FP instructions](fpsimdindex.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/fabs_advsimd.html)
+
+This instruction calculates the absolute value of each vector element in the source SIMD&FP register, writes the result to a vector, and writes the vector to the destination SIMD&FP register.
+
+Depending on the settings in the CPACR_EL1, CPTR_EL2, and CPTR_EL3 registers, and the current Security state and Exception level, an attempt to execute the instruction might be trapped.
+
+It has encodings from 2 classes: Half-precision and Single-precision and double-precision
+
+### Half-precision class (FEAT_AdvSIMD && FEAT_FP16)
+
+| 31 | 30 | 29 | 28 | 27..25 | 24 | 23 | 22..19 | 18..17 | 16..12 | 11..10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Q | 0 (U) | 0 | 111 | 0 | 1 (a) | 1111 | 00 | 01111 (opcode) | 10 | Rn | Rd |
+
+#### Encoding
+
+```asm
+FABS <Vd>.<T>, <Vn>.<T>
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_AdvSIMD) || !IsFeatureImplemented(FEAT_FP16) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let d : integer{} = UInt(Rd);
+let n : integer{} = UInt(Rn);
+let esize : integer{} = 16;
+let datasize : integer{} = 64 << UInt(Q);
+let elements : integer = datasize DIV esize;
+```
+
+### Single-precision and double-precision class (FEAT_AdvSIMD)
+
+| 31 | 30 | 29 | 28 | 27..25 | 24 | 23 | 22 | 21..17 | 16..12 | 11..10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Q | 0 (U) | 0 | 111 | 0 | 1 | sz | 10000 | 01111 (opcode) | 10 | Rn | Rd |
+
+#### Encoding
+
+```asm
+FABS <Vd>.<T>, <Vn>.<T>
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_AdvSIMD) then EndOfDecode(Decode_UNDEF); end;
+if sz::Q == '10' then EndOfDecode(Decode_UNDEF); end;
+let d : integer{} = UInt(Rd);
+let n : integer{} = UInt(Rn);
+let esize : integer{} = 32 << UInt(sz);
+let datasize : integer{} = 64 << UInt(Q);
+let elements : integer = datasize DIV esize;
+```
+
+## Assembler Symbols
+
+- **`<Vd>`**: Is the name of the SIMD&FP destination register, encoded in the "Rd" field.
+- **`<T>`**: For the "Half-precision" variant: is an arrangement specifier, encoded in "Q":
+
+  | Q | \<T\> |
+  | --- | --- |
+  | 0 | 4H |
+  | 1 | 8H |
+- **`<T>`**: For the "Single-precision and double-precision" variant: is an arrangement specifier, encoded in "(sz :: Q)":
+
+  | sz | Q | \<T\> |
+  | --- | --- | --- |
+  | 0 | 0 | 2S |
+  | 0 | 1 | 4S |
+  | 1 | 0 | RESERVED |
+  | 1 | 1 | 2D |
+- **`<Vn>`**: Is the name of the SIMD&FP source register, encoded in the "Rn" field.
+
+## Operation
+
+```asl
+AArch64_CheckFPAdvSIMDEnabled();
+let operand : bits(datasize) = V{}(n);
+var result : bits(datasize);
+
+for e = 0 to elements-1 do
+    let element : bits(esize) = operand[e*:esize];
+    result[e*:esize] = FPAbs{esize}(element, FPCR());
+end;
+
+V{datasize}(d) = result;
+```

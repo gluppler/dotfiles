@@ -1,0 +1,471 @@
+# SIMD and floating-point instructions
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/fpsimdindex.html)
+
+- [ABS](abs_advsimd.md): Absolute value (vector).
+- [ADD (vector)](add_advsimd.md): Add (vector).
+- [ADDHN, ADDHN2](addhn_advsimd.md): Add returning high narrow.
+- [ADDP (scalar)](addp_advsimd_pair.md): Add pair of elements (scalar).
+- [ADDP (vector)](addp_advsimd_vec.md): Add pairwise (vector).
+- [ADDV](addv_advsimd.md): Add across vector.
+- [AESD](aesd_advsimd.md): AES single round decryption.
+- [AESE](aese_advsimd.md): AES single round encryption.
+- [AESIMC](aesimc_advsimd.md): AES inverse mix columns.
+- [AESMC](aesmc_advsimd.md): AES mix columns.
+- [AND (vector)](and_advsimd.md): Bitwise AND (vector).
+- [BCAX](bcax_advsimd.md): Bit clear and exclusive-OR.
+- [BF1CVTL, BF1CVTL2, BF2CVTL, BF2CVTL2](bf12cvtl_advsimd.md): 8-bit floating-point convert to BFloat16 (vector).
+- [BFCVT](bfcvt_float.md): Single-precision convert to BFloat16 (scalar).
+- [BFCVTN, BFCVTN2](bfcvtn_advsimd.md): Single-precision convert to BFloat16 (vector).
+- [BFDOT (by element)](bfdot_advsimd_elt.md): BFloat16 dot product to single-precision (vector, by element).
+- [BFDOT (vector)](bfdot_advsimd_vec.md): BFloat16 dot product to single-precision (vector).
+- [BFMLALB, BFMLALT (by element)](bfmlal_advsimd_elt.md): BFloat16 multiply-add to single-precision (by element).
+- [BFMLALB, BFMLALT (vector)](bfmlal_advsimd_vec.md): BFloat16 multiply-add to single-precision (vector).
+- [BFMMLA (widening)](bfmmla_advsimd.md): BFloat16 matrix multiply-accumulate to single-precision.
+- [BIC (vector, immediate)](bic_advsimd_imm.md): Bitwise bit clear (vector, immediate).
+- [BIC (vector, register)](bic_advsimd_reg.md): Bitwise bit clear (vector, register).
+- [BIF](bif_advsimd.md): Bitwise insert if false.
+- [BIT](bit_advsimd.md): Bitwise insert if true.
+- [BSL](bsl_advsimd.md): Bitwise select.
+- [CLS (vector)](cls_advsimd.md): Count leading sign bits (vector).
+- [CLZ (vector)](clz_advsimd.md): Count leading zero bits (vector).
+- [CMEQ (register)](cmeq_advsimd_reg.md): Compare bitwise equal (vector).
+- [CMEQ (zero)](cmeq_advsimd_zero.md): Compare bitwise equal to zero (vector).
+- [CMGE (register)](cmge_advsimd_reg.md): Compare signed greater than or equal (vector).
+- [CMGE (zero)](cmge_advsimd_zero.md): Compare signed greater than or equal to zero (vector).
+- [CMGT (register)](cmgt_advsimd_reg.md): Compare signed greater than (vector).
+- [CMGT (zero)](cmgt_advsimd_zero.md): Compare signed greater than zero (vector).
+- [CMHI (register)](cmhi_advsimd.md): Compare unsigned higher (vector).
+- [CMHS (register)](cmhs_advsimd.md): Compare unsigned higher or same (vector).
+- [CMLE (zero)](cmle_advsimd.md): Compare signed less than or equal to zero (vector).
+- [CMLT (zero)](cmlt_advsimd.md): Compare signed less than zero (vector).
+- [CMTST](cmtst_advsimd.md): Compare bitwise test bits nonzero (vector).
+- [CNT](cnt_advsimd.md): Population count per byte.
+- [DUP (element)](dup_advsimd_elt.md): Duplicate vector element to vector or scalar.
+- [DUP (general)](dup_advsimd_gen.md): Duplicate general-purpose register to vector.
+- [EOR (vector)](eor_advsimd.md): Bitwise exclusive-OR (vector).
+- [EOR3](eor3_advsimd.md): Three-way exclusive-OR.
+- [EXT](ext_advsimd.md): Extract vector from pair of vectors.
+- [F1CVTL, F1CVTL2, F2CVTL, F2CVTL2](f12cvtl_advsimd.md): 8-bit floating-point convert to half-precision (vector).
+- [FABD](fabd_advsimd.md): Floating-point absolute difference (vector).
+- [FABS (scalar)](fabs_float.md): Floating-point absolute value (scalar).
+- [FABS (vector)](fabs_advsimd.md): Floating-point absolute value (vector).
+- [FACGE](facge_advsimd.md): Floating-point absolute compare greater than or equal (vector).
+- [FACGT](facgt_advsimd.md): Floating-point absolute compare greater than (vector).
+- [FADD (scalar)](fadd_float.md): Floating-point add (scalar).
+- [FADD (vector)](fadd_advsimd.md): Floating-point add (vector).
+- [FADDP (scalar)](faddp_advsimd_pair.md): Floating-point add pair of elements (scalar).
+- [FADDP (vector)](faddp_advsimd_vec.md): Floating-point add pairwise (vector).
+- [FAMAX](famax_advsimd.md): Floating-point absolute maximum.
+- [FAMIN](famin_advsimd.md): Floating-point absolute minimum.
+- [FCADD](fcadd_advsimd_vec.md): Floating-point complex add.
+- [FCCMP](fccmp_float.md): Floating-point conditional quiet compare (scalar).
+- [FCCMPE](fccmpe_float.md): Floating-point conditional signaling compare (scalar).
+- [FCMEQ (register)](fcmeq_advsimd_reg.md): Floating-point compare equal (vector).
+- [FCMEQ (zero)](fcmeq_advsimd_zero.md): Floating-point compare equal to zero (vector).
+- [FCMGE (register)](fcmge_advsimd_reg.md): Floating-point compare greater than or equal (vector).
+- [FCMGE (zero)](fcmge_advsimd_zero.md): Floating-point compare greater than or equal to zero (vector).
+- [FCMGT (register)](fcmgt_advsimd_reg.md): Floating-point compare greater than (vector).
+- [FCMGT (zero)](fcmgt_advsimd_zero.md): Floating-point compare greater than zero (vector).
+- [FCMLA](fcmla_advsimd_vec.md): Floating-point complex multiply accumulate.
+- [FCMLA (by element)](fcmla_advsimd_elt.md): Floating-point complex multiply accumulate (by element).
+- [FCMLE (zero)](fcmle_advsimd.md): Floating-point compare less than or equal to zero (vector).
+- [FCMLT (zero)](fcmlt_advsimd.md): Floating-point compare less than zero (vector).
+- [FCMP](fcmp_float.md): Floating-point quiet compare (scalar).
+- [FCMPE](fcmpe_float.md): Floating-point signaling compare (scalar).
+- [FCSEL](fcsel_float.md): Floating-point conditional select (scalar).
+- [FCVT](fcvt_float.md): Floating-point convert precision (scalar).
+- [FCVTAS (scalar SIMD\&FP)](fcvtas_sisd.md): Floating-point convert to signed integer, rounding to nearest with ties to away (scalar SIMD\&FP).
+- [FCVTAS (scalar)](fcvtas_float.md): Floating-point convert to signed integer, rounding to nearest with ties to away (scalar).
+- [FCVTAS (vector)](fcvtas_advsimd.md): Floating-point convert to signed integer, rounding to nearest with ties to away (vector).
+- [FCVTAU (scalar SIMD\&FP)](fcvtau_sisd.md): Floating-point convert to unsigned integer, rounding to nearest with ties to away (scalar SIMD\&FP).
+- [FCVTAU (scalar)](fcvtau_float.md): Floating-point convert to unsigned integer, rounding to nearest with ties to away (scalar).
+- [FCVTAU (vector)](fcvtau_advsimd.md): Floating-point convert to unsigned integer, rounding to nearest with ties to away (vector).
+- [FCVTL, FCVTL2](fcvtl_advsimd.md): Floating-point convert to higher precision long (vector).
+- [FCVTMS (scalar SIMD\&FP)](fcvtms_sisd.md): Floating-point convert to signed integer, rounding toward minus infinity (scalar SIMD\&FP).
+- [FCVTMS (scalar)](fcvtms_float.md): Floating-point convert to signed integer, rounding toward minus infinity (scalar).
+- [FCVTMS (vector)](fcvtms_advsimd.md): Floating-point convert to signed integer, rounding toward minus infinity (vector).
+- [FCVTMU (scalar SIMD\&FP)](fcvtmu_sisd.md): Floating-point convert to unsigned integer, rounding toward minus infinity (scalar SIMD\&FP).
+- [FCVTMU (scalar)](fcvtmu_float.md): Floating-point convert to unsigned integer, rounding toward minus infinity (scalar).
+- [FCVTMU (vector)](fcvtmu_advsimd.md): Floating-point convert to unsigned integer, rounding toward minus infinity (vector).
+- [FCVTN (half-precision to 8-bit floating-point)](fcvtn_advsimd_168.md): Half-precision convert to 8-bit floating-point (vector).
+- [FCVTN, FCVTN2 (double to single-precision, single to half-precision)](fcvtn_advsimd.md): Floating-point convert to lower precision narrow (vector).
+- [FCVTN, FCVTN2 (single-precision to 8-bit floating-point)](fcvtn_advsimd_328.md): Single-precision convert to 8-bit floating-point (vector).
+- [FCVTNS (scalar SIMD\&FP)](fcvtns_sisd.md): Floating-point convert to signed integer, rounding to nearest with ties to even (scalar SIMD\&FP).
+- [FCVTNS (scalar)](fcvtns_float.md): Floating-point convert to signed integer, rounding to nearest with ties to even (scalar).
+- [FCVTNS (vector)](fcvtns_advsimd.md): Floating-point convert to signed integer, rounding to nearest with ties to even (vector).
+- [FCVTNU (scalar SIMD\&FP)](fcvtnu_sisd.md): Floating-point convert to unsigned integer, rounding to nearest with ties to even (scalar SIMD\&FP).
+- [FCVTNU (scalar)](fcvtnu_float.md): Floating-point convert to unsigned integer, rounding to nearest with ties to even (scalar).
+- [FCVTNU (vector)](fcvtnu_advsimd.md): Floating-point convert to unsigned integer, rounding to nearest with ties to even (vector).
+- [FCVTPS (scalar SIMD\&FP)](fcvtps_sisd.md): Floating-point convert to signed integer, rounding toward plus infinity (scalar SIMD\&FP).
+- [FCVTPS (scalar)](fcvtps_float.md): Floating-point convert to signed integer, rounding toward plus infinity (scalar).
+- [FCVTPS (vector)](fcvtps_advsimd.md): Floating-point convert to signed integer, rounding toward plus infinity (vector).
+- [FCVTPU (scalar SIMD\&FP)](fcvtpu_sisd.md): Floating-point convert to unsigned integer, rounding toward plus infinity (scalar SIMD\&FP).
+- [FCVTPU (scalar)](fcvtpu_float.md): Floating-point convert to unsigned integer, rounding toward plus infinity (scalar).
+- [FCVTPU (vector)](fcvtpu_advsimd.md): Floating-point convert to unsigned integer, rounding toward plus infinity (vector).
+- [FCVTXN, FCVTXN2](fcvtxn_advsimd.md): Floating-point convert to lower precision narrow, rounding to odd (vector).
+- [FCVTZS (scalar SIMD\&FP)](fcvtzs_sisd.md): Floating-point convert to signed integer, rounding toward zero (scalar SIMD\&FP).
+- [FCVTZS (scalar, fixed-point)](fcvtzs_float_fix.md): Floating-point convert to signed fixed-point, rounding toward zero (scalar).
+- [FCVTZS (scalar, integer)](fcvtzs_float_int.md): Floating-point convert to signed integer, rounding toward zero (scalar).
+- [FCVTZS (vector, fixed-point)](fcvtzs_advsimd_fix.md): Floating-point convert to signed fixed-point, rounding toward zero (vector).
+- [FCVTZS (vector, integer)](fcvtzs_advsimd_int.md): Floating-point convert to signed integer, rounding toward zero (vector).
+- [FCVTZU (scalar SIMD\&FP)](fcvtzu_sisd.md): Floating-point convert to unsigned integer, rounding toward zero (scalar SIMD\&FP).
+- [FCVTZU (scalar, fixed-point)](fcvtzu_float_fix.md): Floating-point convert to unsigned fixed-point, rounding toward zero (scalar).
+- [FCVTZU (scalar, integer)](fcvtzu_float_int.md): Floating-point convert to unsigned integer, rounding toward zero (scalar).
+- [FCVTZU (vector, fixed-point)](fcvtzu_advsimd_fix.md): Floating-point convert to unsigned fixed-point, rounding toward zero (vector).
+- [FCVTZU (vector, integer)](fcvtzu_advsimd_int.md): Floating-point convert to unsigned integer, rounding toward zero (vector).
+- [FDIV (scalar)](fdiv_float.md): Floating-point divide (scalar).
+- [FDIV (vector)](fdiv_advsimd.md): Floating-point divide (vector).
+- [FDOT (8-bit floating-point to half-precision, by element)](fdot_advsimd_2wayelem.md): 8-bit floating-point dot product to half-precision (vector, by element).
+- [FDOT (8-bit floating-point to half-precision, vector)](fdot_advsimd_2wayvec.md): 8-bit floating-point dot product to half-precision (vector).
+- [FDOT (8-bit floating-point to single-precision, by element)](fdot_advsimd_4wayelem.md): 8-bit floating-point dot product to single-precision (vector, by element).
+- [FDOT (8-bit floating-point to single-precision, vector)](fdot_advsimd_4wayvec.md): 8-bit floating-point dot product to single-precision (vector).
+- [FDOT (half-precision to single-precision, by element)](fdot_advsimd_elt_fp16fp32.md): Half-precision dot product to single-precision (vector, by element).
+- [FDOT (half-precision to single-precision, vector)](fdot_advsimd_fp16fp32.md): Half-precision dot product to single-precision (vector).
+- [FJCVTZS](fjcvtzs.md): Floating-point JavaScript convert to signed fixed-point, rounding toward zero.
+- [FMADD](fmadd_float.md): Floating-point fused multiply-add (scalar).
+- [FMAX (scalar)](fmax_float.md): Floating-point maximum (scalar).
+- [FMAX (vector)](fmax_advsimd.md): Floating-point maximum (vector).
+- [FMAXNM (scalar)](fmaxnm_float.md): Floating-point maximum number (scalar).
+- [FMAXNM (vector)](fmaxnm_advsimd.md): Floating-point maximum number (vector).
+- [FMAXNMP (scalar)](fmaxnmp_advsimd_pair.md): Floating-point maximum number of pair of elements (scalar).
+- [FMAXNMP (vector)](fmaxnmp_advsimd_vec.md): Floating-point maximum number pairwise (vector).
+- [FMAXNMV](fmaxnmv_advsimd.md): Floating-point maximum number across vector.
+- [FMAXP (scalar)](fmaxp_advsimd_pair.md): Floating-point maximum of pair of elements (scalar).
+- [FMAXP (vector)](fmaxp_advsimd_vec.md): Floating-point maximum pairwise (vector).
+- [FMAXV](fmaxv_advsimd.md): Floating-point maximum across vector.
+- [FMIN (scalar)](fmin_float.md): Floating-point minimum (scalar).
+- [FMIN (vector)](fmin_advsimd.md): Floating-point minimum (vector).
+- [FMINNM (scalar)](fminnm_float.md): Floating-point minimum number (scalar).
+- [FMINNM (vector)](fminnm_advsimd.md): Floating-point minimum number (vector).
+- [FMINNMP (scalar)](fminnmp_advsimd_pair.md): Floating-point minimum number of pair of elements (scalar).
+- [FMINNMP (vector)](fminnmp_advsimd_vec.md): Floating-point minimum number pairwise (vector).
+- [FMINNMV](fminnmv_advsimd.md): Floating-point minimum number across vector.
+- [FMINP (scalar)](fminp_advsimd_pair.md): Floating-point minimum of pair of elements (scalar).
+- [FMINP (vector)](fminp_advsimd_vec.md): Floating-point minimum pairwise (vector).
+- [FMINV](fminv_advsimd.md): Floating-point minimum across vector.
+- [FMLA (by element)](fmla_advsimd_elt.md): Floating-point fused multiply-add to accumulator (by element).
+- [FMLA (vector)](fmla_advsimd_vec.md): Floating-point fused multiply-add to accumulator (vector).
+- [FMLAL, FMLAL2 (by element)](fmlal_advsimd_elt.md): Floating-point fused multiply-add long to accumulator (by element).
+- [FMLAL, FMLAL2 (vector)](fmlal_advsimd_vec.md): Floating-point fused multiply-add long to accumulator (vector).
+- [FMLALB, FMLALT (by element)](fmlalb_advsimd_elem.md): 8-bit floating-point multiply-add to half-precision (vector, by element).
+- [FMLALB, FMLALT (vector)](fmlalb_advsimd_vec.md): 8-bit floating-point multiply-add to half-precision (vector).
+- [FMLALLBB, FMLALLBT, FMLALLTB, FMLALLTT (by element)](fmlallbb_advsimd_elem.md): 8-bit floating-point multiply-add to single-precision (vector, by element).
+- [FMLALLBB, FMLALLBT, FMLALLTB, FMLALLTT (vector)](fmlallbb_advsimd_vec.md): 8-bit floating-point multiply-add to single-precision (vector).
+- [FMLS (by element)](fmls_advsimd_elt.md): Floating-point fused multiply-subtract from accumulator (by element).
+- [FMLS (vector)](fmls_advsimd_vec.md): Floating-point fused multiply-subtract from accumulator (vector).
+- [FMLSL, FMLSL2 (by element)](fmlsl_advsimd_elt.md): Floating-point fused multiply-subtract long from accumulator (by element).
+- [FMLSL, FMLSL2 (vector)](fmlsl_advsimd_vec.md): Floating-point fused multiply-subtract long from accumulator (vector).
+- [FMMLA (non-widening)](fmmla_advsimd_fp16fp16.md): Half-precision matrix multiply-accumulate.
+- [FMMLA (widening, 8-bit floating-point to half-precision)](fmmla_fp8fp16.md): 8-bit floating-point matrix multiply-accumulate to half-precision.
+- [FMMLA (widening, 8-bit floating-point to single-precision)](fmmla_fp8fp32.md): 8-bit floating-point matrix multiply-accumulate to single-precision.
+- [FMMLA (widening, half-precision to single-precision)](fmmla_advsimd_fp16fp32.md): Half-precision matrix multiply-accumulate to single-precision.
+- [FMOV (general)](fmov_float_gen.md): Floating-point move to or from general-purpose register without conversion.
+- [FMOV (register)](fmov_float.md): Floating-point move register without conversion.
+- [FMOV (scalar, immediate)](fmov_float_imm.md): Floating-point move immediate (scalar).
+- [FMOV (vector, immediate)](fmov_advsimd.md): Floating-point move immediate (vector).
+- [FMSUB](fmsub_float.md): Floating-point fused multiply-subtract (scalar).
+- [FMUL (by element)](fmul_advsimd_elt.md): Floating-point multiply (by element).
+- [FMUL (scalar)](fmul_float.md): Floating-point multiply (scalar).
+- [FMUL (vector)](fmul_advsimd_vec.md): Floating-point multiply (vector).
+- [FMULX](fmulx_advsimd_vec.md): Floating-point multiply extended.
+- [FMULX (by element)](fmulx_advsimd_elt.md): Floating-point multiply extended (by element).
+- [FNEG (scalar)](fneg_float.md): Floating-point negate (scalar).
+- [FNEG (vector)](fneg_advsimd.md): Floating-point negate (vector).
+- [FNMADD](fnmadd_float.md): Floating-point negated fused multiply-add (scalar).
+- [FNMSUB](fnmsub_float.md): Floating-point negated fused multiply-subtract (scalar).
+- [FNMUL (scalar)](fnmul_float.md): Floating-point multiply-negate (scalar).
+- [FRECPE](frecpe_advsimd.md): Floating-point reciprocal estimate.
+- [FRECPS](frecps_advsimd.md): Floating-point reciprocal step.
+- [FRECPX](frecpx_advsimd.md): Floating-point reciprocal exponent (scalar).
+- [FRINT32X (scalar)](frint32x_float.md): Floating-point round to 32-bit integer, using current rounding mode (scalar).
+- [FRINT32X (vector)](frint32x_advsimd.md): Floating-point round to 32-bit integer, using current rounding mode (vector).
+- [FRINT32Z (scalar)](frint32z_float.md): Floating-point round to 32-bit integer toward zero (scalar).
+- [FRINT32Z (vector)](frint32z_advsimd.md): Floating-point round to 32-bit integer toward zero (vector).
+- [FRINT64X (scalar)](frint64x_float.md): Floating-point round to 64-bit integer, using current rounding mode (scalar).
+- [FRINT64X (vector)](frint64x_advsimd.md): Floating-point round to 64-bit integer, using current rounding mode (vector).
+- [FRINT64Z (scalar)](frint64z_float.md): Floating-point round to 64-bit integer toward zero (scalar).
+- [FRINT64Z (vector)](frint64z_advsimd.md): Floating-point round to 64-bit integer toward zero (vector).
+- [FRINTA (scalar)](frinta_float.md): Floating-point round to integral, to nearest with ties to away (scalar).
+- [FRINTA (vector)](frinta_advsimd.md): Floating-point round to integral, to nearest with ties to away (vector).
+- [FRINTI (scalar)](frinti_float.md): Floating-point round to integral, using current rounding mode (scalar).
+- [FRINTI (vector)](frinti_advsimd.md): Floating-point round to integral, using current rounding mode (vector).
+- [FRINTM (scalar)](frintm_float.md): Floating-point round to integral, toward minus infinity (scalar).
+- [FRINTM (vector)](frintm_advsimd.md): Floating-point round to integral, toward minus infinity (vector).
+- [FRINTN (scalar)](frintn_float.md): Floating-point round to integral, to nearest with ties to even (scalar).
+- [FRINTN (vector)](frintn_advsimd.md): Floating-point round to integral, to nearest with ties to even (vector).
+- [FRINTP (scalar)](frintp_float.md): Floating-point round to integral, toward plus infinity (scalar).
+- [FRINTP (vector)](frintp_advsimd.md): Floating-point round to integral, toward plus infinity (vector).
+- [FRINTX (scalar)](frintx_float.md): Floating-point round to integral exact, using current rounding mode (scalar).
+- [FRINTX (vector)](frintx_advsimd.md): Floating-point round to integral exact, using current rounding mode (vector).
+- [FRINTZ (scalar)](frintz_float.md): Floating-point round to integral, toward zero (scalar).
+- [FRINTZ (vector)](frintz_advsimd.md): Floating-point round to integral, toward zero (vector).
+- [FRSQRTE](frsqrte_advsimd.md): Floating-point reciprocal square root estimate.
+- [FRSQRTS](frsqrts_advsimd.md): Floating-point reciprocal square root step.
+- [FSCALE](fscale_advsimd.md): Floating-point adjust exponent by vector.
+- [FSQRT (scalar)](fsqrt_float.md): Floating-point square root (scalar).
+- [FSQRT (vector)](fsqrt_advsimd.md): Floating-point square root (vector).
+- [FSUB (scalar)](fsub_float.md): Floating-point subtract (scalar).
+- [FSUB (vector)](fsub_advsimd.md): Floating-point subtract (vector).
+- [INS (element)](ins_advsimd_elt.md): Insert vector element from another vector element.
+- [INS (general)](ins_advsimd_gen.md): Insert vector element from general-purpose register.
+- [LD1 (multiple structures)](ld1_advsimd_mult.md): Load multiple single-element structures to one, two, three, or four registers.
+- [LD1 (single structure)](ld1_advsimd_sngl.md): Load one single-element structure to one lane of one register.
+- [LD1R](ld1r_advsimd.md): Load one single-element structure and replicate to all lanes (of one register).
+- [LD2 (multiple structures)](ld2_advsimd_mult.md): Load multiple 2-element structures to two registers.
+- [LD2 (single structure)](ld2_advsimd_sngl.md): Load single 2-element structure to one lane of two registers.
+- [LD2R](ld2r_advsimd.md): Load single 2-element structure and replicate to all lanes of two registers.
+- [LD3 (multiple structures)](ld3_advsimd_mult.md): Load multiple 3-element structures to three registers.
+- [LD3 (single structure)](ld3_advsimd_sngl.md): Load single 3-element structure to one lane of three registers.
+- [LD3R](ld3r_advsimd.md): Load single 3-element structure and replicate to all lanes of three registers.
+- [LD4 (multiple structures)](ld4_advsimd_mult.md): Load multiple 4-element structures to four registers.
+- [LD4 (single structure)](ld4_advsimd_sngl.md): Load single 4-element structure to one lane of four registers.
+- [LD4R](ld4r_advsimd.md): Load single 4-element structure and replicate to all lanes of four registers.
+- [LDAP1 (SIMD\&FP)](ldap1_advsimd_sngl.md): Load-acquire RCpc one single-element structure to one lane of one register.
+- [LDAPUR (SIMD\&FP)](ldapur_fpsimd.md): Load-acquire RCpc SIMD\&FP register (unscaled offset).
+- [LDBFADD, LDBFADDA, LDBFADDAL, LDBFADDL](ldbfadd.md): Atomic BFloat16 add.
+- [LDBFMAX, LDBFMAXA, LDBFMAXAL, LDBFMAXL](ldbfmax.md): Atomic BFloat16 maximum.
+- [LDBFMAXNM, LDBFMAXNMA, LDBFMAXNMAL, LDBFMAXNML](ldbfmaxnm.md): Atomic BFloat16 maximum number.
+- [LDBFMIN, LDBFMINA, LDBFMINAL, LDBFMINL](ldbfmin.md): Atomic BFloat16 minimum.
+- [LDBFMINNM, LDBFMINNMA, LDBFMINNMAL, LDBFMINNML](ldbfminnm.md): Atomic BFloat16 minimum number.
+- [LDFADD, LDFADDA, LDFADDAL, LDFADDL](ldfadd.md): Atomic floating-point add.
+- [LDFMAX, LDFMAXA, LDFMAXAL, LDFMAXL](ldfmax.md): Atomic floating-point maximum.
+- [LDFMAXNM, LDFMAXNMA, LDFMAXNMAL, LDFMAXNML](ldfmaxnm.md): Atomic floating-point maximum number.
+- [LDFMIN, LDFMINA, LDFMINAL, LDFMINL](ldfmin.md): Atomic floating-point minimum.
+- [LDFMINNM, LDFMINNMA, LDFMINNMAL, LDFMINNML](ldfminnm.md): Atomic floating-point minimum number.
+- [LDNP (SIMD\&FP)](ldnp_fpsimd.md): Load pair of SIMD\&FP registers, with non-temporal hint.
+- [LDP (SIMD\&FP)](ldp_fpsimd.md): Load pair of SIMD\&FP registers.
+- [LDR (immediate, SIMD\&FP)](ldr_imm_fpsimd.md): Load SIMD\&FP register (immediate offset).
+- [LDR (literal, SIMD\&FP)](ldr_lit_fpsimd.md): Load SIMD\&FP register (PC-relative literal).
+- [LDR (register, SIMD\&FP)](ldr_reg_fpsimd.md): Load SIMD\&FP register (register offset).
+- [LDTNP (SIMD\&FP)](ldtnp_fpsimd.md): Load unprivileged pair of SIMD\&FP registers, with non-temporal hint.
+- [LDTP (SIMD\&FP)](ldtp_fpsimd.md): Load unprivileged pair of SIMD\&FP registers.
+- [LDUR (SIMD\&FP)](ldur_fpsimd.md): Load SIMD\&FP register (unscaled offset).
+- [LUTI2](luti2_advsimd.md): Lookup table read with 2-bit indices.
+- [LUTI4](luti4_advsimd.md): Lookup table read with 4-bit indices.
+- [MLA (by element)](mla_advsimd_elt.md): Multiply-add to accumulator (vector, by element).
+- [MLA (vector)](mla_advsimd_vec.md): Multiply-add to accumulator (vector).
+- [MLS (by element)](mls_advsimd_elt.md): Multiply-subtract from accumulator (vector, by element).
+- [MLS (vector)](mls_advsimd_vec.md): Multiply-subtract from accumulator (vector).
+- [MOV (element)](mov_ins_advsimd_elt.md): Move vector element to another vector element: an alias of INS (element).
+- [MOV (from general)](mov_ins_advsimd_gen.md): Move general-purpose register to a vector element: an alias of INS (general).
+- [MOV (scalar)](mov_dup_advsimd_elt.md): Move vector element to scalar: an alias of DUP (element).
+- [MOV (to general)](mov_umov_advsimd.md): Move vector element to general-purpose register: an alias of UMOV.
+- [MOV (vector)](mov_orr_advsimd_reg.md): Move vector: an alias of ORR (vector, register).
+- [MOVI](movi_advsimd.md): Move immediate (vector).
+- [MUL (by element)](mul_advsimd_elt.md): Multiply (vector, by element).
+- [MUL (vector)](mul_advsimd_vec.md): Multiply (vector).
+- [MVN](mvn_not_advsimd.md): Bitwise NOT (vector): an alias of NOT.
+- [MVNI](mvni_advsimd.md): Move inverted immediate (vector).
+- [NEG (vector)](neg_advsimd.md): Negate (vector).
+- [NOT](not_advsimd.md): Bitwise NOT (vector).
+- [ORN (vector)](orn_advsimd.md): Bitwise inclusive OR NOT (vector).
+- [ORR (vector, immediate)](orr_advsimd_imm.md): Bitwise inclusive OR (vector, immediate).
+- [ORR (vector, register)](orr_advsimd_reg.md): Bitwise inclusive OR (vector, register).
+- [PMUL](pmul_advsimd.md): Polynomial multiply.
+- [PMULL, PMULL2](pmull_advsimd.md): Polynomial multiply long.
+- [RADDHN, RADDHN2](raddhn_advsimd.md): Rounding add returning high narrow.
+- [RAX1](rax1_advsimd.md): Rotate and exclusive-OR.
+- [RBIT (vector)](rbit_advsimd.md): Reverse bit order (vector).
+- [REV16 (vector)](rev16_advsimd.md): Reverse elements in 16-bit halfwords (vector).
+- [REV32 (vector)](rev32_advsimd.md): Reverse elements in 32-bit words (vector).
+- [REV64](rev64_advsimd.md): Reverse elements in 64-bit doublewords (vector).
+- [RSHRN, RSHRN2](rshrn_advsimd.md): Rounding shift right narrow (immediate).
+- [RSUBHN, RSUBHN2](rsubhn_advsimd.md): Rounding subtract returning high narrow.
+- [SABA](saba_advsimd.md): Signed absolute difference and accumulate.
+- [SABAL, SABAL2](sabal_advsimd.md): Signed absolute difference and accumulate long.
+- [SABD](sabd_advsimd.md): Signed absolute difference.
+- [SABDL, SABDL2](sabdl_advsimd.md): Signed absolute difference long.
+- [SADALP](sadalp_advsimd.md): Signed add and accumulate long pairwise.
+- [SADDL, SADDL2](saddl_advsimd.md): Signed add long (vector).
+- [SADDLP](saddlp_advsimd.md): Signed add long pairwise.
+- [SADDLV](saddlv_advsimd.md): Signed add long across vector.
+- [SADDW, SADDW2](saddw_advsimd.md): Signed add wide.
+- [SCVTF (scalar SIMD\&FP)](scvtf_sisd.md): Signed integer convert to floating-point (scalar SIMD\&FP).
+- [SCVTF (scalar, fixed-point)](scvtf_float_fix.md): Signed fixed-point convert to floating-point (scalar).
+- [SCVTF (scalar, integer)](scvtf_float_int.md): Signed integer convert to floating-point (scalar).
+- [SCVTF (vector, fixed-point)](scvtf_advsimd_fix.md): Signed fixed-point convert to floating-point (vector).
+- [SCVTF (vector, integer)](scvtf_advsimd_int.md): Signed integer convert to floating-point (vector).
+- [SDOT (by element)](sdot_advsimd_elt.md): Dot product signed arithmetic (vector, by element).
+- [SDOT (vector)](sdot_advsimd_vec.md): Dot product signed arithmetic (vector).
+- [SHA1C](sha1c_advsimd.md): SHA1 hash update (choose).
+- [SHA1H](sha1h_advsimd.md): SHA1 fixed rotate.
+- [SHA1M](sha1m_advsimd.md): SHA1 hash update (majority).
+- [SHA1P](sha1p_advsimd.md): SHA1 hash update (parity).
+- [SHA1SU0](sha1su0_advsimd.md): SHA1 schedule update 0\.
+- [SHA1SU1](sha1su1_advsimd.md): SHA1 schedule update 1\.
+- [SHA256H](sha256h_advsimd.md): SHA-256 hash update (part 1).
+- [SHA256H2](sha256h2_advsimd.md): SHA-256 hash update (part 2).
+- [SHA256SU0](sha256su0_advsimd.md): SHA-256 schedule update 0\.
+- [SHA256SU1](sha256su1_advsimd.md): SHA-256 schedule update 1\.
+- [SHA512H](sha512h_advsimd.md): SHA-512 hash update part 1\.
+- [SHA512H2](sha512h2_advsimd.md): SHA-512 hash update part 2\.
+- [SHA512SU0](sha512su0_advsimd.md): SHA-512 schedule update 0\.
+- [SHA512SU1](sha512su1_advsimd.md): SHA-512 schedule update 1\.
+- [SHADD](shadd_advsimd.md): Signed halving add.
+- [SHL](shl_advsimd.md): Shift left (immediate).
+- [SHLL, SHLL2](shll_advsimd.md): Shift left long (by element size).
+- [SHRN, SHRN2](shrn_advsimd.md): Shift right narrow (immediate).
+- [SHSUB](shsub_advsimd.md): Signed halving subtract.
+- [SLI](sli_advsimd.md): Shift left and insert (immediate).
+- [SM3PARTW1](sm3partw1_advsimd.md): SM3PARTW1.
+- [SM3PARTW2](sm3partw2_advsimd.md): SM3PARTW2.
+- [SM3SS1](sm3ss1_advsimd.md): SM3SS1.
+- [SM3TT1A](sm3tt1a_advsimd.md): SM3TT1A.
+- [SM3TT1B](sm3tt1b_advsimd.md): SM3TT1B.
+- [SM3TT2A](sm3tt2a_advsimd.md): SM3TT2A.
+- [SM3TT2B](sm3tt2b_advsimd.md): SM3TT2B.
+- [SM4E](sm4e_advsimd.md): SM4 encode.
+- [SM4EKEY](sm4ekey_advsimd.md): SM4 key.
+- [SMAX](smax_advsimd.md): Signed maximum (vector).
+- [SMAXP](smaxp_advsimd.md): Signed maximum pairwise.
+- [SMAXV](smaxv_advsimd.md): Signed maximum across vector.
+- [SMIN](smin_advsimd.md): Signed minimum (vector).
+- [SMINP](sminp_advsimd.md): Signed minimum pairwise.
+- [SMINV](sminv_advsimd.md): Signed minimum across vector.
+- [SMLAL, SMLAL2 (by element)](smlal_advsimd_elt.md): Signed multiply-add long (vector, by element).
+- [SMLAL, SMLAL2 (vector)](smlal_advsimd_vec.md): Signed multiply-add long (vector).
+- [SMLSL, SMLSL2 (by element)](smlsl_advsimd_elt.md): Signed multiply-subtract long (vector, by element).
+- [SMLSL, SMLSL2 (vector)](smlsl_advsimd_vec.md): Signed multiply-subtract long (vector).
+- [SMMLA (vector)](smmla_advsimd_vec.md): Signed 8-bit integer matrix multiply-accumulate to 32-bit integer (vector).
+- [SMOV](smov_advsimd.md): Signed move vector element to general-purpose register.
+- [SMULL, SMULL2 (by element)](smull_advsimd_elt.md): Signed multiply long (vector, by element).
+- [SMULL, SMULL2 (vector)](smull_advsimd_vec.md): Signed multiply long (vector).
+- [SQABS](sqabs_advsimd.md): Signed saturating absolute value.
+- [SQADD](sqadd_advsimd.md): Signed saturating add.
+- [SQDMLAL, SQDMLAL2 (by element)](sqdmlal_advsimd_elt.md): Signed saturating doubling multiply-add long (by element).
+- [SQDMLAL, SQDMLAL2 (vector)](sqdmlal_advsimd_vec.md): Signed saturating doubling multiply-add long.
+- [SQDMLSL, SQDMLSL2 (by element)](sqdmlsl_advsimd_elt.md): Signed saturating doubling multiply-subtract long (by element).
+- [SQDMLSL, SQDMLSL2 (vector)](sqdmlsl_advsimd_vec.md): Signed saturating doubling multiply-subtract long.
+- [SQDMULH (by element)](sqdmulh_advsimd_elt.md): Signed saturating doubling multiply returning high half (by element).
+- [SQDMULH (vector)](sqdmulh_advsimd_vec.md): Signed saturating doubling multiply returning high half.
+- [SQDMULL, SQDMULL2 (by element)](sqdmull_advsimd_elt.md): Signed saturating doubling multiply long (by element).
+- [SQDMULL, SQDMULL2 (vector)](sqdmull_advsimd_vec.md): Signed saturating doubling multiply long.
+- [SQNEG](sqneg_advsimd.md): Signed saturating negate.
+- [SQRDMLAH (by element)](sqrdmlah_advsimd_elt.md): Signed saturating rounding doubling multiply accumulate returning high half (by element).
+- [SQRDMLAH (vector)](sqrdmlah_advsimd_vec.md): Signed saturating rounding doubling multiply accumulate returning high half (vector).
+- [SQRDMLSH (by element)](sqrdmlsh_advsimd_elt.md): Signed saturating rounding doubling multiply subtract returning high half (by element).
+- [SQRDMLSH (vector)](sqrdmlsh_advsimd_vec.md): Signed saturating rounding doubling multiply subtract returning high half (vector).
+- [SQRDMULH (by element)](sqrdmulh_advsimd_elt.md): Signed saturating rounding doubling multiply returning high half (by element).
+- [SQRDMULH (vector)](sqrdmulh_advsimd_vec.md): Signed saturating rounding doubling multiply returning high half.
+- [SQRSHL](sqrshl_advsimd.md): Signed saturating rounding shift left (register).
+- [SQRSHRN, SQRSHRN2](sqrshrn_advsimd.md): Signed saturating rounded shift right narrow (immediate).
+- [SQRSHRUN, SQRSHRUN2](sqrshrun_advsimd.md): Signed saturating rounded shift right unsigned narrow (immediate).
+- [SQSHL (immediate)](sqshl_advsimd_imm.md): Signed saturating shift left (immediate).
+- [SQSHL (register)](sqshl_advsimd_reg.md): Signed saturating shift left (register).
+- [SQSHLU](sqshlu_advsimd.md): Signed saturating shift left unsigned (immediate).
+- [SQSHRN, SQSHRN2](sqshrn_advsimd.md): Signed saturating shift right narrow (immediate).
+- [SQSHRUN, SQSHRUN2](sqshrun_advsimd.md): Signed saturating shift right unsigned narrow (immediate).
+- [SQSUB](sqsub_advsimd.md): Signed saturating subtract.
+- [SQXTN, SQXTN2](sqxtn_advsimd.md): Signed saturating extract narrow.
+- [SQXTUN, SQXTUN2](sqxtun_advsimd.md): Signed saturating extract unsigned narrow.
+- [SRHADD](srhadd_advsimd.md): Signed rounding halving add.
+- [SRI](sri_advsimd.md): Shift right and insert (immediate).
+- [SRSHL](srshl_advsimd.md): Signed rounding shift left (register).
+- [SRSHR](srshr_advsimd.md): Signed rounding shift right (immediate).
+- [SRSRA](srsra_advsimd.md): Signed rounding shift right and accumulate (immediate).
+- [SSHL](sshl_advsimd.md): Signed shift left (register).
+- [SSHLL, SSHLL2](sshll_advsimd.md): Signed shift left long (immediate).
+- [SSHR](sshr_advsimd.md): Signed shift right (immediate).
+- [SSRA](ssra_advsimd.md): Signed shift right and accumulate (immediate).
+- [SSUBL, SSUBL2](ssubl_advsimd.md): Signed subtract long.
+- [SSUBW, SSUBW2](ssubw_advsimd.md): Signed subtract wide.
+- [ST1 (multiple structures)](st1_advsimd_mult.md): Store multiple single-element structures from one, two, three, or four registers.
+- [ST1 (single structure)](st1_advsimd_sngl.md): Store a single-element structure from one lane of one register.
+- [ST2 (multiple structures)](st2_advsimd_mult.md): Store multiple 2-element structures from two registers.
+- [ST2 (single structure)](st2_advsimd_sngl.md): Store single 2-element structure from one lane of two registers.
+- [ST3 (multiple structures)](st3_advsimd_mult.md): Store multiple 3-element structures from three registers.
+- [ST3 (single structure)](st3_advsimd_sngl.md): Store single 3-element structure from one lane of three registers.
+- [ST4 (multiple structures)](st4_advsimd_mult.md): Store multiple 4-element structures from four registers.
+- [ST4 (single structure)](st4_advsimd_sngl.md): Store single 4-element structure from one lane of four registers.
+- [STBFADD, STBFADDL](stbfadd.md): Atomic BFloat16 floating-point add, without return.
+- [STBFMAX, STBFMAXL](stbfmax.md): Atomic BFloat16 floating-point maximum, without return.
+- [STBFMAXNM, STBFMAXNML](stbfmaxnm.md): Atomic BFloat16 floating-point maximum number, without return.
+- [STBFMIN, STBFMINL](stbfmin.md): Atomic BFloat16 floating-point minimum, without return.
+- [STBFMINNM, STBFMINNML](stbfminnm.md): Atomic BFloat16 floating-point minimum number, without return.
+- [STFADD, STFADDL](stfadd.md): Atomic floating-point add, without return.
+- [STFMAX, STFMAXL](stfmax.md): Atomic floating-point maximum, without return.
+- [STFMAXNM, STFMAXNML](stfmaxnm.md): Atomic floating-point maximum number, without return.
+- [STFMIN, STFMINL](stfmin.md): Atomic floating-point minimum, without return.
+- [STFMINNM, STFMINNML](stfminnm.md): Atomic floating-point minimum number, without return.
+- [STL1 (SIMD\&FP)](stl1_advsimd_sngl.md): Store-release a single-element structure from one lane of one register.
+- [STLUR (SIMD\&FP)](stlur_fpsimd.md): Store-release SIMD\&FP register (unscaled offset).
+- [STNP (SIMD\&FP)](stnp_fpsimd.md): Store pair of SIMD\&FP registers, with non-temporal hint.
+- [STP (SIMD\&FP)](stp_fpsimd.md): Store pair of SIMD\&FP registers.
+- [STR (immediate, SIMD\&FP)](str_imm_fpsimd.md): Store SIMD\&FP register (immediate offset).
+- [STR (register, SIMD\&FP)](str_reg_fpsimd.md): Store SIMD\&FP register (register offset).
+- [STTNP (SIMD\&FP)](sttnp_fpsimd.md): Store unprivileged pair of SIMD\&FP registers, with non-temporal hint.
+- [STTP (SIMD\&FP)](sttp_fpsimd.md): Store unprivileged pair of SIMD\&FP registers.
+- [STUR (SIMD\&FP)](stur_fpsimd.md): Store SIMD\&FP register (unscaled offset).
+- [SUB (vector)](sub_advsimd.md): Subtract (vector).
+- [SUBHN, SUBHN2](subhn_advsimd.md): Subtract returning high narrow.
+- [SUDOT (by element)](sudot_advsimd_elt.md): Dot product with signed and unsigned integers (vector, by element).
+- [SUQADD](suqadd_advsimd.md): Signed saturating accumulate of unsigned value.
+- [SXTL, SXTL2](sxtl_sshll_advsimd.md): Signed extend long: an alias of SSHLL, SSHLL2.
+- [TBL](tbl_advsimd.md): Table vector lookup.
+- [TBX](tbx_advsimd.md): Table vector lookup extension.
+- [TRN1](trn1_advsimd.md): Transpose vectors (primary).
+- [TRN2](trn2_advsimd.md): Transpose vectors (secondary).
+- [UABA](uaba_advsimd.md): Unsigned absolute difference and accumulate.
+- [UABAL, UABAL2](uabal_advsimd.md): Unsigned absolute difference and accumulate long.
+- [UABD](uabd_advsimd.md): Unsigned absolute difference (vector).
+- [UABDL, UABDL2](uabdl_advsimd.md): Unsigned absolute difference long.
+- [UADALP](uadalp_advsimd.md): Unsigned add and accumulate long pairwise.
+- [UADDL, UADDL2](uaddl_advsimd.md): Unsigned add long (vector).
+- [UADDLP](uaddlp_advsimd.md): Unsigned add long pairwise.
+- [UADDLV](uaddlv_advsimd.md): Unsigned sum long across vector.
+- [UADDW, UADDW2](uaddw_advsimd.md): Unsigned add wide.
+- [UCVTF (scalar SIMD\&FP)](ucvtf_sisd.md): Unsigned integer convert to floating-point (scalar SIMD\&FP).
+- [UCVTF (scalar, fixed-point)](ucvtf_float_fix.md): Unsigned fixed-point convert to floating-point (scalar).
+- [UCVTF (scalar, integer)](ucvtf_float_int.md): Unsigned integer convert to floating-point (scalar).
+- [UCVTF (vector, fixed-point)](ucvtf_advsimd_fix.md): Unsigned fixed-point convert to floating-point (vector).
+- [UCVTF (vector, integer)](ucvtf_advsimd_int.md): Unsigned integer convert to floating-point (vector).
+- [UDOT (by element)](udot_advsimd_elt.md): Dot product unsigned arithmetic (vector, by element).
+- [UDOT (vector)](udot_advsimd_vec.md): Dot product unsigned arithmetic (vector).
+- [UHADD](uhadd_advsimd.md): Unsigned halving add.
+- [UHSUB](uhsub_advsimd.md): Unsigned halving subtract.
+- [UMAX](umax_advsimd.md): Unsigned maximum (vector).
+- [UMAXP](umaxp_advsimd.md): Unsigned maximum pairwise.
+- [UMAXV](umaxv_advsimd.md): Unsigned maximum across vector.
+- [UMIN](umin_advsimd.md): Unsigned minimum (vector).
+- [UMINP](uminp_advsimd.md): Unsigned minimum pairwise.
+- [UMINV](uminv_advsimd.md): Unsigned minimum across vector.
+- [UMLAL, UMLAL2 (by element)](umlal_advsimd_elt.md): Unsigned multiply-add long (vector, by element).
+- [UMLAL, UMLAL2 (vector)](umlal_advsimd_vec.md): Unsigned multiply-add long (vector).
+- [UMLSL, UMLSL2 (by element)](umlsl_advsimd_elt.md): Unsigned multiply-subtract long (vector, by element).
+- [UMLSL, UMLSL2 (vector)](umlsl_advsimd_vec.md): Unsigned multiply-subtract long (vector).
+- [UMMLA (vector)](ummla_advsimd_vec.md): Unsigned 8-bit integer matrix multiply-accumulate to 32-bit integer (vector).
+- [UMOV](umov_advsimd.md): Unsigned move vector element to general-purpose register.
+- [UMULL, UMULL2 (by element)](umull_advsimd_elt.md): Unsigned multiply long (vector, by element).
+- [UMULL, UMULL2 (vector)](umull_advsimd_vec.md): Unsigned multiply long (vector).
+- [UQADD](uqadd_advsimd.md): Unsigned saturating add.
+- [UQRSHL](uqrshl_advsimd.md): Unsigned saturating rounding shift left (register).
+- [UQRSHRN, UQRSHRN2](uqrshrn_advsimd.md): Unsigned saturating rounded shift right narrow (immediate).
+- [UQSHL (immediate)](uqshl_advsimd_imm.md): Unsigned saturating shift left (immediate).
+- [UQSHL (register)](uqshl_advsimd_reg.md): Unsigned saturating shift left (register).
+- [UQSHRN, UQSHRN2](uqshrn_advsimd.md): Unsigned saturating shift right narrow (immediate).
+- [UQSUB](uqsub_advsimd.md): Unsigned saturating subtract.
+- [UQXTN, UQXTN2](uqxtn_advsimd.md): Unsigned saturating extract narrow.
+- [URECPE](urecpe_advsimd.md): Unsigned reciprocal estimate.
+- [URHADD](urhadd_advsimd.md): Unsigned rounding halving add.
+- [URSHL](urshl_advsimd.md): Unsigned rounding shift left (register).
+- [URSHR](urshr_advsimd.md): Unsigned rounding shift right (immediate).
+- [URSQRTE](ursqrte_advsimd.md): Unsigned reciprocal square root estimate.
+- [URSRA](ursra_advsimd.md): Unsigned rounding shift right and accumulate (immediate).
+- [USDOT (by element)](usdot_advsimd_elt.md): Dot product with unsigned and signed integers (vector, by element).
+- [USDOT (vector)](usdot_advsimd_vec.md): Dot product with unsigned and signed integers (vector).
+- [USHL](ushl_advsimd.md): Unsigned shift left (register).
+- [USHLL, USHLL2](ushll_advsimd.md): Unsigned shift left long (immediate).
+- [USHR](ushr_advsimd.md): Unsigned shift right (immediate).
+- [USMMLA (vector)](usmmla_advsimd_vec.md): Unsigned and signed 8-bit integer matrix multiply-accumulate to 32-bit integer (vector).
+- [USQADD](usqadd_advsimd.md): Unsigned saturating accumulate of signed value.
+- [USRA](usra_advsimd.md): Unsigned shift right and accumulate (immediate).
+- [USUBL, USUBL2](usubl_advsimd.md): Unsigned subtract long.
+- [USUBW, USUBW2](usubw_advsimd.md): Unsigned subtract wide.
+- [UXTL, UXTL2](uxtl_ushll_advsimd.md): Unsigned extend long: an alias of USHLL, USHLL2.
+- [UZP1](uzp1_advsimd.md): Unzip vectors (primary).
+- [UZP2](uzp2_advsimd.md): Unzip vectors (secondary).
+- [XAR](xar_advsimd.md): Exclusive-OR and rotate.
+- [XTN, XTN2](xtn_advsimd.md): Extract narrow.
+- [ZIP1](zip1_advsimd.md): Zip vectors (primary).
+- [ZIP2](zip2_advsimd.md): Zip vectors (secondary).

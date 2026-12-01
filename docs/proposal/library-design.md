@@ -236,7 +236,9 @@ listed so the owner can see what Q5 and Q10 mean in practice.
 ### E. References
 
 C, C++, Rust, Go, Assembly (Cortex-M Thumb-2, RISC-V, x86-64, AArch64),
-Verilog, Python, shell and Lua: each converted from `reference/*.md`,
+Verilog, Python, shell and Lua. AArch64 pages link each instruction and
+system register to `library/arm-reference/` (charter A10), converted at build
+time like the Secret Knowledge chapters. The language pages are converted from `reference/*.md`,
 expanded with templates, and linked to the full manuals on the shelf (Rust
 1.95 docs, cppreference, Go spec, Python docs).
 
@@ -267,7 +269,7 @@ Each set follows its tool's own format, so the real tool runs it (Q11).
 
 * **Standalone first.** `python3 -B library/src/build.py` builds `library/site/` on any machine with Python 3. The larger project uses that folder.
 * **NixOS.** One package builds the site and runs the checks. The pinned documents are a separate package that fetches each file by its SHA256, so a dead URL never blocks a system update (Goldfish M5). Neither is ever pushed to a public binary cache.
-* **Local-only material stays local.** Items listed under "Local only" in INVENTORY.md (today the AArch64 reference archive) live only in the ignored mirror. If the builder renders them for reading, it writes to an ignored folder, never to `site/`, never into a package, and `--check` fails if any of their files appear in committed output.
+* **Local-only material stays local.** Personal-use documents and anything else without a licence to share live only in the ignored mirror. If the builder renders them for reading, it writes to an ignored folder, never to `site/`, never into a package, and `--check` fails if any of their files appear in committed output.
 * **A stable path.** Pages open from a fixed path or address, never from a `/nix/store` path, so bookmarks and progress survive rebuilds (decision L1).
 * **Checks run by `build.py --check`.** Pages match the source; every internal link resolves; no page loads anything from the network; the script hash matches; question ids are unique and not retired; every equation has its use, example and something to try; every question has an answer, at least one hint and a worked solution; and every page reads correctly without the script.
 * **Checks needing toolchains** (`--check-code`): code samples compile; Verilog samples simulate; `rustlings dev check` passes; every Go and Verilog solution passes.

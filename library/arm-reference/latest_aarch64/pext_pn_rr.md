@@ -1,0 +1,63 @@
+# PEXT (predicate) — Predicate extract from predicate-as-counter
+
+[Archive index](../README.md) · [SVE instructions](sveindex.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/pext_pn_rr.html)
+
+This instruction converts the source predicate-as-counter into a four register wide predicate-as-mask, and copies the portion of the mask value selected by the portion index to the destination predicate register. A portion corresponds to a one predicate register fraction of the wider predicate-as-mask value.
+
+### SVE2 class (FEAT_SME2 || FEAT_SVE2p1)
+
+| 31..29 | 28..25 | 24 | 23..22 | 21 | 20..16 | 15..14 | 13..11 | 10 | 9..8 | 7..5 | 4 | 3..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 001 | 0010 | 1 | size | 1 | 00000 | 01 | 110 | 0 | imm2 | PNn | 1 | Pd |
+
+#### Encoding
+
+```asm
+PEXT <Pd>.<T>, <PNn>[<imm>]
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_SME2) && !IsFeatureImplemented(FEAT_SVE2p1) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 8 << UInt(size);
+let n : integer = UInt('1'::PNn);
+let d : integer = UInt(Pd);
+let part : integer = UInt(imm2);
+```
+
+## Assembler Symbols
+
+- **`<Pd>`**: Is the name of the destination scalable predicate register, encoded in the "Pd" field.
+- **`<T>`**: Is the size specifier, encoded in "size":
+
+  | size | \<T\> |
+  | --- | --- |
+  | 00 | B |
+  | 01 | H |
+  | 10 | S |
+  | 11 | D |
+- **`<PNn>`**: Is the name of the first source scalable predicate register PN8-PN15, with predicate-as-counter encoding, encoded as "PNn" plus 8.
+- **`<imm>`**: Is the portion index, in the range 0 to 3, encoded in the "imm2" field.
+
+## Operation
+
+```asl
+if IsFeatureImplemented(FEAT_SVE2p1) then CheckSVEEnabled(); else CheckStreamingSVEEnabled(); end;
+let VL : integer{} = CurrentVL();
+let PL : integer{} = VL DIV 8;
+let elements : integer = VL DIV esize;
+let pred : bits(PL) = P{}(n);
+let mask : bits(PL*4) = CounterToPredicate{}(pred[15:0]);
+var result : bits(PL);
+let psize : integer{} = esize DIV 8;
+
+for e = 0 to elements-1 do
+    let pbit : bit = PredicateElement{PL*4}(mask, part * elements + e, esize);
+    result[e*:psize] = ZeroExtend{psize}(pbit);
+end;
+
+P{PL}(d) = result;
+```

@@ -1,0 +1,726 @@
+# External registers
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/ext_alpha_index.html)
+
+- [AMCFGR](amu.amcfgr.md): Activity Monitors Configuration Register
+- [AMCGCR](amu.amcgcr.md): Activity Monitors Counter Group Configuration Register
+- [AMCIDR0](amu.amcidr0.md): Activity Monitors Component Identification Register 0
+- [AMCIDR1](amu.amcidr1.md): Activity Monitors Component Identification Register 1
+- [AMCIDR2](amu.amcidr2.md): Activity Monitors Component Identification Register 2
+- [AMCIDR3](amu.amcidr3.md): Activity Monitors Component Identification Register 3
+- [AMCNTEN](amu.amcnten.md): Activity Monitors Count Set and Clear Register
+- [AMCNTENCLR](amu.amcntenclr.md): Activity Monitors Count Enable Clear Register
+- [AMCNTENCLR0](amu.amcntenclr0.md): Activity Monitors Count Enable Clear Register 0
+- [AMCNTENCLR1](amu.amcntenclr1.md): Activity Monitors Count Enable Clear Register 1
+- [AMCNTENSET](amu.amcntenset.md): Activity Monitors Count Enable Set Register
+- [AMCNTENSET0](amu.amcntenset0.md): Activity Monitors Count Enable Set Register 0
+- [AMCNTENSET1](amu.amcntenset1.md): Activity Monitors Count Enable Set Register 1
+- [AMCR](amu.amcr.md): Activity Monitors Control Register
+- [AMDEVAFF](amu.amdevaff.md): Activity Monitors Device Affinity Register
+- [AMDEVAFF0](amu.amdevaff0.md): Activity Monitors Device Affinity Register 0
+- [AMDEVAFF1](amu.amdevaff1.md): Activity Monitors Device Affinity Register 1
+- [AMDEVARCH](amu.amdevarch.md): Activity Monitors Device Architecture Register
+- [AMDEVTYPE](amu.amdevtype.md): Activity Monitors Device Type Register
+- [AMEVCNTR0\<n\>](amu.amevcntr0n.md): Activity Monitors Event Counter Registers 0
+- [AMEVCNTR1\<n\>](amu.amevcntr1n.md): Activity Monitors Event Counter Registers 1
+- [AMEVTYPER0\<n\>](amu.amevtyper0n.md): Activity Monitors Event Type Registers 0
+- [AMEVTYPER1\<n\>](amu.amevtyper1n.md): Activity Monitors Event Type Registers 1
+- [AMIIDR](amu.amiidr.md): Activity Monitors Implementation Identification Register
+- [AMPIDR0](amu.ampidr0.md): Activity Monitors Peripheral Identification Register 0
+- [AMPIDR1](amu.ampidr1.md): Activity Monitors Peripheral Identification Register 1
+- [AMPIDR2](amu.ampidr2.md): Activity Monitors Peripheral Identification Register 2
+- [AMPIDR3](amu.ampidr3.md): Activity Monitors Peripheral Identification Register 3
+- [AMPIDR4](amu.ampidr4.md): Activity Monitors Peripheral Identification Register 4
+- [AMPIDR5](amu.ampidr5.md): Activity Monitors Peripheral Identification Register 5
+- [AMPIDR6](amu.ampidr6.md): Activity Monitors Peripheral Identification Register 6
+- [AMPIDR7](amu.ampidr7.md): Activity Monitors Peripheral Identification Register 7
+- [AMROOTCR](amu.amrootcr.md): Activity Monitors Root Control Register
+- [AMSCR](amu.amscr.md): Activity Monitors Secure Control Register
+- [ASICCTL](ext-asicctl.md): CTI External Multiplexer Control register
+- [CNTACR\<n\>](ext-cntacrn.md): Counter-timer Access Control Registers
+- [CNTCR](ext-cntcr.md): Counter Control Register
+- [CNTCV](ext-cntcv.md): Counter Count Value register
+- [CNTEL0ACR](ext-cntel0acr.md): Counter-timer EL0 Access Control Register
+- [CNTFID0](ext-cntfid0.md): Counter Frequency ID
+- [CNTFID\<n\>](ext-cntfidn.md): Counter Frequency IDs, n \> 0
+- [CNTFRQ](ext-cntfrq.md): Counter-timer Frequency
+- [CNTID](ext-cntid.md): Counter Identification Register
+- [CNTNSAR](ext-cntnsar.md): Counter-timer Non-secure Access Register
+- [CNTPCT](ext-cntpct.md): Counter-timer Physical Count
+- [CNTP_CTL](ext-cntp_ctl.md): Counter-timer Physical Timer Control
+- [CNTP_CVAL](ext-cntp_cval.md): Counter-timer Physical Timer CompareValue
+- [CNTP_TVAL](ext-cntp_tval.md): Counter-timer Physical Timer TimerValue
+- [CNTSCR](ext-cntscr.md): Counter Scale Register
+- [CNTSR](ext-cntsr.md): Counter Status Register
+- [CNTTIDR](ext-cnttidr.md): Counter-timer Timer ID Register
+- [CNTVCT](ext-cntvct.md): Counter-timer Virtual Count
+- [CNTVOFF](ext-cntvoff.md): Counter-timer Virtual Offset
+- [CNTVOFF\<n\>](ext-cntvoffn.md): Counter-timer Virtual Offsets
+- [CNTV_CTL](ext-cntv_ctl.md): Counter-timer Virtual Timer Control
+- [CNTV_CVAL](ext-cntv_cval.md): Counter-timer Virtual Timer CompareValue
+- [CNTV_TVAL](ext-cntv_tval.md): Counter-timer Virtual Timer TimerValue
+- [CTIAPPCLEAR](ext-ctiappclear.md): CTI Application Trigger Clear register
+- [CTIAPPPULSE](ext-ctiapppulse.md): CTI Application Pulse register
+- [CTIAPPSET](ext-ctiappset.md): CTI Application Trigger Set register
+- [CTIAUTHSTATUS](ext-ctiauthstatus.md): CTI Authentication Status register
+- [CTICHINSTATUS](ext-ctichinstatus.md): CTI Channel In Status register
+- [CTICHOUTSTATUS](ext-ctichoutstatus.md): CTI Channel Out Status register
+- [CTICIDR0](ext-cticidr0.md): CTI Component Identification Register 0
+- [CTICIDR1](ext-cticidr1.md): CTI Component Identification Register 1
+- [CTICIDR2](ext-cticidr2.md): CTI Component Identification Register 2
+- [CTICIDR3](ext-cticidr3.md): CTI Component Identification Register 3
+- [CTICLAIMCLR](ext-cticlaimclr.md): CTI CLAIM Tag Clear register
+- [CTICLAIMSET](ext-cticlaimset.md): CTI CLAIM Tag Set register
+- [CTICONTROL](ext-cticontrol.md): CTI Control register
+- [CTIDEVAFF0](ext-ctidevaff0.md): CTI Device Affinity register 0
+- [CTIDEVAFF1](ext-ctidevaff1.md): CTI Device Affinity register 1
+- [CTIDEVARCH](ext-ctidevarch.md): CTI Device Architecture register
+- [CTIDEVCTL](ext-ctidevctl.md): CTI Device Control register
+- [CTIDEVID](ext-ctidevid.md): CTI Device ID register 0
+- [CTIDEVID1](ext-ctidevid1.md): CTI Device ID register 1
+- [CTIDEVID2](ext-ctidevid2.md): CTI Device ID register 2
+- [CTIDEVTYPE](ext-ctidevtype.md): CTI Device Type register
+- [CTIGATE](ext-ctigate.md): CTI Channel Gate Enable register
+- [CTIINEN\<n\>](ext-ctiinenn.md): CTI Input Trigger to Output Channel Enable registers
+- [CTIINTACK](ext-ctiintack.md): CTI Output Trigger Acknowledge register
+- [CTIITCTRL](ext-ctiitctrl.md): CTI Integration mode Control register
+- [CTILAR](ext-ctilar.md): CTI Lock Access Register
+- [CTILSR](ext-ctilsr.md): CTI Lock Status Register
+- [CTIOUTEN\<n\>](ext-ctioutenn.md): CTI Input Channel to Output Trigger Enable registers
+- [CTIPIDR0](ext-ctipidr0.md): CTI Peripheral Identification Register 0
+- [CTIPIDR1](ext-ctipidr1.md): CTI Peripheral Identification Register 1
+- [CTIPIDR2](ext-ctipidr2.md): CTI Peripheral Identification Register 2
+- [CTIPIDR3](ext-ctipidr3.md): CTI Peripheral Identification Register 3
+- [CTIPIDR4](ext-ctipidr4.md): CTI Peripheral Identification Register 4
+- [CTIPIDR5](ext-ctipidr5.md): CTI Peripheral Identification Register 5
+- [CTIPIDR6](ext-ctipidr6.md): CTI Peripheral Identification Register 6
+- [CTIPIDR7](ext-ctipidr7.md): CTI Peripheral Identification Register 7
+- [CTITRIGINSTATUS](ext-ctitriginstatus.md): CTI Trigger In Status register
+- [CTITRIGOUTSTATUS](ext-ctitrigoutstatus.md): CTI Trigger Out Status register
+- [CounterID\<n\>](ext-counteridn.md): Counter ID registers
+- [DBGAUTHSTATUS_EL1](ext-dbgauthstatus_el1.md): Debug Authentication Status Register
+- [DBGBCR\<n\>_EL1](ext-dbgbcrn_el1.md): Debug Breakpoint Control Registers
+- [DBGBVR\<n\>_EL1](ext-dbgbvrn_el1.md): Debug Breakpoint Value Registers
+- [DBGCLAIMCLR_EL1](ext-dbgclaimclr_el1.md): Debug CLAIM Tag Clear Register
+- [DBGCLAIMSET_EL1](ext-dbgclaimset_el1.md): Debug CLAIM Tag Set Register
+- [DBGDTRRX_EL0](ext-dbgdtrrx_el0.md): Debug Data Transfer Register, Receive
+- [DBGDTRTX_EL0](ext-dbgdtrtx_el0.md): Debug Data Transfer Register, Transmit
+- [DBGWCR\<n\>_EL1](ext-dbgwcrn_el1.md): Debug Watchpoint Control Registers
+- [DBGWVR\<n\>_EL1](ext-dbgwvrn_el1.md): Debug Watchpoint Value Registers
+- [EDAA32PFR](ext-edaa32pfr.md): External Debug Auxiliary Processor Feature Register
+- [EDACR](ext-edacr.md): External Debug Auxiliary Control Register
+- [EDCIDR0](ext-edcidr0.md): External Debug Component Identification Register 0
+- [EDCIDR1](ext-edcidr1.md): External Debug Component Identification Register 1
+- [EDCIDR2](ext-edcidr2.md): External Debug Component Identification Register 2
+- [EDCIDR3](ext-edcidr3.md): External Debug Component Identification Register 3
+- [EDCIDSR](ext-edcidsr.md): External Debug Context ID Sample Register
+- [EDDEVAFF0](ext-eddevaff0.md): External Debug Device Affinity register 0
+- [EDDEVAFF1](ext-eddevaff1.md): External Debug Device Affinity register 1
+- [EDDEVARCH](ext-eddevarch.md): External Debug Device Architecture Register
+- [EDDEVID](ext-eddevid.md): External Debug Device ID register 0
+- [EDDEVID1](ext-eddevid1.md): External Debug Device ID Register 1
+- [EDDEVID2](ext-eddevid2.md): External Debug Device ID register 2
+- [EDDEVTYPE](ext-eddevtype.md): External Debug Device Type register
+- [EDDFR](ext-eddfr.md): External Debug Feature Register
+- [EDDFR1](ext-eddfr1.md): External Debug Feature Register 1
+- [EDDFR2](ext-eddfr2.md): External Debug Feature Register 2
+- [EDECCR](ext-edeccr.md): External Debug Exception Catch Control Register
+- [EDECR](ext-edecr.md): External Debug Execution Control Register
+- [EDESR](ext-edesr.md): External Debug Event Status Register
+- [EDHSR](ext-edhsr.md): External Debug Halting Syndrome Register
+- [EDITCTRL](ext-editctrl.md): External Debug Integration mode Control register
+- [EDITR](ext-editr.md): External Debug Instruction Transfer Register
+- [EDLAR](ext-edlar.md): External Debug Lock Access Register
+- [EDLSR](ext-edlsr.md): External Debug Lock Status Register
+- [EDPCSR](ext-edpcsr.md): External Debug Program Counter Sample Register
+- [EDPFR](ext-edpfr.md): External Debug Processor Feature Register
+- [EDPIDR0](ext-edpidr0.md): External Debug Peripheral Identification Register 0
+- [EDPIDR1](ext-edpidr1.md): External Debug Peripheral Identification Register 1
+- [EDPIDR2](ext-edpidr2.md): External Debug Peripheral Identification Register 2
+- [EDPIDR3](ext-edpidr3.md): External Debug Peripheral Identification Register 3
+- [EDPIDR4](ext-edpidr4.md): External Debug Peripheral Identification Register 4
+- [EDPIDR5](ext-edpidr5.md): External Debug Peripheral Identification Register 5
+- [EDPIDR6](ext-edpidr6.md): External Debug Peripheral Identification Register 6
+- [EDPIDR7](ext-edpidr7.md): External Debug Peripheral Identification Register 7
+- [EDPRCR](ext-edprcr.md): External Debug Power/Reset Control Register
+- [EDPRSR](ext-edprsr.md): External Debug Processor Status Register
+- [EDRCR](ext-edrcr.md): External Debug Reserve Control Register
+- [EDSCR](ext-edscr.md): External Debug Status and Control Register
+- [EDSCR2](ext-edscr2.md): External Debug Status and Control Register 2
+- [EDVIDSR](ext-edvidsr.md): External Debug Virtual Context Sample Register
+- [EDWAR](ext-edwar.md): External Debug Watchpoint Address Register
+- [ERR\<n\>ADDR](ext-errnaddr.md): Error Record \<n\> Address Register
+- [ERR\<n\>CTLR](ext-errnctlr.md): Error Record \<n\> Control Register
+- [ERR\<n\>FR](ext-errnfr.md): Error Record \<n\> Feature Register
+- [ERR\<n\>MISC0](ext-errnmisc0.md): Error Record \<n\> Miscellaneous Register 0
+- [ERR\<n\>MISC1](ext-errnmisc1.md): Error Record \<n\> Miscellaneous Register 1
+- [ERR\<n\>MISC2](ext-errnmisc2.md): Error Record \<n\> Miscellaneous Register 2
+- [ERR\<n\>MISC3](ext-errnmisc3.md): Error Record \<n\> Miscellaneous Register 3
+- [ERR\<n\>PFGCDN](ext-errnpfgcdn.md): Error Record \<n\> Pseudo-fault Generation Countdown Register
+- [ERR\<n\>PFGCTL](ext-errnpfgctl.md): Error Record \<n\> Pseudo-fault Generation Control Register
+- [ERR\<n\>PFGF](ext-errnpfgf.md): Error Record \<n\> Pseudo-fault Generation Feature Register
+- [ERR\<n\>STATUS](ext-errnstatus.md): Error Record \<n\> Primary Status Register
+- [ERRACR](ext-erracr.md): Access Control Register
+- [ERRCIDR0](ext-errcidr0.md): Component Identification Register 0
+- [ERRCIDR1](ext-errcidr1.md): Component Identification Register 1
+- [ERRCIDR2](ext-errcidr2.md): Component Identification Register 2
+- [ERRCIDR3](ext-errcidr3.md): Component Identification Register 3
+- [ERRCRICR0](ext-errcricr0.md): Critical Error Interrupt Configuration Register 0
+- [ERRCRICR1](ext-errcricr1.md): Critical Error Interrupt Configuration Register 1
+- [ERRCRICR2](ext-errcricr2.md): Critical Error Interrupt Configuration Register 2
+- [ERRDEVAFF](ext-errdevaff.md): Device Affinity Register
+- [ERRDEVARCH](ext-errdevarch.md): Device Architecture Register
+- [ERRDEVID](ext-errdevid.md): Device Configuration Register
+- [ERRERICR0](ext-errericr0.md): Error Recovery Interrupt Configuration Register 0
+- [ERRERICR1](ext-errericr1.md): Error Recovery Interrupt Configuration Register 1
+- [ERRERICR2](ext-errericr2.md): Error Recovery Interrupt Configuration Register 2
+- [ERRFHICR0](ext-errfhicr0.md): Fault Handling Interrupt Configuration Register 0
+- [ERRFHICR1](ext-errfhicr1.md): Fault Handling Interrupt Configuration Register 1
+- [ERRFHICR2](ext-errfhicr2.md): Fault Handling Interrupt Configuration Register 2
+- [ERRGSR\<m\>](ext-errgsrm.md): Error Group \<m\> Status Register
+- [ERRIIDR](ext-erriidr.md): Implementation Identification Register
+- [ERRIMPDEF\<m\>](ext-errimpdefm.md): IMPLEMENTATION DEFINED Register \<m\>
+- [ERRIRQCR\<m\>](ext-errirqcrm.md): Generic Error Interrupt Configuration Register \<m\>
+- [ERRIRQSR](ext-errirqsr.md): Error Interrupt Status Register
+- [ERRPIDR0](ext-errpidr0.md): Peripheral Identification Register 0
+- [ERRPIDR1](ext-errpidr1.md): Peripheral Identification Register 1
+- [ERRPIDR2](ext-errpidr2.md): Peripheral Identification Register 2
+- [ERRPIDR3](ext-errpidr3.md): Peripheral Identification Register 3
+- [ERRPIDR4](ext-errpidr4.md): Peripheral Identification Register 4
+- [GICC_ABPR](ext-gicc_abpr.md): CPU Interface Aliased Binary Point Register
+- [GICC_AEOIR](ext-gicc_aeoir.md): CPU Interface Aliased End Of Interrupt Register
+- [GICC_AHPPIR](ext-gicc_ahppir.md): CPU Interface Aliased Highest Priority Pending Interrupt Register
+- [GICC_AIAR](ext-gicc_aiar.md): CPU Interface Aliased Interrupt Acknowledge Register
+- [GICC_APR\<n\>](ext-gicc_aprn.md): CPU Interface Active Priorities Registers
+- [GICC_BPR](ext-gicc_bpr.md): CPU Interface Binary Point Register
+- [GICC_CTLR](ext-gicc_ctlr.md): CPU Interface Control Register
+- [GICC_DIR](ext-gicc_dir.md): CPU Interface Deactivate Interrupt Register
+- [GICC_EOIR](ext-gicc_eoir.md): CPU Interface End Of Interrupt Register
+- [GICC_HPPIR](ext-gicc_hppir.md): CPU Interface Highest Priority Pending Interrupt Register
+- [GICC_IAR](ext-gicc_iar.md): CPU Interface Interrupt Acknowledge Register
+- [GICC_IIDR](ext-gicc_iidr.md): CPU Interface Identification Register
+- [GICC_NSAPR\<n\>](ext-gicc_nsaprn.md): CPU Interface Non-secure Active Priorities Registers
+- [GICC_PMR](ext-gicc_pmr.md): CPU Interface Priority Mask Register
+- [GICC_RPR](ext-gicc_rpr.md): CPU Interface Running Priority Register
+- [GICC_STATUSR](ext-gicc_statusr.md): CPU Interface Status Register
+- [GICD_CLRSPI_NSR](ext-gicd_clrspi_nsr.md): Clear Non-secure SPI Pending Register
+- [GICD_CLRSPI_SR](ext-gicd_clrspi_sr.md): Clear Secure SPI Pending Register
+- [GICD_CPENDSGIR\<n\>](ext-gicd_cpendsgirn.md): SGI Clear-Pending Registers
+- [GICD_CTLR](ext-gicd_ctlr.md): Distributor Control Register
+- [GICD_ICACTIVER\<n\>](ext-gicd_icactivern.md): Interrupt Clear-Active Registers
+- [GICD_ICACTIVER\<n\>E](ext-gicd_icactiverne.md): Interrupt Clear-Active Registers (Extended SPI range)
+- [GICD_ICENABLER\<n\>](ext-gicd_icenablern.md): Interrupt Clear-Enable Registers
+- [GICD_ICENABLER\<n\>E](ext-gicd_icenablerne.md): Interrupt Clear-Enable Registers
+- [GICD_ICFGR\<n\>](ext-gicd_icfgrn.md): Interrupt Configuration Registers
+- [GICD_ICFGR\<n\>E](ext-gicd_icfgrne.md): Interrupt Configuration Registers (Extended SPI Range)
+- [GICD_ICPENDR\<n\>](ext-gicd_icpendrn.md): Interrupt Clear-Pending Registers
+- [GICD_ICPENDR\<n\>E](ext-gicd_icpendrne.md): Interrupt Clear-Pending Registers (Extended SPI range)
+- [GICD_IGROUPR\<n\>](ext-gicd_igrouprn.md): Interrupt Group Registers
+- [GICD_IGROUPR\<n\>E](ext-gicd_igrouprne.md): Interrupt Group Registers (Extended SPI range)
+- [GICD_IGRPMODR\<n\>](ext-gicd_igrpmodrn.md): Interrupt Group Modifier Registers
+- [GICD_IGRPMODR\<n\>E](ext-gicd_igrpmodrne.md): Interrupt Group Modifier Registers (Extended SPI range)
+- [GICD_IIDR](ext-gicd_iidr.md): Distributor Implementer Identification Register
+- [GICD_INMIR\<n\>](ext-gicd_inmirn.md): Non-maskable Interrupt Registers, x \= 0 to 31
+- [GICD_INMIR\<n\>E](ext-gicd_inmirne.md): Non-maskable Interrupt Registers for Extended SPIs, x \= 0 to 31
+- [GICD_IPRIORITYR\<n\>](ext-gicd_ipriorityrn.md): Interrupt Priority Registers
+- [GICD_IPRIORITYR\<n\>E](ext-gicd_ipriorityrne.md): Interrupt Priority Registers (Extended SPI range)
+- [GICD_IROUTER\<n\>](ext-gicd_iroutern.md): Interrupt Routing Registers
+- [GICD_IROUTER\<n\>E](ext-gicd_irouterne.md): Interrupt Routing Registers (Extended SPI Range)
+- [GICD_ISACTIVER\<n\>](ext-gicd_isactivern.md): Interrupt Set-Active Registers
+- [GICD_ISACTIVER\<n\>E](ext-gicd_isactiverne.md): Interrupt Set-Active Registers (Extended SPI range)
+- [GICD_ISENABLER\<n\>](ext-gicd_isenablern.md): Interrupt Set-Enable Registers
+- [GICD_ISENABLER\<n\>E](ext-gicd_isenablerne.md): Interrupt Set-Enable Registers
+- [GICD_ISPENDR\<n\>](ext-gicd_ispendrn.md): Interrupt Set-Pending Registers
+- [GICD_ISPENDR\<n\>E](ext-gicd_ispendrne.md): Interrupt Set-Pending Registers (Extended SPI range)
+- [GICD_ITARGETSR\<n\>](ext-gicd_itargetsrn.md): Interrupt Processor Targets Registers
+- [GICD_NSACR\<n\>](ext-gicd_nsacrn.md): Non-secure Access Control Registers
+- [GICD_NSACR\<n\>E](ext-gicd_nsacrne.md): Non-secure Access Control Registers
+- [GICD_PIDR0](ext-gicd_pidr0.md): Distributor Peripheral Identification Register 0
+- [GICD_PIDR1](ext-gicd_pidr1.md): Distributor Peripheral Identification Register 1
+- [GICD_PIDR2](ext-gicd_pidr2.md): Distributor Peripheral Identification Register 1
+- [GICD_PIDR3](ext-gicd_pidr3.md): Distributor Peripheral Identification Register 3
+- [GICD_PIDR4](ext-gicd_pidr4.md): Distributor Peripheral Identification Register 4
+- [GICD_PIDR5](ext-gicd_pidr5.md): Distributor Peripheral Identification Register 5
+- [GICD_PIDR6](ext-gicd_pidr6.md): Distributor Peripheral Identification Register 6
+- [GICD_PIDR7](ext-gicd_pidr7.md): Distributor Peripheral Identification Register 7
+- [GICD_SETSPI_NSR](ext-gicd_setspi_nsr.md): Set Non-secure SPI Pending Register
+- [GICD_SETSPI_SR](ext-gicd_setspi_sr.md): Set Secure SPI Pending Register
+- [GICD_SGIR](ext-gicd_sgir.md): Software Generated Interrupt Register
+- [GICD_SPENDSGIR\<n\>](ext-gicd_spendsgirn.md): SGI Set-Pending Registers
+- [GICD_STATUSR](ext-gicd_statusr.md): Error Reporting Status Register
+- [GICD_TYPER](ext-gicd_typer.md): Interrupt Controller Type Register
+- [GICD_TYPER2](ext-gicd_typer2.md): Interrupt Controller Type Register 2
+- [GICH_APR\<n\>](ext-gich_aprn.md): Active Priorities Registers
+- [GICH_EISR](ext-gich_eisr.md): End Interrupt Status Register
+- [GICH_ELRSR](ext-gich_elrsr.md): Empty List Register Status Register
+- [GICH_HCR](ext-gich_hcr.md): Hypervisor Control Register
+- [GICH_LR\<n\>](ext-gich_lrn.md): List Registers
+- [GICH_MISR](ext-gich_misr.md): Maintenance Interrupt Status Register
+- [GICH_VMCR](ext-gich_vmcr.md): Virtual Machine Control Register
+- [GICH_VTR](ext-gich_vtr.md): Virtual Type Register
+- [GICM_CLRSPI_NSR](ext-gicm_clrspi_nsr.md): Clear Non-secure SPI Pending Register
+- [GICM_CLRSPI_SR](ext-gicm_clrspi_sr.md): Clear Secure SPI Pending Register
+- [GICM_IIDR](ext-gicm_iidr.md): Distributor Implementer Identification Register
+- [GICM_SETSPI_NSR](ext-gicm_setspi_nsr.md): Set Non-secure SPI Pending Register
+- [GICM_SETSPI_SR](ext-gicm_setspi_sr.md): Set Secure SPI Pending Register
+- [GICM_TYPER](ext-gicm_typer.md): Distributor MSI Type Register
+- [GICR_CIDR0](ext-gicr_cidr0.md): Redistributor Component Identification Register 0
+- [GICR_CIDR1](ext-gicr_cidr1.md): Redistributor Component Identification Register 1
+- [GICR_CIDR2](ext-gicr_cidr2.md): Redistributor Component Identification Register 2
+- [GICR_CIDR3](ext-gicr_cidr3.md): Redistributor Component Identification Register 3
+- [GICR_CLRLPIR](ext-gicr_clrlpir.md): Clear LPI Pending Register
+- [GICR_CTLR](ext-gicr_ctlr.md): Redistributor Control Register
+- [GICR_ICACTIVER0](ext-gicr_icactiver0.md): Interrupt Clear-Active Register 0
+- [GICR_ICACTIVER\<n\>E](ext-gicr_icactiverne.md): Interrupt Clear-Active Registers
+- [GICR_ICENABLER0](ext-gicr_icenabler0.md): Interrupt Clear-Enable Register 0
+- [GICR_ICENABLER\<n\>E](ext-gicr_icenablerne.md): Interrupt Clear-Enable Registers
+- [GICR_ICFGR0](ext-gicr_icfgr0.md): Interrupt Configuration Register 0
+- [GICR_ICFGR1](ext-gicr_icfgr1.md): Interrupt Configuration Register 1
+- [GICR_ICFGR\<n\>E](ext-gicr_icfgrne.md): Interrupt configuration registers
+- [GICR_ICPENDR0](ext-gicr_icpendr0.md): Interrupt Clear-Pending Register 0
+- [GICR_ICPENDR\<n\>E](ext-gicr_icpendrne.md): Interrupt Clear-Pending Registers
+- [GICR_IGROUPR0](ext-gicr_igroupr0.md): Interrupt Group Register 0
+- [GICR_IGROUPR\<n\>E](ext-gicr_igrouprne.md): Interrupt Group Registers
+- [GICR_IGRPMODR0](ext-gicr_igrpmodr0.md): Interrupt Group Modifier Register 0
+- [GICR_IGRPMODR\<n\>E](ext-gicr_igrpmodrne.md): Interrupt Group Modifier Registers
+- [GICR_IIDR](ext-gicr_iidr.md): Redistributor Implementer Identification Register
+- [GICR_INMIR0](ext-gicr_inmir0.md): Non-maskable Interrupt Register 0
+- [GICR_INMIR\<n\>E](ext-gicr_inmirne.md): Non-maskable Interrupt Registers for Extended PPIs
+- [GICR_INVALLR](ext-gicr_invallr.md): Redistributor Invalidate All Register
+- [GICR_INVLPIR](ext-gicr_invlpir.md): Redistributor Invalidate LPI Register
+- [GICR_IPRIORITYR\<n\>](ext-gicr_ipriorityrn.md): Interrupt Priority Registers
+- [GICR_IPRIORITYR\<n\>E](ext-gicr_ipriorityrne.md): Interrupt Priority Registers (extended PPI range)
+- [GICR_ISACTIVER0](ext-gicr_isactiver0.md): Interrupt Set-Active Register 0
+- [GICR_ISACTIVER\<n\>E](ext-gicr_isactiverne.md): Interrupt Set-Active Registers
+- [GICR_ISENABLER0](ext-gicr_isenabler0.md): Interrupt Set-Enable Register 0
+- [GICR_ISENABLER\<n\>E](ext-gicr_isenablerne.md): Interrupt Set-Enable Registers
+- [GICR_ISPENDR0](ext-gicr_ispendr0.md): Interrupt Set-Pending Register 0
+- [GICR_ISPENDR\<n\>E](ext-gicr_ispendrne.md): Interrupt Set-Pending Registers
+- [GICR_MPAMIDR](ext-gicr_mpamidr.md): Redistributor MPAM features register
+- [GICR_NSACR](ext-gicr_nsacr.md): Non-secure Access Control Register
+- [GICR_PARTIDR](ext-gicr_partidr.md): Redistributor MPAM PARTID and PMG Register
+- [GICR_PENDBASER](ext-gicr_pendbaser.md): Redistributor LPI Pending Table Base Address Register
+- [GICR_PIDR0](ext-gicr_pidr0.md): Redistributor Peripheral Identification Register 0
+- [GICR_PIDR1](ext-gicr_pidr1.md): Redistributor Peripheral Identification Register 1
+- [GICR_PIDR2](ext-gicr_pidr2.md): Redistributor Peripheral Identification Register 2
+- [GICR_PIDR3](ext-gicr_pidr3.md): Redistributor Peripheral Identification Register 3
+- [GICR_PIDR4](ext-gicr_pidr4.md): Redistributor Peripheral Identification Register 4
+- [GICR_PIDR5](ext-gicr_pidr5.md): Redistributor Peripheral Identification Register 5
+- [GICR_PIDR6](ext-gicr_pidr6.md): Redistributor Peripheral Identification Register 6
+- [GICR_PIDR7](ext-gicr_pidr7.md): Redistributor Peripheral Identification Register 7
+- [GICR_PROPBASER](ext-gicr_propbaser.md): Redistributor Properties Base Address Register
+- [GICR_SETLPIR](ext-gicr_setlpir.md): Set LPI Pending Register
+- [GICR_STATUSR](ext-gicr_statusr.md): Error Reporting Status Register
+- [GICR_SYNCR](ext-gicr_syncr.md): Redistributor Synchronize Register
+- [GICR_TYPER](ext-gicr_typer.md): Redistributor Type Register
+- [GICR_VPENDBASER](ext-gicr_vpendbaser.md): Virtual Redistributor LPI Pending Table Base Address Register
+- [GICR_VPROPBASER](ext-gicr_vpropbaser.md): Virtual Redistributor Properties Base Address Register
+- [GICR_VSGIPENDR](ext-gicr_vsgipendr.md): Redistributor virtual SGI pending state register
+- [GICR_VSGIR](ext-gicr_vsgir.md): Redistributor virtual SGI pending state request register
+- [GICR_WAKER](ext-gicr_waker.md): Redistributor Wake Register
+- [GICV_ABPR](ext-gicv_abpr.md): Virtual Machine Aliased Binary Point Register
+- [GICV_AEOIR](ext-gicv_aeoir.md): Virtual Machine Aliased End Of Interrupt Register
+- [GICV_AHPPIR](ext-gicv_ahppir.md): Virtual Machine Aliased Highest Priority Pending Interrupt Register
+- [GICV_AIAR](ext-gicv_aiar.md): Virtual Machine Aliased Interrupt Acknowledge Register
+- [GICV_APR\<n\>](ext-gicv_aprn.md): Virtual Machine Active Priorities Registers
+- [GICV_BPR](ext-gicv_bpr.md): Virtual Machine Binary Point Register
+- [GICV_CTLR](ext-gicv_ctlr.md): Virtual Machine Control Register
+- [GICV_DIR](ext-gicv_dir.md): Virtual Machine Deactivate Interrupt Register
+- [GICV_EOIR](ext-gicv_eoir.md): Virtual Machine End Of Interrupt Register
+- [GICV_HPPIR](ext-gicv_hppir.md): Virtual Machine Highest Priority Pending Interrupt Register
+- [GICV_IAR](ext-gicv_iar.md): Virtual Machine Interrupt Acknowledge Register
+- [GICV_IIDR](ext-gicv_iidr.md): Virtual Machine CPU Interface Identification Register
+- [GICV_PMR](ext-gicv_pmr.md): Virtual Machine Priority Mask Register
+- [GICV_RPR](ext-gicv_rpr.md): Virtual Machine Running Priority Register
+- [GICV_STATUSR](ext-gicv_statusr.md): Virtual Machine Error Reporting Status Register
+- [GIC_PMEVFILT2R\<n\>](gic_pmu_frame.gic_pmevfilt2rn.md): GIC PMU Event Filter 2 Register
+- [GIC_PMEVFILTR\<n\>](gic_pmu_frame.gic_pmevfiltrn.md): GIC PMU Event Filter Register
+- [GIC_PMEVTYPER\<n\>](gic_pmu_frame.gic_pmevtypern.md): GIC PMU Event Type Select Register
+- [GIC_PMIDR0](gic_pmu_frame.gic_pmidr0.md): GIC PMU Identification Register 0
+- [GITS_BASER\<n\>](ext-gits_basern.md): ITS Table Descriptors
+- [GITS_CBASER](ext-gits_cbaser.md): ITS Command Queue Descriptor
+- [GITS_CREADR](ext-gits_creadr.md): ITS Read Register
+- [GITS_CTLR](ext-gits_ctlr.md): ITS Control Register
+- [GITS_CWRITER](ext-gits_cwriter.md): ITS Write Register
+- [GITS_IIDR](ext-gits_iidr.md): ITS Identification Register
+- [GITS_MPAMIDR](ext-gits_mpamidr.md): ITS MPAM features register
+- [GITS_MPIDR](ext-gits_mpidr.md): ITS Affinity Register.
+- [GITS_PARTIDR](ext-gits_partidr.md): ITS MPAM PARTID and PMG Register
+- [GITS_PIDR0](ext-gits_pidr0.md): ITS Peripheral Identification Register 0
+- [GITS_PIDR1](ext-gits_pidr1.md): ITS Peripheral Identification Register 1
+- [GITS_PIDR2](ext-gits_pidr2.md): ITS Peripheral Identification Register 1
+- [GITS_PIDR3](ext-gits_pidr3.md): ITS Peripheral Identification Register 3
+- [GITS_PIDR4](ext-gits_pidr4.md): ITS Peripheral Identification Register 4
+- [GITS_PIDR5](ext-gits_pidr5.md): ITS Peripheral Identification Register 5
+- [GITS_PIDR6](ext-gits_pidr6.md): ITS Peripheral Identification Register 6
+- [GITS_PIDR7](ext-gits_pidr7.md): ITS Peripheral Identification Register 7
+- [GITS_SGIR](ext-gits_sgir.md): ITS SGI Register
+- [GITS_STATUSR](ext-gits_statusr.md): ITS Error Reporting Status Register
+- [GITS_TRANSLATER](ext-gits_translater.md): ITS Translation Register
+- [GITS_TYPER](ext-gits_typer.md): ITS Type Register
+- [GITS_UMSIR](ext-gits_umsir.md): ITS Unmapped MSI register
+- [IRS_AIDR](irs_config_frame.irs_aidr.md): IRS Architecture Identification Register
+- [IRS_CR0](irs_config_frame.irs_cr0.md): IRS Control Register 0
+- [IRS_CR1](irs_config_frame.irs_cr1.md): IRS Control Register 1
+- [IRS_IDR0](irs_config_frame.irs_idr0.md): IRS Identification Register 0
+- [IRS_IDR1](irs_config_frame.irs_idr1.md): IRS Identification Register 1
+- [IRS_IDR2](irs_config_frame.irs_idr2.md): IRS Identification Register 2
+- [IRS_IDR3](irs_config_frame.irs_idr3.md): IRS Identification Register 3
+- [IRS_IDR4](irs_config_frame.irs_idr4.md): IRS Identification Register 4
+- [IRS_IDR5](irs_config_frame.irs_idr5.md): IRS Identification Register 5
+- [IRS_IDR6](irs_config_frame.irs_idr6.md): IRS Identification Register 6
+- [IRS_IDR7](irs_config_frame.irs_idr7.md): IRS Identification Register 7
+- [IRS_IIDR](irs_config_frame.irs_iidr.md): IRS Implementer Identification Register
+- [IRS_INT_CACTIVER](irs_config_frame.irs_int_cactiver.md): IRS Interrupt Clear Active state Register
+- [IRS_INT_CFGR](irs_config_frame.irs_int_cfgr.md): IRS Interrupt Configuration Register
+- [IRS_INT_ENABLER](irs_config_frame.irs_int_enabler.md): IRS Interrupt Enable Register
+- [IRS_INT_HMR](irs_config_frame.irs_int_hmr.md): IRS Interrupt Handling mode Register
+- [IRS_INT_IAFFIDR](irs_config_frame.irs_int_iaffidr.md): IRS Interrupt Affinity Register
+- [IRS_INT_PENDINGR](irs_config_frame.irs_int_pendingr.md): IRS Interrupt Pending Register
+- [IRS_INT_PRIORITYR](irs_config_frame.irs_int_priorityr.md): IRS Interrupt Priority Register
+- [IRS_INT_SELR](irs_config_frame.irs_int_selr.md): IRS Interrupt Selection Register
+- [IRS_INT_STATUSR](irs_config_frame.irs_int_statusr.md): IRS Interrupt Status Register
+- [IRS_IST_BASER](irs_config_frame.irs_ist_baser.md): IRS IST Base Address Register
+- [IRS_IST_CFGR](irs_config_frame.irs_ist_cfgr.md): IRS IST Configuration Register
+- [IRS_IST_STATUSR](irs_config_frame.irs_ist_statusr.md): IRS Physical IST Management Status Register
+- [IRS_MAP_L2_ISTR](irs_config_frame.irs_map_l2_istr.md): IRS Map Physical Level 2 IST Register
+- [IRS_MEC_IDR](irs_config_frame.irs_mec_idr.md): IRS MEC Identification Register
+- [IRS_MEC_MECID_R](irs_config_frame.irs_mec_mecid_r.md): IRS MEC MECID Register for the Realm PAS
+- [IRS_MPAM_IDR](irs_config_frame.irs_mpam_idr.md): IRS MPAM Identification Register
+- [IRS_MPAM_PARTID_R](irs_config_frame.irs_mpam_partid_r.md): IRS MPAM PARTID Register
+- [IRS_MPAM_PMGR](irs_config_frame.irs_mpam_pmgr.md): IRS MPAMv2 PMG Register
+- [IRS_PE_CR0](irs_config_frame.irs_pe_cr0.md): IRS PE Control Register 0
+- [IRS_PE_SELR](irs_config_frame.irs_pe_selr.md): IRS PE Selection Register
+- [IRS_PE_STATUSR](irs_config_frame.irs_pe_statusr.md): IRS PE Status Register
+- [IRS_SAVE_VMR](irs_config_frame.irs_save_vmr.md): IRS Save VM Register
+- [IRS_SAVE_VM_STATUSR](irs_config_frame.irs_save_vm_statusr.md): IRS Save VM Status Register
+- [IRS_SETLPIR](irs_setlpi_frame.irs_setlpir.md): IRS SET LPI Register
+- [IRS_SPI_CFGR](irs_config_frame.irs_spi_cfgr.md): IRS SPI Configuration Register
+- [IRS_SPI_DOMAINR](irs_config_frame.irs_spi_domainr.md): IRS SPI Interrupt Domain Configuration Register
+- [IRS_SPI_RESAMPLER](irs_config_frame.irs_spi_resampler.md): IRS SPI Resample Register
+- [IRS_SPI_SELR](irs_config_frame.irs_spi_selr.md): IRS SPI Selection Register
+- [IRS_SPI_STATUSR](irs_config_frame.irs_spi_statusr.md): IRS SPI Status Register
+- [IRS_SPI_VMR](irs_config_frame.irs_spi_vmr.md): IRS SPI VM Assignment Register
+- [IRS_SWERR_STATUSR](irs_config_frame.irs_swerr_statusr.md): IRS Software Error Status Register
+- [IRS_SWERR_SYNDROMER0](irs_config_frame.irs_swerr_syndromer0.md): IRS Software Error Syndrome Register 0
+- [IRS_SWERR_SYNDROMER1](irs_config_frame.irs_swerr_syndromer1.md): IRS Software Error Syndrome Register 1
+- [IRS_SYNCR](irs_config_frame.irs_syncr.md): IRS Synchronize Interrupt Events Register
+- [IRS_SYNC_STATUSR](irs_config_frame.irs_sync_statusr.md): IRS Synchronize Interrupt Events Status Register
+- [IRS_VMAP_L2_VISTR](irs_config_frame.irs_vmap_l2_vistr.md): IRS Map Level 2 Virtual IST Register
+- [IRS_VMAP_L2_VMTR](irs_config_frame.irs_vmap_l2_vmtr.md): IRS Map Level 2 VM Table Register
+- [IRS_VMAP_VISTR](irs_config_frame.irs_vmap_vistr.md): IRS Map Virtual IST Register
+- [IRS_VMAP_VMR](irs_config_frame.irs_vmap_vmr.md): IRS Map VM Register
+- [IRS_VMAP_VPER](irs_config_frame.irs_vmap_vper.md): IRS Map VPE Register
+- [IRS_VMT_BASER](irs_config_frame.irs_vmt_baser.md): IRS VM Table Base Address Register
+- [IRS_VMT_CFGR](irs_config_frame.irs_vmt_cfgr.md): IRS VM Table Configuration Register
+- [IRS_VMT_STATUSR](irs_config_frame.irs_vmt_statusr.md): IRS Virtualization Data Structures Management Status Register
+- [IRS_VM_DBR](irs_config_frame.irs_vm_dbr.md): IRS VM 1ofN Doorbell Configuration Register
+- [IRS_VM_SELR](irs_config_frame.irs_vm_selr.md): IRS VM Selection Register
+- [IRS_VM_STATUSR](irs_config_frame.irs_vm_statusr.md): IRS VM Status Register
+- [IRS_VPE_CR0](irs_config_frame.irs_vpe_cr0.md): IRS VPE Control Register 0
+- [IRS_VPE_DBR](irs_config_frame.irs_vpe_dbr.md): IRS VPE Doorbell Settings Register
+- [IRS_VPE_HPPIR](irs_config_frame.irs_vpe_hppir.md): IRS VPE HPPI Register
+- [IRS_VPE_SELR](irs_config_frame.irs_vpe_selr.md): IRS VPE Selection Register
+- [IRS_VPE_STATUSR](irs_config_frame.irs_vpe_statusr.md): IRS VPE Status Register
+- [ITS_AIDR](its_config_frame.its_aidr.md): ITS Architecture Identification Register
+- [ITS_CR0](its_config_frame.its_cr0.md): ITS Configuration Register 0
+- [ITS_CR1](its_config_frame.its_cr1.md): ITS Configuration Register 1
+- [ITS_DIDR](its_config_frame.its_didr.md): ITS DeviceID Register
+- [ITS_DT_BASER](its_config_frame.its_dt_baser.md): ITS Device Table Base Address Register
+- [ITS_DT_CFGR](its_config_frame.its_dt_cfgr.md): ITS Device Table Base Address Configuration Register
+- [ITS_EIDR](its_config_frame.its_eidr.md): ITS EventID Register
+- [ITS_GEN_EVENTR](its_config_frame.its_gen_eventr.md): ITS Generate Incoming Event Register
+- [ITS_GEN_EVENT_DIDR](its_config_frame.its_gen_event_didr.md): ITS Generate Incoming Event DeviceID Register
+- [ITS_GEN_EVENT_EIDR](its_config_frame.its_gen_event_eidr.md): ITS Generate Incoming Event EventID Register
+- [ITS_GEN_EVENT_STATUSR](its_config_frame.its_gen_event_statusr.md): ITS Generate Incoming Event Status Register
+- [ITS_IDR0](its_config_frame.its_idr0.md): ITS Identification Register 0
+- [ITS_IDR1](its_config_frame.its_idr1.md): ITS Identification Register 1
+- [ITS_IDR2](its_config_frame.its_idr2.md): ITS Identification Register 2
+- [ITS_IIDR](its_config_frame.its_iidr.md): ITS Implementer Identification Register
+- [ITS_INV_DEVICER](its_config_frame.its_inv_devicer.md): ITS Cache Invalidation Device Register
+- [ITS_INV_EVENTR](its_config_frame.its_inv_eventr.md): ITS Cache Invalidation Event Register
+- [ITS_MEC_IDR](its_config_frame.its_mec_idr.md): ITS MEC Identification Register
+- [ITS_MEC_MECID_R](its_config_frame.its_mec_mecid_r.md): ITS MEC MECID Register for the Realm PAS
+- [ITS_MPAM_IDR](its_config_frame.its_mpam_idr.md): ITS MPAM Identification Register
+- [ITS_MPAM_PARTID_R](its_config_frame.its_mpam_partid_r.md): ITS MPAM PARTID Register
+- [ITS_MPAM_PMGR](its_config_frame.its_mpam_pmgr.md): ITS MPAMv2 PMG Register
+- [ITS_READ_EVENTR](its_config_frame.its_read_eventr.md): ITS Read Event Request Register
+- [ITS_READ_EVENT_DATAR](its_config_frame.its_read_event_datar.md): ITS Read Event Data Register
+- [ITS_RL_TRANSLATER](its_translate_frame.its_rl_translater.md): ITS Translate Event in Realm ITS Domain Register
+- [ITS_STATUSR](its_config_frame.its_statusr.md): ITS Status Register
+- [ITS_SWERR_STATUSR](its_config_frame.its_swerr_statusr.md): ITS Software Error Status Register
+- [ITS_SWERR_SYNDROMER0](its_config_frame.its_swerr_syndromer0.md): ITS Software Error Syndrome Register 0
+- [ITS_SWERR_SYNDROMER1](its_config_frame.its_swerr_syndromer1.md): ITS Software Error Syndrome Register 1
+- [ITS_SYNCR](its_config_frame.its_syncr.md): ITS Synchronize Translation Events Register
+- [ITS_SYNC_STATUSR](its_config_frame.its_sync_statusr.md): ITS Synchronize Interrupt Events Status Register
+- [ITS_TRANSLATER](its_translate_frame.its_translater.md): ITS Translate Event Register
+- [IWB_AIDR](iwb_config_frame.iwb_aidr.md): IWB Architecture Identification Register
+- [IWB_CR0](iwb_config_frame.iwb_cr0.md): IWB Control Register 0
+- [IWB_IDR0](iwb_config_frame.iwb_idr0.md): IWB ID register 0
+- [IWB_IIDR](iwb_config_frame.iwb_iidr.md): IWB Implementer Identification Register
+- [IWB_WDOMAINR\<n\>](iwb_config_frame.iwb_wdomainrn.md): IWB Wire Interrupt Domain Selection Register
+- [IWB_WDOMAIN_STATUSR](iwb_config_frame.iwb_wdomain_statusr.md): IWB Wire Assignment Status Register for an Interrupt Domain
+- [IWB_WENABLER\<n\>](iwb_config_frame.iwb_wenablern.md): IWB Wire Enable Register
+- [IWB_WENABLE_STATUSR](iwb_config_frame.iwb_wenable_statusr.md): IWB Wire Enable Status Register for an Interrupt Domain
+- [IWB_WRESAMPLER](iwb_config_frame.iwb_wresampler.md): IWB Wire Resample Register
+- [IWB_WTMR\<n\>](iwb_config_frame.iwb_wtmrn.md): IWB Wire Trigger Mode Register
+- [MIDR_EL1](ext-midr_el1.md): Main ID Register
+- [MPAMCFG_CASSOC](ext-mpamcfg_cassoc.md): MPAM Cache Maximum Associativity Partition Configuration Register
+- [MPAMCFG_CMAX](ext-mpamcfg_cmax.md): MPAM Cache Maximum Capacity Partition Configuration Register
+- [MPAMCFG_CMIN](ext-mpamcfg_cmin.md): MPAM Cache Minimum Capacity Partition Configuration Register
+- [MPAMCFG_CPBM\<n\>](ext-mpamcfg_cpbmn.md): MPAM Cache Portion Bitmap Partition Configuration Register
+- [MPAMCFG_DIS](ext-mpamcfg_dis.md): MPAM Partition Configuration Disable Register
+- [MPAMCFG_EN](ext-mpamcfg_en.md): MPAM Partition Configuration Enable Register
+- [MPAMCFG_EN_FLAGS](ext-mpamcfg_en_flags.md): MPAM Partition Configuration Enable Flags Register
+- [MPAMCFG_INTPARTID](ext-mpamcfg_intpartid.md): MPAM Internal PARTID Narrowing Configuration Register
+- [MPAMCFG_IN_TL](ext-mpamcfg_in_tl.md): MPAM Ingress PARTID Translation Configuration Register
+- [MPAMCFG_IN_TL_BASE](ext-mpamcfg_in_tl_base.md): MPAM Ingress PARTID Translation Base Configuration Register
+- [MPAMCFG_IN_TL_MASK](ext-mpamcfg_in_tl_mask.md): MPAM Ingress PARTID Translation Mask Configuration Register
+- [MPAMCFG_MBW_MAX](ext-mpamcfg_mbw_max.md): MPAM Memory Bandwidth Maximum Partition Configuration Register
+- [MPAMCFG_MBW_MIN](ext-mpamcfg_mbw_min.md): MPAM Memory Bandwidth Minimum Partition Configuration Register
+- [MPAMCFG_MBW_PBM\<n\>](ext-mpamcfg_mbw_pbmn.md): MPAM Bandwidth Portion Bitmap Partition Configuration Register
+- [MPAMCFG_MBW_PROP](ext-mpamcfg_mbw_prop.md): MPAM Memory Bandwidth Proportional Stride Partition Configuration Register
+- [MPAMCFG_MBW_WINWD](ext-mpamcfg_mbw_winwd.md): MPAM Memory Bandwidth Partitioning Window Width Configuration Register
+- [MPAMCFG_OUT_TL](ext-mpamcfg_out_tl.md): MPAM Egress PARTID Translation Configuration Register
+- [MPAMCFG_OUT_TL_BASE](ext-mpamcfg_out_tl_base.md): MPAM Egress PARTID Translation Base Configuration Register
+- [MPAMCFG_OUT_TL_MASK](ext-mpamcfg_out_tl_mask.md): MPAM Egress PARTID Translation Mask Configuration Register
+- [MPAMCFG_PART_SEL](ext-mpamcfg_part_sel.md): MPAM Partition Configuration Selection Register
+- [MPAMCFG_PRI](ext-mpamcfg_pri.md): MPAM Priority Partition Configuration Register
+- [MPAMF_AIDR](ext-mpamf_aidr.md): MPAM Architecture Identification Register
+- [MPAMF_CCAP_IDR](ext-mpamf_ccap_idr.md): MPAM Features Cache Capacity Partitioning ID register
+- [MPAMF_CPOR_IDR](ext-mpamf_cpor_idr.md): MPAM Features Cache Portion Partitioning ID register
+- [MPAMF_CSAMON_IDR](ext-mpamf_csamon_idr.md): MPAM Features Cache Storage Allocation Monitoring ID register
+- [MPAMF_CSUMON_IDR](ext-mpamf_csumon_idr.md): MPAM Features Cache Storage Usage Monitoring ID register
+- [MPAMF_ECR](ext-mpamf_ecr.md): MPAM Error Control Register
+- [MPAMF_ERR_MSI_ADDR_H](ext-mpamf_err_msi_addr_h.md): MPAM Error MSI High-part Address Register
+- [MPAMF_ERR_MSI_ADDR_L](ext-mpamf_err_msi_addr_l.md): MPAM Error MSI Low-part Address Register
+- [MPAMF_ERR_MSI_ATTR](ext-mpamf_err_msi_attr.md): MPAM Error MSI Write Attributes Register
+- [MPAMF_ERR_MSI_DATA](ext-mpamf_err_msi_data.md): MPAM Error MSI Data Register
+- [MPAMF_ERR_MSI_MPAM](ext-mpamf_err_msi_mpam.md): MPAM Error MSI Write MPAM Information Register
+- [MPAMF_ESR](ext-mpamf_esr.md): MPAM Error Status Register
+- [MPAMF_IDR](ext-mpamf_idr.md): MPAM Features Identification Register
+- [MPAMF_IIDR](ext-mpamf_iidr.md): MPAM Implementation Identification Register
+- [MPAMF_IMPL_IDR](ext-mpamf_impl_idr.md): MPAM Implementation-Specific Partitioning Feature Identification Register
+- [MPAMF_IN_TL_IDR](ext-mpamf_in_tl_idr.md): MPAM Ingress PARTID Translation ID Register
+- [MPAMF_MBWUMON_IDR](ext-mpamf_mbwumon_idr.md): MPAM Features Memory Bandwidth Usage Monitoring ID register
+- [MPAMF_MBW_IDR](ext-mpamf_mbw_idr.md): MPAM Memory Bandwidth Partitioning Identification Register
+- [MPAMF_MSMON_IDR](ext-mpamf_msmon_idr.md): MPAM Resource Monitoring Identification Register
+- [MPAMF_OUT_TL_IDR](ext-mpamf_out_tl_idr.md): MPAM Egress PARTID Translation ID Register
+- [MPAMF_PARTID_NRW_IDR](ext-mpamf_partid_nrw_idr.md): MPAM PARTID Narrowing ID register
+- [MPAMF_PMG_IN_TL_IDR](ext-mpamf_pmg_in_tl_idr.md): MPAM PMG Translation Ingress Identification Register
+- [MPAMF_PMG_OUT_TL_IDR](ext-mpamf_pmg_out_tl_idr.md): MPAM PMG Translation Egress Identification Register
+- [MPAMF_PRI_IDR](ext-mpamf_pri_idr.md): MPAM Priority Partitioning Identification Register
+- [MPAMF_ROOTCR](ext-mpamf_rootcr.md): MPAM Root Control Register
+- [MPAMF_SIDR](ext-mpamf_sidr.md): MPAM Features Secure Identification Register
+- [MSMON_CAPT_EVNT](ext-msmon_capt_evnt.md): MPAM Capture Event Generation Register
+- [MSMON_CFG_CSA_CTL](ext-msmon_cfg_csa_ctl.md): MPAM Memory System Monitor Configure Cache Storage Allocation Monitor Control Register
+- [MSMON_CFG_CSA_FLT](ext-msmon_cfg_csa_flt.md): MPAM Memory System Monitor Configure Cache Storage Allocation Monitor Filter Register
+- [MSMON_CFG_CSU_CTL](ext-msmon_cfg_csu_ctl.md): MPAM Memory System Monitor Configure Cache Storage Usage Monitor Control Register
+- [MSMON_CFG_CSU_FLT](ext-msmon_cfg_csu_flt.md): MPAM Memory System Monitor Configure Cache Storage Usage Monitor Filter Register
+- [MSMON_CFG_MBWU_CTL](ext-msmon_cfg_mbwu_ctl.md): MPAM Memory System Monitor Configure Memory Bandwidth Usage Monitor Control Register
+- [MSMON_CFG_MBWU_FLT](ext-msmon_cfg_mbwu_flt.md): MPAM Memory System Monitor Configure Memory Bandwidth Usage Monitor Filter Register
+- [MSMON_CFG_MON_SEL](ext-msmon_cfg_mon_sel.md): MPAM Monitor Instance Selection Register
+- [MSMON_CSA](ext-msmon_csa.md): MPAM Cache Storage Allocation Monitor Register
+- [MSMON_CSA_CAPTURE](ext-msmon_csa_capture.md): MPAM Cache Storage Allocation Monitor Capture Register
+- [MSMON_CSA_L](ext-msmon_csa_l.md): MPAM Long Cache Storage Allocation Monitor Register
+- [MSMON_CSA_L_CAPTURE](ext-msmon_csa_l_capture.md): MPAM Long Cache Storage Allocation Monitor Capture Register
+- [MSMON_CSA_OFSR](ext-msmon_csa_ofsr.md): MPAM CSA Monitor Overflow Status Register
+- [MSMON_CSA_ROOTCR](ext-msmon_csa_rootcr.md): MPAM Monitor Cache Storage Allocation Root Control Register
+- [MSMON_CSU](ext-msmon_csu.md): MPAM Cache Storage Usage Monitor Register
+- [MSMON_CSU_CAPTURE](ext-msmon_csu_capture.md): MPAM Cache Storage Usage Monitor Capture Register
+- [MSMON_CSU_OFSR](ext-msmon_csu_ofsr.md): MPAM CSU Monitor Overflow Status Register
+- [MSMON_CSU_ROOTCR](ext-msmon_csu_rootcr.md): MPAM Monitor Cache Storage Usage Root Control Register
+- [MSMON_IN_TL](ext-msmon_in_tl.md): MPAM PMG Translation Ingress Control Register
+- [MSMON_IN_TL_BASE](ext-msmon_in_tl_base.md): MPAM PMG Translation Ingress Base Control Register
+- [MSMON_IN_TL_MASK](ext-msmon_in_tl_mask.md): MPAM PMG Translation Ingress Mask Control Register
+- [MSMON_MBWU](ext-msmon_mbwu.md): MPAM Memory Bandwidth Usage Monitor Register
+- [MSMON_MBWU_CAPTURE](ext-msmon_mbwu_capture.md): MPAM Memory Bandwidth Usage Monitor Capture Register
+- [MSMON_MBWU_L](ext-msmon_mbwu_l.md): MPAM Long Memory Bandwidth Usage Monitor Register
+- [MSMON_MBWU_L_CAPTURE](ext-msmon_mbwu_l_capture.md): MPAM Long Memory Bandwidth Usage Monitor Capture Register
+- [MSMON_MBWU_OFSR](ext-msmon_mbwu_ofsr.md): MPAM MBWU Monitor Overflow Status Register
+- [MSMON_MBWU_ROOTCR](ext-msmon_mbwu_rootcr.md): MPAM Monitor Memory Bandwidth Usage Root Control Register
+- [MSMON_OFLOW_MSI_ADDR_H](ext-msmon_oflow_msi_addr_h.md): MPAM Monitor Overflow MSI Write High-part Address Register
+- [MSMON_OFLOW_MSI_ADDR_L](ext-msmon_oflow_msi_addr_l.md): MPAM Monitor Overflow MSI Low-part Address Register
+- [MSMON_OFLOW_MSI_ATTR](ext-msmon_oflow_msi_attr.md): MPAM Monitor Overflow MSI Write Attributes Register
+- [MSMON_OFLOW_MSI_DATA](ext-msmon_oflow_msi_data.md): MPAM Monitor Overflow MSI Write Data Register
+- [MSMON_OFLOW_MSI_MPAM](ext-msmon_oflow_msi_mpam.md): MPAM Monitor Overflow MSI Write MPAM Information Register
+- [MSMON_OFLOW_SR](ext-msmon_oflow_sr.md): MPAM Monitor Overflow Status Register
+- [MSMON_OUT_TL](ext-msmon_out_tl.md): MPAM PMG Translation Egress Control Register
+- [MSMON_OUT_TL_BASE](ext-msmon_out_tl_base.md): MPAM PMG Translation Egress Base Control Register
+- [MSMON_OUT_TL_MASK](ext-msmon_out_tl_mask.md): MPAM PMG Translation Egress Mask Control Register
+- [MSMON_PMG_SEL](ext-msmon_pmg_sel.md): MPAM PMG Selection Control Register
+- [MSMON_SEL_ROOTCR](ext-msmon_sel_rootcr.md): MPAM Monitor Selection Root Control Register
+- [OSLAR_EL1](ext-oslar_el1.md): OS Lock Access Register
+- [PMAUTHSTATUS](pmu.pmauthstatus.md): Performance Monitors Authentication Status register
+- [PMCCFILTR_EL0](pmu.pmccfiltr_el0.md): Performance Monitors Cycle Counter Filter Register
+- [PMCCIDSR](pmu.pmccidsr.md): CONTEXTIDR_ELx Sample Register
+- [PMCCNTR_EL0](pmu.pmccntr_el0.md): Performance Monitors Cycle Counter
+- [PMCCNTSVR_EL1](pmu.pmccntsvr_el1.md): Performance Monitors Cycle Count Saved Value Register
+- [PMCCR](pmu.pmccr.md): PMU Configuration Control Register
+- [PMCEID0](pmu.pmceid0.md): Performance Monitors Common Event Identification register 0
+- [PMCEID1](pmu.pmceid1.md): Performance Monitors Common Event Identification register 1
+- [PMCEID2](pmu.pmceid2.md): Performance Monitors Common Event Identification register 2
+- [PMCEID3](pmu.pmceid3.md): Performance Monitors Common Event Identification register 3
+- [PMCFGR](pmu.pmcfgr.md): Performance Monitors Configuration Register
+- [PMCGCR0](pmu.pmcgcr0.md): Counter Group Configuration Register 0
+- [PMCID1SR](pmu.pmcid1sr.md): CONTEXTIDR_EL1 Sample Register
+- [PMCID2SR](pmu.pmcid2sr.md): CONTEXTIDR_EL2 Sample Register
+- [PMCIDR0](pmu.pmcidr0.md): Performance Monitors Component Identification Register 0
+- [PMCIDR1](pmu.pmcidr1.md): Performance Monitors Component Identification Register 1
+- [PMCIDR2](pmu.pmcidr2.md): Performance Monitors Component Identification Register 2
+- [PMCIDR3](pmu.pmcidr3.md): Performance Monitors Component Identification Register 3
+- [PMCNTEN](pmu.pmcnten.md): Performance Monitors Count Enable register
+- [PMCNTENCLR_EL0](pmu.pmcntenclr_el0.md): Performance Monitors Count Enable Clear Register
+- [PMCNTENSET_EL0](pmu.pmcntenset_el0.md): Performance Monitors Count Enable Set Register
+- [PMCR_EL0](pmu.pmcr_el0.md): Performance Monitors Control Register
+- [PMDEVAFF](pmu.pmdevaff.md): Performance Monitors Device Affinity register
+- [PMDEVAFF0](pmu.pmdevaff0.md): Performance Monitors Device Affinity register 0
+- [PMDEVAFF1](pmu.pmdevaff1.md): Performance Monitors Device Affinity register 1
+- [PMDEVARCH](pmu.pmdevarch.md): Performance Monitors Device Architecture register
+- [PMDEVID](pmu.pmdevid.md): Performance Monitors Device ID register
+- [PMDEVTYPE](pmu.pmdevtype.md): Performance Monitors Device Type register
+- [PMEVCNTR\<n\>_EL0](pmu.pmevcntrn_el0.md): Performance Monitors Event Count Registers
+- [PMEVCNTSVR\<n\>_EL1](pmu.pmevcntsvrn_el1.md): Performance Monitors Event Count Saved Value Registers
+- [PMEVFILT2R\<n\>](pmu.pmevfilt2rn.md): Performance Monitors Event Filter Registers
+- [PMEVTYPER\<n\>_EL0](pmu.pmevtypern_el0.md): Performance Monitors Event Type Registers
+- [PMICFILTR_EL0](pmu.pmicfiltr_el0.md): Performance Monitors Instruction Counter Filter Register
+- [PMICNTR_EL0](pmu.pmicntr_el0.md): Performance Monitors Instruction Counter Register
+- [PMICNTSVR_EL1](pmu.pmicntsvr_el1.md): Performance Monitors Instruction Count Saved Value Register
+- [PMIIDR](pmu.pmiidr.md): Performance Monitors Implementation Identification Register
+- [PMINTEN](pmu.pminten.md): Performance Monitors Interrupt Enable register
+- [PMINTENCLR_EL1](pmu.pmintenclr_el1.md): Performance Monitors Interrupt Enable Clear Register
+- [PMINTENSET_EL1](pmu.pmintenset_el1.md): Performance Monitors Interrupt Enable Set Register
+- [PMITCTRL](pmu.pmitctrl.md): Performance Monitors Integration mode Control register
+- [PMLAR](pmu.pmlar.md): Performance Monitors Lock Access Register
+- [PMLSR](pmu.pmlsr.md): Performance Monitors Lock Status Register
+- [PMMIR](pmu.pmmir.md): Performance Monitors Machine Identification Register
+- [PMOVS](pmu.pmovs.md): Performance Monitors Overflow Flag Status register
+- [PMOVSCLR_EL0](pmu.pmovsclr_el0.md): Performance Monitors Overflow Flag Status Clear register
+- [PMOVSSET_EL0](pmu.pmovsset_el0.md): Performance Monitors Overflow Flag Status Set Register
+- [PMPCSCTL](pmu.pmpcsctl.md): PC Sample-based Profiling Control Register
+- [PMPCSR](pmu.pmpcsr.md): Program Counter Sample Register
+- [PMPIDR0](pmu.pmpidr0.md): Performance Monitors Peripheral Identification Register 0
+- [PMPIDR1](pmu.pmpidr1.md): Performance Monitors Peripheral Identification Register 1
+- [PMPIDR2](pmu.pmpidr2.md): Performance Monitors Peripheral Identification Register 2
+- [PMPIDR3](pmu.pmpidr3.md): Performance Monitors Peripheral Identification Register 3
+- [PMPIDR4](pmu.pmpidr4.md): Performance Monitors Peripheral Identification Register 4
+- [PMPIDR5](pmu.pmpidr5.md): Performance Monitors Peripheral Identification Register 5
+- [PMPIDR6](pmu.pmpidr6.md): Performance Monitors Peripheral Identification Register 6
+- [PMPIDR7](pmu.pmpidr7.md): Performance Monitors Peripheral Identification Register 7
+- [PMSSCR_EL1](pmu.pmsscr_el1.md): Performance Monitors Snapshot Status and Capture Register
+- [PMSWINC_EL0](pmu.pmswinc_el0.md): Performance Monitors Software Increment Register
+- [PMVCIDSR](pmu.pmvcidsr.md): CONTEXTIDR_EL1 and VMID Sample Register
+- [PMVIDSR](pmu.pmvidsr.md): VMID Sample Register
+- [PMZR_EL0](pmu.pmzr_el0.md): Performance Monitors Zero with Mask
+- [TRBAUTHSTATUS](ext-trbauthstatus.md): Authentication Status Register
+- [TRBBASER_EL1](ext-trbbaser_el1.md): Trace Buffer Base Address Register
+- [TRBCIDR0](ext-trbcidr0.md): Component Identification Register 0
+- [TRBCIDR1](ext-trbcidr1.md): Component Identification Register 1
+- [TRBCIDR2](ext-trbcidr2.md): Component Identification Register 2
+- [TRBCIDR3](ext-trbcidr3.md): Component Identification Register 3
+- [TRBCR](ext-trbcr.md): Trace Buffer Control Register
+- [TRBDEVAFF](ext-trbdevaff.md): Device Affinity Register
+- [TRBDEVARCH](ext-trbdevarch.md): Trace Buffer Device Architecture Register
+- [TRBDEVID](ext-trbdevid.md): Device Configuration Register
+- [TRBDEVID1](ext-trbdevid1.md): Device Configuration Register 1
+- [TRBDEVID2](ext-trbdevid2.md): Device Configuration Register 2
+- [TRBDEVTYPE](ext-trbdevtype.md): Device Type Register
+- [TRBIDR_EL1](ext-trbidr_el1.md): Trace Buffer ID Register
+- [TRBITCTRL](ext-trbitctrl.md): Integration Mode Control Register
+- [TRBLAR](ext-trblar.md): Lock Access Register
+- [TRBLIMITR_EL1](ext-trblimitr_el1.md): Trace Buffer Limit Address Register
+- [TRBLSR](ext-trblsr.md): Lock Status Register
+- [TRBMAR_EL1](ext-trbmar_el1.md): Trace Buffer Memory Attribute Register
+- [TRBMPAM_EL1](ext-trbmpam_el1.md): Trace Buffer MPAM Configuration Register
+- [TRBPIDR0](ext-trbpidr0.md): Peripheral Identification Register 0
+- [TRBPIDR1](ext-trbpidr1.md): Peripheral Identification Register 1
+- [TRBPIDR2](ext-trbpidr2.md): Peripheral Identification Register 2
+- [TRBPIDR3](ext-trbpidr3.md): Peripheral Identification Register 3
+- [TRBPIDR4](ext-trbpidr4.md): Peripheral Identification Register 4
+- [TRBPIDR5](ext-trbpidr5.md): Peripheral Identification Register 5
+- [TRBPIDR6](ext-trbpidr6.md): Peripheral Identification Register 6
+- [TRBPIDR7](ext-trbpidr7.md): Peripheral Identification Register 7
+- [TRBPTR_EL1](ext-trbptr_el1.md): Trace Buffer Write Pointer Register
+- [TRBSR_EL1](ext-trbsr_el1.md): Trace Buffer Status/syndrome Register
+- [TRBTRG_EL1](ext-trbtrg_el1.md): Trace Buffer Trigger Counter Register
+- [TRCACATR\<n\>](ext-trcacatrn.md): Trace Address Comparator Access Type Register \<n\>
+- [TRCACVR\<n\>](ext-trcacvrn.md): Trace Address Comparator Value Register \<n\>
+- [TRCAUTHSTATUS](ext-trcauthstatus.md): Trace Authentication Status Register
+- [TRCAUXCTLR](ext-trcauxctlr.md): Trace Auxiliary Control Register
+- [TRCBBCTLR](ext-trcbbctlr.md): Trace Branch Broadcast Control Register
+- [TRCCCCTLR](ext-trcccctlr.md): Trace Cycle Count Control Register
+- [TRCCIDCCTLR0](ext-trccidcctlr0.md): Trace Context Identifier Comparator Control Register 0
+- [TRCCIDCCTLR1](ext-trccidcctlr1.md): Trace Context Identifier Comparator Control Register 1
+- [TRCCIDCVR\<n\>](ext-trccidcvrn.md): Trace Context Identifier Comparator Value Registers \<n\>
+- [TRCCIDR0](ext-trccidr0.md): Trace Component Identification Register 0
+- [TRCCIDR1](ext-trccidr1.md): Trace Component Identification Register 1
+- [TRCCIDR2](ext-trccidr2.md): Trace Component Identification Register 2
+- [TRCCIDR3](ext-trccidr3.md): Trace Component Identification Register 3
+- [TRCCLAIMCLR](ext-trcclaimclr.md): Trace Claim Tag Clear Register
+- [TRCCLAIMSET](ext-trcclaimset.md): Trace Claim Tag Set Register
+- [TRCCNTCTLR\<n\>](ext-trccntctlrn.md): Trace Counter Control Register \<n\>
+- [TRCCNTRLDVR\<n\>](ext-trccntrldvrn.md): Trace Counter Reload Value Register \<n\>
+- [TRCCNTVR\<n\>](ext-trccntvrn.md): Trace Counter Value Register \<n\>
+- [TRCCONFIGR](ext-trcconfigr.md): Trace Configuration Register
+- [TRCDEVAFF](ext-trcdevaff.md): Trace Device Affinity Register
+- [TRCDEVARCH](ext-trcdevarch.md): Trace Device Architecture Register
+- [TRCDEVID](ext-trcdevid.md): Trace Device Configuration Register
+- [TRCDEVID1](ext-trcdevid1.md): Trace Device Configuration Register 1
+- [TRCDEVID2](ext-trcdevid2.md): Trace Device Configuration Register 2
+- [TRCDEVTYPE](ext-trcdevtype.md): Trace Device Type Register
+- [TRCEVENTCTL0R](ext-trceventctl0r.md): Trace Event Control 0 Register
+- [TRCEVENTCTL1R](ext-trceventctl1r.md): Trace Event Control 1 Register
+- [TRCEXTINSELR\<n\>](ext-trcextinselrn.md): Trace External Input Select Register \<n\>
+- [TRCIDR0](ext-trcidr0.md): Trace ID Register 0
+- [TRCIDR1](ext-trcidr1.md): Trace ID Register 1
+- [TRCIDR10](ext-trcidr10.md): Trace ID Register 10
+- [TRCIDR11](ext-trcidr11.md): Trace ID Register 11
+- [TRCIDR12](ext-trcidr12.md): Trace ID Register 12
+- [TRCIDR13](ext-trcidr13.md): Trace ID Register 13
+- [TRCIDR2](ext-trcidr2.md): Trace ID Register 2
+- [TRCIDR3](ext-trcidr3.md): Trace ID Register 3
+- [TRCIDR4](ext-trcidr4.md): Trace ID Register 4
+- [TRCIDR5](ext-trcidr5.md): Trace ID Register 5
+- [TRCIDR6](ext-trcidr6.md): Trace ID Register 6
+- [TRCIDR7](ext-trcidr7.md): Trace ID Register 7
+- [TRCIDR8](ext-trcidr8.md): Trace ID Register 8
+- [TRCIDR9](ext-trcidr9.md): Trace ID Register 9
+- [TRCIMSPEC0](ext-trcimspec0.md): Trace IMP DEF Register 0
+- [TRCIMSPEC\<n\>](ext-trcimspecn.md): Trace IMP DEF Register \<n\>
+- [TRCITCTRL](ext-trcitctrl.md): Trace Integration Mode Control Register
+- [TRCITEEDCR](ext-trciteedcr.md): Instrumentation Trace Extension External Debug Control Register
+- [TRCLAR](ext-trclar.md): Trace Lock Access Register
+- [TRCLSR](ext-trclsr.md): Trace Lock Status Register
+- [TRCOSLSR](ext-trcoslsr.md): Trace OS Lock Status Register
+- [TRCPDCR](ext-trcpdcr.md): Trace PowerDown Control Register
+- [TRCPDSR](ext-trcpdsr.md): Trace PowerDown Status Register
+- [TRCPIDR0](ext-trcpidr0.md): Trace Peripheral Identification Register 0
+- [TRCPIDR1](ext-trcpidr1.md): Trace Peripheral Identification Register 1
+- [TRCPIDR2](ext-trcpidr2.md): Trace Peripheral Identification Register 2
+- [TRCPIDR3](ext-trcpidr3.md): Trace Peripheral Identification Register 3
+- [TRCPIDR4](ext-trcpidr4.md): Trace Peripheral Identification Register 4
+- [TRCPIDR5](ext-trcpidr5.md): Trace Peripheral Identification Register 5
+- [TRCPIDR6](ext-trcpidr6.md): Trace Peripheral Identification Register 6
+- [TRCPIDR7](ext-trcpidr7.md): Trace Peripheral Identification Register 7
+- [TRCPRGCTLR](ext-trcprgctlr.md): Trace Programming Control Register
+- [TRCQCTLR](ext-trcqctlr.md): Trace Q Element Control Register
+- [TRCRSCTLR\<n\>](ext-trcrsctlrn.md): Trace Resource Selection Control Register \<n\>
+- [TRCRSR](ext-trcrsr.md): Trace Resources Status Register
+- [TRCSEQEVR\<n\>](ext-trcseqevrn.md): Trace Sequencer State Transition Control Register \<n\>
+- [TRCSEQRSTEVR](ext-trcseqrstevr.md): Trace Sequencer Reset Control Register
+- [TRCSEQSTR](ext-trcseqstr.md): Trace Sequencer State Register
+- [TRCSSCCR\<n\>](ext-trcssccrn.md): Trace Single-shot Comparator Control Register \<n\>
+- [TRCSSCSR\<n\>](ext-trcsscsrn.md): Trace Single-shot Comparator Control Status Register \<n\>
+- [TRCSSPCICR\<n\>](ext-trcsspcicrn.md): Trace Single-shot Processing Element Comparator Input Control Register \<n\>
+- [TRCSTALLCTLR](ext-trcstallctlr.md): Trace Stall Control Register
+- [TRCSTATR](ext-trcstatr.md): Trace Status Register
+- [TRCSYNCPR](ext-trcsyncpr.md): Trace Synchronization Period Register
+- [TRCTRACEIDR](ext-trctraceidr.md): Trace ID Register
+- [TRCTSCTLR](ext-trctsctlr.md): Trace Timestamp Control Register
+- [TRCVICTLR](ext-trcvictlr.md): Trace ViewInst Main Control Register
+- [TRCVIIECTLR](ext-trcviiectlr.md): Trace ViewInst Include/Exclude Control Register
+- [TRCVIPCSSCTLR](ext-trcvipcssctlr.md): Trace ViewInst Start/Stop PE Comparator Control Register
+- [TRCVISSCTLR](ext-trcvissctlr.md): Trace ViewInst Start/Stop Control Register
+- [TRCVMIDCCTLR0](ext-trcvmidcctlr0.md): Trace Virtual Context Identifier Comparator Control Register 0
+- [TRCVMIDCCTLR1](ext-trcvmidcctlr1.md): Trace Virtual Context Identifier Comparator Control Register 1
+- [TRCVMIDCVR\<n\>](ext-trcvmidcvrn.md): Trace Virtual Context Identifier Comparator Value Register \<n\>

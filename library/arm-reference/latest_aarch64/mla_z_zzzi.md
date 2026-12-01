@@ -1,0 +1,127 @@
+# MLA (indexed) — Multiply-add by indexed element
+
+[Archive index](../README.md) · [SVE instructions](sveindex.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/mla_z_zzzi.html)
+
+This instruction multiplies all integer elements within each 128-bit segment of the first source vector by the specified element in the corresponding second source vector segment. The products are then destructively added to the corresponding elements of the addend and destination vector.
+
+The elements within the second source vector are specified using an immediate index that selects the same element position within each 128-bit vector segment. The index range is from 0 to one less than the number of elements per 128-bit segment. This instruction is unpredicated.
+
+It has encodings from 3 classes: 16-bit , 32-bit and 64-bit
+
+### 16-bit class (FEAT_SVE2 || FEAT_SME)
+
+| 31..29 | 28..25 | 24 | 23 | 22 | 21 | 20..19 | 18..16 | 15..11 | 10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 010 | 0010 | 0 | 0 | i3h | 1 | i3l | Zm | 00001 | 0 (S) | Zn | Zda |
+
+#### Encoding
+
+```asm
+MLA <Zda>.H, <Zn>.H, <Zm>.H[<imm>]
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_SVE2) && !IsFeatureImplemented(FEAT_SME) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 16;
+let index : integer = UInt(i3h::i3l);
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(Zda);
+```
+
+### 32-bit class (FEAT_SVE2 || FEAT_SME)
+
+| 31..29 | 28..25 | 24 | 23..22 | 21 | 20..19 | 18..16 | 15..11 | 10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 010 | 0010 | 0 | 10 (size) | 1 | i2 | Zm | 00001 | 0 (S) | Zn | Zda |
+
+#### Encoding
+
+```asm
+MLA <Zda>.S, <Zn>.S, <Zm>.S[<imm>]
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_SVE2) && !IsFeatureImplemented(FEAT_SME) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 32;
+let index : integer = UInt(i2);
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(Zda);
+```
+
+### 64-bit class (FEAT_SVE2 || FEAT_SME)
+
+| 31..29 | 28..25 | 24 | 23..22 | 21 | 20 | 19..16 | 15..11 | 10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 010 | 0010 | 0 | 11 (size) | 1 | i1 | Zm | 00001 | 0 (S) | Zn | Zda |
+
+#### Encoding
+
+```asm
+MLA <Zda>.D, <Zn>.D, <Zm>.D[<imm>]
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_SVE2) && !IsFeatureImplemented(FEAT_SME) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 64;
+let index : integer = UInt(i1);
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(Zda);
+```
+
+## Assembler Symbols
+
+- **`<Zda>`**: Is the name of the third source and destination scalable vector register, encoded in the "Zda" field.
+- **`<Zn>`**: Is the name of the first source scalable vector register, encoded in the "Zn" field.
+- **`<Zm>`**: For the "16-bit" and "32-bit" variants: is the name of the second source scalable vector register Z0-Z7, encoded in the "Zm" field.
+- **`<Zm>`**: For the "64-bit" variant: is the name of the second source scalable vector register Z0-Z15, encoded in the "Zm" field.
+- **`<imm>`**: For the "16-bit" variant: is the element index, in the range 0 to 7, encoded in the "i3h:i3l" fields.
+- **`<imm>`**: For the "32-bit" variant: is the element index, in the range 0 to 3, encoded in the "i2" field.
+- **`<imm>`**: For the "64-bit" variant: is the element index, in the range 0 to 1, encoded in the "i1" field.
+
+## Operation
+
+```asl
+CheckSVEEnabled();
+let VL : integer{} = CurrentVL();
+let elements : integer = VL DIV esize;
+let eltspersegment : integer = 128 DIV esize;
+let operand1 : bits(VL) = Z{}(n);
+let operand2 : bits(VL) = Z{}(m);
+var result : bits(VL) = Z{}(da);
+
+for e = 0 to elements-1 do
+    let segmentbase : integer = e - (e MOD eltspersegment);
+    let s : integer = segmentbase + index;
+    let element1 : integer = UInt(operand1[e*:esize]);
+    let element2 : integer = UInt(operand2[s*:esize]);
+    let product : bits(esize) = (element1 * element2)[esize-1:0];
+    result[e*:esize] = result[e*:esize] + product;
+end;
+
+Z{VL}(da) = result;
+```
+
+## Operational information
+
+This instruction is a data-independent-time instruction as described in *About PSTATE.DIT*.
+
+This instruction might be immediately preceded in program order by a `MOVPRFX` instruction. The `MOVPRFX` must conform to all of the following requirements, otherwise the behavior of the `MOVPRFX` and this instruction is **CONSTRAINED UNPREDICTABLE**:
+
+- The `MOVPRFX` must be unpredicated.
+- The `MOVPRFX` must specify the same destination register as this instruction.
+- The destination register must not refer to architectural register state referenced by any other source operand register of this instruction.

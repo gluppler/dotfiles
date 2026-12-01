@@ -1,0 +1,205 @@
+# PMBIDR_EL1 — Profiling Buffer ID Register
+
+[Archive index](../README.md) · [AArch64 system registers](AArch64-regindex.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/AArch64-pmbidr_el1.html)
+
+Provides information to software as to whether the buffer can be programmed at the current Exception level.
+
+### Configuration
+
+This register is present only when FEAT_SPE is implemented. Otherwise, direct accesses to PMBIDR_EL1 are **UNDEFINED**.
+
+### Attributes
+
+PMBIDR_EL1 is a 64-bit register.
+
+## Field descriptions
+
+| Bits | Field |
+| --- | --- |
+| `[63:48]` | RES0 |
+| `[47:32]` | MaxBuffSize |
+| `[31:12]` | RES0 |
+| `[11:8]` | EA |
+| `[7:6]` | AddrMode |
+| `[5]` | F |
+| `[4]` | P |
+| `[3:0]` | Align |
+
+#### Bits [63:48]
+
+Reserved, **RES0**.
+
+#### MaxBuffSize, bits [47:32]
+
+Maximum supported Profiling Buffer size. Reserved for software use.
+
+The only permitted value is `0x0000`, indicating there is no limit to the maximum buffer size.
+
+> Permitted values relate to the values an implementation is permitted to set this field to. A hypervisor might trap accesses to this register and use other values to describe limitations of its virtualization support to a guest operating system, as follows:
+>
+> - MaxBuffSize bits[8:0] encodes a mantissa value, M.
+> - MaxBuffSize bits[13:9] encodes an exponent value, E.
+> - MaxBuffSize bits[15:14] are reserved.
+>
+> The maximum buffer size, in bytes, is expressed using the following function:
+>
+> if IsZero(E) then UInt(M::Zeros{12}) else UInt('1'::M::Zeros{UInt(E)+11})
+>
+> For example:
+>
+> - A value of `0x0001` means a maximum buffer size of 4KB.
+> - A value of `0x3FFF` means a maximum buffer size of 4092TB.
+
+Reads as `0x0000`.
+
+Access to this field is **RO**.
+
+#### Bits [31:12]
+
+Reserved, **RES0**.
+
+#### EA, bits [11:8]
+
+External Abort handling. Describes how the PE manages External aborts on writes made by the Statistical Profiling Unit to the Profiling Buffer.
+
+The value of this field is an **IMPLEMENTATION DEFINED** choice of:
+
+| EA | Meaning |
+| --- | --- |
+| 0b0000 | Not described. |
+| 0b0001 | The PE ignores External aborts on writes made by the Statistical Profiling Unit. |
+| 0b0010 | An External abort on a write made by the Statistical Profiling Unit generates an asynchronous SError exception at the PE. |
+
+All other values are reserved.
+
+From Armv8.8, the value `0b0000` is not permitted.
+
+The behavior described by this field does not apply for External aborts on a translation table walk, translation table update, or GPT walk made by the Statistical Profiling Unit that are reported as MMU faults using PMBSR_ELx. For more information, see 'External aborts'.
+
+Access to this field is **RO**.
+
+#### AddrMode, bits [7:6] when FEAT_SPE_nVM is implemented
+
+Address Modes. Describes the addressing modes available for the Profiling Buffer.
+
+| AddrMode | Meaning |
+| --- | --- |
+| 0b00 | Only virtual address mode is supported. |
+| 0b01 | Virtual and physical address modes are supported. |
+| 0b11 | Reserved for software use under virtualization, to show that only physical address mode is supported. |
+
+Other values are reserved.
+
+If the Effective value of [PMSCR_EL2](AArch64-pmscr_el2.md).EnVM is 1 and the value returned for PMBIDR_EL1.P is 0, then this field reads as `0b01`. Otherwise, this field reads as `0b00`.
+
+> A hypervisor might trap accesses to this register to describe limitations of its virtualization support to a guest operating system.
+
+#### Otherwise
+
+Reserved, **RES0**.
+
+#### F, bit [5]
+
+Flag updates. Describes how address translations performed by the Statistical Profiling Unit manage the Access flag and dirty state.
+
+The value of this field is an **IMPLEMENTATION DEFINED** choice of:
+
+| F | Meaning |
+| --- | --- |
+| 0b0 | Hardware management of the Access flag and dirty state for accesses made by the Statistical Profiling Unit is always disabled for all translation stages. |
+| 0b1 | Hardware management of the Access flag and dirty state for accesses made by the Statistical Profiling Unit is controlled in the same way as explicit memory accesses in the Profiling Buffer owning translation regime. |
+
+> If hardware management of the Access flag is disabled for a stage of translation, an access to a Page or Block with the Access flag bit not set in the descriptor will generate an Access Flag fault.
+>
+> If hardware management of the dirty state is disabled for a stage of translation, an access to a Page or Block will ignore the Dirty Bit Modifier in the descriptor and might generate a Permission fault, depending on the values of the access permission bits in the descriptor.
+
+From Armv8.8, the value 0 is not permitted.
+
+Access to this field is **RO**.
+
+#### P, bit [4]
+
+Programming not allowed. When read at EL3, this field reads as zero. Otherwise, indicates that the Profiling Buffer owning Exception level is a higher Exception level or the Profiling Buffer owning Security state is not the current Security state.
+
+| P | Meaning |
+| --- | --- |
+| 0b0 | Programming is allowed. |
+| 0b1 | Programming not allowed. |
+
+The value read from this field depends on the current Exception level and the Effective values of [MDCR_EL3](AArch64-mdcr_el3.md).NSPB, [MDCR_EL3](AArch64-mdcr_el3.md).NSPBE, and [MDCR_EL2](AArch64-mdcr_el2.md).E2PB:
+
+- If EL3 is implemented, [MDCR_EL3](AArch64-mdcr_el3.md).NSPB is `0b0x`, and either FEAT_RME is not implemented, or Secure state is implemented and [MDCR_EL3](AArch64-mdcr_el3.md).NSPBE is 0, then this field reads as one from:
+  - Non-secure EL1 and Non-secure EL2.
+  - If FEAT_RME is implemented, Realm EL1 and Realm EL2.
+  - If Secure EL2 is implemented and enabled, and [MDCR_EL2](AArch64-mdcr_el2.md).E2PB is `0b00`, Secure EL1.
+- If EL3 is implemented, [MDCR_EL3](AArch64-mdcr_el3.md).NSPB is `0b1x` and either FEAT_RME is not implemented or [MDCR_EL3](AArch64-mdcr_el3.md).NSPBE is 0, then this field reads as one from:
+  - If Secure state is implemented, Secure EL1.
+  - If Secure EL2 is implemented, Secure EL2.
+  - If EL2 is implemented and [MDCR_EL2](AArch64-mdcr_el2.md).E2PB is `0b00`, Non-secure EL1.
+  - If FEAT_RME is implemented, Realm EL1 and Realm EL2.
+- If FEAT_RME is implemented, and [MDCR_EL3](AArch64-mdcr_el3.md).{NSPB, NSPBE} is {`0b1x`, 1}, then this field reads as one from:
+  - Non-secure EL1 and Non-secure EL2.
+  - If Secure state is implemented, Secure EL1 and Secure EL2.
+  - If [MDCR_EL2](AArch64-mdcr_el2.md).E2PB is `0b00`, Realm EL1.
+- If EL3 is not implemented, EL2 is implemented, and [MDCR_EL2](AArch64-mdcr_el2.md).E2PB is `0b00`, then this field reads as one from EL1.
+
+If EL3 is implemented and [MDCR_EL3](AArch64-mdcr_el3.md).{NSPB, NSPBE} has a reserved combination of values, then this field reads as an **UNKNOWN** value from EL2 and EL1.
+
+If EL2 is implemented and enabled in the current Security state, and MDCR_EL2.E2PB has a reserved value, then this field reads as an **UNKNOWN** value from EL1.
+
+Otherwise, this field reads as zero.
+
+#### Align, bits [3:0]
+
+Defines the minimum alignment constraint for writes to [PMBPTR_EL1](AArch64-pmbptr_el1.md).
+
+The value of this field is an **IMPLEMENTATION DEFINED** choice of:
+
+| Align | Meaning |
+| --- | --- |
+| 0b0000 | Byte. |
+| 0b0001 | Halfword. |
+| 0b0010 | Word. |
+| 0b0011 | Doubleword. |
+| 0b0100 | 16 bytes. |
+| 0b0101 | 32 bytes. |
+| 0b0110 | 64 bytes. |
+| 0b0111 | 128 bytes. |
+| 0b1000 | 256 bytes. |
+| 0b1001 | 512 bytes. |
+| 0b1010 | 1KB. |
+| 0b1011 | 2KB. |
+
+All other values are reserved.
+
+For more information, see 'Restrictions on the current write pointer'.
+
+Access to this field is **RO**.
+
+## Access Instructions
+
+Accesses to this register use the following encodings in the System register encoding space:
+
+```asm
+MRS <Xt>, PMBIDR_EL1
+```
+
+Encoding: `(op0 = 0b11, op1 = 0b000, CRn = 0b1001, CRm = 0b1010, op2 = 0b111)`
+
+```asl
+if !IsFeatureImplemented(FEAT_SPE) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() && IsFeatureImplemented(FEAT_FGT) && (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') && HDFGRTR_EL2().PMBIDR_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        X{64}(t) = PMBIDR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    X{64}(t) = PMBIDR_EL1();
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = PMBIDR_EL1();
+end;
+```

@@ -1,0 +1,357 @@
+# SME instructions
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/mortlachindex.html)
+
+- [ADD (to array, array and multiple vectors)](add_za_zw.md): Multi-vector accumulate to ZA array vectors.
+- [ADD (to array, multiple and single vector)](add_za_zzv.md): Multi-vector add by vector to ZA array vectors.
+- [ADD (to array, multiple vectors)](add_za_zzw.md): Multi-vector add to ZA array vectors.
+- [ADD (to vector, multiple vectors)](add_mz_zzv.md): Multi-vector add by vector to multi-vector.
+- [ADDHA](addha_za_pp_z.md): Add horizontally vector elements to ZA tile.
+- [ADDSPL](addspl_r_ri.md): Add multiple of Streaming SVE predicate register size to scalar register.
+- [ADDSVL](addsvl_r_ri.md): Add multiple of Streaming SVE vector register size to scalar register.
+- [ADDVA](addva_za_pp_z.md): Add vertically vector elements to ZA tile.
+- [BF1CVT, BF2CVT](bf1cvt_mz2_z8.md): Multi-vector 8-bit floating-point convert to BFloat16.
+- [BF1CVTL, BF2CVTL](bf1cvtl_mz2_z8.md): Multi-vector 8-bit floating-point convert to deinterleaved BFloat16.
+- [BFADD](bfadd_za_zw.md): Multi-vector BFloat16 accumulate to ZA array vectors.
+- [BFCLAMP](bfclamp_mz_zz.md): Multi-vector BFloat16 clamp to minimum/maximum number.
+- [BFCVT (BFloat16 to 8-bit floating-point)](bfcvt_z8_mz2.md): Multi-vector BFloat16 convert to 8-bit floating-point.
+- [BFCVT (single-precision to BFloat16)](bfcvt_z_mz2.md): Multi-vector single-precision convert to BFloat16.
+- [BFCVTN](bfcvtn_z_mz2.md): Multi-vector single-precision convert to interleaved BFloat16.
+- [BFDOT (multiple and indexed vector)](bfdot_za_zzi.md): Multi-vector BFloat16 dot product by indexed element to single-precision.
+- [BFDOT (multiple and single vector)](bfdot_za_zzv.md): Multi-vector BFloat16 dot product by vector to single-precision.
+- [BFDOT (multiple vectors)](bfdot_za_zzw.md): Multi-vector BFloat16 dot product to single-precision.
+- [BFMAX (multiple and single vector)](bfmax_mz_zzv.md): Multi-vector BFloat16 maximum by vector.
+- [BFMAX (multiple vectors)](bfmax_mz_zzw.md): Multi-vector BFloat16 maximum.
+- [BFMAXNM (multiple and single vector)](bfmaxnm_mz_zzv.md): Multi-vector BFloat16 maximum number by vector.
+- [BFMAXNM (multiple vectors)](bfmaxnm_mz_zzw.md): Multi-vector BFloat16 maximum number.
+- [BFMIN (multiple and single vector)](bfmin_mz_zzv.md): Multi-vector BFloat16 minimum by vector.
+- [BFMIN (multiple vectors)](bfmin_mz_zzw.md): Multi-vector BFloat16 minimum.
+- [BFMINNM (multiple and single vector)](bfminnm_mz_zzv.md): Multi-vector BFloat16 minimum number by vector.
+- [BFMINNM (multiple vectors)](bfminnm_mz_zzw.md): Multi-vector BFloat16 minimum number.
+- [BFMLA (multiple and indexed vector)](bfmla_za_zzi.md): Multi-vector BFloat16 fused multiply-add by indexed element.
+- [BFMLA (multiple and single vector)](bfmla_za_zzv.md): Multi-vector BFloat16 fused multiply-add by vector.
+- [BFMLA (multiple vectors)](bfmla_za_zzw.md): Multi-vector BFloat16 fused multiply-add.
+- [BFMLAL (multiple and indexed vector)](bfmlal_za_zzi.md): Multi-vector BFloat16 multiply-add by indexed element to single-precision.
+- [BFMLAL (multiple and single vector)](bfmlal_za_zzv.md): Multi-vector BFloat16 multiply-add by vector to single-precision.
+- [BFMLAL (multiple vectors)](bfmlal_za_zzw.md): Multi-vector BFloat16 multiply-add to single-precision.
+- [BFMLS (multiple and indexed vector)](bfmls_za_zzi.md): Multi-vector BFloat16 fused multiply-subtract by indexed element.
+- [BFMLS (multiple and single vector)](bfmls_za_zzv.md): Multi-vector BFloat16 fused multiply-subtract by vector.
+- [BFMLS (multiple vectors)](bfmls_za_zzw.md): Multi-vector BFloat16 fused multiply-subtract.
+- [BFMLSL (multiple and indexed vector)](bfmlsl_za_zzi.md): Multi-vector BFloat16 multiply-subtract by indexed element from single-precision.
+- [BFMLSL (multiple and single vector)](bfmlsl_za_zzv.md): Multi-vector BFloat16 multiply-subtract by vector from single-precision.
+- [BFMLSL (multiple vectors)](bfmlsl_za_zzw.md): Multi-vector BFloat16 multiply-subtract from single-precision.
+- [BFMOP4A (non-widening)](bfmop4a_za_zz.md): BFloat16 quarter-tile outer product, accumulating.
+- [BFMOP4A (widening)](bfmop4a_za32_zz.md): BFloat16 quarter-tile sum of outer products to single-precision, accumulating.
+- [BFMOP4S (non-widening)](bfmop4s_za_zz.md): BFloat16 quarter-tile outer product, subtracting.
+- [BFMOP4S (widening)](bfmop4s_za32_zz.md): BFloat16 quarter-tile sum of outer products to single-precision, subtracting.
+- [BFMOPA (non-widening)](bfmopa_za_pp_zz.md): BFloat16 outer product, accumulating.
+- [BFMOPA (widening)](bfmopa_za32_pp_zz.md): BFloat16 sum of outer products to single-precision, accumulating.
+- [BFMOPS (non-widening)](bfmops_za_pp_zz.md): BFloat16 outer product, subtracting.
+- [BFMOPS (widening)](bfmops_za32_pp_zz.md): BFloat16 sum of outer products to single-precision, subtracting.
+- [BFMUL (multiple and single vector)](bfmul_mz_zzv.md): Multi-vector BFloat16 multiply by vector.
+- [BFMUL (multiple vectors)](bfmul_mz_zzw.md): Multi-vector BFloat16 multiply.
+- [BFSCALE (multiple and single vector)](bfscale_mz_zzv.md): Multi-vector BFloat16 adjust exponent by vector.
+- [BFSCALE (multiple vectors)](bfscale_mz_zzw.md): Multi-vector BFloat16 adjust exponent.
+- [BFSUB](bfsub_za_zw.md): Multi-vector BFloat16 subtract from ZA array vectors.
+- [BFTMOPA (non-widening)](bftmopa_za_zzzi.md): BFloat16 sparse outer product, accumulating.
+- [BFTMOPA (widening)](bftmopa_za32_zzzi.md): BFloat16 sparse sum of outer products to single-precision, accumulating.
+- [BFVDOT](bfvdot_za_zzi.md): Multi-vector BFloat16 vertical dot product by indexed element to single-precision.
+- [BMOPA](bmopa_za_pp_zz.md): Bitwise exclusive NOR population count outer product, accumulating.
+- [BMOPS](bmops_za_pp_zz.md): Bitwise exclusive NOR population count outer product, subtracting.
+- [F1CVT, F2CVT](f1cvt_mz2_z8.md): Multi-vector 8-bit floating-point convert to half-precision.
+- [F1CVTL, F2CVTL](f1cvtl_mz2_z8.md): Multi-vector 8-bit floating-point convert to deinterleaved half-precision.
+- [FADD](fadd_za_zw.md): Multi-vector floating-point accumulate to ZA array vectors.
+- [FAMAX](famax_mz_zzw.md): Multi-vector floating-point absolute maximum.
+- [FAMIN](famin_mz_zzw.md): Multi-vector floating-point absolute minimum.
+- [FCLAMP](fclamp_mz_zz.md): Multi-vector floating-point clamp to minimum/maximum number.
+- [FCVT (narrowing, FP16 to FP8)](fcvt_z8_mz2.md): Multi-vector half-precision convert to 8-bit floating-point.
+- [FCVT (narrowing, FP32 to FP16)](fcvt_z_mz2.md): Multi-vector single-precision convert to half-precision.
+- [FCVT (narrowing, FP32 to FP8)](fcvt_z8_mz4.md): Multi-vector single-precision convert to 8-bit floating-point.
+- [FCVT (widening)](fcvt_mz2_z.md): Multi-vector half-precision convert to single-precision.
+- [FCVTL](fcvtl_mz2_z.md): Multi-vector half-precision convert to deinterleaved single-precision.
+- [FCVTN (FP32 to FP16)](fcvtn_z_mz2.md): Multi-vector single-precision convert to interleaved half-precision.
+- [FCVTN (FP32 to FP8)](fcvtn_z8_mz4.md): Multi-vector single-precision convert to interleaved 8-bit floating-point.
+- [FCVTZS](fcvtzs_mz_z.md): Multi-vector single-precision convert to signed 32-bit integer, rounding toward zero.
+- [FCVTZU](fcvtzu_mz_z.md): Multi-vector single-precision convert to unsigned 32-bit integer, rounding toward zero.
+- [FDOT (2-way, multiple and indexed vector, FP16 to FP32)](fdot_za_zzi.md): Multi-vector half-precision dot product by indexed element to single-precision.
+- [FDOT (2-way, multiple and indexed vector, FP8 to FP16)](fdot_za_z8z8i.md): Multi-vector 8-bit floating-point dot product by indexed element to half-precision.
+- [FDOT (2-way, multiple and single vector, FP16 to FP32)](fdot_za_zzv.md): Multi-vector half-precision dot product by vector to single-precision.
+- [FDOT (2-way, multiple and single vector, FP8 to FP16)](fdot_za_z8z8v.md): Multi-vector 8-bit floating-point dot product by vector to half-precision.
+- [FDOT (2-way, multiple vectors, FP16 to FP32)](fdot_za_zzw.md): Multi-vector half-precision dot product to single-precision.
+- [FDOT (2-way, multiple vectors, FP8 to FP16)](fdot_za_z8z8w.md): Multi-vector 8-bit floating-point dot product to half-precision.
+- [FDOT (4-way, multiple and indexed vector)](fdot_za32_z8z8i.md): Multi-vector 8-bit floating-point dot product by indexed element to single-precision.
+- [FDOT (4-way, multiple and single vector)](fdot_za32_z8z8v.md): Multi-vector 8-bit floating-point dot product by vector to single-precision.
+- [FDOT (4-way, multiple vectors)](fdot_za32_z8z8w.md): Multi-vector 8-bit floating-point dot product to single-precision.
+- [FMAX (multiple and single vector)](fmax_mz_zzv.md): Multi-vector floating-point maximum by vector.
+- [FMAX (multiple vectors)](fmax_mz_zzw.md): Multi-vector floating-point maximum.
+- [FMAXNM (multiple and single vector)](fmaxnm_mz_zzv.md): Multi-vector floating-point maximum number by vector.
+- [FMAXNM (multiple vectors)](fmaxnm_mz_zzw.md): Multi-vector floating-point maximum number.
+- [FMIN (multiple and single vector)](fmin_mz_zzv.md): Multi-vector floating-point minimum by vector.
+- [FMIN (multiple vectors)](fmin_mz_zzw.md): Multi-vector floating-point minimum.
+- [FMINNM (multiple and single vector)](fminnm_mz_zzv.md): Multi-vector floating-point minimum number by vector.
+- [FMINNM (multiple vectors)](fminnm_mz_zzw.md): Multi-vector floating-point minimum number.
+- [FMLA (multiple and indexed vector)](fmla_za_zzi.md): Multi-vector floating-point fused multiply-add by indexed element.
+- [FMLA (multiple and single vector)](fmla_za_zzv.md): Multi-vector floating-point fused multiply-add by vector.
+- [FMLA (multiple vectors)](fmla_za_zzw.md): Multi-vector floating-point fused multiply-add.
+- [FMLAL (multiple and indexed vector, FP16 to FP32)](fmlal_za_zzi.md): Multi-vector half-precision multiply-add by indexed element to single-precision.
+- [FMLAL (multiple and indexed vector, FP8 to FP16)](fmlal_za_z8z8i.md): Multi-vector 8-bit floating-point multiply-add by indexed element to half-precision.
+- [FMLAL (multiple and single vector, FP16 to FP32)](fmlal_za_zzv.md): Multi-vector half-precision multiply-add by vector to single-precision.
+- [FMLAL (multiple and single vector, FP8 to FP16)](fmlal_za_z8z8v.md): Multi-vector 8-bit floating-point multiply-add by vector to half-precision.
+- [FMLAL (multiple vectors, FP16 to FP32)](fmlal_za_zzw.md): Multi-vector half-precision multiply-add to single-precision.
+- [FMLAL (multiple vectors, FP8 to FP16)](fmlal_za_z8z8w.md): Multi-vector 8-bit floating-point multiply-add to half-precision.
+- [FMLALL (multiple and indexed vector)](fmlall_za32_z8z8i.md): Multi-vector 8-bit floating-point multiply-add by indexed element to single-precision.
+- [FMLALL (multiple and single vector)](fmlall_za32_z8z8v.md): Multi-vector 8-bit floating-point multiply-add by vector to single-precision.
+- [FMLALL (multiple vectors)](fmlall_za32_z8z8w.md): Multi-vector 8-bit floating-point multiply-add to single-precision.
+- [FMLS (multiple and indexed vector)](fmls_za_zzi.md): Multi-vector floating-point fused multiply-subtract by indexed element.
+- [FMLS (multiple and single vector)](fmls_za_zzv.md): Multi-vector floating-point fused multiply-subtract by vector.
+- [FMLS (multiple vectors)](fmls_za_zzw.md): Multi-vector floating-point fused multiply-subtract.
+- [FMLSL (multiple and indexed vector)](fmlsl_za_zzi.md): Multi-vector half-precision multiply-subtract by indexed element from single-precision.
+- [FMLSL (multiple and single vector)](fmlsl_za_zzv.md): Multi-vector half-precision multiply-subtract by vector from single-precision.
+- [FMLSL (multiple vectors)](fmlsl_za_zzw.md): Multi-vector half-precision multiply-subtract from single-precision.
+- [FMOP4A (non-widening)](fmop4a_za_zz.md): Floating-point quarter-tile outer product, accumulating.
+- [FMOP4A (widening, 2-way, FP16 to FP32)](fmop4a_za32_zz.md): Half-precision quarter-tile sum of outer products to single-precision, accumulating.
+- [FMOP4A (widening, 2-way, FP8 to FP16)](fmop4a_za16_z8z8.md): 8-bit floating-point quarter-tile sum of outer products to half-precision, accumulating.
+- [FMOP4A (widening, 4-way)](fmop4a_za32_z8z8.md): 8-bit floating-point quarter-tile sum of outer products to single-precision, accumulating.
+- [FMOP4S (non-widening)](fmop4s_za_zz.md): Floating-point quarter-tile outer product, subtracting.
+- [FMOP4S (widening)](fmop4s_za32_zz.md): Half-precision quarter-tile sum of outer products to single-precision, subtracting.
+- [FMOPA (non-widening)](fmopa_za_pp_zz.md): Floating-point outer product, accumulating.
+- [FMOPA (widening, 2-way, FP16 to FP32)](fmopa_za32_pp_zz.md): Half-precision sum of outer products to single-precision, accumulating.
+- [FMOPA (widening, 2-way, FP8 to FP16)](fmopa_za16_pp_z8z8.md): 8-bit floating-point sum of outer products to half-precision, accumulating.
+- [FMOPA (widening, 4-way)](fmopa_za32_pp_z8z8.md): 8-bit floating-point sum of outer products to single-precision, accumulating.
+- [FMOPS (non-widening)](fmops_za_pp_zz.md): Floating-point outer product, subtracting.
+- [FMOPS (widening)](fmops_za32_pp_zz.md): Half-precision sum of outer products to single-precision, subtracting.
+- [FMUL (multiple and single vector)](fmul_mz_zzv.md): Multi-vector floating-point multiply by vector.
+- [FMUL (multiple vectors)](fmul_mz_zzw.md): Multi-vector floating-point multiply.
+- [FRINTA](frinta_mz_z.md): Multi-vector single-precision round to integral value, to nearest with ties away from zero.
+- [FRINTM](frintm_mz_z.md): Multi-vector single-precision round to integral value, toward minus Infinity.
+- [FRINTN](frintn_mz_z.md): Multi-vector single-precision round to integral value, to nearest with ties to even.
+- [FRINTP](frintp_mz_z.md): Multi-vector single-precision round to integral value, toward plus Infinity.
+- [FSCALE (multiple and single vector)](fscale_mz_zzv.md): Multi-vector floating-point adjust exponent by vector.
+- [FSCALE (multiple vectors)](fscale_mz_zzw.md): Multi-vector floating-point adjust exponent.
+- [FSUB](fsub_za_zw.md): Multi-vector floating-point subtract from ZA array vectors.
+- [FTMOPA (non-widening)](ftmopa_za_zzzi.md): Floating-point sparse outer product, accumulating.
+- [FTMOPA (widening, 2-way, FP16 to FP32)](ftmopa_za32_zzzi.md): Half-precision sparse sum of outer products to single-precision, accumulating.
+- [FTMOPA (widening, 2-way, FP8 to FP16)](ftmopa_za16_z8z8zi.md): 8-bit floating-point sparse sum of outer products to half-precision, accumulating.
+- [FTMOPA (widening, 4-way)](ftmopa_za32_z8z8zi.md): 8-bit floating-point sparse sum of outer products to single-precision, accumulating.
+- [FVDOT (FP16 to FP32)](fvdot_za_zzi.md): Multi-vector half-precision vertical dot product by indexed element to single-precision.
+- [FVDOT (FP8 to FP16)](fvdot_za_z8z8i.md): Multi-vector 8-bit floating-point vertical dot product by indexed element to half-precision.
+- [FVDOTB](fvdotb_za32_z8z8i.md): Multi-vector 8-bit floating-point vertical dot product by indexed element to single-precision (bottom).
+- [FVDOTT](fvdott_za32_z8z8i.md): Multi-vector 8-bit floating-point vertical dot product by indexed element to single-precision (top).
+- [LD1B (scalar plus immediate, strided registers)](ld1b_mzx_p_bi.md): Contiguous load of bytes to multiple strided vectors (immediate index).
+- [LD1B (scalar plus scalar, strided registers)](ld1b_mzx_p_br.md): Contiguous load of bytes to multiple strided vectors (scalar index).
+- [LD1B (scalar plus scalar, tile slice)](ld1b_za_p_rrr.md): Contiguous load of bytes to 8-bit element ZA tile slice.
+- [LD1D (scalar plus immediate, strided registers)](ld1d_mzx_p_bi.md): Contiguous load of doublewords to multiple strided vectors (immediate index).
+- [LD1D (scalar plus scalar, strided registers)](ld1d_mzx_p_br.md): Contiguous load of doublewords to multiple strided vectors (scalar index).
+- [LD1D (scalar plus scalar, tile slice)](ld1d_za_p_rrr.md): Contiguous load of doublewords to 64-bit element ZA tile slice.
+- [LD1H (scalar plus immediate, strided registers)](ld1h_mzx_p_bi.md): Contiguous load of halfwords to multiple strided vectors (immediate index).
+- [LD1H (scalar plus scalar, strided registers)](ld1h_mzx_p_br.md): Contiguous load of halfwords to multiple strided vectors (scalar index).
+- [LD1H (scalar plus scalar, tile slice)](ld1h_za_p_rrr.md): Contiguous load of halfwords to 16-bit element ZA tile slice.
+- [LD1Q](ld1q_za_p_rrr.md): Contiguous load of quadwords to 128-bit element ZA tile slice.
+- [LD1W (scalar plus immediate, strided registers)](ld1w_mzx_p_bi.md): Contiguous load of words to multiple strided vectors (immediate index).
+- [LD1W (scalar plus scalar, strided registers)](ld1w_mzx_p_br.md): Contiguous load of words to multiple strided vectors (scalar index).
+- [LD1W (scalar plus scalar, tile slice)](ld1w_za_p_rrr.md): Contiguous load of words to 32-bit element ZA tile slice.
+- [LDNT1B (scalar plus immediate, strided registers)](ldnt1b_mzx_p_bi.md): Contiguous load non-temporal of bytes to multiple strided vectors (immediate index).
+- [LDNT1B (scalar plus scalar, strided registers)](ldnt1b_mzx_p_br.md): Contiguous load non-temporal of bytes to multiple strided vectors (scalar index).
+- [LDNT1D (scalar plus immediate, strided registers)](ldnt1d_mzx_p_bi.md): Contiguous load non-temporal of doublewords to multiple strided vectors (immediate index).
+- [LDNT1D (scalar plus scalar, strided registers)](ldnt1d_mzx_p_br.md): Contiguous load non-temporal of doublewords to multiple strided vectors (scalar index).
+- [LDNT1H (scalar plus immediate, strided registers)](ldnt1h_mzx_p_bi.md): Contiguous load non-temporal of halfwords to multiple strided vectors (immediate index).
+- [LDNT1H (scalar plus scalar, strided registers)](ldnt1h_mzx_p_br.md): Contiguous load non-temporal of halfwords to multiple strided vectors (scalar index).
+- [LDNT1W (scalar plus immediate, strided registers)](ldnt1w_mzx_p_bi.md): Contiguous load non-temporal of words to multiple strided vectors (immediate index).
+- [LDNT1W (scalar plus scalar, strided registers)](ldnt1w_mzx_p_br.md): Contiguous load non-temporal of words to multiple strided vectors (scalar index).
+- [LDR (array vector)](ldr_za_ri.md): Load ZA array vector.
+- [LDR (table)](ldr_zt_br.md): Load ZT0 register.
+- [LUTI2 (four registers)](luti2_mz4_ztz.md): Lookup table read with 2-bit indexes (four registers).
+- [LUTI2 (single)](luti2_z_ztz.md): Lookup table read with 2-bit indexes (single).
+- [LUTI2 (two registers)](luti2_mz2_ztz.md): Lookup table read with 2-bit indexes (two registers).
+- [LUTI4 (four registers, 16-bit and 32-bit)](luti4_mz4_ztz.md): Lookup table read with 4-bit indexes (four registers).
+- [LUTI4 (four registers, 8-bit)](luti4_mz4_ztmz2.md): Lookup table read with 4-bit indexes and 8-bit elements (four registers).
+- [LUTI4 (single)](luti4_z_ztz.md): Lookup table read with 4-bit indexes (single).
+- [LUTI4 (two registers)](luti4_mz2_ztz.md): Lookup table read with 4-bit indexes (two registers).
+- [LUTI6 (table, four registers, 8-bit)](luti6_mz4_ztz.md): Lookup table read with 6-bit indices (8-bit).
+- [LUTI6 (table, single, 8-bit)](luti6_z_ztz.md): Lookup table read with 6-bit indices (single).
+- [LUTI6 (vector, 16-bit)](luti6_mz4_zmz2.md): Lookup table read with 6-bit indices (16-bit).
+- [MOV (array to vector, four registers)](mov_mova_mz_za4.md): Move four ZA single-vector groups to Z four-vector operand: an alias of MOVA (array to vector, four registers).
+- [MOV (array to vector, two registers)](mov_mova_mz_za2.md): Move two ZA single-vector groups to Z two-vector operand: an alias of MOVA (array to vector, two registers).
+- [MOV (tile to vector, four registers)](mov_mova_mz4_za.md): Move ZA four-slice operand to Z four-vector operand: an alias of MOVA (tile to vector, four registers).
+- [MOV (tile to vector, single)](mov_mova_z_p_rza.md): Move ZA tile slice to Z vector: an alias of MOVA (tile to vector, single).
+- [MOV (tile to vector, two registers)](mov_mova_mz2_za.md): Move ZA two-slice operand to Z two-vector operand: an alias of MOVA (tile to vector, two registers).
+- [MOV (vector to array, four registers)](mov_mova_za_mz4.md): Move Z four-vector operand to four ZA single-vector groups: an alias of MOVA (vector to array, four registers).
+- [MOV (vector to array, two registers)](mov_mova_za_mz2.md): Move Z two-vector operand to two ZA single-vector groups: an alias of MOVA (vector to array, two registers).
+- [MOV (vector to tile, four registers)](mov_mova_za4_z.md): Move Z four-vector operand to ZA four-slice operand: an alias of MOVA (vector to tile, four registers).
+- [MOV (vector to tile, single)](mov_mova_za_p_rz.md): Move Z vector to ZA tile slice: an alias of MOVA (vector to tile, single).
+- [MOV (vector to tile, two registers)](mov_mova_za2_z.md): Move Z two-vector operand to ZA two-slice operand: an alias of MOVA (vector to tile, two registers).
+- [MOVA (array to vector, four registers)](mova_mz_za4.md): Move four ZA single-vector groups to Z four-vector operand.
+- [MOVA (array to vector, two registers)](mova_mz_za2.md): Move two ZA single-vector groups to Z two-vector operand.
+- [MOVA (tile to vector, four registers)](mova_mz4_za.md): Move ZA four-slice operand to Z four-vector operand.
+- [MOVA (tile to vector, single)](mova_z_p_rza.md): Move ZA tile slice to Z vector.
+- [MOVA (tile to vector, two registers)](mova_mz2_za.md): Move ZA two-slice operand to Z two-vector operand.
+- [MOVA (vector to array, four registers)](mova_za_mz4.md): Move Z four-vector operand to four ZA single-vector groups.
+- [MOVA (vector to array, two registers)](mova_za_mz2.md): Move Z two-vector operand to two ZA single-vector groups.
+- [MOVA (vector to tile, four registers)](mova_za4_z.md): Move Z four-vector operand to ZA four-slice operand.
+- [MOVA (vector to tile, single)](mova_za_p_rz.md): Move Z vector to ZA tile slice.
+- [MOVA (vector to tile, two registers)](mova_za2_z.md): Move Z two-vector operand to ZA two-slice operand.
+- [MOVAZ (array to vector, four registers)](movaz_mz_za4.md): Move and zero four ZA single-vector groups to Z four-vector operand.
+- [MOVAZ (array to vector, two registers)](movaz_mz_za2.md): Move and zero two ZA single-vector groups to Z two-vector operand.
+- [MOVAZ (tile to vector, four registers)](movaz_mz4_za.md): Move and zero ZA four-slice operand to Z four-vector operand.
+- [MOVAZ (tile to vector, single)](movaz_z_rza.md): Move and zero ZA tile slice to Z vector.
+- [MOVAZ (tile to vector, two registers)](movaz_mz2_za.md): Move and zero ZA two-slice operand to Z two-vector operand.
+- [MOVT (scalar to table)](movt_zt_r.md): Move 8 bytes from general-purpose register to ZT0.
+- [MOVT (table to scalar)](movt_r_zt.md): Move 8 bytes from ZT0 to general-purpose register.
+- [MOVT (vector to table)](movt_zt_z.md): Move vector register to ZT0.
+- [RDSVL](rdsvl_r_i.md): Read multiple of Streaming SVE vector register size to scalar register.
+- [SCLAMP](sclamp_mz_zz.md): Multi-vector signed clamp to minimum/maximum.
+- [SCVTF](scvtf_mz_z.md): Multi-vector signed 32-bit integer convert to single-precision.
+- [SDOT (2-way, multiple and indexed vector)](sdot_za32_zzi.md): Multi-vector signed 16-bit integer dot product by indexed element to 32-bit integer.
+- [SDOT (2-way, multiple and single vector)](sdot_za32_zzv.md): Multi-vector signed 16-bit integer dot product by vector to 32-bit integer.
+- [SDOT (2-way, multiple vectors)](sdot_za32_zzw.md): Multi-vector signed 16-bit integer dot product to 32-bit integer.
+- [SDOT (4-way, multiple and indexed vector)](sdot_za_zzi.md): Multi-vector signed integer dot product by indexed element.
+- [SDOT (4-way, multiple and single vector)](sdot_za_zzv.md): Multi-vector signed integer dot product by vector.
+- [SDOT (4-way, multiple vectors)](sdot_za_zzw.md): Multi-vector signed integer dot product.
+- [SEL](sel_mz_p_zz.md): Multi-vector conditional select.
+- [SMAX (multiple and single vector)](smax_mz_zzv.md): Multi-vector signed maximum by vector.
+- [SMAX (multiple vectors)](smax_mz_zzw.md): Multi-vector signed maximum.
+- [SMIN (multiple and single vector)](smin_mz_zzv.md): Multi-vector signed minimum by vector.
+- [SMIN (multiple vectors)](smin_mz_zzw.md): Multi-vector signed minimum.
+- [SMLAL (multiple and indexed vector)](smlal_za_zzi.md): Multi-vector signed 16-bit integer multiply-add by indexed element to 32-bit integer.
+- [SMLAL (multiple and single vector)](smlal_za_zzv.md): Multi-vector signed 16-bit integer multiply-add by vector to 32-bit integer.
+- [SMLAL (multiple vectors)](smlal_za_zzw.md): Multi-vector signed 16-bit integer multiply-add to 32-bit integer.
+- [SMLALL (multiple and indexed vector)](smlall_za_zzi.md): Multi-vector signed integer multiply-add long long by indexed element.
+- [SMLALL (multiple and single vector)](smlall_za_zzv.md): Multi-vector signed integer multiply-add long long by vector.
+- [SMLALL (multiple vectors)](smlall_za_zzw.md): Multi-vector signed integer multiply-add long long.
+- [SMLSL (multiple and indexed vector)](smlsl_za_zzi.md): Multi-vector signed 16-bit integer multiply-subtract by indexed element from 32-bit integer.
+- [SMLSL (multiple and single vector)](smlsl_za_zzv.md): Multi-vector signed 16-bit integer multiply-subtract by vector from 32-bit integer.
+- [SMLSL (multiple vectors)](smlsl_za_zzw.md): Multi-vector signed 16-bit integer multiply-subtract from 32-bit integer.
+- [SMLSLL (multiple and indexed vector)](smlsll_za_zzi.md): Multi-vector signed integer multiply-subtract long long by indexed element.
+- [SMLSLL (multiple and single vector)](smlsll_za_zzv.md): Multi-vector signed integer multiply-subtract long long by vector.
+- [SMLSLL (multiple vectors)](smlsll_za_zzw.md): Multi-vector signed integer multiply-subtract long long.
+- [SMOP4A (2-way)](smop4a_za32_zz.md): Signed 16-bit integer quarter-tile sum of outer products to 32-bit integer, accumulating.
+- [SMOP4A (4-way)](smop4a_za_zz.md): Signed integer quarter-tile sum of outer products, accumulating.
+- [SMOP4S (2-way)](smop4s_za32_zz.md): Signed 16-bit integer quarter-tile sum of outer products to 32-bit integer, subtracting.
+- [SMOP4S (4-way)](smop4s_za_zz.md): Signed integer quarter-tile sum of outer products, subtracting.
+- [SMOPA (2-way)](smopa_za32_pp_zz.md): Signed 16-bit integer sum of outer products to 32-bit integer, accumulating.
+- [SMOPA (4-way)](smopa_za_pp_zz.md): Signed integer sum of outer products, accumulating.
+- [SMOPS (2-way)](smops_za32_pp_zz.md): Signed 16-bit integer sum of outer products to 32-bit integer, subtracting.
+- [SMOPS (4-way)](smops_za_pp_zz.md): Signed integer sum of outer products, subtracting.
+- [SQCVT (four registers)](sqcvt_z_mz4.md): Multi-vector signed saturating extract narrow.
+- [SQCVT (two registers)](sqcvt_z_mz2.md): Multi-vector signed 32-bit integer saturating extract narrow to 16-bit integer.
+- [SQCVTN](sqcvtn_z_mz4.md): Multi-vector signed saturating extract narrow to interleaved integer.
+- [SQCVTU (four registers)](sqcvtu_z_mz4.md): Multi-vector signed saturating extract narrow to unsigned integer.
+- [SQCVTU (two registers)](sqcvtu_z_mz2.md): Multi-vector signed 32-bit integer saturating extract narrow to unsigned 16-bit integer.
+- [SQCVTUN](sqcvtun_z_mz4.md): Multi-vector signed saturating extract narrow to interleaved unsigned integer.
+- [SQDMULH (multiple and single vector)](sqdmulh_mz_zzv.md): Multi-vector signed saturating doubling multiply high by vector.
+- [SQDMULH (multiple vectors)](sqdmulh_mz_zzw.md): Multi-vector signed saturating doubling multiply high.
+- [SQRSHR (four registers)](sqrshr_z_mz4.md): Multi-vector signed saturating rounding shift right narrow by immediate.
+- [SQRSHR (two registers)](sqrshr_z_mz2.md): Multi-vector signed 32-bit integer saturating rounding shift right narrow by immediate to 16-bit integer.
+- [SQRSHRN](sqrshrn_z_mz4.md): Multi-vector signed saturating rounding shift right narrow by immediate to interleaved integer.
+- [SQRSHRU (four registers)](sqrshru_z_mz4.md): Multi-vector signed saturating rounding shift right narrow by immediate to unsigned integer.
+- [SQRSHRU (two registers)](sqrshru_z_mz2.md): Multi-vector signed 32-bit integer saturating rounding shift right narrow by immediate to unsigned 16-bit integer.
+- [SQRSHRUN](sqrshrun_z_mz4.md): Multi-vector signed saturating rounding shift right narrow by immediate to interleaved unsigned integer.
+- [SRSHL (multiple and single vector)](srshl_mz_zzv.md): Multi-vector signed rounding shift left by vector.
+- [SRSHL (multiple vectors)](srshl_mz_zzw.md): Multi-vector signed rounding shift left.
+- [ST1B (scalar plus immediate, strided registers)](st1b_mzx_p_bi.md): Contiguous store of bytes from multiple strided vectors (immediate index).
+- [ST1B (scalar plus scalar, strided registers)](st1b_mzx_p_br.md): Contiguous store of bytes from multiple strided vectors (scalar index).
+- [ST1B (scalar plus scalar, tile slice)](st1b_za_p_rrr.md): Contiguous store of bytes from 8-bit element ZA tile slice.
+- [ST1D (scalar plus immediate, strided registers)](st1d_mzx_p_bi.md): Contiguous store of doublewords from multiple strided vectors (immediate index).
+- [ST1D (scalar plus scalar, strided registers)](st1d_mzx_p_br.md): Contiguous store of doublewords from multiple strided vectors (scalar index).
+- [ST1D (scalar plus scalar, tile slice)](st1d_za_p_rrr.md): Contiguous store of doublewords from 64-bit element ZA tile slice.
+- [ST1H (scalar plus immediate, strided registers)](st1h_mzx_p_bi.md): Contiguous store of halfwords from multiple strided vectors (immediate index).
+- [ST1H (scalar plus scalar, strided registers)](st1h_mzx_p_br.md): Contiguous store of halfwords from multiple strided vectors (scalar index).
+- [ST1H (scalar plus scalar, tile slice)](st1h_za_p_rrr.md): Contiguous store of halfwords from 16-bit element ZA tile slice.
+- [ST1Q](st1q_za_p_rrr.md): Contiguous store of quadwords from 128-bit element ZA tile slice.
+- [ST1W (scalar plus immediate, strided registers)](st1w_mzx_p_bi.md): Contiguous store of words from multiple strided vectors (immediate index).
+- [ST1W (scalar plus scalar, strided registers)](st1w_mzx_p_br.md): Contiguous store of words from multiple strided vectors (scalar index).
+- [ST1W (scalar plus scalar, tile slice)](st1w_za_p_rrr.md): Contiguous store of words from 32-bit element ZA tile slice.
+- [STMOPA (2-way)](stmopa_za32_zzzi.md): Signed 16-bit integer sparse sum of outer products to 32-bit integer, accumulating.
+- [STMOPA (4-way)](stmopa_za_zzzi.md): Signed 8-bit integer sparse sum of outer products to 32-bit integer, accumulating.
+- [STNT1B (scalar plus immediate, strided registers)](stnt1b_mzx_p_bi.md): Contiguous store non-temporal of bytes from multiple strided vectors (immediate index).
+- [STNT1B (scalar plus scalar, strided registers)](stnt1b_mzx_p_br.md): Contiguous store non-temporal of bytes from multiple strided vectors (scalar index).
+- [STNT1D (scalar plus immediate, strided registers)](stnt1d_mzx_p_bi.md): Contiguous store non-temporal of doublewords from multiple strided vectors (immediate index).
+- [STNT1D (scalar plus scalar, strided registers)](stnt1d_mzx_p_br.md): Contiguous store non-temporal of doublewords from multiple strided vectors (scalar index).
+- [STNT1H (scalar plus immediate, strided registers)](stnt1h_mzx_p_bi.md): Contiguous store non-temporal of halfwords from multiple strided vectors (immediate index).
+- [STNT1H (scalar plus scalar, strided registers)](stnt1h_mzx_p_br.md): Contiguous store non-temporal of halfwords from multiple strided vectors (scalar index).
+- [STNT1W (scalar plus immediate, strided registers)](stnt1w_mzx_p_bi.md): Contiguous store non-temporal of words from multiple strided vectors (immediate index).
+- [STNT1W (scalar plus scalar, strided registers)](stnt1w_mzx_p_br.md): Contiguous store non-temporal of words from multiple strided vectors (scalar index).
+- [STR (array vector)](str_za_ri.md): Store ZA array vector.
+- [STR (table)](str_zt_br.md): Store ZT0 register.
+- [SUB (to array, array and multiple vectors)](sub_za_zw.md): Multi-vector subtract from ZA array vectors.
+- [SUB (to array, multiple and single vector)](sub_za_zzv.md): Multi-vector subtract by vector to ZA array vectors.
+- [SUB (to array, multiple vectors)](sub_za_zzw.md): Multi-vector subtract to ZA array vectors.
+- [SUDOT (4-way, multiple and indexed vector)](sudot_za_zzi.md): Multi-vector signed by unsigned 8-bit integer dot product by indexed elements to 32-bit integer.
+- [SUDOT (4-way, multiple and single vector)](sudot_za_zzv.md): Multi-vector signed by unsigned 8-bit integer dot product by vector to 32-bit integer.
+- [SUMLALL (multiple and indexed vector)](sumlall_za_zzi.md): Multi-vector signed by unsigned 8-bit integer multiply-add by indexed element to 32-bit integer.
+- [SUMLALL (multiple and single vector)](sumlall_za_zzv.md): Multi-vector signed by unsigned 8-bit integer multiply-add by vector to 32-bit integer.
+- [SUMOP4A](sumop4a_za_zz.md): Signed by unsigned integer quarter-tile sum of outer products, accumulating.
+- [SUMOP4S](sumop4s_za_zz.md): Signed by unsigned integer quarter-tile sum of outer products, subtracting.
+- [SUMOPA (4-way)](sumopa_za_pp_zz.md): Signed by unsigned integer sum of outer products, accumulating.
+- [SUMOPS](sumops_za_pp_zz.md): Signed by unsigned integer sum of outer products, subtracting.
+- [SUNPK](sunpk_mz_z.md): Unpack and sign-extend multi-vector elements.
+- [SUTMOPA](sutmopa_za_zzzi.md): Signed by unsigned 8-bit integer sparse sum of outer products to 32-bit integer, accumulating.
+- [SUVDOT](suvdot_za_zzi.md): Multi-vector signed by unsigned 8-bit integer vertical dot product by indexed element to 32-bit integer.
+- [SVDOT (2-way)](svdot_za32_zzi.md): Multi-vector signed 16-bit integer vertical dot product by indexed element to 32-bit integer.
+- [SVDOT (4-way)](svdot_za_zzi.md): Multi-vector signed integer vertical dot product by indexed element.
+- [UCLAMP](uclamp_mz_zz.md): Multi-vector unsigned clamp to minimum/maximum.
+- [UCVTF](ucvtf_mz_z.md): Multi-vector unsigned 32-bit integer convert to single-precision.
+- [UDOT (2-way, multiple and indexed vector)](udot_za32_zzi.md): Multi-vector unsigned 16-bit integer dot product by indexed element to 32-bit integer.
+- [UDOT (2-way, multiple and single vector)](udot_za32_zzv.md): Multi-vector unsigned 16-bit integer dot product by vector to 32-bit integer.
+- [UDOT (2-way, multiple vectors)](udot_za32_zzw.md): Multi-vector unsigned 16-bit integer dot product to 32-bit integer.
+- [UDOT (4-way, multiple and indexed vector)](udot_za_zzi.md): Multi-vector unsigned integer dot product by indexed element.
+- [UDOT (4-way, multiple and single vector)](udot_za_zzv.md): Multi-vector unsigned integer dot product by vector.
+- [UDOT (4-way, multiple vectors)](udot_za_zzw.md): Multi-vector unsigned integer dot product.
+- [UMAX (multiple and single vector)](umax_mz_zzv.md): Multi-vector unsigned maximum by vector.
+- [UMAX (multiple vectors)](umax_mz_zzw.md): Multi-vector unsigned maximum.
+- [UMIN (multiple and single vector)](umin_mz_zzv.md): Multi-vector unsigned minimum by vector.
+- [UMIN (multiple vectors)](umin_mz_zzw.md): Multi-vector unsigned minimum.
+- [UMLAL (multiple and indexed vector)](umlal_za_zzi.md): Multi-vector unsigned 16-bit integer multiply-add by indexed element to 32-bit integer.
+- [UMLAL (multiple and single vector)](umlal_za_zzv.md): Multi-vector unsigned 16-bit integer multiply-add by vector to 32-bit integer.
+- [UMLAL (multiple vectors)](umlal_za_zzw.md): Multi-vector unsigned 16-bit integer multiply-add to 32-bit integer.
+- [UMLALL (multiple and indexed vector)](umlall_za_zzi.md): Multi-vector unsigned integer multiply-add long long by indexed element.
+- [UMLALL (multiple and single vector)](umlall_za_zzv.md): Multi-vector unsigned integer multiply-add long long by vector.
+- [UMLALL (multiple vectors)](umlall_za_zzw.md): Multi-vector unsigned integer multiply-add long long.
+- [UMLSL (multiple and indexed vector)](umlsl_za_zzi.md): Multi-vector unsigned 16-bit integer multiply-subtract by indexed element from 32-bit integer.
+- [UMLSL (multiple and single vector)](umlsl_za_zzv.md): Multi-vector unsigned 16-bit integer multiply-subtract by vector from 32-bit integer.
+- [UMLSL (multiple vectors)](umlsl_za_zzw.md): Multi-vector unsigned 16-bit integer multiply-subtract from 32-bit integer.
+- [UMLSLL (multiple and indexed vector)](umlsll_za_zzi.md): Multi-vector unsigned integer multiply-subtract long long by indexed element.
+- [UMLSLL (multiple and single vector)](umlsll_za_zzv.md): Multi-vector unsigned integer multiply-subtract long long by vector.
+- [UMLSLL (multiple vectors)](umlsll_za_zzw.md): Multi-vector unsigned integer multiply-subtract long long.
+- [UMOP4A (2-way)](umop4a_za32_zz.md): Unsigned 16-bit integer quarter-tile sum of outer products to 32-bit integer, accumulating.
+- [UMOP4A (4-way)](umop4a_za_zz.md): Unsigned integer quarter-tile sum of outer products, accumulating.
+- [UMOP4S (2-way)](umop4s_za32_zz.md): Unsigned 16-bit integer quarter-tile sum of outer products to 32-bit integer, subtracting.
+- [UMOP4S (4-way)](umop4s_za_zz.md): Unsigned integer quarter-tile sum of outer products, subtracting.
+- [UMOPA (2-way)](umopa_za32_pp_zz.md): Unsigned 16-bit integer sum of outer products to 32-bit integer, accumulating.
+- [UMOPA (4-way)](umopa_za_pp_zz.md): Unsigned integer sum of outer products, accumulating.
+- [UMOPS (2-way)](umops_za32_pp_zz.md): Unsigned 16-bit integer sum of outer products to 32-bit integer, subtracting.
+- [UMOPS (4-way)](umops_za_pp_zz.md): Unsigned integer sum of outer products, subtracting.
+- [UQCVT (four registers)](uqcvt_z_mz4.md): Multi-vector unsigned saturating extract narrow.
+- [UQCVT (two registers)](uqcvt_z_mz2.md): Multi-vector unsigned 32-bit integer saturating extract narrow to 16-bit integer.
+- [UQCVTN](uqcvtn_z_mz4.md): Multi-vector unsigned saturating extract narrow to interleaved integer.
+- [UQRSHR (four registers)](uqrshr_z_mz4.md): Multi-vector unsigned saturating rounding shift right narrow by immediate.
+- [UQRSHR (two registers)](uqrshr_z_mz2.md): Multi-vector unsigned 32-bit integer saturating rounding shift right narrow by immediate to 16-bit integer.
+- [UQRSHRN](uqrshrn_z_mz4.md): Multi-vector unsigned saturating rounding shift right narrow by immediate to interleaved integer.
+- [URSHL (multiple and single vector)](urshl_mz_zzv.md): Multi-vector unsigned rounding shift left by vector.
+- [URSHL (multiple vectors)](urshl_mz_zzw.md): Multi-vector unsigned rounding shift left.
+- [USDOT (4-way, multiple and indexed vector)](usdot_za_zzi.md): Multi-vector unsigned by signed 8-bit integer dot product by indexed element to 32-bit integer.
+- [USDOT (4-way, multiple and single vector)](usdot_za_zzv.md): Multi-vector unsigned by signed 8-bit integer dot product by vector to 32-bit integer.
+- [USDOT (4-way, multiple vectors)](usdot_za_zzw.md): Multi-vector unsigned by signed 8-bit integer dot product to 32-bit integer.
+- [USMLALL (multiple and indexed vector)](usmlall_za_zzi.md): Multi-vector unsigned by signed 8-bit integer multiply-add by indexed element to 32-bit integer.
+- [USMLALL (multiple and single vector)](usmlall_za_zzv.md): Multi-vector unsigned by signed 8-bit integer multiply-add by vector to 32-bit integer.
+- [USMLALL (multiple vectors)](usmlall_za_zzw.md): Multi-vector unsigned by signed 8-bit integer multiply-add to 32-bit integer.
+- [USMOP4A](usmop4a_za_zz.md): Unsigned by signed integer quarter-tile sum of outer products, accumulating.
+- [USMOP4S](usmop4s_za_zz.md): Unsigned by signed integer quarter-tile sum of outer products, subtracting.
+- [USMOPA (4-way)](usmopa_za_pp_zz.md): Unsigned by signed integer sum of outer products, accumulating.
+- [USMOPS](usmops_za_pp_zz.md): Unsigned by signed integer sum of outer products, subtracting.
+- [USTMOPA](ustmopa_za_zzzi.md): Unsigned by signed 8-bit integer sparse sum of outer products to 32-bit integer, accumulating.
+- [USVDOT](usvdot_za_zzi.md): Multi-vector unsigned by signed 8-bit integer vertical dot product by indexed element to 32-bit integer.
+- [UTMOPA (2-way)](utmopa_za32_zzzi.md): Unsigned 16-bit integer sparse sum of outer products to 32-bit integer, accumulating.
+- [UTMOPA (4-way)](utmopa_za_zzzi.md): Unsigned 8-bit integer sparse sum of outer products to 32-bit integer, accumulating.
+- [UUNPK](uunpk_mz_z.md): Unpack and zero-extend multi-vector elements.
+- [UVDOT (2-way)](uvdot_za32_zzi.md): Multi-vector unsigned 16-bit integer vertical dot product by indexed element to 32-bit integer.
+- [UVDOT (4-way)](uvdot_za_zzi.md): Multi-vector unsigned integer vertical dot product by indexed element.
+- [UZP (four registers)](uzp_mz_z.md): Concatenate elements from four vectors.
+- [UZP (two registers)](uzp_mz_zz.md): Concatenate elements from two vectors.
+- [ZERO (double-vector)](zero_za2_ri.md): Zero ZA double-vector groups.
+- [ZERO (quad-vector)](zero_za4_ri.md): Zero ZA quad-vector groups.
+- [ZERO (single-vector)](zero_za1_ri.md): Zero ZA single-vector groups.
+- [ZERO (table)](zero_zt_i.md): Zero ZT0.
+- [ZERO (tiles)](zero_za_i.md): Zero a list of 64-bit element ZA tiles.
+- [ZIP (four registers)](zip_mz_z.md): Interleave elements from four vectors.
+- [ZIP (two registers)](zip_mz_zz.md): Interleave elements from two vectors.

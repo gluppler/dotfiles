@@ -1,0 +1,66 @@
+# AArch32 system instructions
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/AArch32-sysindex.html)
+
+- [ATS12NSOPR](AArch32-ats12nsopr.md): Address Translate Stages 1 and 2 Non-secure Only PL1 Read
+- [ATS12NSOPW](AArch32-ats12nsopw.md): Address Translate Stages 1 and 2 Non-secure Only PL1 Write
+- [ATS12NSOUR](AArch32-ats12nsour.md): Address Translate Stages 1 and 2 Non-secure Only Unprivileged Read
+- [ATS12NSOUW](AArch32-ats12nsouw.md): Address Translate Stages 1 and 2 Non-secure Only Unprivileged Write
+- [ATS1CPR](AArch32-ats1cpr.md): Address Translate Stage 1 Current state PL1 Read
+- [ATS1CPRP](AArch32-ats1cprp.md): Address Translate Stage 1 Current state PL1 Read PAN
+- [ATS1CPW](AArch32-ats1cpw.md): Address Translate Stage 1 Current state PL1 Write
+- [ATS1CPWP](AArch32-ats1cpwp.md): Address Translate Stage 1 Current state PL1 Write PAN
+- [ATS1CUR](AArch32-ats1cur.md): Address Translate Stage 1 Current state Unprivileged Read
+- [ATS1CUW](AArch32-ats1cuw.md): Address Translate Stage 1 Current state Unprivileged Write
+- [ATS1HR](AArch32-ats1hr.md): Address Translate Stage 1 Hyp mode Read
+- [ATS1HW](AArch32-ats1hw.md): Address Translate Stage 1 Hyp mode Write
+- [BPIALL](AArch32-bpiall.md): Branch Predictor Invalidate All
+- [BPIALLIS](AArch32-bpiallis.md): Branch Predictor Invalidate All, Inner Shareable
+- [BPIMVA](AArch32-bpimva.md): Branch Predictor Invalidate by VA
+- [CFPRCTX](AArch32-cfprctx.md): Control Flow Prediction Restriction by Context
+- [COSPRCTX](AArch32-cosprctx.md): Clear Other Speculative Prediction Restriction by Context
+- [CP15DMB](AArch32-cp15dmb.md): Data Memory Barrier System instruction
+- [CP15DSB](AArch32-cp15dsb.md): Data Synchronization Barrier System instruction
+- [CP15ISB](AArch32-cp15isb.md): Instruction Synchronization Barrier System instruction
+- [CPPRCTX](AArch32-cpprctx.md): Cache Prefetch Prediction Restriction by Context
+- [DCCIMVAC](AArch32-dccimvac.md): Data Cache line Clean and Invalidate by VA to PoC
+- [DCCISW](AArch32-dccisw.md): Data Cache line Clean and Invalidate by Set/Way
+- [DCCMVAC](AArch32-dccmvac.md): Data Cache line Clean by VA to PoC
+- [DCCMVAU](AArch32-dccmvau.md): Data Cache line Clean by VA to PoU
+- [DCCSW](AArch32-dccsw.md): Data Cache line Clean by Set/Way
+- [DCIMVAC](AArch32-dcimvac.md): Data Cache line Invalidate by VA to PoC
+- [DCISW](AArch32-dcisw.md): Data Cache line Invalidate by Set/Way
+- [DTLBIALL](AArch32-dtlbiall.md): Data TLB Invalidate All
+- [DTLBIASID](AArch32-dtlbiasid.md): Data TLB Invalidate by ASID match
+- [DTLBIMVA](AArch32-dtlbimva.md): Data TLB Invalidate by VA
+- [DVPRCTX](AArch32-dvprctx.md): Data Value Prediction Restriction by Context
+- [ICIALLU](AArch32-iciallu.md): Instruction Cache Invalidate All to PoU
+- [ICIALLUIS](AArch32-icialluis.md): Instruction Cache Invalidate All to PoU, Inner Shareable
+- [ICIMVAU](AArch32-icimvau.md): Instruction Cache line Invalidate by VA to PoU
+- [ITLBIALL](AArch32-itlbiall.md): Instruction TLB Invalidate All
+- [ITLBIASID](AArch32-itlbiasid.md): Instruction TLB Invalidate by ASID match
+- [ITLBIMVA](AArch32-itlbimva.md): Instruction TLB Invalidate by VA
+- [TLBIALL](AArch32-tlbiall.md): TLB Invalidate All
+- [TLBIALLH](AArch32-tlbiallh.md): TLB Invalidate All, Hyp mode
+- [TLBIALLHIS](AArch32-tlbiallhis.md): TLB Invalidate All, Hyp mode, Inner Shareable
+- [TLBIALLIS](AArch32-tlbiallis.md): TLB Invalidate All, Inner Shareable
+- [TLBIALLNSNH](AArch32-tlbiallnsnh.md): TLB Invalidate All, Non-Secure Non-Hyp
+- [TLBIALLNSNHIS](AArch32-tlbiallnsnhis.md): TLB Invalidate All, Non-Secure Non-Hyp, Inner Shareable
+- [TLBIASID](AArch32-tlbiasid.md): TLB Invalidate by ASID match
+- [TLBIASIDIS](AArch32-tlbiasidis.md): TLB Invalidate by ASID match, Inner Shareable
+- [TLBIIPAS2](AArch32-tlbiipas2.md): TLB Invalidate by Intermediate Physical Address, Stage 2
+- [TLBIIPAS2IS](AArch32-tlbiipas2is.md): TLB Invalidate by Intermediate Physical Address, Stage 2, Inner Shareable
+- [TLBIIPAS2L](AArch32-tlbiipas2l.md): TLB Invalidate by Intermediate Physical Address, Stage 2, Last level
+- [TLBIIPAS2LIS](AArch32-tlbiipas2lis.md): TLB Invalidate by Intermediate Physical Address, Stage 2, Last level, Inner Shareable
+- [TLBIMVA](AArch32-tlbimva.md): TLB Invalidate by VA
+- [TLBIMVAA](AArch32-tlbimvaa.md): TLB Invalidate by VA, All ASID
+- [TLBIMVAAIS](AArch32-tlbimvaais.md): TLB Invalidate by VA, All ASID, Inner Shareable
+- [TLBIMVAAL](AArch32-tlbimvaal.md): TLB Invalidate by VA, All ASID, Last level
+- [TLBIMVAALIS](AArch32-tlbimvaalis.md): TLB Invalidate by VA, All ASID, Last level, Inner Shareable
+- [TLBIMVAH](AArch32-tlbimvah.md): TLB Invalidate by VA, Hyp mode
+- [TLBIMVAHIS](AArch32-tlbimvahis.md): TLB Invalidate by VA, Hyp mode, Inner Shareable
+- [TLBIMVAIS](AArch32-tlbimvais.md): TLB Invalidate by VA, Inner Shareable
+- [TLBIMVAL](AArch32-tlbimval.md): TLB Invalidate by VA, Last level
+- [TLBIMVALH](AArch32-tlbimvalh.md): TLB Invalidate by VA, Last level, Hyp mode
+- [TLBIMVALHIS](AArch32-tlbimvalhis.md): TLB Invalidate by VA, Last level, Hyp mode, Inner Shareable
+- [TLBIMVALIS](AArch32-tlbimvalis.md): TLB Invalidate by VA, Last level, Inner Shareable

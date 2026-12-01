@@ -1,0 +1,85 @@
+# ZIP2 — Zip vectors (secondary)
+
+[Archive index](../README.md) · [SIMD&FP instructions](fpsimdindex.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/zip2_advsimd.html)
+
+This instruction reads adjacent vector elements from the upper half of two source SIMD&FP registers as pairs, interleaves the pairs and places them into a vector, and writes the vector to the destination SIMD&FP register. The first pair from the first source register is placed into the two lowest vector elements, with subsequent pairs taken alternately from each source register.
+
+> #### Note
+>
+> This instruction can be used with `ZIP1` to interleave two vectors.
+
+The following figure shows an example of the operation of ZIP1 and ZIP2 with the arrangement specifier 8B. 
+
+
+![ZIP1 and ZIP2 with the arrangement specifier 8B](A64.zip1_zip2_8_operation_doubleword.svg)
+
+Depending on the settings in the CPACR_EL1, CPTR_EL2, and CPTR_EL3 registers, and the current Security state and Exception level, an attempt to execute the instruction might be trapped.
+
+### Advanced SIMD class (FEAT_AdvSIMD)
+
+| 31 | 30 | 29..28 | 27..25 | 24 | 23..22 | 21 | 20..16 | 15 | 14 | 13..12 | 11..10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | Q | 00 | 111 | 0 | size | 0 | Rm | 0 | 1 (op) | 11 | 10 | Rn | Rd |
+
+#### Encoding
+
+```asm
+ZIP2 <Vd>.<T>, <Vn>.<T>, <Vm>.<T>
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_AdvSIMD) then EndOfDecode(Decode_UNDEF); end;
+if size::Q == '110' then EndOfDecode(Decode_UNDEF); end;
+
+let d : integer{} = UInt(Rd);
+let n : integer{} = UInt(Rn);
+let m : integer{} = UInt(Rm);
+
+let esize : integer{} = 8 << UInt(size);
+let datasize : integer{} = 64 << UInt(Q);
+let elements : integer = datasize DIV esize;
+let part : integer = UInt(op);
+let pairs : integer = elements DIV 2;
+```
+
+## Assembler Symbols
+
+- **`<Vd>`**: Is the name of the SIMD&FP destination register, encoded in the "Rd" field.
+- **`<T>`**: Is an arrangement specifier, encoded in "(size :: Q)":
+
+  | size | Q | \<T\> |
+  | --- | --- | --- |
+  | 00 | 0 | 8B |
+  | 00 | 1 | 16B |
+  | 01 | 0 | 4H |
+  | 01 | 1 | 8H |
+  | 10 | 0 | 2S |
+  | 10 | 1 | 4S |
+  | 11 | 0 | RESERVED |
+  | 11 | 1 | 2D |
+- **`<Vn>`**: Is the name of the first SIMD&FP source register, encoded in the "Rn" field.
+- **`<Vm>`**: Is the name of the second SIMD&FP source register, encoded in the "Rm" field.
+
+## Operation
+
+```asl
+AArch64_CheckFPAdvSIMDEnabled();
+let operand1 : bits(datasize) = V{datasize}(n);
+let operand2 : bits(datasize) = V{datasize}(m);
+var result : bits(datasize);
+
+let base : integer = part * pairs;
+
+for p = 0 to pairs-1 do
+    result[(2*p+0)*:esize] = operand1[(base+p)*:esize];
+    result[(2*p+1)*:esize] = operand2[(base+p)*:esize];
+end;
+
+V{datasize}(d) = result;
+```
+
+## Operational information
+
+This instruction is a data-independent-time instruction as described in *About PSTATE.DIT*.

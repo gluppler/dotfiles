@@ -1,0 +1,42 @@
+# AMPIDR7 — Activity Monitors Peripheral Identification Register 7
+
+[Archive index](../README.md) · [External registers](ext_alpha_index.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/amu.ampidr7.html)
+
+Provides information to identify an activity monitors component.
+
+For more information, see 'About the Peripheral identification scheme'.
+
+### Configuration
+
+It is **IMPLEMENTATION DEFINED** whether AMPIDR7 is implemented in the Core power domain or in the Debug power domain.
+
+This register is present only when FEAT_AMUv1 is implemented, FEAT_AMU_EXT is implemented, and FEAT_AMU_PIDR is implemented. Otherwise, direct accesses to AMPIDR7 are **RES0**.
+
+### Attributes
+
+AMPIDR7 is a 32-bit register.
+
+This register is part of the [AMU](amu.md) block.
+
+## Field descriptions
+
+| Bits | Field |
+| --- | --- |
+| `[31:0]` | RES0 |
+
+#### Bits [31:0]
+
+Reserved, **RES0**.
+
+## Access Instructions
+
+Accesses to this register use the following encodings:
+
+Accessible at offset `0xFDC` from AMU
+
+- When ImpDefBool("AMU CoreSight management registers ignore access controls"), accesses to this register are **RO**.
+- When FEAT_RME is implemented, FEAT_AMU_EXTACR is implemented, an access is Secure, and AMROOTCR().RA IN {'001', '000'}, accesses to this register are **RAZ/WI**.
+- When FEAT_RME is implemented, FEAT_AMU_EXTACR is implemented, an access is Realm, and AMROOTCR().RA IN {'010', '000'}, accesses to this register are **RAZ/WI**.
+- When FEAT_RME is implemented, FEAT_AMU_EXTACR is implemented, an access is Non-secure, and AMROOTCR().RA != '011', accesses to this register are **RAZ/WI**.
+- When FEAT_RME is not implemented, FEAT_AMU_EXTACR is implemented, an access is Non-secure, and AMSCR().NSRA == '0', accesses to this register are **RAZ/WI**.
+- Otherwise, accesses to this register are **RO**.

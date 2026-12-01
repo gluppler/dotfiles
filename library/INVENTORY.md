@@ -23,15 +23,16 @@ ignored by Git and are never committed.
 On 2026-12-01 every one of the 272 records in `sources.lock` matched its file
 in `mirror/`. `catalogue.txt` gives each one a section and title.
 
-## Local only: never committed, shipped or catalogued
+## Arm reference (committed by owner decision)
 
-Kept in `mirror/` for the owner's own offline use, with no record in
-`sources.lock`. The library build must never copy these into `site/` or into
-any package.
-
-| Item | Source | Why local only |
-| --- | --- | --- |
-| `mirror/local-arm-reference/`: Markdown archive of Jon's Arm Reference (arm.jonpalmisc.com), Armv8-A and Armv9-A instructions and system registers, version 2026.09; 4,292 files, 31 MB | Copied 2026-12-01 from the 64kb project, `arm-reference/` at commit `85783f9`, unchanged | Every page is "Copyright © 2010-2026 Arm Limited". The site states it closes on 2026-12-04 at Arm's legal request |
+`arm-reference/`: Markdown archive of Jon's Arm Reference
+(arm.jonpalmisc.com), Armv8-A and Armv9-A instructions and system registers,
+version 2026.09: 4,285 pages and 7 figures, 31 MB. Copied unchanged on
+2026-12-01 from the 64kb project, `arm-reference/` at commit `85783f9`.
+Every page is "Copyright © 2010-2026 Arm Limited" and the archive has no
+licence; it is in the library by the owner's decision (charter A10,
+decision 0010). Source, version and copyright are in
+`arm-reference/NOTICE.md`.
 
 ## Not obtained: five ETH readings
 
@@ -80,7 +81,7 @@ file. Nothing has been built; these are claims about the package definitions.
 | 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Missing, including the "black magic" of high-speed and RF design (signal integrity, transmission lines; confirmed by the owner 2026-12-01) |
 | 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Missing |
 | 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added |
-| 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: local-only archive above. Not built or opened yet |
+| 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`. Not built or opened yet |
 | 10 Course material offline | MIT, Caltech and Cornell done; ETH done except five readings listed above |
 | 11 Logisim recreated, no Java mention | Java sentence removed; recreation not started |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |

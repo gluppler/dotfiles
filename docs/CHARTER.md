@@ -1067,3 +1067,19 @@ other work. The owner's original library requests from November 2026 were
 found in the freebsd-dotfiles session records and are quoted in
 `library/REQUIREMENTS.md`; they supersede the guesswork in
 `docs/proposal/library-coverage.md`.
+
+### A10 — Jon's Arm Reference is part of the library (2026-12-01)
+
+Owner's words: "no i want Jon's Arm reference either that or this project is
+dead. non-negotiable", after "i also own the MHHC github org page but thats how
+it is since i would like to keep it that way as i dont care about copyright
+since my philisophy on this is just knowledge should be free".
+
+The Markdown archive of Jon's Arm Reference (version 2026.09) is committed in
+`library/arm-reference/` and is part of the library, including for the larger
+project. The owner was told before deciding: every page carries Arm's
+copyright notice, the archive has no licence, the source site is closing at
+Arm's request, and this repository is public, so a takedown notice could
+disable it. The archive stays in its own folder with `NOTICE.md`, so it can be
+updated or removed on its own. Other material keeps the existing rule: only
+what its licence allows is committed.

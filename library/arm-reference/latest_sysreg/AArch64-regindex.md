@@ -1,0 +1,646 @@
+# AArch64 system registers
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/AArch64-regindex.html)
+
+- [ACCDATA_EL1](AArch64-accdata_el1.md): Accelerator Data
+- [ACTLRMASK_EL1](AArch64-actlrmask_el1.md): Auxiliary Control Masking Register (EL1)
+- [ACTLRMASK_EL2](AArch64-actlrmask_el2.md): Auxiliary Control Masking Register (EL2)
+- [ACTLR_EL1](AArch64-actlr_el1.md): Auxiliary Control Register (EL1)
+- [ACTLR_EL2](AArch64-actlr_el2.md): Auxiliary Control Register (EL2)
+- [ACTLR_EL3](AArch64-actlr_el3.md): Auxiliary Control Register (EL3)
+- [AFSR0_EL1](AArch64-afsr0_el1.md): Auxiliary Fault Status Register 0 (EL1)
+- [AFSR0_EL2](AArch64-afsr0_el2.md): Auxiliary Fault Status Register 0 (EL2)
+- [AFSR0_EL3](AArch64-afsr0_el3.md): Auxiliary Fault Status Register 0 (EL3)
+- [AFSR1_EL1](AArch64-afsr1_el1.md): Auxiliary Fault Status Register 1 (EL1)
+- [AFSR1_EL2](AArch64-afsr1_el2.md): Auxiliary Fault Status Register 1 (EL2)
+- [AFSR1_EL3](AArch64-afsr1_el3.md): Auxiliary Fault Status Register 1 (EL3)
+- [AIDR_EL1](AArch64-aidr_el1.md): Auxiliary ID Register
+- [ALLINT](AArch64-allint.md): All Interrupt Mask Bit
+- [AMAIR2_EL1](AArch64-amair2_el1.md): Extended Auxiliary Memory Attribute Indirection Register (EL1)
+- [AMAIR2_EL2](AArch64-amair2_el2.md): Extended Auxiliary Memory Attribute Indirection Register (EL2)
+- [AMAIR2_EL3](AArch64-amair2_el3.md): Extended Auxiliary Memory Attribute Indirection Register (EL3)
+- [AMAIR_EL1](AArch64-amair_el1.md): Auxiliary Memory Attribute Indirection Register (EL1)
+- [AMAIR_EL2](AArch64-amair_el2.md): Auxiliary Memory Attribute Indirection Register (EL2)
+- [AMAIR_EL3](AArch64-amair_el3.md): Auxiliary Memory Attribute Indirection Register (EL3)
+- [AMCFGR_EL0](AArch64-amcfgr_el0.md): Activity Monitors Configuration Register
+- [AMCG1IDR_EL0](AArch64-amcg1idr_el0.md): Activity Monitors Counter Group 1 Identification Register
+- [AMCGCR_EL0](AArch64-amcgcr_el0.md): Activity Monitors Counter Group Configuration Register
+- [AMCNTENCLR0_EL0](AArch64-amcntenclr0_el0.md): Activity Monitors Count Enable Clear Register 0
+- [AMCNTENCLR1_EL0](AArch64-amcntenclr1_el0.md): Activity Monitors Count Enable Clear Register 1
+- [AMCNTENSET0_EL0](AArch64-amcntenset0_el0.md): Activity Monitors Count Enable Set Register 0
+- [AMCNTENSET1_EL0](AArch64-amcntenset1_el0.md): Activity Monitors Count Enable Set Register 1
+- [AMCR_EL0](AArch64-amcr_el0.md): Activity Monitors Control Register
+- [AMEVCNTR0\<n\>_EL0](AArch64-amevcntr0n_el0.md): Activity Monitors Event Counter Registers 0
+- [AMEVCNTR1\<n\>_EL0](AArch64-amevcntr1n_el0.md): Activity Monitors Event Counter Registers 1
+- [AMEVCNTVOFF0\<n\>_EL2](AArch64-amevcntvoff0n_el2.md): Activity Monitors Event Counter Virtual Offset Registers 0
+- [AMEVCNTVOFF1\<n\>_EL2](AArch64-amevcntvoff1n_el2.md): Activity Monitors Event Counter Virtual Offset Registers 1
+- [AMEVTYPER0\<n\>_EL0](AArch64-amevtyper0n_el0.md): Activity Monitors Event Type Registers 0
+- [AMEVTYPER1\<n\>_EL0](AArch64-amevtyper1n_el0.md): Activity Monitors Event Type Registers 1
+- [AMUSERENR_EL0](AArch64-amuserenr_el0.md): Activity Monitors User Enable Register
+- [APDAKeyHi_EL1](AArch64-apdakeyhi_el1.md): Pointer Authentication Key A for Data (bits\[127:64\])
+- [APDAKeyLo_EL1](AArch64-apdakeylo_el1.md): Pointer Authentication Key A for Data (bits\[63:0\])
+- [APDBKeyHi_EL1](AArch64-apdbkeyhi_el1.md): Pointer Authentication Key B for Data (bits\[127:64\])
+- [APDBKeyLo_EL1](AArch64-apdbkeylo_el1.md): Pointer Authentication Key B for Data (bits\[63:0\])
+- [APGAKeyHi_EL1](AArch64-apgakeyhi_el1.md): Pointer Authentication Key A for Code (bits\[127:64\])
+- [APGAKeyLo_EL1](AArch64-apgakeylo_el1.md): Pointer Authentication Key A for Code (bits\[63:0\])
+- [APIAKeyHi_EL1](AArch64-apiakeyhi_el1.md): Pointer Authentication Key A for Instruction (bits\[127:64\])
+- [APIAKeyLo_EL1](AArch64-apiakeylo_el1.md): Pointer Authentication Key A for Instruction (bits\[63:0\])
+- [APIBKeyHi_EL1](AArch64-apibkeyhi_el1.md): Pointer Authentication Key B for Instruction (bits\[127:64\])
+- [APIBKeyLo_EL1](AArch64-apibkeylo_el1.md): Pointer Authentication Key B for Instruction (bits\[63:0\])
+- [BRBCR_EL1](AArch64-brbcr_el1.md): Branch Record Buffer Control Register (EL1)
+- [BRBCR_EL2](AArch64-brbcr_el2.md): Branch Record Buffer Control Register (EL2)
+- [BRBFCR_EL1](AArch64-brbfcr_el1.md): Branch Record Buffer Function Control Register
+- [BRBIDR0_EL1](AArch64-brbidr0_el1.md): Branch Record Buffer ID0 Register
+- [BRBINF\<n\>_EL1](AArch64-brbinfn_el1.md): Branch Record Buffer Information Register \<n\>
+- [BRBINFINJ_EL1](AArch64-brbinfinj_el1.md): Branch Record Buffer Information Injection Register
+- [BRBSRC\<n\>_EL1](AArch64-brbsrcn_el1.md): Branch Record Buffer Source Address Register \<n\>
+- [BRBSRCINJ_EL1](AArch64-brbsrcinj_el1.md): Branch Record Buffer Source Address Injection Register
+- [BRBTGT\<n\>_EL1](AArch64-brbtgtn_el1.md): Branch Record Buffer Target Address Register \<n\>
+- [BRBTGTINJ_EL1](AArch64-brbtgtinj_el1.md): Branch Record Buffer Target Address Injection Register
+- [BRBTS_EL1](AArch64-brbts_el1.md): Branch Record Buffer Timestamp Register
+- [CCSIDR2_EL1](AArch64-ccsidr2_el1.md): Current Cache Size ID Register 2
+- [CCSIDR_EL1](AArch64-ccsidr_el1.md): Current Cache Size ID Register
+- [CLIDR_EL1](AArch64-clidr_el1.md): Cache Level ID Register
+- [CNTFRQ_EL0](AArch64-cntfrq_el0.md): Counter-timer Frequency Register
+- [CNTHCTL_EL2](AArch64-cnthctl_el2.md): Counter-timer Hypervisor Control Register
+- [CNTHPS_CTL_EL2](AArch64-cnthps_ctl_el2.md): Counter-timer Secure Physical Timer Control Register (EL2)
+- [CNTHPS_CVAL_EL2](AArch64-cnthps_cval_el2.md): Counter-timer Secure Physical Timer CompareValue Register (EL2)
+- [CNTHPS_TVAL_EL2](AArch64-cnthps_tval_el2.md): Counter-timer Secure Physical Timer TimerValue Register (EL2)
+- [CNTHP_CTL_EL2](AArch64-cnthp_ctl_el2.md): Counter-timer Hypervisor Physical Timer Control Register
+- [CNTHP_CVAL_EL2](AArch64-cnthp_cval_el2.md): Counter-timer Physical Timer CompareValue Register (EL2)
+- [CNTHP_TVAL_EL2](AArch64-cnthp_tval_el2.md): Counter-timer Physical Timer TimerValue Register (EL2)
+- [CNTHVS_CTL_EL2](AArch64-cnthvs_ctl_el2.md): Counter-timer Secure Virtual Timer Control Register (EL2)
+- [CNTHVS_CVAL_EL2](AArch64-cnthvs_cval_el2.md): Counter-timer Secure Virtual Timer CompareValue Register (EL2)
+- [CNTHVS_TVAL_EL2](AArch64-cnthvs_tval_el2.md): Counter-timer Secure Virtual Timer TimerValue Register (EL2)
+- [CNTHV_CTL_EL2](AArch64-cnthv_ctl_el2.md): Counter-timer Virtual Timer Control Register (EL2)
+- [CNTHV_CVAL_EL2](AArch64-cnthv_cval_el2.md): Counter-timer Virtual Timer CompareValue Register (EL2)
+- [CNTHV_TVAL_EL2](AArch64-cnthv_tval_el2.md): Counter-timer Virtual Timer TimerValue Register (EL2)
+- [CNTKCTL_EL1](AArch64-cntkctl_el1.md): Counter-timer Kernel Control Register
+- [CNTPCTSS_EL0](AArch64-cntpctss_el0.md): Counter-timer Self-Synchronized Physical Count Register
+- [CNTPCT_EL0](AArch64-cntpct_el0.md): Counter-timer Physical Count Register
+- [CNTPOFF_EL2](AArch64-cntpoff_el2.md): Counter-timer Physical Offset Register
+- [CNTPS_CTL_EL1](AArch64-cntps_ctl_el1.md): Counter-timer Physical Secure Timer Control Register
+- [CNTPS_CVAL_EL1](AArch64-cntps_cval_el1.md): Counter-timer Physical Secure Timer CompareValue Register
+- [CNTPS_TVAL_EL1](AArch64-cntps_tval_el1.md): Counter-timer Physical Secure Timer TimerValue Register
+- [CNTP_CTL_EL0](AArch64-cntp_ctl_el0.md): Counter-timer Physical Timer Control Register
+- [CNTP_CVAL_EL0](AArch64-cntp_cval_el0.md): Counter-timer Physical Timer CompareValue Register
+- [CNTP_TVAL_EL0](AArch64-cntp_tval_el0.md): Counter-timer Physical Timer TimerValue Register
+- [CNTVCTSS_EL0](AArch64-cntvctss_el0.md): Counter-timer Self-Synchronized Virtual Count Register
+- [CNTVCT_EL0](AArch64-cntvct_el0.md): Counter-timer Virtual Count Register
+- [CNTVOFF_EL2](AArch64-cntvoff_el2.md): Counter-timer Virtual Offset Register
+- [CNTV_CTL_EL0](AArch64-cntv_ctl_el0.md): Counter-timer Virtual Timer Control Register
+- [CNTV_CVAL_EL0](AArch64-cntv_cval_el0.md): Counter-timer Virtual Timer CompareValue Register
+- [CNTV_TVAL_EL0](AArch64-cntv_tval_el0.md): Counter-timer Virtual Timer TimerValue Register
+- [CONTEXTIDR_EL1](AArch64-contextidr_el1.md): Context ID Register (EL1)
+- [CONTEXTIDR_EL2](AArch64-contextidr_el2.md): Context ID Register (EL2)
+- [CPACRMASK_EL1](AArch64-cpacrmask_el1.md): Architectural Feature Access Control Masking Register
+- [CPACR_EL1](AArch64-cpacr_el1.md): Architectural Feature Access Control Register
+- [CPTRMASK_EL2](AArch64-cptrmask_el2.md): Architectural Feature Trap Masking Register
+- [CPTR_EL2](AArch64-cptr_el2.md): Architectural Feature Trap Register (EL2)
+- [CPTR_EL3](AArch64-cptr_el3.md): Architectural Feature Trap Register (EL3)
+- [CSSELR_EL1](AArch64-csselr_el1.md): Cache Size Selection Register
+- [CTR_EL0](AArch64-ctr_el0.md): Cache Type Register
+- [CurrentEL](AArch64-currentel.md): Current Exception Level
+- [DACR32_EL2](AArch64-dacr32_el2.md): Domain Access Control Register
+- [DAIF](AArch64-daif.md): Interrupt Mask Bits
+- [DBGAUTHSTATUS_EL1](AArch64-dbgauthstatus_el1.md): Debug Authentication Status Register
+- [DBGBCR\<n\>_EL1](AArch64-dbgbcrn_el1.md): Debug Breakpoint Control Registers
+- [DBGBVR\<n\>_EL1](AArch64-dbgbvrn_el1.md): Debug Breakpoint Value Registers
+- [DBGCLAIMCLR_EL1](AArch64-dbgclaimclr_el1.md): Debug CLAIM Tag Clear Register
+- [DBGCLAIMSET_EL1](AArch64-dbgclaimset_el1.md): Debug CLAIM Tag Set Register
+- [DBGDTRRX_EL0](AArch64-dbgdtrrx_el0.md): Debug Data Transfer Register, Receive
+- [DBGDTRTX_EL0](AArch64-dbgdtrtx_el0.md): Debug Data Transfer Register, Transmit
+- [DBGDTR_EL0](AArch64-dbgdtr_el0.md): Debug Data Transfer Register, half-duplex
+- [DBGPRCR_EL1](AArch64-dbgprcr_el1.md): Debug Power Control Register
+- [DBGVCR32_EL2](AArch64-dbgvcr32_el2.md): Debug Vector Catch Register
+- [DBGWCR\<n\>_EL1](AArch64-dbgwcrn_el1.md): Debug Watchpoint Control Registers
+- [DBGWVR\<n\>_EL1](AArch64-dbgwvrn_el1.md): Debug Watchpoint Value Registers
+- [DCZID_EL0](AArch64-dczid_el0.md): Data Cache Zero ID Register
+- [DISR_EL1](AArch64-disr_el1.md): Deferred Interrupt Status Register
+- [DIT](AArch64-dit.md): Data Independent Timing
+- [DLR_EL0](AArch64-dlr_el0.md): Debug Link Register
+- [DSPSR_EL0](AArch64-dspsr_el0.md): Debug Saved Program Status Register
+- [ELR_EL1](AArch64-elr_el1.md): Exception Link Register (EL1)
+- [ELR_EL2](AArch64-elr_el2.md): Exception Link Register (EL2)
+- [ELR_EL3](AArch64-elr_el3.md): Exception Link Register (EL3)
+- [ERRIDR_EL1](AArch64-erridr_el1.md): Error Record ID Register
+- [ERRSELR_EL1](AArch64-errselr_el1.md): Error Record Select Register
+- [ERXADDR_EL1](AArch64-erxaddr_el1.md): Selected Error Record Address Register
+- [ERXCTLR_EL1](AArch64-erxctlr_el1.md): Selected Error Record Control Register
+- [ERXFR_EL1](AArch64-erxfr_el1.md): Selected Error Record Feature Register
+- [ERXGSR_EL1](AArch64-erxgsr_el1.md): Selected Error Record Group Status Register
+- [ERXMISC0_EL1](AArch64-erxmisc0_el1.md): Selected Error Record Miscellaneous Register 0
+- [ERXMISC1_EL1](AArch64-erxmisc1_el1.md): Selected Error Record Miscellaneous Register 1
+- [ERXMISC2_EL1](AArch64-erxmisc2_el1.md): Selected Error Record Miscellaneous Register 2
+- [ERXMISC3_EL1](AArch64-erxmisc3_el1.md): Selected Error Record Miscellaneous Register 3
+- [ERXPFGCDN_EL1](AArch64-erxpfgcdn_el1.md): Selected Pseudo-fault Generation Countdown Register
+- [ERXPFGCTL_EL1](AArch64-erxpfgctl_el1.md): Selected Pseudo-fault Generation Control Register
+- [ERXPFGF_EL1](AArch64-erxpfgf_el1.md): Selected Pseudo-fault Generation Feature Register
+- [ERXSTATUS_EL1](AArch64-erxstatus_el1.md): Selected Error Record Primary Status Register
+- [ESR_EL1](AArch64-esr_el1.md): Exception Syndrome Register (EL1)
+- [ESR_EL2](AArch64-esr_el2.md): Exception Syndrome Register (EL2)
+- [ESR_EL3](AArch64-esr_el3.md): Exception Syndrome Register (EL3)
+- [FAR_EL1](AArch64-far_el1.md): Fault Address Register (EL1)
+- [FAR_EL2](AArch64-far_el2.md): Fault Address Register (EL2)
+- [FAR_EL3](AArch64-far_el3.md): Fault Address Register (EL3)
+- [FGWTE3_EL3](AArch64-fgwte3_el3.md): Fine-Grained Write Traps EL3
+- [FPCR](AArch64-fpcr.md): Floating-point Control Register
+- [FPEXC32_EL2](AArch64-fpexc32_el2.md): Floating-Point Exception Control Register
+- [FPMR](AArch64-fpmr.md): Floating-point Mode Register
+- [FPSR](AArch64-fpsr.md): Floating-point Status Register
+- [GCR_EL1](AArch64-gcr_el1.md): Tag Control Register.
+- [GCSCRE0_EL1](AArch64-gcscre0_el1.md): Guarded Control Stack Control Register (EL0)
+- [GCSCR_EL1](AArch64-gcscr_el1.md): Guarded Control Stack Control Register (EL1)
+- [GCSCR_EL2](AArch64-gcscr_el2.md): Guarded Control Stack Control Register (EL2)
+- [GCSCR_EL3](AArch64-gcscr_el3.md): Guarded Control Stack Control Register (EL3)
+- [GCSPR_EL0](AArch64-gcspr_el0.md): Guarded Control Stack Pointer Register (EL0)
+- [GCSPR_EL1](AArch64-gcspr_el1.md): Guarded Control Stack Pointer Register (EL1)
+- [GCSPR_EL2](AArch64-gcspr_el2.md): Guarded Control Stack Pointer Register (EL2)
+- [GCSPR_EL3](AArch64-gcspr_el3.md): Guarded Control Stack Pointer Register (EL3)
+- [GMID_EL1](AArch64-gmid_el1.md): Multiple tag transfer ID Register
+- [GPCBW_EL3](AArch64-gpcbw_el3.md): Granule Protection Check Bypass Window Register (EL3)
+- [GPCCR_EL3](AArch64-gpccr_el3.md): Granule Protection Check Control Register (EL3)
+- [GPTBR_EL3](AArch64-gptbr_el3.md): Granule Protection Table Base Register
+- [HACDBSBR_EL2](AArch64-hacdbsbr_el2.md): Hardware Accelerator for Cleaning Dirty State Base Register
+- [HACDBSCONS_EL2](AArch64-hacdbscons_el2.md): Hardware Accelerator for Cleaning Dirty State Consumer Register
+- [HACR_EL2](AArch64-hacr_el2.md): Hypervisor Auxiliary Control Register
+- [HAFGRTR_EL2](AArch64-hafgrtr_el2.md): Hypervisor Activity Monitors Fine-Grained Read Trap Register
+- [HCRMASK_EL2](AArch64-hcrmask_el2.md): Hypervisor Configuration Masking Register
+- [HCRXMASK_EL2](AArch64-hcrxmask_el2.md): Extended Hypervisor Configuration Masking Register
+- [HCRX_EL2](AArch64-hcrx_el2.md): Extended Hypervisor Configuration Register
+- [HCR_EL2](AArch64-hcr_el2.md): Hypervisor Configuration Register
+- [HDBSSBR_EL2](AArch64-hdbssbr_el2.md): Hardware Dirty State Tracking Structure Base Register
+- [HDBSSPROD_EL2](AArch64-hdbssprod_el2.md): Hardware Dirty State Tracking Structure Producer Register
+- [HDFGRTR2_EL2](AArch64-hdfgrtr2_el2.md): Hypervisor Debug Fine-Grained Read Trap Register 2
+- [HDFGRTR_EL2](AArch64-hdfgrtr_el2.md): Hypervisor Debug Fine-Grained Read Trap Register
+- [HDFGWTR2_EL2](AArch64-hdfgwtr2_el2.md): Hypervisor Debug Fine-Grained Write Trap Register 2
+- [HDFGWTR_EL2](AArch64-hdfgwtr_el2.md): Hypervisor Debug Fine-Grained Write Trap Register
+- [HFGITR2_EL2](AArch64-hfgitr2_el2.md): Hypervisor Fine-Grained Instruction Trap Register 2
+- [HFGITR_EL2](AArch64-hfgitr_el2.md): Hypervisor Fine-Grained Instruction Trap Register
+- [HFGRTR2_EL2](AArch64-hfgrtr2_el2.md): Hypervisor Fine-Grained Read Trap Register 2
+- [HFGRTR_EL2](AArch64-hfgrtr_el2.md): Hypervisor Fine-Grained Read Trap Register
+- [HFGWTR2_EL2](AArch64-hfgwtr2_el2.md): Hypervisor Fine-Grained Write Trap Register 2
+- [HFGWTR_EL2](AArch64-hfgwtr_el2.md): Hypervisor Fine-Grained Write Trap Register
+- [HPFAR_EL2](AArch64-hpfar_el2.md): Hypervisor IPA Fault Address Register
+- [HSTR_EL2](AArch64-hstr_el2.md): Hypervisor System Trap Register
+- [ICC_AP0R\<n\>_EL1](AArch64-icc_ap0rn_el1.md): Interrupt Controller Active Priorities Group 0 Registers
+- [ICC_AP1R\<n\>_EL1](AArch64-icc_ap1rn_el1.md): Interrupt Controller Active Priorities Group 1 Registers
+- [ICC_APR_EL1](AArch64-icc_apr_el1.md): Interrupt Controller Physical Active Priorities Register (EL1)
+- [ICC_APR_EL3](AArch64-icc_apr_el3.md): Interrupt Controller Physical Active Priorities Register for EL3
+- [ICC_ASGI1R_EL1](AArch64-icc_asgi1r_el1.md): Interrupt Controller Alias Software Generated Interrupt Group 1 Register
+- [ICC_BPR0_EL1](AArch64-icc_bpr0_el1.md): Interrupt Controller Binary Point Register 0
+- [ICC_BPR1_EL1](AArch64-icc_bpr1_el1.md): Interrupt Controller Binary Point Register 1
+- [ICC_CR0_EL1](AArch64-icc_cr0_el1.md): Interrupt Controller Physical Control Register (EL1)
+- [ICC_CR0_EL3](AArch64-icc_cr0_el3.md): Interrupt Controller Physical Control Register (EL3)
+- [ICC_CTLR_EL1](AArch64-icc_ctlr_el1.md): Interrupt Controller Control Register (EL1)
+- [ICC_CTLR_EL3](AArch64-icc_ctlr_el3.md): Interrupt Controller Control Register (EL3)
+- [ICC_DIR_EL1](AArch64-icc_dir_el1.md): Interrupt Controller Deactivate Interrupt Register
+- [ICC_DOMHPPIR_EL3](AArch64-icc_domhppir_el3.md): Interrupt Controller Domain Highest Priority Pending Interrupt Register
+- [ICC_EOIR0_EL1](AArch64-icc_eoir0_el1.md): Interrupt Controller End Of Interrupt Register 0
+- [ICC_EOIR1_EL1](AArch64-icc_eoir1_el1.md): Interrupt Controller End Of Interrupt Register 1
+- [ICC_HPPIR0_EL1](AArch64-icc_hppir0_el1.md): Interrupt Controller Highest Priority Pending Interrupt Register 0
+- [ICC_HPPIR1_EL1](AArch64-icc_hppir1_el1.md): Interrupt Controller Highest Priority Pending Interrupt Register 1
+- [ICC_HPPIR_EL1](AArch64-icc_hppir_el1.md): Interrupt Controller Physical Highest Priority Pending Interrupt Register (EL1)
+- [ICC_HPPIR_EL3](AArch64-icc_hppir_el3.md): Interrupt Controller Physical Highest Priority Pending Interrupt Register (EL3)
+- [ICC_IAFFIDR_EL1](AArch64-icc_iaffidr_el1.md): Interrupt Controller PE Interrupt Affinity ID Register
+- [ICC_IAR0_EL1](AArch64-icc_iar0_el1.md): Interrupt Controller Interrupt Acknowledge Register 0
+- [ICC_IAR1_EL1](AArch64-icc_iar1_el1.md): Interrupt Controller Interrupt Acknowledge Register 1
+- [ICC_ICSR_EL1](AArch64-icc_icsr_el1.md): Interrupt Controller Interrupt Configuration and State Register
+- [ICC_IDR0_EL1](AArch64-icc_idr0_el1.md): Interrupt Controller ID Register 0
+- [ICC_IGRPEN0_EL1](AArch64-icc_igrpen0_el1.md): Interrupt Controller Interrupt Group 0 Enable Register
+- [ICC_IGRPEN1_EL1](AArch64-icc_igrpen1_el1.md): Interrupt Controller Interrupt Group 1 Enable Register
+- [ICC_IGRPEN1_EL3](AArch64-icc_igrpen1_el3.md): Interrupt Controller Interrupt Group 1 Enable Register (EL3)
+- [ICC_NMIAR1_EL1](AArch64-icc_nmiar1_el1.md): Interrupt Controller Non-maskable Interrupt Acknowledge Register 1
+- [ICC_PCR_EL1](AArch64-icc_pcr_el1.md): Interrupt Controller Physical Interrupt Priority Control Register (EL1)
+- [ICC_PCR_EL3](AArch64-icc_pcr_el3.md): Interrupt Controller Interrupt Priority Control Register (EL3)
+- [ICC_PMR_EL1](AArch64-icc_pmr_el1.md): Interrupt Controller Interrupt Priority Mask Register
+- [ICC_PPI_CACTIVER\<n\>_EL1](AArch64-icc_ppi_cactivern_el1.md): Interrupt Controller Physical PPI Clear Active Registers
+- [ICC_PPI_CPENDR\<n\>_EL1](AArch64-icc_ppi_cpendrn_el1.md): Interrupt Controller Physical PPI Clear Pending State Registers
+- [ICC_PPI_DOMAINR\<n\>_EL3](AArch64-icc_ppi_domainrn_el3.md): Interrupt Controller PPI Domain Registers
+- [ICC_PPI_ENABLER\<n\>_EL1](AArch64-icc_ppi_enablern_el1.md): Interrupt Controller Physical PPI Enable Registers
+- [ICC_PPI_HMR\<n\>_EL1](AArch64-icc_ppi_hmrn_el1.md): Interrupt Controller Physical PPI Handling mode Registers
+- [ICC_PPI_PRIORITYR\<n\>_EL1](AArch64-icc_ppi_priorityrn_el1.md): Interrupt Controller Physical PPI Priority Registers
+- [ICC_PPI_SACTIVER\<n\>_EL1](AArch64-icc_ppi_sactivern_el1.md): Interrupt Controller Physical PPI Set Active Registers
+- [ICC_PPI_SPENDR\<n\>_EL1](AArch64-icc_ppi_spendrn_el1.md): Interrupt Controller Physical PPI Set Pending State Registers
+- [ICC_RPR_EL1](AArch64-icc_rpr_el1.md): Interrupt Controller Running Priority Register
+- [ICC_SGI0R_EL1](AArch64-icc_sgi0r_el1.md): Interrupt Controller Software Generated Interrupt Group 0 Register
+- [ICC_SGI1R_EL1](AArch64-icc_sgi1r_el1.md): Interrupt Controller Software Generated Interrupt Group 1 Register
+- [ICC_SRE_EL1](AArch64-icc_sre_el1.md): Interrupt Controller System Register Enable Register (EL1)
+- [ICC_SRE_EL2](AArch64-icc_sre_el2.md): Interrupt Controller System Register Enable Register (EL2)
+- [ICC_SRE_EL3](AArch64-icc_sre_el3.md): Interrupt Controller System Register Enable Register (EL3)
+- [ICH_AP0R\<n\>_EL2](AArch64-ich_ap0rn_el2.md): Interrupt Controller Hyp Active Priorities Group 0 Registers
+- [ICH_AP1R\<n\>_EL2](AArch64-ich_ap1rn_el2.md): Interrupt Controller Hyp Active Priorities Group 1 Registers
+- [ICH_APR_EL2](AArch64-ich_apr_el2.md): Interrupt Controller Active Virtual Priorities Register
+- [ICH_CONTEXTR_EL2](AArch64-ich_contextr_el2.md): Interrupt Controller Virtual Context Register
+- [ICH_EISR_EL2](AArch64-ich_eisr_el2.md): Interrupt Controller End of Interrupt Status Register
+- [ICH_ELRSR_EL2](AArch64-ich_elrsr_el2.md): Interrupt Controller Empty List Register Status Register
+- [ICH_HCR_EL2](AArch64-ich_hcr_el2.md): Interrupt Controller Hyp Control Register
+- [ICH_HFGITR_EL2](AArch64-ich_hfgitr_el2.md): Hypervisor GIC Fine-Grained Instruction Trap Register
+- [ICH_HFGRTR_EL2](AArch64-ich_hfgrtr_el2.md): Hypervisor GIC Fine-Grained Read Trap Register
+- [ICH_HFGWTR_EL2](AArch64-ich_hfgwtr_el2.md): Hypervisor GIC Fine-Grained Write Trap Register
+- [ICH_HPPIR_EL2](AArch64-ich_hppir_el2.md): Interrupt Controller Hypervisor Highest Priority Pending Interrupt Register
+- [ICH_LR\<n\>_EL2](AArch64-ich_lrn_el2.md): Interrupt Controller List Registers
+- [ICH_MISR_EL2](AArch64-ich_misr_el2.md): Interrupt Controller Maintenance Interrupt State Register
+- [ICH_PPI_ACTIVER\<n\>_EL2](AArch64-ich_ppi_activern_el2.md): Interrupt Controller Virtual Interrupt Active Registers
+- [ICH_PPI_DVIR\<n\>_EL2](AArch64-ich_ppi_dvirn_el2.md): Interrupt Controller PPI Direct-inject Virtual Interrupt Registers
+- [ICH_PPI_ENABLER\<n\>_EL2](AArch64-ich_ppi_enablern_el2.md): Interrupt Controller Virtual Interrupt Enable Registers
+- [ICH_PPI_HVIR\<n\>_EL2](AArch64-ich_ppi_hvirn_el2.md): Interrupt Controller PPI Hide Virtual Interrupt Registers
+- [ICH_PPI_PENDR\<n\>_EL2](AArch64-ich_ppi_pendrn_el2.md): Interrupt Controller Virtual Interrupt Pending State Registers
+- [ICH_PPI_PRIORITYR\<n\>_EL2](AArch64-ich_ppi_priorityrn_el2.md): Interrupt Controller Virtual Interrupt Priority Registers
+- [ICH_VCTLR_EL2](AArch64-ich_vctlr_el2.md): Interrupt Controller Virtual CPU interface Control Register
+- [ICH_VMCR_EL2](AArch64-ich_vmcr_el2.md): Interrupt Controller Virtual Machine Control Register
+- [ICH_VTR_EL2](AArch64-ich_vtr_el2.md): Interrupt Controller VGIC Type Register
+- [ICV_AP0R\<n\>_EL1](AArch64-icv_ap0rn_el1.md): Interrupt Controller Virtual Active Priorities Group 0 Registers
+- [ICV_AP1R\<n\>_EL1](AArch64-icv_ap1rn_el1.md): Interrupt Controller Virtual Active Priorities Group 1 Registers
+- [ICV_APR_EL1](AArch64-icv_apr_el1.md): Interrupt Controller Virtual Active Priorities Register
+- [ICV_BPR0_EL1](AArch64-icv_bpr0_el1.md): Interrupt Controller Virtual Binary Point Register 0
+- [ICV_BPR1_EL1](AArch64-icv_bpr1_el1.md): Interrupt Controller Virtual Binary Point Register 1
+- [ICV_CR0_EL1](AArch64-icv_cr0_el1.md): Interrupt Controller EL1 Virtual Control Register
+- [ICV_CTLR_EL1](AArch64-icv_ctlr_el1.md): Interrupt Controller Virtual Control Register
+- [ICV_DIR_EL1](AArch64-icv_dir_el1.md): Interrupt Controller Deactivate Virtual Interrupt Register
+- [ICV_EOIR0_EL1](AArch64-icv_eoir0_el1.md): Interrupt Controller Virtual End Of Interrupt Register 0
+- [ICV_EOIR1_EL1](AArch64-icv_eoir1_el1.md): Interrupt Controller Virtual End Of Interrupt Register 1
+- [ICV_HPPIR0_EL1](AArch64-icv_hppir0_el1.md): Interrupt Controller Virtual Highest Priority Pending Interrupt Register 0
+- [ICV_HPPIR1_EL1](AArch64-icv_hppir1_el1.md): Interrupt Controller Virtual Highest Priority Pending Interrupt Register 1
+- [ICV_HPPIR_EL1](AArch64-icv_hppir_el1.md): Interrupt Controller Virtual Highest Priority Pending Interrupt Register
+- [ICV_IAR0_EL1](AArch64-icv_iar0_el1.md): Interrupt Controller Virtual Interrupt Acknowledge Register 0
+- [ICV_IAR1_EL1](AArch64-icv_iar1_el1.md): Interrupt Controller Virtual Interrupt Acknowledge Register 1
+- [ICV_IGRPEN0_EL1](AArch64-icv_igrpen0_el1.md): Interrupt Controller Virtual Interrupt Group 0 Enable Register
+- [ICV_IGRPEN1_EL1](AArch64-icv_igrpen1_el1.md): Interrupt Controller Virtual Interrupt Group 1 Enable Register
+- [ICV_NMIAR1_EL1](AArch64-icv_nmiar1_el1.md): Interrupt Controller Virtual Non-maskable Interrupt Acknowledge Register 1
+- [ICV_PCR_EL1](AArch64-icv_pcr_el1.md): Interrupt Controller Virtual Interrupt Priority Control Register
+- [ICV_PMR_EL1](AArch64-icv_pmr_el1.md): Interrupt Controller Virtual Interrupt Priority Mask Register
+- [ICV_PPI_CACTIVER\<n\>_EL1](AArch64-icv_ppi_cactivern_el1.md): Interrupt Controller Virtual PPI Clear Active Registers
+- [ICV_PPI_CPENDR\<n\>_EL1](AArch64-icv_ppi_cpendrn_el1.md): Interrupt Controller Virtual PPI Clear Pending State Registers
+- [ICV_PPI_ENABLER\<n\>_EL1](AArch64-icv_ppi_enablern_el1.md): Interrupt Controller Virtual PPI Enable Registers
+- [ICV_PPI_HMR\<n\>_EL1](AArch64-icv_ppi_hmrn_el1.md): Interrupt Controller Virtual PPI Handling mode Registers
+- [ICV_PPI_PRIORITYR\<n\>_EL1](AArch64-icv_ppi_priorityrn_el1.md): Interrupt Controller Virtual PPI Priority Registers
+- [ICV_PPI_SACTIVER\<n\>_EL1](AArch64-icv_ppi_sactivern_el1.md): Interrupt Controller Virtual PPI Set Active Registers
+- [ICV_PPI_SPENDR\<n\>_EL1](AArch64-icv_ppi_spendrn_el1.md): Interrupt Controller Virtual PPI Set Pending State Registers
+- [ICV_RPR_EL1](AArch64-icv_rpr_el1.md): Interrupt Controller Virtual Running Priority Register
+- [ID_AA64AFR0_EL1](AArch64-id_aa64afr0_el1.md): AArch64 Auxiliary Feature Register 0
+- [ID_AA64AFR1_EL1](AArch64-id_aa64afr1_el1.md): AArch64 Auxiliary Feature Register 1
+- [ID_AA64DFR0_EL1](AArch64-id_aa64dfr0_el1.md): AArch64 Debug Feature Register 0
+- [ID_AA64DFR1_EL1](AArch64-id_aa64dfr1_el1.md): AArch64 Debug Feature Register 1
+- [ID_AA64DFR2_EL1](AArch64-id_aa64dfr2_el1.md): AArch64 Debug Feature Register 2
+- [ID_AA64FPFR0_EL1](AArch64-id_aa64fpfr0_el1.md): AArch64 Floating-point Feature Register 0
+- [ID_AA64ISAR0_EL1](AArch64-id_aa64isar0_el1.md): AArch64 Instruction Set Attribute Register 0
+- [ID_AA64ISAR1_EL1](AArch64-id_aa64isar1_el1.md): AArch64 Instruction Set Attribute Register 1
+- [ID_AA64ISAR2_EL1](AArch64-id_aa64isar2_el1.md): AArch64 Instruction Set Attribute Register 2
+- [ID_AA64ISAR3_EL1](AArch64-id_aa64isar3_el1.md): AArch64 Instruction Set Attribute Register 3
+- [ID_AA64MMFR0_EL1](AArch64-id_aa64mmfr0_el1.md): AArch64 Memory Model Feature Register 0
+- [ID_AA64MMFR1_EL1](AArch64-id_aa64mmfr1_el1.md): AArch64 Memory Model Feature Register 1
+- [ID_AA64MMFR2_EL1](AArch64-id_aa64mmfr2_el1.md): AArch64 Memory Model Feature Register 2
+- [ID_AA64MMFR3_EL1](AArch64-id_aa64mmfr3_el1.md): AArch64 Memory Model Feature Register 3
+- [ID_AA64MMFR4_EL1](AArch64-id_aa64mmfr4_el1.md): AArch64 Memory Model Feature Register 4
+- [ID_AA64PFR0_EL1](AArch64-id_aa64pfr0_el1.md): AArch64 Processor Feature Register 0
+- [ID_AA64PFR1_EL1](AArch64-id_aa64pfr1_el1.md): AArch64 Processor Feature Register 1
+- [ID_AA64PFR2_EL1](AArch64-id_aa64pfr2_el1.md): AArch64 Processor Feature Register 2
+- [ID_AA64SMFR0_EL1](AArch64-id_aa64smfr0_el1.md): SME Feature ID Register 0
+- [ID_AA64ZFR0_EL1](AArch64-id_aa64zfr0_el1.md): SVE Feature ID Register 0
+- [ID_AFR0_EL1](AArch64-id_afr0_el1.md): AArch32 Auxiliary Feature Register 0
+- [ID_DFR0_EL1](AArch64-id_dfr0_el1.md): AArch32 Debug Feature Register 0
+- [ID_DFR1_EL1](AArch64-id_dfr1_el1.md): AArch32 Debug Feature Register 1
+- [ID_ISAR0_EL1](AArch64-id_isar0_el1.md): AArch32 Instruction Set Attribute Register 0
+- [ID_ISAR1_EL1](AArch64-id_isar1_el1.md): AArch32 Instruction Set Attribute Register 1
+- [ID_ISAR2_EL1](AArch64-id_isar2_el1.md): AArch32 Instruction Set Attribute Register 2
+- [ID_ISAR3_EL1](AArch64-id_isar3_el1.md): AArch32 Instruction Set Attribute Register 3
+- [ID_ISAR4_EL1](AArch64-id_isar4_el1.md): AArch32 Instruction Set Attribute Register 4
+- [ID_ISAR5_EL1](AArch64-id_isar5_el1.md): AArch32 Instruction Set Attribute Register 5
+- [ID_ISAR6_EL1](AArch64-id_isar6_el1.md): AArch32 Instruction Set Attribute Register 6
+- [ID_MMFR0_EL1](AArch64-id_mmfr0_el1.md): AArch32 Memory Model Feature Register 0
+- [ID_MMFR1_EL1](AArch64-id_mmfr1_el1.md): AArch32 Memory Model Feature Register 1
+- [ID_MMFR2_EL1](AArch64-id_mmfr2_el1.md): AArch32 Memory Model Feature Register 2
+- [ID_MMFR3_EL1](AArch64-id_mmfr3_el1.md): AArch32 Memory Model Feature Register 3
+- [ID_MMFR4_EL1](AArch64-id_mmfr4_el1.md): AArch32 Memory Model Feature Register 4
+- [ID_MMFR5_EL1](AArch64-id_mmfr5_el1.md): AArch32 Memory Model Feature Register 5
+- [ID_PFR0_EL1](AArch64-id_pfr0_el1.md): AArch32 Processor Feature Register 0
+- [ID_PFR1_EL1](AArch64-id_pfr1_el1.md): AArch32 Processor Feature Register 1
+- [ID_PFR2_EL1](AArch64-id_pfr2_el1.md): AArch32 Processor Feature Register 2
+- [IFSR32_EL2](AArch64-ifsr32_el2.md): Instruction Fault Status Register (EL2)
+- [ISR_EL1](AArch64-isr_el1.md): Interrupt Status Register
+- [LORC_EL1](AArch64-lorc_el1.md): LORegion Control (EL1)
+- [LOREA_EL1](AArch64-lorea_el1.md): LORegion End Address (EL1)
+- [LORID_EL1](AArch64-lorid_el1.md): LORegionID (EL1)
+- [LORN_EL1](AArch64-lorn_el1.md): LORegion Number (EL1)
+- [LORSA_EL1](AArch64-lorsa_el1.md): LORegion Start Address (EL1)
+- [MAIR2_EL1](AArch64-mair2_el1.md): Extended Memory Attribute Indirection Register (EL1)
+- [MAIR2_EL2](AArch64-mair2_el2.md): Extended Memory Attribute Indirection Register (EL2)
+- [MAIR2_EL3](AArch64-mair2_el3.md): Extended Memory Attribute Indirection Register (EL3)
+- [MAIR_EL1](AArch64-mair_el1.md): Memory Attribute Indirection Register (EL1)
+- [MAIR_EL2](AArch64-mair_el2.md): Memory Attribute Indirection Register (EL2)
+- [MAIR_EL3](AArch64-mair_el3.md): Memory Attribute Indirection Register (EL3)
+- [MDCCINT_EL1](AArch64-mdccint_el1.md): Monitor DCC Interrupt Enable Register
+- [MDCCSR_EL0](AArch64-mdccsr_el0.md): Monitor DCC Status Register
+- [MDCR_EL2](AArch64-mdcr_el2.md): Monitor Debug Configuration Register (EL2)
+- [MDCR_EL3](AArch64-mdcr_el3.md): Monitor Debug Configuration Register (EL3)
+- [MDRAR_EL1](AArch64-mdrar_el1.md): Monitor Debug ROM Address Register
+- [MDSCR_EL1](AArch64-mdscr_el1.md): Monitor Debug System Control Register
+- [MDSELR_EL1](AArch64-mdselr_el1.md): Breakpoint and Watchpoint Selection Register
+- [MDSTEPOP_EL1](AArch64-mdstepop_el1.md): Monitor Debug Step Opcode Register
+- [MECIDR_EL2](AArch64-mecidr_el2.md): MEC Identification Register
+- [MECID_A0_EL2](AArch64-mecid_a0_el2.md): Alternate MECID for EL2 and EL2\&0 translation regimes
+- [MECID_A1_EL2](AArch64-mecid_a1_el2.md): Alternate MECID for EL2\&0 translation regimes
+- [MECID_P0_EL2](AArch64-mecid_p0_el2.md): Primary MECID for EL2 and EL2\&0 translation regimes
+- [MECID_P1_EL2](AArch64-mecid_p1_el2.md): Primary MECID for EL2\&0 translation regimes
+- [MECID_RL_A_EL3](AArch64-mecid_rl_a_el3.md): Realm PA space Alternate MECID for EL3 stage 1 translation regime
+- [MFAR_EL3](AArch64-mfar_el3.md): Physical Fault Address Register (EL3)
+- [MIDR_EL1](AArch64-midr_el1.md): Main ID Register
+- [MPAM0_EL1](AArch64-mpam0_el1.md): MPAM0 Register (EL1)
+- [MPAM1_EL1](AArch64-mpam1_el1.md): MPAM1 Register (EL1)
+- [MPAM2_EL2](AArch64-mpam2_el2.md): MPAM2 Register (EL2)
+- [MPAM3_EL3](AArch64-mpam3_el3.md): MPAM3 Register (EL3)
+- [MPAMBW0_EL1](AArch64-mpambw0_el1.md): MPAM PE-side Maximum Bandwidth Control Register (EL0)
+- [MPAMBW1_EL1](AArch64-mpambw1_el1.md): MPAM PE-side Maximum Bandwidth Control Register (EL1)
+- [MPAMBW2_EL2](AArch64-mpambw2_el2.md): MPAM PE-side Maximum Bandwidth Control Register (EL2)
+- [MPAMBW3_EL3](AArch64-mpambw3_el3.md): MPAM PE-side Maximum Bandwidth Control Register (EL3)
+- [MPAMBWCAP_EL2](AArch64-mpambwcap_el2.md): MPAM PE-side Maximum Bandwidth Limit Virtualization Register
+- [MPAMBWIDR_EL1](AArch64-mpambwidr_el1.md): MPAM PE-side Bandwidth Controls ID Register
+- [MPAMBWSM_EL1](AArch64-mpambwsm_el1.md): MPAM Streaming Mode Bandwidth Control Register (EL1)
+- [MPAMCTL_EL1](AArch64-mpamctl_el1.md): MPAM Control Register (EL1)
+- [MPAMCTL_EL2](AArch64-mpamctl_el2.md): MPAM Control Register (EL2)
+- [MPAMCTL_EL3](AArch64-mpamctl_el3.md): MPAM Control Register (EL3)
+- [MPAMHCR_EL2](AArch64-mpamhcr_el2.md): MPAM Hypervisor Control Register (EL2)
+- [MPAMIDR_EL1](AArch64-mpamidr_el1.md): MPAM ID Register (EL1)
+- [MPAMSM_EL1](AArch64-mpamsm_el1.md): MPAM Streaming Mode Register
+- [MPAMVPM0_EL2](AArch64-mpamvpm0_el2.md): MPAM Virtual PARTID Mapping Register 0
+- [MPAMVPM1_EL2](AArch64-mpamvpm1_el2.md): MPAM Virtual PARTID Mapping Register 1
+- [MPAMVPM2_EL2](AArch64-mpamvpm2_el2.md): MPAM Virtual PARTID Mapping Register 2
+- [MPAMVPM3_EL2](AArch64-mpamvpm3_el2.md): MPAM Virtual PARTID Mapping Register 3
+- [MPAMVPM4_EL2](AArch64-mpamvpm4_el2.md): MPAM Virtual PARTID Mapping Register 4
+- [MPAMVPM5_EL2](AArch64-mpamvpm5_el2.md): MPAM Virtual PARTID Mapping Register 5
+- [MPAMVPM6_EL2](AArch64-mpamvpm6_el2.md): MPAM Virtual PARTID Mapping Register 6
+- [MPAMVPM7_EL2](AArch64-mpamvpm7_el2.md): MPAM Virtual PARTID Mapping Register 7
+- [MPAMVPMV_EL2](AArch64-mpamvpmv_el2.md): MPAM Virtual Partition Mapping Valid Register
+- [MPIDR_EL1](AArch64-mpidr_el1.md): Multiprocessor Affinity Register
+- [MVFR0_EL1](AArch64-mvfr0_el1.md): AArch32 Media and VFP Feature Register 0
+- [MVFR1_EL1](AArch64-mvfr1_el1.md): AArch32 Media and VFP Feature Register 1
+- [MVFR2_EL1](AArch64-mvfr2_el1.md): AArch32 Media and VFP Feature Register 2
+- [NVHCRMASK_EL2](AArch64-nvhcrmask_el2.md): Nested Virtual Hypervisor Configuration Masking Register
+- [NVHCRXMASK_EL2](AArch64-nvhcrxmask_el2.md): Nested Virtual Extended Hypervisor Configuration Masking Register
+- [NVHCRX_EL2](AArch64-nvhcrx_el2.md): Nested Virtual Extended Hypervisor Configuration Register
+- [NVHCR_EL2](AArch64-nvhcr_el2.md): Nested Virtual Hypervisor Configuration Register
+- [NZCV](AArch64-nzcv.md): Condition Flags
+- [OSDLR_EL1](AArch64-osdlr_el1.md): OS Double Lock Register
+- [OSDTRRX_EL1](AArch64-osdtrrx_el1.md): OS Lock Data Transfer Register, Receive
+- [OSDTRTX_EL1](AArch64-osdtrtx_el1.md): OS Lock Data Transfer Register, Transmit
+- [OSECCR_EL1](AArch64-oseccr_el1.md): OS Lock Exception Catch Control Register
+- [OSLAR_EL1](AArch64-oslar_el1.md): OS Lock Access Register
+- [OSLSR_EL1](AArch64-oslsr_el1.md): OS Lock Status Register
+- [PAN](AArch64-pan.md): Privileged Access Never
+- [PAR_EL1](AArch64-par_el1.md): Physical Address Register
+- [PFAR_EL1](AArch64-pfar_el1.md): Physical Fault Address Register (EL1)
+- [PFAR_EL2](AArch64-pfar_el2.md): Physical Fault Address Register (EL2)
+- [PIRE0_EL1](AArch64-pire0_el1.md): Permission Indirection Register 0 (EL1)
+- [PIRE0_EL2](AArch64-pire0_el2.md): Permission Indirection Register 0 (EL2)
+- [PIR_EL1](AArch64-pir_el1.md): Permission Indirection Register 1 (EL1)
+- [PIR_EL2](AArch64-pir_el2.md): Permission Indirection Register 2 (EL2)
+- [PIR_EL3](AArch64-pir_el3.md): Permission Indirection Register 3 (EL3)
+- [PM](AArch64-pm.md): Profiling Exception Mask
+- [PMBIDR_EL1](AArch64-pmbidr_el1.md): Profiling Buffer ID Register
+- [PMBLIMITR_EL1](AArch64-pmblimitr_el1.md): Profiling Buffer Limit Address Register
+- [PMBMAR_EL1](AArch64-pmbmar_el1.md): Profiling Buffer Memory Attribute Register
+- [PMBPTR_EL1](AArch64-pmbptr_el1.md): Profiling Buffer Write Pointer Register
+- [PMBSR_EL1](AArch64-pmbsr_el1.md): Profiling Buffer Status/syndrome Register (EL1)
+- [PMBSR_EL2](AArch64-pmbsr_el2.md): Profiling Buffer Syndrome Register (EL2)
+- [PMBSR_EL3](AArch64-pmbsr_el3.md): Profiling Buffer Syndrome Register (EL3)
+- [PMCCFILTR_EL0](AArch64-pmccfiltr_el0.md): Performance Monitors Cycle Count Filter Register
+- [PMCCNTR_EL0](AArch64-pmccntr_el0.md): Performance Monitors Cycle Count Register
+- [PMCCNTSVR_EL1](AArch64-pmccntsvr_el1.md): Performance Monitors Cycle Count Saved Value Register
+- [PMCEID0_EL0](AArch64-pmceid0_el0.md): Performance Monitors Common Event Identification Register 0
+- [PMCEID1_EL0](AArch64-pmceid1_el0.md): Performance Monitors Common Event Identification Register 1
+- [PMCNTENCLR_EL0](AArch64-pmcntenclr_el0.md): Performance Monitors Count Enable Clear Register
+- [PMCNTENSET_EL0](AArch64-pmcntenset_el0.md): Performance Monitors Count Enable Set Register
+- [PMCR_EL0](AArch64-pmcr_el0.md): Performance Monitors Control Register
+- [PMECR_EL1](AArch64-pmecr_el1.md): Performance Monitors Extended Control Register (EL1)
+- [PMEVCNTR\<n\>_EL0](AArch64-pmevcntrn_el0.md): Performance Monitors Event Count Registers
+- [PMEVCNTSVR\<n\>_EL1](AArch64-pmevcntsvrn_el1.md): Performance Monitors Event Count Saved Value Registers
+- [PMEVTYPER\<n\>_EL0](AArch64-pmevtypern_el0.md): Performance Monitors Event Type Registers
+- [PMICFILTR_EL0](AArch64-pmicfiltr_el0.md): Performance Monitors Instruction Counter Filter Register
+- [PMICNTR_EL0](AArch64-pmicntr_el0.md): Performance Monitors Instruction Counter Register
+- [PMICNTSVR_EL1](AArch64-pmicntsvr_el1.md): Performance Monitors Instruction Count Saved Value Register
+- [PMINTENCLR_EL1](AArch64-pmintenclr_el1.md): Performance Monitors Interrupt Enable Clear Register
+- [PMINTENSET_EL1](AArch64-pmintenset_el1.md): Performance Monitors Interrupt Enable Set Register
+- [PMMIR_EL1](AArch64-pmmir_el1.md): Performance Monitors Machine Identification Register
+- [PMOVSCLR_EL0](AArch64-pmovsclr_el0.md): Performance Monitors Overflow Flag Status Clear Register
+- [PMOVSSET_EL0](AArch64-pmovsset_el0.md): Performance Monitors Overflow Flag Status Set Register
+- [PMSCR_EL1](AArch64-pmscr_el1.md): Statistical Profiling Control Register (EL1)
+- [PMSCR_EL2](AArch64-pmscr_el2.md): Statistical Profiling Control Register (EL2)
+- [PMSDSFR_EL1](AArch64-pmsdsfr_el1.md): Sampling Data Source Filter Register
+- [PMSELR_EL0](AArch64-pmselr_el0.md): Performance Monitors Event Counter Selection Register
+- [PMSEVFR_EL1](AArch64-pmsevfr_el1.md): Sampling Event Filter Register
+- [PMSFCR_EL1](AArch64-pmsfcr_el1.md): Sampling Filter Control Register
+- [PMSICR_EL1](AArch64-pmsicr_el1.md): Sampling Interval Counter Register
+- [PMSIDR_EL1](AArch64-pmsidr_el1.md): Sampling Profiling ID Register
+- [PMSIRR_EL1](AArch64-pmsirr_el1.md): Sampling Interval Reload Register
+- [PMSLATFR_EL1](AArch64-pmslatfr_el1.md): Sampling Latency Filter Register
+- [PMSNEVFR_EL1](AArch64-pmsnevfr_el1.md): Sampling Inverted Event Filter Register
+- [PMSSCR_EL1](AArch64-pmsscr_el1.md): Performance Monitors Snapshot Status and Capture Register
+- [PMSWINC_EL0](AArch64-pmswinc_el0.md): Performance Monitors Software Increment Register
+- [PMUACR_EL1](AArch64-pmuacr_el1.md): Performance Monitors User Access Control Register
+- [PMUSERENR_EL0](AArch64-pmuserenr_el0.md): Performance Monitors User Enable Register
+- [PMXEVCNTR_EL0](AArch64-pmxevcntr_el0.md): Performance Monitors Selected Event Count Register
+- [PMXEVTYPER_EL0](AArch64-pmxevtyper_el0.md): Performance Monitors Selected Event Type Register
+- [PMZR_EL0](AArch64-pmzr_el0.md): Performance Monitors Zero with Mask
+- [POR_EL0](AArch64-por_el0.md): Permission Overlay Register 0 (EL0)
+- [POR_EL1](AArch64-por_el1.md): Permission Overlay Register 1 (EL1)
+- [POR_EL2](AArch64-por_el2.md): Permission Overlay Register 2 (EL2)
+- [POR_EL3](AArch64-por_el3.md): Permission Overlay Register 3 (EL3)
+- [RCWMASK_EL1](AArch64-rcwmask_el1.md): Read Check Write Instruction Mask (EL1)
+- [RCWSMASK_EL1](AArch64-rcwsmask_el1.md): Software Read Check Write Instruction Mask (EL1)
+- [REVIDR_EL1](AArch64-revidr_el1.md): Revision ID Register
+- [RGSR_EL1](AArch64-rgsr_el1.md): Random Allocation Tag Seed Register.
+- [RMR_EL1](AArch64-rmr_el1.md): Reset Management Register (EL1)
+- [RMR_EL2](AArch64-rmr_el2.md): Reset Management Register (EL2)
+- [RMR_EL3](AArch64-rmr_el3.md): Reset Management Register (EL3)
+- [RNDR](AArch64-rndr.md): Random Number
+- [RNDRRS](AArch64-rndrrs.md): Random Number Full Entropy
+- [RVBAR_EL1](AArch64-rvbar_el1.md): Reset Vector Base Address Register (if EL2 and EL3 not implemented)
+- [RVBAR_EL2](AArch64-rvbar_el2.md): Reset Vector Base Address Register (if EL3 not implemented)
+- [RVBAR_EL3](AArch64-rvbar_el3.md): Reset Vector Base Address Register (if EL3 implemented)
+- [S2PIR_EL2](AArch64-s2pir_el2.md): Stage 2 Permission Indirection Register (EL2)
+- [S2POR_EL1](AArch64-s2por_el1.md): Stage 2 Permission Overlay Register (EL1)
+- [S3_\<op1\>_\<Cn\>_\<Cm\>_\<op2\>](AArch64-s3_op1_cn_cm_op2.md): IMPLEMENTATION DEFINED Registers
+- [SCR2_EL3](AArch64-scr2_el3.md): Secure Configuration Register
+- [SCR_EL3](AArch64-scr_el3.md): Secure Configuration Register
+- [SCTLR2MASK_EL1](AArch64-sctlr2mask_el1.md): Extended System Control Masking Register (EL1)
+- [SCTLR2MASK_EL2](AArch64-sctlr2mask_el2.md): Extended System Control Masking Register (EL2)
+- [SCTLR2_EL1](AArch64-sctlr2_el1.md): System Control Register (EL1)
+- [SCTLR2_EL2](AArch64-sctlr2_el2.md): System Control Register (EL2)
+- [SCTLR2_EL3](AArch64-sctlr2_el3.md): System Control Register (EL3)
+- [SCTLRMASK_EL1](AArch64-sctlrmask_el1.md): System Control Masking Register (EL1)
+- [SCTLRMASK_EL2](AArch64-sctlrmask_el2.md): System Control Masking Register (EL2)
+- [SCTLR_EL1](AArch64-sctlr_el1.md): System Control Register (EL1)
+- [SCTLR_EL2](AArch64-sctlr_el2.md): System Control Register (EL2)
+- [SCTLR_EL3](AArch64-sctlr_el3.md): System Control Register (EL3)
+- [SCXTNUM_EL0](AArch64-scxtnum_el0.md): EL0 Read/Write Software Context Number
+- [SCXTNUM_EL1](AArch64-scxtnum_el1.md): EL1 Read/Write Software Context Number
+- [SCXTNUM_EL2](AArch64-scxtnum_el2.md): EL2 Read/Write Software Context Number
+- [SCXTNUM_EL3](AArch64-scxtnum_el3.md): EL3 Read/Write Software Context Number
+- [SDER32_EL2](AArch64-sder32_el2.md): AArch32 Secure Debug Enable Register
+- [SDER32_EL3](AArch64-sder32_el3.md): AArch32 Secure Debug Enable Register
+- [SMCR_EL1](AArch64-smcr_el1.md): SME Control Register (EL1)
+- [SMCR_EL2](AArch64-smcr_el2.md): SME Control Register (EL2)
+- [SMCR_EL3](AArch64-smcr_el3.md): SME Control Register (EL3)
+- [SMIDR_EL1](AArch64-smidr_el1.md): Streaming Mode Identification Register
+- [SMPRIMAP_EL2](AArch64-smprimap_el2.md): Streaming Mode Priority Mapping Register
+- [SMPRI_EL1](AArch64-smpri_el1.md): Streaming Mode Priority Register
+- [SPMACCESSR_EL1](AArch64-spmaccessr_el1.md): System Performance Monitors Access Register (EL1)
+- [SPMACCESSR_EL2](AArch64-spmaccessr_el2.md): System Performance Monitors Access Register (EL2)
+- [SPMACCESSR_EL3](AArch64-spmaccessr_el3.md): System Performance Monitors Access Register (EL3)
+- [SPMCFGR_EL1](AArch64-spmcfgr_el1.md): System Performance Monitors Configuration Register
+- [SPMCGCR\<n\>_EL1](AArch64-spmcgcrn_el1.md): System PMU Counter Group Configuration Registers
+- [SPMCNTENCLR_EL0](AArch64-spmcntenclr_el0.md): System Performance Monitors Count Enable Clear Register
+- [SPMCNTENSET_EL0](AArch64-spmcntenset_el0.md): System Performance Monitors Count Enable Set Register
+- [SPMCR_EL0](AArch64-spmcr_el0.md): System Performance Monitor Control Register
+- [SPMDEVAFF_EL1](AArch64-spmdevaff_el1.md): System Performance Monitors Device Affinity Register
+- [SPMDEVARCH_EL1](AArch64-spmdevarch_el1.md): System Performance Monitors Device Architecture Register
+- [SPMEVCNTR\<n\>_EL0](AArch64-spmevcntrn_el0.md): System Performance Monitors Event Count Register
+- [SPMEVFILT2R\<n\>_EL0](AArch64-spmevfilt2rn_el0.md): System Performance Monitors Event Filter Control Register 2
+- [SPMEVFILTR\<n\>_EL0](AArch64-spmevfiltrn_el0.md): System Performance Monitors Event Filter Control Register
+- [SPMEVTYPER\<n\>_EL0](AArch64-spmevtypern_el0.md): System Performance Monitors Event Type Register
+- [SPMIIDR_EL1](AArch64-spmiidr_el1.md): System PMU Implementation Identification Register
+- [SPMINTENCLR_EL1](AArch64-spmintenclr_el1.md): System Performance Monitors Interrupt Enable Clear Register
+- [SPMINTENSET_EL1](AArch64-spmintenset_el1.md): System Performance Monitors Interrupt Enable Set Register
+- [SPMOVSCLR_EL0](AArch64-spmovsclr_el0.md): System Performance Monitors Overflow Flag Status Clear Register
+- [SPMOVSSET_EL0](AArch64-spmovsset_el0.md): System Performance Monitors Overflow Flag Status Set Register
+- [SPMROOTCR_EL3](AArch64-spmrootcr_el3.md): System Performance Monitors Root and Realm Control Register
+- [SPMSCR_EL1](AArch64-spmscr_el1.md): System Performance Monitors Secure Control Register
+- [SPMSELR_EL0](AArch64-spmselr_el0.md): System Performance Monitors Select Register
+- [SPMZR_EL0](AArch64-spmzr_el0.md): System Performance Monitors Zero with Mask
+- [SPSR_EL1](AArch64-spsr_el1.md): Saved Program Status Register (EL1)
+- [SPSR_EL2](AArch64-spsr_el2.md): Saved Program Status Register (EL2)
+- [SPSR_EL3](AArch64-spsr_el3.md): Saved Program Status Register (EL3)
+- [SPSR_abt](AArch64-spsr_abt.md): Saved Program Status Register (Abort mode)
+- [SPSR_fiq](AArch64-spsr_fiq.md): Saved Program Status Register (FIQ mode)
+- [SPSR_irq](AArch64-spsr_irq.md): Saved Program Status Register (IRQ mode)
+- [SPSR_und](AArch64-spsr_und.md): Saved Program Status Register (Undefined mode)
+- [SPSel](AArch64-spsel.md): Stack Pointer Select
+- [SP_EL0](AArch64-sp_el0.md): Stack Pointer (EL0)
+- [SP_EL1](AArch64-sp_el1.md): Stack Pointer (EL1)
+- [SP_EL2](AArch64-sp_el2.md): Stack Pointer (EL2)
+- [SP_EL3](AArch64-sp_el3.md): Stack Pointer (EL3)
+- [SSBS](AArch64-ssbs.md): Speculative Store Bypass Safe
+- [SVCR](AArch64-svcr.md): Streaming Vector Control Register
+- [TCO](AArch64-tco.md): Tag Check Override
+- [TCR2MASK_EL1](AArch64-tcr2mask_el1.md): Extended Translation Control Masking Register (EL1)
+- [TCR2MASK_EL2](AArch64-tcr2mask_el2.md): Extended Translation Control Masking Register (EL2)
+- [TCR2_EL1](AArch64-tcr2_el1.md): Extended Translation Control Register (EL1)
+- [TCR2_EL2](AArch64-tcr2_el2.md): Extended Translation Control Register (EL2)
+- [TCRMASK_EL1](AArch64-tcrmask_el1.md): Translation Control Masking Register (EL1)
+- [TCRMASK_EL2](AArch64-tcrmask_el2.md): Translation Control Masking Register (EL2)
+- [TCR_EL1](AArch64-tcr_el1.md): Translation Control Register (EL1)
+- [TCR_EL2](AArch64-tcr_el2.md): Translation Control Register (EL2)
+- [TCR_EL3](AArch64-tcr_el3.md): Translation Control Register (EL3)
+- [TFSRE0_EL1](AArch64-tfsre0_el1.md): Tag Fault Status Register (EL0).
+- [TFSR_EL1](AArch64-tfsr_el1.md): Tag Fault Status Register (EL1)
+- [TFSR_EL2](AArch64-tfsr_el2.md): Tag Fault Status Register (EL2)
+- [TFSR_EL3](AArch64-tfsr_el3.md): Tag Fault Status Register (EL3)
+- [TLBIDIDR_EL1](AArch64-tlbididr_el1.md): TLBI Domains Identification Register (EL1)
+- [TPIDR2_EL0](AArch64-tpidr2_el0.md): EL0 Read/Write Software Thread ID Register 2
+- [TPIDRRO_EL0](AArch64-tpidrro_el0.md): EL0 Read-Only Software Thread ID Register
+- [TPIDR_EL0](AArch64-tpidr_el0.md): EL0 Read/Write Software Thread ID Register
+- [TPIDR_EL1](AArch64-tpidr_el1.md): EL1 Software Thread ID Register
+- [TPIDR_EL2](AArch64-tpidr_el2.md): EL2 Software Thread ID Register
+- [TPIDR_EL3](AArch64-tpidr_el3.md): EL3 Software Thread ID Register
+- [TRBBASER_EL1](AArch64-trbbaser_el1.md): Trace Buffer Base Address Register
+- [TRBIDR_EL1](AArch64-trbidr_el1.md): Trace Buffer ID Register
+- [TRBLIMITR_EL1](AArch64-trblimitr_el1.md): Trace Buffer Limit Address Register
+- [TRBMAR_EL1](AArch64-trbmar_el1.md): Trace Buffer Memory Attribute Register
+- [TRBMPAM_EL1](AArch64-trbmpam_el1.md): Trace Buffer MPAM Configuration Register
+- [TRBPTR_EL1](AArch64-trbptr_el1.md): Trace Buffer Write Pointer Register
+- [TRBSR_EL1](AArch64-trbsr_el1.md): Trace Buffer Status/syndrome Register (EL1)
+- [TRBSR_EL2](AArch64-trbsr_el2.md): Trace Buffer Syndrome Register (EL2)
+- [TRBSR_EL3](AArch64-trbsr_el3.md): Trace Buffer Syndrome Register (EL3)
+- [TRBTRG_EL1](AArch64-trbtrg_el1.md): Trace Buffer Trigger Counter Register
+- [TRCACATR\<n\>](AArch64-trcacatrn.md): Trace Address Comparator Access Type Register \<n\>
+- [TRCACVR\<n\>](AArch64-trcacvrn.md): Trace Address Comparator Value Register \<n\>
+- [TRCAUTHSTATUS](AArch64-trcauthstatus.md): Trace Authentication Status Register
+- [TRCAUXCTLR](AArch64-trcauxctlr.md): Trace Auxiliary Control Register
+- [TRCBBCTLR](AArch64-trcbbctlr.md): Trace Branch Broadcast Control Register
+- [TRCCCCTLR](AArch64-trcccctlr.md): Trace Cycle Count Control Register
+- [TRCCIDCCTLR0](AArch64-trccidcctlr0.md): Trace Context Identifier Comparator Control Register 0
+- [TRCCIDCCTLR1](AArch64-trccidcctlr1.md): Trace Context Identifier Comparator Control Register 1
+- [TRCCIDCVR\<n\>](AArch64-trccidcvrn.md): Trace Context Identifier Comparator Value Registers \<n\>
+- [TRCCLAIMCLR](AArch64-trcclaimclr.md): Trace Claim Tag Clear Register
+- [TRCCLAIMSET](AArch64-trcclaimset.md): Trace Claim Tag Set Register
+- [TRCCNTCTLR\<n\>](AArch64-trccntctlrn.md): Trace Counter Control Register \<n\>
+- [TRCCNTRLDVR\<n\>](AArch64-trccntrldvrn.md): Trace Counter Reload Value Register \<n\>
+- [TRCCNTVR\<n\>](AArch64-trccntvrn.md): Trace Counter Value Register \<n\>
+- [TRCCONFIGR](AArch64-trcconfigr.md): Trace Configuration Register
+- [TRCDEVARCH](AArch64-trcdevarch.md): Trace Device Architecture Register
+- [TRCDEVID](AArch64-trcdevid.md): Trace Device Configuration Register
+- [TRCEVENTCTL0R](AArch64-trceventctl0r.md): Trace Event Control 0 Register
+- [TRCEVENTCTL1R](AArch64-trceventctl1r.md): Trace Event Control 1 Register
+- [TRCEXTINSELR\<n\>](AArch64-trcextinselrn.md): Trace External Input Select Register \<n\>
+- [TRCIDR0](AArch64-trcidr0.md): Trace ID Register 0
+- [TRCIDR1](AArch64-trcidr1.md): Trace ID Register 1
+- [TRCIDR10](AArch64-trcidr10.md): Trace ID Register 10
+- [TRCIDR11](AArch64-trcidr11.md): Trace ID Register 11
+- [TRCIDR12](AArch64-trcidr12.md): Trace ID Register 12
+- [TRCIDR13](AArch64-trcidr13.md): Trace ID Register 13
+- [TRCIDR2](AArch64-trcidr2.md): Trace ID Register 2
+- [TRCIDR3](AArch64-trcidr3.md): Trace ID Register 3
+- [TRCIDR4](AArch64-trcidr4.md): Trace ID Register 4
+- [TRCIDR5](AArch64-trcidr5.md): Trace ID Register 5
+- [TRCIDR6](AArch64-trcidr6.md): Trace ID Register 6
+- [TRCIDR7](AArch64-trcidr7.md): Trace ID Register 7
+- [TRCIDR8](AArch64-trcidr8.md): Trace ID Register 8
+- [TRCIDR9](AArch64-trcidr9.md): Trace ID Register 9
+- [TRCIMSPEC0](AArch64-trcimspec0.md): Trace IMP DEF Register 0
+- [TRCIMSPEC\<n\>](AArch64-trcimspecn.md): Trace IMP DEF Register \<n\>
+- [TRCITECR_EL1](AArch64-trcitecr_el1.md): Instrumentation Trace Control Register (EL1)
+- [TRCITECR_EL2](AArch64-trcitecr_el2.md): Instrumentation Trace Control Register (EL2)
+- [TRCITEEDCR](AArch64-trciteedcr.md): Instrumentation Trace Extension External Debug Control Register
+- [TRCOSLSR](AArch64-trcoslsr.md): Trace OS Lock Status Register
+- [TRCPRGCTLR](AArch64-trcprgctlr.md): Trace Programming Control Register
+- [TRCQCTLR](AArch64-trcqctlr.md): Trace Q Element Control Register
+- [TRCRSCTLR\<n\>](AArch64-trcrsctlrn.md): Trace Resource Selection Control Register \<n\>
+- [TRCRSR](AArch64-trcrsr.md): Trace Resources Status Register
+- [TRCSEQEVR\<n\>](AArch64-trcseqevrn.md): Trace Sequencer State Transition Control Register \<n\>
+- [TRCSEQRSTEVR](AArch64-trcseqrstevr.md): Trace Sequencer Reset Control Register
+- [TRCSEQSTR](AArch64-trcseqstr.md): Trace Sequencer State Register
+- [TRCSSCCR\<n\>](AArch64-trcssccrn.md): Trace Single-shot Comparator Control Register \<n\>
+- [TRCSSCSR\<n\>](AArch64-trcsscsrn.md): Trace Single-shot Comparator Control Status Register \<n\>
+- [TRCSSPCICR\<n\>](AArch64-trcsspcicrn.md): Trace Single-shot Processing Element Comparator Input Control Register \<n\>
+- [TRCSTALLCTLR](AArch64-trcstallctlr.md): Trace Stall Control Register
+- [TRCSTATR](AArch64-trcstatr.md): Trace Status Register
+- [TRCSYNCPR](AArch64-trcsyncpr.md): Trace Synchronization Period Register
+- [TRCTRACEIDR](AArch64-trctraceidr.md): Trace ID Register
+- [TRCTSCTLR](AArch64-trctsctlr.md): Trace Timestamp Control Register
+- [TRCVICTLR](AArch64-trcvictlr.md): Trace ViewInst Main Control Register
+- [TRCVIIECTLR](AArch64-trcviiectlr.md): Trace ViewInst Include/Exclude Control Register
+- [TRCVIPCSSCTLR](AArch64-trcvipcssctlr.md): Trace ViewInst Start/Stop PE Comparator Control Register
+- [TRCVISSCTLR](AArch64-trcvissctlr.md): Trace ViewInst Start/Stop Control Register
+- [TRCVMIDCCTLR0](AArch64-trcvmidcctlr0.md): Trace Virtual Context Identifier Comparator Control Register 0
+- [TRCVMIDCCTLR1](AArch64-trcvmidcctlr1.md): Trace Virtual Context Identifier Comparator Control Register 1
+- [TRCVMIDCVR\<n\>](AArch64-trcvmidcvrn.md): Trace Virtual Context Identifier Comparator Value Register \<n\>
+- [TRFCR_EL1](AArch64-trfcr_el1.md): Trace Filter Control Register (EL1)
+- [TRFCR_EL2](AArch64-trfcr_el2.md): Trace Filter Control Register (EL2)
+- [TTBR0_EL1](AArch64-ttbr0_el1.md): Translation Table Base Register 0 (EL1)
+- [TTBR0_EL2](AArch64-ttbr0_el2.md): Translation Table Base Register 0 (EL2)
+- [TTBR0_EL3](AArch64-ttbr0_el3.md): Translation Table Base Register 0 (EL3)
+- [TTBR1_EL1](AArch64-ttbr1_el1.md): Translation Table Base Register 1 (EL1)
+- [TTBR1_EL2](AArch64-ttbr1_el2.md): Translation Table Base Register 1 (EL2)
+- [UAO](AArch64-uao.md): User Access Override
+- [VBAR_EL1](AArch64-vbar_el1.md): Vector Base Address Register (EL1)
+- [VBAR_EL2](AArch64-vbar_el2.md): Vector Base Address Register (EL2)
+- [VBAR_EL3](AArch64-vbar_el3.md): Vector Base Address Register (EL3)
+- [VDISR_EL2](AArch64-vdisr_el2.md): Virtual Deferred Interrupt Status Register (EL2)
+- [VDISR_EL3](AArch64-vdisr_el3.md): Virtual Deferred Interrupt Status Register (EL3)
+- [VMECID_A_EL2](AArch64-vmecid_a_el2.md): Alternate MECID for EL1\&0 stage 2 translation regime
+- [VMECID_P_EL2](AArch64-vmecid_p_el2.md): Primary MECID for EL1\&0 stage 2 translation regime
+- [VMPIDR_EL2](AArch64-vmpidr_el2.md): Virtualization Multiprocessor ID Register
+- [VNCR_EL2](AArch64-vncr_el2.md): Virtual Nested Control Register
+- [VPIDR_EL2](AArch64-vpidr_el2.md): Virtualization Processor ID Register
+- [VSESR_EL2](AArch64-vsesr_el2.md): Virtual SError Exception Syndrome Register (EL2)
+- [VSESR_EL3](AArch64-vsesr_el3.md): Virtual SError Exception Syndrome Register (EL3)
+- [VSTCR_EL2](AArch64-vstcr_el2.md): Virtualization Secure Translation Control Register
+- [VSTTBR_EL2](AArch64-vsttbr_el2.md): Virtualization Secure Translation Table Base Register
+- [VTCR_EL2](AArch64-vtcr_el2.md): Virtualization Translation Control Register
+- [VTLBID\<n\>_EL2](AArch64-vtlbidn_el2.md): Virtual TLBI Domain Registers
+- [VTLBIDOS\<n\>_EL2](AArch64-vtlbidosn_el2.md): Virtual TLBI Domain Outer Shareable Registers
+- [VTTBR_EL2](AArch64-vttbr_el2.md): Virtualization Translation Table Base Register
+- [ZCR_EL1](AArch64-zcr_el1.md): SVE Control Register (EL1)
+- [ZCR_EL2](AArch64-zcr_el2.md): SVE Control Register (EL2)
+- [ZCR_EL3](AArch64-zcr_el3.md): SVE Control Register (EL3)

@@ -1,0 +1,961 @@
+# SVE instructions
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/sveindex.html)
+
+- [ABS](abs_z_p_z.md): Absolute value (predicated).
+- [ADCLB](adclb_z_zzz.md): Add with carry long (bottom).
+- [ADCLT](adclt_z_zzz.md): Add with carry long (top).
+- [ADD (immediate)](add_z_zi.md): Add immediate (unpredicated).
+- [ADD (vectors, predicated)](add_z_p_zz.md): Add (predicated).
+- [ADD (vectors, unpredicated)](add_z_zz.md): Add (unpredicated).
+- [ADDHNB](addhnb_z_zz.md): Add narrow high part (bottom).
+- [ADDHNT](addhnt_z_zz.md): Add narrow high part (top).
+- [ADDP](addp_z_p_zz.md): Add pairwise.
+- [ADDPL](addpl_r_ri.md): Add multiple of predicate register size to scalar register.
+- [ADDPT (predicated)](addpt_z_p_zz.md): Add checked pointer vectors (predicated).
+- [ADDPT (unpredicated)](addpt_z_zz.md): Add checked pointer vectors (unpredicated).
+- [ADDQP](addqp_z_zz.md): Add pairwise within quadword vector segments (unpredicated).
+- [ADDQV](addqv_z_p_z.md): Add reduction of quadword vector segments.
+- [ADDSUBP](addsubp_z_zz.md): Add subtract pairwise.
+- [ADDVL](addvl_r_ri.md): Add multiple of vector register size to scalar register.
+- [ADR](adr_z_az.md): Calculate vector address.
+- [AESD (indexed)](aesd_mz_zzi.md): Multi-vector AES single round decryption.
+- [AESD (vectors)](aesd_z_zz.md): AES single round decryption.
+- [AESDIMC](aesdimc_mz_zzi.md): Multi-vector AES single round decryption and inverse mix columns.
+- [AESE (indexed)](aese_mz_zzi.md): Multi-vector AES single round encryption.
+- [AESE (vectors)](aese_z_zz.md): AES single round encryption.
+- [AESEMC](aesemc_mz_zzi.md): Multi-vector AES single round encryption and mix columns.
+- [AESIMC](aesimc_z_z.md): AES inverse mix columns.
+- [AESMC](aesmc_z_z.md): AES mix columns.
+- [AND (immediate)](and_z_zi.md): Bitwise AND with immediate (unpredicated).
+- [AND (predicates)](and_p_p_pp.md): Bitwise AND predicates.
+- [AND (vectors, predicated)](and_z_p_zz.md): Bitwise AND (predicated).
+- [AND (vectors, unpredicated)](and_z_zz.md): Bitwise AND (unpredicated).
+- [ANDQV](andqv_z_p_z.md): Bitwise AND reduction of quadword vector segments.
+- [ANDS](ands_p_p_pp.md): Bitwise AND predicates, setting the condition flags.
+- [ANDV](andv_r_p_z.md): Bitwise AND reduction to scalar.
+- [ASR (immediate, predicated)](asr_z_p_zi.md): Arithmetic shift right by immediate (predicated).
+- [ASR (immediate, unpredicated)](asr_z_zi.md): Arithmetic shift right by immediate (unpredicated).
+- [ASR (vectors)](asr_z_p_zz.md): Arithmetic shift right by vector (predicated).
+- [ASR (wide elements, predicated)](asr_z_p_zw.md): Arithmetic shift right by 64-bit wide elements (predicated).
+- [ASR (wide elements, unpredicated)](asr_z_zw.md): Arithmetic shift right by 64-bit wide elements (unpredicated).
+- [ASRD](asrd_z_p_zi.md): Arithmetic shift right for divide by immediate (predicated).
+- [ASRR](asrr_z_p_zz.md): Reversed arithmetic shift right by vector (predicated).
+- [BCAX](bcax_z_zzz.md): Bitwise clear and exclusive-OR.
+- [BDEP](bdep_z_zz.md): Scatter lower bits into positions selected by bitmask.
+- [BEXT](bext_z_zz.md): Gather lower bits from positions selected by bitmask.
+- [BF1CVT, BF2CVT](bf1cvt_z_z8.md): 8-bit floating-point convert to BFloat16.
+- [BF1CVTLT, BF2CVTLT](bf1cvtlt_z_z8.md): 8-bit floating-point convert to BFloat16 (top).
+- [BFADD (predicated)](bfadd_z_p_zz.md): BFloat16 add (predicated).
+- [BFADD (unpredicated)](bfadd_z_zz.md): BFloat16 add (unpredicated).
+- [BFCLAMP](bfclamp_z_zz.md): BFloat16 clamp to minimum/maximum number.
+- [BFCVT](bfcvt_z_p_z.md): Single-precision convert to BFloat16 (predicated).
+- [BFCVTN](bfcvtn_z8_mz2.md): BFloat16 convert to interleaved 8-bit floating-point.
+- [BFCVTNT](bfcvtnt_z_p_z.md): Single-precision convert to BFloat16 (top, predicated).
+- [BFDOT (indexed)](bfdot_z_zzzi.md): BFloat16 dot product by indexed element to single-precision.
+- [BFDOT (vectors)](bfdot_z_zzz.md): BFloat16 dot product to single-precision.
+- [BFMAX](bfmax_z_p_zz.md): BFloat16 maximum (predicated).
+- [BFMAXNM](bfmaxnm_z_p_zz.md): BFloat16 maximum number (predicated).
+- [BFMIN](bfmin_z_p_zz.md): BFloat16 minimum (predicated).
+- [BFMINNM](bfminnm_z_p_zz.md): BFloat16 minimum number (predicated).
+- [BFMLA (indexed)](bfmla_z_zzzi.md): BFloat16 fused multiply-add by indexed element.
+- [BFMLA (vectors)](bfmla_z_p_zzz.md): BFloat16 fused multiply-add.
+- [BFMLALB (indexed)](bfmlalb_z_zzzi.md): BFloat16 multiply-add by indexed element to single-precision (bottom).
+- [BFMLALB (vectors)](bfmlalb_z_zzz.md): BFloat16 multiply-add to single-precision (bottom).
+- [BFMLALT (indexed)](bfmlalt_z_zzzi.md): BFloat16 multiply-add by indexed element to single-precision (top).
+- [BFMLALT (vectors)](bfmlalt_z_zzz.md): BFloat16 multiply-add to single-precision (top).
+- [BFMLS (indexed)](bfmls_z_zzzi.md): BFloat16 fused multiply-subtract by indexed element.
+- [BFMLS (vectors)](bfmls_z_p_zzz.md): BFloat16 fused multiply-subtract.
+- [BFMLSLB (indexed)](bfmlslb_z_zzzi.md): BFloat16 multiply-subtract by indexed element from single-precision (bottom).
+- [BFMLSLB (vectors)](bfmlslb_z_zzz.md): BFloat16 multiply-subtract from single-precision (bottom).
+- [BFMLSLT (indexed)](bfmlslt_z_zzzi.md): BFloat16 multiply-subtract by indexed element from single-precision (top).
+- [BFMLSLT (vectors)](bfmlslt_z_zzz.md): BFloat16 multiply-subtract from single-precision (top).
+- [BFMMLA (non-widening)](bfmmla_z16_zzz.md): BFloat16 matrix multiply-accumulate.
+- [BFMMLA (widening)](bfmmla_z_zzz.md): BFloat16 matrix multiply-accumulate to single-precision.
+- [BFMUL (indexed)](bfmul_z_zzi.md): BFloat16 multiply by indexed element.
+- [BFMUL (vectors, predicated)](bfmul_z_p_zz.md): BFloat16 multiply (predicated).
+- [BFMUL (vectors, unpredicated)](bfmul_z_zz.md): BFloat16 multiply (unpredicated).
+- [BFSCALE](bfscale_z_p_zz.md): BFloat16 adjust exponent (predicated).
+- [BFSUB (predicated)](bfsub_z_p_zz.md): BFloat16 subtract (predicated).
+- [BFSUB (unpredicated)](bfsub_z_zz.md): BFloat16 subtract (unpredicated).
+- [BGRP](bgrp_z_zz.md): Group bits to right or left as selected by bitmask.
+- [BIC (immediate)](bic_and_z_zi.md): Bitwise clear bits using immediate (unpredicated): an alias of AND (immediate).
+- [BIC (predicates)](bic_p_p_pp.md): Bitwise clear predicates.
+- [BIC (vectors, predicated)](bic_z_p_zz.md): Bitwise clear (predicated).
+- [BIC (vectors, unpredicated)](bic_z_zz.md): Bitwise clear (unpredicated).
+- [BICS](bics_p_p_pp.md): Bitwise clear predicates, setting the condition flags.
+- [BRKA](brka_p_p_p.md): Break after first true condition.
+- [BRKAS](brkas_p_p_p.md): Break after first true condition, setting the condition flags.
+- [BRKB](brkb_p_p_p.md): Break before first true condition.
+- [BRKBS](brkbs_p_p_p.md): Break before first true condition, setting the condition flags.
+- [BRKN](brkn_p_p_pp.md): Propagate break to next partition.
+- [BRKNS](brkns_p_p_pp.md): Propagate break to next partition, setting the condition flags.
+- [BRKPA](brkpa_p_p_pp.md): Break after first true condition, propagating from previous partition.
+- [BRKPAS](brkpas_p_p_pp.md): Break after first true condition, propagating from previous partition and setting the condition flags.
+- [BRKPB](brkpb_p_p_pp.md): Break before first true condition, propagating from previous partition.
+- [BRKPBS](brkpbs_p_p_pp.md): Break before first true condition, propagating from previous partition and setting the condition flags.
+- [BSL](bsl_z_zzz.md): Bitwise select.
+- [BSL1N](bsl1n_z_zzz.md): Bitwise select with first input inverted.
+- [BSL2N](bsl2n_z_zzz.md): Bitwise select with second input inverted.
+- [CADD](cadd_z_zz.md): Complex integer add.
+- [CDOT (indexed)](cdot_z_zzzi.md): Complex integer dot product by indexed element.
+- [CDOT (vectors)](cdot_z_zzz.md): Complex integer dot product.
+- [CLASTA (scalar)](clasta_r_p_z.md): Conditionally extract element after last to general-purpose register.
+- [CLASTA (SIMD\&FP scalar)](clasta_v_p_z.md): Conditionally extract element after last to SIMD\&FP scalar register.
+- [CLASTA (vectors)](clasta_z_p_zz.md): Conditionally extract element after last to vector register.
+- [CLASTB (scalar)](clastb_r_p_z.md): Conditionally extract last element to general-purpose register.
+- [CLASTB (SIMD\&FP scalar)](clastb_v_p_z.md): Conditionally extract last element to SIMD\&FP scalar register.
+- [CLASTB (vectors)](clastb_z_p_zz.md): Conditionally extract last element to vector register.
+- [CLS](cls_z_p_z.md): Count leading sign bits (predicated).
+- [CLZ](clz_z_p_z.md): Count leading zero bits (predicated).
+- [CMLA (indexed)](cmla_z_zzzi.md): Complex integer multiply-add by indexed element.
+- [CMLA (vectors)](cmla_z_zzz.md): Complex integer multiply-add.
+- [CMP\<cc\> (immediate)](cmpeq_p_p_zi.md): Compare vector to immediate.
+- [CMP\<cc\> (vectors)](cmpeq_p_p_zz.md): Compare vectors.
+- [CMP\<cc\> (wide elements)](cmpeq_p_p_zw.md): Compare vector to 64-bit wide elements.
+- [CMPLE (vectors)](cmple_cmpeq_p_p_zz.md): Compare signed less than or equal to vector, setting the condition flags: an alias of CMP\<cc\> (vectors).
+- [CMPLO (vectors)](cmplo_cmpeq_p_p_zz.md): Compare unsigned lower than vector, setting the condition flags: an alias of CMP\<cc\> (vectors).
+- [CMPLS (vectors)](cmpls_cmpeq_p_p_zz.md): Compare unsigned lower than or same as vector, setting the condition flags: an alias of CMP\<cc\> (vectors).
+- [CMPLT (vectors)](cmplt_cmpeq_p_p_zz.md): Compare signed less than vector, setting the condition flags: an alias of CMP\<cc\> (vectors).
+- [CNOT](cnot_z_p_z.md): Logically invert boolean condition (predicated).
+- [CNT](cnt_z_p_z.md): Count nonzero bits (predicated).
+- [CNTB, CNTD, CNTH, CNTW](cntb_r_s.md): Set scalar to multiple of predicate constraint element count.
+- [CNTP (predicate as counter)](cntp_r_pn.md): Set scalar to count from predicate-as-counter.
+- [CNTP (predicate)](cntp_r_p_p.md): Set scalar to count of true predicate elements.
+- [COMPACT](compact_z_p_z.md): Copy Active vector elements to lower-numbered elements.
+- [CPY (immediate, merging)](cpy_z_p_i.md): Copy signed integer immediate to vector elements (merging).
+- [CPY (immediate, zeroing)](cpy_z_o_i.md): Copy signed integer immediate to vector elements (zeroing).
+- [CPY (scalar)](cpy_z_p_r.md): Copy general-purpose register to vector elements (predicated).
+- [CPY (SIMD\&FP scalar)](cpy_z_p_v.md): Copy SIMD\&FP scalar register to vector elements (predicated).
+- [CTERMEQ, CTERMNE](ctermeq_rr.md): Compare and terminate loop.
+- [DECB, DECD, DECH, DECW (scalar)](decb_r_rs.md): Decrement scalar by multiple of predicate constraint element count.
+- [DECD, DECH, DECW (vector)](decd_z_zs.md): Decrement vector by multiple of predicate constraint element count.
+- [DECP (scalar)](decp_r_p_r.md): Decrement scalar by count of true predicate elements.
+- [DECP (vector)](decp_z_p_z.md): Decrement vector by count of true predicate elements.
+- [DUP (immediate)](dup_z_i.md): Broadcast signed immediate to vector elements (unpredicated).
+- [DUP (indexed)](dup_z_zi.md): Broadcast indexed element to vector (unpredicated).
+- [DUP (scalar)](dup_z_r.md): Broadcast general-purpose register to vector elements (unpredicated).
+- [DUPM](dupm_z_i.md): Broadcast logical bitmask immediate to vector (unpredicated).
+- [DUPQ](dupq_z_zi.md): Broadcast indexed element within each quadword vector segment (unpredicated).
+- [EON](eon_eor_z_zi.md): Bitwise exclusive-OR with inverted immediate (unpredicated): an alias of EOR (immediate).
+- [EOR (immediate)](eor_z_zi.md): Bitwise exclusive-OR with immediate (unpredicated).
+- [EOR (predicates)](eor_p_p_pp.md): Bitwise exclusive-OR predicates.
+- [EOR (vectors, predicated)](eor_z_p_zz.md): Bitwise exclusive-OR (predicated).
+- [EOR (vectors, unpredicated)](eor_z_zz.md): Bitwise exclusive-OR (unpredicated).
+- [EOR3](eor3_z_zzz.md): Bitwise exclusive-OR between three vectors.
+- [EORBT](eorbt_z_zz.md): Interleaving exclusive-OR (bottom, top).
+- [EORQV](eorqv_z_p_z.md): Bitwise exclusive-OR reduction of quadword vector segments.
+- [EORS](eors_p_p_pp.md): Bitwise exclusive-OR predicates, setting the condition flags.
+- [EORTB](eortb_z_zz.md): Interleaving exclusive-OR (top, bottom).
+- [EORV](eorv_r_p_z.md): Bitwise exclusive-OR reduction to scalar.
+- [EXPAND](expand_z_p_z.md): Copy lower-numbered vector elements to Active elements.
+- [EXT](ext_z_zi.md): Extract vector from pair of vectors.
+- [EXTQ](extq_z_zi.md): Extract vector segment from each pair of quadword vector segments.
+- [F1CVT, F2CVT](f1cvt_z_z8.md): 8-bit floating-point convert to half-precision.
+- [F1CVTLT, F2CVTLT](f1cvtlt_z_z8.md): 8-bit floating-point convert to half-precision (top).
+- [FABD](fabd_z_p_zz.md): Floating-point absolute difference (predicated).
+- [FABS](fabs_z_p_z.md): Floating-point absolute value (predicated).
+- [FAC\<cc\>](facge_p_p_zz.md): Floating-point absolute compare.
+- [FACLE](facle_facge_p_p_zz.md): Floating-point absolute compare less than or equal: an alias of FAC\<cc\>.
+- [FACLT](faclt_facge_p_p_zz.md): Floating-point absolute compare less than: an alias of FAC\<cc\>.
+- [FADD (immediate)](fadd_z_p_zs.md): Floating-point add immediate (predicated).
+- [FADD (vectors, predicated)](fadd_z_p_zz.md): Floating-point add (predicated).
+- [FADD (vectors, unpredicated)](fadd_z_zz.md): Floating-point add (unpredicated).
+- [FADDA](fadda_v_p_z.md): Floating-point add strictly-ordered reduction, accumulating in scalar.
+- [FADDP](faddp_z_p_zz.md): Floating-point add pairwise.
+- [FADDQV](faddqv_z_p_z.md): Floating-point add recursive reduction of quadword vector segments.
+- [FADDV](faddv_v_p_z.md): Floating-point add recursive reduction to scalar.
+- [FAMAX](famax_z_p_zz.md): Floating-point absolute maximum (predicated).
+- [FAMIN](famin_z_p_zz.md): Floating-point absolute minimum (predicated).
+- [FCADD](fcadd_z_p_zz.md): Floating-point complex add (predicated).
+- [FCLAMP](fclamp_z_zz.md): Floating-point clamp to minimum/maximum number.
+- [FCM\<cc\> (vectors)](fcmeq_p_p_zz.md): Floating-point compare.
+- [FCM\<cc\> (zero)](fcmeq_p_p_z0.md): Floating-point compare with zero.
+- [FCMLA (indexed)](fcmla_z_zzzi.md): Floating-point complex multiply-add by indexed element.
+- [FCMLA (vectors)](fcmla_z_p_zzz.md): Floating-point complex multiply-add (predicated).
+- [FCMLE (vectors)](fcmle_fcmeq_p_p_zz.md): Floating-point compare less than or equal to vector: an alias of FCM\<cc\> (vectors).
+- [FCMLT (vectors)](fcmlt_fcmeq_p_p_zz.md): Floating-point compare less than vector: an alias of FCM\<cc\> (vectors).
+- [FCPY](fcpy_z_p_i.md): Copy floating-point immediate to vector elements (predicated).
+- [FCVT](fcvt_z_p_z.md): Floating-point convert (predicated).
+- [FCVTLT](fcvtlt_z_p_z.md): Floating-point widening convert (top, predicated).
+- [FCVTN](fcvtn_z8_mz2.md): Half-precision convert to interleaved 8-bit floating-point.
+- [FCVTNB](fcvtnb_z8_mz2.md): Single-precision convert to interleaved 8-bit floating-point (bottom).
+- [FCVTNT (predicated)](fcvtnt_z_p_z.md): Floating-point narrowing convert (top, predicated).
+- [FCVTNT (unpredicated)](fcvtnt_z8_mz2.md): Single-precision convert to interleaved 8-bit floating-point (top).
+- [FCVTX](fcvtx_z_p_z.md): Double-precision convert to single-precision, rounding to odd (predicated).
+- [FCVTXNT](fcvtxnt_z_p_z.md): Double-precision convert to single-precision, rounding to odd (top, predicated).
+- [FCVTZS](fcvtzs_z_p_z.md): Floating-point convert to signed integer, rounding toward zero (predicated).
+- [FCVTZSN](fcvtzsn_z_mz2.md): Floating-point narrowing convert to interleaved signed integer, rounding toward zero.
+- [FCVTZU](fcvtzu_z_p_z.md): Floating-point convert to unsigned integer, rounding toward zero (predicated).
+- [FCVTZUN](fcvtzun_z_mz2.md): Floating-point narrowing convert to interleaved unsigned integer, rounding toward zero.
+- [FDIV](fdiv_z_p_zz.md): Floating-point divide (predicated).
+- [FDIVR](fdivr_z_p_zz.md): Floating-point reversed divide (predicated).
+- [FDOT (2-way, indexed, FP16 to FP32)](fdot_z_zzzi.md): Half-precision dot product by indexed element to single-precision.
+- [FDOT (2-way, indexed, FP8 to FP16)](fdot_z_zz8z8i.md): 8-bit floating-point dot product by indexed element to half-precision.
+- [FDOT (2-way, vectors, FP16 to FP32)](fdot_z_zzz.md): Half-precision dot product to single-precision.
+- [FDOT (2-way, vectors, FP8 to FP16)](fdot_z_zz8z8.md): 8-bit floating-point dot product to half-precision.
+- [FDOT (4-way, indexed)](fdot_z32_zz8z8i.md): 8-bit floating-point dot product by indexed element to single-precision.
+- [FDOT (4-way, vectors)](fdot_z32_zz8z8.md): 8-bit floating-point dot product to single-precision.
+- [FDUP](fdup_z_i.md): Broadcast floating-point immediate to vector elements (unpredicated).
+- [FEXPA](fexpa_z_z.md): Floating-point exponential accelerator.
+- [FIRSTP](firstp_r_p_p.md): Scalar index of first true predicate element (predicated).
+- [FLOGB](flogb_z_p_z.md): Floating-point base 2 logarithm as integer.
+- [FMAD](fmad_z_p_zzz.md): Floating-point fused multiply-add to multiplicand (predicated).
+- [FMAX (immediate)](fmax_z_p_zs.md): Floating-point maximum with immediate (predicated).
+- [FMAX (vectors)](fmax_z_p_zz.md): Floating-point maximum (predicated).
+- [FMAXNM (immediate)](fmaxnm_z_p_zs.md): Floating-point maximum number with immediate (predicated).
+- [FMAXNM (vectors)](fmaxnm_z_p_zz.md): Floating-point maximum number (predicated).
+- [FMAXNMP](fmaxnmp_z_p_zz.md): Floating-point maximum number pairwise.
+- [FMAXNMQV](fmaxnmqv_z_p_z.md): Floating-point maximum number recursive reduction of quadword vector segments.
+- [FMAXNMV](fmaxnmv_v_p_z.md): Floating-point maximum number recursive reduction to scalar.
+- [FMAXP](fmaxp_z_p_zz.md): Floating-point maximum pairwise.
+- [FMAXQV](fmaxqv_z_p_z.md): Floating-point maximum reduction of quadword vector segments.
+- [FMAXV](fmaxv_v_p_z.md): Floating-point maximum recursive reduction to scalar.
+- [FMIN (immediate)](fmin_z_p_zs.md): Floating-point minimum with immediate (predicated).
+- [FMIN (vectors)](fmin_z_p_zz.md): Floating-point minimum (predicated).
+- [FMINNM (immediate)](fminnm_z_p_zs.md): Floating-point minimum number with immediate (predicated).
+- [FMINNM (vectors)](fminnm_z_p_zz.md): Floating-point minimum number (predicated).
+- [FMINNMP](fminnmp_z_p_zz.md): Floating-point minimum number pairwise.
+- [FMINNMQV](fminnmqv_z_p_z.md): Floating-point minimum number recursive reduction of quadword vector segments.
+- [FMINNMV](fminnmv_v_p_z.md): Floating-point minimum number recursive reduction to scalar.
+- [FMINP](fminp_z_p_zz.md): Floating-point minimum pairwise.
+- [FMINQV](fminqv_z_p_z.md): Floating-point minimum recursive reduction of quadword vector segments.
+- [FMINV](fminv_v_p_z.md): Floating-point minimum recursive reduction to scalar.
+- [FMLA (indexed)](fmla_z_zzzi.md): Floating-point fused multiply-add by indexed element.
+- [FMLA (vectors)](fmla_z_p_zzz.md): Floating-point fused multiply-add (predicated).
+- [FMLALB (indexed, FP16 to FP32)](fmlalb_z_zzzi.md): Half-precision multiply-add by indexed element to single-precision (bottom).
+- [FMLALB (indexed, FP8 to FP16)](fmlalb_z_z8z8z8i.md): 8-bit floating-point multiply-add by indexed element to half-precision (bottom).
+- [FMLALB (vectors, FP16 to FP32)](fmlalb_z_zzz.md): Half-precision multiply-add to single-precision (bottom).
+- [FMLALB (vectors, FP8 to FP16)](fmlalb_z_z8z8z8.md): 8-bit floating-point multiply-add to half-precision (bottom).
+- [FMLALLBB (indexed)](fmlallbb_z32_z8z8z8i.md): 8-bit floating-point multiply-add by indexed element to single-precision (bottom bottom).
+- [FMLALLBB (vectors)](fmlallbb_z32_z8z8z8.md): 8-bit floating-point multiply-add to single-precision (bottom bottom).
+- [FMLALLBT (indexed)](fmlallbt_z32_z8z8z8i.md): 8-bit floating-point multiply-add by indexed element to single-precision (bottom top).
+- [FMLALLBT (vectors)](fmlallbt_z32_z8z8z8.md): 8-bit floating-point multiply-add to single-precision (bottom top).
+- [FMLALLTB (indexed)](fmlalltb_z32_z8z8z8i.md): 8-bit floating-point multiply-add by indexed element to single-precision (top bottom).
+- [FMLALLTB (vectors)](fmlalltb_z32_z8z8z8.md): 8-bit floating-point multiply-add to single-precision (top bottom).
+- [FMLALLTT (indexed)](fmlalltt_z32_z8z8z8i.md): 8-bit floating-point multiply-add by indexed element to single-precision (top top).
+- [FMLALLTT (vectors)](fmlalltt_z32_z8z8z8.md): 8-bit floating-point multiply-add to single-precision (top top).
+- [FMLALT (indexed, FP16 to FP32)](fmlalt_z_zzzi.md): Half-precision multiply-add by indexed element to single-precision (top).
+- [FMLALT (indexed, FP8 to FP16)](fmlalt_z_z8z8z8i.md): 8-bit floating-point multiply-add by indexed element to half-precision (top).
+- [FMLALT (vectors, FP16 to FP32)](fmlalt_z_zzz.md): Half-precision multiply-add to single-precision (top).
+- [FMLALT (vectors, FP8 to FP16)](fmlalt_z_z8z8z8.md): 8-bit floating-point multiply-add to half-precision (top).
+- [FMLS (indexed)](fmls_z_zzzi.md): Floating-point fused multiply-subtract by indexed element.
+- [FMLS (vectors)](fmls_z_p_zzz.md): Floating-point fused multiply-subtract (predicated).
+- [FMLSLB (indexed)](fmlslb_z_zzzi.md): Half-precision multiply-subtract by indexed element from single-precision (bottom).
+- [FMLSLB (vectors)](fmlslb_z_zzz.md): Half-precision multiply-subtract from single-precision (bottom).
+- [FMLSLT (indexed)](fmlslt_z_zzzi.md): Half-precision multiply-subtract by indexed element from single-precision (top).
+- [FMLSLT (vectors)](fmlslt_z_zzz.md): Half-precision multiply-subtract from single-precision (top).
+- [FMMLA (non-widening)](fmmla_z_zzz.md): Floating-point matrix multiply-accumulate.
+- [FMMLA (widening, FP16 to FP32)](fmmla_z32_zzz.md): Half-precision matrix multiply-accumulate to single-precision.
+- [FMMLA (widening, FP8 to FP16)](fmmla_z16_zz8z8.md): 8-bit floating-point matrix multiply-accumulate to half-precision.
+- [FMMLA (widening, FP8 to FP32)](fmmla_z32_zz8z8.md): 8-bit floating-point matrix multiply-accumulate to single-precision.
+- [FMOV (immediate, predicated)](fmov_fcpy_z_p_i.md): Move floating-point immediate to vector elements (predicated): an alias of FCPY.
+- [FMOV (immediate, unpredicated)](fmov_fdup_z_i.md): Move floating-point immediate to vector elements (unpredicated): an alias of FDUP.
+- [FMOV (zero, predicated)](fmov_cpy_z_p_i.md): Move floating-point \+0.0 to vector elements (predicated): an alias of CPY (immediate, merging).
+- [FMOV (zero, unpredicated)](fmov_dup_z_i.md): Move floating-point \+0.0 to vector elements (unpredicated): an alias of DUP (immediate).
+- [FMSB](fmsb_z_p_zzz.md): Floating-point fused multiply-subtract to multiplicand (predicated).
+- [FMUL (immediate)](fmul_z_p_zs.md): Floating-point multiply by immediate (predicated).
+- [FMUL (indexed)](fmul_z_zzi.md): Floating-point multiply by indexed element.
+- [FMUL (vectors, predicated)](fmul_z_p_zz.md): Floating-point multiply (predicated).
+- [FMUL (vectors, unpredicated)](fmul_z_zz.md): Floating-point multiply (unpredicated).
+- [FMULX](fmulx_z_p_zz.md): Floating-point multiply extended (predicated).
+- [FNEG](fneg_z_p_z.md): Floating-point negate (predicated).
+- [FNMAD](fnmad_z_p_zzz.md): Floating-point negated fused multiply-add to multiplicand (predicated).
+- [FNMLA](fnmla_z_p_zzz.md): Floating-point negated fused multiply-add (predicated).
+- [FNMLS](fnmls_z_p_zzz.md): Floating-point negated fused multiply-subtract (predicated).
+- [FNMSB](fnmsb_z_p_zzz.md): Floating-point negated fused multiply-subtract to multiplicand (predicated).
+- [FRECPE](frecpe_z_z.md): Floating-point reciprocal estimate (unpredicated).
+- [FRECPS](frecps_z_zz.md): Floating-point reciprocal step (unpredicated).
+- [FRECPX](frecpx_z_p_z.md): Floating-point reciprocal exponent (predicated).
+- [FRINT32X](frint32x_z_p_z.md): Floating-point round to 32-bit integer (predicated).
+- [FRINT32Z](frint32z_z_p_z.md): Floating-point round to 32-bit integer, rounding toward zero (predicated).
+- [FRINT64X](frint64x_z_p_z.md): Floating-point round to 64-bit integer (predicated).
+- [FRINT64Z](frint64z_z_p_z.md): Floating-point round to 64-bit integer, rounding toward zero (predicated).
+- [FRINT\<r\>](frinta_z_p_z.md): Floating-point round to integral value (predicated).
+- [FRSQRTE](frsqrte_z_z.md): Floating-point reciprocal square root estimate (unpredicated).
+- [FRSQRTS](frsqrts_z_zz.md): Floating-point reciprocal square root step (unpredicated).
+- [FSCALE](fscale_z_p_zz.md): Floating-point adjust exponent (predicated).
+- [FSQRT](fsqrt_z_p_z.md): Floating-point square root (predicated).
+- [FSUB (immediate)](fsub_z_p_zs.md): Floating-point subtract immediate (predicated).
+- [FSUB (vectors, predicated)](fsub_z_p_zz.md): Floating-point subtract (predicated).
+- [FSUB (vectors, unpredicated)](fsub_z_zz.md): Floating-point subtract (unpredicated).
+- [FSUBR (immediate)](fsubr_z_p_zs.md): Floating-point reversed subtract from immediate (predicated).
+- [FSUBR (vectors)](fsubr_z_p_zz.md): Floating-point reversed subtract (predicated).
+- [FTMAD](ftmad_z_zzi.md): Floating-point trigonometric multiply-add coefficient.
+- [FTSMUL](ftsmul_z_zz.md): Floating-point trigonometric starting value.
+- [FTSSEL](ftssel_z_zz.md): Floating-point trigonometric select coefficient.
+- [HISTCNT](histcnt_z_p_zz.md): Count matching elements in vector.
+- [HISTSEG](histseg_z_zz.md): Count matching elements in vector segments.
+- [INCB, INCD, INCH, INCW (scalar)](incb_r_rs.md): Increment scalar by multiple of predicate constraint element count.
+- [INCD, INCH, INCW (vector)](incd_z_zs.md): Increment vector by multiple of predicate constraint element count.
+- [INCP (scalar)](incp_r_p_r.md): Increment scalar by count of true predicate elements.
+- [INCP (vector)](incp_z_p_z.md): Increment vector by count of true predicate elements.
+- [INDEX (immediate, scalar)](index_z_ir.md): Create index starting from immediate and incremented by general-purpose register.
+- [INDEX (immediates)](index_z_ii.md): Create index starting from and incremented by immediate.
+- [INDEX (scalar, immediate)](index_z_ri.md): Create index starting from general-purpose register and incremented by immediate.
+- [INDEX (scalars)](index_z_rr.md): Create index starting from and incremented by general-purpose register.
+- [INSR (scalar)](insr_z_r.md): Insert general-purpose register in shifted vector.
+- [INSR (SIMD\&FP scalar)](insr_z_v.md): Insert SIMD\&FP scalar register in shifted vector.
+- [LASTA (scalar)](lasta_r_p_z.md): Extract element after last to general-purpose register.
+- [LASTA (SIMD\&FP scalar)](lasta_v_p_z.md): Extract element after last to SIMD\&FP scalar register.
+- [LASTB (scalar)](lastb_r_p_z.md): Extract last element to general-purpose register.
+- [LASTB (SIMD\&FP scalar)](lastb_v_p_z.md): Extract last element to SIMD\&FP scalar register.
+- [LASTP](lastp_r_p_p.md): Scalar index of last true predicate element (predicated).
+- [LD1B (scalar plus immediate, consecutive registers)](ld1b_mz_p_bi.md): Contiguous load of bytes to multiple consecutive vectors (immediate index).
+- [LD1B (scalar plus immediate, single register)](ld1b_z_p_bi.md): Contiguous load unsigned bytes to vector (immediate index).
+- [LD1B (scalar plus scalar, consecutive registers)](ld1b_mz_p_br.md): Contiguous load of bytes to multiple consecutive vectors (scalar index).
+- [LD1B (scalar plus scalar, single register)](ld1b_z_p_br.md): Contiguous load unsigned bytes to vector (scalar index).
+- [LD1B (scalar plus vector)](ld1b_z_p_bz.md): Gather load unsigned bytes to vector (vector index).
+- [LD1B (vector plus immediate)](ld1b_z_p_ai.md): Gather load unsigned bytes to vector (immediate index).
+- [LD1D (scalar plus immediate, consecutive registers)](ld1d_mz_p_bi.md): Contiguous load of doublewords to multiple consecutive vectors (immediate index).
+- [LD1D (scalar plus immediate, single register)](ld1d_z_p_bi.md): Contiguous load unsigned doublewords to vector (immediate index).
+- [LD1D (scalar plus scalar, consecutive registers)](ld1d_mz_p_br.md): Contiguous load of doublewords to multiple consecutive vectors (scalar index).
+- [LD1D (scalar plus scalar, single register)](ld1d_z_p_br.md): Contiguous load unsigned doublewords to vector (scalar index).
+- [LD1D (scalar plus vector)](ld1d_z_p_bz.md): Gather load doublewords to vector (vector index).
+- [LD1D (vector plus immediate)](ld1d_z_p_ai.md): Gather load doublewords to vector (immediate index).
+- [LD1H (scalar plus immediate, consecutive registers)](ld1h_mz_p_bi.md): Contiguous load of halfwords to multiple consecutive vectors (immediate index).
+- [LD1H (scalar plus immediate, single register)](ld1h_z_p_bi.md): Contiguous load unsigned halfwords to vector (immediate index).
+- [LD1H (scalar plus scalar, consecutive registers)](ld1h_mz_p_br.md): Contiguous load of halfwords to multiple consecutive vectors (scalar index).
+- [LD1H (scalar plus scalar, single register)](ld1h_z_p_br.md): Contiguous load unsigned halfwords to vector (scalar index).
+- [LD1H (scalar plus vector)](ld1h_z_p_bz.md): Gather load unsigned halfwords to vector (vector index).
+- [LD1H (vector plus immediate)](ld1h_z_p_ai.md): Gather load unsigned halfwords to vector (immediate index).
+- [LD1Q](ld1q_z_p_ar.md): Gather load quadwords.
+- [LD1RB](ld1rb_z_p_bi.md): Load and broadcast unsigned byte to vector.
+- [LD1RD](ld1rd_z_p_bi.md): Load and broadcast doubleword to vector.
+- [LD1RH](ld1rh_z_p_bi.md): Load and broadcast unsigned halfword to vector.
+- [LD1ROB (scalar plus immediate)](ld1rob_z_p_bi.md): Contiguous load and replicate thirty-two bytes (immediate index).
+- [LD1ROB (scalar plus scalar)](ld1rob_z_p_br.md): Contiguous load and replicate thirty-two bytes (scalar index).
+- [LD1ROD (scalar plus immediate)](ld1rod_z_p_bi.md): Contiguous load and replicate four doublewords (immediate index).
+- [LD1ROD (scalar plus scalar)](ld1rod_z_p_br.md): Contiguous load and replicate four doublewords (scalar index).
+- [LD1ROH (scalar plus immediate)](ld1roh_z_p_bi.md): Contiguous load and replicate sixteen halfwords (immediate index).
+- [LD1ROH (scalar plus scalar)](ld1roh_z_p_br.md): Contiguous load and replicate sixteen halfwords (scalar index).
+- [LD1ROW (scalar plus immediate)](ld1row_z_p_bi.md): Contiguous load and replicate eight words (immediate index).
+- [LD1ROW (scalar plus scalar)](ld1row_z_p_br.md): Contiguous load and replicate eight words (scalar index).
+- [LD1RQB (scalar plus immediate)](ld1rqb_z_p_bi.md): Contiguous load and replicate sixteen bytes (immediate index).
+- [LD1RQB (scalar plus scalar)](ld1rqb_z_p_br.md): Contiguous load and replicate sixteen bytes (scalar index).
+- [LD1RQD (scalar plus immediate)](ld1rqd_z_p_bi.md): Contiguous load and replicate two doublewords (immediate index).
+- [LD1RQD (scalar plus scalar)](ld1rqd_z_p_br.md): Contiguous load and replicate two doublewords (scalar index).
+- [LD1RQH (scalar plus immediate)](ld1rqh_z_p_bi.md): Contiguous load and replicate eight halfwords (immediate index).
+- [LD1RQH (scalar plus scalar)](ld1rqh_z_p_br.md): Contiguous load and replicate eight halfwords (scalar index).
+- [LD1RQW (scalar plus immediate)](ld1rqw_z_p_bi.md): Contiguous load and replicate four words (immediate index).
+- [LD1RQW (scalar plus scalar)](ld1rqw_z_p_br.md): Contiguous load and replicate four words (scalar index).
+- [LD1RSB](ld1rsb_z_p_bi.md): Load and broadcast signed byte to vector.
+- [LD1RSH](ld1rsh_z_p_bi.md): Load and broadcast signed halfword to vector.
+- [LD1RSW](ld1rsw_z_p_bi.md): Load and broadcast signed word to vector.
+- [LD1RW](ld1rw_z_p_bi.md): Load and broadcast unsigned word to vector.
+- [LD1SB (scalar plus immediate)](ld1sb_z_p_bi.md): Contiguous load signed bytes to vector (immediate index).
+- [LD1SB (scalar plus scalar)](ld1sb_z_p_br.md): Contiguous load signed bytes to vector (scalar index).
+- [LD1SB (scalar plus vector)](ld1sb_z_p_bz.md): Gather load signed bytes to vector (vector index).
+- [LD1SB (vector plus immediate)](ld1sb_z_p_ai.md): Gather load signed bytes to vector (immediate index).
+- [LD1SH (scalar plus immediate)](ld1sh_z_p_bi.md): Contiguous load signed halfwords to vector (immediate index).
+- [LD1SH (scalar plus scalar)](ld1sh_z_p_br.md): Contiguous load signed halfwords to vector (scalar index).
+- [LD1SH (scalar plus vector)](ld1sh_z_p_bz.md): Gather load signed halfwords to vector (vector index).
+- [LD1SH (vector plus immediate)](ld1sh_z_p_ai.md): Gather load signed halfwords to vector (immediate index).
+- [LD1SW (scalar plus immediate)](ld1sw_z_p_bi.md): Contiguous load signed words to vector (immediate index).
+- [LD1SW (scalar plus scalar)](ld1sw_z_p_br.md): Contiguous load signed words to vector (scalar index).
+- [LD1SW (scalar plus vector)](ld1sw_z_p_bz.md): Gather load signed words to vector (vector index).
+- [LD1SW (vector plus immediate)](ld1sw_z_p_ai.md): Gather load signed words to vector (immediate index).
+- [LD1W (scalar plus immediate, consecutive registers)](ld1w_mz_p_bi.md): Contiguous load of words to multiple consecutive vectors (immediate index).
+- [LD1W (scalar plus immediate, single register)](ld1w_z_p_bi.md): Contiguous load unsigned words to vector (immediate index).
+- [LD1W (scalar plus scalar, consecutive registers)](ld1w_mz_p_br.md): Contiguous load of words to multiple consecutive vectors (scalar index).
+- [LD1W (scalar plus scalar, single register)](ld1w_z_p_br.md): Contiguous load unsigned words to vector (scalar index).
+- [LD1W (scalar plus vector)](ld1w_z_p_bz.md): Gather load unsigned words to vector (vector index).
+- [LD1W (vector plus immediate)](ld1w_z_p_ai.md): Gather load unsigned words to vector (immediate index).
+- [LD2B (scalar plus immediate)](ld2b_z_p_bi.md): Contiguous load two-byte structures to two vectors (immediate index).
+- [LD2B (scalar plus scalar)](ld2b_z_p_br.md): Contiguous load two-byte structures to two vectors (scalar index).
+- [LD2D (scalar plus immediate)](ld2d_z_p_bi.md): Contiguous load two-doubleword structures to two vectors (immediate index).
+- [LD2D (scalar plus scalar)](ld2d_z_p_br.md): Contiguous load two-doubleword structures to two vectors (scalar index).
+- [LD2H (scalar plus immediate)](ld2h_z_p_bi.md): Contiguous load two-halfword structures to two vectors (immediate index).
+- [LD2H (scalar plus scalar)](ld2h_z_p_br.md): Contiguous load two-halfword structures to two vectors (scalar index).
+- [LD2Q (scalar plus immediate)](ld2q_z_p_bi.md): Contiguous load two-quadword structures to two vectors (immediate index).
+- [LD2Q (scalar plus scalar)](ld2q_z_p_br.md): Contiguous load two-quadword structures to two vectors (scalar index).
+- [LD2W (scalar plus immediate)](ld2w_z_p_bi.md): Contiguous load two-word structures to two vectors (immediate index).
+- [LD2W (scalar plus scalar)](ld2w_z_p_br.md): Contiguous load two-word structures to two vectors (scalar index).
+- [LD3B (scalar plus immediate)](ld3b_z_p_bi.md): Contiguous load three-byte structures to three vectors (immediate index).
+- [LD3B (scalar plus scalar)](ld3b_z_p_br.md): Contiguous load three-byte structures to three vectors (scalar index).
+- [LD3D (scalar plus immediate)](ld3d_z_p_bi.md): Contiguous load three-doubleword structures to three vectors (immediate index).
+- [LD3D (scalar plus scalar)](ld3d_z_p_br.md): Contiguous load three-doubleword structures to three vectors (scalar index).
+- [LD3H (scalar plus immediate)](ld3h_z_p_bi.md): Contiguous load three-halfword structures to three vectors (immediate index).
+- [LD3H (scalar plus scalar)](ld3h_z_p_br.md): Contiguous load three-halfword structures to three vectors (scalar index).
+- [LD3Q (scalar plus immediate)](ld3q_z_p_bi.md): Contiguous load three-quadword structures to three vectors (immediate index).
+- [LD3Q (scalar plus scalar)](ld3q_z_p_br.md): Contiguous load three-quadword structures to three vectors (scalar index).
+- [LD3W (scalar plus immediate)](ld3w_z_p_bi.md): Contiguous load three-word structures to three vectors (immediate index).
+- [LD3W (scalar plus scalar)](ld3w_z_p_br.md): Contiguous load three-word structures to three vectors (scalar index).
+- [LD4B (scalar plus immediate)](ld4b_z_p_bi.md): Contiguous load four-byte structures to four vectors (immediate index).
+- [LD4B (scalar plus scalar)](ld4b_z_p_br.md): Contiguous load four-byte structures to four vectors (scalar index).
+- [LD4D (scalar plus immediate)](ld4d_z_p_bi.md): Contiguous load four-doubleword structures to four vectors (immediate index).
+- [LD4D (scalar plus scalar)](ld4d_z_p_br.md): Contiguous load four-doubleword structures to four vectors (scalar index).
+- [LD4H (scalar plus immediate)](ld4h_z_p_bi.md): Contiguous load four-halfword structures to four vectors (immediate index).
+- [LD4H (scalar plus scalar)](ld4h_z_p_br.md): Contiguous load four-halfword structures to four vectors (scalar index).
+- [LD4Q (scalar plus immediate)](ld4q_z_p_bi.md): Contiguous load four-quadword structures to four vectors (immediate index).
+- [LD4Q (scalar plus scalar)](ld4q_z_p_br.md): Contiguous load four-quadword structures to four vectors (scalar index).
+- [LD4W (scalar plus immediate)](ld4w_z_p_bi.md): Contiguous load four-word structures to four vectors (immediate index).
+- [LD4W (scalar plus scalar)](ld4w_z_p_br.md): Contiguous load four-word structures to four vectors (scalar index).
+- [LDAPRO](ldapro_z_bi.md): Load-Acquire RCpc octaword.
+- [LDFF1B (scalar plus scalar)](ldff1b_z_p_br.md): Contiguous load first-fault unsigned bytes to vector (scalar index).
+- [LDFF1B (scalar plus vector)](ldff1b_z_p_bz.md): Gather load first-fault unsigned bytes to vector (vector index).
+- [LDFF1B (vector plus immediate)](ldff1b_z_p_ai.md): Gather load first-fault unsigned bytes to vector (immediate index).
+- [LDFF1D (scalar plus scalar)](ldff1d_z_p_br.md): Contiguous load first-fault doublewords to vector (scalar index).
+- [LDFF1D (scalar plus vector)](ldff1d_z_p_bz.md): Gather load first-fault doublewords to vector (vector index).
+- [LDFF1D (vector plus immediate)](ldff1d_z_p_ai.md): Gather load first-fault doublewords to vector (immediate index).
+- [LDFF1H (scalar plus scalar)](ldff1h_z_p_br.md): Contiguous load first-fault unsigned halfwords to vector (scalar index).
+- [LDFF1H (scalar plus vector)](ldff1h_z_p_bz.md): Gather load first-fault unsigned halfwords to vector (vector index).
+- [LDFF1H (vector plus immediate)](ldff1h_z_p_ai.md): Gather load first-fault unsigned halfwords to vector (immediate index).
+- [LDFF1SB (scalar plus scalar)](ldff1sb_z_p_br.md): Contiguous load first-fault signed bytes to vector (scalar index).
+- [LDFF1SB (scalar plus vector)](ldff1sb_z_p_bz.md): Gather load first-fault signed bytes to vector (vector index).
+- [LDFF1SB (vector plus immediate)](ldff1sb_z_p_ai.md): Gather load first-fault signed bytes to vector (immediate index).
+- [LDFF1SH (scalar plus scalar)](ldff1sh_z_p_br.md): Contiguous load first-fault signed halfwords to vector (scalar index).
+- [LDFF1SH (scalar plus vector)](ldff1sh_z_p_bz.md): Gather load first-fault signed halfwords to vector (vector index).
+- [LDFF1SH (vector plus immediate)](ldff1sh_z_p_ai.md): Gather load first-fault signed halfwords to vector (immediate index).
+- [LDFF1SW (scalar plus scalar)](ldff1sw_z_p_br.md): Contiguous load first-fault signed words to vector (scalar index).
+- [LDFF1SW (scalar plus vector)](ldff1sw_z_p_bz.md): Gather load first-fault signed words to vector (vector index).
+- [LDFF1SW (vector plus immediate)](ldff1sw_z_p_ai.md): Gather load first-fault signed words to vector (immediate index).
+- [LDFF1W (scalar plus scalar)](ldff1w_z_p_br.md): Contiguous load first-fault unsigned words to vector (scalar index).
+- [LDFF1W (scalar plus vector)](ldff1w_z_p_bz.md): Gather load first-fault unsigned words to vector (vector index).
+- [LDFF1W (vector plus immediate)](ldff1w_z_p_ai.md): Gather load first-fault unsigned words to vector (immediate index).
+- [LDNF1B](ldnf1b_z_p_bi.md): Contiguous load non-fault unsigned bytes to vector (immediate index).
+- [LDNF1D](ldnf1d_z_p_bi.md): Contiguous load non-fault doublewords to vector (immediate index).
+- [LDNF1H](ldnf1h_z_p_bi.md): Contiguous load non-fault unsigned halfwords to vector (immediate index).
+- [LDNF1SB](ldnf1sb_z_p_bi.md): Contiguous load non-fault signed bytes to vector (immediate index).
+- [LDNF1SH](ldnf1sh_z_p_bi.md): Contiguous load non-fault signed halfwords to vector (immediate index).
+- [LDNF1SW](ldnf1sw_z_p_bi.md): Contiguous load non-fault signed words to vector (immediate index).
+- [LDNF1W](ldnf1w_z_p_bi.md): Contiguous load non-fault unsigned words to vector (immediate index).
+- [LDNT1B (scalar plus immediate, consecutive registers)](ldnt1b_mz_p_bi.md): Contiguous load non-temporal of bytes to multiple consecutive vectors (immediate index).
+- [LDNT1B (scalar plus immediate, single register)](ldnt1b_z_p_bi.md): Contiguous load non-temporal bytes to vector (immediate index).
+- [LDNT1B (scalar plus scalar, consecutive registers)](ldnt1b_mz_p_br.md): Contiguous load non-temporal of bytes to multiple consecutive vectors (scalar index).
+- [LDNT1B (scalar plus scalar, single register)](ldnt1b_z_p_br.md): Contiguous load non-temporal bytes to vector (scalar index).
+- [LDNT1B (vector plus scalar)](ldnt1b_z_p_ar.md): Gather load non-temporal unsigned bytes.
+- [LDNT1D (scalar plus immediate, consecutive registers)](ldnt1d_mz_p_bi.md): Contiguous load non-temporal of doublewords to multiple consecutive vectors (immediate index).
+- [LDNT1D (scalar plus immediate, single register)](ldnt1d_z_p_bi.md): Contiguous load non-temporal doublewords to vector (immediate index).
+- [LDNT1D (scalar plus scalar, consecutive registers)](ldnt1d_mz_p_br.md): Contiguous load non-temporal of doublewords to multiple consecutive vectors (scalar index).
+- [LDNT1D (scalar plus scalar, single register)](ldnt1d_z_p_br.md): Contiguous load non-temporal doublewords to vector (scalar index).
+- [LDNT1D (vector plus scalar)](ldnt1d_z_p_ar.md): Gather load non-temporal unsigned doublewords.
+- [LDNT1H (scalar plus immediate, consecutive registers)](ldnt1h_mz_p_bi.md): Contiguous load non-temporal of halfwords to multiple consecutive vectors (immediate index).
+- [LDNT1H (scalar plus immediate, single register)](ldnt1h_z_p_bi.md): Contiguous load non-temporal halfwords to vector (immediate index).
+- [LDNT1H (scalar plus scalar, consecutive registers)](ldnt1h_mz_p_br.md): Contiguous load non-temporal of halfwords to multiple consecutive vectors (scalar index).
+- [LDNT1H (scalar plus scalar, single register)](ldnt1h_z_p_br.md): Contiguous load non-temporal halfwords to vector (scalar index).
+- [LDNT1H (vector plus scalar)](ldnt1h_z_p_ar.md): Gather load non-temporal unsigned halfwords.
+- [LDNT1SB](ldnt1sb_z_p_ar.md): Gather load non-temporal signed bytes.
+- [LDNT1SH](ldnt1sh_z_p_ar.md): Gather load non-temporal signed halfwords.
+- [LDNT1SW](ldnt1sw_z_p_ar.md): Gather load non-temporal signed words.
+- [LDNT1W (scalar plus immediate, consecutive registers)](ldnt1w_mz_p_bi.md): Contiguous load non-temporal of words to multiple consecutive vectors (immediate index).
+- [LDNT1W (scalar plus immediate, single register)](ldnt1w_z_p_bi.md): Contiguous load non-temporal words to vector (immediate index).
+- [LDNT1W (scalar plus scalar, consecutive registers)](ldnt1w_mz_p_br.md): Contiguous load non-temporal of words to multiple consecutive vectors (scalar index).
+- [LDNT1W (scalar plus scalar, single register)](ldnt1w_z_p_br.md): Contiguous load non-temporal words to vector (scalar index).
+- [LDNT1W (vector plus scalar)](ldnt1w_z_p_ar.md): Gather load non-temporal unsigned words.
+- [LDR (predicate)](ldr_p_bi.md): Load predicate register.
+- [LDR (vector)](ldr_z_bi.md): Load vector register.
+- [LSL (immediate, predicated)](lsl_z_p_zi.md): Logical shift left by immediate (predicated).
+- [LSL (immediate, unpredicated)](lsl_z_zi.md): Logical shift left by immediate (unpredicated).
+- [LSL (vectors)](lsl_z_p_zz.md): Logical shift left by vector (predicated).
+- [LSL (wide elements, predicated)](lsl_z_p_zw.md): Logical shift left by 64-bit wide elements (predicated).
+- [LSL (wide elements, unpredicated)](lsl_z_zw.md): Logical shift left by 64-bit wide elements (unpredicated).
+- [LSLR](lslr_z_p_zz.md): Reversed logical shift left by vector (predicated).
+- [LSR (immediate, predicated)](lsr_z_p_zi.md): Logical shift right by immediate (predicated).
+- [LSR (immediate, unpredicated)](lsr_z_zi.md): Logical shift right by immediate (unpredicated).
+- [LSR (vectors)](lsr_z_p_zz.md): Logical shift right by vector (predicated).
+- [LSR (wide elements, predicated)](lsr_z_p_zw.md): Logical shift right by 64-bit wide elements (predicated).
+- [LSR (wide elements, unpredicated)](lsr_z_zw.md): Logical shift right by 64-bit wide elements (unpredicated).
+- [LSRR](lsrr_z_p_zz.md): Reversed logical shift right by vector (predicated).
+- [LUTI2 (8-bit and 16-bit)](luti2_z_zz.md): Lookup table read with 2-bit indices (8-bit and 16-bit).
+- [LUTI4 (8-bit and 16-bit)](luti4_z_zz.md): Lookup table read with 4-bit indices (8-bit and 16-bit).
+- [LUTI6 (16-bit)](luti6_z_z2zz.md): Lookup table read with 6-bit indices (16-bit).
+- [LUTI6 (8-bit)](luti6_z_zzz.md): Lookup table read with 6-bit indices (8-bit).
+- [MAD](mad_z_p_zzz.md): Multiply-add to multiplicand (predicated).
+- [MADPT](madpt_z_zzz.md): Multiply-add checked pointer vectors to multiplicand.
+- [MATCH](match_p_p_zz.md): Detect any matching elements within quadwords, setting the condition flags.
+- [MLA (indexed)](mla_z_zzzi.md): Multiply-add by indexed element.
+- [MLA (vectors)](mla_z_p_zzz.md): Multiply-add (predicated).
+- [MLAPT](mlapt_z_zzz.md): Multiply-add checked pointer vectors.
+- [MLS (indexed)](mls_z_zzzi.md): Multiply-subtract by indexed element.
+- [MLS (vectors)](mls_z_p_zzz.md): Multiply-subtract (predicated).
+- [MOV](mov_dupm_z_i.md): Move logical bitmask immediate to vector (unpredicated): an alias of DUPM.
+- [MOV](mov_orr_p_p_pp.md): Move predicate (unpredicated): an alias of ORR (predicates).
+- [MOV (immediate, merging)](mov_cpy_z_p_i.md): Move signed integer immediate to vector elements (merging): an alias of CPY (immediate, merging).
+- [MOV (immediate, unpredicated)](mov_dup_z_i.md): Move signed immediate to vector elements (unpredicated): an alias of DUP (immediate).
+- [MOV (immediate, zeroing)](mov_cpy_z_o_i.md): Move signed integer immediate to vector elements (zeroing): an alias of CPY (immediate, zeroing).
+- [MOV (predicate, merging)](mov_sel_p_p_pp.md): Move predicates (merging): an alias of SEL (predicates).
+- [MOV (predicate, zeroing)](mov_and_p_p_pp.md): Move predicates (zeroing): an alias of AND (predicates).
+- [MOV (scalar, predicated)](mov_cpy_z_p_r.md): Move general-purpose register to vector elements (predicated): an alias of CPY (scalar).
+- [MOV (scalar, unpredicated)](mov_dup_z_r.md): Move general-purpose register to vector elements (unpredicated): an alias of DUP (scalar).
+- [MOV (SIMD\&FP scalar, predicated)](mov_cpy_z_p_v.md): Move SIMD\&FP scalar register to vector elements (predicated): an alias of CPY (SIMD\&FP scalar).
+- [MOV (SIMD\&FP scalar, unpredicated)](mov_dup_z_zi.md): Move indexed element or SIMD\&FP scalar to vector (unpredicated): an alias of DUP (indexed).
+- [MOV (vector, predicated)](mov_sel_z_p_zz.md): Move vector elements (predicated): an alias of SEL (vectors).
+- [MOV (vector, unpredicated)](mov_orr_z_zz.md): Move vector register (unpredicated): an alias of ORR (vectors, unpredicated).
+- [MOVPRFX (predicated)](movprfx_z_p_z.md): Move prefix (predicated).
+- [MOVPRFX (unpredicated)](movprfx_z_z.md): Move prefix (unpredicated).
+- [MOVS (predicated)](movs_ands_p_p_pp.md): Move predicates (zeroing), setting the condition flags: an alias of ANDS.
+- [MOVS (unpredicated)](movs_orrs_p_p_pp.md): Move predicate (unpredicated), setting the condition flags: an alias of ORRS.
+- [MSB](msb_z_p_zzz.md): Multiply-subtract to multiplicand.
+- [MUL (immediate)](mul_z_zi.md): Multiply by immediate (unpredicated).
+- [MUL (indexed)](mul_z_zzi.md): Multiply by indexed element.
+- [MUL (vectors, predicated)](mul_z_p_zz.md): Multiply (predicated).
+- [MUL (vectors, unpredicated)](mul_z_zz.md): Multiply (unpredicated).
+- [NAND](nand_p_p_pp.md): Bitwise NAND predicates.
+- [NANDS](nands_p_p_pp.md): Bitwise NAND predicates, setting the condition flags.
+- [NBSL](nbsl_z_zzz.md): Bitwise inverted select.
+- [NEG](neg_z_p_z.md): Negate (predicated).
+- [NMATCH](nmatch_p_p_zz.md): Detect no matching elements within quadwords, setting the condition flags.
+- [NOR](nor_p_p_pp.md): Bitwise NOR predicates.
+- [NORS](nors_p_p_pp.md): Bitwise NOR predicates, setting the condition flags.
+- [NOT (predicate)](not_eor_p_p_pp.md): Bitwise invert predicate: an alias of EOR (predicates).
+- [NOT (vector)](not_z_p_z.md): Bitwise invert (predicated).
+- [NOTS](nots_eors_p_p_pp.md): Bitwise invert predicate, setting the condition flags: an alias of EORS.
+- [ORN (immediate)](orn_orr_z_zi.md): Bitwise inclusive OR with inverted immediate (unpredicated): an alias of ORR (immediate).
+- [ORN (predicates)](orn_p_p_pp.md): Bitwise inclusive OR inverted predicate.
+- [ORNS](orns_p_p_pp.md): Bitwise inclusive OR inverted predicate, setting the condition flags.
+- [ORQV](orqv_z_p_z.md): Bitwise inclusive OR reduction of quadword vector segments.
+- [ORR (immediate)](orr_z_zi.md): Bitwise inclusive OR with immediate (unpredicated).
+- [ORR (predicates)](orr_p_p_pp.md): Bitwise inclusive OR predicates.
+- [ORR (vectors, predicated)](orr_z_p_zz.md): Bitwise inclusive OR (predicated).
+- [ORR (vectors, unpredicated)](orr_z_zz.md): Bitwise inclusive OR (unpredicated).
+- [ORRS](orrs_p_p_pp.md): Bitwise inclusive OR predicates, setting the condition flags.
+- [ORV](orv_r_p_z.md): Bitwise inclusive OR reduction to scalar.
+- [PEXT (predicate pair)](pext_pp_rr.md): Predicate extract pair from predicate-as-counter.
+- [PEXT (predicate)](pext_pn_rr.md): Predicate extract from predicate-as-counter.
+- [PFALSE](pfalse_p.md): Set all predicate elements to false.
+- [PFIRST](pfirst_p_p_p.md): Set the First active predicate element to true.
+- [PMLAL](pmlal_mz_zzzw.md): Multi-vector polynomial multiply long and accumulate.
+- [PMOV (to predicate)](pmov_p_zi.md): Move predicate from vector.
+- [PMOV (to vector)](pmov_z_pi.md): Move predicate to vector.
+- [PMUL](pmul_z_zz.md): Polynomial multiply (unpredicated).
+- [PMULL](pmull_mz_zzw.md): Multi-vector polynomial multiply long.
+- [PMULLB](pmullb_z_zz.md): Polynomial multiply long (bottom).
+- [PMULLT](pmullt_z_zz.md): Polynomial multiply long (top).
+- [PNEXT](pnext_p_p_p.md): Find next active predicate.
+- [PRFB (scalar plus immediate)](prfb_i_p_bi.md): Contiguous prefetch bytes (immediate index).
+- [PRFB (scalar plus scalar)](prfb_i_p_br.md): Contiguous prefetch bytes (scalar index).
+- [PRFB (scalar plus vector)](prfb_i_p_bz.md): Gather prefetch bytes (scalar plus vector).
+- [PRFB (vector plus immediate)](prfb_i_p_ai.md): Gather prefetch bytes (vector plus immediate).
+- [PRFD (scalar plus immediate)](prfd_i_p_bi.md): Contiguous prefetch doublewords (immediate index).
+- [PRFD (scalar plus scalar)](prfd_i_p_br.md): Contiguous prefetch doublewords (scalar index).
+- [PRFD (scalar plus vector)](prfd_i_p_bz.md): Gather prefetch doublewords (scalar plus vector).
+- [PRFD (vector plus immediate)](prfd_i_p_ai.md): Gather prefetch doublewords (vector plus immediate).
+- [PRFH (scalar plus immediate)](prfh_i_p_bi.md): Contiguous prefetch halfwords (immediate index).
+- [PRFH (scalar plus scalar)](prfh_i_p_br.md): Contiguous prefetch halfwords (scalar index).
+- [PRFH (scalar plus vector)](prfh_i_p_bz.md): Gather prefetch halfwords (scalar plus vector).
+- [PRFH (vector plus immediate)](prfh_i_p_ai.md): Gather prefetch halfwords (vector plus immediate).
+- [PRFW (scalar plus immediate)](prfw_i_p_bi.md): Contiguous prefetch words (immediate index).
+- [PRFW (scalar plus scalar)](prfw_i_p_br.md): Contiguous prefetch words (scalar index).
+- [PRFW (scalar plus vector)](prfw_i_p_bz.md): Gather prefetch words (scalar plus vector).
+- [PRFW (vector plus immediate)](prfw_i_p_ai.md): Gather prefetch words (vector plus immediate).
+- [PSEL](psel_p_ppi.md): Predicate select between predicate register or all-false.
+- [PTEST](ptest_p_p.md): Set condition flags for predicate.
+- [PTRUE (predicate as counter)](ptrue_pn_i.md): Initialize predicate-as-counter to all active.
+- [PTRUE (predicate)](ptrue_p_s.md): Initialize predicate from named constraint.
+- [PTRUES](ptrues_p_s.md): Initialize predicate from named constraint and set the condition flags.
+- [PUNPKHI, PUNPKLO](punpkhi_p_p.md): Unpack and widen half of predicate.
+- [RADDHNB](raddhnb_z_zz.md): Rounding add narrow high part (bottom).
+- [RADDHNT](raddhnt_z_zz.md): Rounding add narrow high part (top).
+- [RAX1](rax1_z_zz.md): Bitwise rotate left by 1 and exclusive-OR.
+- [RBIT](rbit_z_p_z.md): Reverse bits (predicated).
+- [RDFFR (predicated)](rdffr_p_p_f.md): Return predicate of successfully loaded elements.
+- [RDFFR (unpredicated)](rdffr_p_f.md): Read the first-fault register.
+- [RDFFRS](rdffrs_p_p_f.md): Return predicate of successfully loaded elements, setting the condition flags.
+- [RDVL](rdvl_r_i.md): Read multiple of vector register size to scalar register.
+- [REV (predicate)](rev_p_p.md): Reverse all elements in a predicate.
+- [REV (vector)](rev_z_z.md): Reverse all elements in a vector (unpredicated).
+- [REVB, REVH, REVW](revb_z_z.md): Reverse bytes / halfwords / words within elements (predicated).
+- [REVD](revd_z_p_z.md): Reverse 64-bit doublewords in elements (predicated).
+- [RSHRNB](rshrnb_z_zi.md): Rounding shift right narrow by immediate (bottom).
+- [RSHRNT](rshrnt_z_zi.md): Rounding shift right narrow by immediate (top).
+- [RSUBHNB](rsubhnb_z_zz.md): Rounding subtract narrow high part (bottom).
+- [RSUBHNT](rsubhnt_z_zz.md): Rounding subtract narrow high part (top).
+- [SABA](saba_z_zzz.md): Signed absolute difference and accumulate.
+- [SABAL](sabal_z_zzz.md): Two-way signed absolute difference sum and accumulate long.
+- [SABALB](sabalb_z_zzz.md): Signed absolute difference and accumulate long (bottom).
+- [SABALT](sabalt_z_zzz.md): Signed absolute difference and accumulate long (top).
+- [SABD](sabd_z_p_zz.md): Signed absolute difference (predicated).
+- [SABDLB](sabdlb_z_zz.md): Signed absolute difference long (bottom).
+- [SABDLT](sabdlt_z_zz.md): Signed absolute difference long (top).
+- [SADALP](sadalp_z_p_z.md): Signed add and accumulate long pairwise.
+- [SADDLB](saddlb_z_zz.md): Signed add long (bottom).
+- [SADDLBT](saddlbt_z_zz.md): Signed add long (bottom \+ top).
+- [SADDLT](saddlt_z_zz.md): Signed add long (top).
+- [SADDV](saddv_r_p_z.md): Signed add reduction to scalar.
+- [SADDWB](saddwb_z_zz.md): Signed add wide (bottom).
+- [SADDWT](saddwt_z_zz.md): Signed add wide (top).
+- [SBCLB](sbclb_z_zzz.md): Subtract with carry long (bottom).
+- [SBCLT](sbclt_z_zzz.md): Subtract with carry long (top).
+- [SCLAMP](sclamp_z_zz.md): Signed clamp to minimum/maximum.
+- [SCVTF (bottom, unpredicated)](scvtf_z_z.md): Signed integer convert to floating-point (bottom, unpredicated).
+- [SCVTF (predicated)](scvtf_z_p_z.md): Signed integer convert to floating-point (predicated).
+- [SCVTFLT](scvtflt_z_z.md): Signed integer convert to floating-point (top, unpredicated).
+- [SDIV](sdiv_z_p_zz.md): Signed divide (predicated).
+- [SDIVR](sdivr_z_p_zz.md): Signed reversed divide (predicated).
+- [SDOT (2-way, indexed)](sdot_z32_zzzi.md): Signed integer dot product by indexed element (two-way).
+- [SDOT (2-way, vectors)](sdot_z32_zzz.md): Signed integer dot product (two-way).
+- [SDOT (4-way, indexed)](sdot_z_zzzi.md): Signed integer dot product by indexed element (four-way).
+- [SDOT (4-way, vectors)](sdot_z_zzz.md): Signed integer dot product (four-way).
+- [SEL (predicates)](sel_p_p_pp.md): Conditionally select elements from two predicates.
+- [SEL (vectors)](sel_z_p_zz.md): Conditionally select elements from two vectors.
+- [SETFFR](setffr_f.md): Initialize the first-fault register to all true.
+- [SHADD](shadd_z_p_zz.md): Signed halving add.
+- [SHRNB](shrnb_z_zi.md): Shift right narrow by immediate (bottom).
+- [SHRNT](shrnt_z_zi.md): Shift right narrow by immediate (top).
+- [SHSUB](shsub_z_p_zz.md): Signed halving subtract.
+- [SHSUBR](shsubr_z_p_zz.md): Signed halving subtract reversed.
+- [SLI](sli_z_zzi.md): Shift left and insert (immediate).
+- [SM4E](sm4e_z_zz.md): SM4 encryption and decryption.
+- [SM4EKEY](sm4ekey_z_zz.md): SM4 key updates.
+- [SMAX (immediate)](smax_z_zi.md): Signed maximum with immediate (unpredicated).
+- [SMAX (vectors)](smax_z_p_zz.md): Signed maximum (predicated).
+- [SMAXP](smaxp_z_p_zz.md): Signed maximum pairwise.
+- [SMAXQV](smaxqv_z_p_z.md): Signed maximum reduction of quadword vector segments.
+- [SMAXV](smaxv_r_p_z.md): Signed maximum reduction to scalar.
+- [SMIN (immediate)](smin_z_zi.md): Signed minimum with immediate (unpredicated).
+- [SMIN (vectors)](smin_z_p_zz.md): Signed minimum (predicated).
+- [SMINP](sminp_z_p_zz.md): Signed minimum pairwise.
+- [SMINQV](sminqv_z_p_z.md): Signed minimum reduction of quadword vector segments.
+- [SMINV](sminv_r_p_z.md): Signed minimum reduction to scalar.
+- [SMLALB (indexed)](smlalb_z_zzzi.md): Signed multiply-add long by indexed element (bottom).
+- [SMLALB (vectors)](smlalb_z_zzz.md): Signed multiply-add long (bottom).
+- [SMLALT (indexed)](smlalt_z_zzzi.md): Signed multiply-add long by indexed element (top).
+- [SMLALT (vectors)](smlalt_z_zzz.md): Signed multiply-add long (top).
+- [SMLSLB (indexed)](smlslb_z_zzzi.md): Signed multiply-subtract long by indexed element (bottom).
+- [SMLSLB (vectors)](smlslb_z_zzz.md): Signed multiply-subtract long (bottom).
+- [SMLSLT (indexed)](smlslt_z_zzzi.md): Signed multiply-subtract long by indexed element (top).
+- [SMLSLT (vectors)](smlslt_z_zzz.md): Signed multiply-subtract long (top).
+- [SMMLA](smmla_z_zzz.md): Signed 8-bit integer matrix multiply-accumulate to 32-bit integer.
+- [SMULH (predicated)](smulh_z_p_zz.md): Signed multiply returning high half (predicated).
+- [SMULH (unpredicated)](smulh_z_zz.md): Signed multiply returning high half (unpredicated).
+- [SMULLB (indexed)](smullb_z_zzi.md): Signed multiply long by indexed element (bottom).
+- [SMULLB (vectors)](smullb_z_zz.md): Signed multiply long (bottom).
+- [SMULLT (indexed)](smullt_z_zzi.md): Signed multiply long by indexed element (top).
+- [SMULLT (vectors)](smullt_z_zz.md): Signed multiply long (top).
+- [SPLICE](splice_z_p_zz.md): Splice two vectors under predicate control.
+- [SQABS](sqabs_z_p_z.md): Signed saturating absolute value.
+- [SQADD (immediate)](sqadd_z_zi.md): Signed saturating add immediate (unpredicated).
+- [SQADD (vectors, predicated)](sqadd_z_p_zz.md): Signed saturating add (predicated).
+- [SQADD (vectors, unpredicated)](sqadd_z_zz.md): Signed saturating add (unpredicated).
+- [SQCADD](sqcadd_z_zz.md): Saturating complex integer add.
+- [SQCVTN](sqcvtn_z_mz2.md): Signed 32-bit integer saturating extract narrow to interleaved 16-bit integer.
+- [SQCVTUN](sqcvtun_z_mz2.md): Signed 32-bit integer saturating extract narrow to interleaved unsigned 16-bit integer.
+- [SQDECB](sqdecb_r_rs.md): Signed saturating decrement scalar by multiple of 8-bit predicate constraint element count.
+- [SQDECD (scalar)](sqdecd_r_rs.md): Signed saturating decrement scalar by multiple of 64-bit predicate constraint element count.
+- [SQDECD (vector)](sqdecd_z_zs.md): Signed saturating decrement vector by multiple of 64-bit predicate constraint element count.
+- [SQDECH (scalar)](sqdech_r_rs.md): Signed saturating decrement scalar by multiple of 16-bit predicate constraint element count.
+- [SQDECH (vector)](sqdech_z_zs.md): Signed saturating decrement vector by multiple of 16-bit predicate constraint element count.
+- [SQDECP (scalar)](sqdecp_r_p_r.md): Signed saturating decrement scalar by count of true predicate elements.
+- [SQDECP (vector)](sqdecp_z_p_z.md): Signed saturating decrement vector by count of true predicate elements.
+- [SQDECW (scalar)](sqdecw_r_rs.md): Signed saturating decrement scalar by multiple of 32-bit predicate constraint element count.
+- [SQDECW (vector)](sqdecw_z_zs.md): Signed saturating decrement vector by multiple of 32-bit predicate constraint element count.
+- [SQDMLALB (indexed)](sqdmlalb_z_zzzi.md): Signed saturating doubling multiply-add by indexed element (bottom).
+- [SQDMLALB (vectors)](sqdmlalb_z_zzz.md): Signed saturating doubling multiply-add (bottom).
+- [SQDMLALBT](sqdmlalbt_z_zzz.md): Signed saturating doubling multiply-add (bottom × top).
+- [SQDMLALT (indexed)](sqdmlalt_z_zzzi.md): Signed saturating doubling multiply-add by indexed element (top).
+- [SQDMLALT (vectors)](sqdmlalt_z_zzz.md): Signed saturating doubling multiply-add (top).
+- [SQDMLSLB (indexed)](sqdmlslb_z_zzzi.md): Signed saturating doubling multiply-subtract by indexed element (bottom).
+- [SQDMLSLB (vectors)](sqdmlslb_z_zzz.md): Signed saturating doubling multiply-subtract (bottom).
+- [SQDMLSLBT](sqdmlslbt_z_zzz.md): Signed saturating doubling multiply-subtract (bottom × top).
+- [SQDMLSLT (indexed)](sqdmlslt_z_zzzi.md): Signed saturating doubling multiply-subtract by indexed element (top).
+- [SQDMLSLT (vectors)](sqdmlslt_z_zzz.md): Signed saturating doubling multiply-subtract (top).
+- [SQDMULH (indexed)](sqdmulh_z_zzi.md): Signed saturating doubling multiply high by indexed element.
+- [SQDMULH (vectors)](sqdmulh_z_zz.md): Signed saturating doubling multiply high (unpredicated).
+- [SQDMULLB (indexed)](sqdmullb_z_zzi.md): Signed saturating doubling multiply by indexed element (bottom).
+- [SQDMULLB (vectors)](sqdmullb_z_zz.md): Signed saturating doubling multiply (bottom).
+- [SQDMULLT (indexed)](sqdmullt_z_zzi.md): Signed saturating doubling multiply by indexed element (top).
+- [SQDMULLT (vectors)](sqdmullt_z_zz.md): Signed saturating doubling multiply (top).
+- [SQINCB](sqincb_r_rs.md): Signed saturating increment scalar by multiple of 8-bit predicate constraint element count.
+- [SQINCD (scalar)](sqincd_r_rs.md): Signed saturating increment scalar by multiple of 64-bit predicate constraint element count.
+- [SQINCD (vector)](sqincd_z_zs.md): Signed saturating increment vector by multiple of 64-bit predicate constraint element count.
+- [SQINCH (scalar)](sqinch_r_rs.md): Signed saturating increment scalar by multiple of 16-bit predicate constraint element count.
+- [SQINCH (vector)](sqinch_z_zs.md): Signed saturating increment vector by multiple of 16-bit predicate constraint element count.
+- [SQINCP (scalar)](sqincp_r_p_r.md): Signed saturating increment scalar by count of true predicate elements.
+- [SQINCP (vector)](sqincp_z_p_z.md): Signed saturating increment vector by count of true predicate elements.
+- [SQINCW (scalar)](sqincw_r_rs.md): Signed saturating increment scalar by multiple of 32-bit predicate constraint element count.
+- [SQINCW (vector)](sqincw_z_zs.md): Signed saturating increment vector by multiple of 32-bit predicate constraint element count.
+- [SQNEG](sqneg_z_p_z.md): Signed saturating negate.
+- [SQRDCMLAH (indexed)](sqrdcmlah_z_zzzi.md): Saturating rounding doubling complex integer multiply-add high by indexed element.
+- [SQRDCMLAH (vectors)](sqrdcmlah_z_zzz.md): Saturating rounding doubling complex integer multiply-add high.
+- [SQRDMLAH (indexed)](sqrdmlah_z_zzzi.md): Signed saturating rounding doubling multiply-add high by indexed element.
+- [SQRDMLAH (vectors)](sqrdmlah_z_zzz.md): Signed saturating rounding doubling multiply-add high (unpredicated).
+- [SQRDMLSH (indexed)](sqrdmlsh_z_zzzi.md): Signed saturating rounding doubling multiply-subtract high by indexed element.
+- [SQRDMLSH (vectors)](sqrdmlsh_z_zzz.md): Signed saturating rounding doubling multiply-subtract high (unpredicated).
+- [SQRDMULH (indexed)](sqrdmulh_z_zzi.md): Signed saturating rounding doubling multiply high by indexed element.
+- [SQRDMULH (vectors)](sqrdmulh_z_zz.md): Signed saturating rounding doubling multiply high (unpredicated).
+- [SQRSHL](sqrshl_z_p_zz.md): Signed saturating rounding shift left (predicated).
+- [SQRSHLR](sqrshlr_z_p_zz.md): Signed saturating rounding shift left reversed (predicated).
+- [SQRSHRN](sqrshrn_z_mz2.md): Signed saturating rounding shift right narrow by immediate to interleaved integer.
+- [SQRSHRNB](sqrshrnb_z_zi.md): Signed saturating rounding shift right narrow by immediate (bottom).
+- [SQRSHRNT](sqrshrnt_z_zi.md): Signed saturating rounding shift right narrow by immediate (top).
+- [SQRSHRUN](sqrshrun_z_mz2.md): Signed saturating rounding shift right unsigned narrow by immediate and interleave.
+- [SQRSHRUNB](sqrshrunb_z_zi.md): Signed saturating rounding shift right narrow by immediate to unsigned integer (bottom).
+- [SQRSHRUNT](sqrshrunt_z_zi.md): Signed saturating rounding shift right narrow by immediate to unsigned integer (top).
+- [SQSHL (immediate)](sqshl_z_p_zi.md): Signed saturating shift left by immediate.
+- [SQSHL (vectors)](sqshl_z_p_zz.md): Signed saturating shift left (predicated).
+- [SQSHLR](sqshlr_z_p_zz.md): Signed saturating shift left reversed (predicated).
+- [SQSHLU](sqshlu_z_p_zi.md): Signed saturating shift left unsigned by immediate.
+- [SQSHRN](sqshrn_z_mz2.md): Signed saturating shift right narrow by immediate to interleaved integer.
+- [SQSHRNB](sqshrnb_z_zi.md): Signed saturating shift right narrow by immediate (bottom).
+- [SQSHRNT](sqshrnt_z_zi.md): Signed saturating shift right narrow by immediate (top).
+- [SQSHRUN](sqshrun_z_mz2.md): Signed saturating shift right narrow by immediate to interleaved unsigned integer.
+- [SQSHRUNB](sqshrunb_z_zi.md): Signed saturating shift right narrow by immediate to unsigned integer (bottom).
+- [SQSHRUNT](sqshrunt_z_zi.md): Signed saturating shift right narrow by immediate to unsigned integer (top).
+- [SQSUB (immediate)](sqsub_z_zi.md): Signed saturating subtract immediate (unpredicated).
+- [SQSUB (vectors, predicated)](sqsub_z_p_zz.md): Signed saturating subtract (predicated).
+- [SQSUB (vectors, unpredicated)](sqsub_z_zz.md): Signed saturating subtract (unpredicated).
+- [SQSUBR](sqsubr_z_p_zz.md): Signed saturating subtract reversed (predicated).
+- [SQXTNB](sqxtnb_z_zz.md): Signed saturating extract narrow (bottom).
+- [SQXTNT](sqxtnt_z_zz.md): Signed saturating extract narrow (top).
+- [SQXTUNB](sqxtunb_z_zz.md): Signed saturating extract narrow to unsigned integer (bottom).
+- [SQXTUNT](sqxtunt_z_zz.md): Signed saturating extract narrow to unsigned integer (top).
+- [SRHADD](srhadd_z_p_zz.md): Signed rounding halving add.
+- [SRI](sri_z_zzi.md): Shift right and insert (immediate).
+- [SRSHL](srshl_z_p_zz.md): Signed rounding shift left (predicated).
+- [SRSHLR](srshlr_z_p_zz.md): Signed rounding shift left reversed (predicated).
+- [SRSHR](srshr_z_p_zi.md): Signed rounding shift right by immediate.
+- [SRSRA](srsra_z_zi.md): Signed rounding shift right and accumulate (immediate).
+- [SSHLLB](sshllb_z_zi.md): Signed shift left long by immediate (bottom).
+- [SSHLLT](sshllt_z_zi.md): Signed shift left long by immediate (top).
+- [SSRA](ssra_z_zi.md): Signed shift right and accumulate (immediate).
+- [SSUBLB](ssublb_z_zz.md): Signed subtract long (bottom).
+- [SSUBLBT](ssublbt_z_zz.md): Signed subtract long (bottom \- top).
+- [SSUBLT](ssublt_z_zz.md): Signed subtract long (top).
+- [SSUBLTB](ssubltb_z_zz.md): Signed subtract long (top \- bottom).
+- [SSUBWB](ssubwb_z_zz.md): Signed subtract wide (bottom).
+- [SSUBWT](ssubwt_z_zz.md): Signed subtract wide (top).
+- [ST1B (scalar plus immediate, consecutive registers)](st1b_mz_p_bi.md): Contiguous store of bytes from multiple consecutive vectors (immediate index).
+- [ST1B (scalar plus immediate, single register)](st1b_z_p_bi.md): Contiguous store bytes from vector (immediate index).
+- [ST1B (scalar plus scalar, consecutive registers)](st1b_mz_p_br.md): Contiguous store of bytes from multiple consecutive vectors (scalar index).
+- [ST1B (scalar plus scalar, single register)](st1b_z_p_br.md): Contiguous store bytes from vector (scalar index).
+- [ST1B (scalar plus vector)](st1b_z_p_bz.md): Scatter store bytes from a vector (vector index).
+- [ST1B (vector plus immediate)](st1b_z_p_ai.md): Scatter store bytes from a vector (immediate index).
+- [ST1D (scalar plus immediate, consecutive registers)](st1d_mz_p_bi.md): Contiguous store of doublewords from multiple consecutive vectors (immediate index).
+- [ST1D (scalar plus immediate, single register)](st1d_z_p_bi.md): Contiguous store doublewords from vector (immediate index).
+- [ST1D (scalar plus scalar, consecutive registers)](st1d_mz_p_br.md): Contiguous store of doublewords from multiple consecutive vectors (scalar index).
+- [ST1D (scalar plus scalar, single register)](st1d_z_p_br.md): Contiguous store doublewords from vector (scalar index).
+- [ST1D (scalar plus vector)](st1d_z_p_bz.md): Scatter store doublewords from a vector (vector index).
+- [ST1D (vector plus immediate)](st1d_z_p_ai.md): Scatter store doublewords from a vector (immediate index).
+- [ST1H (scalar plus immediate, consecutive registers)](st1h_mz_p_bi.md): Contiguous store of halfwords from multiple consecutive vectors (immediate index).
+- [ST1H (scalar plus immediate, single register)](st1h_z_p_bi.md): Contiguous store halfwords from vector (immediate index).
+- [ST1H (scalar plus scalar, consecutive registers)](st1h_mz_p_br.md): Contiguous store of halfwords from multiple consecutive vectors (scalar index).
+- [ST1H (scalar plus scalar, single register)](st1h_z_p_br.md): Contiguous store halfwords from vector (scalar index).
+- [ST1H (scalar plus vector)](st1h_z_p_bz.md): Scatter store halfwords from a vector (vector index).
+- [ST1H (vector plus immediate)](st1h_z_p_ai.md): Scatter store halfwords from a vector (immediate index).
+- [ST1Q](st1q_z_p_ar.md): Scatter store quadwords.
+- [ST1W (scalar plus immediate, consecutive registers)](st1w_mz_p_bi.md): Contiguous store of words from multiple consecutive vectors (immediate index).
+- [ST1W (scalar plus immediate, single register)](st1w_z_p_bi.md): Contiguous store words from vector (immediate index).
+- [ST1W (scalar plus scalar, consecutive registers)](st1w_mz_p_br.md): Contiguous store of words from multiple consecutive vectors (scalar index).
+- [ST1W (scalar plus scalar, single register)](st1w_z_p_br.md): Contiguous store words from vector (scalar index).
+- [ST1W (scalar plus vector)](st1w_z_p_bz.md): Scatter store words from a vector (vector index).
+- [ST1W (vector plus immediate)](st1w_z_p_ai.md): Scatter store words from a vector (immediate index).
+- [ST2B (scalar plus immediate)](st2b_z_p_bi.md): Contiguous store two-byte structures from two vectors (immediate index).
+- [ST2B (scalar plus scalar)](st2b_z_p_br.md): Contiguous store two-byte structures from two vectors (scalar index).
+- [ST2D (scalar plus immediate)](st2d_z_p_bi.md): Contiguous store two-doubleword structures from two vectors (immediate index).
+- [ST2D (scalar plus scalar)](st2d_z_p_br.md): Contiguous store two-doubleword structures from two vectors (scalar index).
+- [ST2H (scalar plus immediate)](st2h_z_p_bi.md): Contiguous store two-halfword structures from two vectors (immediate index).
+- [ST2H (scalar plus scalar)](st2h_z_p_br.md): Contiguous store two-halfword structures from two vectors (scalar index).
+- [ST2Q (scalar plus immediate)](st2q_z_p_bi.md): Contiguous store two-quadword structures from two vectors (immediate index).
+- [ST2Q (scalar plus scalar)](st2q_z_p_br.md): Contiguous store two-quadword structures from two vectors (scalar index).
+- [ST2W (scalar plus immediate)](st2w_z_p_bi.md): Contiguous store two-word structures from two vectors (immediate index).
+- [ST2W (scalar plus scalar)](st2w_z_p_br.md): Contiguous store two-word structures from two vectors (scalar index).
+- [ST3B (scalar plus immediate)](st3b_z_p_bi.md): Contiguous store three-byte structures from three vectors (immediate index).
+- [ST3B (scalar plus scalar)](st3b_z_p_br.md): Contiguous store three-byte structures from three vectors (scalar index).
+- [ST3D (scalar plus immediate)](st3d_z_p_bi.md): Contiguous store three-doubleword structures from three vectors (immediate index).
+- [ST3D (scalar plus scalar)](st3d_z_p_br.md): Contiguous store three-doubleword structures from three vectors (scalar index).
+- [ST3H (scalar plus immediate)](st3h_z_p_bi.md): Contiguous store three-halfword structures from three vectors (immediate index).
+- [ST3H (scalar plus scalar)](st3h_z_p_br.md): Contiguous store three-halfword structures from three vectors (scalar index).
+- [ST3Q (scalar plus immediate)](st3q_z_p_bi.md): Contiguous store three-quadword structures from three vectors (immediate index).
+- [ST3Q (scalar plus scalar)](st3q_z_p_br.md): Contiguous store three-quadword structures from three vectors (scalar index).
+- [ST3W (scalar plus immediate)](st3w_z_p_bi.md): Contiguous store three-word structures from three vectors (immediate index).
+- [ST3W (scalar plus scalar)](st3w_z_p_br.md): Contiguous store three-word structures from three vectors (scalar index).
+- [ST4B (scalar plus immediate)](st4b_z_p_bi.md): Contiguous store four-byte structures from four vectors (immediate index).
+- [ST4B (scalar plus scalar)](st4b_z_p_br.md): Contiguous store four-byte structures from four vectors (scalar index).
+- [ST4D (scalar plus immediate)](st4d_z_p_bi.md): Contiguous store four-doubleword structures from four vectors (immediate index).
+- [ST4D (scalar plus scalar)](st4d_z_p_br.md): Contiguous store four-doubleword structures from four vectors (scalar index).
+- [ST4H (scalar plus immediate)](st4h_z_p_bi.md): Contiguous store four-halfword structures from four vectors (immediate index).
+- [ST4H (scalar plus scalar)](st4h_z_p_br.md): Contiguous store four-halfword structures from four vectors (scalar index).
+- [ST4Q (scalar plus immediate)](st4q_z_p_bi.md): Contiguous store four-quadword structures from four vectors (immediate index).
+- [ST4Q (scalar plus scalar)](st4q_z_p_br.md): Contiguous store four-quadword structures from four vectors (scalar index).
+- [ST4W (scalar plus immediate)](st4w_z_p_bi.md): Contiguous store four-word structures from four vectors (immediate index).
+- [ST4W (scalar plus scalar)](st4w_z_p_br.md): Contiguous store four-word structures from four vectors (scalar index).
+- [STLRO](stlro_z_bi.md): Store-release octaword.
+- [STNT1B (scalar plus immediate, consecutive registers)](stnt1b_mz_p_bi.md): Contiguous store non-temporal of bytes from multiple consecutive vectors (immediate index).
+- [STNT1B (scalar plus immediate, single register)](stnt1b_z_p_bi.md): Contiguous store non-temporal bytes from vector (immediate index).
+- [STNT1B (scalar plus scalar, consecutive registers)](stnt1b_mz_p_br.md): Contiguous store non-temporal of bytes from multiple consecutive vectors (scalar index).
+- [STNT1B (scalar plus scalar, single register)](stnt1b_z_p_br.md): Contiguous store non-temporal bytes from vector (scalar index).
+- [STNT1B (vector plus scalar)](stnt1b_z_p_ar.md): Scatter store non-temporal bytes.
+- [STNT1D (scalar plus immediate, consecutive registers)](stnt1d_mz_p_bi.md): Contiguous store non-temporal of doublewords from multiple consecutive vectors (immediate index).
+- [STNT1D (scalar plus immediate, single register)](stnt1d_z_p_bi.md): Contiguous store non-temporal doublewords from vector (immediate index).
+- [STNT1D (scalar plus scalar, consecutive registers)](stnt1d_mz_p_br.md): Contiguous store non-temporal of doublewords from multiple consecutive vectors (scalar index).
+- [STNT1D (scalar plus scalar, single register)](stnt1d_z_p_br.md): Contiguous store non-temporal doublewords from vector (scalar index).
+- [STNT1D (vector plus scalar)](stnt1d_z_p_ar.md): Scatter store non-temporal doublewords.
+- [STNT1H (scalar plus immediate, consecutive registers)](stnt1h_mz_p_bi.md): Contiguous store non-temporal of halfwords from multiple consecutive vectors (immediate index).
+- [STNT1H (scalar plus immediate, single register)](stnt1h_z_p_bi.md): Contiguous store non-temporal halfwords from vector (immediate index).
+- [STNT1H (scalar plus scalar, consecutive registers)](stnt1h_mz_p_br.md): Contiguous store non-temporal of halfwords from multiple consecutive vectors (scalar index).
+- [STNT1H (scalar plus scalar, single register)](stnt1h_z_p_br.md): Contiguous store non-temporal halfwords from vector (scalar index).
+- [STNT1H (vector plus scalar)](stnt1h_z_p_ar.md): Scatter store non-temporal halfwords.
+- [STNT1W (scalar plus immediate, consecutive registers)](stnt1w_mz_p_bi.md): Contiguous store non-temporal of words from multiple consecutive vectors (immediate index).
+- [STNT1W (scalar plus immediate, single register)](stnt1w_z_p_bi.md): Contiguous store non-temporal words from vector (immediate index).
+- [STNT1W (scalar plus scalar, consecutive registers)](stnt1w_mz_p_br.md): Contiguous store non-temporal of words from multiple consecutive vectors (scalar index).
+- [STNT1W (scalar plus scalar, single register)](stnt1w_z_p_br.md): Contiguous store non-temporal words from vector (scalar index).
+- [STNT1W (vector plus scalar)](stnt1w_z_p_ar.md): Scatter store non-temporal words.
+- [STR (predicate)](str_p_bi.md): Store predicate register.
+- [STR (vector)](str_z_bi.md): Store vector register.
+- [SUB (immediate)](sub_z_zi.md): Subtract immediate (unpredicated).
+- [SUB (vectors, predicated)](sub_z_p_zz.md): Subtract (predicated).
+- [SUB (vectors, unpredicated)](sub_z_zz.md): Subtract (unpredicated).
+- [SUBHNB](subhnb_z_zz.md): Subtract narrow high part (bottom).
+- [SUBHNT](subhnt_z_zz.md): Subtract narrow high part (top).
+- [SUBP](subp_z_p_zz.md): Subtract pairwise.
+- [SUBPT (predicated)](subpt_z_p_zz.md): Subtract checked pointer vectors (predicated).
+- [SUBPT (unpredicated)](subpt_z_zz.md): Subtract checked pointer vectors (unpredicated).
+- [SUBR (immediate)](subr_z_zi.md): Reversed subtract from immediate (unpredicated).
+- [SUBR (vectors)](subr_z_p_zz.md): Reversed subtract (predicated).
+- [SUDOT](sudot_z_zzzi.md): Signed by unsigned 8-bit integer dot product by indexed element to 32-bit integer.
+- [SUNPKHI, SUNPKLO](sunpkhi_z_z.md): Signed unpack and extend half of vector.
+- [SUQADD](suqadd_z_p_zz.md): Signed saturating unsigned add.
+- [SXTB, SXTH, SXTW](sxtb_z_p_z.md): Signed byte / halfword / word extend (predicated).
+- [TBL](tbl_z_zz.md): Programmable table lookup in one or two vector table (zeroing).
+- [TBLQ](tblq_z_zz.md): Programmable table lookup within each quadword vector segment (zeroing).
+- [TBX](tbx_z_zz.md): Programmable table lookup in single vector table (merging).
+- [TBXQ](tbxq_z_zz.md): Programmable table lookup within each quadword vector segment (merging).
+- [TRN1, TRN2 (predicates)](trn1_p_pp.md): Interleave even or odd elements from two predicates.
+- [TRN1, TRN2 (vectors)](trn1_z_zz.md): Interleave even or odd elements from two vectors.
+- [UABA](uaba_z_zzz.md): Unsigned absolute difference and accumulate.
+- [UABAL](uabal_z_zzz.md): Two-way unsigned absolute difference sum and accumulate long.
+- [UABALB](uabalb_z_zzz.md): Unsigned absolute difference and accumulate long (bottom).
+- [UABALT](uabalt_z_zzz.md): Unsigned absolute difference and accumulate long (top).
+- [UABD](uabd_z_p_zz.md): Unsigned absolute difference (predicated).
+- [UABDLB](uabdlb_z_zz.md): Unsigned absolute difference long (bottom).
+- [UABDLT](uabdlt_z_zz.md): Unsigned absolute difference long (top).
+- [UADALP](uadalp_z_p_z.md): Unsigned add and accumulate long pairwise.
+- [UADDLB](uaddlb_z_zz.md): Unsigned add long (bottom).
+- [UADDLT](uaddlt_z_zz.md): Unsigned add long (top).
+- [UADDV](uaddv_r_p_z.md): Unsigned add reduction to scalar.
+- [UADDWB](uaddwb_z_zz.md): Unsigned add wide (bottom).
+- [UADDWT](uaddwt_z_zz.md): Unsigned add wide (top).
+- [UCLAMP](uclamp_z_zz.md): Unsigned clamp to minimum/maximum.
+- [UCVTF (bottom, unpredicated)](ucvtf_z_z.md): Unsigned integer convert to floating-point (bottom, unpredicated).
+- [UCVTF (predicated)](ucvtf_z_p_z.md): Unsigned integer convert to floating-point (predicated).
+- [UCVTFLT](ucvtflt_z_z.md): Unsigned integer convert to floating-point (top, unpredicated).
+- [UDIV](udiv_z_p_zz.md): Unsigned divide (predicated).
+- [UDIVR](udivr_z_p_zz.md): Unsigned reversed divide (predicated).
+- [UDOT (2-way, indexed)](udot_z32_zzzi.md): Unsigned integer dot product by indexed element (two-way).
+- [UDOT (2-way, vectors)](udot_z32_zzz.md): Unsigned integer dot product (two-way).
+- [UDOT (4-way, indexed)](udot_z_zzzi.md): Unsigned integer dot product by indexed element (four-way).
+- [UDOT (4-way, vectors)](udot_z_zzz.md): Unsigned integer dot product (four-way).
+- [UHADD](uhadd_z_p_zz.md): Unsigned halving add.
+- [UHSUB](uhsub_z_p_zz.md): Unsigned halving subtract.
+- [UHSUBR](uhsubr_z_p_zz.md): Unsigned halving subtract reversed.
+- [UMAX (immediate)](umax_z_zi.md): Unsigned maximum with immediate (unpredicated).
+- [UMAX (vectors)](umax_z_p_zz.md): Unsigned maximum (predicated).
+- [UMAXP](umaxp_z_p_zz.md): Unsigned maximum pairwise.
+- [UMAXQV](umaxqv_z_p_z.md): Unsigned maximum reduction of quadword vector segments.
+- [UMAXV](umaxv_r_p_z.md): Unsigned maximum reduction to scalar.
+- [UMIN (immediate)](umin_z_zi.md): Unsigned minimum with immediate (unpredicated).
+- [UMIN (vectors)](umin_z_p_zz.md): Unsigned minimum (predicated).
+- [UMINP](uminp_z_p_zz.md): Unsigned minimum pairwise.
+- [UMINQV](uminqv_z_p_z.md): Unsigned minimum reduction of quadword vector segments.
+- [UMINV](uminv_r_p_z.md): Unsigned minimum reduction to scalar.
+- [UMLALB (indexed)](umlalb_z_zzzi.md): Unsigned multiply-add long by indexed element (bottom).
+- [UMLALB (vectors)](umlalb_z_zzz.md): Unsigned multiply-add long (bottom).
+- [UMLALT (indexed)](umlalt_z_zzzi.md): Unsigned multiply-add long by indexed element (top).
+- [UMLALT (vectors)](umlalt_z_zzz.md): Unsigned multiply-add long (top).
+- [UMLSLB (indexed)](umlslb_z_zzzi.md): Unsigned multiply-subtract long by indexed element (bottom).
+- [UMLSLB (vectors)](umlslb_z_zzz.md): Unsigned multiply-subtract long (bottom).
+- [UMLSLT (indexed)](umlslt_z_zzzi.md): Unsigned multiply-subtract long by indexed element (top).
+- [UMLSLT (vectors)](umlslt_z_zzz.md): Unsigned multiply-subtract long (top).
+- [UMMLA](ummla_z_zzz.md): Unsigned 8-bit integer matrix multiply-accumulate to 32-bit integer.
+- [UMULH (predicated)](umulh_z_p_zz.md): Unsigned multiply returning high half (predicated).
+- [UMULH (unpredicated)](umulh_z_zz.md): Unsigned multiply returning high half (unpredicated).
+- [UMULLB (indexed)](umullb_z_zzi.md): Unsigned multiply long by indexed element (bottom).
+- [UMULLB (vectors)](umullb_z_zz.md): Unsigned multiply long (bottom).
+- [UMULLT (indexed)](umullt_z_zzi.md): Unsigned multiply long by indexed element (top).
+- [UMULLT (vectors)](umullt_z_zz.md): Unsigned multiply long (top).
+- [UQADD (immediate)](uqadd_z_zi.md): Unsigned saturating add immediate (unpredicated).
+- [UQADD (vectors, predicated)](uqadd_z_p_zz.md): Unsigned saturating add (predicated).
+- [UQADD (vectors, unpredicated)](uqadd_z_zz.md): Unsigned saturating add (unpredicated).
+- [UQCVTN](uqcvtn_z_mz2.md): Unsigned 32-bit integer saturating extract narrow to interleaved 16-bit integer.
+- [UQDECB](uqdecb_r_rs.md): Unsigned saturating decrement scalar by multiple of 8-bit predicate constraint element count.
+- [UQDECD (scalar)](uqdecd_r_rs.md): Unsigned saturating decrement scalar by multiple of 64-bit predicate constraint element count.
+- [UQDECD (vector)](uqdecd_z_zs.md): Unsigned saturating decrement vector by multiple of 64-bit predicate constraint element count.
+- [UQDECH (scalar)](uqdech_r_rs.md): Unsigned saturating decrement scalar by multiple of 16-bit predicate constraint element count.
+- [UQDECH (vector)](uqdech_z_zs.md): Unsigned saturating decrement vector by multiple of 16-bit predicate constraint element count.
+- [UQDECP (scalar)](uqdecp_r_p_r.md): Unsigned saturating decrement scalar by count of true predicate elements.
+- [UQDECP (vector)](uqdecp_z_p_z.md): Unsigned saturating decrement vector by count of true predicate elements.
+- [UQDECW (scalar)](uqdecw_r_rs.md): Unsigned saturating decrement scalar by multiple of 32-bit predicate constraint element count.
+- [UQDECW (vector)](uqdecw_z_zs.md): Unsigned saturating decrement vector by multiple of 32-bit predicate constraint element count.
+- [UQINCB](uqincb_r_rs.md): Unsigned saturating increment scalar by multiple of 8-bit predicate constraint element count.
+- [UQINCD (scalar)](uqincd_r_rs.md): Unsigned saturating increment scalar by multiple of 64-bit predicate constraint element count.
+- [UQINCD (vector)](uqincd_z_zs.md): Unsigned saturating increment vector by multiple of 64-bit predicate constraint element count.
+- [UQINCH (scalar)](uqinch_r_rs.md): Unsigned saturating increment scalar by multiple of 16-bit predicate constraint element count.
+- [UQINCH (vector)](uqinch_z_zs.md): Unsigned saturating increment vector by multiple of 16-bit predicate constraint element count.
+- [UQINCP (scalar)](uqincp_r_p_r.md): Unsigned saturating increment scalar by count of true predicate elements.
+- [UQINCP (vector)](uqincp_z_p_z.md): Unsigned saturating increment vector by count of true predicate elements.
+- [UQINCW (scalar)](uqincw_r_rs.md): Unsigned saturating increment scalar by multiple of 32-bit predicate constraint element count.
+- [UQINCW (vector)](uqincw_z_zs.md): Unsigned saturating increment vector by multiple of 32-bit predicate constraint element count.
+- [UQRSHL](uqrshl_z_p_zz.md): Unsigned saturating rounding shift left (predicated).
+- [UQRSHLR](uqrshlr_z_p_zz.md): Unsigned saturating rounding shift left reversed (predicated).
+- [UQRSHRN](uqrshrn_z_mz2.md): Unsigned saturating rounding shift right narrow by immediate to interleaved integer.
+- [UQRSHRNB](uqrshrnb_z_zi.md): Unsigned saturating rounding shift right narrow by immediate (bottom).
+- [UQRSHRNT](uqrshrnt_z_zi.md): Unsigned saturating rounding shift right narrow by immediate (top).
+- [UQSHL (immediate)](uqshl_z_p_zi.md): Unsigned saturating shift left by immediate.
+- [UQSHL (vectors)](uqshl_z_p_zz.md): Unsigned saturating shift left (predicated).
+- [UQSHLR](uqshlr_z_p_zz.md): Unsigned saturating shift left reversed (predicated).
+- [UQSHRN](uqshrn_z_mz2.md): Unsigned saturating shift right narrow by immediate to interleaved integer.
+- [UQSHRNB](uqshrnb_z_zi.md): Unsigned saturating shift right narrow by immediate (bottom).
+- [UQSHRNT](uqshrnt_z_zi.md): Unsigned saturating shift right narrow by immediate (top).
+- [UQSUB (immediate)](uqsub_z_zi.md): Unsigned saturating subtract immediate (unpredicated).
+- [UQSUB (vectors, predicated)](uqsub_z_p_zz.md): Unsigned saturating subtract (predicated).
+- [UQSUB (vectors, unpredicated)](uqsub_z_zz.md): Unsigned saturating subtract (unpredicated).
+- [UQSUBR](uqsubr_z_p_zz.md): Unsigned saturating subtract reversed (predicated).
+- [UQXTNB](uqxtnb_z_zz.md): Unsigned saturating extract narrow (bottom).
+- [UQXTNT](uqxtnt_z_zz.md): Unsigned saturating extract narrow (top).
+- [URECPE](urecpe_z_p_z.md): Unsigned reciprocal estimate (predicated).
+- [URHADD](urhadd_z_p_zz.md): Unsigned rounding halving add.
+- [URSHL](urshl_z_p_zz.md): Unsigned rounding shift left (predicated).
+- [URSHLR](urshlr_z_p_zz.md): Unsigned rounding shift left reversed (predicated).
+- [URSHR](urshr_z_p_zi.md): Unsigned rounding shift right by immediate.
+- [URSQRTE](ursqrte_z_p_z.md): Unsigned reciprocal square root estimate (predicated).
+- [URSRA](ursra_z_zi.md): Unsigned rounding shift right and accumulate (immediate).
+- [USDOT (indexed)](usdot_z_zzzi.md): Unsigned by signed 8-bit integer dot product by indexed element to 32-bit integer.
+- [USDOT (vectors)](usdot_z_zzz.md): Unsigned by signed 8-bit integer dot product to 32-bit integer.
+- [USHLLB](ushllb_z_zi.md): Unsigned shift left long by immediate (bottom).
+- [USHLLT](ushllt_z_zi.md): Unsigned shift left long by immediate (top).
+- [USMMLA](usmmla_z_zzz.md): Unsigned by signed 8-bit integer matrix multiply-accumulate to 32-bit integer.
+- [USQADD](usqadd_z_p_zz.md): Unsigned saturating signed add.
+- [USRA](usra_z_zi.md): Unsigned shift right and accumulate (immediate).
+- [USUBLB](usublb_z_zz.md): Unsigned subtract long (bottom).
+- [USUBLT](usublt_z_zz.md): Unsigned subtract long (top).
+- [USUBWB](usubwb_z_zz.md): Unsigned subtract wide (bottom).
+- [USUBWT](usubwt_z_zz.md): Unsigned subtract wide (top).
+- [UUNPKHI, UUNPKLO](uunpkhi_z_z.md): Unsigned unpack and extend half of vector.
+- [UXTB, UXTH, UXTW](uxtb_z_p_z.md): Unsigned byte / halfword / word extend (predicated).
+- [UZP1, UZP2 (predicates)](uzp1_p_pp.md): Concatenate even or odd elements from two predicates.
+- [UZP1, UZP2 (vectors)](uzp1_z_zz.md): Concatenate even or odd elements from two vectors.
+- [UZPQ1](uzpq1_z_zz.md): Concatenate even elements within each pair of quadword vector segments.
+- [UZPQ2](uzpq2_z_zz.md): Concatenate odd elements within each pair of quadword vector segments.
+- [WHILEGE (predicate as counter)](whilege_pn_rr.md): While decrementing signed scalar greater than or equal to scalar (predicate-as-counter).
+- [WHILEGE (predicate pair)](whilege_pp_rr.md): While decrementing signed scalar greater than or equal to scalar (pair of predicates).
+- [WHILEGE (predicate)](whilege_p_p_rr.md): While decrementing signed scalar greater than or equal to scalar.
+- [WHILEGT (predicate as counter)](whilegt_pn_rr.md): While decrementing signed scalar greater than scalar (predicate-as-counter).
+- [WHILEGT (predicate pair)](whilegt_pp_rr.md): While decrementing signed scalar greater than scalar (pair of predicates).
+- [WHILEGT (predicate)](whilegt_p_p_rr.md): While decrementing signed scalar greater than scalar.
+- [WHILEHI (predicate as counter)](whilehi_pn_rr.md): While decrementing unsigned scalar higher than scalar (predicate-as-counter).
+- [WHILEHI (predicate pair)](whilehi_pp_rr.md): While decrementing unsigned scalar higher than scalar (pair of predicates).
+- [WHILEHI (predicate)](whilehi_p_p_rr.md): While decrementing unsigned scalar higher than scalar.
+- [WHILEHS (predicate as counter)](whilehs_pn_rr.md): While decrementing unsigned scalar higher than or same as scalar (predicate-as-counter).
+- [WHILEHS (predicate pair)](whilehs_pp_rr.md): While decrementing unsigned scalar higher than or same as scalar (pair of predicates).
+- [WHILEHS (predicate)](whilehs_p_p_rr.md): While decrementing unsigned scalar higher than or same as scalar.
+- [WHILELE (predicate as counter)](whilele_pn_rr.md): While incrementing signed scalar less than or equal to scalar (predicate-as-counter).
+- [WHILELE (predicate pair)](whilele_pp_rr.md): While incrementing signed scalar less than or equal to scalar (pair of predicates).
+- [WHILELE (predicate)](whilele_p_p_rr.md): While incrementing signed scalar less than or equal to scalar.
+- [WHILELO (predicate as counter)](whilelo_pn_rr.md): While incrementing unsigned scalar lower than scalar (predicate-as-counter).
+- [WHILELO (predicate pair)](whilelo_pp_rr.md): While incrementing unsigned scalar lower than scalar (pair of predicates).
+- [WHILELO (predicate)](whilelo_p_p_rr.md): While incrementing unsigned scalar lower than scalar.
+- [WHILELS (predicate as counter)](whilels_pn_rr.md): While incrementing unsigned scalar lower than or same as scalar (predicate-as-counter).
+- [WHILELS (predicate pair)](whilels_pp_rr.md): While incrementing unsigned scalar lower than or same as scalar (pair of predicates).
+- [WHILELS (predicate)](whilels_p_p_rr.md): While incrementing unsigned scalar lower than or same as scalar.
+- [WHILELT (predicate as counter)](whilelt_pn_rr.md): While incrementing signed scalar less than scalar (predicate-as-counter).
+- [WHILELT (predicate pair)](whilelt_pp_rr.md): While incrementing signed scalar less than scalar (pair of predicates).
+- [WHILELT (predicate)](whilelt_p_p_rr.md): While incrementing signed scalar less than scalar.
+- [WHILERW](whilerw_p_rr.md): While free of read-after-write conflicts.
+- [WHILEWR](whilewr_p_rr.md): While free of write-after-read/write conflicts.
+- [WRFFR](wrffr_f_p.md): Write the first-fault register.
+- [XAR](xar_z_zzi.md): Bitwise exclusive-OR and rotate right by immediate.
+- [ZIP1, ZIP2 (predicates)](zip1_p_pp.md): Interleave elements from two half predicates.
+- [ZIP1, ZIP2 (vectors)](zip1_z_zz.md): Interleave elements from two half vectors.
+- [ZIPQ1](zipq1_z_zz.md): Interleave elements from low halves of each pair of quadword vector segments.
+- [ZIPQ2](zipq2_z_zz.md): Interleave elements from high halves of each pair of quadword vector segments.

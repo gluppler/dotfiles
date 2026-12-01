@@ -64,3 +64,13 @@ and the gaps. The owner confirmed that "black magic" means high-speed and RF
 design: signal integrity and transmission lines. Pinned files are kept in the
 ignored `library/mirror/` and never committed. Writing the missing chapters,
 quizzes and code samples still waits for design approval.
+
+## 0010 — Jon's Arm Reference committed to the library (decided by owner, 2026-12-01)
+
+The owner required the archive of Jon's Arm Reference in the library (charter
+A10). Claude first kept it local-only in the ignored mirror, because each page
+is Arm-copyrighted, it has no licence, the source site is closing at Arm's
+request, and the GitHub remote is public. The owner, informed of this, decided
+to include it. It is committed unchanged in `library/arm-reference/` with
+`NOTICE.md` recording source, version and copyright. The owner's books and other
+all-rights-reserved material remain cite-only.

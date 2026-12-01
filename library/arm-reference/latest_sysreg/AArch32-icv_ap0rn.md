@@ -1,0 +1,193 @@
+# ICV_AP0R<n>, n = 0 - 3 — Interrupt Controller Virtual Active Priorities Group 0 Registers
+
+[Archive index](../README.md) · [AArch32 system registers](AArch32-regindex.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/AArch32-icv_ap0rn.html)
+
+Provides information about virtual Group 0 active priorities.
+
+### Configuration
+
+AArch32 System register ICV_AP0R\<n\> bits [31:0] are architecturally mapped to AArch64 System register [ICV_AP0R\<n\>_EL1[31:0]](AArch64-icv_ap0rn_el1.md).
+
+This register is present only when FEAT_AA32EL1 is implemented, GICv3 is implemented, and EL2 is implemented. Otherwise, direct accesses to ICV_AP0R\<n\> are **UNDEFINED**.
+
+### Attributes
+
+ICV_AP0R\<n\> is a 32-bit register.
+
+## Field descriptions
+
+| Bits | Field |
+| --- | --- |
+| `[31:0]` | IMPLEMENTATION DEFINED |
+
+#### IMPLEMENTATION DEFINED, bits [31:0]
+
+**IMPLEMENTATION DEFINED**.
+
+The reset behavior of this field is:
+
+- On a Warm reset, this field resets to the expression `0x00000000`.
+
+#### Additional information
+
+The contents of these registers are **IMPLEMENTATION DEFINED** with the one architectural requirement that the value `0x00000000` is consistent with no interrupts being active.
+
+## Access Instructions
+
+Writing to these registers with any value other than the last read value of the register (or `0x00000000` when there are no Group 0 active priorities) might result in **UNPREDICTABLE** behavior of the virtual interrupt prioritization system, causing:
+
+- Interrupts that should preempt execution to not preempt execution.
+- Interrupts that should not preempt execution to preempt execution.
+
+ICV_AP0R1 is implemented only in implementations that support 6 or more bits of priority. ICV_AP0R2 and ICV_AP0R3 are implemented only in implementations that support 7 bits of priority. Unimplemented registers are **UNDEFINED**.
+
+Writing to the active priority registers in any order other than the following order might result in **UNPREDICTABLE** behavior of the interrupt prioritization system:
+
+- ICV_AP0R\<n\>.
+- [ICV_AP1R\<n\>](AArch32-icv_ap1rn.md).
+
+Accesses to this register use the following encodings in the System register encoding space:
+
+```asm
+MRC{<c>}{<q>} <coproc>, {#}<opc1>, <Rt>, <CRn>, <CRm>{, {#}<opc2>} ; Where m = 0-3
+```
+
+Encoding: `(coproc = 0b1111, opc1 = 0b000, CRn = 0b1100, CRm = 0b1000, opc2 = 0b1:m[1:0])`
+
+```asl
+let m:integer = UInt(opc2[1:0]);
+
+if !(IsFeatureImplemented(FEAT_AA32EL1) && IsFeatureImplemented(FEAT_GICv3)) then
+    Undefined();
+elsif m == 1 && NUM_GIC_PRIORITY_BITS < 6 then
+    Undefined();
+elsif (m == 2 || m == 3) && NUM_GIC_PRIORITY_BITS < 7 then
+    Undefined();
+elsif HaveEL(EL3) && PSTATE.EL IN {EL1, EL2} && EL3SDDUndefPriority() && IsFeatureImplemented(FEAT_AA64EL3) && !ELUsingAArch32(EL3) && SCR_EL3().FIQ == '1' then
+    Undefined();
+elsif HaveEL(EL3) && PSTATE.EL IN {EL1, EL2} && EL3SDDUndefPriority() && IsFeatureImplemented(FEAT_AA32EL3) && ELUsingAArch32(EL3) && SCR().FIQ == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() && IsFeatureImplemented(FEAT_AA64EL2) && !ELUsingAArch32(EL2) && HSTR_EL2().T12 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA32EL2) && ELUsingAArch32(EL2) && HSTR().T12 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif ICC_SRE().SRE == '0' then
+        Undefined();
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA64EL2) && !ELUsingAArch32(EL2) && ICH_HCR_EL2().TALL0 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA32EL2) && ELUsingAArch32(EL2) && ICH_HCR().TALL0 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA64EL2) && !ELUsingAArch32(EL2) && HCR_EL2().FMO == '1' then
+        R(t) = ICV_AP0R(m);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA32EL2) && ELUsingAArch32(EL2) && HCR().FMO == '1' then
+        R(t) = ICV_AP0R(m);
+    elsif HaveEL(EL3) && IsFeatureImplemented(FEAT_AA64EL3) && !ELUsingAArch32(EL3) && SCR_EL3().FIQ == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    elsif HaveEL(EL3) && IsFeatureImplemented(FEAT_AA32EL3) && ELUsingAArch32(EL3) && SCR().FIQ == '1' then
+        Undefined();
+    else
+        R(t) = ICC_AP0R(m);
+    end;
+elsif PSTATE.EL == EL2 then
+    if ICC_HSRE().SRE == '0' then
+        Undefined();
+    elsif HaveEL(EL3) && !ELUsingAArch32(EL3) && SCR_EL3().FIQ == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    elsif HaveEL(EL3) && ELUsingAArch32(EL3) && SCR().FIQ == '1' then
+        Undefined();
+    else
+        R(t) = ICC_AP0R(m);
+    end;
+elsif PSTATE.EL == EL3 then
+    if ICC_MSRE().SRE == '0' then
+        Undefined();
+    elsif SCR().FIQ == '1' && PSTATE.M != M32_Monitor then
+        Undefined();
+    else
+        R(t) = ICC_AP0R(m);
+    end;
+end;
+```
+
+```asm
+MCR{<c>}{<q>} <coproc>, {#}<opc1>, <Rt>, <CRn>, <CRm>{, {#}<opc2>} ; Where m = 0-3
+```
+
+Encoding: `(coproc = 0b1111, opc1 = 0b000, CRn = 0b1100, CRm = 0b1000, opc2 = 0b1:m[1:0])`
+
+```asl
+let m:integer = UInt(opc2[1:0]);
+
+if !(IsFeatureImplemented(FEAT_AA32EL1) && IsFeatureImplemented(FEAT_GICv3)) then
+    Undefined();
+elsif m == 1 && NUM_GIC_PRIORITY_BITS < 6 then
+    Undefined();
+elsif (m == 2 || m == 3) && NUM_GIC_PRIORITY_BITS < 7 then
+    Undefined();
+elsif HaveEL(EL3) && PSTATE.EL IN {EL1, EL2} && EL3SDDUndefPriority() && IsFeatureImplemented(FEAT_AA64EL3) && !ELUsingAArch32(EL3) && SCR_EL3().FIQ == '1' then
+    Undefined();
+elsif HaveEL(EL3) && PSTATE.EL IN {EL1, EL2} && EL3SDDUndefPriority() && IsFeatureImplemented(FEAT_AA32EL3) && ELUsingAArch32(EL3) && SCR().FIQ == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() && IsFeatureImplemented(FEAT_AA64EL2) && !ELUsingAArch32(EL2) && HSTR_EL2().T12 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA32EL2) && ELUsingAArch32(EL2) && HSTR().T12 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif ICC_SRE().SRE == '0' then
+        Undefined();
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA64EL2) && !ELUsingAArch32(EL2) && ICH_HCR_EL2().TALL0 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA32EL2) && ELUsingAArch32(EL2) && ICH_HCR().TALL0 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA64EL2) && !ELUsingAArch32(EL2) && HCR_EL2().FMO == '1' then
+        ICV_AP0R(m) = R(t);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA32EL2) && ELUsingAArch32(EL2) && HCR().FMO == '1' then
+        ICV_AP0R(m) = R(t);
+    elsif HaveEL(EL3) && IsFeatureImplemented(FEAT_AA64EL3) && !ELUsingAArch32(EL3) && SCR_EL3().FIQ == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    elsif HaveEL(EL3) && IsFeatureImplemented(FEAT_AA32EL3) && ELUsingAArch32(EL3) && SCR().FIQ == '1' then
+        Undefined();
+    else
+        ICC_AP0R(m) = R(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if ICC_HSRE().SRE == '0' then
+        Undefined();
+    elsif HaveEL(EL3) && !ELUsingAArch32(EL3) && SCR_EL3().FIQ == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    elsif HaveEL(EL3) && ELUsingAArch32(EL3) && SCR().FIQ == '1' then
+        Undefined();
+    else
+        ICC_AP0R(m) = R(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    if ICC_MSRE().SRE == '0' then
+        Undefined();
+    elsif SCR().FIQ == '1' && PSTATE.M != M32_Monitor then
+        Undefined();
+    else
+        ICC_AP0R(m) = R(t);
+    end;
+end;
+```

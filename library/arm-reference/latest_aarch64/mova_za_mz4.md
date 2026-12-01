@@ -1,0 +1,64 @@
+# MOVA (vector to array, four registers) — Move Z four-vector operand to four ZA single-vector groups
+
+[Archive index](../README.md) · [SME instructions](mortlachindex.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/mova_za_mz4.html)
+
+This instruction operates on four ZA single-vector groups.
+
+The single-vector group within each quarter of the ZA array is selected by the sum of the vector select register and offset, modulo quarter the number of ZA array vectors.
+
+The vector group symbol VGx4 indicates that the instruction operates on four ZA single-vector groups.
+
+The preferred disassembly syntax uses a 64-bit element size, but an assembler should accept any element size if it is used consistently for all operands. The vector group symbol is preferred for disassembly, but optional in assembler source code.
+
+This instruction is unpredicated.
+
+This instruction is used by the alias [MOV (vector to array, four registers)](mov_mova_za_mz4.md).
+
+### SME2 class (FEAT_SME2)
+
+| 31 | 30..29 | 28..25 | 24 | 23..22 | 21..19 | 18 | 17 | 16..15 | 14..13 | 12..10 | 9..7 | 6..5 | 4 | 3 | 2..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10 | 0000 | 0 | 00 | 000 | 1 | 0 | 00 | Rv | 011 | Zn | 00 | 0 | 0 | off3 |
+
+#### Encoding
+
+```asm
+MOVA ZA.D[<Wv>, <offs>{, VGx4}], { <Zn1>.D-<Zn4>.D }
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_SME2) then EndOfDecode(Decode_UNDEF); end;
+let v : integer = UInt('010'::Rv);
+let offset : integer = UInt(off3);
+let n : integer = UInt(Zn::'00');
+let nreg : integer{} = 4;
+```
+
+## Assembler Symbols
+
+- **`<Wv>`**: Is the 32-bit name of the vector select register W8-W11, encoded as "Rv" plus 8.
+- **`<offs>`**: Is the vector select offset, in the range 0 to 7, encoded in the "off3" field.
+- **`<Zn1>`**: Is the name of the first scalable vector register of the source multi-vector group, encoded as "Zn" times 4.
+- **`<Zn4>`**: Is the name of the fourth scalable vector register of the source multi-vector group, encoded as "Zn" times 4 plus 3.
+
+## Operation
+
+```asl
+CheckStreamingSVEAndZAEnabled();
+let VL : integer{} = CurrentVL();
+let vectors : integer = VL DIV 8;
+let vstride : integer = vectors DIV nreg;
+let vbase : bits(32) = X{32}(v);
+var vec : integer = (UInt(vbase) + offset) MOD vstride;
+for r = 0 to nreg-1 do
+    let result : bits(VL) = Z{VL}(n + r);
+    ZAvector{VL}(vec) = result;
+    vec = vec + vstride;
+end;
+```
+
+## Operational information
+
+This instruction is a data-independent-time instruction as described in *About PSTATE.DIT*.
