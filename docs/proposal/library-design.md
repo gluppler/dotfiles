@@ -165,8 +165,8 @@ table of contents from bookmarks, or by OCR for scanned copies.
 | Cormen et al., *Introduction to Algorithms*, 4th ed.; Sedgewick, *Algorithms*, 4th ed.; Weiss (C++ and Java); Knuth, *TAOCP* vols. 1–2 | Text | Supporting: graph search and data structures for robotics and systems; fixed-point and floating-point arithmetic (Knuth vol. 2) |
 | Stewart and Spivak (calculus); Rosen and Epp (discrete mathematics); Sipser, *Theory of Computation* | Text | Background only: the mathematics behind the signals chapter, Boolean logic and state machines |
 
-Four of the owner's books are under Creative Commons licences. Three are worth
-pinning, from their authors' own sites rather than from these copies: Shotts, *The
+Four of the owner's books are under Creative Commons licences. Three were
+pinned on 2026-12-01 from their authors' own sites rather than from these copies: Shotts, *The
 Linux Command Line* (CC BY-NC-ND 3.0, shipped unmodified) for the shell
 reference; Chacon and Straub, *Pro Git*, 2nd ed. (CC BY-NC-SA 3.0); Levin,
 *Discrete Mathematics: An Open Introduction*, 4th ed. (CC BY-NC-SA 4.0).
@@ -267,6 +267,7 @@ Each set follows its tool's own format, so the real tool runs it (Q11).
 
 * **Standalone first.** `python3 -B library/src/build.py` builds `library/site/` on any machine with Python 3. The larger project uses that folder.
 * **NixOS.** One package builds the site and runs the checks. The pinned documents are a separate package that fetches each file by its SHA256, so a dead URL never blocks a system update (Goldfish M5). Neither is ever pushed to a public binary cache.
+* **Local-only material stays local.** Items listed under "Local only" in INVENTORY.md (today the AArch64 reference archive) live only in the ignored mirror. If the builder renders them for reading, it writes to an ignored folder, never to `site/`, never into a package, and `--check` fails if any of their files appear in committed output.
 * **A stable path.** Pages open from a fixed path or address, never from a `/nix/store` path, so bookmarks and progress survive rebuilds (decision L1).
 * **Checks run by `build.py --check`.** Pages match the source; every internal link resolves; no page loads anything from the network; the script hash matches; question ids are unique and not retired; every equation has its use, example and something to try; every question has an answer, at least one hint and a worked solution; and every page reads correctly without the script.
 * **Checks needing toolchains** (`--check-code`): code samples compile; Verilog samples simulate; `rustlings dev check` passes; every Go and Verilog solution passes.
