@@ -1,10 +1,9 @@
-import inspect
 import math
 import random
 
 from draw import (Figure, Plot, arrow, begin, circle, dot, end, line, phases, rect, steps, sweep, text, travel,
                   wire)
-from page import code, eq, fig, note, p, table
+from page import code_set, eq, fig, note, p, table
 
 NAME = '07-signals'
 TITLE = 'Signals, sampling and control'
@@ -252,6 +251,9 @@ def sections():
             p('Choose the frequency for the load: a few hundred hertz or more for LEDs, so they do not flicker on '
               'camera, and above 20 kHz for motors, so they do not whine. An RC low-pass filter with its cutoff '
               'well below the PWM frequency turns PWM into a steady voltage, a cheap DAC.'),
+            code_set('pwm', r'The timer counts 0 to 799 at 16 MHz, giving 20 kHz; the pin is high while the count is below '
+                     r'the compare value. The filtered ripple, about $V_S D (1 - D)/(f\,RC)$, falls as the PWM '
+                     r'frequency rises. In Verilog the timer is clocked hardware.'),
         ]),
         ('spectrum', 'Spectra and the square wave', [
             p('Any periodic signal is a sum of sines at multiples of its frequency, its harmonics. A square wave '
@@ -261,6 +263,9 @@ def sections():
                 'shrinks below about 9% of the jump, the Gibbs phenomenon. Right: the size of each harmonic.'),
             p('This is why fast digital edges radiate interference far above the clock frequency, and why a '
               'square wave through a low-pass filter comes out rounded: the filter removes the upper harmonics.'),
+            code_set('square', 'Each partial sum tried across the high half of the period. More terms flatten '
+                     'the top, but the peak stays near 1.18, about 9% of the jump from -1 to 1: the Gibbs '
+                     'effect. Harmonic k of a square wave is 20 log10(1/k) dB below the fundamental.'),
         ]),
         ('sampling', 'Sampling and aliasing', [
             p('An ADC measures a signal at regular instants, $f_s$ times a second. The samples capture '
@@ -272,6 +277,8 @@ def sections():
             p('So filter before sampling: an analog low-pass filter, an anti-aliasing filter, removes what is '
               'above $f_s/2$ before the ADC sees it. The same effect makes wheels in films seem to turn '
               'backwards.'),
+            code_set('sampling', 'Sampled at 10 kHz, 1 kHz and 11 kHz give the same numbers; nothing done '
+                     'afterwards can tell which was there.'),
         ]),
         ('adc', 'ADCs and resolution', [
             p('An $N$-bit ADC divides its reference voltage into $2^N$ steps. One step is the least significant '
@@ -289,6 +296,9 @@ def sections():
             p('Real converters fall short of their bit count: noise, offset and gain error each cost some. The '
               'effective number of bits is the SNR you measure turned back into bits. A DAC runs the other way, '
               '$V_{out} = \\mathrm{code} \\cdot V_{ref}/2^N$.'),
+            code_set('adc', r'The measured SNR comes from quantising a full-scale sine and comparing the power '
+                     r'of the rounding error with the power of the signal; it lands within half a decibel of '
+                     r'$6.02N + 1.76$.'),
         ]),
         ('smoothing', 'Smoothing readings', [
             p('Sensor readings are noisy. A moving average of the last $M$ samples divides the noise by '
@@ -302,16 +312,12 @@ def sections():
                 'new level in exactly eight samples; the exponential average approaches it gradually.'),
             p('With $\\alpha$ a power of two, firmware needs only a shift and an add. Keep the average scaled up, '
               'or the rounding loses the small steps:'),
-            code('''
-/* Exponential moving average with alpha = 1/8; avg8 holds eight times the average. */
-static int32_t avg8;
-
-int32_t smooth(int32_t sample)
-{
-    avg8 += sample - (avg8 >> 3);
-    return avg8 >> 3;
-}
-'''),
+            code_set('smoothing', r'A step from 1000 to 2000 at sample 16, with noise from the same '
+                     r'pseudo-random sequence in every language. The moving average arrives in eight samples; '
+                     r'the exponential average with $\alpha = 1/8$ is still catching up sixteen samples later, '
+                     r'so its error over the last sixteen readings is the largest: smoother, but slower. In '
+                     r'Verilog both are clocked hardware: eight registers with a running sum, and a '
+                     r'shift-and-add.'),
             p('For readings with occasional wild spikes, such as an ultrasonic range finder, a median of the last '
               'three or five samples removes the spikes before averaging.'),
         ]),
@@ -326,6 +332,10 @@ int32_t smooth(int32_t sample)
                 'shaded right half grows without limit.'),
             p('A system is stable if every pole has a negative real part. Sampled systems use $z = e^{sT}$ in '
               'place of $s$, and are stable if every pole lies inside the unit circle.'),
+            code_set('poles', r'The step response of $K/(\tau s + 1)$ is $K(1 - e^{-t/\tau})$. For the '
+                     r'second-order system $\zeta$ places the poles, and the overshoot is '
+                     r'$e^{-\pi\zeta/\sqrt{1-\zeta^2}}$. Sampled every 10 ms each pole maps to $z = e^{sT}$, '
+                     r'inside the unit circle exactly when $s$ is in the left half plane.'),
         ]),
         ('feedback', 'Feedback control', [
             p('A controller compares the measured output $y$ with the setpoint $r$ and drives the plant, the '
@@ -342,8 +352,10 @@ int32_t smooth(int32_t sample)
               'change, which damps overshoot:'),
             eq(r'u(t) = K_p\,e(t) + K_i \int_0^t e\,d\tau + K_d\,\frac{de}{dt}', 'PID controller'),
             p('Sampled every $\\Delta t$ seconds, the integral becomes a running sum and the derivative a '
-              'difference. This code draws the graph below: it runs when this page is built.'),
-            code(inspect.getsource(controller) + '\n\n' + inspect.getsource(simulate)),
+              'difference. The programs below run that simulation, the one behind the graph, in each language.'),
+            code_set('pid', r'The plant and gains of the graph below. Proportional control alone stops short by '
+                     r'exactly the error $1/(1 + K_p P(0))$ predicts; the Ziegler–Nichols gains rise fastest but '
+                     r'overshoot by half.'),
             fig(responses(), f'The plant is three first-order lags in a row. Proportional control alone settles '
                 f'at {p_final:.2f}, short of the setpoint, after peaking at {p_peak:.2f}. Integral action removes '
                 f'the error but overshoots to {pi_peak:.2f} and takes {pi_settle:.0f} s to settle within 2%. '
