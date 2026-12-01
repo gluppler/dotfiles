@@ -33,6 +33,7 @@ import resistors
 import capacitors
 import inductors
 import discretes
+import ics
 import formulas
 import in3d_circuits  # noqa: F401  (registers 3D views in page.IN3D)
 import in3d_systems  # noqa: F401
@@ -40,7 +41,7 @@ import in3d_parts  # noqa: F401
 
 OUT = Path(__file__).resolve().parents[1] / 'electronics'
 CHAPTERS = (contents, symbols, dc, ac, semiconductors, opamps, digital, signals, robotics, interfaces, pcb,
-            badges, tlines, resistors, capacitors, inductors, discretes, formulas)
+            badges, tlines, resistors, capacitors, inductors, discretes, ics, formulas)
 
 
 def render():

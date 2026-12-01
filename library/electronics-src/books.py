@@ -14,7 +14,7 @@ KANG = '<em>CMOS Digital Integrated Circuits</em> (Kang and Leblebici, 3rd ed.)'
 LUDWIG = '<em>RF Circuit Design</em> (Ludwig and Bretchko)'
 MANO = '<em>Digital Design</em> (Mano and Ciletti)'
 OTT = '<em>Electromagnetic Compatibility Engineering</em> (Ott)'
-PATTERSON = '<em>Computer Organization and Design</em> (Patterson and Hennessy)'
+PATTERSON = '<em>Computer Organization and Design</em> (Patterson and Hennessy, revised 4th ed.)'
 POZAR = '<em>Microwave Engineering</em> (Pozar, 4th ed.)'
 
 
