@@ -1,11 +1,10 @@
 import heapq
-import inspect
 import math
 import random
 
 from draw import (Figure, Plot, arrow, begin, circle, dot, end, head, keyframes, line, num, path, phases, poly,
                   rect, sampled, steps, sweep, text, trace, wire)
-from page import code, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, note, p, table
 
 NAME = '08-robotics'
 TITLE = 'Robotics mathematics'
@@ -193,20 +192,6 @@ def drive():
     return f
 
 
-ODOMETRY = '''
-/* Called every control period with the encoder counts since the last call. */
-void odometry(int32_t left, int32_t right)
-{
-    float dl = left * METRES_PER_COUNT, dr = right * METRES_PER_COUNT;
-    float ds = (dr + dl) / 2, dtheta = (dr - dl) / TRACK;
-
-    x += ds * cosf(theta + dtheta / 2);    /* along the average heading */
-    y += ds * sinf(theta + dtheta / 2);
-    theta += dtheta;
-}
-'''
-
-
 def motor():
     f = Figure(900, 280, 'Speed, current, output power and efficiency of a DC motor against its load torque')
     i0 = 0.05
@@ -239,16 +224,6 @@ def motor():
 
 
 SEQUENCE = ((0, 0), (1, 0), (1, 1), (0, 1))
-
-
-def quadrature_table():
-    """The decoder table: previous AB state in bits 3 and 2, new state in bits 1 and 0."""
-    out = [0] * 16
-    for k, (a, b) in enumerate(SEQUENCE):
-        na, nb = SEQUENCE[(k + 1) % 4]
-        out[(a << 3 | b << 2) | (na << 1 | nb)] = 1
-        out[(na << 3 | nb << 2) | (a << 1 | b)] = -1
-    return out
 
 
 def quadrature():
@@ -374,18 +349,6 @@ def fusion(rows):
         text(f, 660, 90 + 20 * k, words, 'start', 't s')
     sweep(f, 'cursor', plot.X(0), plot.X(10), plot.y, plot.y + plot.h, 10)
     return f
-
-
-COMPLEMENTARY = '''
-/* Tilt from a gyro and an accelerometer, run every dt seconds. Angles in radians. */
-static float angle;
-
-void update(float gyro_rate, float accel_y, float accel_z, float dt)
-{
-    float tilt = atan2f(accel_y, accel_z);    /* only right when not accelerating */
-    angle = 0.98f * (angle + gyro_rate * dt) + 0.02f * tilt;
-}
-'''
 
 
 def kalman(readings, q, r, x=0.0, p=1000.0):
@@ -542,6 +505,9 @@ def sections():
                'read right to left: frame 2 into frame 1, then frame 1 into frame 0'),
             p('A rotation matrix\'s inverse is its transpose, so undoing a rotation costs nothing. The order of '
               'transforms matters: turning then moving is not moving then turning.'),
+            code_set('frames', r'The body frame of the figure at (6, 2), turned in steps; a chain of two frames; '
+                     r'the inverse undoing the chain exactly, $T\,T^{-1} = I$; and the same turn and move '
+                     r'applied in both orders, which land in different places.'),
         ]),
         ('three-d', 'Rotations in three dimensions', [
             p('In three dimensions there is one basic rotation about each axis. Aircraft and drones describe '
@@ -564,6 +530,10 @@ def sections():
             p('Multiplying quaternions chains rotations, as with matrices. Rounding errors slowly stretch a '
               'quaternion, so divide it by its length now and then; and to blend smoothly between two '
               'orientations, interpolate along the sphere of unit quaternions, which is called slerp.'),
+            code_set('rotations', r'Roll, pitch and yaw built as $R_z R_y R_x$ and read back with atan2. At a '
+                     r'pitch of 90° two different pairs of roll and yaw give the same matrix: gimbal lock. A '
+                     r'quaternion turns a vector by $q\,v\,q^*$ and chains by multiplication like a matrix, and '
+                     r'slerp turns at an even rate.'),
         ]),
         ('arms', 'Arm kinematics', [
             p('Forward kinematics gives the position of an arm\'s tip from its joint angles: follow the links '
@@ -579,7 +549,8 @@ def sections():
                r'\cos\theta_2)'),
             fig(arm(), 'Left: the angles and lengths. Right: the arm following a circle; each frame of the motion '
                 'is the code below solving for the two joint angles.'),
-            code(inspect.getsource(solve)),
+            code_set('arm', 'Each target solved both ways, elbow down and elbow up, and each answer run forwards '
+                     'again to the same point. The first target is the pose in the figure, 35° and 70°.'),
             p('Use atan2, not arctan: it takes $y$ and $x$ separately and returns the angle in the correct '
               'quadrant. Arms with more joints rarely have such a formula and are solved numerically, with the '
               'Jacobian below.'),
@@ -606,6 +577,10 @@ def sections():
                r'a_i\cos\theta_i \\ \sin\theta_i & \cos\theta_i\cos\alpha_i & -\cos\theta_i\sin\alpha_i & '
                r'a_i\sin\theta_i \\ 0 & \sin\alpha_i & \cos\alpha_i & d_i \\ 0 & 0 & 0 & 1 \end{bmatrix}',
                'Denavit–Hartenberg transform', 'the tip is $A_1 A_2 \\cdots A_n$ times the origin'),
+            code_set('jacobian', r'The tip velocity $J\dot\theta$ agrees with moving the joints a tiny amount '
+                     r'either way. Towards $\theta_2 = 0$ the determinant shrinks with $\sin\theta_2$ and the '
+                     r'joint speeds for the same tip velocity grow without limit. Two Denavit–Hartenberg links '
+                     r'reproduce the forward kinematics.'),
         ]),
         ('wheels', 'Wheeled robots and odometry', [
             p('A differential-drive robot steers by running its two wheels at different speeds. It turns about '
@@ -620,7 +595,10 @@ def sections():
             eq(r'\Delta s = \frac{d_r + d_l}{2} \quad \Delta\theta = \frac{d_r - d_l}{L} \quad x \leftarrow x + '
                r'\Delta s \cos\left( \theta + \frac{\Delta\theta}{2} \right) \quad y \leftarrow y + \Delta s '
                r'\sin\left( \theta + \frac{\Delta\theta}{2} \right)', 'Odometry'),
-            code(ODOMETRY),
+            code_set('odometry', 'Odometry from whole encoder counts, 10 a period on each wheel and then 8 and 12, '
+                     'against the exact arc: taking the heading half-way through each step makes it all but '
+                     'exact on an arc. A track width 2% wrong leaves the heading 1.7° short and the end point '
+                     '8 mm out, after less than a metre.'),
             p('Wheel slip, uneven floors and small errors in the wheel diameter or track width add up without '
               'limit, so odometry drifts. Robots correct it against something absolute: a compass, beacons, a '
               'map, or a camera.'),
@@ -640,6 +618,9 @@ def sections():
                '$N$ is the gear ratio, $\\eta$ its efficiency'),
             p(f'Speed is set with PWM through an H-bridge ({link("04-semiconductors", "hbridge", "Diodes and transistors")}), '
               'and held under changing load with a PID loop on the encoder speed.'),
+            code_set('motor', r'Speed falls in a straight line as the torque rises. With 0.3 A lost to friction, '
+                     r'efficiency peaks near 60% where the current is $\sqrt{I_0 I_{stall}}$, at a much lighter '
+                     r'load than the one for the most power.'),
         ]),
         ('encoders', 'Encoders', [
             p('An incremental encoder gives two square waves, A and B, a quarter of a cycle apart. Which one '
@@ -649,14 +630,11 @@ def sections():
             eq(r'\omega = \frac{2\pi\,\Delta n}{N\,\Delta t}', 'Encoder speed',
                '$\\Delta n$ counts in $\\Delta t$, $N$ counts per revolution'),
             p('A table indexed by the previous and new states decodes it, and ignores impossible jumps. '
-              'This table is generated from the state sequence when this page is built:'),
-            code('/* Index: previous AB in bits 3 and 2, new AB in bits 1 and 0. */\n'
-                 'static const int8_t step[16] = { '
-                 + ', '.join(str(v) for v in quadrature_table()) + ' };\n\n'
-                 'static uint8_t last;\nstatic int32_t count;\n\n'
-                 'void encoder_changed(void)    /* from a pin-change interrupt on A and B */\n{\n'
-                 '    uint8_t now = read_a() << 1 | read_b();\n\n'
-                 '    count += step[last << 2 | now];\n    last = now;\n}'),
+              'The programs below build this table from the state sequence and decode a turning shaft:'),
+            code_set('encoder', 'Both lines changing at once means an edge was missed: the table cannot '
+                     'say which way, so it counts an error instead. In Verilog the decoder is clocked '
+                     'hardware with a two-flip-flop synchroniser on each line. At low speed, timing one '
+                     'edge beats counting them.'),
             p('Many microcontrollers decode quadrature in a timer peripheral, which never misses an edge. At low '
               'speed, measure the time between edges instead of counting edges in a fixed time.'),
         ]),
@@ -680,6 +658,9 @@ def sections():
             p('Stepper drivers such as the A4988, DRV8825 and TMC2209 do this, regulating the coil current by '
               'chopping; they take one pulse per step on a STEP pin and a level on DIR. Ramp the step rate up '
               'and down, since a motor asked to start at full speed stalls and loses its position.'),
+            code_set('stepper', 'In Verilog the sequencer is clocked hardware: each STEP pulse moves it a half '
+                     'step, or a full step that skips the one-coil states, in either direction. Microstepping '
+                     'moves the angle in eighth steps while the total current stays the same.'),
         ]),
         ('fusion', 'Fusing sensors', [
             p('An IMU combines an accelerometer and a gyroscope. The accelerometer measures gravity, so it gives '
@@ -695,7 +676,9 @@ def sections():
             fig(fusion(fused), f'Simulated at 100 Hz with $\\alpha = 0.98$, so $\\tau \\approx 0.5$ s. The '
                 f'accelerometer alone is off by {accel_error:.1f}° RMS; the gyro alone has drifted '
                 f'{gyro_error:.0f}° after ten seconds; fused, the error is {fused_error:.1f}° RMS.'),
-            code(COMPLEMENTARY),
+            code_set('complementary', r'Simulated at 100 Hz with $\alpha = 0.98$, as in the figure, with the '
+                     r"accelerometer's tilt worked out from its two axes by atan2. The noise comes from a fixed "
+                     r'pseudo-random sequence, so every language prints the same numbers.'),
         ]),
         ('kalman', 'The Kalman filter', [
             p('A Kalman filter weighs a prediction against each new measurement by how uncertain each is, and '
@@ -706,7 +689,9 @@ def sections():
             fig(estimate_figure, 'The estimate starts at the first reading, very unsure, and the band narrows as '
                 f'readings arrive, until each new reading moves it about {gain * 100:.0f}% of the way. A larger '
                 '$Q$ follows changes faster but smooths less.'),
-            code(inspect.getsource(kalman)),
+            code_set('kalman', r'The drifting value and gains of the figure. The gain settles where the '
+                     r'steady-state formula says. $Q = 0.1$ follows changes faster but smooths less; this drift '
+                     r'is slow enough that $Q = 0.01$ ends up closer.'),
             p('With several variables, such as position and velocity, the same steps use matrices: $F$ predicts '
               'the next state from the last, $B$ adds the effect of the control input $u$, and $H$ gives what '
               'the sensors would read in a state. A subscript $k|k-1$ marks a prediction for step $k$ made at '
@@ -726,7 +711,9 @@ def sections():
             fig(plan_figure, f'Shaded cells were expanded, in order. Both find a path of {length} steps; A* '
                 f'expanded {astar_count} cells to Dijkstra\'s {dijkstra}, since its guess steers it towards the '
                 f'goal. It still searches the pocket in the wall before it finds the way around.'),
-            code(inspect.getsource(manhattan) + '\n\n' + inspect.getsource(astar)),
+            code_set('astar', 'The grid of the figure, Dijkstra on the left and A* on the right: + marks an '
+                     'expanded cell, * the path. Both find the same length of path; the frontier is ordered by f, '
+                     'then h, then position, so every language expands the cells in the same order.'),
             p('With $h = 0$ the same code is Dijkstra\'s algorithm. Real planners add diagonal moves, costs for '
               'rough ground, and a margin around obstacles for the robot\'s width.'),
             note('Read more, in DOCS → ROBOTICS LIBRARY: <em>A Mathematical Introduction to Robotic '
