@@ -1,10 +1,9 @@
-import inspect
 import math
 import struct
 
 from draw import (Figure, Plot, arrow, begin, chip, circle, dimension, dot, end, flow, ground, line, path, phases,
                   poly, rail, rect, sweep, terminal, text, trace, two, wire)
-from page import code, eq, fig, link, note, p, table
+from page import code_set, eq, fig, link, note, p, table
 
 NAME = '11-badges'
 TITLE = 'Badges and projects'
@@ -325,22 +324,6 @@ def matrix():
     return f
 
 
-SCAN = '''
-/* Rows are outputs, columns inputs with pull-ups; each key's diode
-   points from its column to its row. */
-void scan(uint8_t pressed[ROWS][COLS])
-{
-    for (int r = 0; r < ROWS; r++) {
-        row_low(r);                     /* the other rows float */
-        delay_us(5);                    /* let the lines settle */
-        for (int c = 0; c < COLS; c++)
-            pressed[r][c] = !column_read(c);
-        row_float(r);
-    }
-}
-'''
-
-
 def touch():
     f = Figure(900, 270, 'Charging a touch pad through 1 MΩ, with and without a finger on it')
     plot = Plot(f, 110, 30, 520, 190, (0, 40), (0, 3.6))
@@ -462,9 +445,11 @@ def sections():
                   ['parts over the badge at most 1 mm tall near the connector, 7 mm further out', 'the '
                    'battery sits beneath; the two slots over the USB connectors allow nothing below the board']),
             p('A hexpansion with an I2C EEPROM, at address 0x50 or 0x57, can identify itself and even carry its '
-              'own app. The EEPROM starts with a 32-byte header; this builds one, and is checked against the '
-              'example in the documentation:'),
-            code(inspect.getsource(header)),
+              'own app. The EEPROM starts with a 32-byte header, which the programs below build and check '
+              'against the example in the documentation:'),
+            code_set('header', 'The header of the example in the documentation, built field by field and matching '
+                     'it byte for byte, then read back; one flipped bit changes the checksum. In Verilog the '
+                     'check is hardware that XORs each byte as it is read from the EEPROM.'),
             p('Get a vendor and product ID before shipping one: the documentation explains the shared IDs and '
               'how to flash the EEPROM from a computer with mpremote.'),
         ]),
@@ -479,6 +464,10 @@ def sections():
             p('Each LED is lit for only $1/N$ of the time, so it looks dimmer: drive it harder, within the pin\'s '
               'limits, or use fewer LEDs per group. Keep the supply below twice the LEDs\' forward voltage so '
               'the series paths stay dark.'),
+            code_set('charlieplex', r'The six steps for three pins, then $N = n\,(n - 1)$ and the share of time '
+                     r'each LED is lit in larger groups: beyond about 20 LEDs the peak current outgrows a '
+                     r'pin. In Verilog the scanner is hardware with three-state pins, z for a pin left '
+                     r'floating.'),
         ]),
         ('addressable', 'Addressable LEDs', [
             p('Addressable LEDs, such as the WS2812B, contain a red, green and blue LED and a small controller. '
@@ -494,6 +483,9 @@ def sections():
               'microcontroller does not reliably give: add a 74AHCT125 buffer '
               f'({link("09-interfaces", "levels", "Level shifting")}). Put a large capacitor across the supply '
               'where the power enters, and a 100 nF capacitor at each LED.'),
+            code_set('addressable', 'Orange as 24 bits, green first, and the pulse widths that carry them; then '
+                     'frame time, refresh rate and current at full white. In Verilog the transmitter is '
+                     'hardware, and the testbench decodes the bits by timing the pulses.'),
         ]),
         ('matrix', 'Key matrices', [
             p('Keyboards wire their keys in a grid of rows and columns, so many keys need few pins. The '
@@ -507,7 +499,10 @@ def sections():
               'Debounce every key as in '
               f'{link("09-interfaces", "buttons", "Buttons and debouncing")}. The Communicator hands its '
               'keyboard to a TCA8418, a chip that scans the matrix and reports keys over I2C.'),
-            code(SCAN),
+            code_set('matrix', "Pin counts for a few shapes, then a scan of the figure's matrix with and without "
+                     "diodes: without them, row 1 reads key 1,1 though it is not pressed. In Verilog the "
+                     "scanner is hardware, and the ghost comes from the switches themselves, modelled as "
+                     "bidirectional tranif1 primitives."),
         ]),
         ('touch', 'Touch pads', [
             p('A copper pad under the solder mask makes a touch button with no moving parts. The pad has a few '
@@ -521,6 +516,9 @@ def sections():
             p('Many microcontrollers, the ESP32-S3 among them, have touch inputs that do this in hardware. Make '
               'pads about the size of a fingertip, 10 to 15 mm, keep a gap to the ground pour around them, and '
               'run their tracks short and away from noisy signals.'),
+            code_set('touch', 'Charge times and clock counts for the pad of the figure and three sizes of finger. '
+                     'A threshold of 0.7 of the supply takes longer, and a finger then adds 1.7 times as many '
+                     'counts. In Verilog the timer is hardware that shorts the pad, lets go and counts.'),
         ]),
         ('charging', 'Charging a lithium cell', [
             p('A lithium cell charges at a constant current until it reaches 4.2 V, then at a constant 4.2 V '
@@ -533,6 +531,10 @@ def sections():
             p('Charge small LiPo cells at 0.5C to 1C, never below freezing, and always through a charger IC. '
               'Use protected cells, or add a protection chip, so a short or a flat battery cannot damage the '
               'cell.'),
+            code_set('charging', 'The PROG resistor for a few currents, then a 150 mAh cell charged at 1C in a '
+                     'simple model: constant current for 48 minutes, then constant voltage while the current '
+                     'falls away. A real cell holds the constant-voltage phase longer than this model, which '
+                     'has only a resistance where a real cell also has slow chemistry.'),
         ]),
         ('projects', 'Project ideas', [
             table(['Project', 'What it teaches', 'Chapters'],
