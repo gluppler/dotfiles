@@ -1090,3 +1090,40 @@ back to the source website and can keep the contents offline". The Markdown
 archive moved unchanged to `library/arm-src/archive/`; `library/arm-src/build.py`
 builds the pages in `library/arm-reference/` without the links back to the
 website; `library/arm-src/NOTICE.md` replaces the notice.
+
+### A11 — Library chapters are rewritten from the owner's textbooks in our own words (2026-12-01)
+
+Owner's words, after the textbooks themselves were declined for the repository:
+"unless you can use the books to rewrite it into our own contents", then "for
+the books contents if rewritten as our own, it must retain the full details of
+its contents perfectly. I do not want it to miss out on any single detail".
+
+Chapters are written from the owner's textbooks as original prose, equations,
+worked numbers, figures and code. They are complete on substance: every
+result, condition and method the source covers for that topic. Nothing is
+copied: no text, figures, problems or solutions. Each section cites its sources
+by chapter, section and page. The textbooks themselves stay outside the
+repository.
+
+### A12 — Turnable 3D figures and code in five languages (2026-12-01)
+
+Owner's words: "add multiple perspectives like 3d if applicable for the
+page/reference", then "by 3d i meant like i can drag and move it around to see
+the different angles", "and to also see what each equation, law, or algorithm
+looks like when interpreted on a 3d plane", then "okay so the 3d
+interpretation should only be used if its applicable for that law or equation
+or algorithm" and "the ones with lines and curves and proper angles are really
+good. the ones with the paper folds are not good". On code: "we still dont
+have code examples for all of the electronics guide especially for verilog and
+such for the equations" and "we still missed out on the language examples for
+all of the pages".
+
+* Library pages may carry one inline script, `viewer.js`, which turns 3D
+  figures. The page's security policy allows it by its SHA-256 hash alone; it
+  loads nothing and stores nothing. Every page still reads in full without it.
+  `build.py --check` fails if a page's policy does not match its script.
+* A 3D view is added only where the meaning is a shape in space: rotations,
+  frames, arms, helices, paths, cubes, physical cutaways. Surfaces z = f(x, y)
+  are not used; those equations stay as 2D graphs.
+* Every chapter's equations get worked programs in C, Rust, Go, Python and
+  Verilog that print identical output, checked by `build.py --check-code`.

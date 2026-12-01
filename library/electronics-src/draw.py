@@ -18,6 +18,29 @@ def poly(points):
     return 'M ' + ' L '.join(f'{num(x)} {num(y)}' for x, y in points)
 
 
+def simplify(points, tolerance=0.3):
+    """Drop points that lie within tolerance (user units) of the line through their neighbours
+    (Ramer-Douglas-Peucker), so traced curves stay smooth without thousands of vertices."""
+    if len(points) < 3:
+        return list(points)
+    keep, stack = {0, len(points) - 1}, [(0, len(points) - 1)]
+    while stack:
+        a, b = stack.pop()
+        (ax, ay), (bx, by) = points[a], points[b]
+        dx, dy = bx - ax, by - ay
+        length = math.hypot(dx, dy)
+        worst, index = 0.0, None
+        for i in range(a + 1, b):
+            px, py = points[i]
+            d = abs(dy * (px - ax) - dx * (py - ay)) / length if length else math.hypot(px - ax, py - ay)
+            if d > worst:
+                worst, index = d, i
+        if index is not None and worst > tolerance:
+            keep.add(index)
+            stack += [(a, index), (index, b)]
+    return [points[i] for i in sorted(keep)]
+
+
 def rich(text):
     """SVG text with subscripts and superscripts: _out or _{a b} and ^2 or ^{-1}.
 

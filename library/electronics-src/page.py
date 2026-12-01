@@ -1,14 +1,27 @@
 """Page template and prose helpers for the electronics guide.
 
 Prose is trusted HTML written in the chapters; $...$ marks inline TeX. Pages are
-well-formed XML as well as HTML, carry no scripts, and draw everything inline.
+well-formed XML as well as HTML and draw everything inline. The only script is viewer.js,
+which turns 3D figures; it is inlined, allowed by its hash alone, and every page still
+reads without it.
 """
+import base64
+import contextlib
+import hashlib
+import io
 import re
 from html import escape
+from pathlib import Path
 
 from mathml import tex
 
 KEY = []
+CODES = []
+MODELS = []        # 3D figures on the page being built
+IN3D = {}          # key, or (chapter NAME, key), -> function returning (solid.Model, caption); see in3d.py
+VIEWER = Path(__file__).resolve().parent / 'viewer.js'
+CODE_DIR = Path(__file__).resolve().parent / 'code'
+LANGUAGES = (('c', 'C'), ('rs', 'Rust'), ('go', 'Go'), ('py', 'Python'), ('v', 'Verilog'))
 BOOK = ()
 CURRENT = None
 
@@ -106,6 +119,42 @@ body, pre, kbd, .t { font-variant-ligatures: none; }
 .phase { opacity: 0; }
 .phase.first { opacity: 1; }
 html:has(#still:checked) *, html:has(#still:checked) *::after { animation-play-state: paused !important; }
+.codes { margin: 18px 0; }
+.codes > input, .views > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.codes > label, .views > label { display: inline-block; padding: 3px 12px; margin-right: 4px; border: 1px solid var(--line);
+  border-bottom: 0; font-size: 12px; color: var(--dim); cursor: pointer; }
+.codes > input:checked + label, .views > input:checked + label { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.codes > input:focus-visible + label, .views > input:focus-visible + label { outline: 2px solid var(--fg); outline-offset: 2px; }
+.views > .pane { display: none; border-top: 1px solid var(--line); padding-top: 14px; }
+.views > input:nth-of-type(1):checked ~ .pane:nth-of-type(1) { display: block; }
+.views > input:nth-of-type(2):checked ~ .pane:nth-of-type(2) { display: block; }
+.views > input:nth-of-type(3):checked ~ .pane:nth-of-type(3) { display: block; }
+.views > input:nth-of-type(4):checked ~ .pane:nth-of-type(4) { display: block; }
+.views .v3d { margin: 0; }
+.v3d svg { overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.v3d svg:active { cursor: grabbing; }
+.v3d .labels text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.v3d .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  margin: 8px 0 0; font-size: 12px; color: var(--dim); }
+.v3d .controls .gap { width: 14px; }
+.v3d .controls .hint { margin-left: 8px; }
+.v3d button { font: 12px "Azeret Mono", monospace; background: var(--bg); color: var(--dim); border: 1px solid var(--line);
+  padding: 3px 10px; cursor: pointer; }
+.v3d button:hover { color: var(--fg); border-color: var(--faint); }
+.v3d button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+details.in3d { margin: 2px 0 20px; }
+details.in3d > summary { cursor: pointer; color: var(--dim); font-size: 12.5px; text-align: center; }
+details.in3d > summary:hover { color: var(--fg); }
+details.in3d figure { margin: 10px 0 0; }
+.codes > pre { margin: 0; }
+.codes > pre.pane { display: none; }
+.codes > .label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--dim); margin: 12px 0 4px; }
+.codes > input:nth-of-type(1):checked ~ pre.pane:nth-of-type(1) { display: block; }
+.codes > input:nth-of-type(2):checked ~ pre.pane:nth-of-type(2) { display: block; }
+.codes > input:nth-of-type(3):checked ~ pre.pane:nth-of-type(3) { display: block; }
+.codes > input:nth-of-type(4):checked ~ pre.pane:nth-of-type(4) { display: block; }
+.codes > input:nth-of-type(5):checked ~ pre.pane:nth-of-type(5) { display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 @media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
 '''
@@ -159,17 +208,54 @@ def anchor(key):
 
 
 def eq(source, key=None, why=None):
-    """A displayed equation; key files it on the formula sheet under that name."""
-    attribute = ''
+    """A displayed equation; key files it on the formula sheet under that name and, where in3d.py has
+    one, adds a view of what it looks like in three dimensions, opened on request."""
+    attribute, extra = '', ''
     if key:
         KEY.append((CURRENT, key, source))
         attribute = f' id="{anchor(key)}"'
+        build = IN3D.get((CURRENT.NAME, key)) or IN3D.get(key)
+        if build:
+            shape, caption = build()
+            extra = (f'<details class="in3d"><summary>See it in 3D</summary>'
+                     f'{model(anchor(key) + "-3d", shape, caption, static=False)}</details>')
     note = f'<span class="why">{mathify(why)}</span>' if why else ''
-    return f'<div class="eq"{attribute}>{tex(source, display=True)}{note}</div>'
+    return f'<div class="eq"{attribute}>{tex(source, display=True)}{note}</div>{extra}'
+
+
+def model(key, shape, caption=None, static=True):
+    """A 3D figure the reader can turn (a solid.Model). static draws it in the page too, for reading
+    without the script; caption is left out when the figure sits in a views() tab with its own."""
+    MODELS.append(key)
+    ident = f'm-{key}'
+    note = f'<figcaption>{mathify(caption)}</figcaption>' if caption else ''
+    return (f'<figure class="v3d" id="{ident}">{shape.svg(ident, static)}'
+            f'<script type="application/json">{shape.data()}</script>{note}</figure>')
+
+
+def viewer():
+    """The script element for 3D figures and its hash for the security policy."""
+    script = '//<![CDATA[\n' + VIEWER.read_text(encoding='utf-8') + '//]]>'
+    digest = base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode('ascii')
+    return f'<script>{script}</script>', f" script-src 'sha256-{digest}';"
 
 
 def fig(figure, caption):
     return f'<figure>{figure.svg()}<figcaption>{mathify(caption)}</figcaption></figure>'
+
+
+def views(key, panes, caption):
+    """One subject drawn several ways, such as in 3D, in section and as a graph, shown as tabs.
+
+    panes is a list of (tab label, figure); the first is shown until another tab is chosen. A figure
+    that is a solid.Model becomes a 3D view the reader can turn.
+    """
+    group = f'view-{key}'
+    tabs = ''.join(f'<input type="radio" name="{group}" id="{group}-{k}"' + (' checked="checked"' if k == 0 else '') +
+                   f'/><label for="{group}-{k}">{escape(label)}</label>' for k, (label, _) in enumerate(panes))
+    body = ''.join(f'<div class="pane">{model(f"{key}-{k}", figure) if hasattr(figure, "data") else figure.svg()}</div>'
+                   for k, (_, figure) in enumerate(panes))
+    return f'<figure class="views" id="{group}">{tabs}{body}<figcaption>{mathify(caption)}</figcaption></figure>'
 
 
 def table(head, *rows, wide=False):
@@ -181,6 +267,34 @@ def table(head, *rows, wide=False):
 
 def code(source):
     return f'<pre><code>{escape(source.strip(chr(10)))}</code></pre>'
+
+
+def code_set(key, caption=None):
+    """One program in several languages, read from code/<chapter>/<key>.<ext>, shown as tabs.
+
+    The Python version runs while the page is built and its output is printed under
+    the tabs; build.py --check-code compiles and runs every version and checks that
+    each prints exactly the same.
+    """
+    folder = CODE_DIR / CURRENT.NAME
+    samples = [(ext, name, (folder / f'{key}.{ext}').read_text(encoding='utf-8'))
+               for ext, name in LANGUAGES if (folder / f'{key}.{ext}').exists()]
+    if not any(ext == 'py' for ext, _, _ in samples):
+        raise ValueError(f'{CURRENT.NAME}/{key}: a Python version is required')
+    source = next(text for ext, _, text in samples if ext == 'py')
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        exec(compile(source, str(folder / f'{key}.py'), 'exec'), {'__name__': '__main__'})
+    output = buffer.getvalue()
+    CODES.append((CURRENT, key, folder, [ext for ext, _, _ in samples], output))
+    group = f'code-{key}'
+    tabs = ''.join(f'<input type="radio" name="{group}" id="{group}-{ext}"' +
+                   (' checked="checked"' if k == 0 else '') + f'/><label for="{group}-{ext}">{name}</label>'
+                   for k, (ext, name, _) in enumerate(samples))
+    panes = ''.join(f'<pre class="pane"><code>{escape(text.strip(chr(10)))}</code></pre>' for _, _, text in samples)
+    words = f'<p class="label">{mathify(caption)}</p>' if caption else ''
+    return (f'<div class="codes" id="{group}">{tabs}{panes}<p class="label">Output, the same from every '
+            f'language</p><pre class="out"><code>{escape(output.rstrip())}</code></pre>{words}</div>')
 
 
 def note(*paragraphs):
@@ -215,7 +329,9 @@ def render(chapter, index, chapters):
     """One chapter as a complete page."""
     global BOOK, CURRENT
     BOOK, CURRENT = chapters, chapter
+    MODELS.clear()
     sections = chapter.sections()
+    script, policy = viewer() if MODELS else ('', '')
     toc = ''.join(f'<li><a href="#{sid}">{mathify(title)}</a></li>' for sid, title, _ in sections)
     body = ''.join(f'<section id="{sid}"><h2>{mathify(title)}</h2>{"".join(parts)}</section>'
                    for sid, title, parts in sections)
@@ -237,7 +353,7 @@ def render(chapter, index, chapters):
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';{policy} base-uri 'none'; form-action 'none'"/>
 <title>{escape(chapter.TITLE)}</title>
 <style>{CSS}</style>
 </head>
@@ -250,6 +366,7 @@ def render(chapter, index, chapters):
 {body}
 {pager}
 </main>
+{script}
 </body>
 </html>
 '''

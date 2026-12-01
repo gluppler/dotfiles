@@ -11,7 +11,7 @@ configuration.
 
 | Path | Contents | License |
 | --- | --- | --- |
-| `electronics/` | Illustrated, animated electronics guide in 13 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, and a formula sheet. Pages link only to each other and load nothing from the network. | Project-authored |
+| `electronics/` | Illustrated, animated electronics guide in 14 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, and a formula sheet. Some figures turn in 3D with the mouse, a finger or the arrow keys, using one inline script allowed by its hash; every page reads without it. Pages link only to each other and load nothing from the network. | Project-authored |
 | `electronics-src/` | Python generator for `electronics/` (standard library only). `runtime.js` and `expr.py` are the unfinished practice layer. | Project-authored |
 | `reference/` | Language and tool notes with example templates: assembly, C, C++, Go, Python, Rust, shell, Zephyr, vis, and embedded development. Some mention FreeBSD paths and the old `nostromo-docs` command. | Project-authored |
 | `arm-reference/` | Jon's Arm Reference, version 2026.09: every Armv8-A and Armv9-A instruction (base, SIMD and floating point, SVE, SME) and system register, as 4,285 pages in the guide's look. Open `arm-reference/index.html`. Built from the Markdown archive in `arm-src/` by `arm-src/build.py`; see `arm-src/NOTICE.md`. | Arm Limited's copyright, no licence; included by owner decision (charter A10) |

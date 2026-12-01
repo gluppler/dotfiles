@@ -27,8 +27,8 @@ OPERATORS = {
     'lvert': '|', 'rvert': '|',
 }
 IDENTIFIERS = {'infty': '∞', 'partial': '∂', 'nabla': '∇', 'emptyset': '∅', 'ell': 'ℓ', 'hbar': 'ℏ',
-               'degree': '°', 'ohm': 'Ω', 'Re': 'Re', 'Im': 'Im'}
-FUNCTIONS = ('sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh', 'ln', 'log',
+               'degree': '°', 'ohm': 'Ω', 'Re': 'Re', 'Im': 'Im', 'prime': '′'}
+FUNCTIONS = ('sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh', 'coth', 'ln', 'log',
              'exp', 'max', 'min', 'det', 'arg', 'sgn', 'atan2', 'rank', 'tr', 'diag')
 LIMITS = ('lim', 'argmin', 'argmax')
 LARGE = {'sum': '∑', 'prod': '∏', 'int': '∫', 'oint': '∮', 'iint': '∬'}

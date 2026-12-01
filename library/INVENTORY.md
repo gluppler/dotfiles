@@ -80,7 +80,7 @@ file. Nothing has been built; these are claims about the package definitions.
 | 3 Quizzes, tests, exams with hints | Not started; the page CSP blocks the script |
 | 4 Code in C/C++, Rust, Go, Assembly, Verilog | Not started (guide code is Python and C) |
 | 5 Rustlings and Golings format | Sources pinned; library exercises in their format not started |
-| 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Missing, including the "black magic" of high-speed and RF design (signal integrity, transmission lines; confirmed by the owner 2026-12-01) |
+| 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Transmission lines written (electronics chapter 13). Still missing: Smith chart, RF, electromagnetism, FPGAs, signal integrity beyond lines |
 | 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Missing |
 | 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added |
 | 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`, built. The others are not built or opened yet |
