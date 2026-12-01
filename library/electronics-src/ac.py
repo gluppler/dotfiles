@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, arrow, begin, bjt, circle, dot, end, flow, flow_by, ground, keyframes, line, poly,
                   phases, rail, sampled, sweep, terminal, text, travel, two, wire)
-from page import eq, fig, note, p, table
+from page import code_set, eq, fig, note, p, table
 
 NAME = '03-ac'
 TITLE = 'Capacitors, inductors and AC'
@@ -325,6 +325,8 @@ def sections():
               'series they combine like resistors in parallel.'),
             eq(r'C_{par} = C_1 + C_2 \qquad \frac{1}{C_{ser}} = \frac{1}{C_1} + \frac{1}{C_2}',
                'Capacitors combined'),
+            code_set('capacitor', 'A fast edge needs a large current, which is why decoupling capacitors sit beside '
+                     'the chip; board planes form a capacitor of their own.'),
         ]),
         ('rc', 'Charging and the time constant', [
             fig(charging(), 'In position 1 the source charges C through R: the current, and the dots, start '
@@ -339,6 +341,8 @@ def sections():
                   ['$4\\tau$', '98.2%', '1.8%'], ['$5\\tau$', '99.3%', '0.7%']),
             p('After five time constants a capacitor counts as full or empty. RC delays debounce buttons, hold a '
               'chip in reset while its supply settles, and set the timing of oscillators.'),
+            code_set('rc', 'The table above, computed, and the time to reach a threshold: '
+                     r'$t = -\tau \ln(1 - v_{th}/V)$.'),
         ]),
         ('inductors', 'Inductors', [
             p('An inductor stores energy in the magnetic field of its current, and resists any change in that '
@@ -355,6 +359,8 @@ def sections():
               'turns and transforms impedance by its square:'),
             eq(r'\frac{V_s}{V_p} = \frac{N_s}{N_p} = \frac{I_p}{I_s} \qquad Z_{in} = \left(\frac{N_p}{N_s}\right)^2 '
                r'Z_L', 'Transformer'),
+            code_set('inductor', 'Stopping a coil\'s current in a microsecond gives a kilovolt spike, the reason for '
+                     'the flyback diode.'),
         ]),
         ('sines', 'Sine waves', [
             p('Any steady AC signal is built from sine waves, and linear circuits keep their shape, changing only '
@@ -366,6 +372,8 @@ def sections():
               'RMS peaks at 325 V.'),
             eq(r'V_{rms} = \sqrt{\frac{1}{T}\int_0^T v^2\,dt} = \frac{V_p}{\sqrt{2}} \qquad V_{pp} = 2 V_p',
                'RMS of a sine'),
+            code_set('sine', 'RMS by its definition, the square root of the mean square, for three wave shapes. A '
+                     'square wave\'s RMS equals its peak; a triangle\'s is $1/\\sqrt{3}$ of it.'),
         ]),
         ('impedance', 'Phasors and impedance', [
             p('Euler\'s formula turns the rotating arrow into a complex number. Each sine of one frequency becomes '
@@ -383,6 +391,9 @@ def sections():
                 'flows most while the voltage changes fastest. An inductor\'s current peaks a quarter cycle after.'),
             p('Series and parallel rules, dividers, node analysis and Thévenin all work unchanged with impedances, '
               'calculated in complex numbers.'),
+            code_set('phasor', 'Twenty terms of the power series of $e^{j\\theta}$ already match the cosine and sine to '
+                     'six places. In the series RLC the capacitor dominates at low frequency (negative angle) and the '
+                     'inductor at high frequency (positive angle).'),
         ]),
         ('filters', 'RC filters and Bode plots', [
             p('An RC divider whose lower arm is a capacitor passes slow signals and shorts fast ones to ground: a '
@@ -400,6 +411,8 @@ def sections():
             p('Decibels compare two levels on a log scale; a voltage ratio uses 20 log, a power ratio 10 log, so '
               'both give the same number. −3 dB is a voltage ratio of 0.707, −20 dB of 0.1.'),
             eq(r'\mathrm{dB} = 20 \log_{10}\frac{V_2}{V_1} = 10 \log_{10}\frac{P_2}{P_1}', 'Decibels'),
+            code_set('filter', 'At the corner both filters are 3 dB down and 45° shifted; a decade away the gain '
+                     'changes by 20 dB.'),
         ]),
         ('resonance', 'Second-order circuits and resonance', [
             p('A capacitor and an inductor together pass energy back and forth: the capacitor\'s charge drives a '
@@ -418,6 +431,7 @@ def sections():
               'current peaks there. The higher the $Q$, the narrower the peak; its width between the −3 dB points '
               'is $f_0 / Q$. Radios tune this way.'),
             fig(resonance(), 'Current against frequency for $Q$ of 1, 3 and 10.'),
+            code_set('resonance', 'One LC pair with four resistances: $R = 2\\sqrt{L/C}$ is critical damping.'),
         ]),
         ('power', 'Power in AC circuits', [
             p('With voltage and current out of phase, part of the energy only sloshes back and forth. The average, '
@@ -427,6 +441,8 @@ def sections():
                'AC power'),
             p('The power factor $\\cos\\varphi$ is 1 for a resistor and 0 for an ideal capacitor or inductor. '
               'Units: watts for $P$, volt-amperes reactive for $Q$, volt-amperes for $S$.'),
+            code_set('power', 'A capacitor across an inductive load supplies its reactive power locally, so the '
+                     'line carries only the current the real power needs.'),
             note('Read more: MIT 6.002 lectures 12 to 18 (first- and second-order circuits, sinusoidal steady '
                  'state, impedance, filters) and <em>Lessons in Electric Circuits II: AC</em>, in DOCS → CIRCUITS '
                  'LIBRARY.'),

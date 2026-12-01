@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, current, dot, flow, ground, keyframes, line, path, rail, rect, terminal, text,
                   travel, two, wire)
-from page import code, eq, fig, h3, note, ol, p
+from page import code_set, eq, fig, h3, note, ol, p
 
 NAME = '02-dc'
 TITLE = 'DC circuits and their laws'
@@ -285,58 +285,6 @@ def nodal_circuit():
     return f
 
 
-NODAL = '''
-def solve(A, b):
-    """Gaussian elimination with partial pivoting."""
-    n = len(b)
-    M = [row[:] + [b[r]] for r, row in enumerate(A)]
-    for c in range(n):
-        top = max(range(c, n), key=lambda r: abs(M[r][c]))
-        M[c], M[top] = M[top], M[c]
-        for r in range(c + 1, n):
-            k = M[r][c] / M[c][c]
-            for j in range(c, n + 1):
-                M[r][j] -= k * M[c][j]
-    x = [0.0] * n
-    for r in reversed(range(n)):
-        x[r] = (M[r][n] - sum(M[r][j] * x[j] for j in range(r + 1, n))) / M[r][r]
-    return x
-
-
-def nodal(nodes, resistors, sources):
-    """Node voltages. Resistors are (a, b, ohms); current sources are
-    (a, b, amps) pushing current from node a to node b. Node 0 is ground."""
-    G = [[0.0] * nodes for _ in range(nodes)]
-    i = [0.0] * nodes
-    for a, b, ohms in resistors:
-        g = 1 / ohms
-        for n in (a, b):
-            if n:
-                G[n - 1][n - 1] += g
-        if a and b:
-            G[a - 1][b - 1] -= g
-            G[b - 1][a - 1] -= g
-    for a, b, amps in sources:
-        if a:
-            i[a - 1] -= amps
-        if b:
-            i[b - 1] += amps
-    return solve(G, i)
-
-
-print(nodal(2, [(1, 0, 1e3), (1, 2, 1e3), (2, 0, 2e3)], [(0, 1, 1e-3)]))
-'''
-
-
-def nodal_result():
-    """Run the listing so the page shows what it really prints."""
-    lines = []
-    exec(NODAL.replace('print(', 'lines.append('), {'lines': lines})
-    v1, v2 = lines[0]
-    assert abs(v1 - 0.75) < 1e-12 and abs(v2 - 0.5) < 1e-12, lines
-    return f'[{v1:g}, {v2:g}]'
-
-
 def maximum_power():
     f = Figure(600, 280, 'Load power and efficiency against load resistance')
     plot = Plot(f, 80, 40, 400, 190, (0.1, 10), (0, 1.05), xlog=True)
@@ -386,6 +334,7 @@ def sections():
             p('A battery\'s capacity is given as charge, in milliampere-hours. Multiplying by its voltage gives '
               'energy: a 2000 mAh cell at 3.7 V holds 7.4 Wh. At a steady 50 mA it lasts about 40 hours.'),
             eq(r't \approx \frac{Q}{I_{avg}} \qquad E = Q\,V', 'Battery runtime and energy'),
+            code_set('quantities'),
         ]),
         ('ohm', "Ohm's law", [
             p('In a resistor the current is proportional to the voltage across it. The constant is the resistance; '
@@ -401,6 +350,8 @@ def sections():
               'copper\'s resistivity $\\rho$ is $1.68 \\times 10^{-8}$ Ω·m, which matters for long wires and '
               'thin board traces.'),
             eq(r'R = \rho\,\frac{L}{A}', 'Resistance of a conductor'),
+            code_set('ohm', 'A resistor\'s power rating must exceed the power it takes; the three forms of the power '
+                     'law agree; thin wire and board traces have resistance worth counting.'),
         ]),
         ('kcl', "Kirchhoff's current law", [
             p('Charge is conserved and cannot pile up in a wire, so whatever flows into a node flows out. Counting '
@@ -418,6 +369,7 @@ def sections():
                 r'current $I = 1.5\,\mathrm{mA}$, and the walk ends back at 0 V: $9 - 1.5 - 3 - 4.5 = 0$.'),
             p('The wires are flat on the graph: an ideal wire has no resistance, so no voltage across it, and every '
               'point of one node sits at one potential.'),
+            code_set('kirchhoff', 'The same node and loop as the figures, checked by adding up.'),
         ]),
         ('combining', 'Series and parallel', [
             fig(series_parallel(), 'Series parts share one current; parallel parts share one voltage.'),
@@ -444,6 +396,8 @@ def sections():
             eq(r'I_1 = I\,\frac{R_2}{R_1 + R_2} \qquad I_2 = I\,\frac{R_1}{R_1 + R_2}', 'Current divider'),
             fig(current_divider(), 'Three milliamperes split: two through the 1 kΩ branch, one through the 2 kΩ '
                 'branch, and they join again below.'),
+            code_set('combine', 'The lithium-cell divider under three loads: 1 MΩ, ten times $R_2$, costs 5%; a load '
+                     'equal to $R_2$ costs a third.'),
         ]),
         ('equivalents', 'Thévenin and Norton equivalents', [
             p('Seen from two terminals, any network of resistors and sources behaves exactly like one voltage '
@@ -493,8 +447,9 @@ def sections():
             p('A program builds $G$ by <em>stamping</em> each part into it: a resistor between nodes $a$ and $b$ '
               'adds its conductance to two diagonal entries and subtracts it from the two entries that join them. '
               'Gaussian elimination then solves the system.'),
-            code(NODAL),
-            p(f'Run, it prints <code>{nodal_result()}</code>. Voltage sources need one extra unknown each, their '
+            code_set('nodal', 'The circuit above, then a bridge of five resistors that no divider rule solves. '
+                     'Each resistor\'s current is printed so Kirchhoff\'s current law can be checked at every node.'),
+            p('Voltage sources need one extra unknown each, their '
               'current, which gives <em>modified</em> node analysis: the form inside SPICE.'),
         ]),
         ('power', 'Maximum power transfer', [
@@ -514,6 +469,8 @@ def sections():
             p('Measure $V_{oc}$ with no load, then the voltage $V$ at a known current: '
               '$R_{int} = (V_{oc} - V)/I$. Coin cells have high internal resistance, so a radio burst of tens of '
               'milliamperes sags their voltage; a capacitor across the cell supplies the burst instead.'),
+            code_set('thevenin', 'The Thévenin example above, a sweep of loads through maximum power transfer, and '
+                     'two real cells.'),
             note('Read more: ' + "MIT 6.002 lectures 2 and 3 (KVL, KCL, node analysis, superposition, Thévenin and "
                  'Norton) and <em>Lessons in Electric Circuits I: DC</em>, in DOCS → CIRCUITS LIBRARY.'),
         ]),

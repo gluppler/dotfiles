@@ -3,7 +3,7 @@ import random
 
 from draw import (Figure, Plot, begin, bjt, circle, dot, end, flow, flow_by, ground, line, mosfet, num, phases,
                   poly, rail, rect, sweep, terminal, text, two, wire)
-from page import eq, fig, note, p, table
+from page import code_set, eq, fig, note, p, table
 
 NAME = '04-semiconductors'
 TITLE = 'Diodes and transistors'
@@ -375,6 +375,8 @@ def sections():
             eq(r'\Delta V \approx \frac{I}{2 f C}', 'Rectifier ripple'),
             fig(ripple(), 'Dashed: the rectified sine. Solid: across the capacitor, recharged at each peak and '
                 'sagging between them.'),
+            code_set('diode', 'Each tenfold rise in current costs only about 0.1 V more, so a silicon diode sits near '
+                     '0.6 to 0.7 V over a wide range. LED resistors are rounded up to a standard value.'),
         ]),
         ('bjt', 'Bipolar transistors', [
             p('In an NPN transistor a small current into the base lets a current $\\beta$ times larger, '
@@ -394,6 +396,8 @@ def sections():
               'the change of collector current per volt at the base, sets the gain of a common-emitter stage '
               'with collector resistor $R_C$:'),
             eq(r'g_m = \frac{I_C}{V_T} \qquad A_v \approx -g_m R_C', 'BJT gain'),
+            code_set('bjt', 'The switch drawn above, and three common-emitter stages biased so half the supply is '
+                     r'across $R_C$: their gain is the same, $-2.5\,\mathrm{V}/V_T$.'),
         ]),
         ('mosfet', 'MOSFETs', [
             p('A MOSFET\'s gate is insulated: it draws no steady current, only a burst to charge its '
@@ -427,6 +431,8 @@ def sections():
               'at low voltages:'),
             eq(r'P = \alpha\, C\, V_{DD}^2\, f', 'CMOS switching power', r'$\alpha$: the fraction of nodes '
                'switching each cycle'),
+            code_set('mosfet', 'Below threshold the transistor is off; just above zero drain voltage it is a resistor '
+                     'that falls as the gate rises; past $v_{GS} - V_{th}$ the current stops growing.'),
         ]),
         ('hbridge', 'The H-bridge', [
             p('Four switches around a motor let current go through it either way, so it can turn both ways. '
