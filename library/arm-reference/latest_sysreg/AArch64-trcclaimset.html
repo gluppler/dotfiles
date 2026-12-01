@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>TRCCLAIMSET — Trace Claim Tag Set Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-trcclaimclr.html">← previous</a><a href="AArch64-trccntctlrn.html">next →</a></header>
+<main>
+<h1>TRCCLAIMSET — Trace Claim Tag Set Register</h1>
+
+<p>In conjunction with <a href="AArch64-trcclaimclr.html">TRCCLAIMCLR</a>, provides Claim Tag bits that can be separately set and cleared to indicate whether functionality is in use by a debug agent.</p><p>For additional information, see the CoreSight Architecture Specification.</p><h3 id="configuration">Configuration</h3><p>AArch64 System register TRCCLAIMSET bits [63:0] are architecturally mapped to AArch64 System register <a href="AArch64-trcclaimclr.html">TRCCLAIMCLR[63:0]</a>.</p><p>AArch64 System register TRCCLAIMSET bits [31:0] are architecturally mapped to External register <a href="ext-trcclaimset.html">TRCCLAIMSET[31:0]</a>.</p><p>AArch64 System register TRCCLAIMSET bits [31:0] are architecturally mapped to External register <a href="ext-trcclaimclr.html">TRCCLAIMCLR[31:0]</a>.</p><p>This register is present only when FEAT_ETE is implemented and System register access to the trace unit registers is implemented. Otherwise, direct accesses to TRCCLAIMSET are <strong>UNDEFINED</strong>.</p><p>The number of claim tag bits implemented is <strong>IMPLEMENTATION DEFINED</strong>. Arm recommends that implementations support a minimum of four claim tag bits, that is, SET[3:0] reads as <code>0b1111</code>.</p><h3 id="attributes">Attributes</h3><p>TRCCLAIMSET is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31]</code></td><td>SET[31]</td></tr><tr><td><code>[30]</code></td><td>SET[30]</td></tr><tr><td><code>[29]</code></td><td>SET[29]</td></tr><tr><td><code>[28]</code></td><td>SET[28]</td></tr><tr><td><code>[27]</code></td><td>SET[27]</td></tr><tr><td><code>[26]</code></td><td>SET[26]</td></tr><tr><td><code>[25]</code></td><td>SET[25]</td></tr><tr><td><code>[24]</code></td><td>SET[24]</td></tr><tr><td><code>[23]</code></td><td>SET[23]</td></tr><tr><td><code>[22]</code></td><td>SET[22]</td></tr><tr><td><code>[21]</code></td><td>SET[21]</td></tr><tr><td><code>[20]</code></td><td>SET[20]</td></tr><tr><td><code>[19]</code></td><td>SET[19]</td></tr><tr><td><code>[18]</code></td><td>SET[18]</td></tr><tr><td><code>[17]</code></td><td>SET[17]</td></tr><tr><td><code>[16]</code></td><td>SET[16]</td></tr><tr><td><code>[15]</code></td><td>SET[15]</td></tr><tr><td><code>[14]</code></td><td>SET[14]</td></tr><tr><td><code>[13]</code></td><td>SET[13]</td></tr><tr><td><code>[12]</code></td><td>SET[12]</td></tr><tr><td><code>[11]</code></td><td>SET[11]</td></tr><tr><td><code>[10]</code></td><td>SET[10]</td></tr><tr><td><code>[9]</code></td><td>SET[9]</td></tr><tr><td><code>[8]</code></td><td>SET[8]</td></tr><tr><td><code>[7]</code></td><td>SET[7]</td></tr><tr><td><code>[6]</code></td><td>SET[6]</td></tr><tr><td><code>[5]</code></td><td>SET[5]</td></tr><tr><td><code>[4]</code></td><td>SET[4]</td></tr><tr><td><code>[3]</code></td><td>SET[3]</td></tr><tr><td><code>[2]</code></td><td>SET[2]</td></tr><tr><td><code>[1]</code></td><td>SET[1]</td></tr><tr><td><code>[0]</code></td><td>SET[0]</td></tr></tbody></table></div><h4 id="bits-63-32">Bits [63:32]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="set-m-bit-m-for-m-31-to-0">SET[&lt;m&gt;], bit [m], for m = 31 to 0</h4><p>Claim Tag Set. Indicates whether Claim Tag bit &lt;m&gt; is implemented, and is used to set Claim Tag bit &lt;m&gt; to 1.</p><div class="wide"><table><thead><tr><th>SET[&lt;m&gt;]</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>On a read: Claim Tag bit &lt;m&gt; is not implemented.<br/>On a write: Ignored.</td></tr><tr><td>0b1</td><td>On a read: Claim Tag bit &lt;m&gt; is implemented.<br/>On a write: Set Claim Tag bit &lt;m&gt; to 1.</td></tr></tbody></table></div><p>Accessing this field has the following behavior:</p><ul><li>When m &gt;= NUM_TRC_CLAIM_TAGS, access to this field is <strong>RAZ/WI</strong>.</li><li>Otherwise, access to this field is <strong>RAO/W1S</strong>.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, TRCCLAIMSET</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b001, CRn = 0b0111, CRm = 0b1000, op2 = 0b110)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_ETE) &amp;&amp; IsFeatureImplemented(FEAT_TRC_SR)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().TTA == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if CPACR_EL1().TTA == '1' then
+        AArch64_SystemAccessTrap(EL1, 0x18);
+    elsif EL2Enabled() &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H0.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H1.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGRTR_EL2().TRCCLAIM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().TTA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif IsFeatureImplemented(FEAT_TRBE_EXT) &amp;&amp; OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR2().TTA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        X{64}(t) = TRCCLAIMSET();
+    end;
+elsif PSTATE.EL == EL2 then
+    if !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H0.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H1.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().TTA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif IsFeatureImplemented(FEAT_TRBE_EXT) &amp;&amp; OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR2().TTA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        X{64}(t) = TRCCLAIMSET();
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPTR_EL3().TTA == '1' then
+        AArch64_SystemAccessTrap(EL3, 0x18);
+    elsif IsFeatureImplemented(FEAT_TRBE_EXT) &amp;&amp; OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR2().TTA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        X{64}(t) = TRCCLAIMSET();
+    end;
+end;</code></pre><pre class="asm"><code>MSR TRCCLAIMSET, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b001, CRn = 0b0111, CRm = 0b1000, op2 = 0b110)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_ETE) &amp;&amp; IsFeatureImplemented(FEAT_TRC_SR)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().TTA == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if CPACR_EL1().TTA == '1' then
+        AArch64_SystemAccessTrap(EL1, 0x18);
+    elsif EL2Enabled() &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H0.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H1.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGWTR_EL2().TRCCLAIM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().TTA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif IsFeatureImplemented(FEAT_TRBE_EXT) &amp;&amp; OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR2().TTA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        Write_TRCCLAIMSET(X{64}(t));
+    end;
+elsif PSTATE.EL == EL2 then
+    if !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H0.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().E2H1.TTA == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().TTA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif IsFeatureImplemented(FEAT_TRBE_EXT) &amp;&amp; OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR2().TTA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        Write_TRCCLAIMSET(X{64}(t));
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPTR_EL3().TTA == '1' then
+        AArch64_SystemAccessTrap(EL3, 0x18);
+    elsif IsFeatureImplemented(FEAT_TRBE_EXT) &amp;&amp; OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR2().TTA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        Write_TRCCLAIMSET(X{64}(t));
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch64-trcclaimclr.html">← TRCCLAIMCLR — Trace Claim Tag Clear Register</a><a href="AArch64-trccntctlrn.html">TRCCNTCTLR&lt;n&gt;, n = 0 - 3 — Trace Counter Control Register &lt;n&gt; →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

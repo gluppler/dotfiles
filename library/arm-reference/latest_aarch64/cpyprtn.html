@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>CPYPRTN, CPYMRTN, CPYERTN — Memory copy, reads unprivileged, reads and writes non-temporal</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="index.html">Base instructions</a><span class="grow"></span><a href="cpyprt.html">← previous</a><a href="cpyprtrn.html">next →</a></header>
+<main>
+<h1>CPYPRTN, CPYMRTN, CPYERTN — Memory copy, reads unprivileged, reads and writes non-temporal</h1>
+
+<p>These instructions copy a requested number of bytes in memory from a source address to a destination address. The prologue, main, and epilogue instructions are expected to be run in succession and to appear consecutively in memory: CPYPRTN, then CPYMRTN, and then CPYERTN.</p><p>CPYPRTN performs some preconditioning of the arguments suitable for using the CPYMRTN instruction, and copies an <strong>IMPLEMENTATION DEFINED</strong> portion of the requested number of bytes. CPYMRTN copies a further <strong>IMPLEMENTATION DEFINED</strong> portion of the remaining bytes. CPYERTN copies any final remaining bytes.</p><div class="note"><p class="label">Note</p><p>The ability to copy an <strong>IMPLEMENTATION DEFINED</strong> number of bytes allows an implementation to optimize how the bytes being copied are divided between the different instructions.</p></div><p>For more information on exceptions specific to memory copy instructions, see <em>Memory Copy and Memory Set exceptions</em>.</p><p>The architecture supports two algorithms for the memory copy: option A and option B. Which algorithm is used is <strong>IMPLEMENTATION DEFINED</strong>.</p><div class="note"><p class="label">Note</p><p>Portable software should not assume that the choice of algorithm is constant.</p></div><p>For CPYPRTN:</p><ul><li>If Xn[63:55] != '000000000', the copy size Xn is saturated to 0x007FFFFFFFFFFFFF.</li><li>After saturation is performed, the direction of the memory copy is based on the following: If (Xs[55:0] &gt; Xd[55:0]) and (Xd[55:0] + saturated copy size) &gt; Xs[55:0], then the direction is forward. If (Xs[55:0] &lt; Xd[55:0]) and (Xs[55:0] + saturated copy size) &gt; Xd[55:0], then the direction is backward. Otherwise, the direction is an <strong>IMPLEMENTATION DEFINED</strong> choice between forward and backward.</li></ul><p>On completion of CPYPRTN, option A:</p><ul><li>PSTATE.{N,Z,C,V} are set to {0,0,0,0}.</li><li>If the copy is in the forward direction, then:<ul><li>Xn holds -1 times the number of bytes in the saturated copy size remaining to be copied.</li><li>Xs holds the original Xs + saturated copy size.</li><li>Xd holds the original Xd + saturated copy size.</li></ul></li><li>If the copy is in the backward direction, then:<ul><li>Xn holds the number of bytes in the saturated copy size remaining to be copied.</li><li>Xs and Xd are unchanged.</li></ul></li></ul><p>On completion of CPYPRTN, option B:</p><ul><li>If the copy is in the forward direction, then:<ul><li>Xn holds the number of bytes in the saturated copy size remaining to be copied.</li><li>Xs holds the lowest address that has not been copied from.</li><li>Xd holds the lowest address that has not been copied to.</li><li>PSTATE.{N,Z,C,V} are set to {0,0,1,0}.</li></ul></li><li>If the copy is in the backward direction, then:<ul><li>Xn holds the number of bytes in the saturated copy size remaining to be copied.</li><li>Xs holds the highest address that has not been copied from + 1.</li><li>Xd holds the highest address that has not been copied to + 1.</li><li>PSTATE.{N,Z,C,V} are set to {1,0,1,0}.</li></ul></li></ul><p>For CPYMRTN, option A, when PSTATE.C = 0:</p><ul><li>Xn holds a signed 64-bit integer.</li><li>If the copy is in the forward direction (Xn holds a negative number), then:<ul><li>Xn holds -1 times the number of bytes remaining to be copied.</li><li>Xs holds the lowest address to be copied from - Xn.</li><li>Xd holds the lowest address to be copied to - Xn.</li><li>On completion of the instruction, Xn holds -1 times the number of bytes remaining to be copied.</li></ul></li><li>If the copy is in the backward direction (Xn holds a positive number), then:<ul><li>Xn holds the number of bytes remaining to be copied.</li><li>Xs holds the highest address to be copied from + 1 - Xn.</li><li>Xd holds the highest address to be copied to + 1 - Xn.</li><li>On completion of the instruction, Xn holds the number of bytes remaining to be copied.</li></ul></li></ul><p>For CPYMRTN, option B, when PSTATE.C = 1:</p><ul><li>Xn holds the number of bytes remaining to be copied.</li><li>If the copy is in the forward direction (PSTATE.N == 0), then:<ul><li>Xs holds the lowest address to be copied from.</li><li>Xd holds the lowest address to be copied to.</li><li>On completion of the instruction:<ul><li>Xn holds the number of bytes remaining to be copied.</li><li>Xs holds the lowest address that has not been copied from.</li><li>Xd holds the lowest address that has not been copied to.</li></ul></li></ul></li><li>If the copy is in the backward direction (PSTATE.N == 1), then:<ul><li>Xs holds the highest address to be copied from + 1.</li><li>Xd holds the highest address to be copied to + 1.</li><li>On completion of the instruction:<ul><li>Xn holds the number of bytes remaining to be copied.</li><li>Xs holds the highest address that has not been copied from + 1.</li><li>Xd holds the highest address that has not been copied to + 1.</li></ul></li></ul></li></ul><p>For CPYERTN, option A, when PSTATE.C = 0:</p><ul><li>Xn holds a signed 64-bit integer.</li><li>If the copy is in the forward direction (Xn holds a negative number), then:<ul><li>Xn holds -1 times the number of bytes remaining to be copied.</li><li>Xs holds the lowest address to be copied from - Xn.</li><li>Xd holds the lowest address to be copied to - Xn.</li></ul></li><li>If the copy is in the backward direction (Xn holds a positive number), then:<ul><li>Xn holds the number of bytes remaining to be copied.</li><li>Xs holds the highest address to be copied from + 1 - Xn.</li><li>Xd holds the highest address to be copied to + 1 - Xn.</li></ul></li><li>On completion of the instruction:<ul><li>Xn holds 0.</li><li>Xs holds an <strong>IMPLEMENTATION SPECIFIC</strong> value in the range with bounds:<ul><li>The lowest address that has been copied from.</li><li>The highest address that has been copied from + 1.</li></ul></li><li>Xd holds an <strong>IMPLEMENTATION SPECIFIC</strong> value in the range with bounds:<ul><li>The lowest address that has been copied to.</li><li>The highest address that has not been copied to + 1.</li></ul></li></ul></li></ul><p>For CPYERTN, option B, when PSTATE.C = 1:</p><ul><li>Xn holds the number of bytes remaining to be copied.</li><li>If the copy is in the forward direction (PSTATE.N == 0), then:<ul><li>Xs holds the lowest address to be copied from.</li><li>Xd holds the lowest address to be copied to.</li></ul></li><li>If the copy is in the backward direction (PSTATE.N == 1), then:<ul><li>Xs holds the highest address to be copied from + 1.</li><li>Xd holds the highest address to be copied to + 1.</li></ul></li><li>On completion of the instruction:<ul><li>Xn holds 0.</li><li>Xs holds an <strong>IMPLEMENTATION SPECIFIC</strong> value in the range with bounds:<ul><li>The lowest address that has been copied from.</li><li>The highest address that has been copied from + 1.</li></ul></li><li>Xd holds an <strong>IMPLEMENTATION SPECIFIC</strong> value in the range with bounds:<ul><li>The lowest address that has been copied to.</li><li>The highest address that has not been copied to + 1.</li></ul></li></ul></li></ul><p>Explicit Memory Read effects produced by the instruction behave as if the instruction was executed at EL0 if the <em>Effective value</em> of PSTATE.UAO is 0 and either:</p><ul><li>The instruction is executed at EL1.</li><li>The instruction is executed at EL2 when the <em>Effective value</em> of <em>HCR_EL2()</em>.{E2H, TGE} is '11'.</li></ul><p>Otherwise, the Explicit Memory Read effects operate with the restrictions determined by the Exception level at which the instruction is executed.</p><h3 id="integer-class-feat-mops">Integer class (FEAT_MOPS)</h3><div class="wide"><table><thead><tr><th>31..30</th><th>29..27</th><th>26</th><th>25..24</th><th>23..22</th><th>21</th><th>20..16</th><th>15..12</th><th>11..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>sz</td><td>011</td><td>1 (o0)</td><td>01</td><td>op1</td><td>0</td><td>Rs</td><td>1110 (op2)</td><td>01</td><td>Rn</td><td>Rd</td></tr></tbody></table></div><h4 id="prologue-encoding-op1-00">Prologue encoding (op1 == 00)</h4><pre class="asm"><code>CPYPRTN [&lt;Xd&gt;]!, [&lt;Xs&gt;]!, &lt;Xn&gt;!</code></pre><h4 id="main-encoding-op1-01">Main encoding (op1 == 01)</h4><pre class="asm"><code>CPYMRTN [&lt;Xd&gt;]!, [&lt;Xs&gt;]!, &lt;Xn&gt;!</code></pre><h4 id="epilogue-encoding-op1-10">Epilogue encoding (op1 == 10)</h4><pre class="asm"><code>CPYERTN [&lt;Xd&gt;]!, [&lt;Xs&gt;]!, &lt;Xn&gt;!</code></pre><h4 id="decode-all-encodings">Decode (all encodings)</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_MOPS) || sz != '00' then EndOfDecode(Decode_UNDEF); end;
+
+var memcpy : CPYParams;
+memcpy.d = UInt(Rd);
+memcpy.s = UInt(Rs);
+memcpy.n = UInt(Rn);
+let options : bits(4) = op2;
+let rnontemporal : boolean = options[3] == '1';
+let wnontemporal : boolean = options[2] == '1';
+case op1 of
+    when '00' =&gt; memcpy.stage = MOPSStage_Prologue;
+    when '01' =&gt; memcpy.stage = MOPSStage_Main;
+    when '10' =&gt; memcpy.stage = MOPSStage_Epilogue;
+end;</code></pre><p>For information about the <strong>CONSTRAINED UNPREDICTABLE</strong> behavior of this instruction, see <em>Architectural Constraints on UNPREDICTABLE behaviors</em>, and particularly <em>Memory Copy and Memory Set CPY** and *Crossing a page boundary with different memory types or Shareability attributes</em>.</p><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Xd&gt;</code></strong>: For the "Prologue" variant: is the 64-bit name of the general-purpose register that holds the destination address and is updated by the instruction, encoded in the "Rd" field.</li><li><strong><code>&lt;Xd&gt;</code></strong>: For the "Epilogue" and "Main" variants: is the 64-bit name of the general-purpose register that holds an encoding of the destination address, encoded in the "Rd" field.</li><li><strong><code>&lt;Xs&gt;</code></strong>: For the "Prologue" variant: is the 64-bit name of the general-purpose register that holds the source address and is updated by the instruction, encoded in the "Rs" field.</li><li><strong><code>&lt;Xs&gt;</code></strong>: For the "Epilogue" and "Main" variants: is the 64-bit name of the general-purpose register that holds an encoding of the source address, encoded in the "Rs" field.</li><li><strong><code>&lt;Xn&gt;</code></strong>: For the "Prologue" variant: is the 64-bit name of the general-purpose register that holds the number of bytes to be transferred and is updated by the instruction to encode the remaining size and destination, encoded in the "Rn" field.</li><li><strong><code>&lt;Xn&gt;</code></strong>: For the "Main" variant: is the 64-bit name of the general-purpose register that holds an encoding of the number of bytes to be transferred, encoded in the "Rn" field.</li><li><strong><code>&lt;Xn&gt;</code></strong>: For the "Epilogue" variant: is the 64-bit name of the general-purpose register that holds an encoding of the number of bytes to be transferred and is set to zero on completion of the instruction, encoded in the "Rn" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>CheckMOPSEnabled();
+
+CheckCPYConstrainedUnpredictable(memcpy.n, memcpy.d, memcpy.s);
+
+memcpy.nzcv        = PSTATE.[N,Z,C,V];
+memcpy.toaddress   = X{64}(memcpy.d);
+memcpy.fromaddress = X{64}(memcpy.s);
+
+if memcpy.stage == MOPSStage_Prologue then
+    memcpy.cpysize = UInt(X{64}(memcpy.n));
+else
+    memcpy.cpysize = SInt(X{64}(memcpy.n));
+end;
+
+memcpy.implements_option_a = CPYOptionA();
+
+let rprivileged : boolean = (if options[1] == '1' then AArch64_IsUnprivAccessPriv()
+                                else PSTATE.EL != EL0);
+let wprivileged : boolean = (if options[0] == '1' then AArch64_IsUnprivAccessPriv()
+                                else PSTATE.EL != EL0);
+
+let raccdesc : AccessDescriptor = CreateAccDescMOPS(MemOp_LOAD,  rprivileged, rnontemporal);
+let waccdesc : AccessDescriptor = CreateAccDescMOPS(MemOp_STORE, wprivileged, wnontemporal);
+
+if memcpy.stage == MOPSStage_Prologue then
+    if memcpy.cpysize &gt; ArchMaxMOPSCPYSize then
+        memcpy.cpysize = ArchMaxMOPSCPYSize;
+    end;
+
+    memcpy.forward = IsMemCpyForward(memcpy);
+
+    if memcpy.implements_option_a then
+        memcpy.nzcv = '0000';
+        if memcpy.forward then
+            // Copy in the forward direction offsets the arguments.
+            memcpy.toaddress   = memcpy.toaddress   + memcpy.cpysize;
+            memcpy.fromaddress = memcpy.fromaddress + memcpy.cpysize;
+            memcpy.cpysize     = 0 - memcpy.cpysize;
+        end;
+    else
+        if !memcpy.forward then
+            // Copy in the reverse direction offsets the arguments.
+            memcpy.toaddress   = memcpy.toaddress   + memcpy.cpysize;
+            memcpy.fromaddress = memcpy.fromaddress + memcpy.cpysize;
+            memcpy.nzcv = '1010';
+        else
+            memcpy.nzcv = '0010';
+        end;
+    end;
+end;
+
+memcpy.stagecpysize = MemCpyStageSize(memcpy);
+
+if memcpy.stage != MOPSStage_Prologue then
+    memcpy.forward = (memcpy.cpysize &lt; 0 ||
+                      (!memcpy.implements_option_a &amp;&amp; memcpy.nzcv[3] == '0'));
+    CheckMemCpyParams(memcpy, options);
+end;
+
+var copied : integer;
+var iswrite : boolean;
+var memaddrdesc : AddressDescriptor;
+var memstatus : PhysMemRetStatus;
+var fault : boolean = FALSE;
+var B : MOPSBlockSize = 0;
+
+if memcpy.implements_option_a then
+    while memcpy.stagecpysize != 0 &amp;&amp; !fault looplimit ArchMaxMOPSCPYSize do
+        // IMP DEF selection of the block size that is worked on. While many
+        // implementations might make this constant, that is not assumed.
+        B = CPYSizeChoice(memcpy);
+
+        if memcpy.forward then
+            assert B &lt;= -1 * memcpy.stagecpysize;
+            (copied, iswrite, memaddrdesc, memstatus) = MemCpyBytes(
+                                                            memcpy.toaddress + memcpy.cpysize,
+                                                            memcpy.fromaddress + memcpy.cpysize,
+                                                            memcpy.forward, B,
+                                                            raccdesc, waccdesc);
+            if copied != B then
+                fault = TRUE;
+            else
+                memcpy.cpysize      = memcpy.cpysize      + B;
+                memcpy.stagecpysize = memcpy.stagecpysize + B;
+            end;
+
+        else
+            assert B &lt;= memcpy.stagecpysize;
+            memcpy.cpysize      = memcpy.cpysize      - B;
+            memcpy.stagecpysize = memcpy.stagecpysize - B;
+
+            (copied, iswrite, memaddrdesc, memstatus) = MemCpyBytes(
+                                                            memcpy.toaddress   + memcpy.cpysize,
+                                                            memcpy.fromaddress + memcpy.cpysize,
+                                                            memcpy.forward, B, raccdesc,
+                                                            waccdesc);
+            if copied != B then
+                fault               = TRUE;
+                memcpy.cpysize      = memcpy.cpysize      + B;
+                memcpy.stagecpysize = memcpy.stagecpysize + B;
+            end;
+        end;
+    end;
+
+else
+    while memcpy.stagecpysize &gt; 0 &amp;&amp; !fault looplimit ArchMaxMOPSCPYSize do
+        // IMP DEF selection of the block size that is worked on. While many
+        // implementations might make this constant, that is not assumed.
+        B = CPYSizeChoice(memcpy);
+        assert B &lt;= memcpy.stagecpysize;
+
+        if memcpy.forward then
+            (copied, iswrite, memaddrdesc, memstatus) = MemCpyBytes(memcpy.toaddress,
+                                                                    memcpy.fromaddress,
+                                                                    memcpy.forward, B,
+                                                                    raccdesc, waccdesc);
+            if copied != B then
+                fault = TRUE;
+            else
+                memcpy.fromaddress = memcpy.fromaddress + B;
+                memcpy.toaddress   = memcpy.toaddress   + B;
+            end;
+        else
+            (copied, iswrite, memaddrdesc, memstatus) = MemCpyBytes(memcpy.toaddress   - B,
+                                                                    memcpy.fromaddress - B,
+                                                                    memcpy.forward, B,
+                                                                    raccdesc, waccdesc);
+
+            if copied != B then
+                fault = TRUE;
+            else
+                memcpy.fromaddress = memcpy.fromaddress - B;
+                memcpy.toaddress   = memcpy.toaddress   - B;
+            end;
+        end;
+
+        if !fault then
+            memcpy.cpysize      = memcpy.cpysize        - B;
+            memcpy.stagecpysize = memcpy.stagecpysize   - B;
+        end;
+    end;
+end;
+
+UpdateCpyRegisters(memcpy, fault, copied);
+
+if fault then
+    if IsFault(memaddrdesc) then
+        AArch64_Abort(memaddrdesc.fault);
+    else
+        let accdesc : AccessDescriptor = if iswrite then waccdesc else raccdesc;
+        HandleExternalAbort(memstatus, iswrite, memaddrdesc, B, accdesc);
+    end;
+end;
+
+if memcpy.stage == MOPSStage_Prologue then
+    PSTATE.[N,Z,C,V] = memcpy.nzcv;
+end;</code></pre>
+<nav class="pager"><a href="cpyprt.html">← CPYPRT, CPYMRT, CPYERT — Memory copy, reads unprivileged</a><a href="cpyprtrn.html">CPYPRTRN, CPYMRTRN, CPYERTRN — Memory copy, reads unprivileged and non-temporal →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

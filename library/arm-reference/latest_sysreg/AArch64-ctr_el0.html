@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>CTR_EL0 — Cache Type Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-csselr_el1.html">← previous</a><a href="AArch64-currentel.html">next →</a></header>
+<main>
+<h1>CTR_EL0 — Cache Type Register</h1>
+
+<p>Provides information about the architecture of the caches.</p><h3 id="configuration">Configuration</h3><p>AArch64 System register CTR_EL0 bits [31:0] are architecturally mapped to AArch32 System register <a href="AArch32-ctr.html">CTR[31:0]</a>.</p><p>This register is present only when FEAT_AA64 is implemented. Otherwise, direct accesses to CTR_EL0 are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>CTR_EL0 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:44]</code></td><td>RES0</td></tr><tr><td><code>[43:40]</code></td><td><a href="#lse2size-bits-43-40-when-feat-lse2-is-implemented">LSE2Size</a></td></tr><tr><td><code>[39:38]</code></td><td>RES0</td></tr><tr><td><code>[37:32]</code></td><td><a href="#tminline-bits-37-32-when-feat-mte2-is-implemented">TminLine</a></td></tr><tr><td><code>[31]</code></td><td>RES1</td></tr><tr><td><code>[30]</code></td><td>RES0</td></tr><tr><td><code>[29]</code></td><td><a href="#dic-bit-29">DIC</a></td></tr><tr><td><code>[28]</code></td><td><a href="#idc-bit-28">IDC</a></td></tr><tr><td><code>[27:24]</code></td><td><a href="#cwg-bits-27-24">CWG</a></td></tr><tr><td><code>[23:20]</code></td><td><a href="#erg-bits-23-20">ERG</a></td></tr><tr><td><code>[19:16]</code></td><td><a href="#dminline-bits-19-16">DminLine</a></td></tr><tr><td><code>[15:14]</code></td><td><a href="#l1ip-bits-15-14">L1Ip</a></td></tr><tr><td><code>[13:4]</code></td><td>RES0</td></tr><tr><td><code>[3:0]</code></td><td><a href="#iminline-bits-3-0">IminLine</a></td></tr></tbody></table></div><h4 id="bits-63-44">Bits [63:44]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="lse2size-bits-43-40-when-feat-lse2-is-implemented">LSE2Size, bits [43:40] when FEAT_LSE2 is implemented</h4><p>Single-copy atomic granule size. Indicates the aligned quantity used to determine single-copy atomicity for loads and stores that are affected by FEAT_LSE2.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>LSE2Size</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0000</td><td>Single-copy atomicity granule size is 2<sup>4</sup> bytes.</td></tr><tr><td>0b0001</td><td>Single-copy atomicity granule size is 2<sup>5</sup> bytes.</td></tr><tr><td>0b0010</td><td>Single-copy atomicity granule size is 2<sup>6</sup> bytes.</td></tr><tr><td>0b0011</td><td>Single-copy atomicity granule size is 2<sup>7</sup> bytes.</td></tr><tr><td>0b0100</td><td>Single-copy atomicity granule size is 2<sup>8</sup> bytes.</td></tr><tr><td>0b0101</td><td>Single-copy atomicity granule size is 2<sup>9</sup> bytes.</td></tr><tr><td>0b0110</td><td>Single-copy atomicity granule size is 2<sup>10</sup> bytes.</td></tr><tr><td>0b0111</td><td>Single-copy atomicity granule size is 2<sup>11</sup> bytes.</td></tr><tr><td>0b1000</td><td>Single-copy atomicity granule size is 2<sup>12</sup> bytes.</td></tr><tr><td>0b1010</td><td>Single-copy atomicity granule size is 2<sup>14</sup> bytes.</td></tr><tr><td>0b1100</td><td>Single-copy atomicity granule size is 2<sup>16</sup> bytes.</td></tr><tr><td>0b1111</td><td>Single-copy atomicity granule size is unbounded.</td></tr></tbody></table></div><p>All other values are reserved.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-39-38">Bits [39:38]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="tminline-bits-37-32-when-feat-mte2-is-implemented">TminLine, bits [37:32] when FEAT_MTE2 is implemented</h4><p>Tag minimum Line. Log<sub>2</sub> of the number of words covered by Allocation Tags in the smallest cache line of all caches between the PE and endpoint which can contain Allocation Tags and that are affected by cache maintenance operations performed by the PE that operate on Allocation Tags.</p><div class="note"><ul><li>For an implementation with at least one unified data and tag cache before the PoC, where cache lines contain 64 bytes of data and 4 Allocation Tags, this will be log<sub>2</sub>(64/4) = 4, and the same as DminLine.</li><li>For an implementation with Allocation Tags in separate tag cache lines in each tag cache before the PoC, and 128 Allocation Tags per line, this will be log<sub>2</sub>(128*16/4) = 9.</li></ul></div><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bit-31">Bit [31]</h4><p>Reserved, <strong>RES1</strong>.</p><h4 id="bit-30">Bit [30]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="dic-bit-29">DIC, bit [29]</h4><p>Instruction cache invalidation requirements for data to instruction coherence.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>DIC</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Instruction cache invalidation to the Point of Unification is required for data to instruction coherence.</td></tr><tr><td>0b1</td><td>Instruction cache invalidation to the Point of Unification is not required for data to instruction coherence.</td></tr></tbody></table></div><p>All PEs in the same Inner Shareable shareability domain must have a common value of this field.</p><div class="note"><p>If CTR_EL0.DIC is 1, instruction cache maintenance is not required after overwriting instructions, including for different VA aliases of the affected Locations, regardless of the value of CTR_EL0.L1Ip.</p></div><p>Access to this field is <strong>RO</strong>.</p><h4 id="idc-bit-28">IDC, bit [28]</h4><p>Data cache clean requirements for instruction to data coherence. The meaning of this bit is:</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>IDC</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Data cache clean to the Point of Unification is required for instruction to data coherence, unless <a href="AArch64-clidr_el1.html">CLIDR_EL1</a>.LoC == <code>0b000</code> or (<a href="AArch64-clidr_el1.html">CLIDR_EL1</a>.LoUIS == <code>0b000</code> and <a href="AArch64-clidr_el1.html">CLIDR_EL1</a>.LoUU == <code>0b000</code>).</td></tr><tr><td>0b1</td><td>Data cache clean to the Point of Unification is not required for instruction to data coherence.</td></tr></tbody></table></div><p>If CTR_EL0.DIC is 1 then the value reported in this field must also be 1.</p><p>The Effective value of IDC is 1 if any of the following are true:</p><ul><li>CTR_EL0.IDC == 1.</li><li>CLIDR_EL1.LoC == <code>0b000</code>.</li><li>CLIDR_EL1.LoUIS == <code>0b000</code> and CLIDR_EL1.LoUU == <code>0b000</code>.</li></ul><p>All PEs in the same Inner Shareable shareability domain must have a common Effective value of IDC.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="cwg-bits-27-24">CWG, bits [27:24]</h4><p>Cache writeback granule. Log<sub>2</sub> of the number of words of the maximum size of memory that can be:</p><ul><li>Overwritten as a result of the eviction of a cache entry that has had a memory location in it modified.</li><li>Cleaned as the result of a DC clean instruction.</li><li>Invalidated as the result of a DC invalidate instruction.</li></ul><p>A value of <code>0b0000</code> indicates that this register does not provide Cache writeback granule information and either:</p><ul><li>The architectural maximum of 512 words (2KB) must be assumed.</li><li>The Cache writeback granule can be determined from maximum cache line size encoded in the Cache Size ID Registers.</li></ul><p>Values greater than <code>0b1001</code> are reserved.</p><p>Arm recommends that an implementation that does not support cache write-back implements this field as <code>0b0001</code>. This applies, for example, to an implementation that supports only write-through caches.</p><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="erg-bits-23-20">ERG, bits [23:20]</h4><p>Exclusives reservation granule. Log<sub>2</sub> of the number of words of the maximum size of the reservation granule that has been implemented for the Load-Exclusive and Store-Exclusive instructions.</p><p>The use of the value <code>0b0000</code> is deprecated.</p><p>The value <code>0b0001</code> and values greater than <code>0b1001</code> are reserved.</p><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="dminline-bits-19-16">DminLine, bits [19:16]</h4><p>Log<sub>2</sub> of the number of words in the smallest cache line of all the data caches and unified caches between the PE and endpoint that are affected by data cache maintenance operations performed by the PE.</p><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="l1ip-bits-15-14">L1Ip, bits [15:14]</h4><p>Level 1 instruction cache policy. Indicates the indexing and tagging policy for the L1 instruction cache.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>L1Ip</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Reserved.</td></tr><tr><td>0b01</td><td>ASID-tagged Virtual Index, Virtual Tag (AIVIVT).</td></tr><tr><td>0b10</td><td>Virtual Index, Physical Tag (VIPT).</td></tr><tr><td>0b11</td><td>Physical Index, Physical Tag (PIPT).</td></tr></tbody></table></div><p>From Armv8.0, the value <code>0b01</code> is reserved.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="bits-13-4">Bits [13:4]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="iminline-bits-3-0">IminLine, bits [3:0]</h4><p>Log<sub>2</sub> of the number of words in the smallest cache line of all the instruction caches between the PE and endpoint that are affected by instruction cache maintenance operations performed by the PE.</p><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, CTR_EL0</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b011, CRn = 0b0000, CRm = 0b0000, op2 = 0b001)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA64) then
+    UnimplementedIDRegister();
+elsif EffectivelyAtEL0NotInHost() then
+    if SCTLR_EL1().UCT == '0' then
+        AArch64_SystemAccessTraptoEL1orEL2(0x18);
+    elsif EL2Enabled() &amp;&amp; HCR_EL2().TID2 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGRTR_EL2().CTR_EL0 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        X{64}(t) = CTR_EL0();
+    end;
+elsif EffectivelyAtEL0InHost() then
+    if SCTLR_EL2().UCT == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        X{64}(t) = CTR_EL0();
+    end;
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; HCR_EL2().TID2 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGRTR_EL2().CTR_EL0 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        X{64}(t) = CTR_EL0();
+    end;
+elsif PSTATE.EL == EL2 then
+    X{64}(t) = CTR_EL0();
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = CTR_EL0();
+end;</code></pre>
+<nav class="pager"><a href="AArch64-csselr_el1.html">← CSSELR_EL1 — Cache Size Selection Register</a><a href="AArch64-currentel.html">CurrentEL — Current Exception Level →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

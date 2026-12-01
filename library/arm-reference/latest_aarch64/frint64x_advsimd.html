@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FRINT64X (vector) — Floating-point round to 64-bit integer, using current rounding mode (vector)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="fpsimdindex.html">SIMD&amp;FP instructions</a><span class="grow"></span><a href="frint64x_float.html">← previous</a><a href="frint64z_float.html">next →</a></header>
+<main>
+<h1>FRINT64X (vector) — Floating-point round to 64-bit integer, using current rounding mode (vector)</h1>
+
+<p>This instruction rounds a vector of floating-point values in the SIMD&amp;FP source register to integral floating-point values that fit into a 64-bit integer size using the rounding mode that is determined by the FPCR, and writes the result to the SIMD&amp;FP destination register.</p><p>A zero input returns a zero result with the same sign. When one of the result values is not numerically equal to the corresponding input value, an Inexact exception is raised. When an input is infinite, NaN or out-of-range, the instruction returns for the corresponding result value the most negative integer representable in the destination size, and an Invalid Operation floating-point exception is raised.</p><p>This instruction can generate a floating-point exception. Depending on the settings in FPCR, the exception results in either a flag being set in FPSR or a synchronous exception being generated. For more information, see <em>Floating-point exceptions and exception traps</em>.</p><p>Depending on the settings in the CPACR_EL1, CPTR_EL2, and CPTR_EL3 registers, and the current Security state and Exception level, an attempt to execute the instruction might be trapped.</p><h3 id="vector-single-precision-and-double-precision-class-feat-frintts">Vector single-precision and double-precision class (FEAT_FRINTTS)</h3><div class="wide"><table><thead><tr><th>31</th><th>30</th><th>29</th><th>28</th><th>27..25</th><th>24</th><th>23</th><th>22</th><th>21..17</th><th>16..13</th><th>12</th><th>11..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>0</td><td>Q</td><td>1 (U)</td><td>0</td><td>111</td><td>0</td><td>0</td><td>sz</td><td>10000</td><td>1111</td><td>1 (op)</td><td>10</td><td>Rn</td><td>Rd</td></tr></tbody></table></div><h4 id="encoding">Encoding</h4><pre class="asm"><code>FRINT64X &lt;Vd&gt;.&lt;T&gt;, &lt;Vn&gt;.&lt;T&gt;</code></pre><h4 id="decode">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_FRINTTS) then EndOfDecode(Decode_UNDEF); end;
+if sz::Q == '10' then EndOfDecode(Decode_UNDEF); end;
+let d : integer = UInt(Rd);
+let n : integer = UInt(Rn);
+
+let esize : integer{} = 32 &lt;&lt; UInt(sz);
+let datasize : integer{} = 64 &lt;&lt; UInt(Q);
+let elements : integer = datasize DIV esize;
+let intsize : integer{} = 64;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Vd&gt;</code></strong>: Is the name of the SIMD&amp;FP destination register, encoded in the "Rd" field.</li><li><p><strong><code>&lt;T&gt;</code></strong>: Is an arrangement specifier, encoded in "(sz :: Q)":</p><div class="wide"><table><thead><tr><th>sz</th><th>Q</th><th>&lt;T&gt;</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>2S</td></tr><tr><td>0</td><td>1</td><td>4S</td></tr><tr><td>1</td><td>0</td><td>RESERVED</td></tr><tr><td>1</td><td>1</td><td>2D</td></tr></tbody></table></div></li><li><strong><code>&lt;Vn&gt;</code></strong>: Is the name of the SIMD&amp;FP source register, encoded in the "Rn" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>AArch64_CheckFPAdvSIMDEnabled();
+let operand : bits(datasize) = V{}(n);
+var result : bits(datasize);
+let rounding : FPRounding = FPRoundingMode(FPCR());
+var element : bits(esize);
+
+for e = 0 to elements-1 do
+    element = operand[e*:esize];
+    result[e*:esize] = FPRoundIntN{esize}(element, FPCR(), rounding, intsize);
+end;
+
+V{datasize}(d) = result;</code></pre>
+<nav class="pager"><a href="frint64x_float.html">← FRINT64X (scalar) — Floating-point round to 64-bit integer, using current rounding mode (scalar)</a><a href="frint64z_float.html">FRINT64Z (scalar) — Floating-point round to 64-bit integer toward zero (scalar) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

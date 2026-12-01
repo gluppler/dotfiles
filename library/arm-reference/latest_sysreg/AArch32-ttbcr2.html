@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>TTBCR2 — Translation Table Base Control Register 2</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-ttbcr.html">← previous</a><a href="AArch32-ttbr0.html">next →</a></header>
+<main>
+<h1>TTBCR2 — Translation Table Base Control Register 2</h1>
+
+<p>The second control register for stage 1 of the PL1&amp;0 translation regime.</p><p>If FEAT_AA32HPD is not implemented then this register is not implemented and its encoding is <strong>UNDEFINED</strong>. Otherwise:</p><ul><li>When the value of <a href="AArch32-ttbcr.html">TTBCR</a>.{EAE, T2E} is not {1, 1} the contents of TTBCR2 are treated as zero for all purposes other than reading or writing the register.</li><li>When the value of <a href="AArch32-ttbcr.html">TTBCR</a>.{EAE, T2E} is {1, 1} TTBCR2 is used with <a href="AArch32-ttbcr.html">TTBCR</a>.</li></ul><h3 id="configuration">Configuration</h3><p>This register is banked between TTBCR2 and TTBCR2_S and TTBCR2_NS.</p><p>AArch32 System register TTBCR2 bits [31:0] are architecturally mapped to AArch64 System register <a href="AArch64-tcr_el1.html">TCR_EL1[63:32]</a>.</p><p>This register is present only when FEAT_AA32EL1 is implemented and FEAT_AA32HPD is implemented. Otherwise, direct accesses to TTBCR2 are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>TTBCR2 is a 32-bit register.</p><p>This register has the following instances:</p><ul><li>TTBCR2, when EL3 is not implemented or FEAT_AA64 is implemented.</li><li>TTBCR2_S, when FEAT_AA32EL3 is implemented.</li><li>TTBCR2_NS, when FEAT_AA32EL3 is implemented.</li></ul><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:19]</code></td><td>RES0</td></tr><tr><td><code>[18]</code></td><td><a href="#hwu162-bit-18-when-feat-hpds2-is-implemented">HWU162</a></td></tr><tr><td><code>[17]</code></td><td><a href="#hwu161-bit-17-when-feat-hpds2-is-implemented">HWU161</a></td></tr><tr><td><code>[16]</code></td><td><a href="#hwu160-bit-16-when-feat-hpds2-is-implemented">HWU160</a></td></tr><tr><td><code>[15]</code></td><td><a href="#hwu159-bit-15-when-feat-hpds2-is-implemented">HWU159</a></td></tr><tr><td><code>[14]</code></td><td><a href="#hwu062-bit-14-when-feat-hpds2-is-implemented">HWU062</a></td></tr><tr><td><code>[13]</code></td><td><a href="#hwu061-bit-13-when-feat-hpds2-is-implemented">HWU061</a></td></tr><tr><td><code>[12]</code></td><td><a href="#hwu060-bit-12-when-feat-hpds2-is-implemented">HWU060</a></td></tr><tr><td><code>[11]</code></td><td><a href="#hwu059-bit-11-when-feat-hpds2-is-implemented">HWU059</a></td></tr><tr><td><code>[10]</code></td><td><a href="#hpd1-bit-10">HPD1</a></td></tr><tr><td><code>[9]</code></td><td><a href="#hpd0-bit-9">HPD0</a></td></tr><tr><td><code>[8:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-31-19">Bits [31:19]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu162-bit-18-when-feat-hpds2-is-implemented">HWU162, bit [18] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[62] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr1.html">TTBR1</a>.</p><div class="wide"><table><thead><tr><th>HWU162</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[62] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[62] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD1 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD1 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu161-bit-17-when-feat-hpds2-is-implemented">HWU161, bit [17] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[61] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr1.html">TTBR1</a>.</p><div class="wide"><table><thead><tr><th>HWU161</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[61] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[61] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD1 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD1 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu160-bit-16-when-feat-hpds2-is-implemented">HWU160, bit [16] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[60] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr1.html">TTBR1</a>.</p><div class="wide"><table><thead><tr><th>HWU160</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[60] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[60] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD1 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD1 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-3">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu159-bit-15-when-feat-hpds2-is-implemented">HWU159, bit [15] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[59] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr1.html">TTBR1</a>.</p><div class="wide"><table><thead><tr><th>HWU159</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[59] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr1.html">TTBR1</a>, bit[59] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD1 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD1 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-4">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu062-bit-14-when-feat-hpds2-is-implemented">HWU062, bit [14] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[62] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr0.html">TTBR0</a>.</p><div class="wide"><table><thead><tr><th>HWU062</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[62] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[62] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD0 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD0 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-5">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu061-bit-13-when-feat-hpds2-is-implemented">HWU061, bit [13] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[61] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr0.html">TTBR0</a>.</p><div class="wide"><table><thead><tr><th>HWU061</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[61] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[61] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD0 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD0 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-6">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu060-bit-12-when-feat-hpds2-is-implemented">HWU060, bit [12] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[60] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr0.html">TTBR0</a>.</p><div class="wide"><table><thead><tr><th>HWU060</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[60] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[60] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD0 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD0 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-7">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu059-bit-11-when-feat-hpds2-is-implemented">HWU059, bit [11] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[59] of the stage 1 translation table Block or Page entry for translations using <a href="AArch32-ttbr0.html">TTBR0</a>.</p><div class="wide"><table><thead><tr><th>HWU059</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[59] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>For translations using <a href="AArch32-ttbr0.html">TTBR0</a>, bit[59] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of TTBCR2.HPD0 is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of TTBCR2.HPD0 is 0 or the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-8">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hpd1-bit-10">HPD1, bit [10]</h4><p>Hierarchical Permission Disables. This affects the hierarchical control bits, APTable, XNTable, and PXNTable, in the translation tables pointed to by <a href="AArch32-ttbr1.html">TTBR1</a>.</p><div class="wide"><table><thead><tr><th>HPD1</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Hierarchical permissions are enabled.</td></tr><tr><td>0b1</td><td>Hierarchical permissions are disabled if <a href="AArch32-ttbcr.html">TTBCR</a>.T2E == 1.</td></tr></tbody></table></div><p>When disabled, the permissions are treated as if the bits are 0.</p><p>The Effective value of this field is 0 if the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="hpd0-bit-9">HPD0, bit [9]</h4><p>Hierarchical Permission Disables. This affects the hierarchical control bits, APTable, XNTable, and PXNTable, in the translation tables pointed to by <a href="AArch32-ttbr0.html">TTBR0</a>.</p><div class="wide"><table><thead><tr><th>HPD0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Hierarchical permissions are enabled.</td></tr><tr><td>0b1</td><td>Hierarchical permissions are disabled if <a href="AArch32-ttbcr.html">TTBCR</a>.T2E ==1.</td></tr></tbody></table></div><p>When disabled, the permissions are treated is as if the bits are 0.</p><p>The Effective value of this field is 0 if the value of <a href="AArch32-ttbcr.html">TTBCR</a>.T2E is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-8-0">Bits [8:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRC{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b0010, CRm = 0b0000, opc2 = 0b011)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; IsFeatureImplemented(FEAT_AA32HPD)) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T2 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T2 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HCR_EL2().TRVM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HCR().TRVM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        R(t) = TTBCR2_NS();
+    else
+        R(t) = TTBCR2();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        R(t) = TTBCR2_NS();
+    else
+        R(t) = TTBCR2();
+    end;
+elsif PSTATE.EL == EL3 then
+    if SCR().NS == '0' then
+        R(t) = TTBCR2_S();
+    else
+        R(t) = TTBCR2_NS();
+    end;
+end;</code></pre><pre class="asm"><code>MCR{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b0010, CRm = 0b0000, opc2 = 0b011)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; IsFeatureImplemented(FEAT_AA32HPD)) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T2 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T2 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HCR_EL2().TVM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HCR().TVM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        TTBCR2_NS() = R(t);
+    else
+        TTBCR2() = R(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        TTBCR2_NS() = R(t);
+    else
+        TTBCR2() = R(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    if SCR().NS == '0' &amp;&amp; CP15SDISABLE == HIGH then
+        Undefined();
+    elsif SCR().NS == '0' &amp;&amp; CP15SDISABLE2 == HIGH then
+        Undefined();
+    else
+        if SCR().NS == '0' then
+            TTBCR2_S() = R(t);
+        else
+            TTBCR2_NS() = R(t);
+        end;
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch32-ttbcr.html">← TTBCR — Translation Table Base Control Register</a><a href="AArch32-ttbr0.html">TTBR0 — Translation Table Base Register 0 →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

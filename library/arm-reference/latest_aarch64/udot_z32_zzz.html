@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>UDOT (2-way, vectors) — Unsigned integer dot product (two-way)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="sveindex.html">SVE instructions</a><span class="grow"></span><a href="udot_z32_zzzi.html">← previous</a><a href="udot_z_zzzi.html">next →</a></header>
+<main>
+<h1>UDOT (2-way, vectors) — Unsigned integer dot product (two-way)</h1>
+<ul class="toc"><li><a href="#assembler-symbols">Assembler Symbols</a></li><li><a href="#operation">Operation</a></li><li><a href="#operational-information">Operational information</a></li></ul>
+<p>This instruction calculates the dot product of a pair of unsigned 8-bit or 16-bit integer values held in each 16-bit or 32-bit element of the first source vector multiplied by a pair of unsigned 8-bit or 16-bit integer values in the corresponding 16-bit or 32-bit element of the second source vector, and then destructively adds the widened dot product to the corresponding 16-bit or 32-bit element of the destination vector.</p><p>This instruction is unpredicated.</p><p>It has encodings from 2 classes: 8-bit to 16-bit and 16-bit to 32-bit</p><h3 id="8-bit-to-16-bit-class-feat-sve2p3-feat-sme2p3">8-bit to 16-bit class (FEAT_SVE2p3 || FEAT_SME2p3)</h3><div class="wide"><table><thead><tr><th>31..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21</th><th>20..16</th><th>15</th><th>14..11</th><th>10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>010</td><td>0010</td><td>0</td><td>01 (size)</td><td>0</td><td>Zm</td><td>0</td><td>0000</td><td>1 (U)</td><td>Zn</td><td>Zda</td></tr></tbody></table></div><h4 id="encoding">Encoding</h4><pre class="asm"><code>UDOT &lt;Zda&gt;.H, &lt;Zn&gt;.B, &lt;Zm&gt;.B</code></pre><h4 id="decode">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SVE2p3) &amp;&amp; !IsFeatureImplemented(FEAT_SME2p3) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 16;
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(Zda);</code></pre><h3 id="16-bit-to-32-bit-class-feat-sme2-feat-sve2p1">16-bit to 32-bit class (FEAT_SME2 || FEAT_SVE2p1)</h3><div class="wide"><table><thead><tr><th>31..29</th><th>28..25</th><th>24..21</th><th>20..16</th><th>15..11</th><th>10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>010</td><td>0010</td><td>0000</td><td>Zm</td><td>11001</td><td>1 (U)</td><td>Zn</td><td>Zda</td></tr></tbody></table></div><h4 id="encoding-2">Encoding</h4><pre class="asm"><code>UDOT &lt;Zda&gt;.S, &lt;Zn&gt;.H, &lt;Zm&gt;.H</code></pre><h4 id="decode-2">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME2) &amp;&amp; !IsFeatureImplemented(FEAT_SVE2p1) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 32;
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(Zda);</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Zda&gt;</code></strong>: Is the name of the third source and destination scalable vector register, encoded in the "Zda" field.</li><li><strong><code>&lt;Zn&gt;</code></strong>: Is the name of the first source scalable vector register, encoded in the "Zn" field.</li><li><strong><code>&lt;Zm&gt;</code></strong>: Is the name of the second source scalable vector register, encoded in the "Zm" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>CheckSVEEnabled();
+let VL : integer{} = CurrentVL();
+let elements : integer = VL DIV esize;
+let operand1 : bits(VL) = Z{}(n);
+let operand2 : bits(VL) = Z{}(m);
+let operand3 : bits(VL) = Z{}(da);
+var result : bits(VL);
+
+for e = 0 to elements-1 do
+    var res : bits(esize) = operand3[e*:esize];
+    for i = 0 to 1 do
+        let element1 : integer = UInt(operand1[(2 * e + i)*:(esize DIV 2)]);
+        let element2 : integer = UInt(operand2[(2 * e + i)*:(esize DIV 2)]);
+        res = res + element1 * element2;
+    end;
+    result[e*:esize] = res;
+end;
+
+Z{VL}(da) = result;</code></pre><h2 id="operational-information">Operational information</h2><p>This instruction is a data-independent-time instruction as described in <em>About PSTATE.DIT</em>.</p><p>This instruction might be immediately preceded in program order by a <code>MOVPRFX</code> instruction. The <code>MOVPRFX</code> must conform to all of the following requirements, otherwise the behavior of the <code>MOVPRFX</code> and this instruction is <strong>CONSTRAINED UNPREDICTABLE</strong>:</p><ul><li>The <code>MOVPRFX</code> must be unpredicated.</li><li>The <code>MOVPRFX</code> must specify the same destination register as this instruction.</li><li>The destination register must not refer to architectural register state referenced by any other source operand register of this instruction.</li></ul>
+<nav class="pager"><a href="udot_z32_zzzi.html">← UDOT (2-way, indexed) — Unsigned integer dot product by indexed element (two-way)</a><a href="udot_z_zzzi.html">UDOT (4-way, indexed) — Unsigned integer dot product by indexed element (four-way) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

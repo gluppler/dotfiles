@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>BRBCR_EL2 — Branch Record Buffer Control Register (EL2)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-brbcr_el1.html">← previous</a><a href="AArch64-brbfcr_el1.html">next →</a></header>
+<main>
+<h1>BRBCR_EL2 — Branch Record Buffer Control Register (EL2)</h1>
+
+<p>Controls the Branch Record Buffer.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_BRBE is implemented. Otherwise, direct accesses to BRBCR_EL2 are <strong>UNDEFINED</strong>.</p><p>If EL2 is not implemented, this register is <strong>RES0</strong> from EL3.</p><h3 id="attributes">Attributes</h3><p>BRBCR_EL2 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:24]</code></td><td>RES0</td></tr><tr><td><code>[23]</code></td><td><a href="#exception-bit-23">EXCEPTION</a></td></tr><tr><td><code>[22]</code></td><td><a href="#ertn-bit-22">ERTN</a></td></tr><tr><td><code>[21:10]</code></td><td>RES0</td></tr><tr><td><code>[9]</code></td><td><a href="#fzpss-bit-9-when-feat-pmuv3-ss-is-implemented">FZPSS</a></td></tr><tr><td><code>[8]</code></td><td><a href="#fzp-bit-8-when-feat-pmuv3-is-implemented">FZP</a></td></tr><tr><td><code>[7]</code></td><td>RES0</td></tr><tr><td><code>[6:5]</code></td><td><a href="#ts-bits-6-5">TS</a></td></tr><tr><td><code>[4]</code></td><td><a href="#mpred-bit-4">MPRED</a></td></tr><tr><td><code>[3]</code></td><td><a href="#cc-bit-3">CC</a></td></tr><tr><td><code>[2]</code></td><td>RES0</td></tr><tr><td><code>[1]</code></td><td><a href="#e2bre-bit-1">E2BRE</a></td></tr><tr><td><code>[0]</code></td><td><a href="#e0hbre-bit-0">E0HBRE</a></td></tr></tbody></table></div><h4 id="bits-63-24">Bits [63:24]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="exception-bit-23">EXCEPTION, bit [23]</h4><p>Enable the recording of entry to EL2 through an exception.</p><div class="wide"><table><thead><tr><th>EXCEPTION</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Disable the recording of Branch records for exceptions when taken to EL2.</td></tr><tr><td>0b1</td><td>Enable the recording of Branch records for exceptions when taken to EL2.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, when FEAT_BRBEv1p1 is implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li><li>On a Warm reset, when FEAT_BRBEv1p1 is not implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ertn-bit-22">ERTN, bit [22]</h4><p>Allow the recording Branch records for exception return instructions from EL2.</p><div class="wide"><table><thead><tr><th>ERTN</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Disable the recording Branch records for exception return instructions from EL2.</td></tr><tr><td>0b1</td><td>Enable the recording Branch records for exception return instructions from EL2.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, when FEAT_BRBEv1p1 is implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li><li>On a Warm reset, when FEAT_BRBEv1p1 is not implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-21-10">Bits [21:10]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fzpss-bit-9-when-feat-pmuv3-ss-is-implemented">FZPSS, bit [9] when FEAT_PMUv3_SS is implemented</h4><p>Freeze BRBE on PMU Snapshot.</p><div class="wide"><table><thead><tr><th>FZPSS</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Branch recording is not affected by this control.</td></tr><tr><td>0b1</td><td>If <a href="AArch64-brbcr_el1.html">BRBCR_EL1</a>.FZPSS is 1, then a BRBE freeze event occurs when a PMU snapshot occurs.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fzp-bit-8-when-feat-pmuv3-is-implemented">FZP, bit [8] when FEAT_PMUv3 is implemented</h4><p>Freeze BRBE on PMU overflow.</p><div class="wide"><table><thead><tr><th>FZP</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Branch recording is not affected by this control.</td></tr><tr><td>0b1</td><td>A BRBE freeze event occurs when the PE is in a Non-prohibited region, <a href="AArch64-brbfcr_el1.html">BRBFCR_EL1</a>.PAUSED is 0, and, for any event counter <a href="AArch64-pmevcntrn_el0.html">PMEVCNTR&lt;m&gt;_EL0</a> in the second range, <a href="AArch64-pmovsclr_el0.html">PMOVSCLR_EL0</a>[m] is 1.<br/>For more information about event counter ranges, see <a href="AArch64-mdcr_el2.html">MDCR_EL2</a>.HPMN.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, when FEAT_BRBEv1p1 is implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li><li>On a Warm reset, when FEAT_BRBEv1p1 is not implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bit-7">Bit [7]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ts-bits-6-5">TS, bits [6:5]</h4><p>Timestamp Control.</p><div class="wide"><table><thead><tr><th>TS</th><th>Meaning</th><th>Applies when</th></tr></thead><tbody><tr><td>0b00</td><td>Timestamp controlled by <a href="AArch64-brbcr_el1.html">BRBCR_EL1</a>.TS.</td><td></td></tr><tr><td>0b01</td><td>Virtual timestamp. The BRBE recorded timestamp is the physical counter value, minus the value of <a href="AArch64-cntvoff_el2.html">CNTVOFF_EL2</a>.</td><td></td></tr><tr><td>0b10</td><td>Guest physical timestamp. The BRBE recorded timestamp is the physical counter value minus a physical offset. If any of the following are true, the physical offset is zero, otherwise the physical offset is the value of <a href="AArch64-cntpoff_el2.html">CNTPOFF_EL2</a>:<br/>• EL3 is implemented and <a href="AArch64-scr_el3.html">SCR_EL3</a>.ECVEn == 0.<br/>• EL2 is implemented and <a href="AArch64-cnthctl_el2.html">CNTHCTL_EL2</a>.ECV == 0.<br/>• FEAT_ECV_POFF is not implemented.</td><td>When FEAT_ECV is implemented</td></tr><tr><td>0b11</td><td>Physical timestamp. The BRBE recorded timestamp is the physical counter value.</td><td></td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, when FEAT_BRBEv1p1 is implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li><li>On a Warm reset, when FEAT_BRBEv1p1 is not implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="mpred-bit-4">MPRED, bit [4]</h4><p>Mask the recording of mispredicts.</p><div class="wide"><table><thead><tr><th>MPRED</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Disable the recording of mispredict information.</td></tr><tr><td>0b1</td><td>Allow the recording of mispredict information.</td></tr></tbody></table></div><p>If EL2 is not implemented, then the Effective value of this field is 1, other than for a direct read of the register.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, when FEAT_BRBEv1p1 is implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li><li>On a Warm reset, when FEAT_BRBEv1p1 is not implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="cc-bit-3">CC, bit [3]</h4><p>Enable the recording of cycle count information.</p><div class="wide"><table><thead><tr><th>CC</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Disable the recording of cycle count information.</td></tr><tr><td>0b1</td><td>Allow the recording of cycle count information.</td></tr></tbody></table></div><p>If EL2 is not implemented, then the Effective value of this field is 1, other than for a direct read of the register.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, when FEAT_BRBEv1p1 is implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li><li>On a Warm reset, when FEAT_BRBEv1p1 is not implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bit-2">Bit [2]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="e2bre-bit-1">E2BRE, bit [1]</h4><p>EL2 Branch recording enable.</p><div class="wide"><table><thead><tr><th>E2BRE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Branch recording prohibited at EL2.</td></tr><tr><td>0b1</td><td>Branch recording enabled at EL2.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h4 id="e0hbre-bit-0">E0HBRE, bit [0]</h4><p>EL0 Branch recording enable.</p><div class="wide"><table><thead><tr><th>E0HBRE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Branch recording prohibited at EL0 when the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 1.</td></tr><tr><td>0b1</td><td>Branch recording enabled at EL0 when the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 1.</td></tr></tbody></table></div><p>This field is ignored by the PE when any of the following are true:</p><ul><li>The Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 0.</li><li>EL2 is disabled in the current Security state.</li></ul><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>When the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H is 1, without explicit synchronization, accesses from EL2 using the accessor name BRBCR_EL2 or BRBCR_EL1 are not guaranteed to be ordered with respect to accesses using the other accessor name.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, BRBCR_EL1</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b001, CRn = 0b1001, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_BRBE) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGRTR_EL2().nBRBCTL == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        X{64}(t) = NVMem(0x8E0);
+    else
+        X{64}(t) = BRBCR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        X{64}(t) = BRBCR_EL2();
+    else
+        X{64}(t) = BRBCR_EL1();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = BRBCR_EL1();
+end;</code></pre><pre class="asm"><code>MRS &lt;Xt&gt;, BRBCR_EL2</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b100, CRn = 0b1001, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_BRBE) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        X{64}(t) = BRBCR_EL2();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = BRBCR_EL2();
+end;</code></pre><pre class="asm"><code>MSR BRBCR_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b001, CRn = 0b1001, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_BRBE) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGWTR_EL2().nBRBCTL == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        NVMem(0x8E0) = X{64}(t);
+    else
+        BRBCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        BRBCR_EL2() = X{64}(t);
+    else
+        BRBCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    BRBCR_EL1() = X{64}(t);
+end;</code></pre><pre class="asm"><code>MSR BRBCR_EL2, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b100, CRn = 0b1001, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_BRBE) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE != '11' &amp;&amp; SCR_EL3().NS == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().SBRBE IN {'x0'} &amp;&amp; SCR_EL3().NS == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        BRBCR_EL2() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    BRBCR_EL2() = X{64}(t);
+end;</code></pre>
+<nav class="pager"><a href="AArch64-brbcr_el1.html">← BRBCR_EL1 — Branch Record Buffer Control Register (EL1)</a><a href="AArch64-brbfcr_el1.html">BRBFCR_EL1 — Branch Record Buffer Function Control Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

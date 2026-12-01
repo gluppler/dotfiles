@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>PRRR — Primary Region Remap Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-pmxevtyper.html">← previous</a><a href="AArch32-revidr.html">next →</a></header>
+<main>
+<h1>PRRR — Primary Region Remap Register</h1>
+
+<p>Controls the top-level mapping of the TEX[0], C, and B memory region attributes.</p><h3 id="configuration">Configuration</h3><p>This register is banked between PRRR and PRRR_S and PRRR_NS.</p><p>AArch32 System register PRRR bits [31:0] are architecturally mapped to AArch64 System register <a href="AArch64-mair_el1.html">MAIR_EL1[31:0]</a> when (EL3 is not implemented or EL3 is using AArch64) and TTBCR.EAE == '0'.</p><p>AArch32 System register PRRR bits [31:0] are architecturally mapped to AArch32 System register <a href="AArch32-mair0.html">MAIR0[31:0]</a> when EL3 is not implemented or EL3 is using AArch64.</p><p>AArch32 System register PRRR bits [31:0] (PRRR_S) are architecturally mapped to AArch32 System register <a href="AArch32-mair0.html">MAIR0[31:0]</a> (MAIR0_S) when EL3 is using AArch32.</p><p>AArch32 System register PRRR bits [31:0] (PRRR_NS) are architecturally mapped to AArch32 System register <a href="AArch32-mair0.html">MAIR0[31:0]</a> (MAIR0_NS) when EL3 is using AArch32.</p><p>This register is present only when FEAT_AA32EL1 is implemented. Otherwise, direct accesses to PRRR are <strong>UNDEFINED</strong>.</p><p><a href="AArch32-mair0.html">MAIR0</a> and PRRR are the same register, with a different view depending on the value of <a href="AArch32-ttbcr.html">TTBCR</a>.EAE:</p><ul><li>When it is set to 0, the register is as described in PRRR.</li><li>When it is set to 1, the register is as described in <a href="AArch32-mair0.html">MAIR0</a>.</li></ul><h3 id="attributes">Attributes</h3><p>PRRR is a 32-bit register.</p><p>This register has the following instances:</p><ul><li>PRRR, when EL3 is not implemented or FEAT_AA64 is implemented.</li><li>PRRR_S, when FEAT_AA32EL3 is implemented.</li><li>PRRR_NS, when FEAT_AA32EL3 is implemented.</li></ul><h2 id="field-descriptions">Field descriptions</h2><h3 id="when-ttbcr-eae-0">When TTBCR.EAE == '0':</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31]</code></td><td>NOS7</td></tr><tr><td><code>[30]</code></td><td>NOS6</td></tr><tr><td><code>[29]</code></td><td>NOS5</td></tr><tr><td><code>[28]</code></td><td>NOS4</td></tr><tr><td><code>[27]</code></td><td>NOS3</td></tr><tr><td><code>[26]</code></td><td>NOS2</td></tr><tr><td><code>[25]</code></td><td>NOS1</td></tr><tr><td><code>[24]</code></td><td>NOS0</td></tr><tr><td><code>[23:20]</code></td><td>RES0</td></tr><tr><td><code>[19]</code></td><td><a href="#ns1-bit-19">NS1</a></td></tr><tr><td><code>[18]</code></td><td><a href="#ns0-bit-18">NS0</a></td></tr><tr><td><code>[17]</code></td><td><a href="#ds1-bit-17">DS1</a></td></tr><tr><td><code>[16]</code></td><td><a href="#ds0-bit-16">DS0</a></td></tr><tr><td><code>[15:14]</code></td><td>TR7</td></tr><tr><td><code>[13:12]</code></td><td>TR6</td></tr><tr><td><code>[11:10]</code></td><td>TR5</td></tr><tr><td><code>[9:8]</code></td><td>TR4</td></tr><tr><td><code>[7:6]</code></td><td>TR3</td></tr><tr><td><code>[5:4]</code></td><td>TR2</td></tr><tr><td><code>[3:2]</code></td><td>TR1</td></tr><tr><td><code>[1:0]</code></td><td>TR0</td></tr></tbody></table></div><h4 id="nos-n-bit-n-24-for-n-7-to-0">NOS&lt;n&gt;, bit [n+24], for n = 7 to 0</h4><p>Not Outer Shareable. NOS&lt;n&gt; is the Outer Shareable property for memory attributes n, if the region is mapped as Normal memory that is not Inner Non-cacheable, Outer Non-cacheable, and the appropriate PRRR.{NS0, NS1} field identifies the region as shareable. n is the value of the concatenation of the {TEX[0], C, B} bits from the Translation table descriptor. The possible values of each NOS&lt;n&gt; field other than NOS6 are:</p><div class="wide"><table><thead><tr><th>NOS&lt;n&gt;</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Memory region is Outer Shareable.</td></tr><tr><td>0b1</td><td>Memory region is Inner Shareable.</td></tr></tbody></table></div><p>The value of this bit is ignored if the region is:</p><ul><li>Device memory</li><li>Normal memory that is at least one of:<ul><li>Inner Non-cacheable, Outer Non-cacheable.</li><li>Identified by the appropriate PRRR.{NS0, NS1} field as Non-shareable.</li></ul></li></ul><p>The meaning of the NOS6 field is <strong>IMPLEMENTATION DEFINED</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-23-20">Bits [23:20]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ns1-bit-19">NS1, bit [19]</h4><p>Mapping of S = 1 attribute for Normal memory regions. This field is used in determining the Shareability of a memory region that is mapped to Normal memory and both:</p><ul><li>Is not Inner Non-cacheable, Outer Non-cacheable.</li><li>Has the S bit in the Translation table descriptor set to 1.</li></ul><div class="wide"><table><thead><tr><th>NS1</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Region is Non-shareable.</td></tr><tr><td>0b1</td><td>Region is shareable. The value of the appropriate PRRR.NOS&lt;n&gt; field determines whether the region is Inner Shareable or Outer Shareable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ns0-bit-18">NS0, bit [18]</h4><p>Mapping of S = 0 attribute for Normal memory regions. This field is used in determining the Shareability of a memory region that is mapped to Normal memory and both:</p><ul><li>Is not Inner Non-cacheable, Outer Non-cacheable.</li><li>Has the S bit in the Translation table descriptor set to 0.</li></ul><div class="wide"><table><thead><tr><th>NS0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Region is Non-shareable.</td></tr><tr><td>0b1</td><td>Region is shareable. The value of the appropriate PRRR.NOS&lt;n&gt; field determines whether the region is Inner Shareable or Outer Shareable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ds1-bit-17">DS1, bit [17]</h4><p>Mapping of S = 1 attribute for Device memory. From Armv8.0, all types of Device memory are Outer Shareable, and therefore this bit is <strong>RES1</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ds0-bit-16">DS0, bit [16]</h4><p>Mapping of S = 0 attribute for Device memory. From Armv8.0, all types of Device memory are Outer Shareable, and therefore this bit is <strong>RES1</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="tr-n-bits-2n-1-2n-for-n-7-to-0">TR&lt;n&gt;, bits [2n+1:2n], for n = 7 to 0</h4><p>TR&lt;n&gt; is the primary TEX mapping for memory attributes n, and defines the mapped memory type for a region with attributes n. n is the value of the concatenation of the {TEX[0], C, B} bits from the Translation table descriptor. The possible values for each field other than TR6 are:</p><div class="wide"><table><thead><tr><th>TR&lt;n&gt;</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Device-nGnRnE memory</td></tr><tr><td>0b01</td><td>Device-nGnRE memory</td></tr><tr><td>0b10</td><td>Normal memory</td></tr></tbody></table></div><p>The value <code>0b11</code> is reserved. The effect of programming a field to <code>0b11</code> is <strong>CONSTRAINED UNPREDICTABLE</strong>.</p><p>The meaning of the TR6 field is <strong>IMPLEMENTATION DEFINED</strong>.</p><p>When FEAT_XS is implemented, stage 1 Inner Write-Back Cacheable, Outer Write-Back Cacheable memory types have the XS attribute set to 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRC{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b1010, CRm = 0b0010, opc2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32EL1) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T10 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T10 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HCR_EL2().TRVM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HCR().TRVM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        if TTBCR().EAE == '1' then
+            R(t) = MAIR0_NS();
+        else
+            R(t) = PRRR_NS();
+        end;
+    else
+        if TTBCR().EAE == '1' then
+            R(t) = MAIR0();
+        else
+            R(t) = PRRR();
+        end;
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        if TTBCR().EAE == '1' then
+            R(t) = MAIR0_NS();
+        else
+            R(t) = PRRR_NS();
+        end;
+    else
+        if TTBCR().EAE == '1' then
+            R(t) = MAIR0();
+        else
+            R(t) = PRRR();
+        end;
+    end;
+elsif PSTATE.EL == EL3 then
+    if TTBCR().EAE == '1' then
+        if SCR().NS == '0' then
+            R(t) = MAIR0_S();
+        else
+            R(t) = MAIR0_NS();
+        end;
+    else
+        if SCR().NS == '0' then
+            R(t) = PRRR_S();
+        else
+            R(t) = PRRR_NS();
+        end;
+    end;
+end;</code></pre><pre class="asm"><code>MCR{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b1010, CRm = 0b0010, opc2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32EL1) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T10 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T10 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HCR_EL2().TVM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HCR().TVM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        if TTBCR().EAE == '1' then
+            MAIR0_NS() = R(t);
+        else
+            PRRR_NS() = R(t);
+        end;
+    else
+        if TTBCR().EAE == '1' then
+            MAIR0() = R(t);
+        else
+            PRRR() = R(t);
+        end;
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        if TTBCR().EAE == '1' then
+            MAIR0_NS() = R(t);
+        else
+            PRRR_NS() = R(t);
+        end;
+    else
+        if TTBCR().EAE == '1' then
+            MAIR0() = R(t);
+        else
+            PRRR() = R(t);
+        end;
+    end;
+elsif PSTATE.EL == EL3 then
+    if SCR().NS == '0' &amp;&amp; CP15SDISABLE == HIGH then
+        Undefined();
+    elsif SCR().NS == '0' &amp;&amp; CP15SDISABLE2 == HIGH then
+        Undefined();
+    else
+        if TTBCR().EAE == '1' then
+            if SCR().NS == '0' then
+                MAIR0_S() = R(t);
+            else
+                MAIR0_NS() = R(t);
+            end;
+        else
+            if SCR().NS == '0' then
+                PRRR_S() = R(t);
+            else
+                PRRR_NS() = R(t);
+            end;
+        end;
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch32-pmxevtyper.html">← PMXEVTYPER — Performance Monitors Selected Event Type Register</a><a href="AArch32-revidr.html">REVIDR — Revision ID Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

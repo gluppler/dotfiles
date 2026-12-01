@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>HTCR — Hyp Translation Control Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-hstr.html">← previous</a><a href="AArch32-htpidr.html">next →</a></header>
+<main>
+<h1>HTCR — Hyp Translation Control Register</h1>
+
+<p>The control register for stage 1 of the EL2 translation regime.</p><div class="note"><p>This stage of translation always uses the Long-descriptor translation table format.</p></div><h3 id="configuration">Configuration</h3><p>AArch32 System register HTCR bits [31:0] are architecturally mapped to AArch64 System register <a href="AArch64-tcr_el2.html">TCR_EL2[31:0]</a>.</p><p>This register is present only when FEAT_AA32EL2 is implemented. Otherwise, direct accesses to HTCR are <strong>UNDEFINED</strong>.</p><p>If EL2 is not implemented, this register is <strong>RES0</strong> from EL3.</p><h3 id="attributes">Attributes</h3><p>HTCR is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31]</code></td><td>RES1</td></tr><tr><td><code>[30]</code></td><td><a href="#implementation-defined-bit-30">IMPLEMENTATION DEFINED</a></td></tr><tr><td><code>[29]</code></td><td>RES0</td></tr><tr><td><code>[28]</code></td><td><a href="#hwu62-bit-28-when-feat-hpds2-is-implemented">HWU62</a></td></tr><tr><td><code>[27]</code></td><td><a href="#hwu61-bit-27-when-feat-hpds2-is-implemented">HWU61</a></td></tr><tr><td><code>[26]</code></td><td><a href="#hwu60-bit-26-when-feat-hpds2-is-implemented">HWU60</a></td></tr><tr><td><code>[25]</code></td><td><a href="#hwu59-bit-25-when-feat-hpds2-is-implemented">HWU59</a></td></tr><tr><td><code>[24]</code></td><td><a href="#hpd-bit-24-when-feat-aa32hpd-is-implemented">HPD</a></td></tr><tr><td><code>[23]</code></td><td>RES1</td></tr><tr><td><code>[22:14]</code></td><td>RES0</td></tr><tr><td><code>[13:12]</code></td><td><a href="#sh0-bits-13-12">SH0</a></td></tr><tr><td><code>[11:10]</code></td><td><a href="#orgn0-bits-11-10">ORGN0</a></td></tr><tr><td><code>[9:8]</code></td><td><a href="#irgn0-bits-9-8">IRGN0</a></td></tr><tr><td><code>[7:3]</code></td><td>RES0</td></tr><tr><td><code>[2:0]</code></td><td><a href="#t0sz-bits-2-0">T0SZ</a></td></tr></tbody></table></div><h4 id="bit-31">Bit [31]</h4><p>Reserved, <strong>RES1</strong>.</p><h4 id="implementation-defined-bit-30">IMPLEMENTATION DEFINED, bit [30]</h4><p><strong>IMPLEMENTATION DEFINED</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bit-29">Bit [29]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu62-bit-28-when-feat-hpds2-is-implemented">HWU62, bit [28] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[62] of the stage 1 translation table Block or Page entry.</p><div class="wide"><table><thead><tr><th>HWU62</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Bit[62] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>Bit[62] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of HTCR.HPD is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of HTCR.HPD is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu61-bit-27-when-feat-hpds2-is-implemented">HWU61, bit [27] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[61] of the stage 1 translation table Block or Page entry.</p><div class="wide"><table><thead><tr><th>HWU61</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Bit[61] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>Bit[61] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of HTCR.HPD is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of HTCR.HPD is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu60-bit-26-when-feat-hpds2-is-implemented">HWU60, bit [26] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[60] of the stage 1 translation table Block or Page entry.</p><div class="wide"><table><thead><tr><th>HWU60</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Bit[60] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>Bit[60] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of HTCR.HPD is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of HTCR.HPD is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-3">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hwu59-bit-25-when-feat-hpds2-is-implemented">HWU59, bit [25] when FEAT_HPDS2 is implemented</h4><p>Hardware Use. Indicates <strong>IMPLEMENTATION DEFINED</strong> hardware use of bit[59] of the stage 1 translation table Block or Page entry.</p><div class="wide"><table><thead><tr><th>HWU59</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Bit[59] of each stage 1 translation table Block or Page entry cannot be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose.</td></tr><tr><td>0b1</td><td>Bit[59] of each stage 1 translation table Block or Page entry can be used by hardware for an <strong>IMPLEMENTATION DEFINED</strong> purpose if the value of HTCR.HPD is 1.</td></tr></tbody></table></div><p>The Effective value of this field is 0 if the value of HTCR.HPD is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-4">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hpd-bit-24-when-feat-aa32hpd-is-implemented">HPD, bit [24] when FEAT_AA32HPD is implemented</h4><p>Hierarchical Permission Disables. This affects the hierarchical control bits, APTable, XNTable, and PXNTable, in the PL2 translation regime.</p><div class="wide"><table><thead><tr><th>HPD</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Hierarchical permissions are enabled.</td></tr><tr><td>0b1</td><td>Hierarchical permissions are disabled.</td></tr></tbody></table></div><p>When disabled, the permissions are treated as if the bits are zero.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-5">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bit-23">Bit [23]</h4><p>Reserved, <strong>RES1</strong>.</p><h4 id="bits-22-14">Bits [22:14]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="sh0-bits-13-12">SH0, bits [13:12]</h4><p>Shareability attribute for memory associated with translation table walks using <a href="AArch32-httbr.html">HTTBR</a>.</p><div class="wide"><table><thead><tr><th>SH0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Non-shareable.</td></tr><tr><td>0b10</td><td>Outer Shareable.</td></tr><tr><td>0b11</td><td>Inner Shareable.</td></tr></tbody></table></div><p>Other values are reserved. The effect of programming this field to a Reserved value is that behavior is <strong>CONSTRAINED UNPREDICTABLE</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="orgn0-bits-11-10">ORGN0, bits [11:10]</h4><p>Outer Cacheability attribute for memory associated with translation table walks using <a href="AArch32-httbr.html">HTTBR</a>.</p><div class="wide"><table><thead><tr><th>ORGN0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Normal memory, Outer Non-cacheable.</td></tr><tr><td>0b01</td><td>Normal memory, Outer Write-Back Read-Allocate Write-Allocate Cacheable.</td></tr><tr><td>0b10</td><td>Normal memory, Outer Write-Through Read-Allocate No Write-Allocate Cacheable.</td></tr><tr><td>0b11</td><td>Normal memory, Outer Write-Back Read-Allocate No Write-Allocate Cacheable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="irgn0-bits-9-8">IRGN0, bits [9:8]</h4><p>Inner Cacheability attribute for memory associated with translation table walks using <a href="AArch32-httbr.html">HTTBR</a>.</p><div class="wide"><table><thead><tr><th>IRGN0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Normal memory, Inner Non-cacheable.</td></tr><tr><td>0b01</td><td>Normal memory, Inner Write-Back Read-Allocate Write-Allocate Cacheable.</td></tr><tr><td>0b10</td><td>Normal memory, Inner Write-Through Read-Allocate No Write-Allocate Cacheable.</td></tr><tr><td>0b11</td><td>Normal memory, Inner Write-Back Read-Allocate No Write-Allocate Cacheable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-7-3">Bits [7:3]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="t0sz-bits-2-0">T0SZ, bits [2:0]</h4><p>The size offset of the memory region addressed by <a href="AArch32-httbr.html">HTTBR</a>. The region size is 2<sup>(32-T0SZ)</sup> bytes.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRC{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b100, CRn = 0b0010, CRm = 0b0000, opc2 = 0b010)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32EL2) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T2 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T2 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    R(t) = HTCR();
+elsif PSTATE.EL == EL3 then
+    if SCR().NS == '0' then
+        Undefined();
+    else
+        R(t) = HTCR();
+    end;
+end;</code></pre><pre class="asm"><code>MCR{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b100, CRn = 0b0010, CRm = 0b0000, opc2 = 0b010)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32EL2) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T2 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T2 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    HTCR() = R(t);
+elsif PSTATE.EL == EL3 then
+    if SCR().NS == '0' then
+        Undefined();
+    else
+        HTCR() = R(t);
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch32-hstr.html">← HSTR — Hyp System Trap Register</a><a href="AArch32-htpidr.html">HTPIDR — Hyp Software Thread ID Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

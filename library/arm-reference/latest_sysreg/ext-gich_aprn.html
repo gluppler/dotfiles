@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GICH_APR&lt;n&gt;, n = 0 - 3 — Active Priorities Registers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="ext-gicd_typer2.html">← previous</a><a href="ext-gich_eisr.html">next →</a></header>
+<main>
+<h1>GICH_APR&lt;n&gt;, n = 0 - 3 — Active Priorities Registers</h1>
+
+<p>These registers track which preemption levels are active in the virtual CPU interface, and indicate the current active priority. Corresponding bits are set to 1 in this register when an interrupt is acknowledged, based on <a href="ext-gich_lrn.html">GICH_LR&lt;n&gt;</a>.Priority, and the least significant bit set is cleared on EOI.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_GICv3_LEGACY is implemented and EL2 is implemented. Otherwise, direct accesses to GICH_APR&lt;n&gt; are <strong>RES0</strong>.</p><p>This register is available when the GIC implementation supports interrupt virtualization.</p><p>The number of registers required depends on how many bits are implemented in <a href="ext-gich_lrn.html">GICH_LR&lt;n&gt;</a>.Priority:</p><ul><li>When 5 priority bits are implemented, 1 register is required (GICH_APR0).</li><li>When 6 priority bits are implemented, 2 registers are required (GICH_APR0, GICH_APR1).</li><li>When 7 priority bits are implemented, 4 registers are required (GICH_APR0, GICH_APR1, GICH_APR2, GICH_APR3).</li></ul><p>Unimplemented registers are RAZ/WI.</p><h3 id="attributes">Attributes</h3><p>GICH_APR&lt;n&gt; is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31]</code></td><td>P31</td></tr><tr><td><code>[30]</code></td><td>P30</td></tr><tr><td><code>[29]</code></td><td>P29</td></tr><tr><td><code>[28]</code></td><td>P28</td></tr><tr><td><code>[27]</code></td><td>P27</td></tr><tr><td><code>[26]</code></td><td>P26</td></tr><tr><td><code>[25]</code></td><td>P25</td></tr><tr><td><code>[24]</code></td><td>P24</td></tr><tr><td><code>[23]</code></td><td>P23</td></tr><tr><td><code>[22]</code></td><td>P22</td></tr><tr><td><code>[21]</code></td><td>P21</td></tr><tr><td><code>[20]</code></td><td>P20</td></tr><tr><td><code>[19]</code></td><td>P19</td></tr><tr><td><code>[18]</code></td><td>P18</td></tr><tr><td><code>[17]</code></td><td>P17</td></tr><tr><td><code>[16]</code></td><td>P16</td></tr><tr><td><code>[15]</code></td><td>P15</td></tr><tr><td><code>[14]</code></td><td>P14</td></tr><tr><td><code>[13]</code></td><td>P13</td></tr><tr><td><code>[12]</code></td><td>P12</td></tr><tr><td><code>[11]</code></td><td>P11</td></tr><tr><td><code>[10]</code></td><td>P10</td></tr><tr><td><code>[9]</code></td><td>P9</td></tr><tr><td><code>[8]</code></td><td>P8</td></tr><tr><td><code>[7]</code></td><td>P7</td></tr><tr><td><code>[6]</code></td><td>P6</td></tr><tr><td><code>[5]</code></td><td>P5</td></tr><tr><td><code>[4]</code></td><td>P4</td></tr><tr><td><code>[3]</code></td><td>P3</td></tr><tr><td><code>[2]</code></td><td>P2</td></tr><tr><td><code>[1]</code></td><td>P1</td></tr><tr><td><code>[0]</code></td><td>P0</td></tr></tbody></table></div><h4 id="p-x-bit-x-for-x-31-to-0">P&lt;x&gt;, bit [x], for x = 31 to 0</h4><p>Active priorities. Possible values of each bit are:</p><div class="wide"><table><thead><tr><th>P&lt;x&gt;</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>There is no interrupt active at the priority corresponding to that bit.</td></tr><tr><td>0b1</td><td>There is an interrupt active at the priority corresponding to that bit.</td></tr></tbody></table></div><p>The correspondence between priorities and bits depends on the number of bits of priority that are implemented.</p><p>If 5 bits of priority are implemented (bits [7:3] of priority), then there are 32 priority groups, and the active state of these priorities are held in GICH_APR0 in the bits corresponding to Priority[7:3].</p><p>If 6 bits of priority are implemented (bits [7:2] of priority), then there are 64 priority groups, and:</p><ul><li>The active state of priorities 0 - 124 are held in GICH_APR0 in the bits corresponding to 0:Priority[6:2].</li><li>The active state of priorities 128 - 252 are held in GICH_APR1 in the bits corresponding to 1:Priority[6:2].</li></ul><p>If 7 bits of priority are implemented (bits [7:1] of priority), then there are 128 priority groups, and:</p><ul><li>The active state of priorities 0 - 62 are held in GICH_APR0 in the bits corresponding to 00:Priority[5:1].</li><li>The active state of priorities 64 - 126 are held in GICH_APR1 in the bits corresponding to 01:Priority[5:1].</li><li>The active state of priorities 128 - 190 are held in GICH_APR2 in the bits corresponding to 10:Priority[5:1].</li><li>The active state of priorities 192 - 254 are held in GICH_APR3 in the bits corresponding to 11:Priority[5:1].</li></ul><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to the expression <code>0x00000000</code>.</li></ul><h2 id="accessing-gich-apr-n">Accessing GICH_APR&lt;n&gt;</h2><p>These registers are used only when System register access is not enabled. When System register access is enabled the following registers provide equivalent functionality:</p><ul><li>In AArch64:<ul><li>For Group 0, <a href="AArch64-ich_ap0rn_el2.html">ICH_AP0R&lt;n&gt;_EL2</a>.</li><li>For Group 1, <a href="AArch64-ich_ap1rn_el2.html">ICH_AP1R&lt;n&gt;_EL2</a>.</li></ul></li><li>In AArch32:<ul><li>For Group 0, <a href="AArch32-ich_ap0rn.html">ICH_AP0R&lt;n&gt;</a>.</li><li>For Group 1, <a href="AArch32-ich_ap1rn.html">ICH_AP1R&lt;n&gt;</a>.</li></ul></li></ul><h4 id="gich-apr-n-can-be-accessed-through-the-memory-mapped-interfaces">GICH_APR&lt;n&gt; can be accessed through the memory-mapped interfaces</h4><div class="wide"><table><thead><tr><th>Component</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>GIC Virtual interface control</td><td><code>0x00F0</code> + (4 * n)</td><td>GICH_APR&lt;n&gt;</td></tr></tbody></table></div><p>Accessible as follows:</p><ul><li>When GICD_CTLR.DS == '0', accesses to this register are <strong>RW</strong>.</li><li>When an access is Secure, accesses to this register are <strong>RW</strong>.</li><li>When an access is Non-secure, accesses to this register are <strong>RW</strong>.</li></ul>
+<nav class="pager"><a href="ext-gicd_typer2.html">← GICD_TYPER2 — Interrupt Controller Type Register 2</a><a href="ext-gich_eisr.html">GICH_EISR — End Interrupt Status Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

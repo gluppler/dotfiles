@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>DBGDSCRint — Debug Status and Control Register, Internal View</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-dbgdscrext.html">← previous</a><a href="AArch32-dbgdtrrxext.html">next →</a></header>
+<main>
+<h1>DBGDSCRint — Debug Status and Control Register, Internal View</h1>
+
+<p>Main control register for the debug implementation. This is an internal, read-only view.</p><h3 id="configuration">Configuration</h3><p>AArch32 System register DBGDSCRint bits [30:29] are architecturally mapped to AArch64 System register <a href="AArch64-mdccsr_el0.html">MDCCSR_EL0[30:29]</a>.</p><p>AArch32 System register DBGDSCRint bits [30:29] are architecturally mapped to External register <a href="ext-edscr.html">EDSCR[30:29]</a> when FEAT_AA32EL0 is implemented.</p><p>AArch32 System register DBGDSCRint bit [15] is architecturally mapped to AArch64 System register <a href="AArch64-mdscr_el1.html">MDSCR_EL1[15]</a>.</p><p>AArch32 System register DBGDSCRint bit [12] is architecturally mapped to AArch64 System register <a href="AArch64-mdscr_el1.html">MDSCR_EL1[12]</a>.</p><p>AArch32 System register DBGDSCRint bits [5:2] are architecturally mapped to AArch64 System register <a href="AArch64-mdscr_el1.html">MDSCR_EL1[5:2]</a>.</p><p>AArch32 System register DBGDSCRint bit [15] is architecturally mapped to AArch32 System register <a href="AArch32-dbgdscrext.html">DBGDSCRext[15]</a>.</p><p>AArch32 System register DBGDSCRint bit [12] is architecturally mapped to AArch32 System register <a href="AArch32-dbgdscrext.html">DBGDSCRext[12]</a>.</p><p>AArch32 System register DBGDSCRint bits [5:2] are architecturally mapped to AArch32 System register <a href="AArch32-dbgdscrext.html">DBGDSCRext[5:2]</a>.</p><p>This register is present only when FEAT_AA32 is implemented. Otherwise, direct accesses to DBGDSCRint are <strong>UNDEFINED</strong>.</p><p>This register is required in all implementations.</p><p>DBGDSCRint.{NS, SPNIDdis, SPIDdis, MDBGen, UDCCdis, MOE} are <strong>UNKNOWN</strong> when the register is accessed at EL0. However, although these values are not accessible at EL0 by instructions that are neither <strong>UNPREDICTABLE</strong> nor return <strong>UNKNOWN</strong> values, it is permissible for an implementation to return the values of DBGDSCRext.{NS, SPNIDdis, SPIDdis, MDBGen, UDCCdis, MOE} for these fields at EL0.</p><p>It is also permissible for an implementation to return the same values as defined for a read of DBGDSCRint at EL1 or above. (This is the case even if the implementation does not support AArch32 at EL1 or above.)</p><h3 id="attributes">Attributes</h3><p>DBGDSCRint is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31]</code></td><td>RES0</td></tr><tr><td><code>[30]</code></td><td><a href="#rxfull-bit-30">RXfull</a></td></tr><tr><td><code>[29]</code></td><td><a href="#txfull-bit-29">TXfull</a></td></tr><tr><td><code>[28:19]</code></td><td>RES0</td></tr><tr><td><code>[18]</code></td><td><a href="#ns-bit-18">NS</a></td></tr><tr><td><code>[17]</code></td><td><a href="#spniddis-bit-17">SPNIDdis</a></td></tr><tr><td><code>[16]</code></td><td><a href="#spiddis-bit-16">SPIDdis</a></td></tr><tr><td><code>[15]</code></td><td><a href="#mdbgen-bit-15">MDBGen</a></td></tr><tr><td><code>[14:13]</code></td><td>RES0</td></tr><tr><td><code>[12]</code></td><td><a href="#udccdis-bit-12">UDCCdis</a></td></tr><tr><td><code>[11:6]</code></td><td>RES0</td></tr><tr><td><code>[5:2]</code></td><td><a href="#moe-bits-5-2">MOE</a></td></tr><tr><td><code>[1:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bit-31">Bit [31]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="rxfull-bit-30">RXfull, bit [30]</h4><p>DTRRX full. Read-only view of the equivalent bit in the <a href="ext-edscr.html">EDSCR</a>.</p><h4 id="txfull-bit-29">TXfull, bit [29]</h4><p>DTRTX full. Read-only view of the equivalent bit in the <a href="ext-edscr.html">EDSCR</a>.</p><h4 id="bits-28-19">Bits [28:19]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ns-bit-18">NS, bit [18]</h4><p>Non-secure status.</p><p>Read-only view of the equivalent bit in the <a href="AArch32-dbgdscrext.html">DBGDSCRext</a>. Arm deprecates use of this field.</p><h4 id="spniddis-bit-17">SPNIDdis, bit [17]</h4><p>Secure privileged non-invasive debug disable.</p><p>Read-only view of the equivalent bit in the <a href="AArch32-dbgdscrext.html">DBGDSCRext</a>. Arm deprecates use of this field.</p><h4 id="spiddis-bit-16">SPIDdis, bit [16]</h4><p>Secure privileged invasive debug disable.</p><p>Read-only view of the equivalent bit in the <a href="AArch32-dbgdscrext.html">DBGDSCRext</a>. Arm deprecates use of this field.</p><h4 id="mdbgen-bit-15">MDBGen, bit [15]</h4><p>Monitor debug events enable.</p><p>Read-only view of the equivalent bit in the <a href="AArch32-dbgdscrext.html">DBGDSCRext</a>.</p><h4 id="bits-14-13">Bits [14:13]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="udccdis-bit-12">UDCCdis, bit [12]</h4><p>User mode access to Debug Communications Channel disable.</p><p>Read-only view of the equivalent bit in the <a href="AArch32-dbgdscrext.html">DBGDSCRext</a>. Arm deprecates use of this field.</p><h4 id="bits-11-6">Bits [11:6]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="moe-bits-5-2">MOE, bits [5:2]</h4><p>Method of Entry for debug exception. When a debug exception is taken to an Exception level using AArch32, this field is set to indicate the event that caused the exception:</p><div class="wide"><table><thead><tr><th>MOE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0001</td><td>Breakpoint</td></tr><tr><td>0b0011</td><td>Software breakpoint (BKPT) instruction</td></tr><tr><td>0b0101</td><td>Vector catch</td></tr><tr><td>0b1010</td><td>Watchpoint</td></tr></tbody></table></div><p>Read-only view of the equivalent bit in the <a href="AArch32-dbgdscrext.html">DBGDSCRext</a>.</p><h4 id="bits-1-0">Bits [1:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h2 id="access-instructions">Access Instructions</h2><p>When &lt;Rt&gt; is APSR_nzcv, encoded as R15, then instead of reading the entire register, the access copies DBGDSCRint[31:28] into the PSTATE NZCV flags.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRC{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1110, opc1 = 0b000, CRn = 0b0000, CRm = 0b0001, opc2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32) then
+    Undefined();
+elsif Halted() &amp;&amp; ConstrainUnpredictableBool(Unpredictable_IGNORETRAPINDEBUG) then
+    if t == 15 then
+        ConstrainUnpredictableProcedure(Unpredictable_MRC_APSR_TARGET);
+    else
+        R(t) = DBGDSCRint();
+    end;
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL != EL3 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; MDCR_EL3().TDCC == '1' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL != EL3 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SDCR().TDCC == '1' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL != EL3 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    if IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL1) &amp;&amp; MDSCR_EL1().TDCC == '1' then
+        AArch64_AArch32SystemAccessTraptoEL1orEL2(0x05);
+    elsif IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; ELUsingAArch32(EL1) &amp;&amp; DBGDSCRext().UDCCdis == '1' then
+        if EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; HCR_EL2().TGE == '1' then
+            AArch64_AArch32SystemAccessTrap(EL2, 0x05);
+        elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2)) &amp;&amp; HCR().TGE == '1' then
+            AArch32_TakeHypTrapException(0x00);
+        else
+            Undefined();
+        end;
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; MDCR_EL2().TDCC == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x05);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2)) &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; HDCR().TDCC == '1' then
+        AArch32_TakeHypTrapException(0x05);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; (EffectiveTGEforEL0Traps() == '1' || MDCR_EL2().[TDE,TDA] != '00') then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x05);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2)) &amp;&amp; (HCR().TGE == '1' || HDCR().[TDE,TDA] != '00') then
+        AArch32_TakeHypTrapException(0x05);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; MDCR_EL3().TDCC == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SDCR().TDCC == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch32_TakeMonitorTrapException();
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    else
+        if t == 15 then
+            if Halted() then
+                ConstrainUnpredictableProcedure(Unpredictable_MRC_APSR_TARGET);
+            else
+                PSTATE.[N,Z,C,V] = DBGDSCRint()[31:28];
+            end;
+        else
+            R(t) = DBGDSCRint();
+        end;
+    end;
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; MDCR_EL2().TDCC == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x05);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HDCR().TDCC == '1' then
+        AArch32_TakeHypTrapException(0x05);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; MDCR_EL2().[TDE,TDA] != '00' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x05);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HDCR().[TDE,TDA] != '00' then
+        AArch32_TakeHypTrapException(0x05);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; MDCR_EL3().TDCC == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SDCR().TDCC == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch32_TakeMonitorTrapException();
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    else
+        if t == 15 then
+            if Halted() then
+                ConstrainUnpredictableProcedure(Unpredictable_MRC_APSR_TARGET);
+            else
+                PSTATE.[N,Z,C,V] = DBGDSCRint()[31:28];
+            end;
+        else
+            R(t) = DBGDSCRint();
+        end;
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; MDCR_EL3().TDCC == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SDCR().TDCC == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch32_TakeMonitorTrapException();
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    else
+        if t == 15 then
+            if Halted() then
+                ConstrainUnpredictableProcedure(Unpredictable_MRC_APSR_TARGET);
+            else
+                PSTATE.[N,Z,C,V] = DBGDSCRint()[31:28];
+            end;
+        else
+            R(t) = DBGDSCRint();
+        end;
+    end;
+elsif PSTATE.EL == EL3 then
+    if PSTATE.M != M32_Monitor &amp;&amp; SDCR().TDCC == '1' then
+        AArch32_TakeMonitorTrapException();
+    else
+        if t == 15 then
+            if Halted() then
+                ConstrainUnpredictableProcedure(Unpredictable_MRC_APSR_TARGET);
+            else
+                PSTATE.[N,Z,C,V] = DBGDSCRint()[31:28];
+            end;
+        else
+            R(t) = DBGDSCRint();
+        end;
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch32-dbgdscrext.html">← DBGDSCRext — Debug Status and Control Register, External View</a><a href="AArch32-dbgdtrrxext.html">DBGDTRRXext — Debug OS Lock Data Transfer Register, Receive, External View →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

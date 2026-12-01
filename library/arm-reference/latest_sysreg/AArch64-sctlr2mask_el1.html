@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SCTLR2MASK_EL1 — Extended System Control Masking Register (EL1)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-scr_el3.html">← previous</a><a href="AArch64-sctlr2mask_el2.html">next →</a></header>
+<main>
+<h1>SCTLR2MASK_EL1 — Extended System Control Masking Register (EL1)</h1>
+
+<p>Mask register to prevent updates of fields in <a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a> on writes to <a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a> or SCTLR2ALIAS_EL1.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_SRMASK is implemented and FEAT_AA64 is implemented. Otherwise, direct accesses to SCTLR2MASK_EL1 are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>SCTLR2MASK_EL1 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:30]</code></td><td>RES0</td></tr><tr><td><code>[29]</code></td><td><a href="#encf0-bit-29-when-feat-cflt-is-implemented">EnCF0</a></td></tr><tr><td><code>[28]</code></td><td>RES0</td></tr><tr><td><code>[27]</code></td><td><a href="#gm0-bit-27-when-feat-mte-gm0-is-implemented">GM0</a></td></tr><tr><td><code>[26]</code></td><td><a href="#tlbosnis-bit-26-when-feat-tlbid-is-implemented">TLBOSNIS</a></td></tr><tr><td><code>[25]</code></td><td><a href="#fdit-bit-25-when-feat-fdit-is-implemented">FDIT</a></td></tr><tr><td><code>[24]</code></td><td><a href="#btd-bit-24-when-feat-pauth-enhctl-is-implemented">BTD</a></td></tr><tr><td><code>[23]</code></td><td><a href="#btd0-bit-23-when-feat-pauth-enhctl-is-implemented">BTD0</a></td></tr><tr><td><code>[22]</code></td><td><a href="#enia2-bit-22-when-feat-pauth-enhctl-is-implemented">EnIA2</a></td></tr><tr><td><code>[21]</code></td><td><a href="#enib2-bit-21-when-feat-pauth-enhctl-is-implemented">EnIB2</a></td></tr><tr><td><code>[20]</code></td><td><a href="#enda2-bit-20-when-feat-pauth-enhctl-is-implemented">EnDA2</a></td></tr><tr><td><code>[19]</code></td><td><a href="#endb2-bit-19-when-feat-pauth-enhctl-is-implemented">EnDB2</a></td></tr><tr><td><code>[18:13]</code></td><td>RES0</td></tr><tr><td><code>[12]</code></td><td><a href="#cptm0-bit-12-when-feat-cpa2-is-implemented">CPTM0</a></td></tr><tr><td><code>[11]</code></td><td><a href="#cptm-bit-11-when-feat-cpa2-is-implemented">CPTM</a></td></tr><tr><td><code>[10]</code></td><td><a href="#cpta0-bit-10-when-feat-cpa2-is-implemented">CPTA0</a></td></tr><tr><td><code>[9]</code></td><td><a href="#cpta-bit-9-when-feat-cpa2-is-implemented">CPTA</a></td></tr><tr><td><code>[8]</code></td><td><a href="#enpacm0-bit-8-when-feat-pauth-lr-is-implemented">EnPACM0</a></td></tr><tr><td><code>[7]</code></td><td><a href="#enpacm-bit-7-when-feat-pauth-lr-is-implemented">EnPACM</a></td></tr><tr><td><code>[6]</code></td><td><a href="#enidcp128-bit-6-when-feat-sysreg128-is-implemented">EnIDCP128</a></td></tr><tr><td><code>[5]</code></td><td><a href="#ease-bit-5-when-feat-doublefault2-is-implemented">EASE</a></td></tr><tr><td><code>[4]</code></td><td><a href="#enanerr-bit-4-when-feat-anerr-is-implemented">EnANERR</a></td></tr><tr><td><code>[3]</code></td><td><a href="#enaderr-bit-3-when-feat-aderr-is-implemented">EnADERR</a></td></tr><tr><td><code>[2]</code></td><td><a href="#nmea-bit-2-when-feat-doublefault2-is-implemented">NMEA</a></td></tr><tr><td><code>[1:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-63-30">Bits [63:30]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="encf0-bit-29-when-feat-cflt-is-implemented">EnCF0, bit [29] when FEAT_CFLT is implemented</h4><p>Mask bit for EnCF0.</p><div class="wide"><table><thead><tr><th>EnCF0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnCF0 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnCF0 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bit-28">Bit [28]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="gm0-bit-27-when-feat-mte-gm0-is-implemented">GM0, bit [27] when FEAT_MTE_GM0 is implemented</h4><p>Mask bit for GM0.</p><div class="wide"><table><thead><tr><th>GM0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.GM0 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.GM0 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="tlbosnis-bit-26-when-feat-tlbid-is-implemented">TLBOSNIS, bit [26] when FEAT_TLBID is implemented</h4><p>Mask bit for TLBOSNIS.</p><div class="wide"><table><thead><tr><th>TLBOSNIS</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.TLBOSNIS is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.TLBOSNIS is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-3">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fdit-bit-25-when-feat-fdit-is-implemented">FDIT, bit [25] when FEAT_FDIT is implemented</h4><p>Mask bit for FDIT.</p><div class="wide"><table><thead><tr><th>FDIT</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.FDIT is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.FDIT is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-4">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="btd-bit-24-when-feat-pauth-enhctl-is-implemented">BTD, bit [24] when FEAT_PAuth_EnhCtl is implemented</h4><p>Mask bit for BTD.</p><div class="wide"><table><thead><tr><th>BTD</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.BTD is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.BTD is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-5">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="btd0-bit-23-when-feat-pauth-enhctl-is-implemented">BTD0, bit [23] when FEAT_PAuth_EnhCtl is implemented</h4><p>Mask bit for BTD0.</p><div class="wide"><table><thead><tr><th>BTD0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.BTD0 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.BTD0 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-6">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enia2-bit-22-when-feat-pauth-enhctl-is-implemented">EnIA2, bit [22] when FEAT_PAuth_EnhCtl is implemented</h4><p>Mask bit for EnIA2.</p><div class="wide"><table><thead><tr><th>EnIA2</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnIA2 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnIA2 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-7">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enib2-bit-21-when-feat-pauth-enhctl-is-implemented">EnIB2, bit [21] when FEAT_PAuth_EnhCtl is implemented</h4><p>Mask bit for EnIB2.</p><div class="wide"><table><thead><tr><th>EnIB2</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnIB2 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnIB2 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-8">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enda2-bit-20-when-feat-pauth-enhctl-is-implemented">EnDA2, bit [20] when FEAT_PAuth_EnhCtl is implemented</h4><p>Mask bit for EnDA2.</p><div class="wide"><table><thead><tr><th>EnDA2</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnDA2 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnDA2 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-9">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="endb2-bit-19-when-feat-pauth-enhctl-is-implemented">EnDB2, bit [19] when FEAT_PAuth_EnhCtl is implemented</h4><p>Mask bit for EnDB2.</p><div class="wide"><table><thead><tr><th>EnDB2</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnDB2 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnDB2 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-10">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-18-13">Bits [18:13]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="cptm0-bit-12-when-feat-cpa2-is-implemented">CPTM0, bit [12] when FEAT_CPA2 is implemented</h4><p>Mask bit for CPTM0.</p><div class="wide"><table><thead><tr><th>CPTM0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTM0 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTM0 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-11">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="cptm-bit-11-when-feat-cpa2-is-implemented">CPTM, bit [11] when FEAT_CPA2 is implemented</h4><p>Mask bit for CPTM.</p><div class="wide"><table><thead><tr><th>CPTM</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTM is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTM is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-12">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="cpta0-bit-10-when-feat-cpa2-is-implemented">CPTA0, bit [10] when FEAT_CPA2 is implemented</h4><p>Mask bit for CPTA0.</p><div class="wide"><table><thead><tr><th>CPTA0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTA0 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTA0 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-13">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="cpta-bit-9-when-feat-cpa2-is-implemented">CPTA, bit [9] when FEAT_CPA2 is implemented</h4><p>Mask bit for CPTA.</p><div class="wide"><table><thead><tr><th>CPTA</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTA is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.CPTA is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-14">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enpacm0-bit-8-when-feat-pauth-lr-is-implemented">EnPACM0, bit [8] when FEAT_PAuth_LR is implemented</h4><p>Mask bit for EnPACM0.</p><div class="wide"><table><thead><tr><th>EnPACM0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnPACM0 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnPACM0 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-15">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enpacm-bit-7-when-feat-pauth-lr-is-implemented">EnPACM, bit [7] when FEAT_PAuth_LR is implemented</h4><p>Mask bit for EnPACM.</p><div class="wide"><table><thead><tr><th>EnPACM</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnPACM is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnPACM is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-16">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enidcp128-bit-6-when-feat-sysreg128-is-implemented">EnIDCP128, bit [6] when FEAT_SYSREG128 is implemented</h4><p>Mask bit for EnIDCP128.</p><div class="wide"><table><thead><tr><th>EnIDCP128</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnIDCP128 is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnIDCP128 is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-17">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ease-bit-5-when-feat-doublefault2-is-implemented">EASE, bit [5] when FEAT_DoubleFault2 is implemented</h4><p>Mask bit for EASE.</p><div class="wide"><table><thead><tr><th>EASE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EASE is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EASE is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-18">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enanerr-bit-4-when-feat-anerr-is-implemented">EnANERR, bit [4] when FEAT_ANERR is implemented</h4><p>Mask bit for EnANERR.</p><div class="wide"><table><thead><tr><th>EnANERR</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnANERR is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnANERR is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-19">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="enaderr-bit-3-when-feat-aderr-is-implemented">EnADERR, bit [3] when FEAT_ADERR is implemented</h4><p>Mask bit for EnADERR.</p><div class="wide"><table><thead><tr><th>EnADERR</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnADERR is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.EnADERR is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-20">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="nmea-bit-2-when-feat-doublefault2-is-implemented">NMEA, bit [2] when FEAT_DoubleFault2 is implemented</h4><p>Mask bit for NMEA.</p><div class="wide"><table><thead><tr><th>NMEA</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.NMEA is writable.</td></tr><tr><td>0b1</td><td><a href="AArch64-sctlr2_el1.html">SCTLR2_EL1</a>.NMEA is not writable.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL1, this field resets to <code>'0'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-21">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-1-0">Bits [1:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h2 id="access-instructions">Access Instructions</h2><p>When the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H is 1, without explicit synchronization, accesses from EL3 using the accessor name SCTLR2MASK_EL1 or SCTLR2MASK_EL12 are not guaranteed to be ordered with respect to accesses using the other accessor name.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, SCTLR2MASK_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0001, CRm = 0b0100, op2 = 0b011)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SRMASK) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT2) &amp;&amp; ((HaveEL(EL3) &amp;&amp; SCR_EL3().FGTEn2 == '0') || HFGRTR2_EL2().nSCTLR2MASK_EL1 == '0') then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; (!IsHCRXEL2Enabled() || HCRX_EL2().SRMASKEn == '0') then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        X{64}(t) = NVMem(0x328);
+    else
+        X{64}(t) = SCTLR2MASK_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        X{64}(t) = SCTLR2MASK_EL2();
+    else
+        X{64}(t) = SCTLR2MASK_EL1();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = SCTLR2MASK_EL1();
+end;</code></pre><pre class="asm"><code>MSR SCTLR2MASK_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0001, CRm = 0b0100, op2 = 0b011)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SRMASK) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT2) &amp;&amp; ((HaveEL(EL3) &amp;&amp; SCR_EL3().FGTEn2 == '0') || HFGWTR2_EL2().nSCTLR2MASK_EL1 == '0') then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; (!IsHCRXEL2Enabled() || HCRX_EL2().SRMASKEn == '0') then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        NVMem(0x328) = X{64}(t);
+    elsif !IsZero(SCTLR2MASK_EL1()) then
+        Undefined();
+    else
+        SCTLR2MASK_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        if !IsZero(SCTLR2MASK_EL2()) then
+            Undefined();
+        else
+            SCTLR2MASK_EL2() = X{64}(t);
+        end;
+    else
+        SCTLR2MASK_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    SCTLR2MASK_EL1() = X{64}(t);
+end;</code></pre><h4 id="when-feat-vhe-is-implemented">When FEAT_VHE is implemented</h4><pre class="asm"><code>MRS &lt;Xt&gt;, SCTLR2MASK_EL12</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0001, CRm = 0b0100, op2 = 0b011)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SRMASK) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        X{64}(t) = NVMem(0x328);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        if HaveEL(EL3) &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+            if EL3SDDUndef() then
+                Undefined();
+            else
+                AArch64_SystemAccessTrap(EL3, 0x18);
+            end;
+        else
+            X{64}(t) = SCTLR2MASK_EL1();
+        end;
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        X{64}(t) = SCTLR2MASK_EL1();
+    else
+        Undefined();
+    end;
+end;</code></pre><h4 id="when-feat-vhe-is-implemented-2">When FEAT_VHE is implemented</h4><pre class="asm"><code>MSR SCTLR2MASK_EL12, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0001, CRm = 0b0100, op2 = 0b011)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SRMASK) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        NVMem(0x328) = X{64}(t);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        if HaveEL(EL3) &amp;&amp; SCR_EL3().SRMASKEn == '0' then
+            if EL3SDDUndef() then
+                Undefined();
+            else
+                AArch64_SystemAccessTrap(EL3, 0x18);
+            end;
+        else
+            SCTLR2MASK_EL1() = X{64}(t);
+        end;
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        SCTLR2MASK_EL1() = X{64}(t);
+    else
+        Undefined();
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch64-scr_el3.html">← SCR_EL3 — Secure Configuration Register</a><a href="AArch64-sctlr2mask_el2.html">SCTLR2MASK_EL2 — Extended System Control Masking Register (EL2) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

@@ -74,3 +74,10 @@ request, and the GitHub remote is public. The owner, informed of this, decided
 to include it. It is committed unchanged in `library/arm-reference/` with
 `NOTICE.md` recording source, version and copyright. The owner's books and other
 all-rights-reserved material remain cite-only.
+
+Later on 2026-12-01 the owner asked: "convert the jon's arm references into
+the same .html files like the offline docs" and "so we dont have to point it
+back to the source website and can keep the contents offline". The Markdown
+archive moved unchanged to `library/arm-src/archive/`; `library/arm-src/build.py`
+builds the pages in `library/arm-reference/` without the links back to the
+website; `library/arm-src/NOTICE.md` replaces the notice.

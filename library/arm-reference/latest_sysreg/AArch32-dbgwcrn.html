@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>DBGWCR&lt;n&gt;, n = 0 - 15 — Debug Watchpoint Control Registers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-dbgvcr.html">← previous</a><a href="AArch32-dbgwfar.html">next →</a></header>
+<main>
+<h1>DBGWCR&lt;n&gt;, n = 0 - 15 — Debug Watchpoint Control Registers</h1>
+
+<p>Holds control information for a watchpoint. Forms watchpoint n together with value register <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>.</p><h3 id="configuration">Configuration</h3><p>AArch32 System register DBGWCR&lt;n&gt; bits [31:0] are architecturally mapped to AArch64 System register <a href="AArch64-dbgwcrn_el1.html">DBGWCR&lt;n&gt;_EL1[31:0]</a>.</p><p>AArch32 System register DBGWCR&lt;n&gt; bits [31:0] are architecturally mapped to External register <a href="ext-dbgwcrn_el1.html">DBGWCR&lt;n&gt;_EL1[31:0]</a>.</p><p>This register is present only when FEAT_AA32EL1 is implemented. Otherwise, direct accesses to DBGWCR&lt;n&gt; are <strong>UNDEFINED</strong>.</p><p>If watchpoint n is not implemented then accesses to this register are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>DBGWCR&lt;n&gt; is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:29]</code></td><td>RES0</td></tr><tr><td><code>[28:24]</code></td><td><a href="#mask-bits-28-24">MASK</a></td></tr><tr><td><code>[23:21]</code></td><td>RES0</td></tr><tr><td><code>[20]</code></td><td><a href="#wt-bit-20">WT</a></td></tr><tr><td><code>[19:16]</code></td><td><a href="#lbn-bits-19-16">LBN</a></td></tr><tr><td><code>[15:14]</code></td><td><a href="#ssc-bits-15-14">SSC</a></td></tr><tr><td><code>[13]</code></td><td><a href="#hmc-bit-13">HMC</a></td></tr><tr><td><code>[12:5]</code></td><td><a href="#bas-bits-12-5">BAS</a></td></tr><tr><td><code>[4:3]</code></td><td><a href="#lsc-bits-4-3">LSC</a></td></tr><tr><td><code>[2:1]</code></td><td><a href="#pac-bits-2-1">PAC</a></td></tr><tr><td><code>[0]</code></td><td><a href="#e-bit-0">E</a></td></tr></tbody></table></div><p>When the E field is zero, all the other fields in the register are ignored.</p><h4 id="bits-31-29">Bits [31:29]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="mask-bits-28-24">MASK, bits [28:24]</h4><p>Address Mask. Only objects up to 2GB can be watched using a single mask.</p><div class="wide"><table><thead><tr><th>MASK</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00000</td><td>No mask.</td></tr><tr><td>0b00011..0b11111</td><td>Number of address bits masked.</td></tr></tbody></table></div><p>All other values are reserved.</p><p>Indicates the number of masked address bits, from <code>0b00011</code> masking 3 address bits (<code>0x00000007</code> mask for address) to <code>0b11111</code> masking 31 address bits (<code>0x7FFFFFFF</code> mask for address).</p><p>If programmed with a reserved value, the watchpoint behaves as if either:</p><ul><li>DBGWCR&lt;n&gt;.MASK has been programmed with a defined value, which might be 0 (no mask), other than for a direct read of DBGWCR&lt;n&gt;.</li><li>The watchpoint is disabled.</li></ul><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-23-21">Bits [23:21]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="wt-bit-20">WT, bit [20]</h4><p>Watchpoint type. Possible values are:</p><div class="wide"><table><thead><tr><th>WT</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Unlinked data address match.</td></tr><tr><td>0b1</td><td>Linked data address match.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="lbn-bits-19-16">LBN, bits [19:16]</h4><p>Linked Breakpoint Number. For Linked data address watchpoints, this specifies the index of the context-matching breakpoint linked to.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ssc-bits-15-14">SSC, bits [15:14]</h4><p>Security state control. Determines the Security states under which a Watchpoint debug event for watchpoint n is generated. This field must be interpreted along with the HMC and PAC fields.</p><p>For more information, see 'Execution conditions for which a watchpoint generates Watchpoint exceptions', and 'Reserved DBGWCR&lt;n&gt;.{SSC, HMC, PAC} values'.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="hmc-bit-13">HMC, bit [13]</h4><p>Higher mode control. Determines the debug perspective for deciding when a Watchpoint debug event for watchpoint n is generated. This field must be interpreted along with the SSC and PAC fields.</p><p>For more information on the operation of the SSC, HMC, and PAC fields, see 'Execution conditions for which a watchpoint generates Watchpoint exceptions'.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bas-bits-12-5">BAS, bits [12:5]</h4><p>Byte address select. Each bit of this field selects whether a byte from within the word or doubleword addressed by <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a> is being watched.</p><div class="wide"><table><thead><tr><th>BAS</th><th>Description</th></tr></thead><tbody><tr><td><code>0bxxxxxxx1</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a></td></tr><tr><td><code>0bxxxxxx1x</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>+1</td></tr><tr><td><code>0bxxxxx1xx</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>+2</td></tr><tr><td><code>0bxxxx1xxx</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>+3</td></tr></tbody></table></div><p>In cases where <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a> addresses a doubleword:</p><div class="wide"><table><thead><tr><th>BAS</th><th>Description, if <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>[2] == 0</th></tr></thead><tbody><tr><td><code>0bxxx1xxxx</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>+4</td></tr><tr><td><code>0bxx1xxxxx</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>+5</td></tr><tr><td><code>0bx1xxxxxx</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>+6</td></tr><tr><td><code>0b1xxxxxxx</code></td><td>Match byte at <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>+7</td></tr></tbody></table></div><p>If <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>[2] == 1, only BAS[3:0] are used and BAS[7:4] are ignored. Arm deprecates setting <a href="AArch32-dbgwvrn.html">DBGWVR&lt;n&gt;</a>[2] == 1.</p><p>The valid values for BAS are nonzero binary numbers all of whose set bits are contiguous. All other values are reserved and must not be used by software. See 'Reserved DBGWCR&lt;n&gt;.BAS values'.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="lsc-bits-4-3">LSC, bits [4:3]</h4><p>Load/store control. This field enables watchpoint matching on the type of access being made. Possible values of this field are:</p><div class="wide"><table><thead><tr><th>LSC</th><th>Meaning</th></tr></thead><tbody><tr><td>0b01</td><td>Match instructions that load from a watchpointed address.</td></tr><tr><td>0b10</td><td>Match instructions that store to a watchpointed address.</td></tr><tr><td>0b11</td><td>Match instructions that load from or store to a watchpointed address.</td></tr></tbody></table></div><p>All other values are reserved, but must behave as if the watchpoint is disabled. Software must not rely on this property as the behavior of reserved values might change in a future revision of the architecture.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="pac-bits-2-1">PAC, bits [2:1]</h4><p>Privilege of access control. Determines the Exception level or levels at which a Watchpoint debug event for watchpoint n is generated. This field must be interpreted along with the SSC and HMC fields.</p><p>For more information on the operation of the SSC, HMC, and PAC fields, see 'Execution conditions for which a watchpoint generates Watchpoint exceptions'.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="e-bit-0">E, bit [0]</h4><p>Enable watchpoint n. Possible values are:</p><div class="wide"><table><thead><tr><th>E</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Watchpoint disabled.</td></tr><tr><td>0b1</td><td>Watchpoint enabled.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRC{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;} ; Where m = 0-15</code></pre><p>Encoding: <code>(coproc = 0b1110, opc1 = 0b000, CRn = 0b0000, CRm = m[3:0], opc2 = 0b111)</code></p><pre class="asl"><code>let m:integer = UInt(CRm[3:0]);
+
+if !IsFeatureImplemented(FEAT_AA32EL1) then
+    Undefined();
+elsif m &gt;= NUM_WATCHPOINTS then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL IN {EL1, EL2} &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; MDCR_EL2().[TDE,TDA] != '00' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x05);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HDCR().[TDE,TDA] != '00' then
+        AArch32_TakeHypTrapException(0x05);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    elsif DBGOSLSR().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        R(t) = DBGWCR(m);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    elsif DBGOSLSR().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        R(t) = DBGWCR(m);
+    end;
+elsif PSTATE.EL == EL3 then
+    if DBGOSLSR().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        R(t) = DBGWCR(m);
+    end;
+end;</code></pre><pre class="asm"><code>MCR{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;} ; Where m = 0-15</code></pre><p>Encoding: <code>(coproc = 0b1110, opc1 = 0b000, CRn = 0b0000, CRm = m[3:0], opc2 = 0b111)</code></p><pre class="asl"><code>let m:integer = UInt(CRm[3:0]);
+
+if !IsFeatureImplemented(FEAT_AA32EL1) then
+    Undefined();
+elsif m &gt;= NUM_WATCHPOINTS then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL IN {EL1, EL2} &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; MDCR_EL2().[TDE,TDA] != '00' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x05);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HDCR().[TDE,TDA] != '00' then
+        AArch32_TakeHypTrapException(0x05);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    elsif DBGOSLSR().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        DBGWCR(m) = R(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x05);
+        end;
+    elsif DBGOSLSR().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        DBGWCR(m) = R(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    if DBGOSLSR().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        DBGWCR(m) = R(t);
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch32-dbgvcr.html">← DBGVCR — Debug Vector Catch Register</a><a href="AArch32-dbgwfar.html">DBGWFAR — Debug Watchpoint Fault Address Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

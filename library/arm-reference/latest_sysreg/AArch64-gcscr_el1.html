@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GCSCR_EL1 — Guarded Control Stack Control Register (EL1)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-gcscre0_el1.html">← previous</a><a href="AArch64-gcscr_el2.html">next →</a></header>
+<main>
+<h1>GCSCR_EL1 — Guarded Control Stack Control Register (EL1)</h1>
+
+<p>Controls the Guarded Control Stack at EL1.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_GCS is implemented. Otherwise, direct accesses to GCSCR_EL1 are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>GCSCR_EL1 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:10]</code></td><td>RES0</td></tr><tr><td><code>[9]</code></td><td><a href="#stren-bit-9">STREn</a></td></tr><tr><td><code>[8]</code></td><td><a href="#pushmen-bit-8">PUSHMEn</a></td></tr><tr><td><code>[7]</code></td><td>RES0</td></tr><tr><td><code>[6]</code></td><td><a href="#exlocken-bit-6">EXLOCKEN</a></td></tr><tr><td><code>[5]</code></td><td><a href="#rvchken-bit-5">RVCHKEN</a></td></tr><tr><td><code>[4:1]</code></td><td>RES0</td></tr><tr><td><code>[0]</code></td><td><a href="#pcrsel-bit-0">PCRSEL</a></td></tr></tbody></table></div><h4 id="bits-63-10">Bits [63:10]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="stren-bit-9">STREn, bit [9]</h4><p>Execution of the following instructions are trapped:</p><ul><li>GCSSTR.</li><li>GCSSTTR if any of the following are true.<ul><li>PSTATE.<a href="AArch64-uao.html">UAO</a> is 1.</li><li>If EL2 is implemented and enabled in the current Security state and the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.{NV,NV1} is {1,1}.</li></ul></li></ul><div class="wide"><table><thead><tr><th>STREn</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Execution of any of the specified instructions at EL1 causes a GCS exception.</td></tr><tr><td>0b1</td><td>This control does not cause any instructions to be trapped.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h4 id="pushmen-bit-8">PUSHMEn, bit [8]</h4><p>Trap GCSPUSHM instruction.</p><div class="wide"><table><thead><tr><th>PUSHMEn</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Execution of a GCSPUSHM instruction at EL1 causes a Trap exception.</td></tr><tr><td>0b1</td><td>This control does not cause any instructions to be trapped.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h4 id="bit-7">Bit [7]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="exlocken-bit-6">EXLOCKEN, bit [6]</h4><p>Exception state lock.</p><p>Prevents <code>MSR</code> instructions from writing to <a href="AArch64-elr_el1.html">ELR_EL1</a> or <a href="AArch64-spsr_el1.html">SPSR_EL1</a>.</p><div class="wide"><table><thead><tr><th>EXLOCKEN</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>EL1 exception state locking disabled.</td></tr><tr><td>0b1</td><td>EL1 exception state locking enabled.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h4 id="rvchken-bit-5">RVCHKEN, bit [5]</h4><p>Return value check enable.</p><div class="wide"><table><thead><tr><th>RVCHKEN</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Return value checking disabled at EL1.</td></tr><tr><td>0b1</td><td>Return value checking enabled at EL1.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-4-1">Bits [4:1]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="pcrsel-bit-0">PCRSEL, bit [0]</h4><p>Guarded Control Stack procedure call return enable selection.</p><div class="wide"><table><thead><tr><th>PCRSEL</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Guarded Control Stack at EL1 is not PCR Selected.</td></tr><tr><td>0b1</td><td>Guarded Control Stack at EL1 is PCR Selected.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>When the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H is 1, without explicit synchronization, accesses from EL3 using the accessor name GCSCR_EL1 or GCSCR_EL12 are not guaranteed to be ordered with respect to accesses using the other accessor name.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, GCSCR_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0010, CRm = 0b0101, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_GCS) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().GCSEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGRTR_EL2().nGCS_EL1 == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().GCSEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        X{64}(t) = NVMem(0x8D0);
+    else
+        X{64}(t) = GCSCR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().GCSEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        X{64}(t) = GCSCR_EL2();
+    else
+        X{64}(t) = GCSCR_EL1();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = GCSCR_EL1();
+end;</code></pre><pre class="asm"><code>MSR GCSCR_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0010, CRm = 0b0101, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_GCS) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().GCSEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGWTR_EL2().nGCS_EL1 == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().GCSEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        NVMem(0x8D0) = X{64}(t);
+    else
+        GCSCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().GCSEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        GCSCR_EL2() = X{64}(t);
+    else
+        GCSCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    GCSCR_EL1() = X{64}(t);
+end;</code></pre><h4 id="when-feat-vhe-is-implemented">When FEAT_VHE is implemented</h4><pre class="asm"><code>MRS &lt;Xt&gt;, GCSCR_EL12</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0010, CRm = 0b0101, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_GCS) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().GCSEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        X{64}(t) = NVMem(0x8D0);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        if HaveEL(EL3) &amp;&amp; SCR_EL3().GCSEn == '0' then
+            if EL3SDDUndef() then
+                Undefined();
+            else
+                AArch64_SystemAccessTrap(EL3, 0x18);
+            end;
+        else
+            X{64}(t) = GCSCR_EL1();
+        end;
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        X{64}(t) = GCSCR_EL1();
+    else
+        Undefined();
+    end;
+end;</code></pre><h4 id="when-feat-vhe-is-implemented-2">When FEAT_VHE is implemented</h4><pre class="asm"><code>MSR GCSCR_EL12, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0010, CRm = 0b0101, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_GCS) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().GCSEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        NVMem(0x8D0) = X{64}(t);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        if HaveEL(EL3) &amp;&amp; SCR_EL3().GCSEn == '0' then
+            if EL3SDDUndef() then
+                Undefined();
+            else
+                AArch64_SystemAccessTrap(EL3, 0x18);
+            end;
+        else
+            GCSCR_EL1() = X{64}(t);
+        end;
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        GCSCR_EL1() = X{64}(t);
+    else
+        Undefined();
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch64-gcscre0_el1.html">← GCSCRE0_EL1 — Guarded Control Stack Control Register (EL0)</a><a href="AArch64-gcscr_el2.html">GCSCR_EL2 — Guarded Control Stack Control Register (EL2) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GICV_AEOIR — Virtual Machine Aliased End Of Interrupt Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="ext-gicv_abpr.html">← previous</a><a href="ext-gicv_ahppir.html">next →</a></header>
+<main>
+<h1>GICV_AEOIR — Virtual Machine Aliased End Of Interrupt Register</h1>
+
+<p>A write to this register performs a priority drop for the specified Group 1 virtual interrupt and, if <a href="ext-gicv_ctlr.html">GICV_CTLR</a>.EOImode == 0, also deactivates the interrupt.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_GICv3_LEGACY is implemented and EL2 is implemented. Otherwise, direct accesses to GICV_AEOIR are <strong>RES0</strong>.</p><p>This register is available when the GIC implementation supports interrupt virtualization.</p><h3 id="attributes">Attributes</h3><p>GICV_AEOIR is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:25]</code></td><td>RES0</td></tr><tr><td><code>[24:0]</code></td><td><a href="#intid-bits-24-0">INTID</a></td></tr></tbody></table></div><h4 id="bits-31-25">Bits [31:25]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="intid-bits-24-0">INTID, bits [24:0]</h4><p>The INTID of the signaled interrupt.</p><div class="note"><p>INTIDs 1020-1023 are reserved and convey additional information such as spurious interrupts.</p></div><p>When affinity routing is not enabled:</p><ul><li>Bits [23:13] are <strong>RES0</strong>.</li><li>For SGIs, bits [12:10] identify the CPU interface corresponding to the source PE. For all other interrupts these bits are <strong>RES0</strong>.</li></ul><h4 id="additional-information">Additional information</h4><p>A successful EOI request means that:</p><ul><li>The highest priority bit in <a href="ext-gich_aprn.html">GICH_APR&lt;n&gt;</a> is cleared, causing the running priority to drop.</li><li>If the appropriate <a href="ext-gicv_ctlr.html">GICV_CTLR</a>.EOImode bit == 0, the interrupt is deactivated in the corresponding List register. If the INTID corresponds to a hardware interrupt, the interrupt is also deactivated in the Distributor.</li></ul><div class="note"><p>Only Group 1 interrupts can target the hypervisor, and therefore only Group 1 interrupts are deactivated in the Distributor.</p></div><p>A write to this register is <strong>UNPREDICTABLE</strong> if the INTID corresponds to a Group 0 interrupt. In addition, the following GICv2 <strong>UNPREDICTABLE</strong> cases require specific actions:</p><ul><li>If highest active priority is Group 0 and the identified interrupt is in the List Registers and it matches the highest active priority. When EL2 is using System registers and <a href="AArch64-ich_vtr_el2.html">ICH_VTR_EL2</a>.SEIS is 1, an <strong>IMPLEMENTATION DEFINED</strong> SEI might be generated, otherwise GICv3 implementations must ignore such writes.</li><li>If the identified interrupt is in the List Registers, and the HW bit is 1, and the interrupt to be deactivated is an SGI (that is, the value of Physical_ID is between 0 and 15). GICv3 implementations must perform the deactivate operation. This means that a GICv3 implementation in legacy operation must ensure only a single SGI is active for a PE.</li><li>If the identified interrupt is in the List Registers, and the HW bit is 1, and the corresponding pINTID field value is between 1020 and 1023, indicating a special purpose INTID. GICv3 implementations must not perform a deactivate operation but must still change the state of the List register as appropriate. When EL2 is using System registers and <a href="AArch64-ich_vtr_el2.html">ICH_VTR_EL2</a>.SEIS is 1, an implementation might generate a system error.</li></ul><h2 id="accessing-gicv-aeoir">Accessing GICV_AEOIR</h2><p>This register is used only when System register access is not enabled. When System register access is enabled:</p><ul><li>For AArch32 implementations, <a href="AArch32-icc_eoir1.html">ICC_EOIR1</a> provides equivalent functionality.</li><li>For AArch64 implementations, <a href="AArch64-icc_eoir1_el1.html">ICC_EOIR1_EL1</a> provides equivalent functionality.</li></ul><p>This register is used for Group 1 interrupts only. <a href="ext-gicv_eoir.html">GICV_EOIR</a> provides equivalent functionality for Group 0 interrupts.</p><p>When affinity routing is enabled, it is a programming error to use memory-mapped registers to access the GIC.</p><h4 id="gicv-aeoir-can-be-accessed-through-the-memory-mapped-interfaces">GICV_AEOIR can be accessed through the memory-mapped interfaces</h4><div class="wide"><table><thead><tr><th>Component</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>GIC Virtual CPU interface</td><td><code>0x0024</code></td><td>GICV_AEOIR</td></tr></tbody></table></div><p>Accessible as follows:</p><ul><li>When GICD_CTLR.DS == '0', accesses to this register are <strong>WO</strong>.</li><li>When an access is Secure, accesses to this register are <strong>WO</strong>.</li><li>When an access is Non-secure, accesses to this register are <strong>WO</strong>.</li></ul>
+<nav class="pager"><a href="ext-gicv_abpr.html">← GICV_ABPR — Virtual Machine Aliased Binary Point Register</a><a href="ext-gicv_ahppir.html">GICV_AHPPIR — Virtual Machine Aliased Highest Priority Pending Interrupt Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

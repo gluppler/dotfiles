@@ -25,14 +25,16 @@ in `mirror/`. `catalogue.txt` gives each one a section and title.
 
 ## Arm reference (committed by owner decision)
 
-`arm-reference/`: Markdown archive of Jon's Arm Reference
-(arm.jonpalmisc.com), Armv8-A and Armv9-A instructions and system registers,
-version 2026.09: 4,285 pages and 7 figures, 31 MB. Copied unchanged on
-2026-12-01 from the 64kb project, `arm-reference/` at commit `85783f9`.
+`arm-reference/`: Jon's Arm Reference, Armv8-A and Armv9-A instructions and
+system registers, version 2026.09, as 4,285 pages in the guide's look (55 MB),
+with no links off the machine. Built by `arm-src/build.py` from the Markdown
+archive in `arm-src/archive/` (4,285 pages and 7 figures, 31 MB), copied
+unchanged on 2026-12-01 from the 64kb project, `arm-reference/` at commit
+`85783f9`. `python3 -I build.py --check` exit 0 on 2026-12-01.
 Every page is "Copyright © 2010-2026 Arm Limited" and the archive has no
 licence; it is in the library by the owner's decision (charter A10,
-decision 0010). Source, version and copyright are in
-`arm-reference/NOTICE.md`.
+decision 0010). Source, version, copyright and what the
+build changes are in `arm-src/NOTICE.md`.
 
 ## Not obtained: five ETH readings
 
@@ -81,7 +83,7 @@ file. Nothing has been built; these are claims about the package definitions.
 | 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Missing, including the "black magic" of high-speed and RF design (signal integrity, transmission lines; confirmed by the owner 2026-12-01) |
 | 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Missing |
 | 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added |
-| 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`. Not built or opened yet |
+| 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`, built. The others are not built or opened yet |
 | 10 Course material offline | MIT, Caltech and Cornell done; ETH done except five readings listed above |
 | 11 Logisim recreated, no Java mention | Java sentence removed; recreation not started |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>PMBSR_EL2 — Profiling Buffer Syndrome Register (EL2)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-pmbsr_el1.html">← previous</a><a href="AArch64-pmbsr_el3.html">next →</a></header>
+<main>
+<h1>PMBSR_EL2 — Profiling Buffer Syndrome Register (EL2)</h1>
+
+<p>Provides syndrome information to software for a Profiling Buffer management event.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_SPE_EXC is implemented. Otherwise, direct accesses to PMBSR_EL2 are <strong>UNDEFINED</strong>.</p><p>If EL2 is not implemented, this register is <strong>RES0</strong> from EL3.</p><h3 id="attributes">Attributes</h3><p>PMBSR_EL2 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:56]</code></td><td>RES0</td></tr><tr><td><code>[55:32]</code></td><td><a href="#mss2-bits-55-32">MSS2</a></td></tr><tr><td><code>[31:26]</code></td><td><a href="#ec-bits-31-26">EC</a></td></tr><tr><td><code>[25:20]</code></td><td>RES0</td></tr><tr><td><code>[19]</code></td><td><a href="#dl-bit-19">DL</a></td></tr><tr><td><code>[18]</code></td><td><a href="#ea-bit-18-when-the-pe-sets-this-bit-as-the-result-of-an-external-abort">EA</a></td></tr><tr><td><code>[17]</code></td><td><a href="#s-bit-17">S</a></td></tr><tr><td><code>[16]</code></td><td><a href="#coll-bit-16">COLL</a></td></tr><tr><td><code>[15:0]</code></td><td><a href="#mss-bits-15-0">MSS</a></td></tr></tbody></table></div><h4 id="bits-63-56">Bits [63:56]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="mss2-bits-55-32">MSS2, bits [55:32]</h4><p>Management event Specific Syndrome 2. Contains syndrome specific to the management event.</p><p>The syndrome contents for each management event are described in the following sections.</p><h3 id="mss2-encoding-for-other-profiling-buffer-management-events">MSS2 encoding for other Profiling Buffer management events</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[23:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-23-0">Bits [23:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="mss2-encoding-for-stage-1-or-stage-2-data-aborts-on-write-to-profiling-buffer">MSS2 encoding for stage 1 or stage 2 Data Aborts on write to Profiling Buffer</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[23:12]</code></td><td>RES0</td></tr><tr><td><code>[11]</code></td><td><a href="#hdbssf-bit-11-when-feat-hdbss-is-implemented">HDBSSF</a></td></tr><tr><td><code>[10:9]</code></td><td>RES0</td></tr><tr><td><code>[8]</code></td><td><a href="#toplevel-bit-8-when-feat-the-is-implemented">TopLevel</a></td></tr><tr><td><code>[7]</code></td><td><a href="#assuredonly-bit-7-when-feat-the-is-implemented-pmbsr-el2-ec-100101-and-getpmbsr-el2-fsc-in-0011xx">AssuredOnly</a></td></tr><tr><td><code>[6]</code></td><td><a href="#overlay-bit-6-when-feat-s1poe-is-implemented-or-feat-s2poe-is-implemented-and-getpmbsr-el2-fsc-in-0011xx">Overlay</a></td></tr><tr><td><code>[5]</code></td><td><a href="#dirtybit-bit-5-when-feat-s1pie-is-implemented-or-feat-s2pie-is-implemented-and-getpmbsr-el2-fsc-in-0011xx">DirtyBit</a></td></tr><tr><td><code>[4:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-23-12">Bits [23:12]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="hdbssf-bit-11-when-feat-hdbss-is-implemented">HDBSSF, bit [11] when FEAT_HDBSS is implemented</h4><p>Host Dirty state Status Structure fault.</p><p>Indicates whether the fault was caused by HDBSS.</p><div class="wide"><table><thead><tr><th>HDBSSF</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Fault was not caused by HDBSS.</td></tr><tr><td>0b1</td><td>Fault was caused by HDBSS.</td></tr></tbody></table></div><p>For any other fault, this field is <strong>RES0</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-10-9">Bits [10:9]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="toplevel-bit-8-when-feat-the-is-implemented">TopLevel, bit [8] when FEAT_THE is implemented</h4><p>TopLevel. Indicates if the fault was due to TopLevel.</p><div class="wide"><table><thead><tr><th>TopLevel</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Fault is not due to TopLevel.</td></tr><tr><td>0b1</td><td>Fault is due to TopLevel.</td></tr></tbody></table></div><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="assuredonly-bit-7-when-feat-the-is-implemented-pmbsr-el2-ec-100101-and-getpmbsr-el2-fsc-in-0011xx">AssuredOnly, bit [7] when FEAT_THE is implemented, PMBSR_EL2.EC == '100101', and GetPMBSR_EL2_FSC() IN {'0011xx'}</h4><p>AssuredOnly flag. If a memory access generates a stage 2 Data Abort, then this field holds information about the fault.</p><div class="wide"><table><thead><tr><th>AssuredOnly</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Data Abort is not due to AssuredOnly.</td></tr><tr><td>0b1</td><td>Data Abort is due to AssuredOnly.</td></tr></tbody></table></div><h4 id="otherwise-3">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="overlay-bit-6-when-feat-s1poe-is-implemented-or-feat-s2poe-is-implemented-and-getpmbsr-el2-fsc-in-0011xx">Overlay, bit [6] when (FEAT_S1POE is implemented or FEAT_S2POE is implemented) and GetPMBSR_EL2_FSC() IN {'0011xx'}</h4><p>Overlay flag. If a memory access generates a Data Abort for a Permission fault, then this field holds information about the fault.</p><div class="wide"><table><thead><tr><th>Overlay</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Data Abort is not due to Overlay Permissions.</td></tr><tr><td>0b1</td><td>Data Abort is due to Overlay Permissions.</td></tr></tbody></table></div><h4 id="otherwise-4">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="dirtybit-bit-5-when-feat-s1pie-is-implemented-or-feat-s2pie-is-implemented-and-getpmbsr-el2-fsc-in-0011xx">DirtyBit, bit [5] when (FEAT_S1PIE is implemented or FEAT_S2PIE is implemented) and GetPMBSR_EL2_FSC() IN {'0011xx'}</h4><p>DirtyBit flag. If a write access to memory generates a Data Abort for a Permission fault using Indirect Permission, then this field holds information about the fault.</p><div class="wide"><table><thead><tr><th>DirtyBit</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Permission Fault is not due to dirty state.</td></tr><tr><td>0b1</td><td>Permission Fault is due to dirty state.</td></tr></tbody></table></div><h4 id="otherwise-5">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-4-0">Bits [4:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="mss2-encoding-for-granule-protection-check-faults-on-write-to-profiling-buffer">MSS2 encoding for Granule Protection Check faults on write to Profiling Buffer</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[23:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-23-0-2">Bits [23:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="mss2-encoding-for-profiling-buffer-management-event-for-an-implementation-defined-reason">MSS2 encoding for Profiling Buffer management event for an IMPLEMENTATION DEFINED reason</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[23:0]</code></td><td><a href="#implementation-defined-bits-23-0">IMPLEMENTATION DEFINED</a></td></tr></tbody></table></div><h4 id="implementation-defined-bits-23-0">IMPLEMENTATION DEFINED, bits [23:0]</h4><p><strong>IMPLEMENTATION DEFINED</strong>.</p><h4 id="ec-bits-31-26">EC, bits [31:26]</h4><p>Event class. Top-level description of the cause of the Profiling Buffer management event.</p><div class="wide"><table><thead><tr><th>EC</th><th>Meaning</th><th>MSS</th><th>MSS2</th><th>Applies when</th></tr></thead><tbody><tr><td>0b000000</td><td>Other Profiling Buffer management event. All Profiling Buffer management events other than those described by the other defined Event class codes.</td><td>MSS encoding for other Profiling Buffer management events</td><td>MSS2 encoding for other Profiling Buffer management events</td><td></td></tr><tr><td>0b011110</td><td>Granule Protection Check fault on write to Profiling Buffer, other than Granule Protection Fault (GPF). That is, any of the following:<br/>• Granule Protection Table (GPT) address size fault.<br/>• GPT walk fault.<br/>• External abort on GPT fetch.<br/>A GPF on translation table walk or update is reported as either a Stage 1 or Stage 2 Data Abort, as appropriate. Other GPFs are reported as a Stage 1 Data Abort.</td><td>MSS encoding for Granule Protection Check faults on write to Profiling Buffer</td><td>MSS2 encoding for Granule Protection Check faults on write to Profiling Buffer</td><td>When FEAT_RME is implemented</td></tr><tr><td>0b011111</td><td>Profiling Buffer management event for an <strong>IMPLEMENTATION DEFINED</strong> reason.</td><td>MSS encoding for Profiling Buffer management event for an IMPLEMENTATION DEFINED reason</td><td>MSS2 encoding for Profiling Buffer management event for an IMPLEMENTATION DEFINED reason</td><td></td></tr><tr><td>0b100100</td><td>Stage 1 Data Abort on write to Profiling Buffer.</td><td>MSS encoding for stage 1 or stage 2 Data Aborts on write to Profiling Buffer</td><td>MSS2 encoding for stage 1 or stage 2 Data Aborts on write to Profiling Buffer</td><td></td></tr><tr><td>0b100101</td><td>Stage 2 Data Abort on write to Profiling Buffer.</td><td>MSS encoding for stage 1 or stage 2 Data Aborts on write to Profiling Buffer</td><td>MSS2 encoding for stage 1 or stage 2 Data Aborts on write to Profiling Buffer</td><td></td></tr></tbody></table></div><p>All other values are reserved.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-25-20">Bits [25:20]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="dl-bit-19">DL, bit [19]</h4><p>Partial record lost. Following a buffer management event, indicates whether the last record written to the Profiling Buffer is complete. PMBSR_EL2.DL is also set to 1 when an asynchronous External abort is reported to the SPU.</p><div class="wide"><table><thead><tr><th>DL</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-pmbptr_el1.html">PMBPTR_EL1</a> points to the first byte after the last complete record written to the Profiling Buffer by the SPU, and no asynchronous External abort has been reported to the SPU.</td></tr><tr><td>0b1</td><td>Part of a record was lost because of a Profiling Buffer management event, or an asynchronous External abort has been reported to the SPU. <a href="AArch64-pmbptr_el1.html">PMBPTR_EL1</a> might not be the address of the first byte after the last complete sample record written to the Profiling Buffer by the SPU.</td></tr></tbody></table></div><p>When the SPU sets this bit to 1, software must not assume that there is any valid data between the end of the last complete record and PMBPTR_EL1. If software restarts profiling from the saved PMBPTR_EL1 value, then this might result in buffer contents that software cannot parse. If PMBSR_EL2.EA is also set to 1 by the SPU, then software must not assume that any valid data has been written to the Profiling Buffer.</p><p>This bit is <strong>RES0</strong> if there are no circumstances when the PE would ever set this bit to 1 as a result of a Profiling Buffer management event.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ea-bit-18-when-the-pe-sets-this-bit-as-the-result-of-an-external-abort">EA, bit [18] when the PE sets this bit as the result of an External abort</h4><p>External abort.</p><div class="wide"><table><thead><tr><th>EA</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>An External abort has not been asserted.</td></tr><tr><td>0b1</td><td>An External abort has been asserted and detected by the Statistical Profiling Unit.</td></tr></tbody></table></div><p>It is <strong>IMPLEMENTATION DEFINED</strong> whether this field is set to 1 or is unchanged by the PE when a write by the Statistical Profiling Unit generates an External abort on a translation table walk, translation table update, or GPT walk that is reported as an MMU fault. When FEAT_SPEv1p3 is implemented, this field is not set to 1 by the PE for any other Profiling Buffer management event.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-6">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="s-bit-17">S, bit [17]</h4><p>Service. Indicates that a Profiling Buffer management event has been recorded.</p><div class="wide"><table><thead><tr><th>S</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>No Profiling Buffer management event for EL2 has been recorded.</td></tr><tr><td>0b1</td><td>A Profiling Buffer management event for EL2 has been recorded.</td></tr></tbody></table></div><p>When FEAT_SPE_EXC is implemented, this field indicates a management event for EL2.</p><p>If the SPE Profiling exception for EL2 is enabled, then when this field is 1, an SPE Profiling exception for EL2 is pending</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="coll-bit-16">COLL, bit [16]</h4><p>Collision detected.</p><div class="wide"><table><thead><tr><th>COLL</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>No collision events detected.</td></tr><tr><td>0b1</td><td>At least one collision event was recorded.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="mss-bits-15-0">MSS, bits [15:0]</h4><p>Management Event Specific Syndrome. Contains syndrome specific to the Profiling Buffer management event.</p><p>The syndrome contents for each Profiling Buffer management event are described in the following sections.</p><h3 id="mss-encoding-for-other-profiling-buffer-management-events">MSS encoding for other Profiling Buffer management events</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[15:6]</code></td><td>RES0</td></tr><tr><td><code>[5:0]</code></td><td><a href="#bsc-bits-5-0">BSC</a></td></tr></tbody></table></div><h4 id="bits-15-6">Bits [15:6]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bsc-bits-5-0">BSC, bits [5:0]</h4><p>Profiling Buffer status code</p><div class="wide"><table><thead><tr><th>BSC</th><th>Meaning</th></tr></thead><tbody><tr><td>0b000000</td><td>Collection not stopped, or access not allowed.</td></tr><tr><td>0b000001</td><td>Profiling Buffer filled.</td></tr><tr><td>0b000100</td><td>Buffer size. The requested Profiling Buffer size was too large.</td></tr></tbody></table></div><p>All other values are reserved.</p><h3 id="mss-encoding-for-stage-1-or-stage-2-data-aborts-on-write-to-profiling-buffer">MSS encoding for stage 1 or stage 2 Data Aborts on write to Profiling Buffer</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[15:8]</code></td><td>RES0</td></tr><tr><td><code>[7]</code></td><td><a href="#s1ptw-bit-7-when-feat-spe-exc-is-implemented">S1PTW</a></td></tr><tr><td><code>[6]</code></td><td>RES0</td></tr><tr><td><code>[5:0]</code></td><td><a href="#fsc-bits-5-0">FSC</a></td></tr></tbody></table></div><h4 id="bits-15-8">Bits [15:8]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="s1ptw-bit-7-when-feat-spe-exc-is-implemented">S1PTW, bit [7] when FEAT_SPE_EXC is implemented</h4><p>For a stage 2 fault, indicates whether the fault was a stage 2 fault on an access made for a stage 1 translation table walk.</p><div class="wide"><table><thead><tr><th>S1PTW</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Fault not on a stage 2 translation for a stage 1 translation walk.</td></tr><tr><td>0b1</td><td>Fault on the stage 2 translation of an access for a stage 1 translation walk.</td></tr></tbody></table></div><p>For any abort other than a stage 2 fault this bit is <strong>RES0</strong>.</p><h4 id="otherwise-7">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bit-6">Bit [6]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fsc-bits-5-0">FSC, bits [5:0]</h4><p>Fault status code</p><div class="wide"><table><thead><tr><th>FSC</th><th>Meaning</th><th>Applies when</th></tr></thead><tbody><tr><td>0b000000</td><td>Address size fault, level 0 of translation or translation table base register.</td><td></td></tr><tr><td>0b000001</td><td>Address size fault, level 1.</td><td></td></tr><tr><td>0b000010</td><td>Address size fault, level 2.</td><td></td></tr><tr><td>0b000011</td><td>Address size fault, level 3.</td><td></td></tr><tr><td>0b000100</td><td>Translation fault, level 0.</td><td></td></tr><tr><td>0b000101</td><td>Translation fault, level 1.</td><td></td></tr><tr><td>0b000110</td><td>Translation fault, level 2.</td><td></td></tr><tr><td>0b000111</td><td>Translation fault, level 3.</td><td></td></tr><tr><td>0b001001</td><td>Access flag fault, level 1.</td><td></td></tr><tr><td>0b001010</td><td>Access flag fault, level 2.</td><td></td></tr><tr><td>0b001011</td><td>Access flag fault, level 3.</td><td></td></tr><tr><td>0b001000</td><td>Access flag fault, level 0.</td><td>When FEAT_LPA2 is implemented</td></tr><tr><td>0b001100</td><td>Permission fault, level 0.</td><td>When FEAT_LPA2 is implemented</td></tr><tr><td>0b001101</td><td>Permission fault, level 1.</td><td></td></tr><tr><td>0b001110</td><td>Permission fault, level 2.</td><td></td></tr><tr><td>0b001111</td><td>Permission fault, level 3.</td><td></td></tr><tr><td>0b010000</td><td>Synchronous External abort, not on translation table walk or hardware update of translation table.</td><td></td></tr><tr><td>0b010001</td><td>Asynchronous External abort.</td><td></td></tr><tr><td>0b010010</td><td>Synchronous External abort on translation table walk or hardware update of translation table, level -2.</td><td>When FEAT_D128 is implemented</td></tr><tr><td>0b010011</td><td>Synchronous External abort on translation table walk or hardware update of translation table, level -1.</td><td>When FEAT_LPA2 is implemented</td></tr><tr><td>0b010100</td><td>Synchronous External abort on translation table walk or hardware update of translation table, level 0.</td><td></td></tr><tr><td>0b010101</td><td>Synchronous External abort on translation table walk or hardware update of translation table, level 1.</td><td></td></tr><tr><td>0b010110</td><td>Synchronous External abort on translation table walk or hardware update of translation table, level 2.</td><td></td></tr><tr><td>0b010111</td><td>Synchronous External abort on translation table walk or hardware update of translation table, level 3.</td><td></td></tr><tr><td>0b011011</td><td>Synchronous parity or ECC error on memory access on translation table walk or hardware update of translation table, level -1.</td><td>When FEAT_LPA2 is implemented and FEAT_RAS is not implemented</td></tr><tr><td>0b100001</td><td>Alignment fault.</td><td></td></tr><tr><td>0b100010</td><td>Granule Protection Fault on translation table walk or hardware update of translation table, level -2.</td><td>When FEAT_D128 is implemented and FEAT_RME is implemented</td></tr><tr><td>0b100011</td><td>Granule Protection Fault on translation table walk or hardware update of translation table, level -1.</td><td>When FEAT_RME is implemented and FEAT_LPA2 is implemented</td></tr><tr><td>0b100100</td><td>Granule Protection Fault on translation table walk or hardware update of translation table, level 0.</td><td>When FEAT_RME is implemented</td></tr><tr><td>0b100101</td><td>Granule Protection Fault on translation table walk or hardware update of translation table, level 1.</td><td>When FEAT_RME is implemented</td></tr><tr><td>0b100110</td><td>Granule Protection Fault on translation table walk or hardware update of translation table, level 2.</td><td>When FEAT_RME is implemented</td></tr><tr><td>0b100111</td><td>Granule Protection Fault on translation table walk or hardware update of translation table, level 3.</td><td>When FEAT_RME is implemented</td></tr><tr><td>0b101000</td><td>Granule Protection Fault, not on translation table walk or hardware update of translation table.</td><td>When FEAT_RME is implemented</td></tr><tr><td>0b101001</td><td>Address size fault, level -1.</td><td>When FEAT_LPA2 is implemented</td></tr><tr><td>0b101010</td><td>Translation fault, level -2.</td><td>When FEAT_D128 is implemented</td></tr><tr><td>0b101011</td><td>Translation fault, level -1.</td><td>When FEAT_LPA2 is implemented</td></tr><tr><td>0b101100</td><td>Address Size fault, level -2.</td><td>When FEAT_D128 is implemented</td></tr><tr><td>0b110000</td><td>TLB conflict abort.</td><td></td></tr><tr><td>0b110001</td><td>Unsupported atomic hardware update fault.</td><td>When FEAT_HAF is implemented</td></tr></tbody></table></div><p>All other values are reserved.</p><p>It is <strong>IMPLEMENTATION DEFINED</strong> whether each of the Access Flag fault, asynchronous External abort and synchronous External abort, Alignment fault, and TLB Conflict abort values can be generated by the PE. For more information see 'Faults and Watchpoints'.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h3 id="mss-encoding-for-granule-protection-check-faults-on-write-to-profiling-buffer">MSS encoding for Granule Protection Check faults on write to Profiling Buffer</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[15:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-15-0">Bits [15:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="mss-encoding-for-profiling-buffer-management-event-for-an-implementation-defined-reason">MSS encoding for Profiling Buffer management event for an IMPLEMENTATION DEFINED reason</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[15:0]</code></td><td><a href="#implementation-defined-bits-15-0">IMPLEMENTATION DEFINED</a></td></tr></tbody></table></div><h4 id="implementation-defined-bits-15-0">IMPLEMENTATION DEFINED, bits [15:0]</h4><p><strong>IMPLEMENTATION DEFINED</strong>.</p><h2 id="access-instructions">Access Instructions</h2><p>When the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H is 1 and FEAT_SPE_EXC is implemented, without explicit synchronization, accesses from EL2 using the accessor name PMBSR_EL2 or PMBSR_EL1 are not guaranteed to be ordered with respect to accesses using the other accessor name.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, PMBSR_EL2</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b1001, CRm = 0b1010, op2 = 0b011)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SPE_EXC) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().PMSEE == '00' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().PMSEE == '00' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        X{64}(t) = PMBSR_EL2();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = PMBSR_EL2();
+end;</code></pre><pre class="asm"><code>MSR PMBSR_EL2, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b1001, CRm = 0b1010, op2 = 0b011)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SPE_EXC) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().PMSEE == '00' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().PMSEE == '00' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        PMBSR_EL2() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    PMBSR_EL2() = X{64}(t);
+end;</code></pre><pre class="asm"><code>MRS &lt;Xt&gt;, PMBSR_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b1001, CRm = 0b1010, op2 = 0b011)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SPE) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGRTR_EL2().PMBSR_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; MDCR_EL2().E2PB IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'1x1'} &amp;&amp; (EffectivePMSCR_EL2_EE() == '00' || PMSCR_EL1().EE == '00' || EffectiveHCR_EL2_NVx() == '111') then
+        X{64}(t) = NVMem(0x820);
+    else
+        X{64}(t) = PMBSR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectivePMSCR_EL2_EE() != '00' &amp;&amp; ELIsInHost(EL2) then
+        X{64}(t) = PMBSR_EL2();
+    else
+        X{64}(t) = PMBSR_EL1();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = PMBSR_EL1();
+end;</code></pre><pre class="asm"><code>MSR PMBSR_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b1001, CRm = 0b1010, op2 = 0b011)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SPE) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGWTR_EL2().PMBSR_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; MDCR_EL2().E2PB IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'1x1'} &amp;&amp; (EffectivePMSCR_EL2_EE() == '00' || PMSCR_EL1().EE == '00' || EffectiveHCR_EL2_NVx() == '111') then
+        NVMem(0x820) = X{64}(t);
+    else
+        PMBSR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; CheckMDCR_EL3_NSPBTrap() then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectivePMSCR_EL2_EE() != '00' &amp;&amp; ELIsInHost(EL2) then
+        PMBSR_EL2() = X{64}(t);
+    else
+        PMBSR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    PMBSR_EL1() = X{64}(t);
+end;</code></pre>
+<nav class="pager"><a href="AArch64-pmbsr_el1.html">← PMBSR_EL1 — Profiling Buffer Status/syndrome Register (EL1)</a><a href="AArch64-pmbsr_el3.html">PMBSR_EL3 — Profiling Buffer Syndrome Register (EL3) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

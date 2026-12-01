@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>PMEVCNTR&lt;n&gt;, n = 0 - 30 — Performance Monitors Event Count Registers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-pmcr.html">← previous</a><a href="AArch32-pmevtypern.html">next →</a></header>
+<main>
+<h1>PMEVCNTR&lt;n&gt;, n = 0 - 30 — Performance Monitors Event Count Registers</h1>
+
+<p>Holds event counter n, which counts events, where n is 0 to 30.</p><h3 id="configuration">Configuration</h3><p>AArch32 System register PMEVCNTR&lt;n&gt; bits [31:0] are architecturally mapped to AArch64 System register <a href="AArch64-pmevcntrn_el0.html">PMEVCNTR&lt;n&gt;_EL0[31:0]</a>.</p><p>AArch32 System register PMEVCNTR&lt;n&gt; bits [31:0] are architecturally mapped to External register <a href="pmu.pmevcntrn_el0.html">PMEVCNTR&lt;n&gt;_EL0[31:0]</a>.</p><p>This register is present only when FEAT_AA32 is implemented and FEAT_PMUv3 is implemented. Otherwise, direct accesses to PMEVCNTR&lt;n&gt; are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>PMEVCNTR&lt;n&gt; is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:0]</code></td><td><a href="#evcnt-bits-31-0">EVCNT</a></td></tr></tbody></table></div><h4 id="evcnt-bits-31-0">EVCNT, bits [31:0]</h4><p>Event counter n. Value of event counter n, where n is the number of this register and is a number from 0 to 30.</p><p>If FEAT_PMUv3p5 is implemented, the event counter is 64 bits and only the least-significant part of the event counter is accessible in AArch32 state:</p><ul><li>Reads from PMEVCNTR&lt;n&gt; return bits [31:0] of the counter.</li><li>Writes to PMEVCNTR&lt;n&gt; update bits [31:0] and leave bits [63:32] unchanged.</li><li>There is no means to access bits [63:32] directly from AArch32 state.</li><li>If the implementation does not support AArch64, bits [63:32] are not required to be implemented.</li></ul><p>If FEAT_PMUv3p5 is not implemented, the event counter is 32 bits.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, when FEAT_PMUv3_EXTPMN is implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li><li>On a Warm reset, when FEAT_PMUv3_EXTPMN is not implemented, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>PMEVCNTR&lt;n&gt; can also be accessed by using <a href="AArch32-pmxevcntr.html">PMXEVCNTR</a> with <a href="AArch32-pmselr.html">PMSELR</a>.SEL set to n.</p><p>If FEAT_FGT is implemented and &lt;n&gt; is greater than or equal to the number of accessible event counters, then the behavior of permitted reads and writes of <a href="AArch32-pmevcntrn.html">PMEVCNTR&lt;n&gt;</a> is as follows:</p><ul><li>If &lt;n&gt; is greater than or equal to the Effective value of <a href="pmu.pmccr.html">PMCCR</a>.EPMN, the access is <strong>UNDEFINED</strong>.</li><li>Otherwise, the access is trapped to EL2.</li></ul><p>If FEAT_FGT is not implemented and &lt;n&gt; is greater than or equal to the number of accessible event counters, then reads and writes of <a href="AArch32-pmevcntrn.html">PMEVCNTR&lt;n&gt;</a> are <strong>CONSTRAINED UNPREDICTABLE</strong>, and the following behaviors are permitted:</p><ul><li>Accesses to the register are <strong>UNDEFINED</strong>.</li><li>Accesses to the register behave as RAZ/WI.</li><li>Accesses to the register execute as a <code>NOP</code>.</li><li>Accesses to the register behave as if &lt;n&gt; is an <strong>UNKNOWN</strong> value less-than-or-equal-to the index of the highest accessible event counter.</li><li>If EL2 is implemented and enabled in the current Security state, and &lt;n&gt; is less than the number of implemented event counters, accesses from EL1 or permitted accesses from EL0 are trapped to EL2.</li></ul><p>Permitted reads and writes of PMEVCNTR&lt;n&gt; are RAZ/WI if all of the following are true:</p><ul><li>FEAT_PMUv3p9 is implemented.</li><li>EL0 is the current Exception level.</li><li>EL1 is using AArch64.</li><li><a href="AArch64-pmuserenr_el0.html">PMUSERENR_EL0</a>.UEN is 1.</li><li><a href="AArch64-pmuacr_el1.html">PMUACR_EL1</a>.P&lt;n&gt; is 0.</li></ul><p>Permitted writes of PMEVCNTR&lt;n&gt; are ignored if all of the following are true:</p><ul><li>FEAT_PMUv3p9 is implemented.</li><li>EL0 is the current Exception level.</li><li>EL1 is using AArch64.</li><li><a href="AArch64-pmuserenr_el0.html">PMUSERENR_EL0</a>.{UEN,ER} is {1,1}.</li></ul><div class="note"><p>In EL0, an access is permitted if it is enabled by <a href="AArch32-pmuserenr.html">PMUSERENR</a>.{ER,EN} or <a href="AArch64-pmuserenr_el0.html">PMUSERENR_EL0</a>.{UEN,ER,EN}.</p><p>If EL2 is implemented and enabled in the current Security state, at EL0 and EL1:</p><ul><li>If EL2 is using AArch32, <a href="AArch32-hdcr.html">HDCR</a>.HPMN identifies the number of accessible event counters.</li><li>If EL2 is using AArch64, <a href="AArch64-mdcr_el2.html">MDCR_EL2</a>.HPMN identifies the number of accessible event counters.</li></ul><p>Otherwise, the number of accessible event counters is the number of implemented event counters. For more information, see <a href="AArch32-hdcr.html">HDCR</a>.HPMN and <a href="AArch64-mdcr_el2.html">MDCR_EL2</a>.HPMN.</p></div><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRC{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;} ; Where m = 0-30</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b1110, CRm = 0b10:m[4:3], opc2 = m[2:0])</code></p><pre class="asl"><code>let m:integer = UInt(CRm[1:0] :: opc2[2:0]);
+
+if !(IsFeatureImplemented(FEAT_AA32) &amp;&amp; IsFeatureImplemented(FEAT_PMUv3)) then
+    Undefined();
+elsif m &gt;= GetNumEventCountersSelfHosted() then
+    if IsFeatureImplemented(FEAT_FGT) then
+        Undefined();
+    else
+        ConstrainUnpredictableProcedure(Unpredictable_PMUEVENTCOUNTER);
+    end;
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL != EL3 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    if IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL1) &amp;&amp; ((IsFeatureImplemented(FEAT_PMUv3p9) &amp;&amp; PMUSERENR_EL0().[UEN,ER,EN] == '000') || (!IsFeatureImplemented(FEAT_PMUv3p9) &amp;&amp; PMUSERENR_EL0().[ER,EN] == '00')) then
+        AArch64_AArch32SystemAccessTraptoEL1orEL2(0x03);
+    elsif IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; ELUsingAArch32(EL1) &amp;&amp; PMUSERENR().[ER,EN] == '00' then
+        if EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; HCR_EL2().TGE == '1' then
+            AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+        elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2)) &amp;&amp; HCR().TGE == '1' then
+            AArch32_TakeHypTrapException(0x00);
+        else
+            Undefined();
+        end;
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL1)) &amp;&amp; EffectivelyAtEL0NotInHost() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGRTR_EL2().PMEVCNTRn_EL0 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; MDCR_EL2().TPM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2)) &amp;&amp; HDCR().TPM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; m &gt;= GetNumEventCountersAccessible() then
+        if !IsFeatureImplemented(FEAT_FGT) then
+            ConstrainUnpredictableProcedure(Unpredictable_PMUEVENTCOUNTER);
+        elsif IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) then
+            AArch32_TakeHypTrapException(0x03);
+        else
+            AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    else
+        if IsFeatureImplemented(FEAT_PMUv3p9) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; PMUSERENR_EL0().UEN == '1' &amp;&amp; PMUACR_EL1()[m] == '0' then
+            R(t) = Zeros{32};
+        else
+            R(t) = PMEVCNTR(m);
+        end;
+    end;
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; MDCR_EL2().TPM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HDCR().TPM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; m &gt;= GetNumEventCountersAccessible() then
+        if !IsFeatureImplemented(FEAT_FGT) then
+            ConstrainUnpredictableProcedure(Unpredictable_PMUEVENTCOUNTER);
+        elsif IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) then
+            AArch32_TakeHypTrapException(0x03);
+        else
+            AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    else
+        R(t) = PMEVCNTR(m);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    else
+        R(t) = PMEVCNTR(m);
+    end;
+elsif PSTATE.EL == EL3 then
+    R(t) = PMEVCNTR(m);
+end;</code></pre><pre class="asm"><code>MCR{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;} ; Where m = 0-30</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b1110, CRm = 0b10:m[4:3], opc2 = m[2:0])</code></p><pre class="asl"><code>let m:integer = UInt(CRm[1:0] :: opc2[2:0]);
+
+if !(IsFeatureImplemented(FEAT_AA32) &amp;&amp; IsFeatureImplemented(FEAT_PMUv3)) then
+    Undefined();
+elsif m &gt;= GetNumEventCountersSelfHosted() then
+    if IsFeatureImplemented(FEAT_FGT) then
+        Undefined();
+    else
+        ConstrainUnpredictableProcedure(Unpredictable_PMUEVENTCOUNTER);
+    end;
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL != EL3 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    if IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL1) &amp;&amp; (PMUSERENR_EL0().EN == '0' &amp;&amp; (!IsFeatureImplemented(FEAT_PMUv3p9) || PMUSERENR_EL0().UEN == '0')) then
+        AArch64_AArch32SystemAccessTraptoEL1orEL2(0x03);
+    elsif IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; ELUsingAArch32(EL1) &amp;&amp; PMUSERENR().EN == '0' then
+        if EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; HCR_EL2().TGE == '1' then
+            AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+        elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2)) &amp;&amp; HCR().TGE == '1' then
+            AArch32_TakeHypTrapException(0x00);
+        else
+            Undefined();
+        end;
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL1)) &amp;&amp; EffectivelyAtEL0NotInHost() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGWTR_EL2().PMEVCNTRn_EL0 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; MDCR_EL2().TPM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2)) &amp;&amp; HDCR().TPM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; m &gt;= GetNumEventCountersAccessible() then
+        if !IsFeatureImplemented(FEAT_FGT) then
+            ConstrainUnpredictableProcedure(Unpredictable_PMUEVENTCOUNTER);
+        elsif IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) then
+            AArch32_TakeHypTrapException(0x03);
+        else
+            AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    else
+        if IsFeatureImplemented(FEAT_PMUv3p9) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; PMUSERENR_EL0().UEN == '1' &amp;&amp; (PMUACR_EL1()[m] == '0' || PMUSERENR_EL0().ER == '1') then
+            return;
+        else
+            PMEVCNTR(m) = R(t);
+        end;
+    end;
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; MDCR_EL2().TPM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HDCR().TPM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; m &gt;= GetNumEventCountersAccessible() then
+        if !IsFeatureImplemented(FEAT_FGT) then
+            ConstrainUnpredictableProcedure(Unpredictable_PMUEVENTCOUNTER);
+        elsif IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) then
+            AArch32_TakeHypTrapException(0x03);
+        else
+            AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    else
+        PMEVCNTR(m) = R(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; MDCR_EL3().TPM == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x03);
+        end;
+    else
+        PMEVCNTR(m) = R(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    PMEVCNTR(m) = R(t);
+end;</code></pre>
+<nav class="pager"><a href="AArch32-pmcr.html">← PMCR — Performance Monitors Control Register</a><a href="AArch32-pmevtypern.html">PMEVTYPER&lt;n&gt;, n = 0 - 30 — Performance Monitors Event Type Registers →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

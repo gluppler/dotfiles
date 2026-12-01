@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FPEXC32_EL2 — Floating-Point Exception Control Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-fpcr.html">← previous</a><a href="AArch64-fpmr.html">next →</a></header>
+<main>
+<h1>FPEXC32_EL2 — Floating-Point Exception Control Register</h1>
+
+<p>Allows access to the AArch32 register <a href="AArch32-fpexc.html">FPEXC</a> from AArch64 state only. Its value has no effect on execution in AArch64 state.</p><h3 id="configuration">Configuration</h3><p>AArch64 System register FPEXC32_EL2 bits [31:0] are architecturally mapped to AArch32 System register <a href="AArch32-fpexc.html">FPEXC[31:0]</a>.</p><p>This register is present only when FEAT_AA32EL1 is implemented and FEAT_AA64 is implemented. Otherwise, direct accesses to FPEXC32_EL2 are <strong>UNDEFINED</strong>.</p><p>If EL2 is not implemented but EL3 is implemented, and EL1 is capable of using AArch32, then this register is not <strong>RES0</strong>.</p><p>Implemented only if the implementation includes the Advanced SIMD and floating-point functionality.</p><h3 id="attributes">Attributes</h3><p>FPEXC32_EL2 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31]</code></td><td><a href="#ex-bit-31">EX</a></td></tr><tr><td><code>[30]</code></td><td><a href="#en-bit-30">EN</a></td></tr><tr><td><code>[29]</code></td><td><a href="#dex-bit-29">DEX</a></td></tr><tr><td><code>[28]</code></td><td><a href="#fp2v-bit-28">FP2V</a></td></tr><tr><td><code>[27]</code></td><td><a href="#vv-bit-27">VV</a></td></tr><tr><td><code>[26]</code></td><td><a href="#tfv-bit-26">TFV</a></td></tr><tr><td><code>[25:11]</code></td><td>RES0</td></tr><tr><td><code>[10:8]</code></td><td><a href="#vecitr-bits-10-8">VECITR</a></td></tr><tr><td><code>[7]</code></td><td><a href="#idf-bit-7">IDF</a></td></tr><tr><td><code>[6:5]</code></td><td>RES0</td></tr><tr><td><code>[4]</code></td><td><a href="#ixf-bit-4">IXF</a></td></tr><tr><td><code>[3]</code></td><td><a href="#uff-bit-3">UFF</a></td></tr><tr><td><code>[2]</code></td><td><a href="#off-bit-2">OFF</a></td></tr><tr><td><code>[1]</code></td><td><a href="#dzf-bit-1">DZF</a></td></tr><tr><td><code>[0]</code></td><td><a href="#iof-bit-0">IOF</a></td></tr></tbody></table></div><h4 id="bits-63-32">Bits [63:32]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ex-bit-31">EX, bit [31]</h4><p>Exception bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Access to this field is <strong>RAZ/WI</strong>.</p><h4 id="en-bit-30">EN, bit [30]</h4><p>Enables access to the Advanced SIMD and floating-point functionality from all Exception levels, except that setting this field to 0 does not disable the following:</p><ul><li>VMSR accesses to the <a href="AArch32-fpexc.html">FPEXC</a> or <a href="AArch32-fpsid.html">FPSID</a>.</li><li>VMRS accesses from the <a href="AArch32-fpexc.html">FPEXC</a>, <a href="AArch32-fpsid.html">FPSID</a>, <a href="AArch32-mvfr0.html">MVFR0</a>, <a href="AArch32-mvfr1.html">MVFR1</a>, or <a href="AArch32-mvfr2.html">MVFR2</a>.</li></ul><div class="wide"><table><thead><tr><th>EN</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Accesses to the <a href="AArch32-fpscr.html">FPSCR</a>, and any of the SIMD and floating-point registers Q0-Q15, including their views as D0-D31 registers or S0-S31 registers, are <strong>UNDEFINED</strong> at all Exception levels.</td></tr><tr><td>0b1</td><td>This control permits access to the Advanced SIMD and floating-point functionality at all Exception levels.</td></tr></tbody></table></div><p>Execution of Advanced SIMD and floating-point instructions in AArch32 state can be disabled or trapped by the following controls:</p><ul><li><a href="AArch32-cpacr.html">CPACR</a>.cp10, or, if executing at EL0, <a href="AArch64-cpacr_el1.html">CPACR_EL1</a>.FPEN.</li><li><a href="AArch32-fpexc.html">FPEXC</a>.EN.</li><li>If executing in Non-secure state:<ul><li><a href="AArch32-hcptr.html">HCPTR</a>.TCP10, or if EL2 is using AArch64, <a href="AArch64-cptr_el2.html">CPTR_EL2</a>.TFP.</li><li><a href="AArch32-nsacr.html">NSACR</a>.cp10, or if EL3 is using AArch64, <a href="AArch64-cptr_el3.html">CPTR_EL3</a>.TFP.</li></ul></li><li>For Advanced SIMD instructions only:<ul><li><a href="AArch32-cpacr.html">CPACR</a>.ASEDIS.</li><li>If executing in Non-secure state, <a href="AArch32-hcptr.html">HCPTR</a>.TASE and <a href="AArch32-nsacr.html">NSACR</a>.NSASEDIS.</li></ul></li></ul><p>See the descriptions of the controls for more information.</p><div class="note"><p>When executing at EL0 using AArch32:</p><ul><li>If EL1 is using AArch64, then the Effective value of <a href="AArch32-fpexc.html">FPEXC</a>.EN is 1.</li><li>If EL2 is using AArch64 and is enabled in the current Security state, <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 1, and the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.RW is 1, then the Effective value of <a href="AArch32-fpexc.html">FPEXC</a>.EN is 1. However, Arm deprecates using the value of FPEXC32_EL2.EN to determine behavior.</li></ul></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="dex-bit-29">DEX, bit [29]</h4><p>Defined synchronous exception on floating-point execution.</p><p>This field identifies whether a synchronous exception generated by the attempted execution of an instruction was generated by an unallocated encoding. The instruction must be in the encoding space that is identified by the pseudocode function <code>ExecutingCP10or11Instr()</code> returning TRUE. This field also indicates whether the FPEXC32_EL2.TFV field is valid.</p><p>The meaning of this bit is:</p><div class="wide"><table><thead><tr><th>DEX</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>The exception was generated by the attempted execution of an unallocated instruction in the encoding space that is identified by the pseudocode function <code>ExecutingCP10or11Instr()</code>. If FPEXC32_EL2.TFV is RW then it is invalid and <strong>UNKNOWN</strong>. If FPEXC32_EL2.{IDF, IXF, UFF, OFF, DZF, IOF} are RW then they are invalid and <strong>UNKNOWN</strong>.</td></tr><tr><td>0b1</td><td>The exception was generated during the execution of an allocated encoding. FPEXC32_EL2.TFV is valid and indicates the cause of the exception.</td></tr></tbody></table></div><p>On an exception that sets this bit to 1 the exception-handling routine must clear this bit to 0.</p><p>On an implementation that both does not implement FEAT_TRAPFPE and implements the AArch32 <a href="AArch32-fpscr.html">FPSCR</a>.{Stride, Len} fields as RAZ, this bit is <strong>RES0</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="fp2v-bit-28">FP2V, bit [28]</h4><p>FPINST2 instruction Valid bit. From Armv8.0, this bit is <strong>RES0</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Access to this field is <strong>**RES0</strong>**.</p><h4 id="vv-bit-27">VV, bit [27]</h4><p>VECITR valid bit. From Armv8, this bit is <strong>RES0</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Access to this field is <strong>**RES0</strong>**.</p><h4 id="tfv-bit-26">TFV, bit [26]</h4><p>Trapped Fault Valid bit. Valid only when the value of FPEXC32_EL2.DEX is 1. When valid, it indicates the cause of the exception and therefore whether FPEXC32_EL2.{IDF, IXF, UFF, OFF, DZF, IOF} are valid.</p><div class="wide"><table><thead><tr><th>TFV</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>The exception was caused by the execution of a floating-point VABS, VADD, VDIV, VFMA, VFMS, VFNMA, VFNMS, VMLA, VMLS, VMOV, VMUL, VNEG, VNMLA, VNMLS, VNMUL, VSQRT, or VSUB instruction when one or both of <a href="AArch32-fpscr.html">FPSCR</a>.{Stride, Len} was nonzero. If FPEXC32_EL2.{IDF, IXF, UFF, OFF, DZF, IOF} are RW then they are invalid and <strong>UNKNOWN</strong>.</td></tr><tr><td>0b1</td><td>FPEXC32_EL2.{IDF, IXF, UFF, OFF, DZF, IOF} indicate the presence of trapped floating-point exceptions that had occurred at the time of the exception. Bits are set for all trapped exceptions that had occurred at the time of the exception.</td></tr></tbody></table></div><p>This bit returns a status value and ignores writes.</p><p>When the value of FPEXC32_EL2.DEX is 0 and this bit is RW, this bit is invalid and <strong>UNKNOWN</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Accessing this field has the following behavior:</p><ul><li>Access to this field is <strong>RAZ/WI</strong> if all the following are true:<ul><li>FEAT_TRAPFPE is not implemented.</li><li>floating-point exception traps are disabled.</li></ul></li><li>When an implementation implements FPSCR.{Stride, Len} as RAZ, access to this field is <strong>RAO/WI</strong>.</li></ul><h4 id="bits-25-11">Bits [25:11]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="vecitr-bits-10-8">VECITR, bits [10:8]</h4><p>Vector iteration count. From Armv8, this field is <strong>RES1</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Access to this field is <strong>**RES1</strong>**.</p><h4 id="idf-bit-7">IDF, bit [7]</h4><p>Input Denormal trapped exception bit. Valid only when the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 1. When valid, it indicates whether an Input Denormal exception occurred while <a href="AArch32-fpscr.html">FPSCR</a>.IDE was 1:</p><div class="wide"><table><thead><tr><th>IDF</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Input Denormal exception has not occurred.</td></tr><tr><td>0b1</td><td>Input Denormal exception has occurred.</td></tr></tbody></table></div><p>Input Denormal exceptions can occur only when <a href="AArch32-fpscr.html">FPSCR</a>.FZ is 1.</p><div class="note"><p>A half-precision floating-point value that is flushed to zero because the value of <a href="AArch32-fpscr.html">FPSCR</a>.FZ16 is 1 does not generate an Input Denormal exception.</p></div><p>This bit must be cleared to 0 by the exception-handling routine.</p><p>When the value of FPEXC32_EL2.TFV is 0 and this bit is RW, this bit is invalid and <strong>UNKNOWN</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Accessing this field has the following behavior:</p><ul><li>Access to this field is <strong>RAZ/WI</strong> if all the following are true:<ul><li>FEAT_TRAPFPE is not implemented.</li><li>floating-point exception traps are disabled.</li></ul></li></ul><h4 id="bits-6-5">Bits [6:5]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ixf-bit-4">IXF, bit [4]</h4><p>Inexact trapped exception bit. Valid only when the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 1. When valid, it indicates whether an Inexact exception occurred while <a href="AArch32-fpscr.html">FPSCR</a>.IXE was 1:</p><div class="wide"><table><thead><tr><th>IXF</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Inexact exception has not occurred.</td></tr><tr><td>0b1</td><td>Inexact exception has occurred.</td></tr></tbody></table></div><p>This bit must be cleared to 0 by the exception-handling routine.</p><p>When the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 0 and this bit is RW, this bit is invalid and <strong>UNKNOWN</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Accessing this field has the following behavior:</p><ul><li>Access to this field is <strong>RAZ/WI</strong> if all the following are true:<ul><li>FEAT_TRAPFPE is not implemented.</li><li>floating-point exception traps are disabled.</li></ul></li></ul><h4 id="uff-bit-3">UFF, bit [3]</h4><p>Underflow trapped exception bit. Valid only when the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 1. When valid, it indicates whether an Underflow exception occurred while <a href="AArch32-fpscr.html">FPSCR</a>.UFE was 1:</p><div class="wide"><table><thead><tr><th>UFF</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Underflow exception has not occurred.</td></tr><tr><td>0b1</td><td>Underflow exception has occurred.</td></tr></tbody></table></div><p>Underflow trapped exceptions can occur:</p><ul><li>On half-precision data-processing instructions only when <a href="AArch32-fpscr.html">FPSCR</a>.FZ16 is 0.</li><li>Otherwise only when <a href="AArch32-fpscr.html">FPSCR</a>.FZ is 0.</li></ul><p>This bit must be cleared to 0 by the exception-handling routine.</p><p>When the value of FPEXC32_EL2.TFV is 0 and this bit is RW, this bit is invalid and <strong>UNKNOWN</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Accessing this field has the following behavior:</p><ul><li>Access to this field is <strong>RAZ/WI</strong> if all the following are true:<ul><li>FEAT_TRAPFPE is not implemented.</li><li>floating-point exception traps are disabled.</li></ul></li></ul><h4 id="off-bit-2">OFF, bit [2]</h4><p>Overflow trapped exception bit. Valid only when the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 1. When valid, it indicates whether an Overflow exception occurred while <a href="AArch32-fpscr.html">FPSCR</a>.OFE was 1:</p><div class="wide"><table><thead><tr><th>OFF</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Overflow exception has not occurred.</td></tr><tr><td>0b1</td><td>Overflow exception has occurred.</td></tr></tbody></table></div><p>This bit must be cleared to 0 by the exception-handling routine.</p><p>When the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 0 and this bit is RW, this bit is invalid and <strong>UNKNOWN</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Accessing this field has the following behavior:</p><ul><li>Access to this field is <strong>RAZ/WI</strong> if all the following are true:<ul><li>FEAT_TRAPFPE is not implemented.</li><li>floating-point exception traps are disabled.</li></ul></li></ul><h4 id="dzf-bit-1">DZF, bit [1]</h4><p>Divide by Zero trapped exception bit. Valid only when the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 1. When valid, it indicates whether a Divide by Zero exception occurred while <a href="AArch32-fpscr.html">FPSCR</a>.DZE was 1:</p><div class="wide"><table><thead><tr><th>DZF</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Divide by Zero exception has not occurred.</td></tr><tr><td>0b1</td><td>Divide by Zero exception has occurred.</td></tr></tbody></table></div><p>This bit must be cleared to 0 by the exception-handling routine.</p><p>When the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 0 and this bit is RW, this bit is invalid and <strong>UNKNOWN</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Accessing this field has the following behavior:</p><ul><li>Access to this field is <strong>RAZ/WI</strong> if all the following are true:<ul><li>FEAT_TRAPFPE is not implemented.</li><li>floating-point exception traps are disabled.</li></ul></li></ul><h4 id="iof-bit-0">IOF, bit [0]</h4><p>Invalid Operation trapped exception bit. Valid only when the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 1. When valid, it indicates whether an Invalid Operation exception occurred while <a href="AArch32-fpscr.html">FPSCR</a>.IOE was 1:</p><div class="wide"><table><thead><tr><th>IOF</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Invalid Operation exception has not occurred.</td></tr><tr><td>0b1</td><td>Invalid Operation exception has occurred.</td></tr></tbody></table></div><p>This bit must be cleared to 0 by the exception-handling routine.</p><p>When the value of <a href="AArch32-fpexc.html">FPEXC</a>.TFV is 0 and this bit is RW, this bit is invalid and <strong>UNKNOWN</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>Accessing this field has the following behavior:</p><ul><li>Access to this field is <strong>RAZ/WI</strong> if all the following are true:<ul><li>FEAT_TRAPFPE is not implemented.</li><li>floating-point exception traps are disabled.</li></ul></li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, FPEXC32_EL2</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0101, CRm = 0b0011, op2 = 0b000)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().TFP == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TFP == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x07);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().FPEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x07);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        X{64}(t) = FPEXC32_EL2();
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPTR_EL3().TFP == '1' then
+        AArch64_SystemAccessTrap(EL3, 0x07);
+    else
+        X{64}(t) = FPEXC32_EL2();
+    end;
+end;</code></pre><pre class="asm"><code>MSR FPEXC32_EL2, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0101, CRm = 0b0011, op2 = 0b000)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().TFP == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TFP == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x07);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().FPEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x07);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        FPEXC32_EL2() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPTR_EL3().TFP == '1' then
+        AArch64_SystemAccessTrap(EL3, 0x07);
+    else
+        FPEXC32_EL2() = X{64}(t);
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch64-fpcr.html">← FPCR — Floating-point Control Register</a><a href="AArch64-fpmr.html">FPMR — Floating-point Mode Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

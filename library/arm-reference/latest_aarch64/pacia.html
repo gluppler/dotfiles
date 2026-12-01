@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>PACIA, PACIA1716, PACIASP, PACIAZ, PACIZA — Pointer Authentication Code for instruction address, using key A</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="index.html">Base instructions</a><span class="grow"></span><a href="pacga.html">← previous</a><a href="pacia171615.html">next →</a></header>
+<main>
+<h1>PACIA, PACIA1716, PACIASP, PACIAZ, PACIZA — Pointer Authentication Code for instruction address, using key A</h1>
+
+<p>This instruction calculates and inserts a Pointer Authentication Code for an instruction address, using a modifier and key A.</p><p>The address is:</p><ul><li>In the general-purpose register that is specified by &lt;Xd&gt; for <code>PACIA</code> and <code>PACIZA</code>.</li><li>In X17, for <code>PACIA1716</code>.</li><li>In X30, for <code>PACIASP</code> and <code>PACIAZ</code>.</li></ul><p>The modifier is:</p><ul><li>In the general-purpose register or stack pointer that is specified by &lt;Xn|SP&gt; for <code>PACIA</code>.</li><li>The value zero, for <code>PACIZA</code> and <code>PACIAZ</code>.</li><li>In X16, for <code>PACIA1716</code>.</li><li>In SP, for <code>PACIASP</code>.</li></ul><p>If <em>FEAT_PAuth_LR</em> is implemented and PSTATE.PACM is 1, then <code>PACIA1716</code> and <code>PACIASP</code> include a second modifier that is:</p><ul><li>In X15, for <code>PACIA1716</code>.</li><li>The value of PC, for <code>PACIASP</code>.</li></ul><p>A <code>PACIASP</code> instruction has an implicit <code>BTI</code> instruction. The implicit <code>BTI</code> instruction of a <code>PACIASP</code> instruction is always compatible with <em>PSTATE</em>.BTYPE == 0b01 and <em>PSTATE</em>.BTYPE == 0b10. Controls in <em>SCTLR_ELx</em> configure whether the implicit <code>BTI</code> instruction of a <code>PACIASP</code> instruction is compatible with <em>PSTATE</em>.BTYPE == 0b11. For more information, see <em>PSTATE.BTYPE</em>.</p><p>It has encodings from 2 classes: Integer and System</p><h3 id="integer-class-feat-pauth">Integer class (FEAT_PAuth)</h3><div class="wide"><table><thead><tr><th>31</th><th>30</th><th>29</th><th>28..21</th><th>20..16</th><th>15..14</th><th>13</th><th>12..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>1 (sf)</td><td>1</td><td>0 (S)</td><td>11010110</td><td>00001 (opcode2)</td><td>00</td><td>Z</td><td>000</td><td>Rn</td><td>Rd</td></tr></tbody></table></div><h4 id="pacia-encoding-z-0">PACIA encoding (Z == 0)</h4><pre class="asm"><code>PACIA &lt;Xd&gt;, &lt;Xn|SP&gt;</code></pre><h4 id="paciza-encoding-z-1-rn-11111">PACIZA encoding (Z == 1 &amp;&amp; Rn == 11111)</h4><pre class="asm"><code>PACIZA &lt;Xd&gt;</code></pre><h4 id="decode-all-encodings">Decode (all encodings)</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_PAuth) then EndOfDecode(Decode_UNDEF); end;
+
+let d : integer = UInt(Rd);
+let n : integer = UInt(Rn);
+var source_is_sp : boolean = FALSE;
+let pacia1716 : boolean = FALSE;
+
+if Z == '0' then // PACIA
+    if n == 31 then source_is_sp = TRUE; end;
+else // PACIZA
+    if n != 31 then EndOfDecode(Decode_UNDEF); end;
+end;</code></pre><h3 id="system-class-feat-pauth">System class (FEAT_PAuth)</h3><div class="wide"><table><thead><tr><th>31..12</th><th>11..8</th><th>7..5</th><th>4..0</th></tr></thead><tbody><tr><td>11010101000000110010</td><td>00x1 (CRm)</td><td>00x (op2)</td><td>11111</td></tr></tbody></table></div><h4 id="pacia1716-encoding-crm-0001-op2-000">PACIA1716 encoding (CRm == 0001 &amp;&amp; op2 == 000)</h4><pre class="asm"><code>PACIA1716</code></pre><h4 id="paciasp-encoding-crm-0011-op2-001">PACIASP encoding (CRm == 0011 &amp;&amp; op2 == 001)</h4><pre class="asm"><code>PACIASP</code></pre><h4 id="paciaz-encoding-crm-0011-op2-000">PACIAZ encoding (CRm == 0011 &amp;&amp; op2 == 000)</h4><pre class="asm"><code>PACIAZ</code></pre><h4 id="decode-all-encodings-2">Decode (all encodings)</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_PAuth) then EndOfDecode(Decode_NOP); end;
+
+var d : integer;
+var n : integer;
+var source_is_sp : boolean = FALSE;
+var pacia1716 : boolean = FALSE;
+
+case CRm::op2 of
+    when '0011 000' =&gt; // PACIAZ
+        d = 30;
+        n = 31;
+    when '0011 001' =&gt; // PACIASP
+        d = 30;
+        source_is_sp = TRUE;
+        if IsFeatureImplemented(FEAT_BTI) then
+            // Check for branch target compatibility between PSTATE.BTYPE
+            // and implicit branch target of PACIASP instruction.
+            let pacinst : PACInstType = PACIxSP;
+            SetBTypeCompatible(BTypeCompatible_PAC(pacinst));
+        end;
+    when '0001 000' =&gt; // PACIA1716
+        d = 17;
+        n = 16;
+        pacia1716 = TRUE;
+end;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Xd&gt;</code></strong>: Is the 64-bit name of the general-purpose destination register, encoded in the "Rd" field.</li><li><strong><code>&lt;Xn|SP&gt;</code></strong>: Is the 64-bit name of the general-purpose source register or stack pointer, encoded in the "Rn" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>if source_is_sp then
+    if IsFeatureImplemented(FEAT_PAuth_LR) &amp;&amp; PSTATE.PACM == '1' then
+        X{64}(d) = AddPACIA2(X{64}(d), SP{64}(), PC64());
+    else
+        X{64}(d) = AddPACIA(X{64}(d), SP{64}());
+    end;
+else
+    if IsFeatureImplemented(FEAT_PAuth_LR) &amp;&amp; PSTATE.PACM == '1' &amp;&amp; pacia1716 then
+        X{64}(d) = AddPACIA2(X{64}(d), X{64}(n), X{64}(15));
+    else
+        X{64}(d) = AddPACIA(X{64}(d), X{64}(n));
+    end;
+end;</code></pre>
+<nav class="pager"><a href="pacga.html">← PACGA — Pointer Authentication Code, using generic key</a><a href="pacia171615.html">PACIA171615 — Pointer Authentication Code for instruction address, using key A →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

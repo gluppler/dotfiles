@@ -237,8 +237,8 @@ listed so the owner can see what Q5 and Q10 mean in practice.
 
 C, C++, Rust, Go, Assembly (Cortex-M Thumb-2, RISC-V, x86-64, AArch64),
 Verilog, Python, shell and Lua. AArch64 pages link each instruction and
-system register to `library/arm-reference/` (charter A10), converted at build
-time like the Secret Knowledge chapters. The language pages are converted from `reference/*.md`,
+system register to `library/arm-reference/` (charter A10), already built from
+its Markdown archive by `library/arm-src/build.py`. The language pages are converted from `reference/*.md`,
 expanded with templates, and linked to the full manuals on the shelf (Rust
 1.95 docs, cppreference, Go spec, Python docs).
 

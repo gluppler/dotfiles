@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SQCVTU (four registers) — Multi-vector signed saturating extract narrow to unsigned integer</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="mortlachindex.html">SME instructions</a><span class="grow"></span><a href="sqcvtn_z_mz4.html">← previous</a><a href="sqcvtu_z_mz2.html">next →</a></header>
+<main>
+<h1>SQCVTU (four registers) — Multi-vector signed saturating extract narrow to unsigned integer</h1>
+
+<p>This instruction saturates the signed integer value in each element of the four source vectors to unsigned integer value that is quarter the original source element width, and places the results in the quarter-width destination elements.</p><p>This instruction is unpredicated.</p><h3 id="sme2-class-feat-sme2">SME2 class (FEAT_SME2)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23</th><th>22</th><th>21</th><th>20..18</th><th>17..16</th><th>15..10</th><th>9..7</th><th>6</th><th>5</th><th>4..0</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>0000</td><td>1</td><td>sz</td><td>1 (op)</td><td>1</td><td>100</td><td>11</td><td>111000</td><td>Zn</td><td>0 (N)</td><td>0 (U)</td><td>Zd</td></tr></tbody></table></div><h4 id="encoding">Encoding</h4><pre class="asm"><code>SQCVTU &lt;Zd&gt;.&lt;T&gt;, { &lt;Zn1&gt;.&lt;Tb&gt;-&lt;Zn4&gt;.&lt;Tb&gt; }</code></pre><h4 id="decode">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME2) then EndOfDecode(Decode_UNDEF); end;
+let esize : integer{} = 8 &lt;&lt; UInt(sz);
+let n : integer = UInt(Zn::'00');
+let d : integer = UInt(Zd);</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Zd&gt;</code></strong>: Is the name of the destination scalable vector register, encoded in the "Zd" field.</li><li><p><strong><code>&lt;T&gt;</code></strong>: Is the size specifier, encoded in "sz":</p><div class="wide"><table><thead><tr><th>sz</th><th>&lt;T&gt;</th></tr></thead><tbody><tr><td>0</td><td>B</td></tr><tr><td>1</td><td>H</td></tr></tbody></table></div></li><li><strong><code>&lt;Zn1&gt;</code></strong>: Is the name of the first scalable vector register of the source multi-vector group, encoded as "Zn" times 4.</li><li><p><strong><code>&lt;Tb&gt;</code></strong>: Is the size specifier, encoded in "sz":</p><div class="wide"><table><thead><tr><th>sz</th><th>&lt;Tb&gt;</th></tr></thead><tbody><tr><td>0</td><td>S</td></tr><tr><td>1</td><td>D</td></tr></tbody></table></div></li><li><strong><code>&lt;Zn4&gt;</code></strong>: Is the name of the fourth scalable vector register of the source multi-vector group, encoded as "Zn" times 4 plus 3.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>CheckStreamingSVEEnabled();
+let VL : integer{} = CurrentVL();
+let elements : integer = VL DIV (4 * esize);
+var result : bits(VL);
+
+for r = 0 to 3 do
+    let operand : bits(VL) = Z{VL}(n+r);
+    for e = 0 to elements-1 do
+        let element : integer = SInt(operand[e*:(4 * esize)]);
+        result[(r*elements + e)*:esize] = UnsignedSat{esize}(element);
+    end;
+end;
+
+Z{VL}(d) = result;</code></pre>
+<nav class="pager"><a href="sqcvtn_z_mz4.html">← SQCVTN — Multi-vector signed saturating extract narrow to interleaved integer</a><a href="sqcvtu_z_mz2.html">SQCVTU (two registers) — Multi-vector signed 32-bit integer saturating extract narrow to unsigned 16-bit integer →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

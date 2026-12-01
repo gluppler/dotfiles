@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>IFSR — Instruction Fault Status Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-ifar.html">← previous</a><a href="AArch32-isr.html">next →</a></header>
+<main>
+<h1>IFSR — Instruction Fault Status Register</h1>
+
+<p>Holds status information about the last instruction fault.</p><h3 id="configuration">Configuration</h3><p>This register is banked between IFSR and IFSR_S and IFSR_NS.</p><p>AArch32 System register IFSR bits [31:0] are architecturally mapped to AArch64 System register <a href="AArch64-ifsr32_el2.html">IFSR32_EL2[31:0]</a>.</p><p>This register is present only when FEAT_AA32EL1 is implemented. Otherwise, direct accesses to IFSR are <strong>UNDEFINED</strong>.</p><p>The current translation table format determines which format of the register is used.</p><h3 id="attributes">Attributes</h3><p>IFSR is a 32-bit register.</p><p>This register has the following instances:</p><ul><li>IFSR, when EL3 is not implemented or FEAT_AA64 is implemented.</li><li>IFSR_S, when FEAT_AA32EL3 is implemented.</li><li>IFSR_NS, when FEAT_AA32EL3 is implemented.</li></ul><h2 id="field-descriptions">Field descriptions</h2><h3 id="when-ttbcr-eae-0">When TTBCR.EAE == '0':</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:17]</code></td><td>RES0</td></tr><tr><td><code>[16]</code></td><td><a href="#fnv-bit-16">FnV</a></td></tr><tr><td><code>[15:13]</code></td><td>RES0</td></tr><tr><td><code>[12]</code></td><td><a href="#ext-bit-12">ExT</a></td></tr><tr><td><code>[11]</code></td><td>RES0</td></tr><tr><td><code>[10]</code></td><td>FS[4]</td></tr><tr><td><code>[9]</code></td><td><a href="#lpae-bit-9">LPAE</a></td></tr><tr><td><code>[8:4]</code></td><td>RES0</td></tr><tr><td><code>[3:0]</code></td><td>FS[3:0]</td></tr></tbody></table></div><h4 id="bits-31-17">Bits [31:17]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fnv-bit-16">FnV, bit [16]</h4><p>FAR not Valid, for a synchronous External abort other than a synchronous External abort on a translation table walk.</p><div class="wide"><table><thead><tr><th>FnV</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch32-ifar.html">IFAR</a> is valid.</td></tr><tr><td>0b1</td><td><a href="AArch32-ifar.html">IFAR</a> is not valid, and holds an <strong>UNKNOWN</strong> value.</td></tr></tbody></table></div><p>This field is valid only for a synchronous External abort other than a synchronous External abort on a translation table walk. It is <strong>RES0</strong> for all other Prefetch Abort exceptions.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-15-13">Bits [15:13]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ext-bit-12">ExT, bit [12]</h4><p>External abort type. This bit can be used to provide an <strong>IMPLEMENTATION DEFINED</strong> classification of External aborts.</p><p>In an implementation that does not provide any classification of External aborts, this bit is <strong>RES0</strong>.</p><p>For aborts other than External aborts this bit always returns 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bit-11">Bit [11]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fs-bits-10-3-0">FS, bits [10, 3:0]</h4><p>Fault Status bits. Bits [10] and [3:0] are interpreted together.</p><div class="wide"><table><thead><tr><th>FS</th><th>Meaning</th><th>Applies when</th></tr></thead><tbody><tr><td>0b00001</td><td>PC alignment fault.</td><td></td></tr><tr><td>0b00010</td><td>Debug exception.</td><td></td></tr><tr><td>0b00011</td><td>Access flag fault, level 1.</td><td></td></tr><tr><td>0b00101</td><td>Translation fault, level 1.</td><td></td></tr><tr><td>0b00110</td><td>Access flag fault, level 2.</td><td></td></tr><tr><td>0b00111</td><td>Translation fault, level 2.</td><td></td></tr><tr><td>0b01000</td><td>Synchronous External abort, not on translation table walk.</td><td></td></tr><tr><td>0b01001</td><td>Domain fault, level 1.</td><td></td></tr><tr><td>0b01011</td><td>Domain fault, level 2.</td><td></td></tr><tr><td>0b01100</td><td>Synchronous External abort, on translation table walk, level 1.</td><td></td></tr><tr><td>0b01101</td><td>Permission fault, level 1.</td><td></td></tr><tr><td>0b01110</td><td>Synchronous External abort, on translation table walk, level 2.</td><td></td></tr><tr><td>0b01111</td><td>Permission fault, level 2.</td><td></td></tr><tr><td>0b10000</td><td>TLB conflict abort.</td><td></td></tr><tr><td>0b10100</td><td><strong>IMPLEMENTATION DEFINED</strong> fault (Lockdown fault).</td><td></td></tr><tr><td>0b11001</td><td>Synchronous parity or ECC error on memory access, not on translation table walk.</td><td>When FEAT_RAS is not implemented</td></tr><tr><td>0b11100</td><td>Synchronous parity or ECC error on translation table walk, level 1.</td><td>When FEAT_RAS is not implemented</td></tr><tr><td>0b11110</td><td>Synchronous parity or ECC error on translation table walk, level 2.</td><td>When FEAT_RAS is not implemented</td></tr></tbody></table></div><p>All other values are reserved.</p><p>For more information about the lookup level associated with a fault, see 'The level associated with MMU faults on a Short-descriptor translation table lookup'.</p><p>The FS field is split as follows:</p><ul><li>FS[4] is IFSR[10].</li><li>FS[3:0] is IFSR[3:0].</li></ul><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="lpae-bit-9">LPAE, bit [9]</h4><p>On taking a Data Abort exception, this bit is set as follows:</p><div class="wide"><table><thead><tr><th>LPAE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Using the Short-descriptor translation table formats.</td></tr><tr><td>0b1</td><td>Using the Long-descriptor translation table formats.</td></tr></tbody></table></div><p>Hardware does not interpret this bit to determine the behavior of the memory system, and therefore software can set this bit to 0 or 1 without affecting operation.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-8-4">Bits [8:4]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="when-ttbcr-eae-1">When TTBCR.EAE == '1':</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:17]</code></td><td>RES0</td></tr><tr><td><code>[16]</code></td><td><a href="#fnv-bit-16-2">FnV</a></td></tr><tr><td><code>[15:13]</code></td><td>RES0</td></tr><tr><td><code>[12]</code></td><td><a href="#ext-bit-12-2">ExT</a></td></tr><tr><td><code>[11:10]</code></td><td>RES0</td></tr><tr><td><code>[9]</code></td><td><a href="#lpae-bit-9-2">LPAE</a></td></tr><tr><td><code>[8:6]</code></td><td>RES0</td></tr><tr><td><code>[5:0]</code></td><td><a href="#status-bits-5-0">STATUS</a></td></tr></tbody></table></div><h4 id="bits-31-17-2">Bits [31:17]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fnv-bit-16-2">FnV, bit [16]</h4><p>FAR not Valid, for a synchronous External abort other than a synchronous External abort on a translation table walk.</p><div class="wide"><table><thead><tr><th>FnV</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch32-ifar.html">IFAR</a> is valid.</td></tr><tr><td>0b1</td><td><a href="AArch32-ifar.html">IFAR</a> is not valid, and holds an <strong>UNKNOWN</strong> value.</td></tr></tbody></table></div><p>This field is valid only for a synchronous External abort other than a synchronous External abort on a translation table walk. It is <strong>RES0</strong> for all other Prefetch Abort exceptions.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-15-13-2">Bits [15:13]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ext-bit-12-2">ExT, bit [12]</h4><p>External abort type. This bit can be used to provide an <strong>IMPLEMENTATION DEFINED</strong> classification of External aborts.</p><p>In an implementation that does not provide any classification of External aborts, this bit is <strong>RES0</strong>.</p><p>For aborts other than External aborts this bit always returns 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-11-10">Bits [11:10]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="lpae-bit-9-2">LPAE, bit [9]</h4><p>On taking a Data Abort exception, this bit is set as follows:</p><div class="wide"><table><thead><tr><th>LPAE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Using the Short-descriptor translation table formats.</td></tr><tr><td>0b1</td><td>Using the Long-descriptor translation table formats.</td></tr></tbody></table></div><p>Hardware does not interpret this bit to determine the behavior of the memory system, and therefore software can set this bit to 0 or 1 without affecting operation.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-8-6">Bits [8:6]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="status-bits-5-0">STATUS, bits [5:0]</h4><p>Fault status bits. Possible values of this field are:</p><div class="wide"><table><thead><tr><th>STATUS</th><th>Meaning</th><th>Applies when</th></tr></thead><tbody><tr><td>0b000000</td><td>Address size fault in translation table base register.</td><td></td></tr><tr><td>0b000001</td><td>Address size fault, level 1.</td><td></td></tr><tr><td>0b000010</td><td>Address size fault, level 2.</td><td></td></tr><tr><td>0b000011</td><td>Address size fault, level 3.</td><td></td></tr><tr><td>0b000101</td><td>Translation fault, level 1.</td><td></td></tr><tr><td>0b000110</td><td>Translation fault, level 2.</td><td></td></tr><tr><td>0b000111</td><td>Translation fault, level 3.</td><td></td></tr><tr><td>0b001001</td><td>Access flag fault, level 1.</td><td></td></tr><tr><td>0b001010</td><td>Access flag fault, level 2.</td><td></td></tr><tr><td>0b001011</td><td>Access flag fault, level 3.</td><td></td></tr><tr><td>0b001101</td><td>Permission fault, level 1.</td><td></td></tr><tr><td>0b001110</td><td>Permission fault, level 2.</td><td></td></tr><tr><td>0b001111</td><td>Permission fault, level 3.</td><td></td></tr><tr><td>0b010000</td><td>Synchronous External abort, not on translation table walk.</td><td></td></tr><tr><td>0b010101</td><td>Synchronous External abort on translation table walk, level 1.</td><td></td></tr><tr><td>0b010110</td><td>Synchronous External abort on translation table walk, level 2.</td><td></td></tr><tr><td>0b010111</td><td>Synchronous External abort on translation table walk, level 3.</td><td></td></tr><tr><td>0b011000</td><td>Synchronous parity or ECC error on memory access, not on translation table walk.</td><td>When FEAT_RAS is not implemented</td></tr><tr><td>0b011101</td><td>Synchronous parity or ECC error on memory access on translation table walk, level 1.</td><td>When FEAT_RAS is not implemented</td></tr><tr><td>0b011110</td><td>Synchronous parity or ECC error on memory access on translation table walk, level 2.</td><td>When FEAT_RAS is not implemented</td></tr><tr><td>0b011111</td><td>Synchronous parity or ECC error on memory access on translation table walk, level 3.</td><td>When FEAT_RAS is not implemented</td></tr><tr><td>0b100001</td><td>PC alignment fault.</td><td></td></tr><tr><td>0b100010</td><td>Debug exception.</td><td></td></tr><tr><td>0b110000</td><td>TLB conflict abort.</td><td></td></tr></tbody></table></div><p>All other values are reserved.</p><p>When FEAT_RAS is implemented, <code>0b011000</code>, <code>0b011101</code>, <code>0b011110</code>, and <code>0b011111</code> are reserved.</p><p>For more information about the lookup level associated with a fault, see 'The level associated with MMU faults on a Long-descriptor translation table lookup'.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRC{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b0101, CRm = 0b0000, opc2 = 0b001)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32EL1) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T5 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T5 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HCR_EL2().TRVM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HCR().TRVM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        R(t) = IFSR_NS();
+    else
+        R(t) = IFSR();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        R(t) = IFSR_NS();
+    else
+        R(t) = IFSR();
+    end;
+elsif PSTATE.EL == EL3 then
+    if SCR().NS == '0' then
+        R(t) = IFSR_S();
+    else
+        R(t) = IFSR_NS();
+    end;
+end;</code></pre><pre class="asm"><code>MCR{&lt;c&gt;}{&lt;q&gt;} &lt;coproc&gt;, {#}&lt;opc1&gt;, &lt;Rt&gt;, &lt;CRn&gt;, &lt;CRm&gt;{, {#}&lt;opc2&gt;}</code></pre><p>Encoding: <code>(coproc = 0b1111, opc1 = 0b000, CRn = 0b0101, CRm = 0b0000, opc2 = 0b001)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32EL1) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HSTR_EL2().T5 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HSTR().T5 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; HCR_EL2().TVM == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; HCR().TVM == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        IFSR_NS() = R(t);
+    else
+        IFSR() = R(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; ELUsingAArch32(EL3) then
+        IFSR_NS() = R(t);
+    else
+        IFSR() = R(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    if SCR().NS == '0' then
+        IFSR_S() = R(t);
+    else
+        IFSR_NS() = R(t);
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch32-ifar.html">← IFAR — Instruction Fault Address Register</a><a href="AArch32-isr.html">ISR — Interrupt Status Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

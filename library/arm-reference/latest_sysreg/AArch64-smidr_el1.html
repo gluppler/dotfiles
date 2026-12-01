@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SMIDR_EL1 — Streaming Mode Identification Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-smcr_el3.html">← previous</a><a href="AArch64-smprimap_el2.html">next →</a></header>
+<main>
+<h1>SMIDR_EL1 — Streaming Mode Identification Register</h1>
+
+<p>Provides additional identification mechanisms for scheduling purposes, for a PE that supports Streaming SVE mode.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_SME is implemented and FEAT_AA64 is implemented. Otherwise, direct accesses to SMIDR_EL1 are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>SMIDR_EL1 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:60]</code></td><td>RES0</td></tr><tr><td><code>[59:56]</code></td><td><a href="#nsmc-bits-59-56">NSMC</a></td></tr><tr><td><code>[55:52]</code></td><td><a href="#hip-bits-55-52-when-feat-sme2p2-is-implemented-and-smidr-el1-smps-1">HIP</a></td></tr><tr><td><code>[51:32]</code></td><td><a href="#affinity2-bits-51-32">Affinity2</a></td></tr><tr><td><code>[31:24]</code></td><td><a href="#implementer-bits-31-24">Implementer</a></td></tr><tr><td><code>[23:16]</code></td><td><a href="#revision-bits-23-16">Revision</a></td></tr><tr><td><code>[15]</code></td><td><a href="#smps-bit-15">SMPS</a></td></tr><tr><td><code>[14:13]</code></td><td><a href="#sh-bits-14-13">SH</a></td></tr><tr><td><code>[12]</code></td><td>RES0</td></tr><tr><td><code>[11:0]</code></td><td><a href="#affinity-bits-11-0">Affinity</a></td></tr></tbody></table></div><h4 id="bits-63-60">Bits [63:60]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="nsmc-bits-59-56">NSMC, bits [59:56]</h4><p>If SMIDR_EL1.{SH,Affinity} indicates that the implementation of Streaming SVE mode is shared, then this field identifies the number of SMCUs, minus 1, associated with the concatenated SMIDR_EL1.{Affinity2,Affinity} 32-bit value.</p><p>If SMIDR_EL1.{SH,Affinity} indicates that the implementation of Streaming SVE mode is not shared, then this field is zero and should be ignored by software.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>NSMC</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0000</td><td>The implementation of Streaming SVE mode associated with this PE is not shared or is a single SMCU.</td></tr><tr><td>0b0001..0b1110</td><td>The number of SMCUs in the group of SMCUs providing the implementation of Streaming SVE mode for this PE, minus 1.</td></tr><tr><td>0b1111</td><td>Reserved.</td></tr></tbody></table></div><p>Access to this field is <strong>RO</strong>.</p><h4 id="hip-bits-55-52-when-feat-sme2p2-is-implemented-and-smidr-el1-smps-1">HIP, bits [55:52] when FEAT_SME2p2 is implemented and SMIDR_EL1.SMPS == '1'</h4><p>Highest Implemented Priority. If Streaming SVE mode execution priority is supported, this field indicates the range of priority levels implemented by the PE, and the Highest Implemented Priority value.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>HIP</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0000</td><td>All streaming execution priorities from 0 to 15 are implemented. The Highest Implemented Priority value is 15.</td></tr><tr><td>0b0001..0b1111</td><td>All streaming execution priorities less than or equal to this value are implemented. The Highest Implemented Priority value is the value of this field.</td></tr></tbody></table></div><p>Access to this field is <strong>RO</strong>.</p><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="affinity2-bits-51-32">Affinity2, bits [51:32]</h4><p>The most significant 20 bits of the SMCU affinity for this PE, to be used in conjunction with SMIDR_EL1.Affinity.</p><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="implementer-bits-31-24">Implementer, bits [31:24]</h4><p>The Implementer code. This field must hold an implementer code that has been assigned by Arm.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>Implementer</th><th>Meaning</th></tr></thead><tbody><tr><td>0x00</td><td>Reserved for software use.</td></tr><tr><td>0x41</td><td>Arm Limited.</td></tr><tr><td>0x42</td><td>Broadcom Corporation.</td></tr><tr><td>0x43</td><td>Cavium Inc.</td></tr><tr><td>0x44</td><td>Digital Equipment Corporation.</td></tr><tr><td>0x46</td><td>Fujitsu Ltd.</td></tr><tr><td>0x49</td><td>Infineon Technologies AG.</td></tr><tr><td>0x4D</td><td>Motorola or Freescale Semiconductor Inc.</td></tr><tr><td>0x4E</td><td>NVIDIA Corporation.</td></tr><tr><td>0x50</td><td>Applied Micro Circuits Corporation.</td></tr><tr><td>0x51</td><td>Qualcomm Inc.</td></tr><tr><td>0x56</td><td>Marvell International Ltd.</td></tr><tr><td>0x69</td><td>Intel Corporation.</td></tr><tr><td>0xC0</td><td>Ampere Computing.</td></tr></tbody></table></div><p>Arm can assign codes that are not published in this manual. All values not assigned by Arm are reserved and must not be used.</p><p>It is not required that this value is the same as the value of <a href="AArch64-midr_el1.html">MIDR_EL1</a>.Implementer.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="revision-bits-23-16">Revision, bits [23:16]</h4><p>Revision number for the Streaming Mode Compute Unit (SMCU).</p><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h4 id="smps-bit-15">SMPS, bit [15]</h4><p>Indicates support for Streaming SVE mode execution priority.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>SMPS</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Priority control not supported.</td></tr><tr><td>0b1</td><td>Priority control supported.</td></tr></tbody></table></div><p>Access to this field is <strong>RO</strong>.</p><h4 id="sh-bits-14-13">SH, bits [14:13]</h4><p>Indicates whether the implementation of Streaming SVE mode in this PE is shared with other PEs.</p><p>The value of this field is an <strong>IMPLEMENTATION DEFINED</strong> choice of:</p><div class="wide"><table><thead><tr><th>SH</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Refer to SMIDR_EL1.Affinity.</td></tr><tr><td>0b01</td><td>Reserved.</td></tr><tr><td>0b10</td><td>The implementation of Streaming SVE mode is not shared with other PEs.</td></tr><tr><td>0b11</td><td>The implementation of Streaming SVE mode is shared with other PEs.</td></tr></tbody></table></div><p>Access to this field is <strong>RO</strong>.</p><h4 id="bit-12">Bit [12]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="affinity-bits-11-0">Affinity, bits [11:0]</h4><p>The least significant 12 bits of the SMCU affinity for this PE.</p><p>If the implementation of Streaming SVE mode is shared, then the concatenated SMIDR_EL1.{Affinity2,Affinity} 32-bit value identifies which shared SMCUs are associated with this PE. Every PE that shares the same SMCUs has the same 32-bit affinity value. The 32-bit affinity value is unique within the system as a whole.</p><p>The SMIDR_EL1.SH field indicates whether the implementation of Streaming SVE mode is shared with other PEs. However, if SMIDR_EL1.SH is zero, then SMIDR_EL1.Affinity is used to indicate whether the implementation of Streaming SVE is shared, as follows:</p><ul><li>If SMIDR_EL1.Affinity is zero, then the implementation of Streaming SVE mode is not shared with other PEs.</li><li>If SMIDR_EL1.Affinity is not zero, then the implementation of Streaming SVE mode is shared with other PEs.</li></ul><p>This field has an <strong>IMPLEMENTATION DEFINED</strong> value.</p><p>Access to this field is <strong>RO</strong>.</p><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, SMIDR_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b001, CRn = 0b0000, CRm = 0b0000, op2 = 0b110)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SME) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    UnimplementedIDRegister();
+elsif PSTATE.EL == EL0 then
+    if IsFeatureImplemented(FEAT_IDST) then
+        AArch64_SystemAccessTraptoEL1orEL2(0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; HCR_EL2().TID1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        X{64}(t) = SMIDR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    X{64}(t) = SMIDR_EL1();
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = SMIDR_EL1();
+end;</code></pre>
+<nav class="pager"><a href="AArch64-smcr_el3.html">← SMCR_EL3 — SME Control Register (EL3)</a><a href="AArch64-smprimap_el2.html">SMPRIMAP_EL2 — Streaming Mode Priority Mapping Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

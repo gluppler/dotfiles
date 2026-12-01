@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>PMEVFILT2R&lt;n&gt;, n = 0 - 63 — Performance Monitors Event Filter Registers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="pmu.pmevcntsvrn_el1.html">← previous</a><a href="pmu.pmevtypern_el0.html">next →</a></header>
+<main>
+<h1>PMEVFILT2R&lt;n&gt;, n = 0 - 63 — Performance Monitors Event Filter Registers</h1>
+
+<p>Provides additional <strong>IMPLEMENTATION DEFINED</strong> configuration controls for PMU counters.</p><p>Each PMEVFILT2R&lt;n&gt; register can provide additional configuration controls for a PMU counter, where:</p><ul><li>For values of n less than 31, if event counter n is implemented, then the controls are for PMU event counter &lt;n&gt;.</li><li>For n equal to 31, the controls are for the cycle counter, <a href="pmu.pmccntr_el0.html">PMCCNTR_EL0</a>;</li><li>For n equal to 32, if FEAT_PMUv3_ICNTR is implemented, the controls are for the instruction counter, <a href="pmu.pmicntr_el0.html">PMICNTR_EL0</a>;</li><li>For all other values of n, PMEVFILT2R&lt;n&gt; is not implemented.</li></ul><p>Although this mapping is recommended, it is not required and the function of each register is <strong>IMPLEMENTATION DEFINED</strong>.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_PMUv3_EXT is implemented, FEAT_PMUv3 is implemented, and an implementation implements PMEVFILT2R&lt;n&gt;. Otherwise, direct accesses to PMEVFILT2R&lt;n&gt; are <strong>RES0</strong>.</p><p>PMEVFILT2R&lt;n&gt; is in the Core power domain.</p><p>If PMEVFILT2R&lt;n&gt; is not implemented:</p><ul><li>When <code>IsCorePowered()</code> &amp;&amp; !<code>DoubleLockStatus()</code> &amp;&amp; !<code>OSLockStatus()</code> &amp;&amp; <code>AllowExternalPMUAccess()</code>, accesses are <strong>RES0</strong>.</li><li>Otherwise, it is <strong>CONSTRAINED UNPREDICTABLE</strong> whether accesses to this register are <strong>RES0</strong> or generate an error response.</li></ul><h3 id="attributes">Attributes</h3><p>PMEVFILT2R&lt;n&gt; is a:</p><ul><li>64-bit register when FEAT_PMUv3_EXT64 is implemented</li><li>32-bit register otherwise</li></ul><p>This register is part of the <a href="pmu.html">PMU</a> block.</p><h2 id="field-descriptions">Field descriptions</h2><h3 id="when-feat-pmuv3-ext64-is-implemented">When FEAT_PMUv3_EXT64 is implemented:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:0]</code></td><td><a href="#implementation-defined-bits-63-0">IMPLEMENTATION DEFINED</a></td></tr></tbody></table></div><h4 id="implementation-defined-bits-63-0">IMPLEMENTATION DEFINED, bits [63:0]</h4><p><strong>IMPLEMENTATION DEFINED</strong>.</p><h3 id="otherwise">Otherwise:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:0]</code></td><td><a href="#implementation-defined-bits-31-0">IMPLEMENTATION DEFINED</a></td></tr></tbody></table></div><h4 id="implementation-defined-bits-31-0">IMPLEMENTATION DEFINED, bits [31:0]</h4><p><strong>IMPLEMENTATION DEFINED</strong>.</p><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings:</p><h4 id="when-feat-pmuv3-ext32-is-implemented">When FEAT_PMUv3_EXT32 is implemented</h4><p>[31:0] Accessible at offset <code>0x800 + (4 * n)</code> from PMU</p><ul><li>When DoubleLockStatus(), or !IsCorePowered(), or !AllowExternalPMUAccess(addrdesc), accesses to this register generate an error response.</li><li>When (FEAT_PMUv3_EXTPMN is not implemented, or !IsMostSecureAccess(addrdesc), or PMCCR().OSLO == '0') and OSLockStatus(), accesses to this register generate an error response.</li><li>When FEAT_PMUv3_EXTPMN is implemented, IsRange3Counter(n), and !IsMostSecureAccess(addrdesc), accesses to this register are <strong>RAZ/WI</strong>.</li><li>When SoftwareLockStatus(addrdesc), accesses to this register are <strong>RO</strong>.</li><li>Otherwise, accesses to this register are <strong>RW</strong>.</li></ul><h4 id="when-feat-pmuv3-ext64-is-implemented-2">When FEAT_PMUv3_EXT64 is implemented</h4><p>[63:0] Accessible at offset <code>0x800 + (8 * n)</code> from PMU</p><ul><li>When DoubleLockStatus(), or !IsCorePowered(), or !AllowExternalPMUAccess(addrdesc), accesses to this register generate an error response.</li><li>When (FEAT_PMUv3_EXTPMN is not implemented, or !IsMostSecureAccess(addrdesc), or PMCCR().OSLO == '0') and OSLockStatus(), accesses to this register generate an error response.</li><li>When FEAT_PMUv3_EXTPMN is implemented, IsRange3Counter(n), and !IsMostSecureAccess(addrdesc), accesses to this register are <strong>RAZ/WI</strong>.</li><li>Otherwise, accesses to this register are <strong>RW</strong>.</li></ul>
+<nav class="pager"><a href="pmu.pmevcntsvrn_el1.html">← PMEVCNTSVR&lt;n&gt;_EL1, n = 0 - 30 — Performance Monitors Event Count Saved Value Registers</a><a href="pmu.pmevtypern_el0.html">PMEVTYPER&lt;n&gt;_EL0, n = 0 - 30 — Performance Monitors Event Type Registers →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

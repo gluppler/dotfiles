@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FPSCR — Floating-Point Status and Control Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch32-regindex.html">AArch32 system registers</a><span class="grow"></span><a href="AArch32-fpexc.html">← previous</a><a href="AArch32-fpsid.html">next →</a></header>
+<main>
+<h1>FPSCR — Floating-Point Status and Control Register</h1>
+
+<p>Provides floating-point system status information and control.</p><h3 id="configuration">Configuration</h3><p>AArch32 System register FPSCR bits [31:27] are architecturally mapped to AArch64 System register <a href="AArch64-fpsr.html">FPSR[31:27]</a>.</p><p>AArch32 System register FPSCR bit [7] is architecturally mapped to AArch64 System register <a href="AArch64-fpsr.html">FPSR[7]</a>.</p><p>AArch32 System register FPSCR bits [4:0] are architecturally mapped to AArch64 System register <a href="AArch64-fpsr.html">FPSR[4:0]</a>.</p><p>AArch32 System register FPSCR bits [26:15] are architecturally mapped to AArch64 System register <a href="AArch64-fpcr.html">FPCR[26:15]</a>.</p><p>AArch32 System register FPSCR bits [12:8] are architecturally mapped to AArch64 System register <a href="AArch64-fpcr.html">FPCR[12:8]</a>.</p><p>This register is present only when FEAT_AA32 is implemented. Otherwise, direct accesses to FPSCR are <strong>UNDEFINED</strong>.</p><p>It is <strong>IMPLEMENTATION DEFINED</strong> whether the Len and Stride fields can be programmed to nonzero values, which will cause some AArch32 floating-point instruction encodings to be <strong>UNDEFINED</strong>, or whether these fields are RAZ.</p><p>Implemented only if the implementation includes the Advanced SIMD and floating-point functionality.</p><h3 id="attributes">Attributes</h3><p>FPSCR is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31]</code></td><td><a href="#n-bit-31">N</a></td></tr><tr><td><code>[30]</code></td><td><a href="#z-bit-30">Z</a></td></tr><tr><td><code>[29]</code></td><td><a href="#c-bit-29">C</a></td></tr><tr><td><code>[28]</code></td><td><a href="#v-bit-28">V</a></td></tr><tr><td><code>[27]</code></td><td><a href="#qc-bit-27">QC</a></td></tr><tr><td><code>[26]</code></td><td><a href="#ahp-bit-26">AHP</a></td></tr><tr><td><code>[25]</code></td><td><a href="#dn-bit-25">DN</a></td></tr><tr><td><code>[24]</code></td><td><a href="#fz-bit-24">FZ</a></td></tr><tr><td><code>[23:22]</code></td><td><a href="#rmode-bits-23-22">RMode</a></td></tr><tr><td><code>[21:20]</code></td><td><a href="#stride-bits-21-20">Stride</a></td></tr><tr><td><code>[19]</code></td><td><a href="#fz16-bit-19-when-feat-fp16-is-implemented">FZ16</a></td></tr><tr><td><code>[18:16]</code></td><td><a href="#len-bits-18-16">Len</a></td></tr><tr><td><code>[15]</code></td><td><a href="#ide-bit-15">IDE</a></td></tr><tr><td><code>[14:13]</code></td><td>RES0</td></tr><tr><td><code>[12]</code></td><td><a href="#ixe-bit-12">IXE</a></td></tr><tr><td><code>[11]</code></td><td><a href="#ufe-bit-11">UFE</a></td></tr><tr><td><code>[10]</code></td><td><a href="#ofe-bit-10">OFE</a></td></tr><tr><td><code>[9]</code></td><td><a href="#dze-bit-9">DZE</a></td></tr><tr><td><code>[8]</code></td><td><a href="#ioe-bit-8">IOE</a></td></tr><tr><td><code>[7]</code></td><td><a href="#idc-bit-7">IDC</a></td></tr><tr><td><code>[6:5]</code></td><td>RES0</td></tr><tr><td><code>[4]</code></td><td><a href="#ixc-bit-4">IXC</a></td></tr><tr><td><code>[3]</code></td><td><a href="#ufc-bit-3">UFC</a></td></tr><tr><td><code>[2]</code></td><td><a href="#ofc-bit-2">OFC</a></td></tr><tr><td><code>[1]</code></td><td><a href="#dzc-bit-1">DZC</a></td></tr><tr><td><code>[0]</code></td><td><a href="#ioc-bit-0">IOC</a></td></tr></tbody></table></div><h4 id="n-bit-31">N, bit [31]</h4><p>Negative condition flag. This is updated by floating-point comparison operations.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="z-bit-30">Z, bit [30]</h4><p>Zero condition flag. This is updated by floating-point comparison operations.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="c-bit-29">C, bit [29]</h4><p>Carry condition flag. This is updated by floating-point comparison operations.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="v-bit-28">V, bit [28]</h4><p>Overflow condition flag. This is updated by floating-point comparison operations.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="qc-bit-27">QC, bit [27]</h4><p>Cumulative saturation bit, Advanced SIMD only. This bit is set to 1 to indicate that an Advanced SIMD integer operation has saturated since 0 was last written to this bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ahp-bit-26">AHP, bit [26]</h4><p>Alternative half-precision control bit:</p><div class="wide"><table><thead><tr><th>AHP</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>IEEE half-precision format selected.</td></tr><tr><td>0b1</td><td>Alternative half-precision format selected.</td></tr></tbody></table></div><p>This bit is used only for conversions between half-precision floating-point and other floating-point formats.</p><p>The data-processing instructions added as part of the FEAT_FP16 extension always use the IEEE half-precision format, and ignore the value of this bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="dn-bit-25">DN, bit [25]</h4><p>Default NaN control bit:</p><div class="wide"><table><thead><tr><th>DN</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>NaN operands propagate through to the output of a floating-point operation.</td></tr><tr><td>0b1</td><td>Any operation involving one or more NaNs returns the default NaN.</td></tr></tbody></table></div><p>The value of this bit controls only scalar floating-point arithmetic. Advanced SIMD arithmetic always uses the default NaN setting, regardless of the value of the DN bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="fz-bit-24">FZ, bit [24]</h4><p>Flush-to-zero mode control bit:</p><div class="wide"><table><thead><tr><th>FZ</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Flush-to-zero mode disabled. Behavior of the floating-point system is fully compliant with the IEEE 754 standard.</td></tr><tr><td>0b1</td><td>Flush-to-zero mode enabled.</td></tr></tbody></table></div><p>The value of this bit controls only scalar floating-point arithmetic. Advanced SIMD arithmetic always uses the Flush-to-zero setting, regardless of the value of the FZ bit.</p><p>This bit has no effect on half-precision calculations.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="rmode-bits-23-22">RMode, bits [23:22]</h4><p>Rounding Mode control field. The encoding of this field is:</p><div class="wide"><table><thead><tr><th>RMode</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Round to Nearest (RN) mode.</td></tr><tr><td>0b01</td><td>Round towards Plus Infinity (RP) mode.</td></tr><tr><td>0b10</td><td>Round towards Minus Infinity (RM) mode.</td></tr><tr><td>0b11</td><td>Round towards Zero (RZ) mode.</td></tr></tbody></table></div><p>The specified rounding mode is used by almost all scalar floating-point instructions. Advanced SIMD arithmetic always uses the Round to Nearest setting, regardless of the value of the RMode bits.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="stride-bits-21-20">Stride, bits [21:20]</h4><p>If this field is RW and is set to a value other than zero, some floating-point instruction encodings are <strong>UNDEFINED</strong>. The instruction pseudocode identifies these instructions.</p><p>Arm strongly recommends that software never sets this field to a value other than zero.</p><p>The value of this field is ignored when processing Advanced SIMD instructions.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation implements FPSCR.{Stride, Len} as RAZ, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="fz16-bit-19-when-feat-fp16-is-implemented">FZ16, bit [19] when FEAT_FP16 is implemented</h4><p>Flush-to-zero mode control bit on half-precision data-processing instructions:</p><div class="wide"><table><thead><tr><th>FZ16</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Flush-to-zero mode disabled. Behavior of the floating-point system is fully compliant with the IEEE 754 standard.</td></tr><tr><td>0b1</td><td>Flush-to-zero mode enabled.</td></tr></tbody></table></div><p>The value of this bit applies to both scalar and Advanced SIMD floating-point half-precision calculations.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="len-bits-18-16">Len, bits [18:16]</h4><p>If this field is RW and is set to a value other than zero, some floating-point instruction encodings are <strong>UNDEFINED</strong>. The instruction pseudocode identifies these instructions.</p><p>Arm strongly recommends that software never sets this field to a value other than zero.</p><p>The value of this field is ignored when processing Advanced SIMD instructions.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation implements FPSCR.{Stride, Len} as RAZ, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="ide-bit-15">IDE, bit [15]</h4><p>Input Denormal floating-point exception trap enable.</p><div class="wide"><table><thead><tr><th>IDE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Untrapped exception handling selected. If the floating-point exception occurs, the IDC bit is set to 1.</td></tr><tr><td>0b1</td><td>Trapped exception handling selected. If the floating-point exception occurs, the PE does not update the IDC bit.</td></tr></tbody></table></div><p>When this bit is RW, it applies only to floating-point operations. Advanced SIMD operations always use untrapped floating-point exception handling in AArch32 state.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation does not implement trapping of Input Denormal floating-point exceptions, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="bits-14-13">Bits [14:13]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ixe-bit-12">IXE, bit [12]</h4><p>Inexact floating-point exception trap enable.</p><div class="wide"><table><thead><tr><th>IXE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Untrapped exception handling selected. If the floating-point exception occurs, the IXC bit is set to 1.</td></tr><tr><td>0b1</td><td>Trapped exception handling selected. If the floating-point exception occurs, the PE does not update the IXC bit.</td></tr></tbody></table></div><p>When this bit is RW, it applies only to floating-point operations. Advanced SIMD operations always use untrapped floating-point exception handling in AArch32 state.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation does not implement trapping of Inexact floating-point exceptions, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="ufe-bit-11">UFE, bit [11]</h4><p>Underflow floating-point exception trap enable.</p><div class="wide"><table><thead><tr><th>UFE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Untrapped exception handling selected. If the floating-point exception occurs, the UFC bit is set to 1.</td></tr><tr><td>0b1</td><td>Trapped exception handling selected. If the floating-point exception occurs and Flush-to-zero is not enabled, the PE does not update the UFC bit.</td></tr></tbody></table></div><p>When this bit is RW, it applies only to floating-point operations. Advanced SIMD operations always use untrapped floating-point exception handling in AArch32 state.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation does not implement trapping of Underflow floating-point exceptions, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="ofe-bit-10">OFE, bit [10]</h4><p>Overflow floating-point exception trap enable.</p><div class="wide"><table><thead><tr><th>OFE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Untrapped exception handling selected. If the floating-point exception occurs, the OFC bit is set to 1.</td></tr><tr><td>0b1</td><td>Trapped exception handling selected. If the floating-point exception occurs, the PE does not update the OFC bit.</td></tr></tbody></table></div><p>When this bit is RW, it applies only to floating-point operations. Advanced SIMD operations always use untrapped floating-point exception handling in AArch32 state.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation does not implement trapping of Overflow floating-point exceptions, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="dze-bit-9">DZE, bit [9]</h4><p>Divide by Zero floating-point exception trap enable.</p><div class="wide"><table><thead><tr><th>DZE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Untrapped exception handling selected. If the floating-point exception occurs, the DZC bit is set to 1.</td></tr><tr><td>0b1</td><td>Trapped exception handling selected. If the floating-point exception occurs, the PE does not update the DZC bit.</td></tr></tbody></table></div><p>When this bit is RW, it applies only to floating-point operations. Advanced SIMD operations always use untrapped floating-point exception handling in AArch32 state.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation does not implement trapping of Divide by Zero floating-point exceptions, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="ioe-bit-8">IOE, bit [8]</h4><p>Invalid Operation floating-point exception trap enable.</p><div class="wide"><table><thead><tr><th>IOE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Untrapped exception handling selected. If the floating-point exception occurs, the IOC bit is set to 1.</td></tr><tr><td>0b1</td><td>Trapped exception handling selected. If the floating-point exception occurs, the PE does not update the IOC bit.</td></tr></tbody></table></div><p>When this bit is RW, it applies only to floating-point operations. Advanced SIMD operations always use untrapped floating-point exception handling in AArch32 state.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><p>When an implementation does not implement trapping of Invalid Operation floating-point exceptions, access to this field is <strong>RAZ/WI</strong>.</p><h4 id="idc-bit-7">IDC, bit [7]</h4><p>Input Denormal cumulative floating-point exception bit. This bit is set to 1 to indicate that the Input Denormal floating-point exception has occurred since 0 was last written to this bit.</p><p>How VFP instructions update this bit depends on the value of the IDE bit.</p><p>Advanced SIMD instructions set this bit if the Input Denormal floating-point exception occurs in one or more of the floating-point calculations performed by the instruction, regardless of the value of the IDE bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-6-5">Bits [6:5]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ixc-bit-4">IXC, bit [4]</h4><p>Inexact cumulative floating-point exception bit. This bit is set to 1 to indicate that the Inexact floating-point exception has occurred since 0 was last written to this bit.</p><p>How VFP instructions update this bit depends on the value of the IXE bit.</p><p>Advanced SIMD instructions set this bit if the Inexact floating-point exception occurs in one or more of the floating-point calculations performed by the instruction, regardless of the value of the IXE bit.</p><p>The criteria for the Inexact floating-point exception to occur are different in Flush-to-zero mode. For more information, see 'Flush-to-zero'.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ufc-bit-3">UFC, bit [3]</h4><p>Underflow cumulative floating-point exception bit. This bit is set to 1 to indicate that the Underflow floating-point exception has occurred since 0 was last written to this bit.</p><p>How VFP instructions update this bit depends on the value of the UFE bit.</p><p>Advanced SIMD instructions set this bit if the Underflow floating-point exception occurs in one or more of the floating-point calculations performed by the instruction, if FPSCR.UFE is 0 or if Flush-to-zero is enabled.</p><p>The criteria for the Underflow floating-point exception to occur are different in Flush-to-zero mode. For more information, see 'Flush-to-zero'.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ofc-bit-2">OFC, bit [2]</h4><p>Overflow cumulative floating-point exception bit. This bit is set to 1 to indicate that the Overflow floating-point exception has occurred since 0 was last written to this bit.</p><p>How VFP instructions update this bit depends on the value of the OFE bit.</p><p>Advanced SIMD instructions set this bit if the Overflow floating-point exception occurs in one or more of the floating-point calculations performed by the instruction, regardless of the value of the OFE bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="dzc-bit-1">DZC, bit [1]</h4><p>Divide by Zero cumulative floating-point exception bit. This bit is set to 1 to indicate that the Divide by Zero floating-point exception has occurred since 0 was last written to this bit.</p><p>How VFP instructions update this bit depends on the value of the DZE bit.</p><p>Advanced SIMD instructions set this bit if the Divide by Zero floating-point exception occurs in one or more of the floating-point calculations performed by the instruction, regardless of the value of the DZE bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="ioc-bit-0">IOC, bit [0]</h4><p>Invalid Operation cumulative floating-point exception bit. This bit is set to 1 to indicate that the Invalid Operation floating-point exception has occurred since 0 was last written to this bit.</p><p>How VFP instructions update this bit depends on the value of the IOE bit.</p><p>Advanced SIMD instructions set this bit if the Invalid Operation floating-point exception occurs in one or more of the floating-point calculations performed by the instruction, regardless of the value of the IOE bit.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>VMRS{&lt;c&gt;}{&lt;q&gt;} &lt;Rt&gt;, &lt;spec_reg&gt;</code></pre><p>Encoding: <code>(reg = 0b0001)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL != EL3 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    if IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL1) &amp;&amp; EffectivelyAtEL0NotInHost() &amp;&amp; CPACR_EL1().FPEN != '11' then
+        if EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; EffectiveTGEforEL0Traps() == '1' then
+            AArch64_AArch32SystemAccessTrap(EL2, 0x00);
+        else
+            AArch64_AArch32SystemAccessTrap(EL1, 0x07);
+        end;
+    elsif IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; ELUsingAArch32(EL1) &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || CPACR().cp10 IN {'0x'}) then
+        Undefined();
+    elsif IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; EffectivelyAtEL0InHost() &amp;&amp; CPTR_EL2().FPEN != '11' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; ELIsInHost(EL2) &amp;&amp; CPTR_EL2().FPEN IN {'x0'} then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TFP == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; ELUsingAArch32(EL1)) &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || HCPTR().TCP10 == '1') then
+        AArch32_TakeHypTrapException(0x08);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        R(t) = FPSCR();
+    end;
+elsif PSTATE.EL == EL1 then
+    if (IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || CPACR().cp10 == '00' then
+        Undefined();
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TFP == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif ELIsInHost(EL2) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; CPTR_EL2().FPEN IN {'x0'} then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || HCPTR().TCP10 == '1') then
+        AArch32_TakeHypTrapException(0x08);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        R(t) = FPSCR();
+    end;
+elsif PSTATE.EL == EL2 then
+    if EL2Enabled() &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || HCPTR().TCP10 == '1') then
+        AArch32_TakeHypTrapException(0x00);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        R(t) = FPSCR();
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPACR().cp10 == '00' then
+        Undefined();
+    else
+        R(t) = FPSCR();
+    end;
+end;</code></pre><pre class="asm"><code>VMSR{&lt;c&gt;}{&lt;q&gt;} &lt;spec_reg&gt;, &lt;Rt&gt;</code></pre><p>Encoding: <code>(reg = 0b0001)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA32) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL != EL3 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    if IsFeatureImplemented(FEAT_AA64EL1) &amp;&amp; !ELUsingAArch32(EL1) &amp;&amp; EffectivelyAtEL0NotInHost() &amp;&amp; CPACR_EL1().FPEN != '11' then
+        if EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; EffectiveTGEforEL0Traps() == '1' then
+            AArch64_AArch32SystemAccessTrap(EL2, 0x00);
+        else
+            AArch64_AArch32SystemAccessTrap(EL1, 0x07);
+        end;
+    elsif IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; ELUsingAArch32(EL1) &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || CPACR().cp10 IN {'0x'}) then
+        Undefined();
+    elsif IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; EffectivelyAtEL0InHost() &amp;&amp; CPTR_EL2().FPEN != '11' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; ELIsInHost(EL2) &amp;&amp; CPTR_EL2().FPEN IN {'x0'} then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2)) &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TFP == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif EL2Enabled() &amp;&amp; (IsFeatureImplemented(FEAT_AA32EL1) &amp;&amp; ELUsingAArch32(EL1)) &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || HCPTR().TCP10 == '1') then
+        AArch32_TakeHypTrapException(0x08);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        FPSCR() = R(t);
+    end;
+elsif PSTATE.EL == EL1 then
+    if (IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || CPACR().cp10 == '00' then
+        Undefined();
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TFP == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif ELIsInHost(EL2) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL2) &amp;&amp; !ELUsingAArch32(EL2) &amp;&amp; CPTR_EL2().FPEN IN {'x0'} then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x07);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_AA32EL2) &amp;&amp; ELUsingAArch32(EL2) &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || HCPTR().TCP10 == '1') then
+        AArch32_TakeHypTrapException(0x08);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        FPSCR() = R(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if EL2Enabled() &amp;&amp; ((IsFeatureImplemented(FEAT_AA32EL3) &amp;&amp; ELUsingAArch32(EL3) &amp;&amp; SCR().NS == '1' &amp;&amp; NSACR().cp10 == '0') || HCPTR().TCP10 == '1') then
+        AArch32_TakeHypTrapException(0x00);
+    elsif HaveEL(EL3) &amp;&amp; IsFeatureImplemented(FEAT_AA64EL3) &amp;&amp; !ELUsingAArch32(EL3) &amp;&amp; CPTR_EL3().TFP == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_AArch32SystemAccessTrap(EL3, 0x07);
+        end;
+    else
+        FPSCR() = R(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPACR().cp10 == '00' then
+        Undefined();
+    else
+        FPSCR() = R(t);
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch32-fpexc.html">← FPEXC — Floating-Point Exception Control register</a><a href="AArch32-fpsid.html">FPSID — Floating-Point System ID register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

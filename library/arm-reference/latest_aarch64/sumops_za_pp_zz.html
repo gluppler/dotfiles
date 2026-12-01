@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SUMOPS — Signed by unsigned integer sum of outer products, subtracting</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="mortlachindex.html">SME instructions</a><span class="grow"></span><a href="sumopa_za_pp_zz.html">← previous</a><a href="sunpk_mz_z.html">next →</a></header>
+<main>
+<h1>SUMOPS — Signed by unsigned integer sum of outer products, subtracting</h1>
+<ul class="toc"><li><a href="#assembler-symbols">Assembler Symbols</a></li><li><a href="#operation">Operation</a></li><li><a href="#operational-information">Operational information</a></li></ul>
+<p>The 8-bit integer variant works with a 32-bit element ZA tile.</p><p>The 16-bit integer variant works with a 64-bit element ZA tile.</p><p>This instruction multiplies the sub-matrix in the first source vector by the sub-matrix in the second source vector. In case of the 8-bit integer variant, the first source holds SVL<sub>S</sub>×4 sub-matrix of signed 8-bit integer values, and the second source holds 4×SVL<sub>S</sub> sub-matrix of unsigned 8-bit integer values. In case of the 16-bit integer variant, the first source holds SVL<sub>D</sub>×4 sub-matrix of signed 16-bit integer values, and the second source holds 4×SVL<sub>D</sub> sub-matrix of unsigned 16-bit integer values.</p><p>Each source vector is independently predicated by a corresponding governing predicate. When an 8-bit source element in case of 8-bit integer variant or a 16-bit source element in case of 16-bit integer variant is Inactive, it is treated as having the value 0.</p><p>The resulting SVL<sub>S</sub>×SVL<sub>S</sub> widened 32-bit integer or SVL<sub>D</sub>×SVL<sub>D</sub> widened 64-bit integer sum of outer products is then destructively subtracted from the 32-bit integer or 64-bit integer destination tile, respectively for 8-bit integer and 16-bit integer instruction variants. This is equivalent to performing a 4-way dot product and subtract from each of the destination tile elements.</p><p>In case of the 8-bit integer variant, each 32-bit container of the first source vector holds 4 consecutive column elements of each row of a SVL<sub>S</sub>×4 sub-matrix, and each 32-bit container of the second source vector holds 4 consecutive row elements of each column of a 4×SVL<sub>S</sub> sub-matrix. In case of the 16-bit integer variant, each 64-bit container of the first source vector holds 4 consecutive column elements of each row of a SVL<sub>D</sub>×4 sub-matrix, and each 64-bit container of the second source vector holds 4 consecutive row elements of each column of a 4×SVL<sub>D</sub> sub-matrix.</p><p>ID_AA64SMFR0_EL1.I16I64 indicates whether the 16-bit integer variant is implemented.</p><p>It has encodings from 2 classes: 32-bit and 64-bit</p><h3 id="32-bit-class-feat-sme">32-bit class (FEAT_SME)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21</th><th>20..16</th><th>15..13</th><th>12..10</th><th>9..5</th><th>4</th><th>3</th><th>2</th><th>1..0</th></tr></thead><tbody><tr><td>1</td><td>01</td><td>0000</td><td>0 (u0)</td><td>10</td><td>1 (u1)</td><td>Zm</td><td>Pm</td><td>Pn</td><td>Zn</td><td>1 (S)</td><td>0</td><td>0</td><td>ZAda</td></tr></tbody></table></div><h4 id="encoding">Encoding</h4><pre class="asm"><code>SUMOPS &lt;ZAda&gt;.S, &lt;Pn&gt;/M, &lt;Pm&gt;/M, &lt;Zn&gt;.B, &lt;Zm&gt;.B</code></pre><h4 id="decode">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME) then EndOfDecode(Decode_UNDEF); end;
+let esize : integer{} = 32;
+let a : integer = UInt(Pn);
+let b : integer = UInt(Pm);
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(ZAda);
+let op1_unsigned : boolean = FALSE;
+let op2_unsigned : boolean = TRUE;</code></pre><h3 id="64-bit-class-feat-sme-i16i64">64-bit class (FEAT_SME_I16I64)</h3><div class="wide"><table><thead><tr><th>31</th><th>30</th><th>29</th><th>28..25</th><th>24</th><th>23..22</th><th>21</th><th>20..16</th><th>15..13</th><th>12..10</th><th>9..5</th><th>4</th><th>3</th><th>2..0</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>1</td><td>0000</td><td>0 (u0)</td><td>11</td><td>1 (u1)</td><td>Zm</td><td>Pm</td><td>Pn</td><td>Zn</td><td>1 (S)</td><td>0</td><td>ZAda</td></tr></tbody></table></div><h4 id="encoding-2">Encoding</h4><pre class="asm"><code>SUMOPS &lt;ZAda&gt;.D, &lt;Pn&gt;/M, &lt;Pm&gt;/M, &lt;Zn&gt;.H, &lt;Zm&gt;.H</code></pre><h4 id="decode-2">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME_I16I64) then EndOfDecode(Decode_UNDEF); end;
+let esize : integer{} = 64;
+let a : integer = UInt(Pn);
+let b : integer = UInt(Pm);
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(ZAda);
+let op1_unsigned : boolean = FALSE;
+let op2_unsigned : boolean = TRUE;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;ZAda&gt;</code></strong>: For the "32-bit" variant: is the name of the ZA tile ZA0-ZA3, encoded in the "ZAda" field.</li><li><strong><code>&lt;ZAda&gt;</code></strong>: For the "64-bit" variant: is the name of the ZA tile ZA0-ZA7, encoded in the "ZAda" field.</li><li><strong><code>&lt;Pn&gt;</code></strong>: Is the name of the first governing scalable predicate register P0-P7, encoded in the "Pn" field.</li><li><strong><code>&lt;Pm&gt;</code></strong>: Is the name of the second governing scalable predicate register P0-P7, encoded in the "Pm" field.</li><li><strong><code>&lt;Zn&gt;</code></strong>: Is the name of the first source scalable vector register, encoded in the "Zn" field.</li><li><strong><code>&lt;Zm&gt;</code></strong>: Is the name of the second source scalable vector register, encoded in the "Zm" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>CheckStreamingSVEAndZAEnabled();
+let VL : integer{} = CurrentVL();
+let PL : integer{} = VL DIV 8;
+let dim : integer{} = VL DIV esize;
+let mask1 : bits(PL) = P{PL}(a);
+let mask2 : bits(PL) = P{PL}(b);
+let operand1 : bits(VL) = Z{VL}(n);
+let operand2 : bits(VL) = Z{VL}(m);
+let operand3 : bits(dim*dim*esize) = ZAtile{dim*dim*esize}(da, esize);
+var result : bits(dim*dim*esize);
+var prod : integer;
+
+for row = 0 to dim-1 do
+    for col = 0 to dim-1 do
+        var sum : bits(esize) = operand3[(row*dim+col)*:esize];
+        for k = 0 to 3 do
+            if (ActivePredicateElement{PL}(mask1, 4*row + k, esize DIV 4) &amp;&amp;
+                  ActivePredicateElement{PL}(mask2, 4*col + k, esize DIV 4)) then
+                let op1elt : bits(esize DIV 4) = operand1[(4*row + k)*:(esize DIV 4)];
+                let op2elt : bits(esize DIV 4) = operand2[(4*col + k)*:(esize DIV 4)];
+                let element1 : integer = if op1_unsigned then UInt(op1elt) else SInt(op1elt);
+                let element2 : integer = if op2_unsigned then UInt(op2elt) else SInt(op2elt);
+                prod = element1 * element2;
+                sum = sum - prod;
+            end;
+        end;
+        result[(row*dim+col)*:esize] = sum;
+    end;
+end;
+
+ZAtile{dim*dim*esize}(da, esize) = result;</code></pre><h2 id="operational-information">Operational information</h2><p>This instruction is a data-independent-time instruction as described in <em>About PSTATE.DIT</em>.</p>
+<nav class="pager"><a href="sumopa_za_pp_zz.html">← SUMOPA (4-way) — Signed by unsigned integer sum of outer products, accumulating</a><a href="sunpk_mz_z.html">SUNPK — Unpack and sign-extend multi-vector elements →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

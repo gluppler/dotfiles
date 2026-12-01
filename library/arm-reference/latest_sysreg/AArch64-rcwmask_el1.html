@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>RCWMASK_EL1 — Read Check Write Instruction Mask (EL1)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-por_el3.html">← previous</a><a href="AArch64-rcwsmask_el1.html">next →</a></header>
+<main>
+<h1>RCWMASK_EL1 — Read Check Write Instruction Mask (EL1)</h1>
+
+<p>Contains the mask used by RCW instructions.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_THE is implemented and FEAT_AA64 is implemented. Otherwise, direct accesses to RCWMASK_EL1 are <strong>UNDEFINED</strong>.</p><p>RCWMASK_EL1 is a 128-bit register that can also be accessed as a 64-bit value. If it is accessed as a 64-bit register, accesses read and write bits [63:0] and do not modify bits [127:64].</p><h3 id="attributes">Attributes</h3><p>RCWMASK_EL1 is a:</p><ul><li>128-bit register when FEAT_D128 is implemented</li><li>64-bit register otherwise</li></ul><h2 id="field-descriptions">Field descriptions</h2><h3 id="when-feat-d128-is-implemented">When FEAT_D128 is implemented:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[127:0]</code></td><td><a href="#rcwmask-bits-127-0">RCWMASK</a></td></tr></tbody></table></div><h4 id="rcwmask-bits-127-0">RCWMASK, bits [127:0]</h4><p>Mask used to decide which bit-fields are writable to the 128-bit Descriptor by RCW or RCWS instructions.</p><p>If RCWMASK_EL1 is indirectly read by 128-bit variants of RCW or RCWS instructions:</p><ul><li>The Effective value of RCWMASK[n] is the same as RCWMASK_EL1[n], except as follows:<ul><li>If n &gt;= 17, and n &lt;= 55, the Effective value of RCWMASK[n] is the same as RCWMASK_EL1[16].</li><li>If n is in {126:125, 120:119, 114, 107:101, 90:56, 1:0}, the Effective value of RCWMASK[n] is 0.</li><li>If n &gt;= 121, n &lt;= 124, and FEAT_S1POE is not implemented, the Effective value of RCWMASK[n] is 0.</li><li>If FEAT_MEC is not implemented, the Effective value of RCWMASK[108] is 0.</li></ul></li></ul><p>If RCWMASK_EL1 is indirectly read by 64-bit variants of RCW or RCWS instructions:</p><ul><li>The Effective value of RCWMASK[n] is the same as RCWMASK_EL1[n], except as follows:<ul><li>If n &gt;= 18, and n &lt;= 49, the Effective value of RCWMASK[n] is the same as RCWMASK_EL1[17].</li></ul></li></ul><p>RCWMASK_EL1 register bits {126:125, 120:119, 114, 107:101, 90:64, 52, 49:18, 0} are <strong>RES0</strong>.</p><p>If FEAT_S1POE is not implemented, RCWMASK_EL1 register bits {124:121} are <strong>RES0</strong>.</p><p>If FEAT_MEC is not implemented, RCWMASK_EL1[108] is <strong>RES0</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h3 id="otherwise">Otherwise:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:0]</code></td><td><a href="#rcwmask-bits-63-0">RCWMASK</a></td></tr></tbody></table></div><h4 id="rcwmask-bits-63-0">RCWMASK, bits [63:0]</h4><p>Mask used to decide which bit-fields are writable to the 64-bit Descriptor by RCW or RCWS Instructions.</p><p>The Effective value of RCWMASK[n] is the same as RCWMASK_EL1[n], except as follows:</p><ul><li>If n &gt;= 18, and n &lt;= 49, the Effective value of RCWMASK[n] is the same as RCWMASK_EL1[17].</li></ul><p>RCWMASK_EL1 register bits {52, 49:18, 0} are <strong>RES0</strong>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, RCWMASK_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b1101, CRm = 0b0000, op2 = 0b110)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_THE) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGRTR_EL2().nRCWMASK_EL1 == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        X{64}(t) = RCWMASK_EL1()[63:0];
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        X{64}(t) = RCWMASK_EL1()[63:0];
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = RCWMASK_EL1()[63:0];
+end;</code></pre><pre class="asm"><code>MSR RCWMASK_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b1101, CRm = 0b0000, op2 = 0b110)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_THE) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGWTR_EL2().nRCWMASK_EL1 == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        RCWMASK_EL1()[63:0] = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        RCWMASK_EL1()[63:0] = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    RCWMASK_EL1()[63:0] = X{64}(t);
+end;</code></pre><h4 id="when-feat-d128-is-implemented-2">When FEAT_D128 is implemented</h4><pre class="asm"><code>MRRS &lt;Xt&gt;, &lt;Xt+1&gt;, RCWMASK_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b1101, CRm = 0b0000, op2 = 0b110)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_THE) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().D128En == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGRTR_EL2().nRCWMASK_EL1 == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x14);
+    elsif EL2Enabled() &amp;&amp; (!IsHCRXEL2Enabled() || HCRX_EL2().D128En == '0') then
+        AArch64_SystemAccessTrap(EL2, 0x14);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().D128En == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    else
+        X{128}(t, t2) = RCWMASK_EL1()[127:0];
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().D128En == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    else
+        X{128}(t, t2) = RCWMASK_EL1()[127:0];
+    end;
+elsif PSTATE.EL == EL3 then
+    X{128}(t, t2) = RCWMASK_EL1()[127:0];
+end;</code></pre><h4 id="when-feat-d128-is-implemented-3">When FEAT_D128 is implemented</h4><pre class="asm"><code>MSRR RCWMASK_EL1, &lt;Xt&gt;, &lt;Xt+1&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b1101, CRm = 0b0000, op2 = 0b110)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_THE) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; SCR_EL3().D128En == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGWTR_EL2().nRCWMASK_EL1 == '0' then
+        AArch64_SystemAccessTrap(EL2, 0x14);
+    elsif EL2Enabled() &amp;&amp; (!IsHCRXEL2Enabled() || HCRX_EL2().D128En == '0') then
+        AArch64_SystemAccessTrap(EL2, 0x14);
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().D128En == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    else
+        RCWMASK_EL1()[127:0] = X{128}(t, t2);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; SCR_EL3().RCWMASKEn == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    elsif HaveEL(EL3) &amp;&amp; SCR_EL3().D128En == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x14);
+        end;
+    else
+        RCWMASK_EL1()[127:0] = X{128}(t, t2);
+    end;
+elsif PSTATE.EL == EL3 then
+    RCWMASK_EL1()[127:0] = X{128}(t, t2);
+end;</code></pre>
+<nav class="pager"><a href="AArch64-por_el3.html">← POR_EL3 — Permission Overlay Register 3 (EL3)</a><a href="AArch64-rcwsmask_el1.html">RCWSMASK_EL1 — Software Read Check Write Instruction Mask (EL1) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

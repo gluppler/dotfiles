@@ -19,6 +19,8 @@ code exists yet.
 | Offline library sources pinned and mirrored locally | Done: 269 records, all matching the local mirror; five ETH readings need a browser download | [library/INVENTORY.md](../library/INVENTORY.md); files in the ignored `library/mirror/` |
 | Offline library design | Draft for the owner; nine decisions L1 to L9 | [proposal/library-design.md](proposal/library-design.md) |
 | Offline library content (quizzes, multi-language code, RF and high-speed chapters, hardware topics) | Not started; waits for design approval | Gap table in [library/INVENTORY.md](../library/INVENTORY.md) |
+| Arm reference pages (charter A10) | Done: 4,285 pages, no links off the machine | `python3 -I build.py --check` exit 0 at `library/arm-src` on 2026-12-01; all pages parse as XML, 65,925 links resolve |
+| Owner's commercial textbooks | Open: the owner wants them in the library. Claude keeps them cite-only and will not commit or publish them; offered a local-only copy in the ignored mirror with page-level links from the chapters | Owner's messages of 2026-12-01 |
 | Owner decisions D1 to D17 | Open | Proposal section 14 |
 
 ## Environment facts
