@@ -2,7 +2,7 @@ import math
 
 from draw import (Figure, Plot, arrow, begin, circle, dimension, dot, end, flow, ground, line, num, path, phases, poly,
                   rect, text, wire)
-from page import eq, fig, link, note, ol, p, table
+from page import code_set, eq, fig, link, note, ol, p, table
 
 NAME = '10-pcb'
 TITLE = 'PCB design'
@@ -347,12 +347,17 @@ def sections():
             p(f'So 1 A needs about {one_amp:.2f} mm on an outer layer and 2 A about {two_amps:.2f} mm. Signal '
               'tracks carry microamps to milliamps: 0.15 to 0.25 mm is usual. Use wide tracks or filled areas '
               'of copper, pours, for power.'),
+            code_set('width', r'The table above worked out again from IPC-2221, with 2 oz copper added; then '
+                     r'the current each common width carries. Current grows only as $A^{0.725}$, so a track '
+                     r'twice as wide carries 1.65 times as much.'),
             eq(r'R = \frac{\rho\,L}{w\,t} = R_s\,\frac{L}{w} \qquad R_s = \frac{\rho}{t} \approx '
                r'0.5\,\mathrm{m\Omega}', 'Track resistance',
                'for 1 oz copper; $L/w$ counts the squares along the track'),
             p(f'A track 0.25 mm wide and 100 mm long is {squares:.0f} squares: '
               f'{squares * sheet * 1e3:.0f} mΩ, which drops {squares * sheet:.2f} V at 1 A. Copper\'s resistance '
               'also rises by 0.4% for each degree.'),
+            code_set('resistance', r'Squares, resistance, voltage drop and heat for five tracks in 1 oz copper; then '
+                     r'the 0.25 mm track of the text as it warms, 0.39% a degree.'),
         ]),
         ('returns', 'Return currents and ground planes', [
             p('Every current returns to its source. On a board with a ground plane, the return current of each '
@@ -364,6 +369,10 @@ def sections():
               'the layer next to the signals. Do not split it into separate analog and digital grounds unless '
               'a datasheet insists. Where a signal changes layers, put a ground via beside its via so the '
               'return current can change layers too.'),
+            code_set('returns', r'A model with two return paths, each a resistance in series with the inductance '
+                     r'of its loop with the track: 0.8 mΩ and 20 nH straight across, 2 mΩ and 1 nH underneath. By '
+                     r'100 kHz over 90% of the return current follows the track, and every digital edge is far '
+                     r'faster than that.'),
         ]),
         ('decoupling', 'Placing decoupling capacitors', [
             p('A decoupling capacitor supplies the sudden current a chip draws when its logic switches '
@@ -378,6 +387,9 @@ def sections():
                 'its via beside its ground pad.'),
             p('Put the smallest capacitor nearest the pin, with short, wide tracks and the via right at the '
               'pad. Larger bulk capacitors can sit further away.'),
+            code_set('bounce', r'$\Delta V = L\,di/dt$ for paths from 2 to 50 mm, at about 1 nH a '
+                     r'millimetre. A 100 nF capacitor droops only 50 mV from the charge it gives up: the '
+                     r'inductance of the path to it matters far more than its value.'),
         ]),
         ('impedance', 'Controlled impedance', [
             p('A fast signal sees a track as a transmission line with a characteristic impedance $Z_0$, set by '
@@ -397,6 +409,9 @@ def sections():
               'transmission line, with matched impedance and termination, once its delay is more than about '
               'a sixth of the signal\'s rise time. Fabs publish the widths for their stack-ups; use their '
               f'numbers rather than the approximation, which gives {w50_thick:.1f} mm for a 1.6 mm board.'),
+            code_set('microstrip', r'Impedance across widths on 0.2 mm prepreg, the 50 Ω width checked back '
+                     r'through the formula, then the signal speed and the length beyond which a track must be '
+                     r'treated as a transmission line.'),
         ]),
         ('footprints', 'Parts and footprints', [
             p('A footprint is the set of copper pads a part is soldered to, with its outline. Through-hole '
