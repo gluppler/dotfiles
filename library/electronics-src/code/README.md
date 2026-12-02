@@ -43,7 +43,8 @@ Common to both:
 
 ### x86-64
 
-* Intel syntax: `.intel_syntax noprefix`, comments with `#`.
+* Intel syntax: `.intel_syntax noprefix`, comments with `#`. No label may share a
+  register's name (`di`, `si`, `bp`, `cl`, ...): `[rip + di]` reads as a register.
 * Labels are reached relative to the instruction pointer, `lea rdi, [rip + fmt]`,
   and the C library through the PLT, `call printf@PLT`.
 * System V calling convention. Before a variadic call, `eax` holds how many
