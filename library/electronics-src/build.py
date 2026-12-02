@@ -77,8 +77,12 @@ def check_code():
         for ext in exts:
             name = f'{chapter.NAME}/{key}.{ext}'
             if ext in batches:
-                batches[ext][f'{chapter.NAME}--{key}'] = (name, (folder / f'{key}.{ext}').read_text(encoding='utf-8'),
-                                                          expected)
+                source = (folder / f'{key}.{ext}').read_text(encoding='utf-8')
+                problems = asmvm.x86_label_problems(source) if ext == 'x86.s' else []
+                if problems:
+                    failed.append(f'{name}: ' + '; '.join(problems))
+                    continue
+                batches[ext][f'{chapter.NAME}--{key}'] = (name, source, expected)
                 continue
             tools, steps = RUN[ext]
             if not all(shutil.which(tool) for tool in tools):

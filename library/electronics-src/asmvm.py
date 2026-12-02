@@ -58,6 +58,25 @@ ARCHES = {
 # stderr from building also fails the program, as compiler warnings do for the other languages.
 GCC = 'gcc -Wa,--fatal-warnings main.s -o main -lm'
 
+# In Intel syntax a label spelt like a register or an operator word is read as that word, without a
+# warning: [rip + di] is the register di, [rip + near] is not the label near.
+_GPR = ('ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'sp')
+X86_RESERVED = ({f'{p}{r}' for r in _GPR for p in ('', 'e', 'r')}
+                | {'al', 'bl', 'cl', 'dl', 'ah', 'bh', 'ch', 'dh', 'sil', 'dil', 'bpl', 'spl', 'ip', 'eip', 'rip'}
+                | {f'r{n}{s}' for n in range(8, 16) for s in ('', 'd', 'w', 'b')}
+                | {f'{k}mm{n}' for k in 'xyz' for n in range(32)} | {f'mm{n}' for n in range(8)}
+                | {f'st{n}' for n in range(8)} | {f'k{n}' for n in range(8)}
+                | {'st', 'cs', 'ds', 'es', 'fs', 'gs', 'ss', 'cr0', 'cr2', 'cr3', 'cr4', 'cr8'}
+                | {'near', 'far', 'short', 'ptr', 'offset', 'flat', 'rel', 'byte', 'word', 'dword', 'fword', 'qword',
+                   'tbyte', 'oword', 'xmmword', 'ymmword', 'zmmword', 'not', 'and', 'or', 'xor', 'shl', 'shr',
+                   'mod', 'eq', 'ne', 'lt', 'le', 'gt', 'ge'})
+
+
+def x86_label_problems(source):
+    """Labels of an x86-64 Intel-syntax program that the assembler would read as something else."""
+    labels = re.findall(r'^\s*([A-Za-z_.$][\w.$]*):', source, re.M)
+    return [f'label {name!r} is an x86 register or operator word' for name in labels if name.lower() in X86_RESERVED]
+
 
 # Downloading and verifying.
 
