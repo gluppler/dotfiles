@@ -13,7 +13,7 @@ configuration.
 | --- | --- | --- |
 | `index.html` | The library's home page: open it first. It links the four collections below. | Project-authored |
 | `electronics/` | Illustrated, animated electronics guide in 21 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, chapters on the parts themselves (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and the other parts on a board), and a formula sheet. Worked programs print the same results in every language they are given in. Some figures turn in 3D with the mouse, a finger or the arrow keys, using one inline script allowed by its hash; every page reads without it. Pages link only to each other and load nothing from the network. | Project-authored |
-| `electronics-src/` | Python generator for `electronics/` (standard library only). `runtime.js` and `expr.py` are the unfinished practice layer. | Project-authored |
+| `electronics-src/` | Python generator for `electronics/` (standard library only). `code/` holds the worked programs and their conventions (`code/README.md`). `asmvm.py` builds and runs the x86-64 and AArch64 programs with gcc in small Alpine Linux virtual machines; `asmvm.lock` pins what they are made from. `armref.py` checks every AArch64 instruction against Jon's Arm Reference and links it there. `runtime.js` and `expr.py` are the unfinished practice layer. | Project-authored |
 | `reference/` | Language and tool notes with example templates: assembly, C, C++, Go, Python, Rust, shell, Zephyr, vis, and embedded development, as Markdown with an HTML page beside each (open `reference/index.html`). Some mention FreeBSD paths and the old `nostromo-docs` command. | Project-authored |
 | `notes-src/` | Python generator (standard library only) for the HTML pages of `reference/` and `secret-knowledge/` and for `index.html`. The Markdown stays the source; web addresses appear as text, not links. | Project-authored |
 | `arm-reference/` | Jon's Arm Reference, version 2026.09: every Armv8-A and Armv9-A instruction (base, SIMD and floating point, SVE, SME) and system register, as 4,285 pages in the guide's look. Open `arm-reference/index.html`. Built from the Markdown archive in `arm-src/` by `arm-src/build.py`; see `arm-src/NOTICE.md`. | Arm Limited's copyright, no licence; included by owner decision (charter A10) |
@@ -61,7 +61,21 @@ port research in `docs/research/`, and the FreeBSD visual design notes.
 cd library/electronics-src
 python3 -B build.py --check   # exit 0: the HTML matches the generator
 python3 -B build.py           # rewrite library/electronics from the source
+python3 -B build.py --check-code   # build and run every program; each must print the page's output
 ```
+
+`--check-code` needs `cc`, `rustc`, `go`, `python3`, `iverilog` and, for the
+assembly, QEMU (`qemu-system-x86_64`, `qemu-system-aarch64`); a missing tool
+is reported as skipped. The assembly runs in Alpine Linux virtual machines
+fetched once into the ignored `library/mirror/vm/`:
+
+```sh
+python3 -B asmvm.py fetch    # download, verify Alpine's signatures, record asmvm.lock
+python3 -B asmvm.py verify   # check the mirror against asmvm.lock
+python3 -B asmvm.py smoke    # build and run one small program on each architecture
+```
+
+A pass there is a test in a virtual machine, not on any physical machine.
 
 ## Regenerate or check the notes pages
 

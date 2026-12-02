@@ -13,6 +13,7 @@ import re
 from html import escape
 from pathlib import Path
 
+import armref
 from mathml import tex
 
 KEY = []
@@ -21,7 +22,8 @@ MODELS = []        # 3D figures on the page being built
 IN3D = {}          # key, or (chapter NAME, key), -> function returning (solid.Model, caption); see in3d.py
 VIEWER = Path(__file__).resolve().parent / 'viewer.js'
 CODE_DIR = Path(__file__).resolve().parent / 'code'
-LANGUAGES = (('c', 'C'), ('rs', 'Rust'), ('go', 'Go'), ('py', 'Python'), ('v', 'Verilog'))
+LANGUAGES = (('c', 'C'), ('rs', 'Rust'), ('go', 'Go'), ('py', 'Python'), ('v', 'Verilog'), ('x86.s', 'x86-64'),
+             ('arm.s', 'AArch64'))
 BOOK = ()
 CURRENT = None
 
@@ -146,15 +148,20 @@ details.in3d { margin: 2px 0 20px; }
 details.in3d > summary { cursor: pointer; color: var(--dim); font-size: 12.5px; text-align: center; }
 details.in3d > summary:hover { color: var(--fg); }
 details.in3d figure { margin: 10px 0 0; }
-.codes > pre { margin: 0; }
-.codes > pre.pane { display: none; }
-.codes > .label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+.codes > pre, .codes > div.pane > pre { margin: 0; }
+.codes > div.pane { display: none; }
+.codes .refs { font-size: 12.5px; line-height: 1.7; color: var(--dim); margin: 0 0 4px; }
+.codes .refs a { color: var(--dim); }
+.codes .refs a:hover { color: var(--fg); }
+.codes > .label, .codes > div.pane > .label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
   color: var(--dim); margin: 12px 0 4px; }
-.codes > input:nth-of-type(1):checked ~ pre.pane:nth-of-type(1) { display: block; }
-.codes > input:nth-of-type(2):checked ~ pre.pane:nth-of-type(2) { display: block; }
-.codes > input:nth-of-type(3):checked ~ pre.pane:nth-of-type(3) { display: block; }
-.codes > input:nth-of-type(4):checked ~ pre.pane:nth-of-type(4) { display: block; }
-.codes > input:nth-of-type(5):checked ~ pre.pane:nth-of-type(5) { display: block; }
+.codes > input:nth-of-type(1):checked ~ div.pane:nth-of-type(1) { display: block; }
+.codes > input:nth-of-type(2):checked ~ div.pane:nth-of-type(2) { display: block; }
+.codes > input:nth-of-type(3):checked ~ div.pane:nth-of-type(3) { display: block; }
+.codes > input:nth-of-type(4):checked ~ div.pane:nth-of-type(4) { display: block; }
+.codes > input:nth-of-type(5):checked ~ div.pane:nth-of-type(5) { display: block; }
+.codes > input:nth-of-type(6):checked ~ div.pane:nth-of-type(6) { display: block; }
+.codes > input:nth-of-type(7):checked ~ div.pane:nth-of-type(7) { display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 @media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
 '''
@@ -291,7 +298,8 @@ def code_set(key, caption=None):
     tabs = ''.join(f'<input type="radio" name="{group}" id="{group}-{ext}"' +
                    (' checked="checked"' if k == 0 else '') + f'/><label for="{group}-{ext}">{name}</label>'
                    for k, (ext, name, _) in enumerate(samples))
-    panes = ''.join(f'<pre class="pane"><code>{escape(text.strip(chr(10)))}</code></pre>' for _, _, text in samples)
+    panes = ''.join(f'<div class="pane"><pre><code>{escape(text.strip(chr(10)))}</code></pre>'
+                    f'{armref.links(text) if ext == "arm.s" else ""}</div>' for ext, _, text in samples)
     words = f'<p class="label">{mathify(caption)}</p>' if caption else ''
     return (f'<div class="codes" id="{group}">{tabs}{panes}<p class="label">Output, the same from every '
             f'language</p><pre class="out"><code>{escape(output.rstrip())}</code></pre>{words}</div>')
