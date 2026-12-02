@@ -11,11 +11,13 @@ configuration.
 
 | Path | Contents | License |
 | --- | --- | --- |
-| `electronics/` | Illustrated, animated electronics guide in 14 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, and a formula sheet. Some figures turn in 3D with the mouse, a finger or the arrow keys, using one inline script allowed by its hash; every page reads without it. Pages link only to each other and load nothing from the network. | Project-authored |
+| `index.html` | The library's home page: open it first. It links the four collections below. | Project-authored |
+| `electronics/` | Illustrated, animated electronics guide in 21 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, chapters on the parts themselves (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and the other parts on a board), and a formula sheet. Worked programs print the same results in every language they are given in. Some figures turn in 3D with the mouse, a finger or the arrow keys, using one inline script allowed by its hash; every page reads without it. Pages link only to each other and load nothing from the network. | Project-authored |
 | `electronics-src/` | Python generator for `electronics/` (standard library only). `runtime.js` and `expr.py` are the unfinished practice layer. | Project-authored |
-| `reference/` | Language and tool notes with example templates: assembly, C, C++, Go, Python, Rust, shell, Zephyr, vis, and embedded development. Some mention FreeBSD paths and the old `nostromo-docs` command. | Project-authored |
+| `reference/` | Language and tool notes with example templates: assembly, C, C++, Go, Python, Rust, shell, Zephyr, vis, and embedded development, as Markdown with an HTML page beside each (open `reference/index.html`). Some mention FreeBSD paths and the old `nostromo-docs` command. | Project-authored |
+| `notes-src/` | Python generator (standard library only) for the HTML pages of `reference/` and `secret-knowledge/` and for `index.html`. The Markdown stays the source; web addresses appear as text, not links. | Project-authored |
 | `arm-reference/` | Jon's Arm Reference, version 2026.09: every Armv8-A and Armv9-A instruction (base, SIMD and floating point, SVE, SME) and system register, as 4,285 pages in the guide's look. Open `arm-reference/index.html`. Built from the Markdown archive in `arm-src/` by `arm-src/build.py`; see `arm-src/NOTICE.md`. | Arm Limited's copyright, no licence; included by owner decision (charter A10) |
-| `secret-knowledge/` | Seven chapters selected from The Book of Secret Knowledge. | MIT, see `secret-knowledge/LICENSE.md` |
+| `secret-knowledge/` | Seven chapters selected from The Book of Secret Knowledge, as Markdown with an HTML page beside each (open `secret-knowledge/index.html`). | MIT, see `secret-knowledge/LICENSE.md` |
 | `sources.lock` | Pinned downloads: name, archive root or file, SHA256 and URL. Only the records are committed. | Records only; each document keeps its publisher's terms |
 | `books.lock` | Eleven Linux From Scratch family books pinned to git revisions. | Records only |
 | `catalogue.txt` | Section, title and path of each downloadable document, from the old reader's catalogue. | Project-authored |
@@ -59,6 +61,14 @@ port research in `docs/research/`, and the FreeBSD visual design notes.
 cd library/electronics-src
 python3 -B build.py --check   # exit 0: the HTML matches the generator
 python3 -B build.py           # rewrite library/electronics from the source
+```
+
+## Regenerate or check the notes pages
+
+```sh
+cd library/notes-src
+python3 -B build.py --check   # exit 0: reference/, secret-knowledge/ and index.html match the Markdown
+python3 -B build.py           # rewrite them
 ```
 
 ## Refill the mirror
