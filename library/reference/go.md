@@ -32,7 +32,7 @@ func ExampleGreet() {
 `go test` checks the output comment. With a local module and cached dependencies,
 `GOTOOLCHAIN=local GOPROXY=off go test ./...` requires no downloads.
 
-**DOCS → GO PACKAGES** accepts `fmt.Printf`, `io.Reader` or `net/http` and displays
-`go doc` output in the terminal. **GO EXAMPLES** opens the installed package's
-example test files. Those files show complete call sequences and expected output.
-The documentation helper disables toolchain and module downloads.
+Use `GOTOOLCHAIN=local GOPROXY=off go doc fmt.Printf` to read the installed
+standard library's documentation offline. Substitute `io.Reader` for an
+interface or `net/http` for a package. To read a complete example and its
+expected output, open `nvim "$(go env GOROOT)/src/fmt/example_test.go"`.

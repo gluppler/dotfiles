@@ -31,9 +31,11 @@ int main(void)
 `gpio_is_ready_dt` checks the controller. `k_msleep` yields the thread while it
 waits; a busy loop would waste CPU time.
 
-The initialized workspace keeps Zephyr's `doc/`, `include/`, `samples/` and board
-sources locally. Use `rg gpio_pin_toggle_dt include/zephyr/drivers/gpio.h` inside
-the Zephyr tree to find the exact API declaration and comments. The blinky sample
-also contains its CMake and Kconfig settings. Read the local **EMBEDDED.md** for
-the FreeBSD build, target and probe setup. Fetch the chosen west modules while
-online before relying on offline builds.
+From the Zephyr source checkout, inspect the declaration with
+`rg gpio_pin_toggle_dt include/zephyr/drivers/gpio.h`. The upstream
+`samples/basic/blinky/` directory contains a complete application with
+`CMakeLists.txt`, `prj.conf` and `src/main.c`. Select a board with a GPIO LED,
+build the sample and inspect `zephyr/zephyr.dts` in its build directory. Follow
+`led0` to the LED node and match its controller, pin and active level against
+the schematic. The [embedded development guide](embedded.md) covers the
+NixOS project shell, west build directories and board selection.

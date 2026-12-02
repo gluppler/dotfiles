@@ -26,12 +26,12 @@ fn main() -> Result<(), &'static str> {
 `FnMut` permits the closure to update captured state. The callback runs before
 `visit` returns; this example does not store it or move it to another thread.
 
-**DOCS → RUST API** opens the installed standard-library reference, including
-method signatures and formatted examples. Its search box works locally.
-**RUST BOOK** explains ownership, traits, errors and concurrency. `man rustc`
-and `man cargo` cover the tools.
+Run this example from a shell with Rust using `rustc example.rs -o example`
+and `./example`. The offline library pins the Rust HTML documentation as
+`doc-rust-docs` in `library/sources.lock`. In an extracted copy, open
+`share/doc/rust/html/index.html` under the archive's `rust-docs/` component.
+Choose **Standard Library** for API signatures or **The Rust Programming
+Language** for ownership, traits and error handling.
 
-For firmware, `nostromo-rust init` also installs `rust-docs` for its selected
-toolchain. `nostromo-docs rust embedded-book` opens the local embedded book.
-Board startup, interrupt attributes and HAL types depend on the chosen device;
-do not copy an interrupt handler from a different architecture.
+For firmware, see the [embedded development guide](embedded.md) for target
+selection and testing host-side logic.

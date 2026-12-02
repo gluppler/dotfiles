@@ -23,8 +23,7 @@ The exit trap runs on success and failure. The signal traps select an exit statu
 and let the exit trap remove the temporary directory. Quote paths and use `read -r`
 when input must retain backslashes.
 
-`mktemp` is available in FreeBSD base, although it is not specified by POSIX.
-The script syntax above works with `/bin/sh`; interactive conveniences belong in
-oksh configuration. Read `man sh`, `man oksh`, `man test`, `man printf` and
-`man trap` where the shell builtin has its own page; otherwise search `/trap`
-inside `man sh`.
+Run `sh example.sh names.txt` on NixOS. The script uses POSIX shell syntax
+and the `mktemp` utility from GNU coreutils. Read `mktemp --help` for its
+template syntax. In Bash, use `help trap` to look up the builtin. Interactive
+Zsh settings belong in the user's Zsh configuration.

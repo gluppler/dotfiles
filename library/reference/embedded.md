@@ -1,126 +1,75 @@
-# Native embedded development
+# Embedded development on NixOS
 
-The laptop uses native FreeBSD programs: LLVM 21, CMake/Ninja, dtc, OpenOCD,
-ST-Link tools, dfu-util, Python/uv, west and Rust. It installs no Linux SDK,
-container, virtual machine or VS Code extension. Board firmware and host support
-are separate: Zephyr's official getting-started hosts do not include FreeBSD.
-This workflow is configured for native testing, not a claim that every vendor's
-board, USB driver or binary-only tool works here.
+A firmware build uses tools that run on the host and libraries compiled for the
+target. A laptop's C compiler can build a test for a packet parser. Building the
+same parser into firmware also requires the target's instruction set, ABI,
+startup code and memory layout.
 
-## Zephyr, C and C++
+## Build a Zephyr sample
 
-The pinned baseline is Zephyr **4.5.0**, commit
-`41d10b59730406bbab4ca9f1fbbe9e96aafb4966`, and west **1.5.0**. The installer
-creates a uv environment around the packaged native Python 3.12. Core
-devicetree, ELF, YAML, JSON-schema and serial dependencies are reviewed packages;
-west is a hash-pinned Python wheel. No Python interpreter is downloaded.
+Start in the firmware project that supplies your development shell. If its flake
+defines a default shell, run `nix develop` there. For the example below the
+environment needs west, Zephyr's Python dependencies, CMake, Ninja, devicetree
+tools, a compatible Arm cross-toolchain and QEMU with the emulated board. For
+offline work, prepare the shell and fetch the modules listed by the project's
+west manifest before disconnecting.
 
-```sh
-nostromo-zephyr init ~/Projects/zephyr
-cd ~/Projects/zephyr
-nostromo-zephyr boards
-nostromo-zephyr profiles
-nostromo-zephyr runtime cortex-m4-hard
-# Substitute the exact board qualifier and a matching CPU/FPU runtime profile:
-nostromo-zephyr build cortex-m4-hard YOUR_BOARD zephyr/samples/hello_world
-```
-
-Use the board catalog for its exact `board/soc/core` spelling. The helper does not
-guess a board from a manufacturer name. `boards` lists the checked-out release;
-`west boards --help` describes its filters/formats. The build directory is
-`build/BOARD-WITH-SLASHES-REPLACED-PROFILE`. CMake generates a compilation database
-for clangd. Set a project's `.clangd` `CompileFlags.CompilationDatabase` to that
-directory when it is outside the application tree. `nostromo-zephyr menuconfig
-BUILD-DIRECTORY` opens terminal Kconfig; no GUI configurator is required.
-
-The native toolchain reuses Zephyr's own LLVM compiler and LLVM binary-tool
-definitions, explicitly selects **LLD + compiler-rt**, and defaults to Zephyr's
-in-tree minimal libc. Each `runtime PROFILE` builds the matching compiler-rt
-builtins from pinned LLVM sources in the checkout's user-owned `.build/embedded`.
-Profiles distinguish architecture, CPU and float ABI. Choose the actual ISA/FPU;
-matching manufacturer names are not sufficient. The build refuses architecture, word-size
-and ARM float-ABI mismatches. A runtime is published only after its archive has
-members and a bare-metal ELF smoke program links without unresolved symbols. It does not turn a host FreeBSD libc or libc++ into
-an embedded runtime. Applications needing full libc, C++ standard-library support
-or vendor-specific libraries must supply suitable target libraries and settings.
+From the root of the **Zephyr source checkout** in that initialized west
+workspace, build Hello World for an emulated Cortex-M3:
 
 ```sh
-nostromo-zephyr flash BUILD-DIRECTORY --context
-# Review runner/probe/board before the command that writes hardware:
-nostromo-zephyr flash BUILD-DIRECTORY --runner openocd
-nostromo-zephyr debugserver BUILD-DIRECTORY --runner openocd
-nostromo-tool lldb path/to/zephyr.elf
-# At the LLDB prompt, for a local OpenOCD GDB-protocol server:
-# gdb-remote localhost:3333
-nostromo-embedded serial
+west boards
+west build -b qemu_cortex_m3 -d build/hello-m3 samples/hello_world -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+west build -d build/hello-m3 -t run
 ```
 
-`debugserver` starts the runner's server; it does not install GNU GDB. LLDB's
-remote target support varies by architecture/probe. For a runner other than
-OpenOCD, inspect `west flash --context` and that runner's native host requirements.
-The installer never flashes a board, erases a chip, imports a key, or updates a
-vendor firmware image. Serial access uses base `cu` and the `dialer` group;
-leave cu with a new line followed by `~.`. USB debug probes may need an explicit
-device access grant; see [HARDWARE.md](HARDWARE.md).
+The console should print a greeting. The build directory contains the ELF
+image in `zephyr/zephyr.elf` and the resolved board description in
+`zephyr/zephyr.dts`. Open `samples/hello_world/src/main.c` in Neovim.
+For clangd, point its compilation database directory at `build/hello-m3` so
+it sees the same headers and flags as the compiler. Explore kernel options
+with `west build -d build/hello-m3 -t menuconfig`. Save persistent application
+settings in `prj.conf`. [Zephyr build commands](https://docs.zephyrproject.org/latest/develop/west/build-flash-debug.html)
 
-Zephyr's gperf generator is an explicit GNU **build-only** exception: userspace
-kernel-object tables require its output. LLVM does not replace this generator.
-The dependency gate pins it to the reviewed version. Optional Zephyr tools
-(CANopen, vendor runners, license reports, signing or test infrastructure) may
-require additional packages; they are not silently fetched by opening the editor.
-`west packages pip` can report upstream requirements, but do not bypass the
-package/dependency review with an unrestricted installation of that entire list.
+## Select a hardware target
 
-## Rust and no_std
+Read the board documentation in the checked-out Zephyr release. Select the
+exact board and any required SoC or core qualifier, then use a separate build
+directory for that target. With a completed board build, `west flash --context`
+from its build directory shows the configured runners and their options. This
+may rebuild the image. Check the probe model, wiring and Linux USB device
+permissions before using a runner on the bench.
 
-Native packaged Rust remains the default. Embedded projects opt in to a private
-upstream **1.98.1 FreeBSD host toolchain**, managed by a pinned, natively compiled
-rustup with Rustls transport and self-update disabled. The wrapper activates it
-only below a project containing the generated `.nostromo-rust` marker. It does
-not change the login PATH, system compiler, global Cargo target or other projects.
+| Target family | What determines the build |
+| --- | --- |
+| STM32 and NXP Cortex-M | Match the exact MCU, CPU, floating-point ABI, flash and RAM. The board determines which debug connectors and runners are available. |
+| ESP32 | The original ESP32, S2 and S3 use Xtensa. C3, C6 and H2 use RISC-V. Select the toolchain, board and flash layout for the actual part. |
+| Raspberry Pi Pico and Pico 2 | RP2040 uses Cortex-M0+. RP2350 supports an Arm Cortex-M33 or RISC-V configuration. Choose the core and board revision before selecting the target. |
+| Full-size Raspberry Pi | Check the exact generation, boot firmware and peripherals supported by the chosen board port. |
+| Standalone assembly | Choose the assembler backend, ISA and ABI independently. Linking an image also requires the board's memory map, entry point and startup code. |
+
+The [Zephyr GPIO example](zephyr.md) shows how an application obtains its LED
+pin from the board description. For a custom PCB, trace the net in the
+[KiCad schematic](kicad.md) to the MCU pin and check its polarity before
+writing the overlay.
+
+## Bare-metal Rust
+
+For a `#![no_std]` library targeting Cortex-M0+, start in the crate directory
+with Rust's `core` library for `thumbv6m-none-eabi` present in the selected
+toolchain. Cache the locked Cargo dependencies before an offline build.
 
 ```sh
-nostromo-rust targets
-nostromo-rust init thumbv7em-none-eabihf ~/Projects/my-mcu
-cd ~/Projects/my-mcu
-cargo check
-cargo build --release
-cargo clippy
-vis src/lib.rs
+nvim src/lib.rs
+cargo check --locked --offline --lib --target thumbv6m-none-eabi
 ```
 
-The generated project is a compiling `no_std` **library**, deliberately without
-invented flash/RAM addresses, GPIOs or vector tables. Add the exact chip's PAC/HAL
-and startup crate, its verified `memory.x`/linker script and runner when making a
-firmware application. `rust-analyzer`, Cargo, rustfmt and Clippy use the same
-project toolchain through the installed wrappers. Test pure logic separately on
-the host (`cargo test --target x86_64-unknown-freebsd`); a bare-metal executable
-cannot run as a laptop process.
+This type-checks the library. To produce a bootable binary, supply the chip's
+startup code, interrupt vectors and linker script for the physical memory map.
+Run hardware-independent tests on the host and check peripheral behavior on the
+intended board. [Rust Cortex-M0/M0+ target](https://doc.rust-lang.org/rustc/platform-support/thumbv6m-none-eabi.html)
 
-For Rust **inside Zephyr**, run `nostromo-zephyr rust` in the workspace. This
-adds the pinned manifest's optional `zephyr-lang-rust` module while preserving
-other project filters. Use its `samples`, `etc/platforms.txt`, Cargo manifest and
-`rust_cargo_application()` CMake integration, with `CONFIG_RUST=y`. That module's
-target support is narrower than Zephyr's C board catalog. Follow the checked-out
-module's toolchain requirements; do not assume the no_std example automatically
-configures every Zephyr Rust target.
-
-## Family boundaries
-
-| Family | Native path | What still depends on the exact board |
-| --- | --- | --- |
-| STM32 Cortex-M | LLVM/Zephyr; Rust Thumb target + STM32 HAL; OpenOCD/ST-Link/DFU | CPU/FPU ABI, memory layout, probe and supported SoC |
-| NXP Cortex-M (LPC/Kinetis/i.MX RT etc.) | LLVM/Zephyr; Rust PAC/HAL where available; OpenOCD/CMSIS-DAP where supported | Boot mode, SDK/HAL license, probe; MCU-Link/J-Link/LinkServer tools are not assumed FreeBSD-compatible |
-| ESP32 C2/C3/C6/H2 and other RISC-V ESP parts | LLVM/RISC-V where Zephyr's board supports it; Rust RISC-V + esp-hal; native esptool | Exact ISA, flash layout, radio blobs and vendor component support |
-| Original ESP32, S2, S3 (Xtensa) | Edit sources and use native serial/esptool | The supplied LLVM/Rust toolchains have no supported Xtensa path here. Espressif toolchain host support must be established before claiming native builds |
-| Raspberry Pi Pico/RP2040 | Thumbv6m; Zephyr/Rust RP2040 HAL; CMSIS-DAP/OpenOCD/UF2 | Bootloader, UF2 destination and exact memory map |
-| RP2350/Pico 2 | Cortex-M33 or supported RISC-V target | Select the intended core/ISA; firmware built for one core is not interchangeable |
-| Full-size Raspberry Pi | AArch64 targets where Zephyr lists the board; bare-metal Rust | Pi generation, boot firmware and limited peripheral support; not a general Pi operating-system workflow |
-| ARM, x86 and MIPS assembly | LLVM MC/objdump + asm-lsp, per-project target settings | LLVM backends are not complete board runtimes. MIPS is not presented as a Zephyr 4.5 board architecture or a prebuilt Rust tier-2 bare-metal target |
-
-Sources: [Zephyr CLI setup](https://docs.zephyrproject.org/latest/develop/getting_started/index.html),
-[custom toolchains](https://docs.zephyrproject.org/latest/develop/toolchains/custom_cmake.html),
-[Zephyr Rust](https://docs.zephyrproject.org/latest/develop/languages/rust/index.html),
-[Rust FreeBSD hosts](https://doc.rust-lang.org/rustc/platform-support/freebsd.html),
-[rustup installation](https://rust-lang.github.io/rustup/installation/other.html),
-[LLVM builtins](https://llvm.org/docs/HowToCrossCompileBuiltinsOnArm.html).
+For Rust inside Zephyr, use the `zephyr-lang-rust` module version selected by
+the project's west manifest. Check its supported platforms and start from a
+matching module sample for the Cargo and CMake settings and `CONFIG_RUST=y`.
+[Zephyr Rust integration](https://docs.zephyrproject.org/latest/develop/languages/rust/index.html)

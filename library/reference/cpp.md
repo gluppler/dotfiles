@@ -27,8 +27,8 @@ int main()
 Build with `clang++ -std=c++20 -Wall -Wextra example.cpp`. The returned value is a
 copy; the span borrows the vector's storage and must not outlive it.
 
-Use **DOCS → C++ LIBRARY** and enter `std::span`, `std::optional`, or
-`std::vector`. The installed stdman pages include signatures, overloads,
-requirements and examples from their cppreference snapshot. Search within a page
-with `/Example`, then `n` for the next match. These pages are a reference snapshot,
-not a promise that the installed compiler implements every listed feature.
+The offline library pins a cppreference HTML archive as `doc-cppreference`
+in `library/sources.lock`. If you have the local mirror, extract that archive
+and open `reference/en/index.html` in a browser. In the C++ library section,
+look up `std::span`, `std::optional` and `std::vector` for their headers,
+requirements and examples.

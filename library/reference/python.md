@@ -17,11 +17,10 @@ if __name__ == "__main__":
         print(name)
 ```
 
-**DOCS → PYTHON LIBRARY** accepts module names such as `pathlib`, `json`,
-`contextlib` and `asyncio`. It opens the downloaded Python manual as text, with
-indented examples preserved. Reading it does not import or execute the module.
+Put a few names in `names.txt`, one per line. From that directory, run
+`python3 example.py` with Python 3.9 or newer. The example uses only the
+standard library.
 
-For an already prepared project, run
-`uv run --offline --no-sync --no-managed-python example.py`. This needs its virtual
-environment and dependencies to exist first. The offline documentation does not
-replace a dependency cache.
+Use `python3 -I -m pydoc pathlib.Path.open` for the local interpreter's
+documentation. Substitute `json`, `contextlib` or `asyncio` to read about
+another standard-library module.

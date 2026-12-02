@@ -53,16 +53,17 @@ The last `nop` fills the MIPS branch delay slot. `addu` does not trap on signed
 overflow. Register meanings and instruction availability depend on the ABI and
 CPU; similar spellings across architectures are not interchangeable.
 
-Inspect the encoding without executing the function:
+Save one source block as `example.s`. In a development shell with LLVM,
+choose the command for that block to inspect its encoding without running it.
 
 ```sh
-nostromo-tool llvm-mc --triple=x86_64-unknown-freebsd --show-encoding example.s
-nostromo-tool llvm-mc --triple=thumbv6m-none-eabi --show-encoding example.s
-nostromo-tool llvm-mc --triple=aarch64-none-elf --show-encoding example.s
-nostromo-tool llvm-mc --triple=mipsel-none-elf --show-encoding example.s
+llvm-mc --triple=x86_64-unknown-linux-gnu --show-encoding example.s
+llvm-mc --triple=thumbv6m-none-eabi --show-encoding example.s
+llvm-mc --triple=aarch64-none-elf --show-encoding example.s
+llvm-mc --triple=mipsel-none-elf --show-encoding example.s
 ```
 
-Use the command matching the source block. **DOCS → LLVM ASSEMBLER** explains the
-assembler options. LLVM can validate and encode instructions; it is not a complete
-vendor ISA manual. Keep the exact CPU's programming manual and board datasheet
-locally when a project depends on registers, privilege levels or timing.
+Use `llvm-mc --help` for options and `llvm-mc --version` for the targets built
+into your copy. For AArch64 instruction semantics, open Jon's Arm Reference
+from the offline library home page. Keep the exact CPU manual and board
+datasheet locally for registers, privilege levels and timing.

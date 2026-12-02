@@ -72,10 +72,10 @@ add_two:
 add_two:
     addu $v0, $a0, $a1
     jr $ra
-    nop</code></pre><p>The last <code>nop</code> fills the MIPS branch delay slot. <code>addu</code> does not trap on signed overflow. Register meanings and instruction availability depend on the ABI and CPU; similar spellings across architectures are not interchangeable.</p><p>Inspect the encoding without executing the function:</p><pre class="sh"><code>nostromo-tool llvm-mc --triple=x86_64-unknown-freebsd --show-encoding example.s
-nostromo-tool llvm-mc --triple=thumbv6m-none-eabi --show-encoding example.s
-nostromo-tool llvm-mc --triple=aarch64-none-elf --show-encoding example.s
-nostromo-tool llvm-mc --triple=mipsel-none-elf --show-encoding example.s</code></pre><p>Use the command matching the source block. <strong>DOCS → LLVM ASSEMBLER</strong> explains the assembler options. LLVM can validate and encode instructions; it is not a complete vendor ISA manual. Keep the exact CPU's programming manual and board datasheet locally when a project depends on registers, privilege levels or timing.</p>
+    nop</code></pre><p>The last <code>nop</code> fills the MIPS branch delay slot. <code>addu</code> does not trap on signed overflow. Register meanings and instruction availability depend on the ABI and CPU; similar spellings across architectures are not interchangeable.</p><p>Save one source block as <code>example.s</code>. In a development shell with LLVM, choose the command for that block to inspect its encoding without running it.</p><pre class="sh"><code>llvm-mc --triple=x86_64-unknown-linux-gnu --show-encoding example.s
+llvm-mc --triple=thumbv6m-none-eabi --show-encoding example.s
+llvm-mc --triple=aarch64-none-elf --show-encoding example.s
+llvm-mc --triple=mipsel-none-elf --show-encoding example.s</code></pre><p>Use <code>llvm-mc --help</code> for options and <code>llvm-mc --version</code> for the targets built into your copy. For AArch64 instruction semantics, open Jon's Arm Reference from the offline library home page. Keep the exact CPU manual and board datasheet locally for registers, privilege levels and timing.</p>
 <nav class="pager"><span></span><a href="c.html">C: functions and callbacks →</a></nav>
 <footer>Language and tool notes. Built from <code>reference/assembly.md</code>, which stays the source.</footer>
 </main>
