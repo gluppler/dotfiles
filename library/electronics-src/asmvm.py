@@ -73,8 +73,10 @@ X86_RESERVED = ({f'{p}{r}' for r in _GPR for p in ('', 'e', 'r')}
 
 
 def x86_label_problems(source):
-    """Labels of an x86-64 Intel-syntax program that the assembler would read as something else."""
+    """Labels and .equ/.set names of an x86-64 Intel-syntax program that the assembler would read as
+    something else."""
     labels = re.findall(r'^\s*([A-Za-z_.$][\w.$]*):', source, re.M)
+    labels += re.findall(r'^\s*\.(?:equ|set)\s+([A-Za-z_.$][\w.$]*)\s*,', source, re.M)
     return [f'label {name!r} is an x86 register or operator word' for name in labels if name.lower() in X86_RESERVED]
 
 

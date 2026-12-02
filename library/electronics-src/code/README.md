@@ -43,9 +43,11 @@ Common to both:
 
 ### x86-64
 
-* Intel syntax: `.intel_syntax noprefix`, comments with `#`. No label may share a
-  register's name (`di`, `si`, `bp`, `cl`, ...) or an operator word (`near`, `far`,
-  `short`, `ptr`, `offset`, `byte`, `word`, ...): `[rip + di]` reads as a register.
+* Intel syntax: `.intel_syntax noprefix`, comments with `#`. No label and no
+  `.equ` or `.set` name may share a register's name (`di`, `si`, `bp`, `cl`, ...)
+  or an operator word (`near`, `far`, `short`, `ptr`, `offset`, `byte`, `word`,
+  ...): `[rip + di]` reads as a register. `asmvm.x86_label_problems` checks this
+  before anything is assembled.
 * Labels are reached relative to the instruction pointer, `lea rdi, [rip + fmt]`,
   and the C library through the PLT, `call printf@PLT`.
 * System V calling convention. Before a variadic call, `eax` holds how many
@@ -62,8 +64,9 @@ Common to both:
   writes it: immediates carry their `#` (`fmov d0, #1.0`, `[sp, #16]`,
   `lsl #3`, `#:lo12:sym`). `armref.py` reads the assembler syntax lines of
   every page in the reference's archive and stops the build if any instruction,
-  with the macros expanded, matches none of them. The page lists the
-  instructions a program uses, linked to their pages in the offline reference.
+  with the macros expanded and each `.equ` constant read as its value, matches
+  none of them. The page lists the instructions a program uses, linked to their
+  pages in the offline reference.
 * Two macros reach labels: `lad reg, sym` (the address, `adrp` then `add`) and
   `ldd reg, sym` (a double stored there, `adrp x16` then `ldr`).
 * Procedure Call Standard: arguments in x0 to x7 and d0 to d7, in order, also

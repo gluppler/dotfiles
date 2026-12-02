@@ -10,7 +10,7 @@ or the guide is not built. Immediates carry their #, as the templates write them
 pages' templates match (an alias such as MOV is one instruction with several pages), the most specific
 template wins: a plain register over <Xn|SP>, a shifted register over an extended one; that is the
 form the assembler encodes. The matched pages are listed under the program, linked to the offline
-reference in library/arm-reference.
+reference in library/arm-reference. A constant named with .equ or .set is checked as its value.
 """
 import re
 from functools import lru_cache
@@ -36,6 +36,8 @@ def placeholder(token):
         return LABEL
     if token == '<cond>':
         return COND
+    if token == '<invcond>':                # written as the condition meant; AL and NV are not allowed
+        return r'(?:eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le)'
     if token == '<extend>':
         return EXTEND
     if token in ('<R><m>', '<R><n>', '<R><t>', '<R><d>'):
@@ -147,8 +149,13 @@ def normalise(instruction):
 
 
 def instructions(source):
-    """The instructions of an AArch64 program in order, with its .macro definitions expanded."""
+    """The instructions of an AArch64 program in order, with its .macro definitions expanded and each
+    .equ or .set constant after a # replaced by its value, as the assembler encodes it."""
     source = re.sub(r'/\*.*?\*/', '', source, flags=re.S)
+    constants = dict(re.findall(rf'^\s*\.(?:equ|set)\s+([A-Za-z_.$][\w.$]*)\s*,\s*({NUM})\s*(?://.*)?$',
+                                source, re.M | re.I))
+    for name, value in constants.items():
+        source = re.sub(rf'#{re.escape(name)}\b', '#' + value, source)
     macros, out, defining = {}, [], None
     for raw in source.split('\n'):
         line = re.sub(r'//.*$', '', raw).strip()
