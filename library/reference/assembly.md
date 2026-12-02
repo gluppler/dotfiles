@@ -1,7 +1,7 @@
 # Assembly: add two integer arguments
 
-These are separate functions for four calling conventions. They return the sum
-without accessing memory. Integer overflow wraps at the register width.
+These are separate functions for four calling conventions. Each adds its
+arguments in registers. Integer overflow wraps at the register width.
 
 ## x86-64, System V ABI, AT&T syntax
 

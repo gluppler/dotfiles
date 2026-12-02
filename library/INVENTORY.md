@@ -87,3 +87,25 @@ file. Nothing has been built; these are claims about the package definitions.
 | 10 Course material offline | MIT, Caltech and Cornell done; ETH done except five readings listed above |
 | 11 Logisim recreated, no Java mention | Java sentence removed; recreation not started |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |
+
+## Source history
+
+Copied on 2026-12-01 from `../freebsd-dotfiles` at commit
+`564b83fe832acca9c5297ed7c530de0e0f1d8e07`, plus that checkout's uncommitted
+`.install/electronics/expr.py` and `.install/electronics/runtime.js`. Source
+paths: `docs/electronics`, `.install/electronics`, `docs/reference`,
+`docs/secret-knowledge`, `docs/EMBEDDED.md` (now `reference/embedded.md`), the
+`doc-*` and `cppreference` lines of `.install/sources.lock`, and the catalogue
+in `bin/nostromo-docs`. `books.lock` and the DocBook records come from
+`../linux-dotfiles`. `secret-knowledge/networks.md` was added from the local
+clone of The Book of Secret Knowledge at the same upstream commit as the other
+chapters. Later additions are listed in INVENTORY.md.
+
+Changes to carried-over files:
+
+* `electronics-src/build.py` writes to `library/electronics` instead of `docs/electronics`.
+* `electronics-src/digital.py` no longer says Logisim is a Java program that this desktop cannot run, as the owner asked on 2026-11-13; `electronics/06-digital.html` was regenerated.
+
+Not carried over: the `nostromo-docs` reader, its man page and menu entries,
+the FreeBSD project guides in `docs/*.md` other than `EMBEDDED.md`, FreeBSD
+port research in `docs/research/`, and the FreeBSD visual design notes.

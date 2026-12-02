@@ -1,6 +1,8 @@
 # Go: a function and its example test
 
-Put the function in `greet.go`:
+Start in an empty directory with Go available. Run
+`GOTOOLCHAIN=local go mod init example.com/greeting` there, then put the
+function in `greet.go`.
 
 ```go
 package greeting

@@ -23,7 +23,15 @@ code exists yet.
 | Owner's commercial textbooks | Resolved (charter A11): chapters are rewritten from them in our own words, complete on substance, cited by chapter, section and page; the books stay out of the repository | Owner's messages of 2026-12-01 |
 | Owner decisions D1 to D17 | Open | Proposal section 14 |
 
-## Environment facts
+## Reference library handoff (2026-12-02)
+
+The [reference shelf](../library/reference/index.html) now has eleven guides
+for the NixOS workflow, including Neovim, Zephyr and KiCad. Gemini supplied
+the shelf copy in `3a07ab9`. Codex supplied the guides in `d021363` and
+addressed the [independent comprehension review](egm/reference-review.md).
+The two queued architecture reviews remain open in their original order.
+
+## Environment facts recorded at the design checkpoint
 
 * Development host: MacBook M2, macOS 27.0.1, 16 GB. QEMU present. **Nix not installed** (decision D5).
 * Herdr 0.9.5, running inside Herdr. Claude: workspace `wB`. Codex: agent `dotfiles-codex`, pane `wD:p1`, worktree `/Users/gluppler/.herdr/worktrees/dotfiles/codex` on branch `codex`.
@@ -45,9 +53,8 @@ inductors, ferrites and transformers; 17, diodes, transistors and power
 switches; 18, integrated circuits, microcontrollers and SoCs; 19, memory; and
 20, other parts (crystals, protection, switches, relays, connectors, displays,
 antennas and batteries). Each has figures, keyed equations, programs in five
-languages and a closing Sources table. Next: the remaining chapters (Smith chart, RF, electromagnetism, FPGAs)
-and the conversion of `library/reference/` and `library/secret-knowledge/` to
-guide pages. The owner still answers decisions L1 to L9 in
+languages and a closing Sources table. The Smith chart, RF, electromagnetism and FPGA chapters remain open. Both `library/reference/` and `library/secret-knowledge/` already
+have generated guide pages. The owner still answers decisions L1 to L9 in
 [proposal/library-design.md](proposal/library-design.md); pages can now carry
 a script pinned by hash (charter A12), which a quiz script could use too. After that, revise the architecture proposal for the Goldfish brief
 (owner decisions are listed at its end), and have Codex review the revised

@@ -11,8 +11,22 @@ Start in the firmware project that supplies your development shell. If its flake
 defines a default shell, run `nix develop` there. For the example below the
 environment needs west, Zephyr's Python dependencies, CMake, Ninja, devicetree
 tools, a compatible Arm cross-toolchain and QEMU with the emulated board. For
-offline work, prepare the shell and fetch the modules listed by the project's
-west manifest before disconnecting.
+offline work, prepare the shell and fetch the modules before disconnecting.
+This library contains the guide. Bring the development shell and the west
+manifest (the file that selects module revisions) from your firmware project.
+
+In an existing project workspace, `west topdir` prints the workspace root.
+Run `west update` while online to fetch the modules selected by its manifest.
+For a standalone upstream example, start in a directory outside any west
+workspace. Set `ZEPHYR_REV` to the Zephyr release tag supported by your
+toolchain. These commands create a new workspace using Zephyr's own manifest.
+
+```sh
+west init -m https://github.com/zephyrproject-rtos/zephyr --mr "${ZEPHYR_REV:?set ZEPHYR_REV first}" zephyr-workspace
+cd zephyr-workspace
+west update
+cd zephyr
+```
 
 From the root of the **Zephyr source checkout** in that initialized west
 workspace, build Hello World for an emulated Cortex-M3:
@@ -23,13 +37,15 @@ west build -b qemu_cortex_m3 -d build/hello-m3 samples/hello_world -- -DCMAKE_EX
 west build -d build/hello-m3 -t run
 ```
 
-The console should print a greeting. The build directory contains the ELF
+The console should print a greeting. Press `Ctrl-A` then `x` to exit QEMU.
+The build directory contains the ELF
 image in `zephyr/zephyr.elf` and the resolved board description in
 `zephyr/zephyr.dts`. Open `samples/hello_world/src/main.c` in Neovim.
 For clangd, point its compilation database directory at `build/hello-m3` so
 it sees the same headers and flags as the compiler. Explore kernel options
 with `west build -d build/hello-m3 -t menuconfig`. Save persistent application
-settings in `prj.conf`. [Zephyr build commands](https://docs.zephyrproject.org/latest/develop/west/build-flash-debug.html)
+settings in the application's configuration file, here
+`samples/hello_world/prj.conf`. [Zephyr build commands](https://docs.zephyrproject.org/latest/develop/west/build-flash-debug.html)
 
 ## Select a hardware target
 

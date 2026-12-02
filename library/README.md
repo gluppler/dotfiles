@@ -1,13 +1,16 @@
 # Offline reference library
 
-The offline library for practising engineering and hardware hacking with the
-network unplugged (charter amendments A2, A3, A9). It is the main priority of
-this repository and will also be used by a larger project, so it is kept
-self-contained here: nothing in this folder depends on the NixOS
-configuration.
+Open the [language and tool references](reference/index.html) for the NixOS
+workflow. Start with [Neovim](reference/neovim.html) for editing,
+[Zephyr](reference/zephyr.html) for firmware, or [KiCad](reference/kicad.html)
+for schematic and board checks.
 
-* [REQUIREMENTS.md](REQUIREMENTS.md): what the owner asked for, quoted, with dates.
-* [INVENTORY.md](INVENTORY.md): everything the library holds or pins, where it came from, what was verified, and what is still missing.
+The [library home page](index.html) also opens the electronics guide, Arm
+reference and The Book of Secret Knowledge. These pages work offline and can
+be read independently of the system configuration.
+
+* [Requirements](REQUIREMENTS.md) records the owner's requests.
+* [Inventory](INVENTORY.md) records the sources, checks and remaining gaps.
 
 | Path | Contents | License |
 | --- | --- | --- |
@@ -20,7 +23,7 @@ configuration.
 | `secret-knowledge/` | Seven chapters selected from The Book of Secret Knowledge, as Markdown with an HTML page beside each (open `secret-knowledge/index.html`). | MIT, see `secret-knowledge/LICENSE.md` |
 | `sources.lock` | Pinned downloads: name, archive root or file, SHA256 and URL. Only the records are committed. | Records only; each document keeps its publisher's terms |
 | `books.lock` | Eleven Linux From Scratch family books pinned to git revisions. | Records only |
-| `catalogue.txt` | Section, title and path of each downloadable document, from the old reader's catalogue. | Project-authored |
+| `catalogue.txt` | Section, title and path of each downloadable document. | Project-authored |
 | `mirror/` | Local copies of every pinned file, each checked against its SHA256. **Ignored by Git and never committed**: several files are for personal use only. | Each publisher's terms |
 
 ## Practice layer: unfinished
@@ -32,28 +35,6 @@ chapter uses either one yet, no questions have been written, and the pages'
 Content-Security-Policy (`page.py`) blocks all scripts, so the script could not
 run as the pages are built today. Every page must keep working with the script
 absent.
-
-## Provenance
-
-Copied on 2026-12-01 from `../freebsd-dotfiles` at commit
-`564b83fe832acca9c5297ed7c530de0e0f1d8e07`, plus that checkout's uncommitted
-`.install/electronics/expr.py` and `.install/electronics/runtime.js`. Source
-paths: `docs/electronics`, `.install/electronics`, `docs/reference`,
-`docs/secret-knowledge`, `docs/EMBEDDED.md` (now `reference/embedded.md`), the
-`doc-*` and `cppreference` lines of `.install/sources.lock`, and the catalogue
-in `bin/nostromo-docs`. `books.lock` and the DocBook records come from
-`../linux-dotfiles`. `secret-knowledge/networks.md` was added from the local
-clone of The Book of Secret Knowledge at the same upstream commit as the other
-chapters. Later additions are listed in INVENTORY.md.
-
-Changes to carried-over files:
-
-* `electronics-src/build.py` writes to `library/electronics` instead of `docs/electronics`.
-* `electronics-src/digital.py` no longer says Logisim is a Java program that this desktop cannot run, as the owner asked on 2026-11-13; `electronics/06-digital.html` was regenerated.
-
-Not carried over: the `nostromo-docs` reader, its man page and menu entries,
-the FreeBSD project guides in `docs/*.md` other than `EMBEDDED.md`, FreeBSD
-port research in `docs/research/`, and the FreeBSD visual design notes.
 
 ## Regenerate or check the electronics guide
 
