@@ -1,0 +1,83 @@
+# Decision log
+
+Architecture decisions, newest last. Each entry says who decided, what, and
+why. Proposed entries become accepted only with the owner's approval.
+
+## 0001 — Use NixOS with Home Manager (proposed, 2026-12-01)
+
+NixOS with Home Manager as a NixOS module. Compared with conventional Linux
+plus Nix, and with traditional configuration management, in proposal section
+2. No material blocker found. Waiting for Goldfish and Codex review and owner
+approval.
+
+## 0002 — Kingdom Hearts design from linux-dotfiles, without limits (accepted by owner, 2026-12-01)
+
+Charter amendments A1 and A4. The theme covers boot to terminal. Copyrighted
+assets never enter Git. Open details are proposal decisions D1, D2 and D14.
+
+## 0003 — Carry the FreeBSD offline library, not its reader (accepted by owner, 2026-12-01)
+
+Charter amendments A2 and A3. Content is in `library/`. Its quizzes, tests and
+exams were unfinished and become their own work track.
+
+## 0004 — Codex review deferred by usage limit (recorded, 2026-12-01)
+
+Codex reported a usage limit until 2026-12-04 03:47. Its tasks are saved in
+`docs/egm/pending/`. No Claude agent stands in for the Codex review; the
+proposal stays unapproved by Codex until that review runs.
+
+## 0005 — Tailscale replaces WireGuard (accepted by owner, 2026-12-01)
+
+Charter amendment A5. Interactive login per machine, so no auth key is
+stored. Details in proposal section 10.
+
+## 0006 — A full, themed browser (accepted by owner, 2026-12-01; product open)
+
+Charter amendment A6. Firefox or LibreWolf replaces the minimal browsers of the
+earlier projects, styled to the Kingdom Hearts theme. The proposal recommends
+LibreWolf (D15); the default search engine is D16.
+
+## 0007 — The guide must cover RF, signal integrity and the Smith chart (accepted by owner, 2026-12-01; scope open)
+
+Charter amendment A7. The current guide lacks them. Proposed chapters are in
+`docs/proposal/library-coverage.md`, waiting for the owner's confirmation (D17).
+
+## 0008 — Goldfish brainstorm review run (recorded, 2026-12-01)
+
+At the owner's request ("run the goldfish review"), seven Goldfish reviewers
+read commit `2166026` in fresh contexts, one per EGM lens. All seven
+completed. Findings are merged in `docs/egm/concepts_brief.md`; raw reports
+are in `docs/egm/brainstorm-2026-12-01/`. No lens proposed a different
+operating system. Seven Blockers remain open (theme-file lifecycle, garbage
+collection and rollback, practice-layer security policy and progress,
+boot-to-login diagnosis, T14 data capture, x86_64 build host, roadmap order).
+No decision changes until the owner answers; the proposal stays unapproved.
+
+## 0009 — Full distribution setup; the offline library comes first (accepted by owner, 2026-12-01)
+
+The owner rejected a reduced first system ("it should be a full setup for the
+entire distro", charter A8) and made the offline library the main priority,
+to be reused by a larger project (charter A9). The library's requirements
+were recovered from the freebsd-dotfiles session records and are quoted in
+`library/REQUIREMENTS.md`; `library/INVENTORY.md` records the sources pinned
+and the gaps. The owner confirmed that "black magic" means high-speed and RF
+design: signal integrity and transmission lines. Pinned files are kept in the
+ignored `library/mirror/` and never committed. Writing the missing chapters,
+quizzes and code samples still waits for design approval.
+
+## 0010 — Jon's Arm Reference committed to the library (decided by owner, 2026-12-01)
+
+The owner required the archive of Jon's Arm Reference in the library (charter
+A10). Claude first kept it local-only in the ignored mirror, because each page
+is Arm-copyrighted, it has no licence, the source site is closing at Arm's
+request, and the GitHub remote is public. The owner, informed of this, decided
+to include it. It is committed unchanged in `library/arm-reference/` with
+`NOTICE.md` recording source, version and copyright. The owner's books and other
+all-rights-reserved material remain cite-only.
+
+Later on 2026-12-01 the owner asked: "convert the jon's arm references into
+the same .html files like the offline docs" and "so we dont have to point it
+back to the source website and can keep the contents offline". The Markdown
+archive moved unchanged to `library/arm-src/archive/`; `library/arm-src/build.py`
+builds the pages in `library/arm-reference/` without the links back to the
+website; `library/arm-src/NOTICE.md` replaces the notice.

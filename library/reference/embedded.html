@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Native embedded development</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5, h6 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.url { color: var(--dim); font-size: 12.5px; overflow-wrap: anywhere; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+.shelf { list-style: none; padding: 0; }
+.shelf li { border-top: 1px solid var(--line); padding: 14px 0; }
+.shelf .what { display: block; color: var(--dim); font-size: 13px; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Language and tool notes</a><span class="grow"></span><a href="cpp.html">← previous</a><a href="go.html">next →</a></header>
+<main>
+<h1>Native embedded development</h1>
+<ul class="toc"><li><a href="#zephyr-c-and-c">Zephyr, C and C++</a></li><li><a href="#rust-and-no-std">Rust and no_std</a></li><li><a href="#family-boundaries">Family boundaries</a></li></ul>
+<p>The laptop uses native FreeBSD programs: LLVM 21, CMake/Ninja, dtc, OpenOCD, ST-Link tools, dfu-util, Python/uv, west and Rust. It installs no Linux SDK, container, virtual machine or VS Code extension. Board firmware and host support are separate: Zephyr's official getting-started hosts do not include FreeBSD. This workflow is configured for native testing, not a claim that every vendor's board, USB driver or binary-only tool works here.</p><h2 id="zephyr-c-and-c">Zephyr, C and C++</h2><p>The pinned baseline is Zephyr <strong>4.5.0</strong>, commit <code>41d10b59730406bbab4ca9f1fbbe9e96aafb4966</code>, and west <strong>1.5.0</strong>. The installer creates a uv environment around the packaged native Python 3.12. Core devicetree, ELF, YAML, JSON-schema and serial dependencies are reviewed packages; west is a hash-pinned Python wheel. No Python interpreter is downloaded.</p><pre class="sh"><code>nostromo-zephyr init ~/Projects/zephyr
+cd ~/Projects/zephyr
+nostromo-zephyr boards
+nostromo-zephyr profiles
+nostromo-zephyr runtime cortex-m4-hard
+# Substitute the exact board qualifier and a matching CPU/FPU runtime profile:
+nostromo-zephyr build cortex-m4-hard YOUR_BOARD zephyr/samples/hello_world</code></pre><p>Use the board catalog for its exact <code>board/soc/core</code> spelling. The helper does not guess a board from a manufacturer name. <code>boards</code> lists the checked-out release; <code>west boards --help</code> describes its filters/formats. The build directory is <code>build/BOARD-WITH-SLASHES-REPLACED-PROFILE</code>. CMake generates a compilation database for clangd. Set a project's <code>.clangd</code> <code>CompileFlags.CompilationDatabase</code> to that directory when it is outside the application tree. <code>nostromo-zephyr menuconfig BUILD-DIRECTORY</code> opens terminal Kconfig; no GUI configurator is required.</p><p>The native toolchain reuses Zephyr's own LLVM compiler and LLVM binary-tool definitions, explicitly selects <strong>LLD + compiler-rt</strong>, and defaults to Zephyr's in-tree minimal libc. Each <code>runtime PROFILE</code> builds the matching compiler-rt builtins from pinned LLVM sources in the checkout's user-owned <code>.build/embedded</code>. Profiles distinguish architecture, CPU and float ABI. Choose the actual ISA/FPU; matching manufacturer names are not sufficient. The build refuses architecture, word-size and ARM float-ABI mismatches. A runtime is published only after its archive has members and a bare-metal ELF smoke program links without unresolved symbols. It does not turn a host FreeBSD libc or libc++ into an embedded runtime. Applications needing full libc, C++ standard-library support or vendor-specific libraries must supply suitable target libraries and settings.</p><pre class="sh"><code>nostromo-zephyr flash BUILD-DIRECTORY --context
+# Review runner/probe/board before the command that writes hardware:
+nostromo-zephyr flash BUILD-DIRECTORY --runner openocd
+nostromo-zephyr debugserver BUILD-DIRECTORY --runner openocd
+nostromo-tool lldb path/to/zephyr.elf
+# At the LLDB prompt, for a local OpenOCD GDB-protocol server:
+# gdb-remote localhost:3333
+nostromo-embedded serial</code></pre><p><code>debugserver</code> starts the runner's server; it does not install GNU GDB. LLDB's remote target support varies by architecture/probe. For a runner other than OpenOCD, inspect <code>west flash --context</code> and that runner's native host requirements. The installer never flashes a board, erases a chip, imports a key, or updates a vendor firmware image. Serial access uses base <code>cu</code> and the <code>dialer</code> group; leave cu with a new line followed by <code>~.</code>. USB debug probes may need an explicit device access grant; see HARDWARE.md <span class="url">(HARDWARE.md, not in this library)</span>.</p><p>Zephyr's gperf generator is an explicit GNU <strong>build-only</strong> exception: userspace kernel-object tables require its output. LLVM does not replace this generator. The dependency gate pins it to the reviewed version. Optional Zephyr tools (CANopen, vendor runners, license reports, signing or test infrastructure) may require additional packages; they are not silently fetched by opening the editor. <code>west packages pip</code> can report upstream requirements, but do not bypass the package/dependency review with an unrestricted installation of that entire list.</p><h2 id="rust-and-no-std">Rust and no_std</h2><p>Native packaged Rust remains the default. Embedded projects opt in to a private upstream <strong>1.98.1 FreeBSD host toolchain</strong>, managed by a pinned, natively compiled rustup with Rustls transport and self-update disabled. The wrapper activates it only below a project containing the generated <code>.nostromo-rust</code> marker. It does not change the login PATH, system compiler, global Cargo target or other projects.</p><pre class="sh"><code>nostromo-rust targets
+nostromo-rust init thumbv7em-none-eabihf ~/Projects/my-mcu
+cd ~/Projects/my-mcu
+cargo check
+cargo build --release
+cargo clippy
+vis src/lib.rs</code></pre><p>The generated project is a compiling <code>no_std</code> <strong>library</strong>, deliberately without invented flash/RAM addresses, GPIOs or vector tables. Add the exact chip's PAC/HAL and startup crate, its verified <code>memory.x</code>/linker script and runner when making a firmware application. <code>rust-analyzer</code>, Cargo, rustfmt and Clippy use the same project toolchain through the installed wrappers. Test pure logic separately on the host (<code>cargo test --target x86_64-unknown-freebsd</code>); a bare-metal executable cannot run as a laptop process.</p><p>For Rust <strong>inside Zephyr</strong>, run <code>nostromo-zephyr rust</code> in the workspace. This adds the pinned manifest's optional <code>zephyr-lang-rust</code> module while preserving other project filters. Use its <code>samples</code>, <code>etc/platforms.txt</code>, Cargo manifest and <code>rust_cargo_application()</code> CMake integration, with <code>CONFIG_RUST=y</code>. That module's target support is narrower than Zephyr's C board catalog. Follow the checked-out module's toolchain requirements; do not assume the no_std example automatically configures every Zephyr Rust target.</p><h2 id="family-boundaries">Family boundaries</h2><div class="wide"><table><thead><tr><th>Family</th><th>Native path</th><th>What still depends on the exact board</th></tr></thead><tbody><tr><td>STM32 Cortex-M</td><td>LLVM/Zephyr; Rust Thumb target + STM32 HAL; OpenOCD/ST-Link/DFU</td><td>CPU/FPU ABI, memory layout, probe and supported SoC</td></tr><tr><td>NXP Cortex-M (LPC/Kinetis/i.MX RT etc.)</td><td>LLVM/Zephyr; Rust PAC/HAL where available; OpenOCD/CMSIS-DAP where supported</td><td>Boot mode, SDK/HAL license, probe; MCU-Link/J-Link/LinkServer tools are not assumed FreeBSD-compatible</td></tr><tr><td>ESP32 C2/C3/C6/H2 and other RISC-V ESP parts</td><td>LLVM/RISC-V where Zephyr's board supports it; Rust RISC-V + esp-hal; native esptool</td><td>Exact ISA, flash layout, radio blobs and vendor component support</td></tr><tr><td>Original ESP32, S2, S3 (Xtensa)</td><td>Edit sources and use native serial/esptool</td><td>The supplied LLVM/Rust toolchains have no supported Xtensa path here. Espressif toolchain host support must be established before claiming native builds</td></tr><tr><td>Raspberry Pi Pico/RP2040</td><td>Thumbv6m; Zephyr/Rust RP2040 HAL; CMSIS-DAP/OpenOCD/UF2</td><td>Bootloader, UF2 destination and exact memory map</td></tr><tr><td>RP2350/Pico 2</td><td>Cortex-M33 or supported RISC-V target</td><td>Select the intended core/ISA; firmware built for one core is not interchangeable</td></tr><tr><td>Full-size Raspberry Pi</td><td>AArch64 targets where Zephyr lists the board; bare-metal Rust</td><td>Pi generation, boot firmware and limited peripheral support; not a general Pi operating-system workflow</td></tr><tr><td>ARM, x86 and MIPS assembly</td><td>LLVM MC/objdump + asm-lsp, per-project target settings</td><td>LLVM backends are not complete board runtimes. MIPS is not presented as a Zephyr 4.5 board architecture or a prebuilt Rust tier-2 bare-metal target</td></tr></tbody></table></div><p>Sources: Zephyr CLI setup <span class="url">https://docs.zephyrproject.org/latest/develop/getting_started/index.html</span>, custom toolchains <span class="url">https://docs.zephyrproject.org/latest/develop/toolchains/custom_cmake.html</span>, Zephyr Rust <span class="url">https://docs.zephyrproject.org/latest/develop/languages/rust/index.html</span>, Rust FreeBSD hosts <span class="url">https://doc.rust-lang.org/rustc/platform-support/freebsd.html</span>, rustup installation <span class="url">https://rust-lang.github.io/rustup/installation/other.html</span>, LLVM builtins <span class="url">https://llvm.org/docs/HowToCrossCompileBuiltinsOnArm.html</span>.</p>
+<nav class="pager"><a href="cpp.html">← C++: a function template</a><a href="go.html">Go: a function and its example test →</a></nav>
+<footer>Language and tool notes. Built from <code>reference/embedded.md</code>, which stays the source.</footer>
+</main>
+</body>
+</html>

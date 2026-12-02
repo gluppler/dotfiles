@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>VSESR_EL2 — Virtual SError Exception Syndrome Register (EL2)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-vpidr_el2.html">← previous</a><a href="AArch64-vsesr_el3.html">next →</a></header>
+<main>
+<h1>VSESR_EL2 — Virtual SError Exception Syndrome Register (EL2)</h1>
+
+<p>Provides the syndrome value reported to software on taking a virtual SError exception to EL1, or on executing an <code>ESB</code> instruction at EL1.</p><p>When the virtual SError exception injected using <a href="AArch64-hcr_el2.html">HCR_EL2</a>.VSE is taken to EL1 using AArch64, then the syndrome value is reported in <a href="AArch64-esr_el1.html">ESR_EL1</a>.</p><p>When the virtual SError exception injected using <a href="AArch64-hcr_el2.html">HCR_EL2</a>.VSE is taken to EL1 using AArch32, then the syndrome value is reported in <a href="AArch32-dfsr.html">DFSR</a>.{AET, ExT} and the remainder of <a href="AArch32-dfsr.html">DFSR</a> is set as defined by VMSAv8-32. For more information, see The AArch32 Virtual Memory System Architecture.</p><p>When the virtual SError exception injected using <a href="AArch64-hcr_el2.html">HCR_EL2</a>.VSE is deferred by an <code>ESB</code> instruction, then the syndrome value is written to <a href="AArch64-vdisr_el2.html">VDISR_EL2</a>.</p><h3 id="configuration">Configuration</h3><p>AArch64 System register VSESR_EL2 bits [31:0] are architecturally mapped to AArch32 System register <a href="AArch32-vdfsr.html">VDFSR[31:0]</a>.</p><p>This register is present only when FEAT_RAS is implemented. Otherwise, direct accesses to VSESR_EL2 are <strong>UNDEFINED</strong>.</p><p>If EL2 is not implemented, this register is <strong>RES0</strong> from EL3.</p><p>This register has no effect if EL2 is not enabled in the current Security state.</p><h3 id="attributes">Attributes</h3><p>VSESR_EL2 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><h3 id="when-el1-is-using-aarch32">When EL1 is using AArch32:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:16]</code></td><td>RES0</td></tr><tr><td><code>[15:14]</code></td><td><a href="#aet-bits-15-14">AET</a></td></tr><tr><td><code>[13]</code></td><td>RES0</td></tr><tr><td><code>[12]</code></td><td><a href="#ext-bit-12">ExT</a></td></tr><tr><td><code>[11:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-63-16">Bits [63:16]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="aet-bits-15-14">AET, bits [15:14]</h4><p>When a virtual SError exception is taken to EL1 using AArch32, <a href="AArch32-dfsr.html">DFSR</a>[15:14] is set to VSESR_EL2.AET.</p><p>When a virtual SError exception is deferred by an <code>ESB</code> instruction, <a href="AArch64-vdisr_el2.html">VDISR_EL2</a>[15:14] is set to VSESR_EL2.AET.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bit-13">Bit [13]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ext-bit-12">ExT, bit [12]</h4><p>When a virtual SError exception is taken to EL1 using AArch32, <a href="AArch32-dfsr.html">DFSR</a>[12] is set to VSESR_EL2.ExT.</p><p>When a virtual SError exception is deferred by an <code>ESB</code> instruction, <a href="AArch64-vdisr_el2.html">VDISR_EL2</a>[12] is set to VSESR_EL2.ExT.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-11-0">Bits [11:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="when-el1-is-using-aarch64">When EL1 is using AArch64:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:25]</code></td><td>RES0</td></tr><tr><td><code>[24]</code></td><td><a href="#ids-bit-24">IDS</a></td></tr><tr><td><code>[23:0]</code></td><td><a href="#iss-bits-23-0">ISS</a></td></tr></tbody></table></div><h4 id="bits-63-25">Bits [63:25]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ids-bit-24">IDS, bit [24]</h4><p>When a virtual SError exception is taken to EL1 using AArch64, <a href="AArch64-esr_el1.html">ESR_EL1</a>[24] is set to VSESR_EL2.IDS.</p><p>When a virtual SError exception is deferred by an <code>ESB</code> instruction, <a href="AArch64-vdisr_el2.html">VDISR_EL2</a>[24] is set to VSESR_EL2.IDS.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="iss-bits-23-0">ISS, bits [23:0]</h4><p>When a virtual SError exception is taken to EL1 using AArch64, <a href="AArch64-esr_el1.html">ESR_EL1</a>[23:0] is set to VSESR_EL2.ISS.</p><p>When a virtual SError exception is deferred by an <code>ESB</code> instruction, <a href="AArch64-vdisr_el2.html">VDISR_EL2</a>[23:0] is set to VSESR_EL2.ISS.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, VSESR_EL2</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0101, CRm = 0b0010, op2 = 0b011)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_RAS) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'1x1'} then
+        X{64}(t) = NVMem(0x508);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    X{64}(t) = VSESR_EL2();
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = VSESR_EL2();
+end;</code></pre><pre class="asm"><code>MSR VSESR_EL2, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0101, CRm = 0b0010, op2 = 0b011)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_RAS) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'1x1'} then
+        NVMem(0x508) = X{64}(t);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    VSESR_EL2() = X{64}(t);
+elsif PSTATE.EL == EL3 then
+    VSESR_EL2() = X{64}(t);
+end;</code></pre>
+<nav class="pager"><a href="AArch64-vpidr_el2.html">← VPIDR_EL2 — Virtualization Processor ID Register</a><a href="AArch64-vsesr_el3.html">VSESR_EL3 — Virtual SError Exception Syndrome Register (EL3) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

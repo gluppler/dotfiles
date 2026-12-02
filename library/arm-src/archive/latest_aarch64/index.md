@@ -1,0 +1,541 @@
+# Base instructions
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/index.html)
+
+- [ABS](abs.md): Absolute value.
+- [ADC](adc.md): Add with carry.
+- [ADCS](adcs.md): Add with carry, setting flags.
+- [ADD (extended register)](add_addsub_ext.md): Add extended and scaled register.
+- [ADD (immediate)](add_addsub_imm.md): Add immediate value.
+- [ADD (shifted register)](add_addsub_shift.md): Add optionally-shifted register.
+- [ADDG](addg.md): Add with tag.
+- [ADDPT](addpt.md): Add checked pointer.
+- [ADDS (extended register)](adds_addsub_ext.md): Add extended and scaled register, setting flags.
+- [ADDS (immediate)](adds_addsub_imm.md): Add immediate value, setting flags.
+- [ADDS (shifted register)](adds_addsub_shift.md): Add optionally-shifted register, setting flags.
+- [ADR](adr.md): Form PC-relative address.
+- [ADRP](adrp.md): Form PC-relative address to 4KB page.
+- [AND (immediate)](and_log_imm.md): Bitwise AND (immediate).
+- [AND (shifted register)](and_log_shift.md): Bitwise AND (shifted register).
+- [ANDS (immediate)](ands_log_imm.md): Bitwise AND (immediate), setting flags.
+- [ANDS (shifted register)](ands_log_shift.md): Bitwise AND (shifted register), setting flags.
+- [APAS](apas_sys.md): Associate physical address space: an alias of SYS.
+- [ASR (immediate)](asr_sbfm.md): Arithmetic shift right (immediate): an alias of SBFM.
+- [ASR (register)](asr_asrv.md): Arithmetic shift right (register): an alias of ASRV.
+- [ASRV](asrv.md): Arithmetic shift right variable.
+- [AT](at_sys.md): Address translate: an alias of SYS.
+- [AUTDA, AUTDZA](autda.md): Authenticate data address, using key A.
+- [AUTDB, AUTDZB](autdb.md): Authenticate data address, using key B.
+- [AUTIA, AUTIA1716, AUTIASP, AUTIAZ, AUTIZA](autia.md): Authenticate instruction address, using key A.
+- [AUTIA171615](autia171615.md): Authenticate instruction address, using key A.
+- [AUTIASPPC](autiasppc_imm.md): Authenticate return address using key A, using an immediate offset.
+- [AUTIASPPCR](autiasppcr.md): Authenticate return address using key A, using a register.
+- [AUTIB, AUTIB1716, AUTIBSP, AUTIBZ, AUTIZB](autib.md): Authenticate instruction address, using key B.
+- [AUTIB171615](autib171615.md): Authenticate instruction address, using key B.
+- [AUTIBSPPC](autibsppc_imm.md): Authenticate return address using key B, using an immediate offset.
+- [AUTIBSPPCR](autibsppcr.md): Authenticate return address using key B, using a register.
+- [AXFLAG](axflag.md): Convert floating-point condition flags from Arm to external format.
+- [B](b_uncond.md): Branch.
+- [B.cond](b_cond.md): Branch conditionally.
+- [BC.cond](bc_cond.md): Branch consistent conditionally.
+- [BFC](bfc_bfm.md): Bitfield clear: an alias of BFM.
+- [BFI](bfi_bfm.md): Bitfield insert: an alias of BFM.
+- [BFM](bfm.md): Bitfield move.
+- [BFXIL](bfxil_bfm.md): Bitfield extract and insert at low end: an alias of BFM.
+- [BIC (shifted register)](bic_log_shift.md): Bitwise bit clear (shifted register).
+- [BICS (shifted register)](bics.md): Bitwise bit clear (shifted register), setting flags.
+- [BL](bl.md): Branch with link.
+- [BLR](blr.md): Branch with link to register.
+- [BLRAA, BLRAAZ, BLRAB, BLRABZ](blra.md): Branch with link to register, with pointer authentication.
+- [BR](br.md): Branch to register.
+- [BRAA, BRAAZ, BRAB, BRABZ](bra.md): Branch to register, with pointer authentication.
+- [BRB](brb_sys.md): Branch record buffer: an alias of SYS.
+- [BRK](brk.md): Breakpoint instruction.
+- [BTI](bti.md): Branch target identification.
+- [CAS, CASA, CASAL, CASL](cas.md): Compare and swap word or doubleword in memory.
+- [CASB, CASAB, CASALB, CASLB](casb.md): Compare and swap byte in memory.
+- [CASH, CASAH, CASALH, CASLH](cash.md): Compare and swap halfword in memory.
+- [CASP, CASPA, CASPAL, CASPL](casp.md): Compare and swap pair of words or doublewords in memory.
+- [CASPT, CASPAT, CASPALT, CASPLT](caspt.md): Compare and swap pair unprivileged.
+- [CAST, CASAT, CASALT, CASLT](cast.md): Compare and swap unprivileged.
+- [CB\<cc\> (immediate)](cbcc_imm.md): Compare register with immediate and branch.
+- [CB\<cc\> (register)](cbcc_regs.md): Compare registers and branch.
+- [CBB\<cc\>](cbbcc_regs.md): Compare bytes and branch.
+- [CBBLE](cbble_regs.md): Compare signed less than or equal to bytes and branch: an alias of CBB\<cc\>.
+- [CBBLO](cbblo_regs.md): Compare unsigned lower than bytes and branch: an alias of CBB\<cc\>.
+- [CBBLS](cbbls_regs.md): Compare unsigned lower than or same as bytes and branch: an alias of CBB\<cc\>.
+- [CBBLT](cbblt_regs.md): Compare signed less than bytes and branch: an alias of CBB\<cc\>.
+- [CBGE (immediate)](cbge_imm.md): Compare signed greater than or equal to immediate and branch: an alias of CB\<cc\> (immediate).
+- [CBH\<cc\>](cbhcc_regs.md): Compare halfwords and branch.
+- [CBHLE](cbhle_regs.md): Compare signed less than or equal to halfwords and branch: an alias of CBH\<cc\>.
+- [CBHLO](cbhlo_regs.md): Compare unsigned lower than halfwords and branch: an alias of CBH\<cc\>.
+- [CBHLS](cbhls_regs.md): Compare unsigned lower than or same as halfwords and branch: an alias of CBH\<cc\>.
+- [CBHLT](cbhlt_regs.md): Compare signed less than halfwords and branch: an alias of CBH\<cc\>.
+- [CBHS (immediate)](cbhs_imm.md): Compare unsigned higher than or same as immediate and branch: an alias of CB\<cc\> (immediate).
+- [CBLE (immediate)](cble_imm.md): Compare signed less than or equal to immediate and branch: an alias of CB\<cc\> (immediate).
+- [CBLE (register)](cble_regs.md): Compare signed less than or equal to register and branch: an alias of CB\<cc\> (register).
+- [CBLO (register)](cblo_regs.md): Compare unsigned lower than register and branch: an alias of CB\<cc\> (register).
+- [CBLS (immediate)](cbls_imm.md): Compare unsigned lower than or same as immediate and branch: an alias of CB\<cc\> (immediate).
+- [CBLS (register)](cbls_regs.md): Compare unsigned lower than or same as register and branch: an alias of CB\<cc\> (register).
+- [CBLT (register)](cblt_regs.md): Compare signed less than register and branch: an alias of CB\<cc\> (register).
+- [CBNZ](cbnz.md): Compare and branch on nonzero.
+- [CBZ](cbz.md): Compare and branch on zero.
+- [CCMN (immediate)](ccmn_imm.md): Conditional compare negative (immediate).
+- [CCMN (register)](ccmn_reg.md): Conditional compare negative (register).
+- [CCMP (immediate)](ccmp_imm.md): Conditional compare (immediate).
+- [CCMP (register)](ccmp_reg.md): Conditional compare (register).
+- [CFINV](cfinv.md): Invert carry flag.
+- [CFLT\<cc\> (immediate)](cflt_imm.md): Compare register with immediate and fault.
+- [CFLT\<cc\> (register)](cflt_regs.md): Compare registers and fault.
+- [CFLTGE (immediate)](cfltge_imm.md): Compare signed greater than or equal to immediate and fault: an alias of CFLT\<cc\> (immediate).
+- [CFLTHS (immediate)](cflths_imm.md): Compare unsigned higher than or same as immediate and fault: an alias of CFLT\<cc\> (immediate).
+- [CFLTLE (immediate)](cfltle_imm.md): Compare signed less than or equal to immediate and fault: an alias of CFLT\<cc\> (immediate).
+- [CFLTLE (register)](cfltle_regs.md): Compare registers and fault if less than or equal: an alias of CFLT\<cc\> (register).
+- [CFLTLO (register)](cfltlo_regs.md): Compare registers and fault if lower: an alias of CFLT\<cc\> (register).
+- [CFLTLS (immediate)](cfltls_imm.md): Compare unsigned lower than or same as immediate and fault: an alias of CFLT\<cc\> (immediate).
+- [CFLTLS (register)](cfltls_regs.md): Compare registers and fault if lower than or same: an alias of CFLT\<cc\> (register).
+- [CFLTLT (register)](cfltlt_regs.md): Compare registers and fault if less than: an alias of CFLT\<cc\> (register).
+- [CFLTNZ](cfltnz_imm.md): Compare and fault on nonzero: an alias of CFLT\<cc\> (immediate).
+- [CFLTZ](cfltz_imm.md): Compare and fault on zero: an alias of CFLT\<cc\> (immediate).
+- [CFP](cfp_sys.md): Control flow prediction restriction by context: an alias of SYS.
+- [CHKFEAT](chkfeat.md): Check feature status.
+- [CINC](cinc_csinc.md): Conditional increment: an alias of CSINC.
+- [CINV](cinv_csinv.md): Conditional invert: an alias of CSINV.
+- [CLRBHB](clrbhb.md): Clear branch history.
+- [CLREX](clrex.md): Clear exclusive.
+- [CLS](cls_int.md): Count leading sign bits.
+- [CLZ](clz_int.md): Count leading zeros.
+- [CMN (extended register)](cmn_adds_addsub_ext.md): Compare negative (extended register): an alias of ADDS (extended register).
+- [CMN (immediate)](cmn_adds_addsub_imm.md): Compare negative (immediate): an alias of ADDS (immediate).
+- [CMN (shifted register)](cmn_adds_addsub_shift.md): Compare negative (shifted register): an alias of ADDS (shifted register).
+- [CMP (extended register)](cmp_subs_addsub_ext.md): Compare (extended register): an alias of SUBS (extended register).
+- [CMP (immediate)](cmp_subs_addsub_imm.md): Compare (immediate): an alias of SUBS (immediate).
+- [CMP (shifted register)](cmp_subs_addsub_shift.md): Compare (shifted register): an alias of SUBS (shifted register).
+- [CMPP](cmpp_subps.md): Compare with tag: an alias of SUBPS.
+- [CNEG](cneg_csneg.md): Conditional negate: an alias of CSNEG.
+- [CNT](cnt.md): Count bits.
+- [COSP](cosp_sys.md): Clear other speculative prediction restriction by context: an alias of SYS.
+- [CPP](cpp_sys.md): Cache prefetch prediction restriction by context: an alias of SYS.
+- [CPYFP, CPYFM, CPYFE](cpyfp.md): Memory copy forward-only.
+- [CPYFPN, CPYFMN, CPYFEN](cpyfpn.md): Memory copy forward-only, reads and writes non-temporal.
+- [CPYFPRN, CPYFMRN, CPYFERN](cpyfprn.md): Memory copy forward-only, reads non-temporal.
+- [CPYFPRT, CPYFMRT, CPYFERT](cpyfprt.md): Memory copy forward-only, reads unprivileged.
+- [CPYFPRTN, CPYFMRTN, CPYFERTN](cpyfprtn.md): Memory copy forward-only, reads unprivileged, reads and writes non-temporal.
+- [CPYFPRTRN, CPYFMRTRN, CPYFERTRN](cpyfprtrn.md): Memory copy forward-only, reads unprivileged and non-temporal.
+- [CPYFPRTWN, CPYFMRTWN, CPYFERTWN](cpyfprtwn.md): Memory copy forward-only, reads unprivileged, writes non-temporal.
+- [CPYFPT, CPYFMT, CPYFET](cpyfpt.md): Memory copy forward-only, reads and writes unprivileged.
+- [CPYFPTN, CPYFMTN, CPYFETN](cpyfptn.md): Memory copy forward-only, reads and writes unprivileged and non-temporal.
+- [CPYFPTRN, CPYFMTRN, CPYFETRN](cpyfptrn.md): Memory copy forward-only, reads and writes unprivileged, reads non-temporal.
+- [CPYFPTWN, CPYFMTWN, CPYFETWN](cpyfptwn.md): Memory copy forward-only, reads and writes unprivileged, writes non-temporal.
+- [CPYFPWN, CPYFMWN, CPYFEWN](cpyfpwn.md): Memory copy forward-only, writes non-temporal.
+- [CPYFPWT, CPYFMWT, CPYFEWT](cpyfpwt.md): Memory copy forward-only, writes unprivileged.
+- [CPYFPWTN, CPYFMWTN, CPYFEWTN](cpyfpwtn.md): Memory copy forward-only, writes unprivileged, reads and writes non-temporal.
+- [CPYFPWTRN, CPYFMWTRN, CPYFEWTRN](cpyfpwtrn.md): Memory copy forward-only, writes unprivileged, reads non-temporal.
+- [CPYFPWTWN, CPYFMWTWN, CPYFEWTWN](cpyfpwtwn.md): Memory copy forward-only, writes unprivileged and non-temporal.
+- [CPYP, CPYM, CPYE](cpyp.md): Memory copy.
+- [CPYPN, CPYMN, CPYEN](cpypn.md): Memory copy, reads and writes non-temporal.
+- [CPYPRN, CPYMRN, CPYERN](cpyprn.md): Memory copy, reads non-temporal.
+- [CPYPRT, CPYMRT, CPYERT](cpyprt.md): Memory copy, reads unprivileged.
+- [CPYPRTN, CPYMRTN, CPYERTN](cpyprtn.md): Memory copy, reads unprivileged, reads and writes non-temporal.
+- [CPYPRTRN, CPYMRTRN, CPYERTRN](cpyprtrn.md): Memory copy, reads unprivileged and non-temporal.
+- [CPYPRTWN, CPYMRTWN, CPYERTWN](cpyprtwn.md): Memory copy, reads unprivileged, writes non-temporal.
+- [CPYPT, CPYMT, CPYET](cpypt.md): Memory copy, reads and writes unprivileged.
+- [CPYPTN, CPYMTN, CPYETN](cpyptn.md): Memory copy, reads and writes unprivileged and non-temporal.
+- [CPYPTRN, CPYMTRN, CPYETRN](cpyptrn.md): Memory copy, reads and writes unprivileged, reads non-temporal.
+- [CPYPTWN, CPYMTWN, CPYETWN](cpyptwn.md): Memory copy, reads and writes unprivileged, writes non-temporal.
+- [CPYPWN, CPYMWN, CPYEWN](cpypwn.md): Memory copy, writes non-temporal.
+- [CPYPWT, CPYMWT, CPYEWT](cpypwt.md): Memory copy, writes unprivileged.
+- [CPYPWTN, CPYMWTN, CPYEWTN](cpypwtn.md): Memory copy, writes unprivileged, reads and writes non-temporal.
+- [CPYPWTRN, CPYMWTRN, CPYEWTRN](cpypwtrn.md): Memory copy, writes unprivileged, reads non-temporal.
+- [CPYPWTWN, CPYMWTWN, CPYEWTWN](cpypwtwn.md): Memory copy, writes unprivileged and non-temporal.
+- [CRC32B, CRC32H, CRC32W, CRC32X](crc32.md): CRC32 checksum.
+- [CRC32CB, CRC32CH, CRC32CW, CRC32CX](crc32c.md): CRC32C checksum.
+- [CSDB](csdb.md): Consumption of speculative data barrier.
+- [CSEL](csel.md): Conditional select.
+- [CSET](cset_csinc.md): Conditional set: an alias of CSINC.
+- [CSETM](csetm_csinv.md): Conditional set mask: an alias of CSINV.
+- [CSINC](csinc.md): Conditional select increment.
+- [CSINV](csinv.md): Conditional select invert.
+- [CSNEG](csneg.md): Conditional select negation.
+- [CTZ](ctz.md): Count trailing zeros.
+- [DC](dc_sys.md): Data cache operation: an alias of SYS.
+- [DCPS1](dcps1.md): Debug change PE state to EL1.
+- [DCPS2](dcps2.md): Debug change PE state to EL2.
+- [DCPS3](dcps3.md): Debug change PE state to EL3.
+- [DGH](dgh.md): Data gathering hint.
+- [DMB](dmb.md): Data memory barrier.
+- [DRPS](drps.md): Debug restore PE state.
+- [DSB](dsb.md): Data synchronization barrier.
+- [DVP](dvp_sys.md): Data value prediction restriction by context: an alias of SYS.
+- [EON (shifted register)](eon.md): Bitwise exclusive-OR NOT (shifted register).
+- [EOR (immediate)](eor_log_imm.md): Bitwise exclusive-OR (immediate).
+- [EOR (shifted register)](eor_log_shift.md): Bitwise exclusive-OR (shifted register).
+- [ERET](eret.md): Exception return.
+- [ERETAA, ERETAB](ereta.md): Exception return, with pointer authentication.
+- [ESB](esb.md): Error synchronization barrier.
+- [EXTR](extr.md): Extract register.
+- [FLT.cond](flt.md): Conditional fault.
+- [GCSB](gcsb.md): Guarded Control Stack barrier.
+- [GCSPOPCX](gcspopcx_sys.md): Guarded Control Stack pop and compare exception return record: an alias of SYS.
+- [GCSPOPM](gcspopm_sysl.md): Guarded Control Stack pop: an alias of SYSL.
+- [GCSPOPX](gcspopx_sys.md): Guarded Control Stack pop exception return record: an alias of SYS.
+- [GCSPUSHM](gcspushm_sys.md): Guarded Control Stack push: an alias of SYS.
+- [GCSPUSHX](gcspushx_sys.md): Guarded Control Stack push exception return record: an alias of SYS.
+- [GCSSS1](gcsss1_sys.md): Guarded Control Stack switch stack 1: an alias of SYS.
+- [GCSSS2](gcsss2_sysl.md): Guarded Control Stack switch stack 2: an alias of SYSL.
+- [GCSSTR](gcsstr.md): Guarded Control Stack store register.
+- [GCSSTTR](gcssttr.md): Guarded Control Stack store register (unprivileged).
+- [GIC](gic_sys.md): Generic Interrupt Controller: an alias of SYS.
+- [GICR](gicr_sysl.md): Generic Interrupt Controller with result: an alias of SYSL.
+- [GMI](gmi.md): Tag mask insert.
+- [GSB](gsb_sys.md): Generic Interrupt Controller synchronization barrier: an alias of SYS.
+- [HINT](hint.md): Hint instruction.
+- [HINTE](hinte.md): Hint instruction (extended).
+- [HLT](hlt.md): Halt instruction.
+- [HVC](hvc.md): Hypervisor call.
+- [IC](ic_sys.md): Instruction cache operation: an alias of SYS.
+- [IRG](irg.md): Insert random tag.
+- [ISB](isb.md): Instruction synchronization barrier.
+- [LD64B](ld64b.md): Single-copy atomic 64-byte load.
+- [LDA64B](lda64b.md): Single-copy atomic 64-byte load-acquire.
+- [LDADD, LDADDA, LDADDAL, LDADDL](ldadd.md): Atomic add on word or doubleword.
+- [LDADDB, LDADDAB, LDADDALB, LDADDLB](ldaddb.md): Atomic add on byte.
+- [LDADDH, LDADDAH, LDADDALH, LDADDLH](ldaddh.md): Atomic add on halfword.
+- [LDAP](ldap_gen.md): Load-acquire pair of registers.
+- [LDAPP](ldapp_gen.md): Load-acquire RCpc pair of registers.
+- [LDAPR](ldapr.md): Load-acquire RCpc register.
+- [LDAPRB](ldaprb.md): Load-acquire RCpc register byte.
+- [LDAPRH](ldaprh.md): Load-acquire RCpc register halfword.
+- [LDAPUR](ldapur_gen.md): Load-acquire RCpc register (unscaled).
+- [LDAPURB](ldapurb.md): Load-acquire RCpc register byte (unscaled).
+- [LDAPURH](ldapurh.md): Load-acquire RCpc register halfword (unscaled).
+- [LDAPURSB](ldapursb.md): Load-acquire RCpc register signed byte (unscaled).
+- [LDAPURSH](ldapursh.md): Load-acquire RCpc register signed halfword (unscaled).
+- [LDAPURSW](ldapursw.md): Load-acquire RCpc register signed word (unscaled).
+- [LDAR](ldar.md): Load-acquire register.
+- [LDARB](ldarb.md): Load-acquire register byte.
+- [LDARH](ldarh.md): Load-acquire register halfword.
+- [LDATXR](ldatxr.md): Load-acquire unprivileged exclusive register.
+- [LDAXP](ldaxp.md): Load-acquire exclusive pair of registers.
+- [LDAXR](ldaxr.md): Load-acquire exclusive register.
+- [LDAXRB](ldaxrb.md): Load-acquire exclusive register byte.
+- [LDAXRH](ldaxrh.md): Load-acquire exclusive register halfword.
+- [LDCLR, LDCLRA, LDCLRAL, LDCLRL](ldclr.md): Atomic bit clear on word or doubleword.
+- [LDCLRB, LDCLRAB, LDCLRALB, LDCLRLB](ldclrb.md): Atomic bit clear on byte.
+- [LDCLRH, LDCLRAH, LDCLRALH, LDCLRLH](ldclrh.md): Atomic bit clear on halfword.
+- [LDCLRP, LDCLRPA, LDCLRPAL, LDCLRPL](ldclrp.md): Atomic bit clear on quadword.
+- [LDEOR, LDEORA, LDEORAL, LDEORL](ldeor.md): Atomic exclusive-OR on word or doubleword.
+- [LDEORB, LDEORAB, LDEORALB, LDEORLB](ldeorb.md): Atomic exclusive-OR on byte.
+- [LDEORH, LDEORAH, LDEORALH, LDEORLH](ldeorh.md): Atomic exclusive-OR on halfword.
+- [LDG](ldg.md): Load Allocation Tag.
+- [LDGM](ldgm.md): Load tag multiple.
+- [LDIAPP](ldiapp.md): Load-Acquire RCpc ordered pair of registers.
+- [LDLAR](ldlar.md): Load LOAcquire register.
+- [LDLARB](ldlarb.md): Load LOAcquire register byte.
+- [LDLARH](ldlarh.md): Load LOAcquire register halfword.
+- [LDNP](ldnp_gen.md): Load pair of registers, with non-temporal hint.
+- [LDP](ldp_gen.md): Load pair of registers.
+- [LDPSW](ldpsw.md): Load pair of registers signed word.
+- [LDR (immediate)](ldr_imm_gen.md): Load register (immediate).
+- [LDR (literal)](ldr_lit_gen.md): Load register (literal).
+- [LDR (register)](ldr_reg_gen.md): Load register (register).
+- [LDRAA, LDRAB](ldra.md): Load register, with pointer authentication.
+- [LDRB (immediate)](ldrb_imm.md): Load register byte (immediate).
+- [LDRB (register)](ldrb_reg.md): Load register byte (register).
+- [LDRH (immediate)](ldrh_imm.md): Load register halfword (immediate).
+- [LDRH (register)](ldrh_reg.md): Load register halfword (register).
+- [LDRSB (immediate)](ldrsb_imm.md): Load register signed byte (immediate).
+- [LDRSB (register)](ldrsb_reg.md): Load register signed byte (register).
+- [LDRSH (immediate)](ldrsh_imm.md): Load register signed halfword (immediate).
+- [LDRSH (register)](ldrsh_reg.md): Load register signed halfword (register).
+- [LDRSW (immediate)](ldrsw_imm.md): Load register signed word (immediate).
+- [LDRSW (literal)](ldrsw_lit.md): Load register signed word (literal).
+- [LDRSW (register)](ldrsw_reg.md): Load register signed word (register).
+- [LDSET, LDSETA, LDSETAL, LDSETL](ldset.md): Atomic bit set on word or doubleword.
+- [LDSETB, LDSETAB, LDSETALB, LDSETLB](ldsetb.md): Atomic bit set on byte.
+- [LDSETH, LDSETAH, LDSETALH, LDSETLH](ldseth.md): Atomic bit set on halfword.
+- [LDSETP, LDSETPA, LDSETPAL, LDSETPL](ldsetp.md): Atomic bit set on quadword.
+- [LDSMAX, LDSMAXA, LDSMAXAL, LDSMAXL](ldsmax.md): Atomic signed maximum on word or doubleword.
+- [LDSMAXB, LDSMAXAB, LDSMAXALB, LDSMAXLB](ldsmaxb.md): Atomic signed maximum on byte.
+- [LDSMAXH, LDSMAXAH, LDSMAXALH, LDSMAXLH](ldsmaxh.md): Atomic signed maximum on halfword.
+- [LDSMIN, LDSMINA, LDSMINAL, LDSMINL](ldsmin.md): Atomic signed minimum on word or doubleword.
+- [LDSMINB, LDSMINAB, LDSMINALB, LDSMINLB](ldsminb.md): Atomic signed minimum on byte.
+- [LDSMINH, LDSMINAH, LDSMINALH, LDSMINLH](ldsminh.md): Atomic signed minimum on halfword.
+- [LDTADD, LDTADDA, LDTADDAL, LDTADDL](ldtadd.md): Atomic add unprivileged.
+- [LDTCLR, LDTCLRA, LDTCLRAL, LDTCLRL](ldtclr.md): Atomic bit clear unprivileged.
+- [LDTNP](ldtnp_gen.md): Load unprivileged pair of registers, with non-temporal hint.
+- [LDTP](ldtp_gen.md): Load unprivileged pair of registers.
+- [LDTR](ldtr.md): Load register (unprivileged).
+- [LDTRB](ldtrb.md): Load register byte (unprivileged).
+- [LDTRH](ldtrh.md): Load register halfword (unprivileged).
+- [LDTRSB](ldtrsb.md): Load register signed byte (unprivileged).
+- [LDTRSH](ldtrsh.md): Load register signed halfword (unprivileged).
+- [LDTRSW](ldtrsw.md): Load register signed word (unprivileged).
+- [LDTSET, LDTSETA, LDTSETAL, LDTSETL](ldtset.md): Atomic bit set unprivileged.
+- [LDTXR](ldtxr.md): Load unprivileged exclusive register.
+- [LDUMAX, LDUMAXA, LDUMAXAL, LDUMAXL](ldumax.md): Atomic unsigned maximum on word or doubleword.
+- [LDUMAXB, LDUMAXAB, LDUMAXALB, LDUMAXLB](ldumaxb.md): Atomic unsigned maximum on byte.
+- [LDUMAXH, LDUMAXAH, LDUMAXALH, LDUMAXLH](ldumaxh.md): Atomic unsigned maximum on halfword.
+- [LDUMIN, LDUMINA, LDUMINAL, LDUMINL](ldumin.md): Atomic unsigned minimum on word or doubleword.
+- [LDUMINB, LDUMINAB, LDUMINALB, LDUMINLB](lduminb.md): Atomic unsigned minimum on byte.
+- [LDUMINH, LDUMINAH, LDUMINALH, LDUMINLH](lduminh.md): Atomic unsigned minimum on halfword.
+- [LDUR](ldur_gen.md): Load register (unscaled).
+- [LDURB](ldurb.md): Load register byte (unscaled).
+- [LDURH](ldurh.md): Load register halfword (unscaled).
+- [LDURSB](ldursb.md): Load register signed byte (unscaled).
+- [LDURSH](ldursh.md): Load register signed halfword (unscaled).
+- [LDURSW](ldursw.md): Load register signed word (unscaled).
+- [LDXP](ldxp.md): Load exclusive pair of registers.
+- [LDXR](ldxr.md): Load exclusive register.
+- [LDXRB](ldxrb.md): Load exclusive register byte.
+- [LDXRH](ldxrh.md): Load exclusive register halfword.
+- [LSL (immediate)](lsl_ubfm.md): Logical shift left (immediate): an alias of UBFM.
+- [LSL (register)](lsl_lslv.md): Logical shift left (register): an alias of LSLV.
+- [LSLV](lslv.md): Logical shift left variable.
+- [LSR (immediate)](lsr_ubfm.md): Logical shift right (immediate): an alias of UBFM.
+- [LSR (register)](lsr_lsrv.md): Logical shift right (register): an alias of LSRV.
+- [LSRV](lsrv.md): Logical shift right variable.
+- [MADD](madd.md): Multiply-add.
+- [MADDPT](maddpt.md): Multiply-add checked pointer.
+- [MNEG](mneg_msub.md): Multiply-negate: an alias of MSUB.
+- [MOV (bitmask immediate)](mov_orr_log_imm.md): Move bitmask immediate value: an alias of ORR (immediate).
+- [MOV (inverted wide immediate)](mov_movn.md): Move inverted wide immediate value: an alias of MOVN.
+- [MOV (register)](mov_orr_log_shift.md): Move register value: an alias of ORR (shifted register).
+- [MOV (to/from SP)](mov_add_addsub_imm.md): Move register value to or from SP: an alias of ADD (immediate).
+- [MOV (wide immediate)](mov_movz.md): Move wide immediate value: an alias of MOVZ.
+- [MOVK](movk.md): Move wide with keep.
+- [MOVN](movn.md): Move wide with NOT.
+- [MOVZ](movz.md): Move wide with zero.
+- [MRRS](mrrs.md): Move System register to two adjacent general-purpose registers.
+- [MRS](mrs.md): Move System register to general-purpose register.
+- [MSR (immediate)](msr_imm.md): Move immediate value to special register.
+- [MSR (register)](msr_reg.md): Move general-purpose register to System register.
+- [MSRR](msrr.md): Move two adjacent general-purpose registers to System register.
+- [MSUB](msub.md): Multiply-subtract.
+- [MSUBPT](msubpt.md): Multiply-subtract checked pointer.
+- [MUL](mul_madd.md): Multiply: an alias of MADD.
+- [MVN](mvn_orn_log_shift.md): Bitwise NOT: an alias of ORN (shifted register).
+- [NEG (shifted register)](neg_sub_addsub_shift.md): Negate (shifted register): an alias of SUB (shifted register).
+- [NEGS](negs_subs_addsub_shift.md): Negate, setting flags: an alias of SUBS (shifted register).
+- [NGC](ngc_sbc.md): Negate with carry: an alias of SBC.
+- [NGCS](ngcs_sbcs.md): Negate with carry, setting flags: an alias of SBCS.
+- [NOP](nop.md): No operation.
+- [ORN (shifted register)](orn_log_shift.md): Bitwise OR NOT (shifted register).
+- [ORR (immediate)](orr_log_imm.md): Bitwise OR (immediate).
+- [ORR (shifted register)](orr_log_shift.md): Bitwise OR (shifted register).
+- [PACDA, PACDZA](pacda.md): Pointer Authentication Code for data address, using key A.
+- [PACDB, PACDZB](pacdb.md): Pointer Authentication Code for data address, using key B.
+- [PACGA](pacga.md): Pointer Authentication Code, using generic key.
+- [PACIA, PACIA1716, PACIASP, PACIAZ, PACIZA](pacia.md): Pointer Authentication Code for instruction address, using key A.
+- [PACIA171615](pacia171615.md): Pointer Authentication Code for instruction address, using key A.
+- [PACIASPPC](paciasppc.md): Pointer Authentication Code for return address, using key A.
+- [PACIB, PACIB1716, PACIBSP, PACIBZ, PACIZB](pacib.md): Pointer Authentication Code for instruction address, using key B.
+- [PACIB171615](pacib171615.md): Pointer Authentication Code for instruction address, using key B.
+- [PACIBSPPC](pacibsppc.md): Pointer Authentication Code for return address, using key B.
+- [PACM](pacm.md): Pointer authentication modifier.
+- [PACNBIASPPC](pacnbiasppc.md): Pointer Authentication Code for return address, using key A, not a branch target.
+- [PACNBIBSPPC](pacnbibsppc.md): Pointer Authentication Code for return address, using key B, not a branch target.
+- [PRFM (immediate)](prfm_imm.md): Prefetch memory (immediate).
+- [PRFM (literal)](prfm_lit.md): Prefetch memory (literal).
+- [PRFM (register)](prfm_reg.md): Prefetch memory (register).
+- [PRFUM](prfum.md): Prefetch memory (unscaled offset).
+- [PSB](psb.md): Profiling synchronization barrier.
+- [PSSBB](pssbb_dsb.md): Physical speculative store bypass barrier: an alias of DSB.
+- [RBIT](rbit_int.md): Reverse bits.
+- [RCWCAS, RCWCASA, RCWCASAL, RCWCASL](rcwcas.md): Read check write compare and swap doubleword in memory.
+- [RCWCASP, RCWCASPA, RCWCASPAL, RCWCASPL](rcwcasp.md): Read check write compare and swap quadword in memory.
+- [RCWCLR, RCWCLRA, RCWCLRAL, RCWCLRL](rcwclr.md): Read check write atomic bit clear on doubleword in memory.
+- [RCWCLRP, RCWCLRPA, RCWCLRPAL, RCWCLRPL](rcwclrp.md): Read check write atomic bit clear on quadword in memory.
+- [RCWSCAS, RCWSCASA, RCWSCASAL, RCWSCASL](rcwscas.md): Read check write software compare and swap doubleword in memory.
+- [RCWSCASP, RCWSCASPA, RCWSCASPAL, RCWSCASPL](rcwscasp.md): Read check write software compare and swap quadword in memory.
+- [RCWSCLR, RCWSCLRA, RCWSCLRAL, RCWSCLRL](rcwsclr.md): Read check write software atomic bit clear on doubleword in memory.
+- [RCWSCLRP, RCWSCLRPA, RCWSCLRPAL, RCWSCLRPL](rcwsclrp.md): Read check write software atomic bit clear on quadword in memory.
+- [RCWSET, RCWSETA, RCWSETAL, RCWSETL](rcwset.md): Read check write atomic bit set on doubleword in memory.
+- [RCWSETP, RCWSETPA, RCWSETPAL, RCWSETPL](rcwsetp.md): Read check write atomic bit set on quadword in memory.
+- [RCWSSET, RCWSSETA, RCWSSETAL, RCWSSETL](rcwsset.md): Read check write software atomic bit set on doubleword in memory.
+- [RCWSSETP, RCWSSETPA, RCWSSETPAL, RCWSSETPL](rcwssetp.md): Read check write software atomic bit set on quadword in memory.
+- [RCWSSWP, RCWSSWPA, RCWSSWPAL, RCWSSWPL](rcwsswp.md): Read check write software swap doubleword in memory.
+- [RCWSSWPP, RCWSSWPPA, RCWSSWPPAL, RCWSSWPPL](rcwsswpp.md): Read check write software swap quadword in memory.
+- [RCWSWP, RCWSWPA, RCWSWPAL, RCWSWPL](rcwswp.md): Read check write swap doubleword in memory.
+- [RCWSWPP, RCWSWPPA, RCWSWPPAL, RCWSWPPL](rcwswpp.md): Read check write swap quadword in memory.
+- [RET](ret.md): Return from subroutine.
+- [RETAA, RETAB](reta.md): Return from subroutine, with pointer authentication.
+- [RETAASPPC, RETABSPPC](retasppc_imm.md): Return from subroutine, with enhanced pointer authentication using an immediate offset.
+- [RETAASPPCR, RETABSPPCR](retasppcr_reg.md): Return from subroutine, with enhanced pointer authentication using a register.
+- [REV](rev.md): Reverse bytes.
+- [REV16](rev16_int.md): Reverse bytes in 16-bit halfwords.
+- [REV32](rev32_int.md): Reverse bytes in 32-bit words.
+- [REV64](rev64_rev.md): Reverse bytes: an alias of REV.
+- [RMIF](rmif.md): Rotate, mask insert flags.
+- [ROR (immediate)](ror_extr.md): Rotate right (immediate): an alias of EXTR.
+- [ROR (register)](ror_rorv.md): Rotate right (register): an alias of RORV.
+- [RORV](rorv.md): Rotate right variable.
+- [RPRFM](rprfm_reg.md): Range prefetch memory.
+- [SB](sb.md): Speculation barrier.
+- [SBC](sbc.md): Subtract with carry.
+- [SBCS](sbcs.md): Subtract with carry, setting flags.
+- [SBFIZ](sbfiz_sbfm.md): Signed bitfield insert in zeros: an alias of SBFM.
+- [SBFM](sbfm.md): Signed bitfield move.
+- [SBFX](sbfx_sbfm.md): Signed bitfield extract: an alias of SBFM.
+- [SDIV (quotient)](sdiv.md): Signed divide.
+- [SETF8, SETF16](setf.md): Evaluation of 8-bit or 16-bit flag values.
+- [SETGP, SETGM, SETGE](setgp.md): Memory set with tag setting.
+- [SETGPN, SETGMN, SETGEN](setgpn.md): Memory set with tag setting, non-temporal.
+- [SETGPT, SETGMT, SETGET](setgpt.md): Memory set with tag setting, unprivileged.
+- [SETGPTN, SETGMTN, SETGETN](setgptn.md): Memory set with tag setting, unprivileged and non-temporal.
+- [SETP, SETM, SETE](setp.md): Memory set.
+- [SETPN, SETMN, SETEN](setpn.md): Memory set, non-temporal.
+- [SETPT, SETMT, SETET](setpt.md): Memory set, unprivileged.
+- [SETPTN, SETMTN, SETETN](setptn.md): Memory set, unprivileged and non-temporal.
+- [SEV](sev.md): Send event.
+- [SEVL](sevl.md): Send event local.
+- [SHUH](shuh.md): Shared update hint.
+- [SLBND](slbnd.md): Scoped release boundary.
+- [SMADDL](smaddl.md): Signed multiply-add long.
+- [SMAX (immediate)](smax_imm.md): Signed maximum (immediate).
+- [SMAX (register)](smax_reg.md): Signed maximum (register).
+- [SMC](smc.md): Secure monitor call.
+- [SMIN (immediate)](smin_imm.md): Signed minimum (immediate).
+- [SMIN (register)](smin_reg.md): Signed minimum (register).
+- [SMNEGL](smnegl_smsubl.md): Signed multiply-negate long: an alias of SMSUBL.
+- [SMSTART](smstart_msr_imm.md): Enable access to Streaming SVE mode and SME architectural state: an alias of MSR (immediate).
+- [SMSTOP](smstop_msr_imm.md): Disable access to Streaming SVE mode and SME architectural state: an alias of MSR (immediate).
+- [SMSUBL](smsubl.md): Signed multiply-subtract long.
+- [SMULH](smulh.md): Signed multiply high.
+- [SMULL (32-bit)](smull_smaddl.md): Signed multiply long: an alias of SMADDL.
+- [SRLS](srls.md): Scope release.
+- [SSBB](ssbb_dsb.md): Speculative store bypass barrier: an alias of DSB.
+- [ST2G](st2g.md): Store Allocation Tags.
+- [ST64B](st64b.md): Single-copy atomic 64-byte store without status result.
+- [ST64BV](st64bv.md): Single-copy atomic 64-byte store with status result.
+- [ST64BV0](st64bv0.md): Single-copy atomic 64-byte EL0 store with status result.
+- [STADD, STADDL](stadd_ldadd.md): Atomic add on word or doubleword, without return: an alias of LDADD, LDADDA, LDADDAL, LDADDL.
+- [STADDB, STADDLB](staddb_ldaddb.md): Atomic add on byte, without return: an alias of LDADDB, LDADDAB, LDADDALB, LDADDLB.
+- [STADDH, STADDLH](staddh_ldaddh.md): Atomic add on halfword, without return: an alias of LDADDH, LDADDAH, LDADDALH, LDADDLH.
+- [STCLR, STCLRL](stclr_ldclr.md): Atomic bit clear on word or doubleword, without return: an alias of LDCLR, LDCLRA, LDCLRAL, LDCLRL.
+- [STCLRB, STCLRLB](stclrb_ldclrb.md): Atomic bit clear on byte, without return: an alias of LDCLRB, LDCLRAB, LDCLRALB, LDCLRLB.
+- [STCLRH, STCLRLH](stclrh_ldclrh.md): Atomic bit clear on halfword, without return: an alias of LDCLRH, LDCLRAH, LDCLRALH, LDCLRLH.
+- [STCPH](stcph.md): Store concurrent priority hint.
+- [STEOR, STEORL](steor_ldeor.md): Atomic exclusive-OR on word or doubleword, without return: an alias of LDEOR, LDEORA, LDEORAL, LDEORL.
+- [STEORB, STEORLB](steorb_ldeorb.md): Atomic exclusive-OR on byte, without return: an alias of LDEORB, LDEORAB, LDEORALB, LDEORLB.
+- [STEORH, STEORLH](steorh_ldeorh.md): Atomic exclusive-OR on halfword, without return: an alias of LDEORH, LDEORAH, LDEORALH, LDEORLH.
+- [STG](stg.md): Store Allocation Tag.
+- [STGM](stgm.md): Store Allocation Tag multiple.
+- [STGP](stgp.md): Store Allocation Tag and pair of registers.
+- [STILP](stilp.md): Store-release ordered pair of registers.
+- [STL64B](stl64b.md): Single-copy atomic 64-byte store-release without status result.
+- [STL64BV](stl64bv.md): Single-copy atomic 64-byte store-release with status result.
+- [STL64BV0](stl64bv0.md): Single-copy atomic 64-byte EL0 store-release with status result.
+- [STLLR](stllr.md): Store LORelease register.
+- [STLLRB](stllrb.md): Store LORelease register byte.
+- [STLLRH](stllrh.md): Store LORelease register halfword.
+- [STLP](stlp_gen.md): Store-release pair of registers.
+- [STLR](stlr.md): Store-release register.
+- [STLRB](stlrb.md): Store-release register byte.
+- [STLRH](stlrh.md): Store-release register halfword.
+- [STLTXR](stltxr.md): Store-release unprivileged exclusive register.
+- [STLUR](stlur_gen.md): Store-release register (unscaled).
+- [STLURB](stlurb.md): Store-release register byte (unscaled).
+- [STLURH](stlurh.md): Store-release register halfword (unscaled).
+- [STLXP](stlxp.md): Store-release exclusive pair of registers.
+- [STLXR](stlxr.md): Store-release exclusive register.
+- [STLXRB](stlxrb.md): Store-release exclusive register byte.
+- [STLXRH](stlxrh.md): Store-release exclusive register halfword.
+- [STNP](stnp_gen.md): Store pair of registers, with non-temporal hint.
+- [STP](stp_gen.md): Store pair of registers.
+- [STR (immediate)](str_imm_gen.md): Store register (immediate).
+- [STR (register)](str_reg_gen.md): Store register (register).
+- [STRB (immediate)](strb_imm.md): Store register byte (immediate).
+- [STRB (register)](strb_reg.md): Store register byte (register).
+- [STRH (immediate)](strh_imm.md): Store register halfword (immediate).
+- [STRH (register)](strh_reg.md): Store register halfword (register).
+- [STSET, STSETL](stset_ldset.md): Atomic bit set on word or doubleword, without return: an alias of LDSET, LDSETA, LDSETAL, LDSETL.
+- [STSETB, STSETLB](stsetb_ldsetb.md): Atomic bit set on byte, without return: an alias of LDSETB, LDSETAB, LDSETALB, LDSETLB.
+- [STSETH, STSETLH](stseth_ldseth.md): Atomic bit set on halfword, without return: an alias of LDSETH, LDSETAH, LDSETALH, LDSETLH.
+- [STSHH](stshh.md): Store shared hint.
+- [STSMAX, STSMAXL](stsmax_ldsmax.md): Atomic signed maximum on word or doubleword, without return: an alias of LDSMAX, LDSMAXA, LDSMAXAL, LDSMAXL.
+- [STSMAXB, STSMAXLB](stsmaxb_ldsmaxb.md): Atomic signed maximum on byte, without return: an alias of LDSMAXB, LDSMAXAB, LDSMAXALB, LDSMAXLB.
+- [STSMAXH, STSMAXLH](stsmaxh_ldsmaxh.md): Atomic signed maximum on halfword, without return: an alias of LDSMAXH, LDSMAXAH, LDSMAXALH, LDSMAXLH.
+- [STSMIN, STSMINL](stsmin_ldsmin.md): Atomic signed minimum on word or doubleword, without return: an alias of LDSMIN, LDSMINA, LDSMINAL, LDSMINL.
+- [STSMINB, STSMINLB](stsminb_ldsminb.md): Atomic signed minimum on byte, without return: an alias of LDSMINB, LDSMINAB, LDSMINALB, LDSMINLB.
+- [STSMINH, STSMINLH](stsminh_ldsminh.md): Atomic signed minimum on halfword, without return: an alias of LDSMINH, LDSMINAH, LDSMINALH, LDSMINLH.
+- [STTADD, STTADDL](sttadd_ldtadd.md): Atomic add unprivileged, without return: an alias of LDTADD, LDTADDA, LDTADDAL, LDTADDL.
+- [STTCLR, STTCLRL](sttclr_ldtclr.md): Atomic bit clear unprivileged, without return: an alias of LDTCLR, LDTCLRA, LDTCLRAL, LDTCLRL.
+- [STTNP](sttnp_gen.md): Store unprivileged pair of registers, with non-temporal hint.
+- [STTP](sttp_gen.md): Store unprivileged pair of registers.
+- [STTR](sttr.md): Store register (unprivileged).
+- [STTRB](sttrb.md): Store register byte (unprivileged).
+- [STTRH](sttrh.md): Store register halfword (unprivileged).
+- [STTSET, STTSETL](sttset_ldtset.md): Atomic bit set unprivileged, without return: an alias of LDTSET, LDTSETA, LDTSETAL, LDTSETL.
+- [STTXR](sttxr.md): Store unprivileged exclusive register.
+- [STUMAX, STUMAXL](stumax_ldumax.md): Atomic unsigned maximum on word or doubleword, without return: an alias of LDUMAX, LDUMAXA, LDUMAXAL, LDUMAXL.
+- [STUMAXB, STUMAXLB](stumaxb_ldumaxb.md): Atomic unsigned maximum on byte, without return: an alias of LDUMAXB, LDUMAXAB, LDUMAXALB, LDUMAXLB.
+- [STUMAXH, STUMAXLH](stumaxh_ldumaxh.md): Atomic unsigned maximum on halfword, without return: an alias of LDUMAXH, LDUMAXAH, LDUMAXALH, LDUMAXLH.
+- [STUMIN, STUMINL](stumin_ldumin.md): Atomic unsigned minimum on word or doubleword, without return: an alias of LDUMIN, LDUMINA, LDUMINAL, LDUMINL.
+- [STUMINB, STUMINLB](stuminb_lduminb.md): Atomic unsigned minimum on byte, without return: an alias of LDUMINB, LDUMINAB, LDUMINALB, LDUMINLB.
+- [STUMINH, STUMINLH](stuminh_lduminh.md): Atomic unsigned minimum on halfword, without return: an alias of LDUMINH, LDUMINAH, LDUMINALH, LDUMINLH.
+- [STUR](stur_gen.md): Store register (unscaled).
+- [STURB](sturb.md): Store register byte (unscaled).
+- [STURH](sturh.md): Store register halfword (unscaled).
+- [STXP](stxp.md): Store exclusive pair of registers.
+- [STXR](stxr.md): Store exclusive register.
+- [STXRB](stxrb.md): Store exclusive register byte.
+- [STXRH](stxrh.md): Store exclusive register halfword.
+- [STZ2G](stz2g.md): Store Allocation Tags, zeroing.
+- [STZG](stzg.md): Store Allocation Tag, zeroing.
+- [STZGM](stzgm.md): Store Allocation Tag and zero multiple.
+- [SUB (extended register)](sub_addsub_ext.md): Subtract extended and scaled register.
+- [SUB (immediate)](sub_addsub_imm.md): Subtract immediate value.
+- [SUB (shifted register)](sub_addsub_shift.md): Subtract optionally-shifted register.
+- [SUBG](subg.md): Subtract with tag.
+- [SUBP](subp.md): Subtract pointer.
+- [SUBPS](subps.md): Subtract pointer, setting flags.
+- [SUBPT](subpt.md): Subtract checked pointer.
+- [SUBS (extended register)](subs_addsub_ext.md): Subtract extended and scaled register, setting flags.
+- [SUBS (immediate)](subs_addsub_imm.md): Subtract immediate value, setting flags.
+- [SUBS (shifted register)](subs_addsub_shift.md): Subtract optionally-shifted register, setting flags.
+- [SVC](svc.md): Supervisor call.
+- [SWP, SWPA, SWPAL, SWPL](swp.md): Swap word or doubleword in memory.
+- [SWPB, SWPAB, SWPALB, SWPLB](swpb.md): Swap byte in memory.
+- [SWPH, SWPAH, SWPALH, SWPLH](swph.md): Swap halfword in memory.
+- [SWPP, SWPPA, SWPPAL, SWPPL](swpp.md): Swap quadword in memory.
+- [SWPT, SWPTA, SWPTAL, SWPTL](swpt.md): Swap unprivileged.
+- [SXTB](sxtb_sbfm.md): Signed extend byte: an alias of SBFM.
+- [SXTH](sxth_sbfm.md): Sign extend halfword: an alias of SBFM.
+- [SXTW](sxtw_sbfm.md): Sign extend word: an alias of SBFM.
+- [SYS](sys.md): System instruction.
+- [SYSL](sysl.md): System instruction with result.
+- [SYSP](sysp.md): 128-bit system instruction.
+- [TBNZ](tbnz.md): Test bit and branch if nonzero.
+- [TBZ](tbz.md): Test bit and branch if zero.
+- [TFLTNZ](tfltnz.md): Test bit and fault if nonzero.
+- [TFLTZ](tfltz.md): Test bit and fault if zero.
+- [TLBI](tlbi_sys.md): TLB invalidate operation: an alias of SYS.
+- [TLBIP](tlbip_sysp.md): TLB invalidate pair operation: an alias of SYSP.
+- [TRCIT](trcit_sys.md): Trace instrumentation: an alias of SYS.
+- [TSB](tsb.md): Trace synchronization barrier.
+- [TST (immediate)](tst_ands_log_imm.md): Test bits (immediate): an alias of ANDS (immediate).
+- [TST (shifted register)](tst_ands_log_shift.md): Test (shifted register): an alias of ANDS (shifted register).
+- [UBFIZ](ubfiz_ubfm.md): Unsigned bitfield insert in zeros: an alias of UBFM.
+- [UBFM](ubfm.md): Unsigned bitfield move.
+- [UBFX](ubfx_ubfm.md): Unsigned bitfield extract: an alias of UBFM.
+- [UDF](udf_perm_undef.md): Permanently undefined.
+- [UDIV (quotient)](udiv.md): Unsigned divide.
+- [UMADDL](umaddl.md): Unsigned multiply-add long.
+- [UMAX (immediate)](umax_imm.md): Unsigned maximum (immediate).
+- [UMAX (register)](umax_reg.md): Unsigned maximum (register).
+- [UMIN (immediate)](umin_imm.md): Unsigned minimum (immediate).
+- [UMIN (register)](umin_reg.md): Unsigned minimum (register).
+- [UMNEGL](umnegl_umsubl.md): Unsigned multiply-negate long: an alias of UMSUBL.
+- [UMSUBL](umsubl.md): Unsigned multiply-subtract long.
+- [UMULH](umulh.md): Unsigned multiply high.
+- [UMULL (32-bit)](umull_umaddl.md): Unsigned multiply long: an alias of UMADDL.
+- [UXTB](uxtb_ubfm.md): Unsigned extend byte: an alias of UBFM.
+- [UXTH](uxth_ubfm.md): Unsigned extend halfword: an alias of UBFM.
+- [WFE](wfe.md): Wait for event.
+- [WFET](wfet.md): Wait for event with timeout.
+- [WFI](wfi.md): Wait for interrupt.
+- [WFIT](wfit.md): Wait for interrupt with timeout.
+- [XAFLAG](xaflag.md): Convert floating-point condition flags from external format to Arm format.
+- [XPACD, XPACI, XPACLRI](xpac.md): Strip Pointer Authentication Code.
+- [YIELD](yield.md): Yield.

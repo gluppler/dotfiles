@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>TRFCR_EL2 — Trace Filter Control Register (EL2)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-trfcr_el1.html">← previous</a><a href="AArch64-ttbr0_el1.html">next →</a></header>
+<main>
+<h1>TRFCR_EL2 — Trace Filter Control Register (EL2)</h1>
+
+<p>Provides EL2 controls for Trace.</p><h3 id="configuration">Configuration</h3><p>AArch64 System register TRFCR_EL2 bits [31:0] are architecturally mapped to AArch32 System register <a href="AArch32-htrfcr.html">HTRFCR[31:0]</a>.</p><p>This register is present only when FEAT_TRF is implemented and FEAT_AA64 is implemented. Otherwise, direct accesses to TRFCR_EL2 are <strong>UNDEFINED</strong>.</p><p>If EL2 is not implemented, this register is <strong>RES0</strong> from EL3.</p><h3 id="attributes">Attributes</h3><p>TRFCR_EL2 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:12]</code></td><td>RES0</td></tr><tr><td><code>[11]</code></td><td><a href="#dnvm-bit-11-when-feat-trbev1p1-is-implemented">DnVM</a></td></tr><tr><td><code>[10]</code></td><td><a href="#ke-bit-10-when-feat-trbe-exc-is-implemented">KE</a></td></tr><tr><td><code>[9:8]</code></td><td><a href="#ee-bits-9-8-when-feat-trbe-exc-is-implemented">EE</a></td></tr><tr><td><code>[7]</code></td><td>RES0</td></tr><tr><td><code>[6:5]</code></td><td><a href="#ts-bits-6-5">TS</a></td></tr><tr><td><code>[4]</code></td><td>RES0</td></tr><tr><td><code>[3]</code></td><td><a href="#cx-bit-3">CX</a></td></tr><tr><td><code>[2]</code></td><td>RES0</td></tr><tr><td><code>[1]</code></td><td><a href="#e2tre-bit-1">E2TRE</a></td></tr><tr><td><code>[0]</code></td><td><a href="#e0htre-bit-0">E0HTRE</a></td></tr></tbody></table></div><h4 id="bits-63-12">Bits [63:12]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="dnvm-bit-11-when-feat-trbev1p1-is-implemented">DnVM, bit [11] when FEAT_TRBEv1p1 is implemented</h4><p>Disable use of physical address trace buffer pointers.</p><div class="wide"><table><thead><tr><th>DnVM</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Use of physical address trace buffer pointers is permitted.</td></tr><tr><td>0b1</td><td>Use of physical address trace buffer pointers is disabled. The PE behaves as if <a href="AArch64-trblimitr_el1.html">TRBLIMITR_EL1</a>.nVM is 0.</td></tr></tbody></table></div><p>If EL2 is disabled in the owning Security state, or the trace buffer owning Exception level is EL2, then the Effective value of this field is 0.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ke-bit-10-when-feat-trbe-exc-is-implemented">KE, bit [10] when FEAT_TRBE_EXC is implemented</h4><p>Kernel exception enable for TRBE Profiling exceptions taken to EL2.</p><div class="wide"><table><thead><tr><th>KE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>TRBE Profiling exceptions taken to EL2 are always masked at EL2.</td></tr><tr><td>0b1</td><td>Enabled TRBE Profiling exceptions taken to EL2 are masked at EL2 when PSTATE.PM is 1 and unmasked when PSTATE.PM is 0.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ee-bits-9-8-when-feat-trbe-exc-is-implemented">EE, bits [9:8] when FEAT_TRBE_EXC is implemented</h4><p>Exception Enable.</p><div class="wide"><table><thead><tr><th>EE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b00</td><td>Disabled. TRBE Profiling exceptions for EL2 and EL1 are disabled. All of the following apply:<br/>• No trace buffer management events are recorded in <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>.<br/>• Unless enabled by a higher Exception level, TRBE Profiling exceptions are not generated.<br/>• <a href="AArch64-trbsr_el1.html">TRBSR_EL1</a>.IRQ drives the interrupt request signal <code>TRBIRQ</code>.<br/>• Accesses to <a href="AArch64-trbsr_el1.html">TRBSR_EL1</a> at EL1 ignore the value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.NV1 and accesses to <a href="AArch64-trbsr_el1.html">TRBSR_EL1</a> at EL2 ignore the value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H.</td></tr><tr><td>0b01</td><td>Delegated. TRBE Profiling exceptions for EL2 are disabled, but might be enabled for EL1 by <a href="AArch64-trfcr_el1.html">TRFCR_EL1</a>.EE. All of the following apply:<br/>• No trace buffer management events are recorded in <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>.<br/>• <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>.IRQ is ignored and TRBE Profiling exceptions are not taken to EL2, other than for the case when the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 1.</td></tr><tr><td>0b10</td><td>Enabled. TRBE Profiling exceptions for EL2 are enabled for trace buffer management events targeting EL2, as follows:<br/>• Trace buffer management events due to a fault on a write to the trace buffer that would generate a Data Abort exception taken to EL2 if generated by a store instruction executed at the owning Exception level are recorded in <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>, unless they are configured to be recorded in <a href="AArch64-trbsr_el3.html">TRBSR_EL3</a> by <a href="AArch64-mdcr_el3.html">MDCR_EL3</a>.TRBEE. If the trace buffer owning Exception level is EL2, then this means any fault on a write to the trace buffer. If the trace buffer owning Exception level is EL1, then this means any of the following faults on a write to the trace buffer: Stage 2 faults. If <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TEA is 1, synchronous External aborts. If <a href="AArch64-hcr_el2.html">HCR_EL2</a>.GPF is 1, Granule Protection Faults (GPFs).<br/>• Trace buffer management events due to Granule Protection Check faults other than GPFs on a write to the trace buffer are recorded in <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>, unless they are configured to be recorded in <a href="AArch64-trbsr_el3.html">TRBSR_EL3</a> by <a href="AArch64-mdcr_el3.html">MDCR_EL3</a>.TRBEE.<br/>• TRBE Profiling exceptions are generated and taken to EL2 when unmasked and <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>.IRQ is 1.</td></tr><tr><td>0b11</td><td>Trap all. TRBE Profiling exceptions for EL2 are enabled for all trace buffer management events, as follows:<br/>• All trace buffer management events are recorded in <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>, unless they are configured to be recorded in <a href="AArch64-trbsr_el3.html">TRBSR_EL3</a> by <a href="AArch64-mdcr_el3.html">MDCR_EL3</a>.TRBEE.<br/>• TRBE Profiling exceptions are generated and taken to EL2 when unmasked and <a href="AArch64-trbsr_el2.html">TRBSR_EL2</a>.IRQ is 1.</td></tr></tbody></table></div><p>If the Effective value of <a href="AArch64-mdcr_el3.html">MDCR_EL3</a>.TRBEE is <code>0b00</code>, then the Effective value of <a href="AArch64-trfcr_el2.html">TRFCR_EL2</a>.EE is <code>0b00</code>. Otherwise, if EL2 is not implemented or the Effective value of <a href="AArch64-scr_el3.html">SCR_EL3</a>.{NS, EEL2} is {0, 0}, then the Effective value of <a href="AArch64-trfcr_el2.html">TRFCR_EL2</a>.EE is <code>0b01</code>.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset:<ul><li>When the highest implemented Exception level is EL2, this field resets to <code>'00'</code>.</li><li>Otherwise, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul></li></ul><h4 id="otherwise-3">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bit-7">Bit [7]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ts-bits-6-5">TS, bits [6:5]</h4><p>Timestamp Control. Controls which timebase is used for trace timestamps.</p><div class="wide"><table><thead><tr><th>TS</th><th>Meaning</th><th>Applies when</th></tr></thead><tbody><tr><td>0b00</td><td>Timestamp controlled by <a href="AArch64-trfcr_el1.html">TRFCR_EL1</a>.TS or <a href="AArch32-trfcr.html">TRFCR</a>.TS.</td><td></td></tr><tr><td>0b01</td><td>Virtual timestamp. The traced timestamp is the physical counter value minus the value of <a href="AArch64-cntvoff_el2.html">CNTVOFF_EL2</a>.</td><td></td></tr><tr><td>0b10</td><td>Guest physical timestamp. The traced timestamp is the physical counter value minus a physical offset. If any of the following are true, the physical offset is zero, otherwise the physical offset is the value of <a href="AArch64-cntpoff_el2.html">CNTPOFF_EL2</a>:<br/>• <a href="AArch64-scr_el3.html">SCR_EL3</a>.ECVEn == 0.<br/>• <a href="AArch64-cnthctl_el2.html">CNTHCTL_EL2</a>.ECV == 0.<br/>• FEAT_ECV_POFF is not implemented.</td><td>When FEAT_ECV is implemented</td></tr><tr><td>0b11</td><td>Physical timestamp. The traced timestamp is the physical counter value.</td><td></td></tr></tbody></table></div><p>If <code>SelfHostedTraceEnabled()</code> == FALSE, then this field is ignored by the PE.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'00'</code>.</li></ul><h4 id="bit-4">Bit [4]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="cx-bit-3">CX, bit [3]</h4><p><a href="AArch64-contextidr_el2.html">CONTEXTIDR_EL2</a> and VMID trace enable.</p><div class="wide"><table><thead><tr><th>CX</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td><a href="AArch64-contextidr_el2.html">CONTEXTIDR_EL2</a> and VMID trace prohibited.</td></tr><tr><td>0b1</td><td><a href="AArch64-contextidr_el2.html">CONTEXTIDR_EL2</a> and VMID trace allowed.</td></tr></tbody></table></div><p>If <code>SelfHostedTraceEnabled</code>() == FALSE, then this field is ignored by the PE.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h4 id="bit-2">Bit [2]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="e2tre-bit-1">E2TRE, bit [1]</h4><p>EL2 Trace Enable.</p><div class="wide"><table><thead><tr><th>E2TRE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Trace is prohibited at EL2.</td></tr><tr><td>0b1</td><td>Trace is allowed at EL2.</td></tr></tbody></table></div><p>If <code>SelfHostedTraceEnabled</code>() == FALSE, then this field is ignored by the PE.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h4 id="e0htre-bit-0">E0HTRE, bit [0]</h4><p>EL0 Trace Enable.</p><div class="wide"><table><thead><tr><th>E0HTRE</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Trace is prohibited at EL0.</td></tr><tr><td>0b1</td><td>Trace is allowed at EL0.</td></tr></tbody></table></div><p>If any of the following are true, then this field is ignored by the PE:</p><ul><li><code>SelfHostedTraceEnabled</code>() == FALSE.</li><li>The Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 0.</li></ul><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to <code>'0'</code>.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, TRFCR_EL2</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0001, CRm = 0b0010, op2 = 0b001)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_TRF) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().TTRF == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().TTRF == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        X{64}(t) = TRFCR_EL2();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = TRFCR_EL2();
+end;</code></pre><pre class="asm"><code>MSR TRFCR_EL2, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0001, CRm = 0b0010, op2 = 0b001)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_TRF) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().TTRF == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().TTRF == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    else
+        TRFCR_EL2() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    TRFCR_EL2() = X{64}(t);
+end;</code></pre><h4 id="when-feat-vhe-is-implemented">When FEAT_VHE is implemented</h4><pre class="asm"><code>MRS &lt;Xt&gt;, TRFCR_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0001, CRm = 0b0010, op2 = 0b001)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_TRF) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().TTRF == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; MDCR_EL2().TTRF == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().TTRF == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        X{64}(t) = NVMem(0x880);
+    else
+        X{64}(t) = TRFCR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().TTRF == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        X{64}(t) = TRFCR_EL2();
+    else
+        X{64}(t) = TRFCR_EL1();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = TRFCR_EL1();
+end;</code></pre><h4 id="when-feat-vhe-is-implemented-2">When FEAT_VHE is implemented</h4><pre class="asm"><code>MSR TRFCR_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0001, CRm = 0b0010, op2 = 0b001)</code></p><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_TRF) &amp;&amp; IsFeatureImplemented(FEAT_AA64)) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().TTRF == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGWTR_EL2().TRFCR_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; MDCR_EL2().TTRF == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().TTRF == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        NVMem(0x880) = X{64}(t);
+    else
+        TRFCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().TTRF == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif ELIsInHost(EL2) then
+        TRFCR_EL2() = X{64}(t);
+    else
+        TRFCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    TRFCR_EL1() = X{64}(t);
+end;</code></pre>
+<nav class="pager"><a href="AArch64-trfcr_el1.html">← TRFCR_EL1 — Trace Filter Control Register (EL1)</a><a href="AArch64-ttbr0_el1.html">TTBR0_EL1 — Translation Table Base Register 0 (EL1) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

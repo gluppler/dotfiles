@@ -1,0 +1,280 @@
+# AArch32 system registers
+
+[Archive index](../README.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/AArch32-regindex.html)
+
+- [ACTLR](AArch32-actlr.md): Auxiliary Control Register
+- [ACTLR2](AArch32-actlr2.md): Auxiliary Control Register 2
+- [ADFSR](AArch32-adfsr.md): Auxiliary Data Fault Status Register
+- [AIDR](AArch32-aidr.md): Auxiliary ID Register
+- [AIFSR](AArch32-aifsr.md): Auxiliary Instruction Fault Status Register
+- [AMAIR0](AArch32-amair0.md): Auxiliary Memory Attribute Indirection Register 0
+- [AMAIR1](AArch32-amair1.md): Auxiliary Memory Attribute Indirection Register 1
+- [AMCFGR](AArch32-amcfgr.md): Activity Monitors Configuration Register
+- [AMCGCR](AArch32-amcgcr.md): Activity Monitors Counter Group Configuration Register
+- [AMCNTENCLR0](AArch32-amcntenclr0.md): Activity Monitors Count Enable Clear Register 0
+- [AMCNTENCLR1](AArch32-amcntenclr1.md): Activity Monitors Count Enable Clear Register 1
+- [AMCNTENSET0](AArch32-amcntenset0.md): Activity Monitors Count Enable Set Register 0
+- [AMCNTENSET1](AArch32-amcntenset1.md): Activity Monitors Count Enable Set Register 1
+- [AMCR](AArch32-amcr.md): Activity Monitors Control Register
+- [AMEVCNTR0\<n\>](AArch32-amevcntr0n.md): Activity Monitors Event Counter Registers 0
+- [AMEVCNTR1\<n\>](AArch32-amevcntr1n.md): Activity Monitors Event Counter Registers 1
+- [AMEVTYPER0\<n\>](AArch32-amevtyper0n.md): Activity Monitors Event Type Registers 0
+- [AMEVTYPER1\<n\>](AArch32-amevtyper1n.md): Activity Monitors Event Type Registers 1
+- [AMUSERENR](AArch32-amuserenr.md): Activity Monitors User Enable Register
+- [APSR](AArch32-apsr.md): Application Program Status Register
+- [CCSIDR](AArch32-ccsidr.md): Current Cache Size ID Register
+- [CCSIDR2](AArch32-ccsidr2.md): Current Cache Size ID Register 2
+- [CLIDR](AArch32-clidr.md): Cache Level ID Register
+- [CNTFRQ](AArch32-cntfrq.md): Counter-timer Frequency register
+- [CNTHCTL](AArch32-cnthctl.md): Counter-timer Hyp Control register
+- [CNTHPS_CTL](AArch32-cnthps_ctl.md): Counter-timer Secure Physical Timer Control Register (EL2)
+- [CNTHPS_CVAL](AArch32-cnthps_cval.md): Counter-timer Secure Physical Timer CompareValue Register (EL2)
+- [CNTHPS_TVAL](AArch32-cnthps_tval.md): Counter-timer Secure Physical Timer TimerValue Register (EL2)
+- [CNTHP_CTL](AArch32-cnthp_ctl.md): Counter-timer Hyp Physical Timer Control register
+- [CNTHP_CVAL](AArch32-cnthp_cval.md): Counter-timer Hyp Physical CompareValue register
+- [CNTHP_TVAL](AArch32-cnthp_tval.md): Counter-timer Hyp Physical Timer TimerValue register
+- [CNTHVS_CTL](AArch32-cnthvs_ctl.md): Counter-timer Secure Virtual Timer Control Register (EL2)
+- [CNTHVS_CVAL](AArch32-cnthvs_cval.md): Counter-timer Secure Virtual Timer CompareValue Register (EL2)
+- [CNTHVS_TVAL](AArch32-cnthvs_tval.md): Counter-timer Secure Virtual Timer TimerValue Register (EL2)
+- [CNTHV_CTL](AArch32-cnthv_ctl.md): Counter-timer Virtual Timer Control register (EL2)
+- [CNTHV_CVAL](AArch32-cnthv_cval.md): Counter-timer Virtual Timer CompareValue register (EL2)
+- [CNTHV_TVAL](AArch32-cnthv_tval.md): Counter-timer Virtual Timer TimerValue register (EL2)
+- [CNTKCTL](AArch32-cntkctl.md): Counter-timer Kernel Control register
+- [CNTPCT](AArch32-cntpct.md): Counter-timer Physical Count register
+- [CNTPCTSS](AArch32-cntpctss.md): Counter-timer Self-Synchronized Physical Count register
+- [CNTP_CTL](AArch32-cntp_ctl.md): Counter-timer Physical Timer Control register
+- [CNTP_CVAL](AArch32-cntp_cval.md): Counter-timer Physical Timer CompareValue register
+- [CNTP_TVAL](AArch32-cntp_tval.md): Counter-timer Physical Timer TimerValue register
+- [CNTVCT](AArch32-cntvct.md): Counter-timer Virtual Count register
+- [CNTVCTSS](AArch32-cntvctss.md): Counter-timer Self-Synchronized Virtual Count register
+- [CNTVOFF](AArch32-cntvoff.md): Counter-timer Virtual Offset register
+- [CNTV_CTL](AArch32-cntv_ctl.md): Counter-timer Virtual Timer Control register
+- [CNTV_CVAL](AArch32-cntv_cval.md): Counter-timer Virtual Timer CompareValue register
+- [CNTV_TVAL](AArch32-cntv_tval.md): Counter-timer Virtual Timer TimerValue register
+- [CONTEXTIDR](AArch32-contextidr.md): Context ID Register
+- [CPACR](AArch32-cpacr.md): Architectural Feature Access Control Register
+- [CPSR](AArch32-cpsr.md): Current Program Status Register
+- [CSSELR](AArch32-csselr.md): Cache Size Selection Register
+- [CTR](AArch32-ctr.md): Cache Type Register
+- [DACR](AArch32-dacr.md): Domain Access Control Register
+- [DBGAUTHSTATUS](AArch32-dbgauthstatus.md): Debug Authentication Status register
+- [DBGBCR\<n\>](AArch32-dbgbcrn.md): Debug Breakpoint Control Registers
+- [DBGBVR\<n\>](AArch32-dbgbvrn.md): Debug Breakpoint Value Registers
+- [DBGBXVR\<n\>](AArch32-dbgbxvrn.md): Debug Breakpoint Extended Value Registers
+- [DBGCLAIMCLR](AArch32-dbgclaimclr.md): Debug CLAIM Tag Clear register
+- [DBGCLAIMSET](AArch32-dbgclaimset.md): Debug CLAIM Tag Set register
+- [DBGDCCINT](AArch32-dbgdccint.md): DCC Interrupt Enable Register
+- [DBGDEVID](AArch32-dbgdevid.md): Debug Device ID register 0
+- [DBGDEVID1](AArch32-dbgdevid1.md): Debug Device ID register 1
+- [DBGDEVID2](AArch32-dbgdevid2.md): Debug Device ID register 2
+- [DBGDIDR](AArch32-dbgdidr.md): Debug ID Register
+- [DBGDRAR](AArch32-dbgdrar.md): Debug ROM Address Register
+- [DBGDSAR](AArch32-dbgdsar.md): Debug Self Address Register
+- [DBGDSCRext](AArch32-dbgdscrext.md): Debug Status and Control Register, External View
+- [DBGDSCRint](AArch32-dbgdscrint.md): Debug Status and Control Register, Internal View
+- [DBGDTRRXext](AArch32-dbgdtrrxext.md): Debug OS Lock Data Transfer Register, Receive, External View
+- [DBGDTRRXint](AArch32-dbgdtrrxint.md): Debug Data Transfer Register, Receive
+- [DBGDTRTXext](AArch32-dbgdtrtxext.md): Debug OS Lock Data Transfer Register, Transmit
+- [DBGDTRTXint](AArch32-dbgdtrtxint.md): Debug Data Transfer Register, Transmit
+- [DBGOSDLR](AArch32-dbgosdlr.md): Debug OS Double Lock Register
+- [DBGOSECCR](AArch32-dbgoseccr.md): Debug OS Lock Exception Catch Control Register
+- [DBGOSLAR](AArch32-dbgoslar.md): Debug OS Lock Access Register
+- [DBGOSLSR](AArch32-dbgoslsr.md): Debug OS Lock Status Register
+- [DBGPRCR](AArch32-dbgprcr.md): Debug Power Control Register
+- [DBGVCR](AArch32-dbgvcr.md): Debug Vector Catch Register
+- [DBGWCR\<n\>](AArch32-dbgwcrn.md): Debug Watchpoint Control Registers
+- [DBGWFAR](AArch32-dbgwfar.md): Debug Watchpoint Fault Address Register
+- [DBGWVR\<n\>](AArch32-dbgwvrn.md): Debug Watchpoint Value Registers
+- [DFAR](AArch32-dfar.md): Data Fault Address Register
+- [DFSR](AArch32-dfsr.md): Data Fault Status Register
+- [DISR](AArch32-disr.md): Deferred Interrupt Status Register
+- [DLR](AArch32-dlr.md): Debug Link Register
+- [DSPSR](AArch32-dspsr.md): Debug Saved Program Status Register
+- [DSPSR2](AArch32-dspsr2.md): Debug Saved Process State Register 2
+- [ELR_hyp](AArch32-elr_hyp.md): Exception Link Register (Hyp mode)
+- [ERRIDR](AArch32-erridr.md): Error Record ID Register
+- [ERRSELR](AArch32-errselr.md): Error Record Select Register
+- [ERXADDR](AArch32-erxaddr.md): Selected Error Record Address Register
+- [ERXADDR2](AArch32-erxaddr2.md): Selected Error Record Address Register 2
+- [ERXCTLR](AArch32-erxctlr.md): Selected Error Record Control Register
+- [ERXCTLR2](AArch32-erxctlr2.md): Selected Error Record Control Register 2
+- [ERXFR](AArch32-erxfr.md): Selected Error Record Feature Register
+- [ERXFR2](AArch32-erxfr2.md): Selected Error Record Feature Register 2
+- [ERXMISC0](AArch32-erxmisc0.md): Selected Error Record Miscellaneous Register 0
+- [ERXMISC1](AArch32-erxmisc1.md): Selected Error Record Miscellaneous Register 1
+- [ERXMISC2](AArch32-erxmisc2.md): Selected Error Record Miscellaneous Register 2
+- [ERXMISC3](AArch32-erxmisc3.md): Selected Error Record Miscellaneous Register 3
+- [ERXMISC4](AArch32-erxmisc4.md): Selected Error Record Miscellaneous Register 4
+- [ERXMISC5](AArch32-erxmisc5.md): Selected Error Record Miscellaneous Register 5
+- [ERXMISC6](AArch32-erxmisc6.md): Selected Error Record Miscellaneous Register 6
+- [ERXMISC7](AArch32-erxmisc7.md): Selected Error Record Miscellaneous Register 7
+- [ERXSTATUS](AArch32-erxstatus.md): Selected Error Record Primary Status Register
+- [FCSEIDR](AArch32-fcseidr.md): FCSE Process ID register
+- [FPEXC](AArch32-fpexc.md): Floating-Point Exception Control register
+- [FPSCR](AArch32-fpscr.md): Floating-Point Status and Control Register
+- [FPSID](AArch32-fpsid.md): Floating-Point System ID register
+- [HACR](AArch32-hacr.md): Hyp Auxiliary Configuration Register
+- [HACTLR](AArch32-hactlr.md): Hyp Auxiliary Control Register
+- [HACTLR2](AArch32-hactlr2.md): Hyp Auxiliary Control Register 2
+- [HADFSR](AArch32-hadfsr.md): Hyp Auxiliary Data Fault Status Register
+- [HAIFSR](AArch32-haifsr.md): Hyp Auxiliary Instruction Fault Status Register
+- [HAMAIR0](AArch32-hamair0.md): Hyp Auxiliary Memory Attribute Indirection Register 0
+- [HAMAIR1](AArch32-hamair1.md): Hyp Auxiliary Memory Attribute Indirection Register 1
+- [HCPTR](AArch32-hcptr.md): Hyp Architectural Feature Trap Register
+- [HCR](AArch32-hcr.md): Hyp Configuration Register
+- [HCR2](AArch32-hcr2.md): Hyp Configuration Register 2
+- [HDCR](AArch32-hdcr.md): Hyp Debug Control Register
+- [HDFAR](AArch32-hdfar.md): Hyp Data Fault Address Register
+- [HIFAR](AArch32-hifar.md): Hyp Instruction Fault Address Register
+- [HMAIR0](AArch32-hmair0.md): Hyp Memory Attribute Indirection Register 0
+- [HMAIR1](AArch32-hmair1.md): Hyp Memory Attribute Indirection Register 1
+- [HPFAR](AArch32-hpfar.md): Hyp IPA Fault Address Register
+- [HRMR](AArch32-hrmr.md): Hyp Reset Management Register
+- [HSCTLR](AArch32-hsctlr.md): Hyp System Control Register
+- [HSR](AArch32-hsr.md): Hyp Syndrome Register
+- [HSTR](AArch32-hstr.md): Hyp System Trap Register
+- [HTCR](AArch32-htcr.md): Hyp Translation Control Register
+- [HTPIDR](AArch32-htpidr.md): Hyp Software Thread ID Register
+- [HTRFCR](AArch32-htrfcr.md): Hyp Trace Filter Control Register
+- [HTTBR](AArch32-httbr.md): Hyp Translation Table Base Register
+- [HVBAR](AArch32-hvbar.md): Hyp Vector Base Address Register
+- [ICC_AP0R\<n\>](AArch32-icc_ap0rn.md): Interrupt Controller Active Priorities Group 0 Registers
+- [ICC_AP1R\<n\>](AArch32-icc_ap1rn.md): Interrupt Controller Active Priorities Group 1 Registers
+- [ICC_ASGI1R](AArch32-icc_asgi1r.md): Interrupt Controller Alias Software Generated Interrupt Group 1 Register
+- [ICC_BPR0](AArch32-icc_bpr0.md): Interrupt Controller Binary Point Register 0
+- [ICC_BPR1](AArch32-icc_bpr1.md): Interrupt Controller Binary Point Register 1
+- [ICC_CTLR](AArch32-icc_ctlr.md): Interrupt Controller Control Register
+- [ICC_DIR](AArch32-icc_dir.md): Interrupt Controller Deactivate Interrupt Register
+- [ICC_EOIR0](AArch32-icc_eoir0.md): Interrupt Controller End Of Interrupt Register 0
+- [ICC_EOIR1](AArch32-icc_eoir1.md): Interrupt Controller End Of Interrupt Register 1
+- [ICC_HPPIR0](AArch32-icc_hppir0.md): Interrupt Controller Highest Priority Pending Interrupt Register 0
+- [ICC_HPPIR1](AArch32-icc_hppir1.md): Interrupt Controller Highest Priority Pending Interrupt Register 1
+- [ICC_HSRE](AArch32-icc_hsre.md): Interrupt Controller Hyp System Register Enable register
+- [ICC_IAR0](AArch32-icc_iar0.md): Interrupt Controller Interrupt Acknowledge Register 0
+- [ICC_IAR1](AArch32-icc_iar1.md): Interrupt Controller Interrupt Acknowledge Register 1
+- [ICC_IGRPEN0](AArch32-icc_igrpen0.md): Interrupt Controller Interrupt Group 0 Enable register
+- [ICC_IGRPEN1](AArch32-icc_igrpen1.md): Interrupt Controller Interrupt Group 1 Enable register
+- [ICC_MCTLR](AArch32-icc_mctlr.md): Interrupt Controller Monitor Control Register
+- [ICC_MGRPEN1](AArch32-icc_mgrpen1.md): Interrupt Controller Monitor Interrupt Group 1 Enable register
+- [ICC_MSRE](AArch32-icc_msre.md): Interrupt Controller Monitor System Register Enable register
+- [ICC_PMR](AArch32-icc_pmr.md): Interrupt Controller Interrupt Priority Mask Register
+- [ICC_RPR](AArch32-icc_rpr.md): Interrupt Controller Running Priority Register
+- [ICC_SGI0R](AArch32-icc_sgi0r.md): Interrupt Controller Software Generated Interrupt Group 0 Register
+- [ICC_SGI1R](AArch32-icc_sgi1r.md): Interrupt Controller Software Generated Interrupt Group 1 Register
+- [ICC_SRE](AArch32-icc_sre.md): Interrupt Controller System Register Enable register
+- [ICH_AP0R\<n\>](AArch32-ich_ap0rn.md): Interrupt Controller Hyp Active Priorities Group 0 Registers
+- [ICH_AP1R\<n\>](AArch32-ich_ap1rn.md): Interrupt Controller Hyp Active Priorities Group 1 Registers
+- [ICH_EISR](AArch32-ich_eisr.md): Interrupt Controller End of Interrupt Status Register
+- [ICH_ELRSR](AArch32-ich_elrsr.md): Interrupt Controller Empty List Register Status Register
+- [ICH_HCR](AArch32-ich_hcr.md): Interrupt Controller Hyp Control Register
+- [ICH_LR\<n\>](AArch32-ich_lrn.md): Interrupt Controller List Registers
+- [ICH_LRC\<n\>](AArch32-ich_lrcn.md): Interrupt Controller List Registers
+- [ICH_MISR](AArch32-ich_misr.md): Interrupt Controller Maintenance Interrupt State Register
+- [ICH_VMCR](AArch32-ich_vmcr.md): Interrupt Controller Virtual Machine Control Register
+- [ICH_VTR](AArch32-ich_vtr.md): Interrupt Controller VGIC Type Register
+- [ICV_AP0R\<n\>](AArch32-icv_ap0rn.md): Interrupt Controller Virtual Active Priorities Group 0 Registers
+- [ICV_AP1R\<n\>](AArch32-icv_ap1rn.md): Interrupt Controller Virtual Active Priorities Group 1 Registers
+- [ICV_BPR0](AArch32-icv_bpr0.md): Interrupt Controller Virtual Binary Point Register 0
+- [ICV_BPR1](AArch32-icv_bpr1.md): Interrupt Controller Virtual Binary Point Register 1
+- [ICV_CTLR](AArch32-icv_ctlr.md): Interrupt Controller Virtual Control Register
+- [ICV_DIR](AArch32-icv_dir.md): Interrupt Controller Deactivate Virtual Interrupt Register
+- [ICV_EOIR0](AArch32-icv_eoir0.md): Interrupt Controller Virtual End Of Interrupt Register 0
+- [ICV_EOIR1](AArch32-icv_eoir1.md): Interrupt Controller Virtual End Of Interrupt Register 1
+- [ICV_HPPIR0](AArch32-icv_hppir0.md): Interrupt Controller Virtual Highest Priority Pending Interrupt Register 0
+- [ICV_HPPIR1](AArch32-icv_hppir1.md): Interrupt Controller Virtual Highest Priority Pending Interrupt Register 1
+- [ICV_IAR0](AArch32-icv_iar0.md): Interrupt Controller Virtual Interrupt Acknowledge Register 0
+- [ICV_IAR1](AArch32-icv_iar1.md): Interrupt Controller Virtual Interrupt Acknowledge Register 1
+- [ICV_IGRPEN0](AArch32-icv_igrpen0.md): Interrupt Controller Virtual Interrupt Group 0 Enable register
+- [ICV_IGRPEN1](AArch32-icv_igrpen1.md): Interrupt Controller Virtual Interrupt Group 1 Enable register
+- [ICV_PMR](AArch32-icv_pmr.md): Interrupt Controller Virtual Interrupt Priority Mask Register
+- [ICV_RPR](AArch32-icv_rpr.md): Interrupt Controller Virtual Running Priority Register
+- [ID_AFR0](AArch32-id_afr0.md): Auxiliary Feature Register 0
+- [ID_DFR0](AArch32-id_dfr0.md): Debug Feature Register 0
+- [ID_DFR1](AArch32-id_dfr1.md): Debug Feature Register 1
+- [ID_ISAR0](AArch32-id_isar0.md): Instruction Set Attribute Register 0
+- [ID_ISAR1](AArch32-id_isar1.md): Instruction Set Attribute Register 1
+- [ID_ISAR2](AArch32-id_isar2.md): Instruction Set Attribute Register 2
+- [ID_ISAR3](AArch32-id_isar3.md): Instruction Set Attribute Register 3
+- [ID_ISAR4](AArch32-id_isar4.md): Instruction Set Attribute Register 4
+- [ID_ISAR5](AArch32-id_isar5.md): Instruction Set Attribute Register 5
+- [ID_ISAR6](AArch32-id_isar6.md): Instruction Set Attribute Register 6
+- [ID_MMFR0](AArch32-id_mmfr0.md): Memory Model Feature Register 0
+- [ID_MMFR1](AArch32-id_mmfr1.md): Memory Model Feature Register 1
+- [ID_MMFR2](AArch32-id_mmfr2.md): Memory Model Feature Register 2
+- [ID_MMFR3](AArch32-id_mmfr3.md): Memory Model Feature Register 3
+- [ID_MMFR4](AArch32-id_mmfr4.md): Memory Model Feature Register 4
+- [ID_MMFR5](AArch32-id_mmfr5.md): Memory Model Feature Register 5
+- [ID_PFR0](AArch32-id_pfr0.md): Processor Feature Register 0
+- [ID_PFR1](AArch32-id_pfr1.md): Processor Feature Register 1
+- [ID_PFR2](AArch32-id_pfr2.md): Processor Feature Register 2
+- [IFAR](AArch32-ifar.md): Instruction Fault Address Register
+- [IFSR](AArch32-ifsr.md): Instruction Fault Status Register
+- [ISR](AArch32-isr.md): Interrupt Status Register
+- [JIDR](AArch32-jidr.md): Jazelle ID Register
+- [JMCR](AArch32-jmcr.md): Jazelle Main Configuration Register
+- [JOSCR](AArch32-joscr.md): Jazelle OS Control Register
+- [MAIR0](AArch32-mair0.md): Memory Attribute Indirection Register 0
+- [MAIR1](AArch32-mair1.md): Memory Attribute Indirection Register 1
+- [MIDR](AArch32-midr.md): Main ID Register
+- [MPIDR](AArch32-mpidr.md): Multiprocessor Affinity Register
+- [MVBAR](AArch32-mvbar.md): Monitor Vector Base Address Register
+- [MVFR0](AArch32-mvfr0.md): Media and VFP Feature Register 0
+- [MVFR1](AArch32-mvfr1.md): Media and VFP Feature Register 1
+- [MVFR2](AArch32-mvfr2.md): Media and VFP Feature Register 2
+- [NMRR](AArch32-nmrr.md): Normal Memory Remap Register
+- [NSACR](AArch32-nsacr.md): Non-Secure Access Control Register
+- [PAR](AArch32-par.md): Physical Address Register
+- [PMCCFILTR](AArch32-pmccfiltr.md): Performance Monitors Cycle Count Filter Register
+- [PMCCNTR](AArch32-pmccntr.md): Performance Monitors Cycle Count Register
+- [PMCEID0](AArch32-pmceid0.md): Performance Monitors Common Event Identification register 0
+- [PMCEID1](AArch32-pmceid1.md): Performance Monitors Common Event Identification register 1
+- [PMCEID2](AArch32-pmceid2.md): Performance Monitors Common Event Identification register 2
+- [PMCEID3](AArch32-pmceid3.md): Performance Monitors Common Event Identification register 3
+- [PMCNTENCLR](AArch32-pmcntenclr.md): Performance Monitors Count Enable Clear register
+- [PMCNTENSET](AArch32-pmcntenset.md): Performance Monitors Count Enable Set register
+- [PMCR](AArch32-pmcr.md): Performance Monitors Control Register
+- [PMEVCNTR\<n\>](AArch32-pmevcntrn.md): Performance Monitors Event Count Registers
+- [PMEVTYPER\<n\>](AArch32-pmevtypern.md): Performance Monitors Event Type Registers
+- [PMINTENCLR](AArch32-pmintenclr.md): Performance Monitors Interrupt Enable Clear register
+- [PMINTENSET](AArch32-pmintenset.md): Performance Monitors Interrupt Enable Set register
+- [PMMIR](AArch32-pmmir.md): Performance Monitors Machine Identification Register
+- [PMOVSR](AArch32-pmovsr.md): Performance Monitors Overflow Flag Status Register
+- [PMOVSSET](AArch32-pmovsset.md): Performance Monitors Overflow Flag Status Set register
+- [PMSELR](AArch32-pmselr.md): Performance Monitors Event Counter Selection Register
+- [PMSWINC](AArch32-pmswinc.md): Performance Monitors Software Increment register
+- [PMUSERENR](AArch32-pmuserenr.md): Performance Monitors User Enable Register
+- [PMXEVCNTR](AArch32-pmxevcntr.md): Performance Monitors Selected Event Count Register
+- [PMXEVTYPER](AArch32-pmxevtyper.md): Performance Monitors Selected Event Type Register
+- [PRRR](AArch32-prrr.md): Primary Region Remap Register
+- [REVIDR](AArch32-revidr.md): Revision ID Register
+- [RMR](AArch32-rmr.md): Reset Management Register
+- [RVBAR](AArch32-rvbar.md): Reset Vector Base Address Register
+- [SCR](AArch32-scr.md): Secure Configuration Register
+- [SCTLR](AArch32-sctlr.md): System Control Register
+- [SDCR](AArch32-sdcr.md): Secure Debug Control Register
+- [SDER](AArch32-sder.md): Secure Debug Enable Register
+- [SPSR](AArch32-spsr.md): Saved Program Status Register
+- [SPSR_abt](AArch32-spsr_abt.md): Saved Program Status Register (Abort mode)
+- [SPSR_fiq](AArch32-spsr_fiq.md): Saved Program Status Register (FIQ mode)
+- [SPSR_hyp](AArch32-spsr_hyp.md): Saved Program Status Register (Hyp mode)
+- [SPSR_irq](AArch32-spsr_irq.md): Saved Program Status Register (IRQ mode)
+- [SPSR_mon](AArch32-spsr_mon.md): Saved Program Status Register (Monitor mode)
+- [SPSR_svc](AArch32-spsr_svc.md): Saved Program Status Register (Supervisor mode)
+- [SPSR_und](AArch32-spsr_und.md): Saved Program Status Register (Undefined mode)
+- [TCMTR](AArch32-tcmtr.md): TCM Type Register
+- [TLBTR](AArch32-tlbtr.md): TLB Type Register
+- [TPIDRPRW](AArch32-tpidrprw.md): PL1 Software Thread ID Register
+- [TPIDRURO](AArch32-tpidruro.md): PL0 Read-Only Software Thread ID Register
+- [TPIDRURW](AArch32-tpidrurw.md): PL0 Read/Write Software Thread ID Register
+- [TRFCR](AArch32-trfcr.md): Trace Filter Control Register
+- [TTBCR](AArch32-ttbcr.md): Translation Table Base Control Register
+- [TTBCR2](AArch32-ttbcr2.md): Translation Table Base Control Register 2
+- [TTBR0](AArch32-ttbr0.md): Translation Table Base Register 0
+- [TTBR1](AArch32-ttbr1.md): Translation Table Base Register 1
+- [VBAR](AArch32-vbar.md): Vector Base Address Register
+- [VDFSR](AArch32-vdfsr.md): Virtual SError Exception Syndrome Register
+- [VDISR](AArch32-vdisr.md): Virtual Deferred Interrupt Status Register
+- [VMPIDR](AArch32-vmpidr.md): Virtualization Multiprocessor ID Register
+- [VPIDR](AArch32-vpidr.md): Virtualization Processor ID Register
+- [VTCR](AArch32-vtcr.md): Virtualization Translation Control Register
+- [VTTBR](AArch32-vttbr.md): Virtualization Translation Table Base Register

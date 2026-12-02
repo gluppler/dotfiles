@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GICD_ICPENDR&lt;n&gt;, n = 0 - 31 — Interrupt Clear-Pending Registers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="ext-gicd_icfgrne.html">← previous</a><a href="ext-gicd_icpendrne.html">next →</a></header>
+<main>
+<h1>GICD_ICPENDR&lt;n&gt;, n = 0 - 31 — Interrupt Clear-Pending Registers</h1>
+
+<p>Removes the pending state from the corresponding interrupt.</p><h3 id="configuration">Configuration</h3><p>These registers are available in all GIC configurations. If <a href="ext-gicd_ctlr.html">GICD_CTLR</a>.DS==0, these registers are Common.</p><p>The number of implemented <a href="ext-gicd_icpendrn.html">GICD_ICPENDR&lt;n&gt;</a> registers is (<a href="ext-gicd_typer.html">GICD_TYPER</a>.ITLinesNumber+1). Registers are numbered from 0.</p><p>GICD_ICPENDR0 is Banked for each connected PE with <a href="ext-gicr_typer.html">GICR_TYPER</a>.Processor_Number &lt; 8.</p><p>Accessing GICD_ICPENDR0 from a PE with <a href="ext-gicr_typer.html">GICR_TYPER</a>.Processor_Number &gt; 7 is <strong>CONSTRAINED UNPREDICTABLE</strong>:</p><ul><li>Register is RAZ/WI.</li><li>An <strong>UNKNOWN</strong> banked copy of the register is accessed.</li></ul><h3 id="attributes">Attributes</h3><p>GICD_ICPENDR&lt;n&gt; is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31]</code></td><td>Clear_pending_bit31</td></tr><tr><td><code>[30]</code></td><td>Clear_pending_bit30</td></tr><tr><td><code>[29]</code></td><td>Clear_pending_bit29</td></tr><tr><td><code>[28]</code></td><td>Clear_pending_bit28</td></tr><tr><td><code>[27]</code></td><td>Clear_pending_bit27</td></tr><tr><td><code>[26]</code></td><td>Clear_pending_bit26</td></tr><tr><td><code>[25]</code></td><td>Clear_pending_bit25</td></tr><tr><td><code>[24]</code></td><td>Clear_pending_bit24</td></tr><tr><td><code>[23]</code></td><td>Clear_pending_bit23</td></tr><tr><td><code>[22]</code></td><td>Clear_pending_bit22</td></tr><tr><td><code>[21]</code></td><td>Clear_pending_bit21</td></tr><tr><td><code>[20]</code></td><td>Clear_pending_bit20</td></tr><tr><td><code>[19]</code></td><td>Clear_pending_bit19</td></tr><tr><td><code>[18]</code></td><td>Clear_pending_bit18</td></tr><tr><td><code>[17]</code></td><td>Clear_pending_bit17</td></tr><tr><td><code>[16]</code></td><td>Clear_pending_bit16</td></tr><tr><td><code>[15]</code></td><td>Clear_pending_bit15</td></tr><tr><td><code>[14]</code></td><td>Clear_pending_bit14</td></tr><tr><td><code>[13]</code></td><td>Clear_pending_bit13</td></tr><tr><td><code>[12]</code></td><td>Clear_pending_bit12</td></tr><tr><td><code>[11]</code></td><td>Clear_pending_bit11</td></tr><tr><td><code>[10]</code></td><td>Clear_pending_bit10</td></tr><tr><td><code>[9]</code></td><td>Clear_pending_bit9</td></tr><tr><td><code>[8]</code></td><td>Clear_pending_bit8</td></tr><tr><td><code>[7]</code></td><td>Clear_pending_bit7</td></tr><tr><td><code>[6]</code></td><td>Clear_pending_bit6</td></tr><tr><td><code>[5]</code></td><td>Clear_pending_bit5</td></tr><tr><td><code>[4]</code></td><td>Clear_pending_bit4</td></tr><tr><td><code>[3]</code></td><td>Clear_pending_bit3</td></tr><tr><td><code>[2]</code></td><td>Clear_pending_bit2</td></tr><tr><td><code>[1]</code></td><td>Clear_pending_bit1</td></tr><tr><td><code>[0]</code></td><td>Clear_pending_bit0</td></tr></tbody></table></div><h4 id="clear-pending-bit-x-bit-x-for-x-31-to-0">Clear_pending_bit&lt;x&gt;, bit [x], for x = 31 to 0</h4><p>For SPIs and PPIs, removes the pending state from interrupt number 32n + x. Reads and writes have the following behavior:</p><div class="wide"><table><thead><tr><th>Clear_pending_bit&lt;x&gt;</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>If read, indicates that the corresponding interrupt is not pending on any PE.<br/>If written, has no effect.</td></tr><tr><td>0b1</td><td>If read, indicates that the corresponding interrupt is pending, or active and pending.<br/>If written, changes the state of the corresponding interrupt from pending to inactive, or from active and pending to active. This has no effect in the following cases:<br/>• If the interrupt is an SGI. In this case, the write is ignored. The pending state of an SGI can be cleared using <a href="ext-gicd_cpendsgirn.html">GICD_CPENDSGIR&lt;n&gt;</a>.<br/>• If the interrupt is not pending and is not active and pending.<br/>• If the interrupt is a level-sensitive interrupt that is pending or active and pending for a reason other than a write to <a href="ext-gicd_ispendrn.html">GICD_ISPENDR&lt;n&gt;</a>. In this case, if the interrupt signal continues to be asserted, the interrupt remains pending or active and pending.</td></tr></tbody></table></div><p>The reset behavior of this field is:</p><ul><li>On a GIC reset, this field resets to the expression <code>0x00000000</code>.</li></ul><h4 id="additional-information">Additional information</h4><p>For INTID m, when DIV and MOD are the integer division and modulo operations:</p><ul><li>The corresponding GICD_ICPENDR&lt;n&gt; number, n, is given by n = m DIV 32.</li><li>The offset of the required GICD_ICPENDR is (<code>0x200</code> + (4*n)).</li><li>The bit number of the required group modifier bit in this register is m MOD 32.</li></ul><h2 id="accessing-gicd-icpendr-n">Accessing GICD_ICPENDR&lt;n&gt;</h2><p>Clear-pending bits for SGIs are RO/WI.</p><p>When affinity routing is enabled for the Security state of an interrupt:</p><ul><li>Bits corresponding to SGIs and PPIs are RAZ/WI, and equivalent functionality for SGIs and PPIs is provided by <a href="ext-gicr_icpendr0.html">GICR_ICPENDR0</a>.</li><li>Bits corresponding to Group 0 and Group 1 Secure interrupts can only be cleared by Secure accesses.</li></ul><p>Bits corresponding to unimplemented interrupts are RAZ/WI.</p><p>If <a href="ext-gicd_ctlr.html">GICD_CTLR</a>.DS==0, unless the <a href="ext-gicd_nsacrn.html">GICD_NSACR&lt;n&gt;</a> registers permit Non-secure software to control Group 0 and Secure Group 1 interrupts, any bits that correspond to Group 0 or Secure Group 1 interrupts are accessible only by Secure accesses and are RAZ/WI to Non-secure accesses.</p><h4 id="gicd-icpendr-n-can-be-accessed-through-the-memory-mapped-interfaces">GICD_ICPENDR&lt;n&gt; can be accessed through the memory-mapped interfaces</h4><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>GIC Distributor</td><td>Dist_base</td><td><code>0x0280</code> + (4 * n)</td><td>GICD_ICPENDR&lt;n&gt;</td></tr></tbody></table></div><p>Accesses to this register are <strong>RW</strong>.</p>
+<nav class="pager"><a href="ext-gicd_icfgrne.html">← GICD_ICFGR&lt;n&gt;E, n = 0 - 63 — Interrupt Configuration Registers (Extended SPI Range)</a><a href="ext-gicd_icpendrne.html">GICD_ICPENDR&lt;n&gt;E, n = 0 - 31 — Interrupt Clear-Pending Registers (Extended SPI range) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

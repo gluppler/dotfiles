@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>CNTFRQ — Counter-timer Frequency</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="ext-cntfidn.html">← previous</a><a href="ext-cntid.html">next →</a></header>
+<main>
+<h1>CNTFRQ — Counter-timer Frequency</h1>
+
+<p>This register is provided so that software can discover the effective frequency of the system counter. The instance of the register in the CNTCTLBase frame must be programmed with this value as part of system initialization. The value of the register is not interpreted by hardware.</p><h3 id="configuration">Configuration</h3><p>It is <strong>IMPLEMENTATION DEFINED</strong> whether CNTFRQ is implemented in the Core power domain or in the Debug power domain.</p><p>For more information see 'Power and reset domains for the system level implementation of the Generic Timer'.</p><h3 id="attributes">Attributes</h3><p>CNTFRQ is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:0]</code></td><td><a href="#clockfreq-bits-31-0">ClockFreq</a></td></tr></tbody></table></div><h4 id="clockfreq-bits-31-0">ClockFreq, bits [31:0]</h4><p>Clock frequency. Indicates the effective frequency of the system counter, in Hz.</p><p>The reset behavior of this field is:</p><ul><li>On a Timer reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="accessing-cntfrq">Accessing CNTFRQ</h2><p>CNTFRQ must be implemented as an RW register in the CNTCTLBase frame.</p><p>In a system that supports the Realm Management Extension, the instance of the register in the CNTCTLBase frame is accessible as follows:</p><ul><li>For Root accesses, it is <strong>IMPLEMENTATION DEFINED</strong> whether accesses to the register are permitted or behave as <strong>RES0</strong>.</li><li>For Realm accesses, this register behaves as <strong>RES0</strong>.</li></ul><p>In a system that recognizes two Security states, the instance of the register in the CNTCTLBase frame is only accessible by Secure accesses.</p><p>CNTFRQ can be implemented as a RO register in any implemented CNTBaseN frame, and in the corresponding CNTEL0BaseN frame.</p><p>'CNTCTLBase status and control fields for the CNTBaseN and CNTEL0BaseN frames' describes the status fields that identify whether a CNTBaseN frame is implemented, and for an implemented frame:</p><ul><li>Whether the CNTBaseN frame has virtual timer capability.</li><li>Whether the corresponding CNTEL0BaseN frame is implemented.</li><li>For an implementation that supports the Realm Management Extension, whether the CNTBaseN frame, and any corresponding CNTEL0BaseN frame, is accessible by Root and Realm accesses.</li><li>For an implementation that recognizes two Security states, whether the CNTBaseN frame, and any corresponding CNTEL0BaseN frame, is accessible by Non-secure accesses. The CNTBaseN frame is always accessible by Secure accesses.</li></ul><p>For an implemented CNTBaseN frame:</p><ul><li>CNTFRQ is accessible in that frame, as a RO register, if the value of <a href="ext-cntacrn.html">CNTACR&lt;n&gt;</a>.RFRQ is 1.</li><li>Otherwise, the CNTFRQ address in that frame is RAZ/WI.</li></ul><p>For an implemented CNTEL0BaseN frame:</p><ul><li>CNTFRQ is accessible as a RO register in that frame if both:<ul><li>CNTFRQ is accessible in the corresponding CNTBaseN frame.</li><li>Either the value of <a href="ext-cntel0acr.html">CNTEL0ACR</a>.EL0VCTEN is 1 or the value of <a href="ext-cntel0acr.html">CNTEL0ACR</a>.EL0PCTEN is 1.</li></ul></li><li>Otherwise, the CNTFRQ address in that frame is RAZ/WI.</li></ul><h4 id="cntfrq-can-be-accessed-through-the-memory-mapped-interfaces">CNTFRQ can be accessed through the memory-mapped interfaces</h4><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>Timer</td><td>CNTBaseN</td><td><code>0x010</code></td><td>CNTFRQ</td></tr></tbody></table></div><p>Accesses to this register are <strong>RO</strong>.</p><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>Timer</td><td>CNTEL0BaseN</td><td><code>0x010</code></td><td>CNTFRQ</td></tr></tbody></table></div><p>Accesses to this register are <strong>RO</strong>.</p><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>Timer</td><td>CNTCTLBase</td><td><code>0x000</code></td><td>CNTFRQ</td></tr></tbody></table></div><p>Accesses to this register are <strong>RO</strong>.</p>
+<nav class="pager"><a href="ext-cntfidn.html">← CNTFID&lt;n&gt;, n = 1 - 1003 — Counter Frequency IDs, n &gt; 0</a><a href="ext-cntid.html">CNTID — Counter Identification Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

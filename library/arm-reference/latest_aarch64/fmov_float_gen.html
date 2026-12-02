@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FMOV (general) — Floating-point move to or from general-purpose register without conversion</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="fpsimdindex.html">SIMD&amp;FP instructions</a><span class="grow"></span><a href="fmmla_advsimd_fp16fp32.html">← previous</a><a href="fmov_float.html">next →</a></header>
+<main>
+<h1>FMOV (general) — Floating-point move to or from general-purpose register without conversion</h1>
+<ul class="toc"><li><a href="#assembler-symbols">Assembler Symbols</a></li><li><a href="#operation">Operation</a></li><li><a href="#operational-information">Operational information</a></li></ul>
+<p>This instruction transfers the contents of a SIMD&amp;FP register to a general-purpose register, or the contents of a general-purpose register to a SIMD&amp;FP register.</p><p>Depending on the settings in the CPACR_EL1, CPTR_EL2, and CPTR_EL3 registers, and the current Security state and Exception level, an attempt to execute the instruction might be trapped.</p><div class="wide"><table><thead><tr><th>31</th><th>30</th><th>29</th><th>28..24</th><th>23..22</th><th>21</th><th>20..19</th><th>18..16</th><th>15..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>sf</td><td>0</td><td>0 (S)</td><td>11110</td><td>ftype</td><td>1</td><td>0x (rmode)</td><td>11x (opcode)</td><td>000000</td><td>Rn</td><td>Rd</td></tr></tbody></table></div><h4 id="half-precision-to-32-bit-encoding-feat-fp16-sf-0-ftype-11-rmode-00-opcode-110">Half-precision to 32-bit encoding (FEAT_FP16) (sf == 0 &amp;&amp; ftype == 11 &amp;&amp; rmode == 00 &amp;&amp; opcode == 110)</h4><pre class="asm"><code>FMOV &lt;Wd&gt;, &lt;Hn&gt;</code></pre><h4 id="half-precision-to-64-bit-encoding-feat-fp16-sf-1-ftype-11-rmode-00-opcode-110">Half-precision to 64-bit encoding (FEAT_FP16) (sf == 1 &amp;&amp; ftype == 11 &amp;&amp; rmode == 00 &amp;&amp; opcode == 110)</h4><pre class="asm"><code>FMOV &lt;Xd&gt;, &lt;Hn&gt;</code></pre><h4 id="32-bit-to-half-precision-encoding-feat-fp16-sf-0-ftype-11-rmode-00-opcode-111">32-bit to half-precision encoding (FEAT_FP16) (sf == 0 &amp;&amp; ftype == 11 &amp;&amp; rmode == 00 &amp;&amp; opcode == 111)</h4><pre class="asm"><code>FMOV &lt;Hd&gt;, &lt;Wn&gt;</code></pre><h4 id="32-bit-to-single-precision-encoding-feat-fp-sf-0-ftype-00-rmode-00-opcode-111">32-bit to single-precision encoding (FEAT_FP) (sf == 0 &amp;&amp; ftype == 00 &amp;&amp; rmode == 00 &amp;&amp; opcode == 111)</h4><pre class="asm"><code>FMOV &lt;Sd&gt;, &lt;Wn&gt;</code></pre><h4 id="single-precision-to-32-bit-encoding-feat-fp-sf-0-ftype-00-rmode-00-opcode-110">Single-precision to 32-bit encoding (FEAT_FP) (sf == 0 &amp;&amp; ftype == 00 &amp;&amp; rmode == 00 &amp;&amp; opcode == 110)</h4><pre class="asm"><code>FMOV &lt;Wd&gt;, &lt;Sn&gt;</code></pre><h4 id="64-bit-to-half-precision-encoding-feat-fp16-sf-1-ftype-11-rmode-00-opcode-111">64-bit to half-precision encoding (FEAT_FP16) (sf == 1 &amp;&amp; ftype == 11 &amp;&amp; rmode == 00 &amp;&amp; opcode == 111)</h4><pre class="asm"><code>FMOV &lt;Hd&gt;, &lt;Xn&gt;</code></pre><h4 id="64-bit-to-double-precision-encoding-feat-fp-sf-1-ftype-01-rmode-00-opcode-111">64-bit to double-precision encoding (FEAT_FP) (sf == 1 &amp;&amp; ftype == 01 &amp;&amp; rmode == 00 &amp;&amp; opcode == 111)</h4><pre class="asm"><code>FMOV &lt;Dd&gt;, &lt;Xn&gt;</code></pre><h4 id="64-bit-to-top-half-of-128-bit-encoding-feat-fp-sf-1-ftype-10-rmode-01-opcode-111">64-bit to top half of 128-bit encoding (FEAT_FP) (sf == 1 &amp;&amp; ftype == 10 &amp;&amp; rmode == 01 &amp;&amp; opcode == 111)</h4><pre class="asm"><code>FMOV &lt;Vd&gt;.D[1], &lt;Xn&gt;</code></pre><h4 id="double-precision-to-64-bit-encoding-feat-fp-sf-1-ftype-01-rmode-00-opcode-110">Double-precision to 64-bit encoding (FEAT_FP) (sf == 1 &amp;&amp; ftype == 01 &amp;&amp; rmode == 00 &amp;&amp; opcode == 110)</h4><pre class="asm"><code>FMOV &lt;Xd&gt;, &lt;Dn&gt;</code></pre><h4 id="top-half-of-128-bit-to-64-bit-encoding-feat-fp-sf-1-ftype-10-rmode-01-opcode-110">Top half of 128-bit to 64-bit encoding (FEAT_FP) (sf == 1 &amp;&amp; ftype == 10 &amp;&amp; rmode == 01 &amp;&amp; opcode == 110)</h4><pre class="asm"><code>FMOV &lt;Xd&gt;, &lt;Vn&gt;.D[1]</code></pre><h4 id="decode-all-encodings">Decode (all encodings)</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_FP) then EndOfDecode(Decode_UNDEF); end;
+if ftype == '10' &amp;&amp; opcode[2:1]::rmode != '11 01' then EndOfDecode(Decode_UNDEF); end;
+if ftype == '11' &amp;&amp; !IsFeatureImplemented(FEAT_FP16) then EndOfDecode(Decode_UNDEF); end;
+
+let d : integer{} = UInt(Rd);
+let n : integer{} = UInt(Rn);
+
+let intsize : integer{} = 32 &lt;&lt; UInt(sf);
+let fltsize : integer{} = if ftype == '10' then 64 else (8 &lt;&lt; UInt(ftype XOR '10'));
+let part : integer = UInt(rmode[0]);
+var op : FPConvOp;
+
+case opcode[2:1]::rmode of
+    when '11 00' =&gt;        // FMOV
+        if fltsize != 16 &amp;&amp; fltsize != intsize then EndOfDecode(Decode_UNDEF); end;
+        op = if opcode[0] == '1' then FPConvOp_MOV_ItoF else FPConvOp_MOV_FtoI;
+    when '11 01' =&gt;        // FMOV D[1]
+        if intsize != 64 || ftype != '10' then EndOfDecode(Decode_UNDEF); end;
+        op = if opcode[0] == '1' then FPConvOp_MOV_ItoF else FPConvOp_MOV_FtoI;
+    otherwise =&gt;
+        unreachable;
+end;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Wd&gt;</code></strong>: Is the 32-bit name of the general-purpose destination register, encoded in the "Rd" field.</li><li><strong><code>&lt;Hn&gt;</code></strong>: Is the 16-bit name of the SIMD&amp;FP source register, encoded in the "Rn" field.</li><li><strong><code>&lt;Xd&gt;</code></strong>: Is the 64-bit name of the general-purpose destination register, encoded in the "Rd" field.</li><li><strong><code>&lt;Hd&gt;</code></strong>: Is the 16-bit name of the SIMD&amp;FP destination register, encoded in the "Rd" field.</li><li><strong><code>&lt;Wn&gt;</code></strong>: Is the 32-bit name of the general-purpose source register, encoded in the "Rn" field.</li><li><strong><code>&lt;Sd&gt;</code></strong>: Is the 32-bit name of the SIMD&amp;FP destination register, encoded in the "Rd" field.</li><li><strong><code>&lt;Sn&gt;</code></strong>: Is the 32-bit name of the SIMD&amp;FP source register, encoded in the "Rn" field.</li><li><strong><code>&lt;Xn&gt;</code></strong>: Is the 64-bit name of the general-purpose source register, encoded in the "Rn" field.</li><li><strong><code>&lt;Dd&gt;</code></strong>: Is the 64-bit name of the SIMD&amp;FP destination register, encoded in the "Rd" field.</li><li><strong><code>&lt;Vd&gt;</code></strong>: Is the name of the SIMD&amp;FP destination register, encoded in the "Rd" field.</li><li><strong><code>&lt;Dn&gt;</code></strong>: Is the 64-bit name of the SIMD&amp;FP source register, encoded in the "Rn" field.</li><li><strong><code>&lt;Vn&gt;</code></strong>: Is the name of the SIMD&amp;FP source register, encoded in the "Rn" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>AArch64_CheckFPEnabled();
+
+var fltval : bits(fltsize);
+var intval : bits(intsize);
+
+case op of
+    when FPConvOp_MOV_FtoI =&gt;
+        fltval = Vpart{fltsize}(n, part);
+        X{intsize}(d) = ZeroExtend{intsize}(fltval);
+    when FPConvOp_MOV_ItoF =&gt;
+        intval = X{intsize}(n);
+        Vpart{fltsize}(d, part) = intval[fltsize-1:0];
+    otherwise =&gt;
+        unreachable;
+end;</code></pre><h2 id="operational-information">Operational information</h2><p>If FEAT_SME is implemented and the PE is in Streaming SVE mode, then any subsequent instruction that is dependent on the general-purpose register written by this instruction might be significantly delayed.</p>
+<nav class="pager"><a href="fmmla_advsimd_fp16fp32.html">← FMMLA (widening, half-precision to single-precision) — Half-precision matrix multiply-accumulate to single-precision</a><a href="fmov_float.html">FMOV (register) — Floating-point move register without conversion →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

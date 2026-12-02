@@ -1,0 +1,72 @@
+# SUBPT (predicated) — Subtract checked pointer vectors (predicated)
+
+[Archive index](../README.md) · [SVE instructions](sveindex.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/subpt_z_p_zz.html)
+
+This instruction subtracts, with pointer check, Active elements of the second source vector from corresponding elements of the first source vector and destructively places the results in the corresponding elements of the first source vector. Inactive elements in the destination vector register remain unmodified.
+
+This instruction is illegal when executed in Streaming SVE mode, unless FEAT_SME_FA64 is implemented and enabled.
+
+### SVE2 class (FEAT_SVE && FEAT_CPA)
+
+| 31..29 | 28..25 | 24 | 23..22 | 21 | 20..19 | 18..16 | 15..13 | 12..10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 000 | 0010 | 0 | 11 (size) | 0 | 00 | 101 (opc) | 000 | Pg | Zm | Zdn |
+
+#### Encoding
+
+```asm
+SUBPT <Zdn>.D, <Pg>/M, <Zdn>.D, <Zm>.D
+```
+
+#### Decode
+
+```asl
+if !IsFeatureImplemented(FEAT_SVE) || !IsFeatureImplemented(FEAT_CPA) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let g : integer =  UInt(Pg);
+let dn : integer = UInt(Zdn);
+let m : integer =  UInt(Zm);
+```
+
+## Assembler Symbols
+
+- **`<Zdn>`**: Is the name of the first source and destination scalable vector register, encoded in the "Zdn" field.
+- **`<Pg>`**: Is the name of the governing scalable predicate register P0-P7, encoded in the "Pg" field.
+- **`<Zm>`**: Is the name of the second source scalable vector register, encoded in the "Zm" field.
+
+## Operation
+
+```asl
+CheckNonStreamingSVEEnabled();
+let VL : integer{} = CurrentVL();
+let PL : integer{} = VL DIV 8;
+let elements : integer = VL DIV 64;
+let mask : bits(PL) = P{}(g);
+let operand1 : bits(VL) = Z{}(dn);
+let operand2 : bits(VL) = if AnyActiveElement{PL}(mask, 64) then Z{VL}(m) else Zeros{VL};
+var result : bits(VL);
+
+for e = 0 to elements-1 do
+    let element1 : bits(64) = operand1[e*:64];
+    let element2 : bits(64) = operand2[e*:64];
+    if ActivePredicateElement{PL}(mask, e, 64) then
+        let res : bits(64) = element1 - element2;
+        result[e*:64] = PointerAddCheck(res, element1);
+    else
+        result[e*:64] = operand1[e*:64];
+    end;
+
+    Z{VL}(dn) = result;
+end;
+```
+
+## Operational information
+
+This instruction might be immediately preceded in program order by a `MOVPRFX` instruction. The `MOVPRFX` must conform to all of the following requirements, otherwise the behavior of the `MOVPRFX` and this instruction is **CONSTRAINED UNPREDICTABLE**:
+
+- The `MOVPRFX` can be predicated or unpredicated.
+- A predicated `MOVPRFX` must use the same governing predicate register as this instruction.
+- A predicated `MOVPRFX` must use the larger of the destination element size and first source element size in the preferred disassembly of this instruction.
+- The `MOVPRFX` must specify the same destination register as this instruction.
+- The destination register must not refer to architectural register state referenced by any other source operand register of this instruction.

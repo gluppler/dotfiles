@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FAR_EL1 — Fault Address Register (EL1)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-esr_el3.html">← previous</a><a href="AArch64-far_el2.html">next →</a></header>
+<main>
+<h1>FAR_EL1 — Fault Address Register (EL1)</h1>
+
+<p>Holds the faulting Virtual Address for all synchronous Instruction Abort exceptions, Data Abort exceptions, PC alignment fault exceptions and Watchpoint exceptions that are taken to EL1.</p><h3 id="configuration">Configuration</h3><p>AArch64 System register FAR_EL1 bits [31:0] are architecturally mapped to AArch32 System register <a href="AArch32-dfar.html">DFAR[31:0]</a>.</p><p>AArch64 System register FAR_EL1 bits [63:32] are architecturally mapped to AArch32 System register <a href="AArch32-ifar.html">IFAR[31:0]</a>.</p><p>This register is present only when FEAT_AA64 is implemented. Otherwise, direct accesses to FAR_EL1 are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>FAR_EL1 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:0]</code></td><td><a href="#va-bits-63-0">VA</a></td></tr></tbody></table></div><h4 id="va-bits-63-0">VA, bits [63:0]</h4><p>Faulting Virtual Address for synchronous exceptions taken to EL1. Exceptions that set the FAR_EL1 are Instruction Aborts (EC <code>0x20</code> or <code>0x21</code>), Data Aborts (EC <code>0x24</code> or <code>0x25</code>), PC alignment faults (EC <code>0x22</code>), and Watchpoints (EC <code>0x34</code> or <code>0x35</code>). <a href="AArch64-esr_el1.html">ESR_EL1</a>.EC holds the EC syndrome value for the exception.</p><p>For a synchronous External abort:</p><ul><li>If the VA that generated the abort was from an address range for which Address tagging is enabled for the translation regime in use when the abort was generated, then bits[63:56] of FAR_EL1 are <strong>UNKNOWN</strong>.</li><li>If the VA that generated the abort was from an address range for which Address tagging is disabled and Logical Address Tagging is enabled for the translation regime in use when the abort was generated, then bits[59:56] of FAR_EL1 are <strong>UNKNOWN</strong>.</li></ul><p>For a synchronous External abort other than a synchronous External abort on a translation table walk, this field is valid only if <a href="AArch64-esr_el1.html">ESR_EL1</a>.FnV is 0, and FAR_EL1 is <strong>UNKNOWN</strong> if <a href="AArch64-esr_el1.html">ESR_EL1</a>.FnV is 1.</p><p>On an exception due to a Tag Check Fault caused by a data cache maintenance or other DC instruction, the address held in FAR_EL1 is <strong>IMPLEMENTATION DEFINED</strong> as one of the following:</p><ul><li>The lowest address that gave rise to the fault.</li><li>The address specified in the register argument of the instruction as generated by MMU faults caused by <a href="AArch64-dc-zva.html">DC ZVA</a>.</li></ul><p>If a memory fault that sets FAR_EL1 is generated from an STZGM instruction, the address held in FAR_EL1 is <strong>IMPLEMENTATION DEFINED</strong> as one of the following:</p><ul><li>The lowest address that gave rise to the fault.</li><li>The address specified in the register argument.</li></ul><p>If a memory fault that sets FAR_EL1, other than a Tag Check Fault, is generated from a data cache maintenance or other DC instruction, this field holds the address specified in the register argument of the instruction.</p><p>If the exception that updates FAR_EL1 is taken from an Exception level using AArch32, the top 32 bits are all zero, unless both of the following apply, in which case the top 32 bits of FAR_ELx are <code>0x00000001</code>:</p><ul><li>The faulting address was generated by a load or store instruction that sequentially incremented from address <code>0xFFFFFFFF</code>. Such a load or store instruction is <strong>CONSTRAINED UNPREDICTABLE</strong>.</li><li>The implementation treats such incrementing as setting bit[32] of the virtual address to 1.</li></ul><p>When the PE sets <a href="AArch64-esr_el1.html">ESR_EL1</a>.{ISV,FnP} to {0,1} on taking a Data Abort exception, the PE sets FAR_EL1 to any address within the naturally-aligned fault granule that contains the virtual address of the memory access that generated the Data Abort exception.</p><p>When the PE sets <a href="AArch64-esr_el1.html">ESR_EL1</a>.{FnV,FnP} to {0,1} on taking a Watchpoint exception, the PE sets FAR_EL1 to any address within the naturally-aligned fault granule that contains the virtual address of the memory access that generated the Watchpoint exception.</p><p>The naturally-aligned fault granule is one of:</p><ul><li>When <a href="AArch64-esr_el1.html">ESR_EL1</a>.DFSC is <code>0b010001</code>, indicating a Synchronous Tag Check fault, it is a 16-byte tag granule.</li><li>When <a href="AArch64-esr_el1.html">ESR_EL1</a>.DFSC is <code>0b11010x</code>, indicating an <strong>IMPLEMENTATION DEFINED</strong> fault, it is an <strong>IMPLEMENTATION DEFINED</strong> granule.</li><li>Otherwise, it is the smallest implemented translation granule.</li></ul><p>When FEAT_MOPS is implemented, the value in FAR_EL1 on a synchronous exception from any of the Memory Copy and Memory Set instructions is determined as follows:</p><ul><li>For an MMU fault reported as a Data Abort, the value is within the address range of the relevant translation granule, aligned to the size of the relevant translation granule of the address that generated the Data Abort. Bits[(n-1):0] of the value are <strong>UNKNOWN</strong>, where 2<sup>n</sup> is the relevant translation granule size in bytes. For the purpose of calculating the relevant translation granule, if the MMU is disabled for a stage of translation, then the current translation granule size is equal to 2<sup>64</sup> for stage 1, and the PARange for stage 2. The relevant translation granule is:<ul><li>For MMU faults generated at stage 1, the current stage 1 translation granule.</li><li>For MMU faults generated at stage 2, the smaller of the current stage 1 translation granule and the current stage 2 translation granule.</li><li>If FEAT_RME is implemented, for a synchronous Data Abort generated as the result of a GPF, the smallest of the current stage 1 translation granule, the current stage 2 translation granule and the configured granule size in <a href="AArch64-gpccr_el3.html">GPCCR_EL3</a>.PGS.</li></ul></li><li>For a Data Abort generated by a Tag Check Fault, the value is any address that caused a Tag Check Fault within the block size of the load or store.</li><li>For a Watchpoint exception, the value is an address range of the size defined by the <a href="AArch64-dczid_el0.html">DCZID_EL0</a>.BS field. This address does not need to be the element with a watchpoint, but can be some earlier element.</li><li>Otherwise, the value is the lowest address in the block size of the load or store.</li></ul><p>For a Data Abort exception or Watchpoint exception, if address tagging is enabled for the address accessed by the data access that caused the exception, then this field includes the tag. For more information about address tagging, see 'Address tagging'.</p><p>For a synchronous Tag Check Fault:</p><ul><li>If FEAT_MTE_TAGGED_FAR is implemented or Address tagging is disabled for the translation regime in use when the abort was generated, all bits of FAR_EL1 are not <strong>UNKNOWN</strong>.</li><li>If FEAT_MTE_TAGGED_FAR is not implemented and Address tagging is enabled for the translation regime in use when the abort was generated, bits[63:60] of FAR_EL1 are <strong>UNKNOWN</strong>.</li></ul><p>Execution at EL0 makes FAR_EL1 become <strong>UNKNOWN</strong>.</p><div class="note"><p>The address held in this field is an address accessed by the instruction fetch or data access that caused the exception that actually gave rise to the instruction or Data Abort. It is the lower address that gave rise to the fault that is reported. Where different faults from different addresses arise from the same instruction, such as for an instruction that loads or stores an unaligned address that crosses a page boundary, the architecture does not prioritize which fault is reported.</p></div><p>For all other exceptions taken to EL1, FAR_EL1 is <strong>UNKNOWN</strong>.</p><p>FAR_EL1 is made <strong>UNKNOWN</strong> on an exception return from EL1.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>When the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H is 1, without explicit synchronization, accesses from EL3 using the accessor name FAR_EL1 or FAR_EL12 are not guaranteed to be ordered with respect to accesses using the other accessor name.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, FAR_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0110, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; HCR_EL2().TRVM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGRTR_EL2().FAR_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        X{64}(t) = NVMem(0x220);
+    else
+        X{64}(t) = FAR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        X{64}(t) = FAR_EL2();
+    else
+        X{64}(t) = FAR_EL1();
+    end;
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = FAR_EL1();
+end;</code></pre><pre class="asm"><code>MSR FAR_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0110, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; HCR_EL2().TVM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HFGWTR_EL2().FAR_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        NVMem(0x220) = X{64}(t);
+    else
+        FAR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        FAR_EL2() = X{64}(t);
+    else
+        FAR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    FAR_EL1() = X{64}(t);
+end;</code></pre><h4 id="when-feat-vhe-is-implemented">When FEAT_VHE is implemented</h4><pre class="asm"><code>MRS &lt;Xt&gt;, FAR_EL12</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0110, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        X{64}(t) = NVMem(0x220);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        X{64}(t) = FAR_EL1();
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        X{64}(t) = FAR_EL1();
+    else
+        Undefined();
+    end;
+end;</code></pre><h4 id="when-feat-vhe-is-implemented-2">When FEAT_VHE is implemented</h4><pre class="asm"><code>MSR FAR_EL12, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0110, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        NVMem(0x220) = X{64}(t);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        FAR_EL1() = X{64}(t);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        FAR_EL1() = X{64}(t);
+    else
+        Undefined();
+    end;
+end;</code></pre><h4 id="when-feat-vhe-is-implemented-3">When FEAT_VHE is implemented</h4><pre class="asm"><code>MRS &lt;Xt&gt;, FAR_EL2</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0110, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'1x1'} then
+        X{64}(t) = FAR_EL1();
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    X{64}(t) = FAR_EL2();
+elsif PSTATE.EL == EL3 then
+    X{64}(t) = FAR_EL2();
+end;</code></pre><h4 id="when-feat-vhe-is-implemented-4">When FEAT_VHE is implemented</h4><pre class="asm"><code>MSR FAR_EL2, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b100, CRn = 0b0110, CRm = 0b0000, op2 = 0b000)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() IN {'1x1'} then
+        FAR_EL1() = X{64}(t);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    FAR_EL2() = X{64}(t);
+elsif PSTATE.EL == EL3 then
+    FAR_EL2() = X{64}(t);
+end;</code></pre>
+<nav class="pager"><a href="AArch64-esr_el3.html">← ESR_EL3 — Exception Syndrome Register (EL3)</a><a href="AArch64-far_el2.html">FAR_EL2 — Fault Address Register (EL2) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>MPAMCFG_DIS — MPAM Partition Configuration Disable Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="ext-mpamcfg_cpbmn.html">← previous</a><a href="ext-mpamcfg_en.html">next →</a></header>
+<main>
+<h1>MPAMCFG_DIS — MPAM Partition Configuration Disable Register</h1>
+
+<p>Disables a PARTID configuration as set in other MPAMCFG registers.</p><h3 id="configuration">Configuration</h3><p>The power domain of MPAMCFG_DIS is <strong>IMPLEMENTATION DEFINED</strong>.</p><p>This register is present only when (FEAT_MPAMv0p1 is implemented, or FEAT_MPAMv1p1 is implemented, or FEAT_MPAMv2_MSC is implemented) and MPAMF_IDR.HAS_ENDIS == '1'. Otherwise, direct accesses to MPAMCFG_DIS are <strong>RES0</strong>.</p><p>If FEAT_MPAMv0p1 or FEAT_MPAMv1p1 is implemented, the following statements apply:</p><ul><li>MPAMCFG_DIS_s disables a Secure PARTID.</li><li>MPAMCFG_DIS_ns disables a Non-secure PARTID.</li><li>If FEAT_RME is implemented, the following statements also apply:<ul><li>MPAMCFG_DIS_rl disables a Realm PARTID.</li><li>MPAMCFG_DIS_rt disables a Root PARTID.</li></ul></li></ul><p>The power and reset domain of each MSC component is specific to that component.</p><h3 id="attributes">Attributes</h3><p>MPAMCFG_DIS is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31]</code></td><td><a href="#nfu-bit-31-when-mpamf-idr-has-nfu-1">NFU</a></td></tr><tr><td><code>[30:16]</code></td><td>RES0</td></tr><tr><td><code>[15:0]</code></td><td><a href="#partid-bits-15-0">PARTID</a></td></tr></tbody></table></div><h4 id="nfu-bit-31-when-mpamf-idr-has-nfu-1">NFU, bit [31] when MPAMF_IDR.HAS_NFU == '1'</h4><p>No Future Use. Software indicates that the PARTID disabled with NFU of 1 will not be used again and will be reconfigured and reenabled before being used again.</p><div class="wide"><table><thead><tr><th>NFU</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>Control settings of the disabled PARTID must be retained.</td></tr><tr><td>0b1</td><td>Control settings of the disabled PARTID may take an <strong>UNKNOWN</strong> value.</td></tr></tbody></table></div><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-30-16">Bits [30:16]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="partid-bits-15-0">PARTID, bits [15:0]</h4><p>Selects the PARTID to disable.</p><h2 id="accessing-mpamcfg-dis">Accessing MPAMCFG_DIS</h2><p>If both FEAT_MPAM and FEAT_RME are implemented, the following statements apply:</p><ul><li>In a system that supports Secure, Non-secure, Root, and Realm memory maps, there must be MPAM feature pages in all four address maps:</li><li>MPAMCFG_DIS_s must only be accessible from the Secure MPAM feature page.</li><li>MPAMCFG_DIS_ns must only be accessible from the Non-secure MPAM feature page.</li><li>MPAMCFG_DIS_rt must only be accessible from the Root MPAM feature page.</li><li>MPAMCFG_DIS_rl must only be accessible from the Realm MPAM feature page.</li><li>MPAMCFG_DIS_s, MPAMCFG_DIS_ns, MPAMCFG_DIS_rt, and MPAMCFG_DIS_rl must be separate registers:</li><li>The Secure instance (MPAMCFG_DIS_s) accesses the PARTID disable used for Secure PARTIDs.</li><li>The Non-secure instance (MPAMCFG_DIS_ns) accesses the PARTID disable used for Non-secure PARTIDs.</li><li>The Root instance (MPAMCFG_DIS_rt) accesses the PARTID disable used for Root PARTIDs.</li><li>The Realm instance (MPAMCFG_DIS_rl) accesses the PARTID disable used for Realm PARTIDs.</li></ul><p>When RIS is implemented, loads and stores to MPAMCFG_DIS access the PARTID disable configuration settings for the PARTID disable resource instance selected by <a href="ext-mpamcfg_part_sel.html">MPAMCFG_PART_SEL</a>.RIS and the PARTID selected by <a href="ext-mpamcfg_part_sel.html">MPAMCFG_PART_SEL</a>.PARTID_SEL.</p><p>When RIS is not implemented, loads and stores to MPAMCFG_DIS access the PARTID disable configuration settings for the PARTID selected by <a href="ext-mpamcfg_part_sel.html">MPAMCFG_PART_SEL</a>.PARTID_SEL.</p><p>When PARTID narrowing is implemented, loads and stores to MPAMCFG_DIS access the PARTID disable configuration settings for the internal PARTID selected by <a href="ext-mpamcfg_part_sel.html">MPAMCFG_PART_SEL</a>.PARTID_SEL, and <a href="ext-mpamcfg_part_sel.html">MPAMCFG_PART_SEL</a>.INTERNAL must be 1.</p><p>When PARTID narrowing is not implemented, loads and stores to MPAMCFG_DIS access the PARTID disable configuration settings for the request PARTID selected by <a href="ext-mpamcfg_part_sel.html">MPAMCFG_PART_SEL</a>.PARTID_SEL, and <a href="ext-mpamcfg_part_sel.html">MPAMCFG_PART_SEL</a>.INTERNAL must be 0.</p><h4 id="mpamcfg-dis-can-be-accessed-through-the-memory-mapped-interfaces">MPAMCFG_DIS can be accessed through the memory-mapped interfaces</h4><div class="wide"><table><thead><tr><th>Component</th><th>Offset</th></tr></thead><tbody><tr><td>MPAM</td><td><code>0x0310</code></td></tr></tbody></table></div><p>When FEAT_MPAMv2_MSC is implemented, accesses to this register are <strong>WO/RAZ</strong>.</p><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>MPAM</td><td>MPAMF_BASE_s</td><td><code>0x0310</code></td><td>MPAMCFG_DIS_s</td></tr></tbody></table></div><p>When FEAT_MPAMv1p1 is implemented or FEAT_MPAMv0p1 is implemented, accesses to this register are <strong>WO/RAZ</strong>.</p><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>MPAM</td><td>MPAMF_BASE_ns</td><td><code>0x0310</code></td><td>MPAMCFG_DIS_ns</td></tr></tbody></table></div><p>When FEAT_MPAMv1p1 is implemented or FEAT_MPAMv0p1 is implemented, accesses to this register are <strong>WO/RAZ</strong>.</p><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>MPAM</td><td>MPAMF_BASE_rt</td><td><code>0x0310</code></td><td>MPAMCFG_DIS_rt</td></tr></tbody></table></div><p>When FEAT_RME is implemented and (FEAT_MPAMv1p1 is implemented or FEAT_MPAMv0p1 is implemented), accesses to this register are <strong>WO/RAZ</strong>.</p><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>MPAM</td><td>MPAMF_BASE_rl</td><td><code>0x0310</code></td><td>MPAMCFG_DIS_rl</td></tr></tbody></table></div><p>When FEAT_RME is implemented and (FEAT_MPAMv1p1 is implemented or FEAT_MPAMv0p1 is implemented), accesses to this register are <strong>WO/RAZ</strong>.</p>
+<nav class="pager"><a href="ext-mpamcfg_cpbmn.html">← MPAMCFG_CPBM&lt;n&gt;, n = 0 - 1023 — MPAM Cache Portion Bitmap Partition Configuration Register</a><a href="ext-mpamcfg_en.html">MPAMCFG_EN — MPAM Partition Configuration Enable Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

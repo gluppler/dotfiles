@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>DBGBVR&lt;n&gt;_EL1, n = 0 - 63 — Debug Breakpoint Value Registers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-dbgbcrn_el1.html">← previous</a><a href="AArch64-dbgclaimclr_el1.html">next →</a></header>
+<main>
+<h1>DBGBVR&lt;n&gt;_EL1, n = 0 - 63 — Debug Breakpoint Value Registers</h1>
+
+<p>Holds a virtual address, or a VMID and/or a context ID, for use in breakpoint matching. Forms breakpoint n together with control register <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.</p><h3 id="configuration">Configuration</h3><p>AArch64 System register DBGBVR&lt;n&gt;_EL1 bits [31:0] are architecturally mapped to AArch32 System register <a href="AArch32-dbgbvrn.html">DBGBVR&lt;n&gt;[31:0]</a>.</p><p>AArch64 System register DBGBVR&lt;n&gt;_EL1 bits [63:32] are architecturally mapped to AArch32 System register <a href="AArch32-dbgbxvrn.html">DBGBXVR&lt;n&gt;[31:0]</a>.</p><p>AArch64 System register DBGBVR&lt;n&gt;_EL1 bits [63:0] are architecturally mapped to External register <a href="ext-dbgbvrn_el1.html">DBGBVR&lt;n&gt;_EL1[63:0]</a>.</p><p>This register is present only when FEAT_AA64 is implemented. Otherwise, direct accesses to DBGBVR&lt;n&gt;_EL1 are <strong>UNDEFINED</strong>.</p><p>How this register is interpreted depends on the value of <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.BT.</p><ul><li>When <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.BT is <code>0b000x</code> or <code>0b010x</code>, this register holds a virtual address.</li><li>When <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.BT is <code>0b001x</code>, <code>0b011x</code>, or <code>0b110x</code>, this register holds a Context ID.</li><li>When <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.BT is <code>0b100x</code>, this register holds a VMID.</li><li>When <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.BT is <code>0b101x</code>, this register holds a VMID and a Context ID.</li><li>When <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.BT is <code>0b111x</code>, this register holds two Context ID values.</li></ul><p>For other values of <a href="AArch64-dbgbcrn_el1.html">DBGBCR&lt;n&gt;_EL1</a>.BT, this register is <strong>RES0</strong>.</p><p>If breakpoint n is not implemented then accesses to this register are <strong>UNDEFINED</strong>.</p><h3 id="attributes">Attributes</h3><p>DBGBVR&lt;n&gt;_EL1 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><h3 id="when-dbgbcr-n-el1-bt-in-000x-or-feat-bwe-is-implemented-and-dbgbcr-n-el1-bt-in-010x">When DBGBCR&lt;n&gt;_EL1.BT IN {'000x'} or (FEAT_BWE is implemented and DBGBCR&lt;n&gt;_EL1.BT IN {'010x'}):</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:57]</code></td><td><a href="#ress-14-8-bits-63-57">RESS[14:8]</a></td></tr><tr><td><code>[56:53]</code></td><td>Bits[56:53]</td></tr><tr><td><code>[52:49]</code></td><td>Bits[52:49]</td></tr><tr><td><code>[48:2]</code></td><td><a href="#va-48-2-bits-48-2">VA[48:2]</a></td></tr><tr><td><code>[1:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="ress-14-8-bits-63-57">RESS[14:8], bits [63:57]</h4><p>Reserved, Sign extended. Software must set all bits in this field to the same value as the most significant bit of the VA field. If all bits in this field are not the same value as the most significant bit of the VA field, then all of the following apply:</p><ul><li>It is <strong>CONSTRAINED UNPREDICTABLE</strong> whether the PE ignores this field when comparing an address.</li><li>If the breakpoint is not context-aware, it is <strong>IMPLEMENTATION DEFINED</strong> whether the value read back in each bit of this field is a copy of the most significant bit of the VA field or the value written.</li></ul><h4 id="bits-56-53-when-feat-lva3-is-implemented">Bits[56:53] when FEAT_LVA3 is implemented</h4><h5 id="va-56-53-bits-3-0-of-bits-56-53">VA[56:53], bits [3:0] of bits [56:53]</h5><p>Extension to VA[48:2]. For more information, see VA[48:2].</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><h5 id="ress-7-4-bits-3-0-of-bits-56-53">RESS[7:4], bits [3:0] of bits [56:53]</h5><p>Extension to RESS[14:8]. For more information, see RESS[14:8].</p><h4 id="bits-52-49-when-feat-lva-is-implemented">Bits[52:49] when FEAT_LVA is implemented</h4><h5 id="va-52-49-bits-3-0-of-bits-52-49">VA[52:49], bits [3:0] of bits [52:49]</h5><p>Extension to VA[48:2]. For more information, see VA[48:2].</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-2">Otherwise</h4><h5 id="ress-3-0-bits-3-0-of-bits-52-49">RESS[3:0], bits [3:0] of bits [52:49]</h5><p>Extension to RESS[14:8]. For more information, see RESS[14:8].</p><h4 id="va-48-2-bits-48-2">VA[48:2], bits [48:2]</h4><p>Bits[48:2] of the address value for comparison.</p><p>When FEAT_LVA3 is implemented, (VA[56:53]:VA[52:49]) forms the upper part of the address value. If FEAT_LVA3 is not implemented, bits VA[56:53] are part of the RESS field.</p><p>When FEAT_LVA is implemented, VA[52:49] forms the upper part of the address value. If FEAT_LVA is not implemented, bits [52:49] are part of the RESS field.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-1-0">Bits [1:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="when-dbgbcr-n-el1-bt-in-001x">When DBGBCR&lt;n&gt;_EL1.BT IN {'001x'}:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:0]</code></td><td><a href="#contextid-bits-31-0">ContextID</a></td></tr></tbody></table></div><h4 id="bits-63-32">Bits [63:32]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="contextid-bits-31-0">ContextID, bits [31:0]</h4><p>Context ID value for comparison.</p><p>The value is compared against <a href="AArch64-contextidr_el2.html">CONTEXTIDR_EL2</a> when the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H is 1, and either:</p><ul><li>The PE is executing at EL2.</li><li><a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 1, the PE is executing at EL0, and EL2 is enabled in the current Security state.</li></ul><p>Otherwise, the value is compared against <a href="AArch64-contextidr_el1.html">CONTEXTIDR_EL1</a>.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h3 id="when-dbgbcr-n-el1-bt-in-011x-el2-is-implemented-and-feat-debugv8p1-is-implemented">When DBGBCR&lt;n&gt;_EL1.BT IN {'011x'}, EL2 is implemented, and FEAT_Debugv8p1 is implemented:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31:0]</code></td><td><a href="#contextid-bits-31-0-2">ContextID</a></td></tr></tbody></table></div><h4 id="bits-63-32-2">Bits [63:32]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="contextid-bits-31-0-2">ContextID, bits [31:0]</h4><p>Context ID value for comparison against <a href="AArch64-contextidr_el1.html">CONTEXTIDR_EL1</a>.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h3 id="when-dbgbcr-n-el1-bt-in-100x-and-el2-is-implemented">When DBGBCR&lt;n&gt;_EL1.BT IN {'100x'} and EL2 is implemented:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:48]</code></td><td>RES0</td></tr><tr><td><code>[47:40]</code></td><td><a href="#vmid-15-8-bits-47-40-when-feat-vmid16-is-implemented-vtcr-el2-vs-1-and-el2-is-using-aarch64">VMID[15:8]</a></td></tr><tr><td><code>[39:32]</code></td><td><a href="#vmid-7-0-bits-39-32">VMID[7:0]</a></td></tr><tr><td><code>[31:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="bits-63-48">Bits [63:48]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="vmid-15-8-bits-47-40-when-feat-vmid16-is-implemented-vtcr-el2-vs-1-and-el2-is-using-aarch64">VMID[15:8], bits [47:40] when FEAT_VMID16 is implemented, VTCR_EL2.VS == '1', and EL2 is using AArch64</h4><p>Extension to VMID[7:0]. For more information, see DBGBVR&lt;n&gt;_EL1.VMID[7:0].</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-3">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="vmid-7-0-bits-39-32">VMID[7:0], bits [39:32]</h4><p>VMID value for comparison.</p><p>The VMID is 8 bits when any of the following are true:</p><ul><li>EL2 is using AArch32.</li><li><a href="AArch64-vtcr_el2.html">VTCR_EL2</a>.VS is 0.</li><li>FEAT_VMID16 is not implemented.</li></ul><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-31-0">Bits [31:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="when-dbgbcr-n-el1-bt-in-101x-and-el2-is-implemented">When DBGBCR&lt;n&gt;_EL1.BT IN {'101x'} and EL2 is implemented:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:48]</code></td><td>RES0</td></tr><tr><td><code>[47:40]</code></td><td><a href="#vmid-15-8-bits-47-40-when-feat-vmid16-is-implemented-vtcr-el2-vs-1-and-el2-is-using-aarch64-2">VMID[15:8]</a></td></tr><tr><td><code>[39:32]</code></td><td><a href="#vmid-7-0-bits-39-32-2">VMID[7:0]</a></td></tr><tr><td><code>[31:0]</code></td><td><a href="#contextid-bits-31-0-3">ContextID</a></td></tr></tbody></table></div><h4 id="bits-63-48-2">Bits [63:48]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="vmid-15-8-bits-47-40-when-feat-vmid16-is-implemented-vtcr-el2-vs-1-and-el2-is-using-aarch64-2">VMID[15:8], bits [47:40] when FEAT_VMID16 is implemented, VTCR_EL2.VS == '1', and EL2 is using AArch64</h4><p>Extension to VMID[7:0]. For more information, see DBGBVR&lt;n&gt;_EL1.VMID[7:0].</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-4">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="vmid-7-0-bits-39-32-2">VMID[7:0], bits [39:32]</h4><p>VMID value for comparison.</p><p>The VMID is 8 bits when any of the following are true:</p><ul><li>EL2 is using AArch32.</li><li><a href="AArch64-vtcr_el2.html">VTCR_EL2</a>.VS is 0.</li><li>FEAT_VMID16 is not implemented.</li></ul><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="contextid-bits-31-0-3">ContextID, bits [31:0]</h4><p>Context ID value for comparison against <a href="AArch64-contextidr_el1.html">CONTEXTIDR_EL1</a>.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h3 id="when-dbgbcr-n-el1-bt-in-110x-el2-is-implemented-and-feat-debugv8p1-is-implemented">When DBGBCR&lt;n&gt;_EL1.BT IN {'110x'}, EL2 is implemented, and FEAT_Debugv8p1 is implemented:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td><a href="#contextid2-bits-63-32">ContextID2</a></td></tr><tr><td><code>[31:0]</code></td><td>RES0</td></tr></tbody></table></div><h4 id="contextid2-bits-63-32">ContextID2, bits [63:32]</h4><p>Context ID value for comparison against <a href="AArch64-contextidr_el2.html">CONTEXTIDR_EL2</a>.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="bits-31-0-2">Bits [31:0]</h4><p>Reserved, <strong>RES0</strong>.</p><h3 id="when-dbgbcr-n-el1-bt-in-111x-el2-is-implemented-and-feat-debugv8p1-is-implemented">When DBGBCR&lt;n&gt;_EL1.BT IN {'111x'}, EL2 is implemented, and FEAT_Debugv8p1 is implemented:</h3><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td><a href="#contextid2-bits-63-32-2">ContextID2</a></td></tr><tr><td><code>[31:0]</code></td><td><a href="#contextid-bits-31-0-4">ContextID</a></td></tr></tbody></table></div><h4 id="contextid2-bits-63-32-2">ContextID2, bits [63:32]</h4><p>Context ID value for comparison against <a href="AArch64-contextidr_el2.html">CONTEXTIDR_EL2</a>.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="contextid-bits-31-0-4">ContextID, bits [31:0]</h4><p>Context ID value for comparison against <a href="AArch64-contextidr_el1.html">CONTEXTIDR_EL1</a>.</p><p>The reset behavior of this field is:</p><ul><li>On a Cold reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>When FEAT_Debugv8p9 is implemented, a PE is permitted to support up to 64 implemented breakpoints.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, DBGBVR&lt;m&gt;_EL1 ; Where m = 0-15</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b000, CRn = 0b0000, CRm = m[3:0], op2 = 0b100)</code></p><pre class="asl"><code>let m:integer = UInt(CRm[3:0]);
+
+if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif (!IsFeatureImplemented(FEAT_Debugv8p9) &amp;&amp; m &gt;= NUM_BREAKPOINTS) || (IsFeatureImplemented(FEAT_Debugv8p9) &amp;&amp; m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16) &gt;= NUM_BREAKPOINTS) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().TDA == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGRTR_EL2().DBGBVRn_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; MDCR_EL2().[TDE,TDA] != '00' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        if IsFeatureImplemented(FEAT_Debugv8p9) then
+            X{64}(t) = DBGBVR_EL1(m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16));
+        else
+            X{64}(t) = DBGBVR_EL1(m);
+        end;
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        if IsFeatureImplemented(FEAT_Debugv8p9) then
+            X{64}(t) = DBGBVR_EL1(m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16));
+        else
+            X{64}(t) = DBGBVR_EL1(m);
+        end;
+    end;
+elsif PSTATE.EL == EL3 then
+    if OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        if IsFeatureImplemented(FEAT_Debugv8p9) then
+            X{64}(t) = DBGBVR_EL1(m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16));
+        else
+            X{64}(t) = DBGBVR_EL1(m);
+        end;
+    end;
+end;</code></pre><pre class="asm"><code>MSR DBGBVR&lt;m&gt;_EL1, &lt;Xt&gt; ; Where m = 0-15</code></pre><p>Encoding: <code>(op0 = 0b10, op1 = 0b000, CRn = 0b0000, CRm = m[3:0], op2 = 0b100)</code></p><pre class="asl"><code>let m:integer = UInt(CRm[3:0]);
+
+if !IsFeatureImplemented(FEAT_AA64) then
+    Undefined();
+elsif (!IsFeatureImplemented(FEAT_Debugv8p9) &amp;&amp; m &gt;= NUM_BREAKPOINTS) || (IsFeatureImplemented(FEAT_Debugv8p9) &amp;&amp; m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16) &gt;= NUM_BREAKPOINTS) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; MDCR_EL3().TDA == '1' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() &amp;&amp; IsFeatureImplemented(FEAT_FGT) &amp;&amp; (!HaveEL(EL3) || SCR_EL3().FGTEn == '1') &amp;&amp; HDFGWTR_EL2().DBGBVRn_EL1 == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif EL2Enabled() &amp;&amp; MDCR_EL2().[TDE,TDA] != '00' then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    elsif HaveEL(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        if IsFeatureImplemented(FEAT_Debugv8p9) then
+            DBGBVR_EL1(m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16)) = X{64}(t);
+        else
+            DBGBVR_EL1(m) = X{64}(t);
+        end;
+    end;
+elsif PSTATE.EL == EL2 then
+    if HaveEL(EL3) &amp;&amp; MDCR_EL3().TDA == '1' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x18);
+        end;
+    elsif OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        if IsFeatureImplemented(FEAT_Debugv8p9) then
+            DBGBVR_EL1(m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16)) = X{64}(t);
+        else
+            DBGBVR_EL1(m) = X{64}(t);
+        end;
+    end;
+elsif PSTATE.EL == EL3 then
+    if OSLSR_EL1().OSLK == '0' &amp;&amp; HaltingAllowed() &amp;&amp; EDSCR().TDA == '1' then
+        Halt(DebugHalt_SoftwareAccess);
+    else
+        if IsFeatureImplemented(FEAT_Debugv8p9) then
+            DBGBVR_EL1(m + (UInt(EffectiveMDSELR_EL1_BANK()) * 16)) = X{64}(t);
+        else
+            DBGBVR_EL1(m) = X{64}(t);
+        end;
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch64-dbgbcrn_el1.html">← DBGBCR&lt;n&gt;_EL1, n = 0 - 63 — Debug Breakpoint Control Registers</a><a href="AArch64-dbgclaimclr_el1.html">DBGCLAIMCLR_EL1 — Debug CLAIM Tag Clear Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

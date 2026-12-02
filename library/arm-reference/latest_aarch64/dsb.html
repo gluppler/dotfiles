@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>DSB — Data synchronization barrier</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="index.html">Base instructions</a><span class="grow"></span><a href="drps.html">← previous</a><a href="dvp_sys.html">next →</a></header>
+<main>
+<h1>DSB — Data synchronization barrier</h1>
+
+<p>This instruction is a memory barrier that ensures the completion of memory accesses, see <em>Data Synchronization Barrier</em>.</p><p>This instruction is used by the aliases <a href="pssbb_dsb.html">PSSBB</a>, and <a href="ssbb_dsb.html">SSBB</a>.</p><p>It has encodings from 2 classes: Memory barrier and Memory nXS barrier</p><h3 id="memory-barrier-class">Memory barrier class</h3><div class="wide"><table><thead><tr><th>31..29</th><th>28..26</th><th>25..12</th><th>11..8</th><th>7</th><th>6..5</th><th>4..0</th></tr></thead><tbody><tr><td>110</td><td>101</td><td>01000000110011</td><td>CRm</td><td>1</td><td>00 (opc)</td><td>11111 (Rt)</td></tr></tbody></table></div><h4 id="encoding">Encoding</h4><pre class="asm"><code>DSB (&lt;option&gt;|#&lt;imm&gt;)</code></pre><h4 id="decode">Decode</h4><pre class="asl"><code>var types : MBReqTypes;
+var nXS : boolean = FALSE;
+var alias : DSBAlias;
+var scope : MBMaintenanceScope;
+case CRm of
+    when '0000' =&gt; alias = DSBAlias_SSBB;
+    when '0100' =&gt; alias = DSBAlias_PSSBB;
+    otherwise   =&gt; alias = DSBAlias_DSB;
+end;
+
+case CRm[1:0] of
+    when '00' =&gt;
+        types = MBReqTypes_All;
+        scope = MBMaintenanceScope_OuterShareable;
+    when '01' =&gt;
+        types = MBReqTypes_Reads;
+        scope = MBMaintenanceScope_None;
+    when '10' =&gt;
+        types = MBReqTypes_Writes;
+        scope = MBMaintenanceScope_None;
+    when '11' =&gt;
+        types = MBReqTypes_All;
+        case CRm[3:2] of
+            when '00' =&gt; scope = MBMaintenanceScope_OuterShareable;
+            when '01' =&gt; scope = MBMaintenanceScope_Nonshareable;
+            when '10' =&gt; scope = MBMaintenanceScope_InnerShareable;
+            when '11' =&gt; scope = MBMaintenanceScope_OuterShareable;
+        end;
+end;</code></pre><h3 id="memory-nxs-barrier-class-feat-xs">Memory nXS barrier class (FEAT_XS)</h3><div class="wide"><table><thead><tr><th>31..29</th><th>28..26</th><th>25..12</th><th>11..10</th><th>9..8</th><th>7..5</th><th>4..0</th></tr></thead><tbody><tr><td>110</td><td>101</td><td>01000000110011</td><td>imm2</td><td>10</td><td>001 (op2)</td><td>11111 (Rt)</td></tr></tbody></table></div><h4 id="encoding-2">Encoding</h4><pre class="asm"><code>DSB &lt;option&gt;nXS</code></pre><h4 id="decode-2">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_XS) then EndOfDecode(Decode_UNDEF); end;
+let types : MBReqTypes = MBReqTypes_All;
+var nXS : boolean = TRUE;
+let alias : DSBAlias = DSBAlias_DSB;
+var scope : MBMaintenanceScope;
+case imm2 of
+    when '00' =&gt; scope = MBMaintenanceScope_OuterShareable;
+    when '01' =&gt; scope = MBMaintenanceScope_Nonshareable;
+    when '10' =&gt; scope = MBMaintenanceScope_InnerShareable;
+    when '11' =&gt; scope = MBMaintenanceScope_OuterShareable;
+end;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><p><strong><code>&lt;option&gt;</code></strong>: For the "Memory barrier" variant: specifies the limitation on the Memory Effects and maintenance operations ordered by the barrier operation, and is encoded in "CRm".</p><div class="note"><p class="label">Note</p><p>The value 0b0000 is used to encode <code>SSBB</code> and the value 0b0100 is used to encode <code>PSSBB</code>.</p></div><p>For more information on whether an access is before or after a barrier instruction, see <em>Data Synchronization Barrier (DSB)</em>.</p><div class="wide"><table><thead><tr><th>CRm</th><th>&lt;option&gt;</th><th>Description</th></tr></thead><tbody><tr><td>0001</td><td>OSHLD</td><td>This option has the same behavior as LD and is deprecated.</td></tr><tr><td>0010</td><td>OSHST</td><td>This option has the same behavior as ST and is deprecated.</td></tr><tr><td>0011</td><td>OSH</td><td>This option has the same behavior as SY.</td></tr><tr><td>0101</td><td>NSHLD</td><td>This option has the same behavior as LD and is deprecated.</td></tr><tr><td>0110</td><td>NSHST</td><td>This option has the same behavior as ST and is deprecated.</td></tr><tr><td>0111</td><td>NSH</td><td>Non-shareable is the required maintenance scope. Reads and writes are the required access types, both before and after the barrier instruction.</td></tr><tr><td>1x00</td><td>RESERVED</td><td></td></tr><tr><td>1001</td><td>ISHLD</td><td>This option has the same behavior as LD and is deprecated.</td></tr><tr><td>1010</td><td>ISHST</td><td>This option has the same behavior as ST and is deprecated.</td></tr><tr><td>1011</td><td>ISH</td><td>Inner Shareable is the required maintenance scope. Reads and writes are the required access types, both before and after the barrier instruction.</td></tr><tr><td>1101</td><td>LD</td><td>Reads are the required access type before the barrier instruction. Reads and writes are the required access types after the barrier instruction.</td></tr><tr><td>1110</td><td>ST</td><td>Writes are the required access type, both before and after the barrier instruction.</td></tr><tr><td>1111</td><td>SY</td><td>Outer Shareable is the required maintenance scope. Reads and writes are the required access types, both before and after the barrier instruction.</td></tr></tbody></table></div><p>All encodings of "CRm" that are listed as reserved can be encoded using the #&lt;imm&gt; syntax. All reserved options have the same behavior as SY, but software must not rely on this behavior.</p></li><li><p><strong><code>&lt;option&gt;</code></strong>: For the "Memory nXS barrier" variant: specifies the limitation on the barrier operation, and is encoded in "imm2":</p><div class="wide"><table><thead><tr><th>imm2</th><th>&lt;option&gt;</th><th>Description</th></tr></thead><tbody><tr><td>00</td><td>OSH</td><td>This option has the same behavior as SY.</td></tr><tr><td>01</td><td>NSH</td><td>Non-shareable is the required maintenance scope. Reads and writes are the required access types, both before and after the barrier instruction.</td></tr><tr><td>10</td><td>ISH</td><td>Inner Shareable is the required maintenance scope. Reads and writes are the required access types, both before and after the barrier instruction.</td></tr><tr><td>11</td><td>SY</td><td>Outer Shareable is the required maintenance scope. Reads and writes are the required access types, both before and after the barrier instruction.</td></tr></tbody></table></div></li><li><strong><code>&lt;imm&gt;</code></strong>: Is a 4-bit unsigned immediate, in the range 0 to 15, encoded in the "CRm" field.</li></ul><h3 id="alias-conditions">Alias Conditions</h3><div class="wide"><table><thead><tr><th>Alias</th><th>Is preferred when</th></tr></thead><tbody><tr><td><a href="pssbb_dsb.html">PSSBB</a></td><td><code>CRm == '0100'</code></td></tr><tr><td><a href="ssbb_dsb.html">SSBB</a></td><td><code>CRm == '0000'</code></td></tr></tbody></table></div><h2 id="operation">Operation</h2><pre class="asl"><code>case alias of
+    when DSBAlias_SSBB =&gt;
+        SpeculativeStoreBypassBarrierToVA();
+    when DSBAlias_PSSBB =&gt;
+        SpeculativeStoreBypassBarrierToPA();
+    when DSBAlias_DSB =&gt;
+        if !nXS &amp;&amp; IsFeatureImplemented(FEAT_XS) then
+            nXS = PSTATE.EL IN {EL0, EL1} &amp;&amp; IsHCRXEL2Enabled() &amp;&amp; HCRX_EL2().FnXS == '1';
+        end;
+        DataSynchronizationBarrier(scope, types, nXS);
+    otherwise =&gt;
+        unreachable;
+end;</code></pre>
+<nav class="pager"><a href="drps.html">← DRPS — Debug restore PE state</a><a href="dvp_sys.html">DVP — Data value prediction restriction by context →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

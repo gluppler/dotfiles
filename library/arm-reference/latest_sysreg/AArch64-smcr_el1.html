@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SMCR_EL1 — SME Control Register (EL1)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="AArch64-regindex.html">AArch64 system registers</a><span class="grow"></span><a href="AArch64-sder32_el3.html">← previous</a><a href="AArch64-smcr_el2.html">next →</a></header>
+<main>
+<h1>SMCR_EL1 — SME Control Register (EL1)</h1>
+
+<p>This register controls aspects of Streaming SVE that are visible at Exception levels EL1 and EL0.</p><h3 id="configuration">Configuration</h3><p>This register is present only when FEAT_SME is implemented. Otherwise, direct accesses to SMCR_EL1 are <strong>UNDEFINED</strong>.</p><p>This register has no effect if the PE is not in Streaming SVE mode.</p><p>When the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.{E2H, TGE} is {1, 1}, this register has no effect on execution at EL0.</p><h3 id="attributes">Attributes</h3><p>SMCR_EL1 is a 64-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[63:32]</code></td><td>RES0</td></tr><tr><td><code>[31]</code></td><td><a href="#fa64-bit-31-when-feat-sme-fa64-is-implemented">FA64</a></td></tr><tr><td><code>[30]</code></td><td><a href="#ezt0-bit-30-when-feat-sme2-is-implemented">EZT0</a></td></tr><tr><td><code>[29:9]</code></td><td>RES0</td></tr><tr><td><code>[8:4]</code></td><td>RAZ/WI</td></tr><tr><td><code>[3:0]</code></td><td><a href="#len-bits-3-0">LEN</a></td></tr></tbody></table></div><h4 id="bits-63-32">Bits [63:32]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="fa64-bit-31-when-feat-sme-fa64-is-implemented">FA64, bit [31] when FEAT_SME_FA64 is implemented</h4><p>Controls whether execution of an A64 instruction at EL1 is considered legal when executed in Streaming SVE mode.</p><p>When the Effective value of HCR_EL2.{E2H, TGE} is not {1, 1}, controls whether execution of an A64 instruction at EL0 is considered legal when executed in Streaming SVE mode.</p><div class="wide"><table><thead><tr><th>FA64</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>This control does not cause any instruction to be treated as legal when executed in Streaming SVE mode.</td></tr><tr><td>0b1</td><td>This control causes all implemented A64 instructions to be treated as legal when executed in Streaming SVE mode at EL1 and EL0, if they are treated as legal at more privileged Exception levels in the current Security state.</td></tr></tbody></table></div><p>Arm recommends that portable SME software should not rely on this optional feature, and that operating systems should provide a means to test for compliance with this recommendation.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="ezt0-bit-30-when-feat-sme2-is-implemented">EZT0, bit [30] when FEAT_SME2 is implemented</h4><p>Traps execution at EL1 and EL0 of the LDR, LUTI2, LUTI4, MOVT, STR, and ZERO instructions that access the ZT0 register to EL1, or to EL2 when EL2 is implemented and enabled in the current Security state and <a href="AArch64-hcr_el2.html">HCR_EL2</a>.TGE is 1.</p><p>The exception is reported using <a href="AArch64-esr_el1.html">ESR_EL1</a>.EC or <a href="AArch64-esr_el2.html">ESR_EL2</a>.EC value <code>0x1D</code>, with an ISS code of <code>0x0000004</code>, at a lower priority than a trap due to PSTATE.SM or PSTATE.ZA.</p><div class="wide"><table><thead><tr><th>EZT0</th><th>Meaning</th></tr></thead><tbody><tr><td>0b0</td><td>This control causes execution of these instructions at EL1 and EL0 to be trapped.</td></tr><tr><td>0b1</td><td>This control does not cause execution of any instruction to be trapped.</td></tr></tbody></table></div><p>Changes to this field only affect whether instructions that access ZT0 are trapped. They do not affect the contents of ZT0, which remain valid so long as PSTATE.ZA is 1.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="otherwise-2">Otherwise</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-29-9">Bits [29:9]</h4><p>Reserved, <strong>RES0</strong>.</p><h4 id="bits-8-4">Bits [8:4]</h4><p>Reserved, RAZ/WI.</p><h4 id="len-bits-3-0">LEN, bits [3:0]</h4><p>Requests an Effective Streaming SVE vector length (SVL) at EL1 of (LEN+1)*128 bits. This field also defines the Effective Streaming SVE vector length at EL0 when EL2 is not implemented, or EL2 is not enabled in the current Security state, or the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.{E2H, TGE} is not {1, 1}.</p><p>The Streaming SVE vector length can be any power of two from 128 bits to 2048 bits inclusive. An implementation can support any subset of the architecturally permitted lengths.</p><p>When the PE is in Streaming SVE mode, the Effective SVE vector length (VL) is equal to SVL.</p><p>When FEAT_SVE is implemented, and the PE is not in Streaming SVE mode, VL is equal to the Effective Non-streaming SVE vector length. See <a href="AArch64-zcr_el1.html">ZCR_EL1</a>.</p><p>For all purposes other than returning the result of a direct read of SMCR_EL1, the PE selects the Effective Streaming SVE vector length by performing checks in the following order:</p><ol><li>If the requested length is less than the minimum implemented Streaming SVE vector length, then the Effective length is the minimum implemented Streaming SVE vector length.</li><li>If EL2 is implemented and enabled in the current Security state, and the requested length is greater than the Effective length at EL2, then the Effective length at EL2 is used.</li><li>If EL3 is implemented and the requested length is greater than the Effective length at EL3, then the Effective length at EL3 is used.</li><li>Otherwise, the Effective length is the highest supported Streaming SVE vector length that is less than or equal to the requested length.</li></ol><p>An indirect read of SMCR_EL1.LEN appears to occur in program order relative to a direct write of the same register, without the need for explicit synchronization.</p><p>The reset behavior of this field is:</p><ul><li>On a Warm reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h2 id="access-instructions">Access Instructions</h2><p>When the Effective value of <a href="AArch64-hcr_el2.html">HCR_EL2</a>.E2H is 1, without explicit synchronization, accesses from EL3 using the accessor name SMCR_EL1 or SMCR_EL12 are not guaranteed to be ordered with respect to accesses using the other accessor name.</p><p>Accesses to this register use the following encodings in the System register encoding space:</p><pre class="asm"><code>MRS &lt;Xt&gt;, SMCR_EL1</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0001, CRm = 0b0010, op2 = 0b110)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().ESM == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if CPACR_EL1().SMEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL1, 0x1D);
+    elsif EL2Enabled() &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TSM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().SMEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().ESM == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x1D);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        X{64}(t) = NVMem(0x1F0);
+    else
+        X{64}(t) = SMCR_EL1();
+    end;
+elsif PSTATE.EL == EL2 then
+    if !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TSM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().SMEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().ESM == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x1D);
+        end;
+    elsif ELIsInHost(EL2) then
+        X{64}(t) = SMCR_EL2();
+    else
+        X{64}(t) = SMCR_EL1();
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPTR_EL3().ESM == '0' then
+        AArch64_SystemAccessTrap(EL3, 0x1D);
+    else
+        X{64}(t) = SMCR_EL1();
+    end;
+end;</code></pre><pre class="asm"><code>MSR SMCR_EL1, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b000, CRn = 0b0001, CRm = 0b0010, op2 = 0b110)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; !(EffectivelyAtEL0InHost() || EffectivelyAtEL0NotInHost() || PSTATE.EL == EL3) &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().ESM == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if CPACR_EL1().SMEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL1, 0x1D);
+    elsif EL2Enabled() &amp;&amp; !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TSM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().SMEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().ESM == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x1D);
+        end;
+    elsif EffectiveHCR_EL2_NVx() IN {'111'} then
+        NVMem(0x1F0) = X{64}(t);
+    else
+        SMCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL2 then
+    if !ELIsInHost(EL2) &amp;&amp; CPTR_EL2().TSM == '1' then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif ELIsInHost(EL2) &amp;&amp; CPTR_EL2().SMEN IN {'x0'} then
+        AArch64_SystemAccessTrap(EL2, 0x1D);
+    elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().ESM == '0' then
+        if EL3SDDUndef() then
+            Undefined();
+        else
+            AArch64_SystemAccessTrap(EL3, 0x1D);
+        end;
+    elsif ELIsInHost(EL2) then
+        SMCR_EL2() = X{64}(t);
+    else
+        SMCR_EL1() = X{64}(t);
+    end;
+elsif PSTATE.EL == EL3 then
+    if CPTR_EL3().ESM == '0' then
+        AArch64_SystemAccessTrap(EL3, 0x1D);
+    else
+        SMCR_EL1() = X{64}(t);
+    end;
+end;</code></pre><h4 id="when-feat-vhe-is-implemented">When FEAT_VHE is implemented</h4><pre class="asm"><code>MRS &lt;Xt&gt;, SMCR_EL12</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0001, CRm = 0b0010, op2 = 0b110)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().ESM == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        X{64}(t) = NVMem(0x1F0);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        if CPTR_EL2().SMEN IN {'x0'} then
+            AArch64_SystemAccessTrap(EL2, 0x1D);
+        elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().ESM == '0' then
+            if EL3SDDUndef() then
+                Undefined();
+            else
+                AArch64_SystemAccessTrap(EL3, 0x1D);
+            end;
+        else
+            X{64}(t) = SMCR_EL1();
+        end;
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        if CPTR_EL3().ESM == '0' then
+            AArch64_SystemAccessTrap(EL3, 0x1D);
+        else
+            X{64}(t) = SMCR_EL1();
+        end;
+    else
+        Undefined();
+    end;
+end;</code></pre><h4 id="when-feat-vhe-is-implemented-2">When FEAT_VHE is implemented</h4><pre class="asm"><code>MSR SMCR_EL12, &lt;Xt&gt;</code></pre><p>Encoding: <code>(op0 = 0b11, op1 = 0b101, CRn = 0b0001, CRm = 0b0010, op2 = 0b110)</code></p><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME) then
+    Undefined();
+elsif HaveEL(EL3) &amp;&amp; PSTATE.EL == EL2 &amp;&amp; EL3SDDUndefPriority() &amp;&amp; CPTR_EL3().ESM == '0' then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EffectiveHCR_EL2_NVx() == '101' then
+        NVMem(0x1F0) = X{64}(t);
+    elsif EffectiveHCR_EL2_NVx() IN {'xx1'} then
+        AArch64_SystemAccessTrap(EL2, 0x18);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    if ELIsInHost(EL2) then
+        if CPTR_EL2().SMEN IN {'x0'} then
+            AArch64_SystemAccessTrap(EL2, 0x1D);
+        elsif HaveEL(EL3) &amp;&amp; CPTR_EL3().ESM == '0' then
+            if EL3SDDUndef() then
+                Undefined();
+            else
+                AArch64_SystemAccessTrap(EL3, 0x1D);
+            end;
+        else
+            SMCR_EL1() = X{64}(t);
+        end;
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL3 then
+    if ELIsInHost(EL2) then
+        if CPTR_EL3().ESM == '0' then
+            AArch64_SystemAccessTrap(EL3, 0x1D);
+        else
+            SMCR_EL1() = X{64}(t);
+        end;
+    else
+        Undefined();
+    end;
+end;</code></pre>
+<nav class="pager"><a href="AArch64-sder32_el3.html">← SDER32_EL3 — AArch32 Secure Debug Enable Register</a><a href="AArch64-smcr_el2.html">SMCR_EL2 — SME Control Register (EL2) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

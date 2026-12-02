@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GICD_ITARGETSR&lt;n&gt;, n = 0 - 254 — Interrupt Processor Targets Registers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="ext-gicd_ispendrne.html">← previous</a><a href="ext-gicd_nsacrn.html">next →</a></header>
+<main>
+<h1>GICD_ITARGETSR&lt;n&gt;, n = 0 - 254 — Interrupt Processor Targets Registers</h1>
+
+<p>When affinity routing is not enabled, holds the list of target PEs for the interrupt. That is, it holds the list of CPU interfaces to which the Distributor forwards the interrupt if it is asserted and has sufficient priority.</p><h3 id="configuration">Configuration</h3><p>These registers are available in all configurations of the GIC. When <a href="ext-gicd_ctlr.html">GICD_CTLR</a>.DS==0, these registers are Common.</p><p>The number of implemented GICD_ITARGETSR&lt;n&gt; registers is 8*(<a href="ext-gicd_typer.html">GICD_TYPER</a>.ITLinesNumber+1). Registers are numbered from 0.</p><p>GICD_ITARGETSR0 to GICD_ITARGETSR7 are Banked for each connected PEwith <a href="ext-gicr_typer.html">GICR_TYPER</a>.Processor_Number &lt; 8.</p><p>Accessing GICD_ITARGETSR0 to GICD_ITARGETSR7 from a PE with <a href="ext-gicr_typer.html">GICR_TYPER</a>.Processor_Number &gt; 7 is <strong>CONSTRAINED UNPREDICTABLE</strong>:</p><ul><li>Register is RAZ/WI.</li><li>An <strong>UNKNOWN</strong> banked copy of the register is accessed.</li></ul><h3 id="attributes">Attributes</h3><p>GICD_ITARGETSR&lt;n&gt; is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:24]</code></td><td><a href="#cpu-targets-offset-3b-bits-31-24">CPU_targets_offset_3B</a></td></tr><tr><td><code>[23:16]</code></td><td><a href="#cpu-targets-offset-2b-bits-23-16">CPU_targets_offset_2B</a></td></tr><tr><td><code>[15:8]</code></td><td><a href="#cpu-targets-offset-1b-bits-15-8">CPU_targets_offset_1B</a></td></tr><tr><td><code>[7:0]</code></td><td><a href="#cpu-targets-offset-0b-bits-7-0">CPU_targets_offset_0B</a></td></tr></tbody></table></div><p>PEs in the system number from 0, and each bit in a PE targets field refers to the corresponding PE. For example, a value of <code>0x3</code> means that the Pending interrupt is sent to PEs 0 and 1. For GICD_ITARGETSR0-GICD_ITARGETSR7, a read of any targets field returns the number of the PE performing the read.</p><h4 id="cpu-targets-offset-3b-bits-31-24">CPU_targets_offset_3B, bits [31:24]</h4><p>PE targets for an interrupt, at byte offset 3.</p><p>The reset behavior of this field is:</p><ul><li>On a GIC reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="cpu-targets-offset-2b-bits-23-16">CPU_targets_offset_2B, bits [23:16]</h4><p>PE targets for an interrupt, at byte offset 2.</p><p>The reset behavior of this field is:</p><ul><li>On a GIC reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="cpu-targets-offset-1b-bits-15-8">CPU_targets_offset_1B, bits [15:8]</h4><p>PE targets for an interrupt, at byte offset 1.</p><p>The reset behavior of this field is:</p><ul><li>On a GIC reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="cpu-targets-offset-0b-bits-7-0">CPU_targets_offset_0B, bits [7:0]</h4><p>PE targets for an interrupt, at byte offset 0.</p><p>The reset behavior of this field is:</p><ul><li>On a GIC reset, this field resets to an architecturally <strong>UNKNOWN</strong> value.</li></ul><h4 id="additional-information">Additional information</h4><p>The bits that are set to 1 in the PE targets field determine which PEs are targeted:</p><div class="wide"><table><thead><tr><th>Value of PE targets field</th><th>Interrupt targets</th></tr></thead><tbody><tr><td><code>0bxxxxxxx1</code></td><td>CPU interface 0</td></tr><tr><td><code>0bxxxxxx1x</code></td><td>CPU interface 1</td></tr><tr><td><code>0bxxxxx1xx</code></td><td>CPU interface 2</td></tr><tr><td><code>0bxxxx1xxx</code></td><td>CPU interface 3</td></tr><tr><td><code>0bxxx1xxxx</code></td><td>CPU interface 4</td></tr><tr><td><code>0bxx1xxxxx</code></td><td>CPU interface 5</td></tr><tr><td><code>0bx1xxxxxx</code></td><td>CPU interface 6</td></tr><tr><td><code>0b1xxxxxxx</code></td><td>CPU interface 7</td></tr></tbody></table></div><p>For interrupt ID m, when DIV and MOD are the integer division and modulo operations:</p><ul><li>The corresponding GICD_ITARGETSR&lt;n&gt; number, n, is given by n = m DIV 4.</li><li>The offset of the required GICD_ITARGETSR&lt;n&gt; register is (<code>0x800</code> + (4*n)).</li><li>The byte offset of the required Priority field in this register is m MOD 4, where:<ul><li>Byte offset 0 refers to register bits [7:0].</li><li>Byte offset 1 refers to register bits [15:8].</li><li>Byte offset 2 refers to register bits [23:16].</li><li>Byte offset 3 refers to register bits [31:24].</li></ul></li></ul><p>Software can write to these registers at any time. Any change to a targets field value:</p><ul><li>Has no effect on any active interrupt. This means that removing a CPU interface from a targets list does not cancel an active state for interrupts on that CPU interface. There is no effect on interrupts that are active and pending until the active status is cleared, at which time it is treated as a pending interrupt.</li><li>Has an effect on any pending interrupts. This means:<ul><li>Enables the CPU interface to be chosen as a target for the pending interrupt using an <strong>IMPLEMENTATION DEFINED</strong> mechanism.</li><li>Removing a CPU interface from the target list of a pending interrupt removes the pending state of the interrupt on that CPU interface.</li></ul></li></ul><h2 id="accessing-gicd-itargetsr-n">Accessing GICD_ITARGETSR&lt;n&gt;</h2><p>These registers are used when affinity routing is not enabled. When affinity routing is enabled for the Security state of an interrupt, the target PEs for an interrupt are defined by <a href="ext-gicd_iroutern.html">GICD_IROUTER&lt;n&gt;</a> and the associated byte in GICD_ITARGETSR&lt;n&gt; is <strong>RES0</strong>. An implementation is permitted to make the byte RAZ/WI in this case.</p><ul><li>These registers are byte-accessible.</li><li>A register field corresponding to an unimplemented interrupt is RAZ/WI.</li><li>A field bit corresponding to an unimplemented CPU interface is RAZ/WI.</li><li>GICD_ITARGETSR0-GICD_ITARGETSR7 are read-only. Each field returns a value that corresponds only to the PE reading the register.</li><li>It is <strong>IMPLEMENTATION DEFINED</strong> which, if any, SPIs are statically configured in hardware. The field for such an SPI is read-only, and returns a value that indicates the PE targets for the interrupt.</li><li>If <a href="ext-gicd_ctlr.html">GICD_CTLR</a>.DS==0, unless the <a href="ext-gicd_nsacrn.html">GICD_NSACR&lt;n&gt;</a> registers permit Non-secure software to control Group 0 and Secure Group 1 interrupts, any bits that correspond to Group 0 or Secure Group 1 interrupts are accessible only by Secure accesses and are RAZ/WI to Non-secure accesses.</li></ul><p>In a single connected PE implementation, all interrupts target one PE, and these registers are RAZ/WI.</p><div class="note"><p>Implementations must ensure that an interrupt that is pending at the time of the write uses either the old value or the new value and must ensure that the interrupt is neither lost nor handled more than one time. The effect of the change must be visible in finite time.</p></div><h4 id="gicd-itargetsr-n-can-be-accessed-through-the-memory-mapped-interfaces">GICD_ITARGETSR&lt;n&gt; can be accessed through the memory-mapped interfaces</h4><div class="wide"><table><thead><tr><th>Component</th><th>Frame</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>GIC Distributor</td><td>Dist_base</td><td><code>0x0800</code> + (4 * n)</td><td>GICD_ITARGETSR&lt;n&gt;</td></tr></tbody></table></div><p>Accesses to this register are <strong>RW</strong>.</p>
+<nav class="pager"><a href="ext-gicd_ispendrne.html">← GICD_ISPENDR&lt;n&gt;E, n = 0 - 31 — Interrupt Set-Pending Registers (Extended SPI range)</a><a href="ext-gicd_nsacrn.html">GICD_NSACR&lt;n&gt;, n = 0 - 63 — Non-secure Access Control Registers →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

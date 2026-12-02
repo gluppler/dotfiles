@@ -1,0 +1,35 @@
+# GITS_PIDR5 — ITS Peripheral Identification Register 5
+
+[Archive index](../README.md) · [External registers](ext_alpha_index.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/ext-gits_pidr5.html)
+
+Provides information to identify an external ITS component.
+
+### Configuration
+
+This register is present only when FEAT_GITS_PIDR is implemented. Otherwise, direct accesses to GITS_PIDR5 are **RES0**.
+
+A copy of this register is provided for each ITS.
+
+### Attributes
+
+GITS_PIDR5 is a 32-bit register.
+
+## Field descriptions
+
+| Bits | Field |
+| --- | --- |
+| `[31:0]` | RES0 |
+
+#### Bits [31:0]
+
+Reserved, **RES0**.
+
+## Accessing GITS_PIDR5
+
+#### GITS_PIDR5 can be accessed through the memory-mapped interfaces
+
+| Component | Offset | Instance |
+| --- | --- | --- |
+| GIC ITS | `0xFFD4` | GITS_PIDR5 |
+
+Accesses to this register are **RO**.

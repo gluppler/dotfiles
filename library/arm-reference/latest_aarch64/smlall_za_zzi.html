@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SMLALL (multiple and indexed vector) — Multi-vector signed integer multiply-add long long by indexed element</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="mortlachindex.html">SME instructions</a><span class="grow"></span><a href="smlal_za_zzw.html">← previous</a><a href="smlall_za_zzv.html">next →</a></header>
+<main>
+<h1>SMLALL (multiple and indexed vector) — Multi-vector signed integer multiply-add long long by indexed element</h1>
+<ul class="toc"><li><a href="#assembler-symbols">Assembler Symbols</a></li><li><a href="#operation">Operation</a></li><li><a href="#operational-information">Operational information</a></li></ul>
+<p>This instruction multiplies each signed 8-bit or 16-bit element in the one, two, or four first source vectors by each signed 8-bit or 16-bit indexed element of the second source vector, widens each product to 32 bits or 64 bits, and destructively adds these values to the corresponding 32-bit or 64-bit elements of the ZA quad-vector groups.</p><p>The elements within the second source vector are specified using an immediate element index that selects the same element position within each 128-bit vector segment. The index range is from 0 to one less than the number of elements per 128-bit segment.</p><p>The quad-vector group within all of, each half of, or each quarter of the ZA array is selected by the sum of the vector select register and offset range, modulo all, half, or quarter the number of ZA array vectors.</p><p>The vector group symbol, VGx2 or VGx4, indicates that the ZA operand consists of two or four ZA quad-vector groups respectively. The vector group symbol is preferred for disassembly, but optional in assembler source code.</p><p>This instruction is unpredicated.</p><p>ID_AA64SMFR0_EL1.I16I64 indicates whether the 16-bit integer variant is implemented.</p><p>It has encodings from 6 classes: One ZA quad-vector of 32-bit elements , One ZA quad-vector of 64-bit elements , Two ZA quad-vectors of 32-bit elements , Two ZA quad-vectors of 64-bit elements , Four ZA quad-vectors of 32-bit elements and Four ZA quad-vectors of 64-bit elements</p><h3 id="one-za-quad-vector-of-32-bit-elements-class-feat-sme2">One ZA quad-vector of 32-bit elements class (FEAT_SME2)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21..20</th><th>19..16</th><th>15</th><th>14..13</th><th>12..10</th><th>9..5</th><th>4</th><th>3</th><th>2</th><th>1..0</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>0000</td><td>1</td><td>00</td><td>00</td><td>Zm</td><td>i4h</td><td>Rv</td><td>i4l</td><td>Zn</td><td>0 (U)</td><td>0 (S)</td><td>0 (op)</td><td>off2</td></tr></tbody></table></div><h4 id="encoding">Encoding</h4><pre class="asm"><code>SMLALL ZA.S[&lt;Wv&gt;, &lt;offs1&gt;:&lt;offs4&gt;], &lt;Zn&gt;.B, &lt;Zm&gt;.B[&lt;index&gt;]</code></pre><h4 id="decode">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME2) then EndOfDecode(Decode_UNDEF); end;
+let esize : integer{} = 32;
+let v : integer = UInt('010'::Rv);
+let n : integer = UInt(Zn);
+let m : integer = UInt('0'::Zm);
+let offset : integer = UInt(off2::'00');
+let index : integer = UInt(i4h::i4l);
+let nreg : integer{} = 1;</code></pre><h3 id="one-za-quad-vector-of-64-bit-elements-class-feat-sme2-feat-sme-i16i64">One ZA quad-vector of 64-bit elements class (FEAT_SME2 &amp;&amp; FEAT_SME_I16I64)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21..20</th><th>19..16</th><th>15</th><th>14..13</th><th>12</th><th>11..10</th><th>9..5</th><th>4</th><th>3</th><th>2</th><th>1..0</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>0000</td><td>1</td><td>10</td><td>00</td><td>Zm</td><td>i3h</td><td>Rv</td><td>0</td><td>i3l</td><td>Zn</td><td>0 (U)</td><td>0 (S)</td><td>0</td><td>off2</td></tr></tbody></table></div><h4 id="encoding-2">Encoding</h4><pre class="asm"><code>SMLALL ZA.D[&lt;Wv&gt;, &lt;offs1&gt;:&lt;offs4&gt;], &lt;Zn&gt;.H, &lt;Zm&gt;.H[&lt;index&gt;]</code></pre><h4 id="decode-2">Decode</h4><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SME2) &amp;&amp; IsFeatureImplemented(FEAT_SME_I16I64)) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 64;
+let v : integer = UInt('010'::Rv);
+let n : integer = UInt(Zn);
+let m : integer = UInt('0'::Zm);
+let offset : integer = UInt(off2::'00');
+let index : integer = UInt(i3h::i3l);
+let nreg : integer{} = 1;</code></pre><h3 id="two-za-quad-vectors-of-32-bit-elements-class-feat-sme2">Two ZA quad-vectors of 32-bit elements class (FEAT_SME2)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21..20</th><th>19..16</th><th>15</th><th>14..13</th><th>12</th><th>11..10</th><th>9..6</th><th>5</th><th>4</th><th>3</th><th>2..1</th><th>0</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>0000</td><td>1</td><td>00</td><td>01</td><td>Zm</td><td>0</td><td>Rv</td><td>0</td><td>i4h</td><td>Zn</td><td>0 (op)</td><td>0 (U)</td><td>0 (S)</td><td>i4l</td><td>o1</td></tr></tbody></table></div><h4 id="encoding-3">Encoding</h4><pre class="asm"><code>SMLALL ZA.S[&lt;Wv&gt;, &lt;offs1&gt;:&lt;offs4&gt;{, VGx2}], { &lt;Zn1&gt;.B-&lt;Zn2&gt;.B }, &lt;Zm&gt;.B[&lt;index&gt;]</code></pre><h4 id="decode-3">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME2) then EndOfDecode(Decode_UNDEF); end;
+let esize : integer{} = 32;
+let v : integer = UInt('010'::Rv);
+let n : integer = UInt(Zn::'0');
+let m : integer = UInt('0'::Zm);
+let offset : integer = UInt(o1::'00');
+let index : integer = UInt(i4h::i4l);
+let nreg : integer{} = 2;</code></pre><h3 id="two-za-quad-vectors-of-64-bit-elements-class-feat-sme2-feat-sme-i16i64">Two ZA quad-vectors of 64-bit elements class (FEAT_SME2 &amp;&amp; FEAT_SME_I16I64)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21..20</th><th>19..16</th><th>15</th><th>14..13</th><th>12..11</th><th>10</th><th>9..6</th><th>5</th><th>4</th><th>3</th><th>2..1</th><th>0</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>0000</td><td>1</td><td>10</td><td>01</td><td>Zm</td><td>0</td><td>Rv</td><td>00</td><td>i3h</td><td>Zn</td><td>0</td><td>0 (U)</td><td>0 (S)</td><td>i3l</td><td>o1</td></tr></tbody></table></div><h4 id="encoding-4">Encoding</h4><pre class="asm"><code>SMLALL ZA.D[&lt;Wv&gt;, &lt;offs1&gt;:&lt;offs4&gt;{, VGx2}], { &lt;Zn1&gt;.H-&lt;Zn2&gt;.H }, &lt;Zm&gt;.H[&lt;index&gt;]</code></pre><h4 id="decode-4">Decode</h4><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SME2) &amp;&amp; IsFeatureImplemented(FEAT_SME_I16I64)) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 64;
+let v : integer = UInt('010'::Rv);
+let n : integer = UInt(Zn::'0');
+let m : integer = UInt('0'::Zm);
+let offset : integer = UInt(o1::'00');
+let index : integer = UInt(i3h::i3l);
+let nreg : integer{} = 2;</code></pre><h3 id="four-za-quad-vectors-of-32-bit-elements-class-feat-sme2">Four ZA quad-vectors of 32-bit elements class (FEAT_SME2)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21..20</th><th>19..16</th><th>15</th><th>14..13</th><th>12</th><th>11..10</th><th>9..7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2..1</th><th>0</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>0000</td><td>1</td><td>00</td><td>01</td><td>Zm</td><td>1</td><td>Rv</td><td>0</td><td>i4h</td><td>Zn</td><td>0</td><td>0 (op)</td><td>0 (U)</td><td>0 (S)</td><td>i4l</td><td>o1</td></tr></tbody></table></div><h4 id="encoding-5">Encoding</h4><pre class="asm"><code>SMLALL ZA.S[&lt;Wv&gt;, &lt;offs1&gt;:&lt;offs4&gt;{, VGx4}], { &lt;Zn1&gt;.B-&lt;Zn4&gt;.B }, &lt;Zm&gt;.B[&lt;index&gt;]</code></pre><h4 id="decode-5">Decode</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_SME2) then EndOfDecode(Decode_UNDEF); end;
+let esize : integer{} = 32;
+let v : integer = UInt('010'::Rv);
+let n : integer = UInt(Zn::'00');
+let m : integer = UInt('0'::Zm);
+let offset : integer = UInt(o1::'00');
+let index : integer = UInt(i4h::i4l);
+let nreg : integer{} = 4;</code></pre><h3 id="four-za-quad-vectors-of-64-bit-elements-class-feat-sme2-feat-sme-i16i64">Four ZA quad-vectors of 64-bit elements class (FEAT_SME2 &amp;&amp; FEAT_SME_I16I64)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21..20</th><th>19..16</th><th>15</th><th>14..13</th><th>12..11</th><th>10</th><th>9..7</th><th>6..5</th><th>4</th><th>3</th><th>2..1</th><th>0</th></tr></thead><tbody><tr><td>1</td><td>10</td><td>0000</td><td>1</td><td>10</td><td>01</td><td>Zm</td><td>1</td><td>Rv</td><td>00</td><td>i3h</td><td>Zn</td><td>00</td><td>0 (U)</td><td>0 (S)</td><td>i3l</td><td>o1</td></tr></tbody></table></div><h4 id="encoding-6">Encoding</h4><pre class="asm"><code>SMLALL ZA.D[&lt;Wv&gt;, &lt;offs1&gt;:&lt;offs4&gt;{, VGx4}], { &lt;Zn1&gt;.H-&lt;Zn4&gt;.H }, &lt;Zm&gt;.H[&lt;index&gt;]</code></pre><h4 id="decode-6">Decode</h4><pre class="asl"><code>if !(IsFeatureImplemented(FEAT_SME2) &amp;&amp; IsFeatureImplemented(FEAT_SME_I16I64)) then
+    EndOfDecode(Decode_UNDEF);
+end;
+let esize : integer{} = 64;
+let v : integer = UInt('010'::Rv);
+let n : integer = UInt(Zn::'00');
+let m : integer = UInt('0'::Zm);
+let offset : integer = UInt(o1::'00');
+let index : integer = UInt(i3h::i3l);
+let nreg : integer{} = 4;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Wv&gt;</code></strong>: Is the 32-bit name of the vector select register W8-W11, encoded as "Rv" plus 8.</li><li><strong><code>&lt;offs1&gt;</code></strong>: For the "One ZA quad-vector of 32-bit elements" and "One ZA quad-vector of 64-bit elements" variants: is the first vector select offset, encoded as "off2" field times 4.</li><li><strong><code>&lt;offs1&gt;</code></strong>: For the "Four ZA quad-vectors of 32-bit elements", "Four ZA quad-vectors of 64-bit elements", "Two ZA quad-vectors of 32-bit elements", and "Two ZA quad-vectors of 64-bit elements" variants: is the first vector select offset, encoded as "o1" field times 4.</li><li><strong><code>&lt;offs4&gt;</code></strong>: For the "One ZA quad-vector of 32-bit elements" and "One ZA quad-vector of 64-bit elements" variants: is the fourth vector select offset, encoded as "off2" field times 4 plus 3.</li><li><strong><code>&lt;offs4&gt;</code></strong>: For the "Four ZA quad-vectors of 32-bit elements", "Four ZA quad-vectors of 64-bit elements", "Two ZA quad-vectors of 32-bit elements", and "Two ZA quad-vectors of 64-bit elements" variants: is the fourth vector select offset, encoded as "o1" field times 4 plus 3.</li><li><strong><code>&lt;Zn&gt;</code></strong>: Is the name of the first source scalable vector register, encoded in the "Zn" field.</li><li><strong><code>&lt;Zm&gt;</code></strong>: Is the name of the second source scalable vector register Z0-Z15, encoded in the "Zm" field.</li><li><strong><code>&lt;index&gt;</code></strong>: For the "Four ZA quad-vectors of 32-bit elements", "One ZA quad-vector of 32-bit elements", and "Two ZA quad-vectors of 32-bit elements" variants: is the element index, in the range 0 to 15, encoded in the "i4h:i4l" fields.</li><li><strong><code>&lt;index&gt;</code></strong>: For the "Four ZA quad-vectors of 64-bit elements", "One ZA quad-vector of 64-bit elements", and "Two ZA quad-vectors of 64-bit elements" variants: is the element index, in the range 0 to 7, encoded in the "i3h:i3l" fields.</li><li><strong><code>&lt;Zn1&gt;</code></strong>: For the "Two ZA quad-vectors of 32-bit elements" and "Two ZA quad-vectors of 64-bit elements" variants: is the name of the first scalable vector register of the first source multi-vector group, encoded as "Zn" times 2.</li><li><strong><code>&lt;Zn1&gt;</code></strong>: For the "Four ZA quad-vectors of 32-bit elements" and "Four ZA quad-vectors of 64-bit elements" variants: is the name of the first scalable vector register of the first source multi-vector group, encoded as "Zn" times 4.</li><li><strong><code>&lt;Zn2&gt;</code></strong>: Is the name of the second scalable vector register of the first source multi-vector group, encoded as "Zn" times 2 plus 1.</li><li><strong><code>&lt;Zn4&gt;</code></strong>: Is the name of the fourth scalable vector register of the first source multi-vector group, encoded as "Zn" times 4 plus 3.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>CheckStreamingSVEAndZAEnabled();
+let VL : integer{} = CurrentVL();
+let elements : integer = VL DIV esize;
+let vectors : integer = VL DIV 8;
+let vstride : integer = vectors DIV nreg;
+let eltspersegment : integer = 128 DIV esize;
+let vbase : bits(32) = X{32}(v);
+var vec : integer = (UInt(vbase) + offset) MOD vstride;
+var result : bits(VL);
+vec = vec - vec MOD 4;
+
+for r = 0 to nreg-1 do
+    let operand1 : bits(VL) = Z{VL}(n+r);
+    let operand2 : bits(VL) = Z{VL}(m);
+    for i = 0 to 3 do
+        let operand3 : bits(VL) = ZAvector{VL}(vec+i);
+        for e = 0 to elements-1 do
+            let segmentbase : integer = e - e MOD eltspersegment;
+            let s : integer = 4 * segmentbase + index;
+            let element1 : integer = SInt(operand1[(4*e+i)*:(esize DIV 4)]);
+            let element2 : integer = SInt(operand2[s*:(esize DIV 4)]);
+            let product : bits(esize) = (element1 * element2)[esize-1:0];
+            result[e*:esize] = operand3[e*:esize] + product;
+        end;
+        ZAvector{VL}(vec+i) = result;
+    end;
+    vec = vec + vstride;
+end;</code></pre><h2 id="operational-information">Operational information</h2><p>This instruction is a data-independent-time instruction as described in <em>About PSTATE.DIT</em>.</p>
+<nav class="pager"><a href="smlal_za_zzw.html">← SMLAL (multiple vectors) — Multi-vector signed 16-bit integer multiply-add to 32-bit integer</a><a href="smlall_za_zzv.html">SMLALL (multiple and single vector) — Multi-vector signed integer multiply-add long long by vector →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

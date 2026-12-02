@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GITS_TRANSLATER — ITS Translation Register</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="ext_alpha_index.html">External registers</a><span class="grow"></span><a href="ext-gits_statusr.html">← previous</a><a href="ext-gits_typer.html">next →</a></header>
+<main>
+<h1>GITS_TRANSLATER — ITS Translation Register</h1>
+
+<p>Written by a requesting Device to signal an interrupt for translation by the ITS.</p><h3 id="configuration">Configuration</h3><p>This register is at the same offset as <a href="ext-gicd_setspi_nsr.html">GICD_SETSPI_NSR</a> in the Distributor, and is at the same offset as <a href="ext-gicr_setlpir.html">GICR_SETLPIR</a> in the Redistributor.</p><h3 id="attributes">Attributes</h3><p>GITS_TRANSLATER is a 32-bit register.</p><h2 id="field-descriptions">Field descriptions</h2><div class="wide"><table><thead><tr><th>Bits</th><th>Field</th></tr></thead><tbody><tr><td><code>[31:0]</code></td><td><a href="#eventid-bits-31-0">EventID</a></td></tr></tbody></table></div><h4 id="eventid-bits-31-0">EventID, bits [31:0]</h4><p>An identifier corresponding to the interrupt to be translated.</p><div class="note"><p>The size of the EventID is DeviceID specific, and set when the DeviceID is mapped to an ITT (using MAPD).</p></div><p>The number of EventID bits implemented is reported by <a href="ext-gits_typer.html">GITS_TYPER</a>.ID_bits. If a write specifies nonzero identifiers bits outside this range behavior is a <strong>CONSTRAINED UNPREDICTABLE</strong> choice between:</p><ul><li>Nonzero identifier bits outside the supported range are ignored.</li><li>The write is ignored.</li></ul><h4 id="additional-information">Additional information</h4><p>The DeviceID presented to an ITS is used to index a device table. The device table maps the DeviceID to an interrupt translation table for that device.</p><h2 id="accessing-gits-translater">Accessing GITS_TRANSLATER</h2><p>16-bit access to bits [15:0] of this register must be supported. When this register is written by a 16-bit transaction, bits [31:16] are written as zero.</p><p>Implementations must ensure that:</p><ul><li>A unique DeviceID is provided for each requesting device, and the DeviceID is presented to the ITS when a write to this register occurs in a manner that cannot be spoofed by any agent capable of performing writes.</li><li>The DeviceID presented corresponds to the DeviceID field in the ITS commands.</li></ul><p>Writes to this register are ignored if any of the following are true:</p><ul><li><a href="ext-gits_ctlr.html">GITS_CTLR</a>.Enabled == 0.</li><li>The presented DeviceID is not mapped to an Interrupt Translation Table.</li><li>The DeviceID is larger than the supported size.</li><li>The DeviceID is mapped to an Interrupt Translation Table, but the EventID is outside the range specified by MAPD.</li><li>The EventID is mapped to an Interrupt Translation Table and the EventID is within the range specified by MAPD, but the EventID is unmapped.</li></ul><p>Translation requests that result from writes to this register are subject to certain ordering rules. For more information, see 'Ordering of translations with the output to ITS commands' in Arm® Generic Interrupt Controller Architecture Specification, GIC architecture version 3.0 and version 4.0 (ARM IHI 0069).</p><h4 id="gits-translater-can-be-accessed-through-the-memory-mapped-interfaces">GITS_TRANSLATER can be accessed through the memory-mapped interfaces</h4><div class="wide"><table><thead><tr><th>Component</th><th>Offset</th><th>Instance</th></tr></thead><tbody><tr><td>GIC ITS translation</td><td><code>0x0040</code></td><td>GITS_TRANSLATER</td></tr></tbody></table></div><p>Accesses to this register are <strong>WO</strong>.</p>
+<nav class="pager"><a href="ext-gits_statusr.html">← GITS_STATUSR — ITS Error Reporting Status Register</a><a href="ext-gits_typer.html">GITS_TYPER — ITS Type Register →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

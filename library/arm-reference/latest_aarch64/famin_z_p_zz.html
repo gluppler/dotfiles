@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FAMIN — Floating-point absolute minimum (predicated)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="sveindex.html">SVE instructions</a><span class="grow"></span><a href="famax_z_p_zz.html">← previous</a><a href="fcadd_z_p_zz.html">next →</a></header>
+<main>
+<h1>FAMIN — Floating-point absolute minimum (predicated)</h1>
+<ul class="toc"><li><a href="#assembler-symbols">Assembler Symbols</a></li><li><a href="#operation">Operation</a></li><li><a href="#operational-information">Operational information</a></li></ul>
+<p>This instruction determines the minimum absolute value from Active floating-point elements of the first source vector and the corresponding floating-point elements of the second source vector, and destructively places the results in the corresponding elements of the first source vector.</p><p>The behavior is as follows:</p><ul><li>Alternate floating-point behaviors do not apply, as if FPCR.AH is 0.</li><li>When FPCR.DN is 0, if either element is a NaN, the result is a quiet NaN derived as follows:<ul><li>If at least one element is a signaling NaN, the result is a quiet NaN derived from the first signaling NaN element.</li><li>Otherwise, the result is a quiet NaN derived from the first NaN element.</li></ul></li><li>When FPCR.DN is 1, if either element is a NaN, the result is the default NaN, with the sign bit set to 0.</li><li>Denormalized inputs and results are never flushed to zero, as if FPCR.{FZ, FZ16, FIZ} are all 0.</li><li>Denormalized inputs never generate an Input Denormal floating-point exception.</li></ul><p>Inactive elements in the destination vector register remain unmodified.</p><h3 id="sve2-class-feat-sve2-feat-sme2-feat-faminmax">SVE2 class ((FEAT_SVE2 || FEAT_SME2) &amp;&amp; FEAT_FAMINMAX)</h3><div class="wide"><table><thead><tr><th>31..29</th><th>28..25</th><th>24</th><th>23..22</th><th>21</th><th>20</th><th>19..16</th><th>15..13</th><th>12..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>011</td><td>0010</td><td>1</td><td>size</td><td>0</td><td>0</td><td>1111 (opc)</td><td>100</td><td>Pg</td><td>Zm</td><td>Zdn</td></tr></tbody></table></div><h4 id="encoding">Encoding</h4><pre class="asm"><code>FAMIN &lt;Zdn&gt;.&lt;T&gt;, &lt;Pg&gt;/M, &lt;Zdn&gt;.&lt;T&gt;, &lt;Zm&gt;.&lt;T&gt;</code></pre><h4 id="decode">Decode</h4><pre class="asl"><code>if ((!IsFeatureImplemented(FEAT_SVE2) &amp;&amp; !IsFeatureImplemented(FEAT_SME2)) ||
+      !IsFeatureImplemented(FEAT_FAMINMAX)) then EndOfDecode(Decode_UNDEF);
+end;
+if size == '00' then EndOfDecode(Decode_UNDEF); end;
+let esize : integer{} = 8 &lt;&lt; UInt(size);
+
+let g : integer = UInt(Pg);
+let m : integer = UInt(Zm);
+let dn : integer = UInt(Zdn);</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Zdn&gt;</code></strong>: Is the name of the first source and destination scalable vector register, encoded in the "Zdn" field.</li><li><p><strong><code>&lt;T&gt;</code></strong>: Is the size specifier, encoded in "size":</p><div class="wide"><table><thead><tr><th>size</th><th>&lt;T&gt;</th></tr></thead><tbody><tr><td>00</td><td>RESERVED</td></tr><tr><td>01</td><td>H</td></tr><tr><td>10</td><td>S</td></tr><tr><td>11</td><td>D</td></tr></tbody></table></div></li><li><strong><code>&lt;Pg&gt;</code></strong>: Is the name of the governing scalable predicate register P0-P7, encoded in the "Pg" field.</li><li><strong><code>&lt;Zm&gt;</code></strong>: Is the name of the second source scalable vector register, encoded in the "Zm" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>if IsFeatureImplemented(FEAT_SME2) then
+    CheckSVEEnabled();
+else
+    CheckNonStreamingSVEEnabled();
+end;
+let VL : integer{} = CurrentVL();
+let PL : integer{} = VL DIV 8;
+let elements : integer = VL DIV esize;
+let mask : bits(PL) = P{}(g);
+let operand1 : bits(VL) = Z{}(dn);
+let operand2 : bits(VL) = if AnyActiveElement{PL}(mask, esize) then Z{VL}(m) else Zeros{VL};
+var result : bits(VL);
+
+for e = 0 to elements-1 do
+    let element1 : bits(esize) = operand1[e*:esize];
+    if ActivePredicateElement{PL}(mask, e, esize) then
+        let element2 : bits(esize) = operand2[e*:esize];
+        result[e*:esize] = FPAbsMin{esize}(element1, element2, FPCR());
+    else
+        result[e*:esize] = element1;
+    end;
+end;
+
+Z{VL}(dn) = result;</code></pre><h2 id="operational-information">Operational information</h2><p>This instruction might be immediately preceded in program order by a <code>MOVPRFX</code> instruction. The <code>MOVPRFX</code> must conform to all of the following requirements, otherwise the behavior of the <code>MOVPRFX</code> and this instruction is <strong>CONSTRAINED UNPREDICTABLE</strong>:</p><ul><li>The <code>MOVPRFX</code> can be predicated or unpredicated.</li><li>A predicated <code>MOVPRFX</code> must use the same governing predicate register as this instruction.</li><li>A predicated <code>MOVPRFX</code> must use the larger of the destination element size and first source element size in the preferred disassembly of this instruction.</li><li>The <code>MOVPRFX</code> must specify the same destination register as this instruction.</li><li>The destination register must not refer to architectural register state referenced by any other source operand register of this instruction.</li></ul>
+<nav class="pager"><a href="famax_z_p_zz.html">← FAMAX — Floating-point absolute maximum (predicated)</a><a href="fcadd_z_p_zz.html">FCADD — Floating-point complex add (predicated) →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

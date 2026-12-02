@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>CFLT&lt;cc&gt; (register) — Compare registers and fault</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="index.html">Base instructions</a><span class="grow"></span><a href="cflt_imm.html">← previous</a><a href="cfltge_imm.html">next →</a></header>
+<main>
+<h1>CFLT&lt;cc&gt; (register) — Compare registers and fault</h1>
+
+<p>This instruction compares the values in two registers, and generates a Conditional fault exception if the condition is true. This instruction does not affect the condition flags.</p><p>This instruction is used by the pseudo-instructions <a href="cfltle_regs.html">CFLTLE (register)</a>, <a href="cfltlo_regs.html">CFLTLO (register)</a>, <a href="cfltls_regs.html">CFLTLS (register)</a>, and <a href="cfltlt_regs.html">CFLTLT (register)</a>.</p><h3 id="fault-class-feat-cflt">Fault class (FEAT_CFLT)</h3><div class="wide"><table><thead><tr><th>31</th><th>30..24</th><th>23..21</th><th>20..16</th><th>15..12</th><th>11..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>sf</td><td>1110110</td><td>cc</td><td>Rm</td><td>0000</td><td>imm2</td><td>10000</td><td>Rt</td></tr></tbody></table></div><h4 id="32-bit-greater-than-encoding-sf-0-cc-000">32-bit greater than encoding (sf == 0 &amp;&amp; cc == 000)</h4><pre class="asm"><code>CFLTGT #&lt;reason&gt;, &lt;Wt|WSP&gt;, &lt;Wm|WSP&gt;</code></pre><h4 id="32-bit-greater-than-or-equal-encoding-sf-0-cc-001">32-bit greater than or equal encoding (sf == 0 &amp;&amp; cc == 001)</h4><pre class="asm"><code>CFLTGE #&lt;reason&gt;, &lt;Wt|WSP&gt;, &lt;Wm|WSP&gt;</code></pre><h4 id="32-bit-higher-encoding-sf-0-cc-010">32-bit higher encoding (sf == 0 &amp;&amp; cc == 010)</h4><pre class="asm"><code>CFLTHI #&lt;reason&gt;, &lt;Wt|WSP&gt;, &lt;Wm|WSP&gt;</code></pre><h4 id="32-bit-higher-or-same-encoding-sf-0-cc-011">32-bit higher or same encoding (sf == 0 &amp;&amp; cc == 011)</h4><pre class="asm"><code>CFLTHS #&lt;reason&gt;, &lt;Wt|WSP&gt;, &lt;Wm|WSP&gt;</code></pre><h4 id="32-bit-equal-encoding-sf-0-cc-110">32-bit equal encoding (sf == 0 &amp;&amp; cc == 110)</h4><pre class="asm"><code>CFLTEQ #&lt;reason&gt;, &lt;Wt|WSP&gt;, &lt;Wm|WSP&gt;</code></pre><h4 id="32-bit-not-equal-encoding-sf-0-cc-111">32-bit not equal encoding (sf == 0 &amp;&amp; cc == 111)</h4><pre class="asm"><code>CFLTNE #&lt;reason&gt;, &lt;Wt|WSP&gt;, &lt;Wm|WSP&gt;</code></pre><h4 id="64-bit-greater-than-encoding-sf-1-cc-000">64-bit greater than encoding (sf == 1 &amp;&amp; cc == 000)</h4><pre class="asm"><code>CFLTGT #&lt;reason&gt;, &lt;Xt|SP&gt;, &lt;Xm|SP&gt;</code></pre><h4 id="64-bit-greater-than-or-equal-encoding-sf-1-cc-001">64-bit greater than or equal encoding (sf == 1 &amp;&amp; cc == 001)</h4><pre class="asm"><code>CFLTGE #&lt;reason&gt;, &lt;Xt|SP&gt;, &lt;Xm|SP&gt;</code></pre><h4 id="64-bit-higher-encoding-sf-1-cc-010">64-bit higher encoding (sf == 1 &amp;&amp; cc == 010)</h4><pre class="asm"><code>CFLTHI #&lt;reason&gt;, &lt;Xt|SP&gt;, &lt;Xm|SP&gt;</code></pre><h4 id="64-bit-higher-or-same-encoding-sf-1-cc-011">64-bit higher or same encoding (sf == 1 &amp;&amp; cc == 011)</h4><pre class="asm"><code>CFLTHS #&lt;reason&gt;, &lt;Xt|SP&gt;, &lt;Xm|SP&gt;</code></pre><h4 id="64-bit-equal-encoding-sf-1-cc-110">64-bit equal encoding (sf == 1 &amp;&amp; cc == 110)</h4><pre class="asm"><code>CFLTEQ #&lt;reason&gt;, &lt;Xt|SP&gt;, &lt;Xm|SP&gt;</code></pre><h4 id="64-bit-not-equal-encoding-sf-1-cc-111">64-bit not equal encoding (sf == 1 &amp;&amp; cc == 111)</h4><pre class="asm"><code>CFLTNE #&lt;reason&gt;, &lt;Xt|SP&gt;, &lt;Xm|SP&gt;</code></pre><h4 id="decode-all-encodings">Decode (all encodings)</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_CFLT) then EndOfDecode(Decode_UNDEF); end;
+
+let datasize : integer{} = 32 &lt;&lt; UInt(sf);
+let t : integer = UInt(Rt);
+let m : integer = UInt(Rm);
+let reason : bits(16) = ZeroExtend{}(imm2);
+
+var cmp : CmpOp;
+var unsigned : boolean;
+
+case cc of
+    when '000' =&gt; cmp = Cmp_GT; unsigned = FALSE;
+    when '001' =&gt; cmp = Cmp_GE; unsigned = FALSE;
+    when '010' =&gt; cmp = Cmp_GT; unsigned = TRUE;
+    when '011' =&gt; cmp = Cmp_GE; unsigned = TRUE;
+    when '110' =&gt; cmp = Cmp_EQ; unsigned = TRUE;
+    when '111' =&gt; cmp = Cmp_NE; unsigned = TRUE;
+    otherwise  =&gt; EndOfDecode(Decode_UNDEF);
+end;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;reason&gt;</code></strong>: Is a 2-bit unsigned immediate, in the range 0 to 3, encoded in the "imm2" field.</li><li><strong><code>&lt;Wt|WSP&gt;</code></strong>: Is the 32-bit name of the general-purpose register or stack pointer to be tested, encoded in the "Rt" field.</li><li><strong><code>&lt;Wm|WSP&gt;</code></strong>: Is the 32-bit name of the second general-purpose source register or stack pointer, encoded in the "Rm" field.</li><li><strong><code>&lt;Xt|SP&gt;</code></strong>: Is the 64-bit name of the general-purpose register or stack pointer to be tested, encoded in the "Rt" field.</li><li><strong><code>&lt;Xm|SP&gt;</code></strong>: Is the 64-bit name of the second general-purpose source register or stack pointer, encoded in the "Rm" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>CheckCFLTEnabled();
+
+let operand1 : bits(datasize) = if t == 31 then SP{datasize}() else X{datasize}(t);
+let operand2 : bits(datasize) = if m == 31 then SP{datasize}() else X{datasize}(m);
+
+var cond : boolean;
+let value1 : integer = if unsigned then UInt(operand1) else SInt(operand1);
+let value2 : integer = if unsigned then UInt(operand2) else SInt(operand2);
+case cmp of
+    when Cmp_EQ =&gt; cond = value1 == value2;
+    when Cmp_NE =&gt; cond = value1 != value2;
+    when Cmp_GT =&gt; cond = value1 &gt;  value2;
+    when Cmp_GE =&gt; cond = value1 &gt;= value2;
+end;
+
+if cond then
+    let isflt : boolean = FALSE;
+    AArch64_ConditionalFault(isflt, reason);
+end;</code></pre>
+<nav class="pager"><a href="cflt_imm.html">← CFLT&lt;cc&gt; (immediate) — Compare register with immediate and fault</a><a href="cfltge_imm.html">CFLTGE (immediate) — Compare signed greater than or equal to immediate and fault →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

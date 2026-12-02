@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>CASB, CASAB, CASALB, CASLB — Compare and swap byte in memory</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="index.html">Base instructions</a><span class="grow"></span><a href="cas.html">← previous</a><a href="cash.html">next →</a></header>
+<main>
+<h1>CASB, CASAB, CASALB, CASLB — Compare and swap byte in memory</h1>
+
+<p>This instruction reads an 8-bit byte from memory, and compares it against the value held in a first register. If the comparison is equal, the value in a second register is written to memory. If the comparison is not equal, the architecture permits writing the value read from the location to memory. If the write is performed, the read and write occur atomically such that no other modification of the memory location can take place between the read and write.</p><ul><li>If the destination register is not WZR, <code>CASAB</code> and <code>CASALB</code> load from memory with acquire semantics.</li><li><code>CASLB</code> and <code>CASALB</code> store to memory with release semantics.</li><li><code>CASB</code> has neither acquire nor release semantics.</li></ul><p>The architecture permits that the data read clears any exclusive monitors associated with that location, even if the compare subsequently fails.</p><p>If the instruction generates a synchronous Data Abort, the register which is compared and loaded, that is &lt;Ws&gt;, is restored to the values held in the register before the instruction was executed.</p><p>For a <code>CASB</code> or <code>CASAB</code> instruction, when &lt;Ws&gt; specifies the same register as &lt;Wt&gt;, this signals to the memory system that an additional subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code> access to the specified location is expected to occur in the near future in the absence of taking an exception or exceptional software conditions. The memory system can respond by taking actions that are expected to enable the subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code> access to succeed when it does occur.</p><p>A code sequence starting with a <code>CASB</code> or <code>CASAB</code> instruction for which &lt;Ws&gt; specifies the same register as &lt;Wt&gt;, and ending with a subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code> to the same location, exhibits the following properties for best performance when the location may be accessed concurrently, on one or more other PEs:</p><ul><li>The sequence does not contain any direct System register writes, address translation instructions, cache or TLB maintenance operations, exception producing instructions, exception returns, or <code>ISB</code> barriers.</li><li>The execution of the sequence includes 32 or fewer instructions.</li><li>The value provided in &lt;Ws&gt; of the first <code>CASB</code> or <code>CASAB</code> is a value likely to result in the comparison failing. A failing comparison result may lead to better performance due to the hardware not performing a write to memory.</li></ul><div class="note"><p class="label">Note</p><p>For a <code>CASB</code> or <code>CASAB</code> instruction, when &lt;Ws&gt; specifies the same register as &lt;Wt&gt;, the value in memory is not modified, because the <code>CASB</code> or <code>CASAB</code> either fails its compare or writes the same value back to memory.</p><p>For performance reasons, Arm recommends that software not use a <code>CASB</code> or <code>CASAB</code> instruction when &lt;Ws&gt; specifies the same register as &lt;Wt&gt; in a routine that includes a subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code> for any of the following purposes:</p><ul><li>To load the value that will be compared to conditionally determine whether or not to execute the subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code>.</li><li>As a form of prefetch executed between the instruction loading the value that will be compared and the subsequent compare instruction that conditionally determines whether or not to execute the subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code>.</li></ul><p>This guidance does not apply when &lt;Ws&gt; specifies the same register as &lt;Wt&gt; for a <code>CASB</code> or <code>CASAB</code> instruction and the compare between the <code>CASB</code> or <code>CASAB</code> and the subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code> is intended to detect an exceptional software condition such that the result of the compare does not prevent the subsequent <code>CASB</code>, <code>CASAB</code>, <code>CASALB</code>, or <code>CASLB</code> from executing under normal operating conditions.</p></div><p>For more information about memory ordering semantics, see <em>Load-Acquire, Store-Release</em>.</p><p>For information about addressing modes, see <em>Load/Store addressing modes</em>.</p><h3 id="no-offset-class-feat-lse">No offset class (FEAT_LSE)</h3><div class="wide"><table><thead><tr><th>31..30</th><th>29..23</th><th>22</th><th>21</th><th>20..16</th><th>15</th><th>14..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>00 (size)</td><td>0010001</td><td>A</td><td>1</td><td>Rs</td><td>R</td><td>11111 (Rt2)</td><td>Rn</td><td>Rt</td></tr></tbody></table></div><h4 id="casb-encoding-a-0-r-0">CASB encoding (A == 0 &amp;&amp; R == 0)</h4><pre class="asm"><code>CASB &lt;Ws&gt;, &lt;Wt&gt;, [&lt;Xn|SP&gt;{, #0}]</code></pre><h4 id="casab-encoding-a-1-r-0">CASAB encoding (A == 1 &amp;&amp; R == 0)</h4><pre class="asm"><code>CASAB &lt;Ws&gt;, &lt;Wt&gt;, [&lt;Xn|SP&gt;{, #0}]</code></pre><h4 id="casalb-encoding-a-1-r-1">CASALB encoding (A == 1 &amp;&amp; R == 1)</h4><pre class="asm"><code>CASALB &lt;Ws&gt;, &lt;Wt&gt;, [&lt;Xn|SP&gt;{, #0}]</code></pre><h4 id="caslb-encoding-a-0-r-1">CASLB encoding (A == 0 &amp;&amp; R == 1)</h4><pre class="asm"><code>CASLB &lt;Ws&gt;, &lt;Wt&gt;, [&lt;Xn|SP&gt;{, #0}]</code></pre><h4 id="decode-all-encodings">Decode (all encodings)</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_LSE) then EndOfDecode(Decode_UNDEF); end;
+let s : integer{} = UInt(Rs);
+let t : integer{} = UInt(Rt);
+let n : integer{} = UInt(Rn);
+let acquire : boolean = A == '1' &amp;&amp; s != 31;
+let release : boolean = R == '1';
+let tagchecked : boolean = n != 31;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Ws&gt;</code></strong>: Is the 32-bit name of the general-purpose register to be compared and loaded, encoded in the "Rs" field.</li><li><strong><code>&lt;Wt&gt;</code></strong>: Is the 32-bit name of the general-purpose register to be conditionally stored, encoded in the "Rt" field.</li><li><strong><code>&lt;Xn|SP&gt;</code></strong>: Is the 64-bit name of the general-purpose base register or stack pointer, encoded in the "Rn" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>var address : bits(64);
+var comparevalue : bits(8);
+var newvalue : bits(8);
+
+let privileged : boolean = PSTATE.EL != EL0;
+
+let accdesc : AccessDescriptor = CreateAccDescAtomicOp(MemAtomicOp_CAS, acquire, release,
+                                                       tagchecked, privileged, t, s);
+
+comparevalue = X{8}(s);
+newvalue = X{8}(t);
+
+if n == 31 then
+    CheckSPAlignment();
+    address = SP{64}();
+else
+    address = X{64}(n);
+end;
+
+let data : bits(8) = MemAtomic{}(address, comparevalue, newvalue, accdesc);
+X{32}(s) = ZeroExtend{32}(data);</code></pre>
+<nav class="pager"><a href="cas.html">← CAS, CASA, CASAL, CASL — Compare and swap word or doubleword in memory</a><a href="cash.html">CASH, CASAH, CASALH, CASLH — Compare and swap halfword in memory →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

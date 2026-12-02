@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>RCWCLR, RCWCLRA, RCWCLRAL, RCWCLRL — Read check write atomic bit clear on doubleword in memory</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><a href="index.html">Base instructions</a><span class="grow"></span><a href="rcwcasp.html">← previous</a><a href="rcwclrp.html">next →</a></header>
+<main>
+<h1>RCWCLR, RCWCLRA, RCWCLRAL, RCWCLRL — Read check write atomic bit clear on doubleword in memory</h1>
+
+<p>This instruction atomically loads a 64-bit doubleword from memory, performs a bitwise AND with the complement of the value held in a register on it, and conditionally stores the result back to memory. Storing of the result back to memory is conditional on RCW Checks. The value initially loaded from memory is returned in the destination register. If the RCW Checks fail, the architecture permits writing the value read from the location to memory. If the write is performed, the read and the write occur atomically such that no other modification of the memory location can take place between the read and the write. This instruction updates the condition flags based on the result of the RCW Checks.</p><ul><li>If the destination register is not XZR, <code>RCWCLRA</code> and <code>RCWCLRAL</code> load from memory with acquire semantics.</li><li><code>RCWCLRL</code> and <code>RCWCLRAL</code> store to memory with release semantics.</li><li><code>RCWCLR</code> has neither acquire nor release semantics.</li></ul><div class="note"><p class="label">Note</p><p>This instruction is for performing atomic updates of translation table entries and not for general use.</p></div><h3 id="integer-class-feat-the">Integer class (FEAT_THE)</h3><div class="wide"><table><thead><tr><th>31</th><th>30</th><th>29..27</th><th>26</th><th>25..24</th><th>23</th><th>22</th><th>21</th><th>20..16</th><th>15</th><th>14..12</th><th>11..10</th><th>9..5</th><th>4..0</th></tr></thead><tbody><tr><td>0</td><td>0 (S)</td><td>111</td><td>0 (VR)</td><td>00</td><td>A</td><td>R</td><td>1</td><td>Rs</td><td>1 (o3)</td><td>001 (opc)</td><td>00</td><td>Rn</td><td>Rt</td></tr></tbody></table></div><h4 id="rcwclr-encoding-a-0-r-0">RCWCLR encoding (A == 0 &amp;&amp; R == 0)</h4><pre class="asm"><code>RCWCLR &lt;Xs&gt;, &lt;Xt&gt;, [&lt;Xn|SP&gt;]</code></pre><h4 id="rcwclra-encoding-a-1-r-0">RCWCLRA encoding (A == 1 &amp;&amp; R == 0)</h4><pre class="asm"><code>RCWCLRA &lt;Xs&gt;, &lt;Xt&gt;, [&lt;Xn|SP&gt;]</code></pre><h4 id="rcwclral-encoding-a-1-r-1">RCWCLRAL encoding (A == 1 &amp;&amp; R == 1)</h4><pre class="asm"><code>RCWCLRAL &lt;Xs&gt;, &lt;Xt&gt;, [&lt;Xn|SP&gt;]</code></pre><h4 id="rcwclrl-encoding-a-0-r-1">RCWCLRL encoding (A == 0 &amp;&amp; R == 1)</h4><pre class="asm"><code>RCWCLRL &lt;Xs&gt;, &lt;Xt&gt;, [&lt;Xn|SP&gt;]</code></pre><h4 id="decode-all-encodings">Decode (all encodings)</h4><pre class="asl"><code>if !IsFeatureImplemented(FEAT_THE) then EndOfDecode(Decode_UNDEF); end;
+let s : integer{} = UInt(Rs);
+let t : integer{} = UInt(Rt);
+let n : integer{} = UInt(Rn);
+let soft : boolean = FALSE;
+
+let acquire : boolean = A == '1' &amp;&amp; t != 31;
+let release : boolean = R == '1';
+let tagchecked : boolean = n != 31;</code></pre><h2 id="assembler-symbols">Assembler Symbols</h2><ul><li><strong><code>&lt;Xs&gt;</code></strong>: Is the 64-bit name of the general-purpose register to be stored, encoded in the "Rs" field.</li><li><strong><code>&lt;Xt&gt;</code></strong>: Is the 64-bit name of the general-purpose register to be loaded, encoded in the "Rt" field.</li><li><strong><code>&lt;Xn|SP&gt;</code></strong>: Is the 64-bit name of the general-purpose base register or stack pointer, encoded in the "Rn" field.</li></ul><h2 id="operation">Operation</h2><pre class="asl"><code>if IsD128Enabled(PSTATE.EL) then Undefined(); end;
+
+var address : bits(64);
+let newdata : bits(64) = X{}(s);
+var readdata : bits(64);
+var nzcv : bits(4);
+
+let accdesc : AccessDescriptor = CreateAccDescRCW(MemAtomicOp_BIC, soft, acquire, release,
+                                                  tagchecked, t, s);
+
+if n == 31 then
+    CheckSPAlignment();
+    address = SP{64}();
+else
+    address = X{64}(n);
+end;
+
+let compdata : bits(64) = ARBITRARY : bits(64);    // Irrelevant when not executing CAS
+(nzcv, readdata) = MemAtomicRCW{64}(address, compdata, newdata, accdesc);
+
+PSTATE.[N,Z,C,V] = nzcv;
+X{64}(t) = readdata;    // Return the old value when t!=31</code></pre>
+<nav class="pager"><a href="rcwcasp.html">← RCWCASP, RCWCASPA, RCWCASPAL, RCWCASPL — Read check write compare and swap quadword in memory</a><a href="rcwclrp.html">RCWCLRP, RCWCLRPA, RCWCLRPAL, RCWCLRPL — Read check write atomic bit clear on quadword in memory →</a></nav>
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+# FMLALLBB (vectors) — 8-bit floating-point multiply-add to single-precision (bottom bottom)
+
+[Archive index](../README.md) · [SVE instructions](sveindex.md) · [Source](https://arm.jonpalmisc.com/latest_aarch64/fmlallbb_z32_z8z8z8.html)
+
+This instruction widens the first 8-bit element of each 32-bit container in the first and second source vectors to single-precision format and multiplies the corresponding elements. The intermediate products are scaled by 2<sup>-UInt(FPMR.LSCALE)</sup> before being destructively added without intermediate rounding to the single-precision elements of the destination vector that overlap with the corresponding 8-bit floating-point elements in the source vectors. The 8-bit floating-point encoding format for the elements of the first source vector and the second source vector is selected by FPMR.F8S1 and FPMR.F8S2 respectively.
+
+This instruction is unpredicated.
+
+### SVE2 class ((FEAT_SVE2 && FEAT_FP8FMA) || FEAT_SSVE_FP8FMA)
+
+| 31..29 | 28..25 | 24 | 23 | 22..21 | 20..16 | 15..14 | 13..12 | 11..10 | 9..5 | 4..0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 011 | 0010 | 0 | 0 | 01 | Zm | 10 | 00 (TT) | 10 | Zn | Zda |
+
+#### Encoding
+
+```asm
+FMLALLBB <Zda>.S, <Zn>.B, <Zm>.B
+```
+
+#### Decode
+
+```asl
+if !HaveSVE2FP8FMA() then EndOfDecode(Decode_UNDEF); end;
+let n : integer = UInt(Zn);
+let m : integer = UInt(Zm);
+let da : integer = UInt(Zda);
+```
+
+## Assembler Symbols
+
+- **`<Zda>`**: Is the name of the third source and destination scalable vector register, encoded in the "Zda" field.
+- **`<Zn>`**: Is the name of the first source scalable vector register, encoded in the "Zn" field.
+- **`<Zm>`**: Is the name of the second source scalable vector register, encoded in the "Zm" field.
+
+## Operation
+
+```asl
+CheckFPMREnabled();
+if IsFeatureImplemented(FEAT_SSVE_FP8FMA) && IsFeatureImplemented(FEAT_FP8FMA) then
+    CheckSVEEnabled();
+elsif IsFeatureImplemented(FEAT_FP8FMA) then
+    CheckNonStreamingSVEEnabled();
+else
+    CheckStreamingSVEEnabled();
+end;
+let VL : integer{} = CurrentVL();
+let elements : integer = VL DIV 32;
+let operand1 : bits(VL) = Z{}(n);
+let operand2 : bits(VL) = Z{}(m);
+let operand3 : bits(VL) = Z{}(da);
+var result : bits(VL);
+
+for e = 0 to elements-1 do
+    let element1 : bits(8) = operand1[(4 * e + 0)*:8];
+    let element2 : bits(8) = operand2[(4 * e + 0)*:8];
+    let element3 : bits(32) = operand3[e*:32];
+    result[e*:32] = FP8MulAddFP{32}(element3, element1, element2, FPCR(), FPMR());
+end;
+
+Z{VL}(da) = result;
+```
+
+## Operational information
+
+This instruction might be immediately preceded in program order by a `MOVPRFX` instruction. The `MOVPRFX` must conform to all of the following requirements, otherwise the behavior of the `MOVPRFX` and this instruction is **CONSTRAINED UNPREDICTABLE**:
+
+- The `MOVPRFX` must be unpredicated.
+- The `MOVPRFX` must specify the same destination register as this instruction.
+- The destination register must not refer to architectural register state referenced by any other source operand register of this instruction.

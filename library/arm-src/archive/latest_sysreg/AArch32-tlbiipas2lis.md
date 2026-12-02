@@ -1,0 +1,82 @@
+# TLBIIPAS2LIS — TLB Invalidate by Intermediate Physical Address, Stage 2, Last level, Inner Shareable
+
+[Archive index](../README.md) · [AArch32 system instructions](AArch32-sysindex.md) · [Source](https://arm.jonpalmisc.com/latest_sysreg/AArch32-tlbiipas2lis.html)
+
+If EL2 is implemented, invalidate all cached copies of translation table entries from TLBs that meet the following requirements:
+
+- The entry is a stage 2 only translation table entry, from the final level of the translation table walk.
+- [SCR](AArch32-scr.md).NS is 1.
+- The entry would be used for the specified IPA.
+- The entry would be used with the current VMID.
+- The entry would be required for the PL1&0 translation regime.
+
+The invalidation is not required to apply to caching structures that combine stage 1 and stage 2 translation table entries.
+
+The invalidation applies to all PEs in the same Inner Shareable shareability domain as the PE that executes this System instruction.
+
+### Configuration
+
+This instruction is present only when FEAT_AA32EL2 is implemented. Otherwise, direct accesses to TLBIIPAS2LIS are **UNDEFINED**.
+
+> This System instruction is not implemented in architecture versions before Armv8.
+
+### Attributes
+
+TLBIIPAS2LIS is a 32-bit System instruction.
+
+## Field descriptions
+
+| Bits | Field |
+| --- | --- |
+| `[31:28]` | RES0 |
+| `[27:0]` | IPA[39:12] |
+
+#### Bits [31:28]
+
+Reserved, **RES0**.
+
+#### IPA[39:12], bits [27:0]
+
+Bits[39:12] of the intermediate physical address to match.
+
+## Executing TLBIIPAS2LIS
+
+If this instruction is executed in a Secure privileged mode other than Monitor mode, then the behavior is **CONSTRAINED UNPREDICTABLE**, and one of the following behaviors must occur:
+
+- The instruction is **UNDEFINED**.
+- The instruction is treated as a NOP.
+- The instruction executes as if it had been executed in Monitor mode.
+
+Accesses to this instruction use the following encodings in the System instruction encoding space:
+
+```asm
+MCR{<c>}{<q>} <coproc>, {#}<opc1>, <Rt>, <CRn>, <CRm>{, {#}<opc2>}
+```
+
+Encoding: `(coproc = 0b1111, opc1 = 0b100, CRn = 0b1000, CRm = 0b0000, opc2 = 0b101)`
+
+```asl
+if !IsFeatureImplemented(FEAT_AA32EL2) then
+    Undefined();
+elsif PSTATE.EL == EL0 then
+    Undefined();
+elsif PSTATE.EL == EL1 then
+    if EL2Enabled() && IsFeatureImplemented(FEAT_AA64EL2) && !ELUsingAArch32(EL2) && HSTR_EL2().T8 == '1' then
+        AArch64_AArch32SystemAccessTrap(EL2, 0x03);
+    elsif EL2Enabled() && IsFeatureImplemented(FEAT_AA32EL2) && ELUsingAArch32(EL2) && HSTR().T8 == '1' then
+        AArch32_TakeHypTrapException(0x03);
+    else
+        Undefined();
+    end;
+elsif PSTATE.EL == EL2 then
+    AArch32_TLBI_IPAS2(SecurityStateAtEL(EL1), Regime_EL10, VMID(), Broadcast_ISH, TLBILevel_Last, TLBI_AllAttr, R(t));
+elsif PSTATE.EL == EL3 then
+    if !HaveEL(EL2) then
+        Undefined();
+    elsif SCR().NS == '0' then
+        return;
+    else
+        AArch32_TLBI_IPAS2(SS_NonSecure, Regime_EL10, VMID_NONE, Broadcast_ISH, TLBILevel_Last, TLBI_AllAttr, R(t));
+    end;
+end;
+```

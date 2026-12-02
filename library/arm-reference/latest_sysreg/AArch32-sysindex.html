@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>AArch32 system instructions</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Arm reference</a><span class="grow"></span></header>
+<main>
+<h1>AArch32 system instructions</h1>
+
+<ul><li><a href="AArch32-ats12nsopr.html">ATS12NSOPR</a>: Address Translate Stages 1 and 2 Non-secure Only PL1 Read</li><li><a href="AArch32-ats12nsopw.html">ATS12NSOPW</a>: Address Translate Stages 1 and 2 Non-secure Only PL1 Write</li><li><a href="AArch32-ats12nsour.html">ATS12NSOUR</a>: Address Translate Stages 1 and 2 Non-secure Only Unprivileged Read</li><li><a href="AArch32-ats12nsouw.html">ATS12NSOUW</a>: Address Translate Stages 1 and 2 Non-secure Only Unprivileged Write</li><li><a href="AArch32-ats1cpr.html">ATS1CPR</a>: Address Translate Stage 1 Current state PL1 Read</li><li><a href="AArch32-ats1cprp.html">ATS1CPRP</a>: Address Translate Stage 1 Current state PL1 Read PAN</li><li><a href="AArch32-ats1cpw.html">ATS1CPW</a>: Address Translate Stage 1 Current state PL1 Write</li><li><a href="AArch32-ats1cpwp.html">ATS1CPWP</a>: Address Translate Stage 1 Current state PL1 Write PAN</li><li><a href="AArch32-ats1cur.html">ATS1CUR</a>: Address Translate Stage 1 Current state Unprivileged Read</li><li><a href="AArch32-ats1cuw.html">ATS1CUW</a>: Address Translate Stage 1 Current state Unprivileged Write</li><li><a href="AArch32-ats1hr.html">ATS1HR</a>: Address Translate Stage 1 Hyp mode Read</li><li><a href="AArch32-ats1hw.html">ATS1HW</a>: Address Translate Stage 1 Hyp mode Write</li><li><a href="AArch32-bpiall.html">BPIALL</a>: Branch Predictor Invalidate All</li><li><a href="AArch32-bpiallis.html">BPIALLIS</a>: Branch Predictor Invalidate All, Inner Shareable</li><li><a href="AArch32-bpimva.html">BPIMVA</a>: Branch Predictor Invalidate by VA</li><li><a href="AArch32-cfprctx.html">CFPRCTX</a>: Control Flow Prediction Restriction by Context</li><li><a href="AArch32-cosprctx.html">COSPRCTX</a>: Clear Other Speculative Prediction Restriction by Context</li><li><a href="AArch32-cp15dmb.html">CP15DMB</a>: Data Memory Barrier System instruction</li><li><a href="AArch32-cp15dsb.html">CP15DSB</a>: Data Synchronization Barrier System instruction</li><li><a href="AArch32-cp15isb.html">CP15ISB</a>: Instruction Synchronization Barrier System instruction</li><li><a href="AArch32-cpprctx.html">CPPRCTX</a>: Cache Prefetch Prediction Restriction by Context</li><li><a href="AArch32-dccimvac.html">DCCIMVAC</a>: Data Cache line Clean and Invalidate by VA to PoC</li><li><a href="AArch32-dccisw.html">DCCISW</a>: Data Cache line Clean and Invalidate by Set/Way</li><li><a href="AArch32-dccmvac.html">DCCMVAC</a>: Data Cache line Clean by VA to PoC</li><li><a href="AArch32-dccmvau.html">DCCMVAU</a>: Data Cache line Clean by VA to PoU</li><li><a href="AArch32-dccsw.html">DCCSW</a>: Data Cache line Clean by Set/Way</li><li><a href="AArch32-dcimvac.html">DCIMVAC</a>: Data Cache line Invalidate by VA to PoC</li><li><a href="AArch32-dcisw.html">DCISW</a>: Data Cache line Invalidate by Set/Way</li><li><a href="AArch32-dtlbiall.html">DTLBIALL</a>: Data TLB Invalidate All</li><li><a href="AArch32-dtlbiasid.html">DTLBIASID</a>: Data TLB Invalidate by ASID match</li><li><a href="AArch32-dtlbimva.html">DTLBIMVA</a>: Data TLB Invalidate by VA</li><li><a href="AArch32-dvprctx.html">DVPRCTX</a>: Data Value Prediction Restriction by Context</li><li><a href="AArch32-iciallu.html">ICIALLU</a>: Instruction Cache Invalidate All to PoU</li><li><a href="AArch32-icialluis.html">ICIALLUIS</a>: Instruction Cache Invalidate All to PoU, Inner Shareable</li><li><a href="AArch32-icimvau.html">ICIMVAU</a>: Instruction Cache line Invalidate by VA to PoU</li><li><a href="AArch32-itlbiall.html">ITLBIALL</a>: Instruction TLB Invalidate All</li><li><a href="AArch32-itlbiasid.html">ITLBIASID</a>: Instruction TLB Invalidate by ASID match</li><li><a href="AArch32-itlbimva.html">ITLBIMVA</a>: Instruction TLB Invalidate by VA</li><li><a href="AArch32-tlbiall.html">TLBIALL</a>: TLB Invalidate All</li><li><a href="AArch32-tlbiallh.html">TLBIALLH</a>: TLB Invalidate All, Hyp mode</li><li><a href="AArch32-tlbiallhis.html">TLBIALLHIS</a>: TLB Invalidate All, Hyp mode, Inner Shareable</li><li><a href="AArch32-tlbiallis.html">TLBIALLIS</a>: TLB Invalidate All, Inner Shareable</li><li><a href="AArch32-tlbiallnsnh.html">TLBIALLNSNH</a>: TLB Invalidate All, Non-Secure Non-Hyp</li><li><a href="AArch32-tlbiallnsnhis.html">TLBIALLNSNHIS</a>: TLB Invalidate All, Non-Secure Non-Hyp, Inner Shareable</li><li><a href="AArch32-tlbiasid.html">TLBIASID</a>: TLB Invalidate by ASID match</li><li><a href="AArch32-tlbiasidis.html">TLBIASIDIS</a>: TLB Invalidate by ASID match, Inner Shareable</li><li><a href="AArch32-tlbiipas2.html">TLBIIPAS2</a>: TLB Invalidate by Intermediate Physical Address, Stage 2</li><li><a href="AArch32-tlbiipas2is.html">TLBIIPAS2IS</a>: TLB Invalidate by Intermediate Physical Address, Stage 2, Inner Shareable</li><li><a href="AArch32-tlbiipas2l.html">TLBIIPAS2L</a>: TLB Invalidate by Intermediate Physical Address, Stage 2, Last level</li><li><a href="AArch32-tlbiipas2lis.html">TLBIIPAS2LIS</a>: TLB Invalidate by Intermediate Physical Address, Stage 2, Last level, Inner Shareable</li><li><a href="AArch32-tlbimva.html">TLBIMVA</a>: TLB Invalidate by VA</li><li><a href="AArch32-tlbimvaa.html">TLBIMVAA</a>: TLB Invalidate by VA, All ASID</li><li><a href="AArch32-tlbimvaais.html">TLBIMVAAIS</a>: TLB Invalidate by VA, All ASID, Inner Shareable</li><li><a href="AArch32-tlbimvaal.html">TLBIMVAAL</a>: TLB Invalidate by VA, All ASID, Last level</li><li><a href="AArch32-tlbimvaalis.html">TLBIMVAALIS</a>: TLB Invalidate by VA, All ASID, Last level, Inner Shareable</li><li><a href="AArch32-tlbimvah.html">TLBIMVAH</a>: TLB Invalidate by VA, Hyp mode</li><li><a href="AArch32-tlbimvahis.html">TLBIMVAHIS</a>: TLB Invalidate by VA, Hyp mode, Inner Shareable</li><li><a href="AArch32-tlbimvais.html">TLBIMVAIS</a>: TLB Invalidate by VA, Inner Shareable</li><li><a href="AArch32-tlbimval.html">TLBIMVAL</a>: TLB Invalidate by VA, Last level</li><li><a href="AArch32-tlbimvalh.html">TLBIMVALH</a>: TLB Invalidate by VA, Last level, Hyp mode</li><li><a href="AArch32-tlbimvalhis.html">TLBIMVALHIS</a>: TLB Invalidate by VA, Last level, Hyp mode, Inner Shareable</li><li><a href="AArch32-tlbimvalis.html">TLBIMVALIS</a>: TLB Invalidate by VA, Last level, Inner Shareable</li></ul>
+
+<footer>Armv8-A and Armv9-A reference, version 2026.09. Copyright © 2010-2026 Arm Limited or its affiliates. Offline copy of Jon's Arm Reference.</footer>
+</main>
+</body>
+</html>
