@@ -32,10 +32,15 @@ Common to both:
 * The header comment repeats the Python docstring, then names the target and
   the build command.
 * Constants live in `.section .rodata`, each `.double` written exactly as the C
-  writes it. Tables of pointers live in `.section .data.rel.ro`, so the
+  writes it. The one exception is a product the C works out with no rounding, which
+  may be stored as its value: `two_pi` (2 PI, exact because doubling only changes
+  the exponent) and `minus_pi`. Tables of pointers live in `.section .data.rel.ro`, so the
   position-independent executable gcc builds by default needs no text relocations.
 * The square root is the instruction (`sqrtsd`, `fsqrt`); every other function
   of the C maths library is called (`log`, `exp`, `pow`, `sin`, ...), hence `-lm`.
+  `floor` is the one exception, done as gcc does it: AArch64 has the instruction
+  (`frintm`), while x86-64 calls `floor`, since `roundsd` needs SSE4.1, which the
+  base x86-64 instruction set does not include. Both give the exact answer.
 * Doubles that must survive a call are kept on the stack: no floating-point
   register survives a call on x86-64, and only d8 to d15 do on AArch64.
 * Small helpers take and return doubles in registers, as their comment says.
