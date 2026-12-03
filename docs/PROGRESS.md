@@ -5,11 +5,11 @@
 | Task | Work owner | State | Next executable action |
 | --- | --- | --- | --- |
 | A13 constitution, size policy, resource policy, quota and handoff rules | Codex for this worktree | Documentation, manifest and cached registry recorded | Independent exact-candidate documentation review |
-| A13 deterministic enforcement design | Unclaimed review | Awaiting eligible fresh Goldfish and owner design approval | Execute [review work order](egm/pending/a13-enforcement-review.md) using a verified eligible route |
+| A13 deterministic enforcement design | Unclaimed review | Awaiting eligible fresh Goldfish and owner design approval | Execute [review work order](egm/pending/a13-enforcement-review.md) on `b913ff752112133e5f4b62f935e3bd2e1b72d066` using a verified eligible route |
 | Size and quota guard implementation | Unclaimed | Design gate pending | Implement and mock-test the approved plan |
-| MangoWC and Niri parity prototypes | Unclaimed | Design gate pending | Review common interaction and measurement contract, then build equivalent prototypes after approval |
+| MangoWC and Niri parity prototypes | Unclaimed | Design gate pending | Review [pinned IPC evidence and the common trial](proposal/compositor-prototype.md), then build equivalent prototypes after approval |
 | T14 measurements and asset budget | Unclaimed | Awaiting prototypes and authorized hardware access | Record initial comparable T14 measurements |
-| Offline reference shelf and technical notes | Codex for NixOS field note | NixOS measurement note added and robotics HTML regenerated from existing sources. | Continue the existing library queue below and review local language expansions in their own task |
+| Offline reference shelf and technical notes | Unclaimed integration | NixOS note and robotics refresh committed. Existing C, C++, Go and Rust candidates reproduced without changes. | Continue the existing library queue and use the [local reference verification](../library/INVENTORY.md#local-language-reference-candidates-2026-12-03) for the shelf integration review |
 | Earlier independent design tasks 1 and 2 | Unclaimed | Awaiting eligible reviewer, original order retained | Recover exact candidate and follow the queued work orders |
 
 Integration ownership is unclaimed for this amendment. Baseline is

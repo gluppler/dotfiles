@@ -158,7 +158,9 @@ workflow mode and shortcut deck actions, notifications, and focus recovery
 after compositor IPC reconnect. Compare the behavior with effects disabled,
 then repeat under the three visual profiles. Use the
 [resource protocol](../engineering/resources.md) on the T14 and
-[size gates](../engineering/sizecoding.md) for all shared code and adapters.
+[size gates](../engineering/sizecoding.md) for all shared code and adapters. The
+[compositor prototype evidence](compositor-prototype.md) records source revisions,
+IPC differences and the equivalent trial.
 
 ### Browser (A6)
 

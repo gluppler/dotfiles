@@ -1,8 +1,8 @@
 # Offline library: inventory
 
-**Status: incomplete, 2026-12-01.** What the library holds or pins, and what is
-missing against [REQUIREMENTS.md](REQUIREMENTS.md). Files under `mirror/` are
-ignored by Git and are never committed.
+**Status: incomplete.** This inventory tracks committed material, pinned inputs
+and local reference candidates against the [library requirements](REQUIREMENTS.md).
+Git ignores all files under `mirror/`.
 
 ## Pinned and mirrored
 
@@ -71,19 +71,36 @@ file. Nothing has been built; these are claims about the package definitions.
 | NixOS, Nix and Home Manager manuals | `documentation.nixos.enable`, `documentation.doc.enable`, Home Manager `manual.html.enable` | Options known from NixOS; check on the first VM build |
 | Offline viewers | `zeal`, `kiwix`, `kiwix-tools` | Package files exist; none chosen. The library itself needs only a browser |
 
+## Local language-reference candidates (2026-12-03)
+
+These expanded shelves are present in the Codex worktree as untracked
+artifacts. The committed [reference shelf](reference/index.html) still
+provides the twelve short tool and language guides.
+
+| Candidate | Source and reproduction evidence |
+| --- | --- |
+| C and C++ | Pinned `doc-cppreference` v20250209 archive. Its hash passed the builder check, with 627 C and 6,011 C++ articles and zero drift. |
+| Go | Local Go 1.27.4. The builder's check reproduced all 427 files with zero drift using a temporary build cache and offline Go settings. |
+| Rust | Pinned official Rust 1.95.0 archive, read from the existing project mirror. The hash and reproduction check passed for 48,625 HTML pages across 51,909 files, with zero differing or extra files. |
+
+Checks on the C, C++, Go and Rust landing pages and the Rust language,
+standard library, Book and Cargo indexes found 818 distinct page-to-target
+links. Every target resolved locally. Full-tree navigation, offline search and
+license review remain shelf integration checks.
+
 ## Gaps against the requirements
 
 | Requirement | State |
 | --- | --- |
-| 1 Format: all Markdown converted to guide HTML | Not started |
+| 1 Format: all Markdown converted to guide HTML | The reference notes and Secret Knowledge chapters have generated HTML. Complete coverage of imported course and language material remains open. |
 | 2 Depth: when to use, worked example, something to try | Partial; the owner found it not deep enough |
-| 3 Quizzes, tests, exams with hints | Not started; the page CSP blocks the script |
-| 4 Code in C/C++, Rust, Go, Assembly, Verilog | Not started (guide code is Python and C) |
+| 3 Quizzes, tests, exams with hints | Practice code exists. The guide currently authorizes its 3D viewer by hash. Interactive questions and exams remain open. |
+| 4 Code in C/C++, Rust, Go, Assembly, Verilog | Committed electronics examples include C, Rust, Go, Python, Verilog, x86-64 and AArch64 assembly. C++ examples exist in the reference shelf. Electronics C++ expansion and any remaining topic coverage are open. |
 | 5 Rustlings and Golings format | Sources pinned; library exercises in their format not started |
 | 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Transmission lines written (electronics chapter 13). Still missing: Smith chart, RF, electromagnetism, FPGAs, signal integrity beyond lines |
 | 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Missing |
 | 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added |
-| 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`, built. The others are not built or opened yet |
+| 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`, built. C, C++, Go and Rust have local candidates above. Remaining manual and coverage gaps are open |
 | 10 Course material offline | MIT, Caltech and Cornell done; ETH done except five readings listed above |
 | 11 Logisim recreated, no Java mention | Java sentence removed; recreation not started |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |
