@@ -30,6 +30,34 @@ Use an exclusive command panel only while the menu is active. Verify that
 cancel restores application keyboard focus and closing the panel releases
 its layer surface.
 
+## Owner-provided design references
+
+On a host with the owner's files, resolve the primary checkout from any
+linked worktree:
+
+```sh
+primary_worktree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+asset_reference_dir="$primary_worktree/kingdom-hearts"
+```
+
+| Local reference | Design evidence |
+| --- | --- |
+| `Opening_Menu_KH.png` and `Opening_Menu_KHFM.png` | A vertical command list, a compact marker on the focused row, and visually distinct unavailable commands. |
+| `kh-menu-reference.jpg` | The Kingdom Hearts III menu puts a highlight on the focused command and describes the command in a separate lower strip. |
+| `Kingdom Hearts ReCollection/Preview.png` | Televo's Re:Collection preview shows detailed and simplified icon families, gauge lettering, typefaces and wallpapers. |
+
+Use these visual cues when reviewing an original command menu. Focus,
+availability, confirmation and cancellation need visible feedback without
+motion or sound. Static title-screen images provide visual evidence.
+Use the shared interaction contract and trial below for target lock,
+multi-selection and workspace behavior.
+
+The ZIP is 402,400,740 bytes as supplied. It is reference storage, and a
+deployed profile needs a separate budget for the assets it selects. The
+directory stays local under the charter's asset rules. Exact-commit review
+and VM checks must remain possible with the directory absent, using the
+asset-free profile.
+
 ## Shared interaction contract for review
 
 Use one model for the command menu, target selection and shortcut deck.

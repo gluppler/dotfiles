@@ -31,6 +31,11 @@ new document links passed local validation. The library checks establish
 reproducible HTML. They do not rerun the worked program suite. No Nix build,
 quota fixture, live provider integration or T14 hardware test was run.
 
+The owner supplied Kingdom Hearts menu screenshots and the Re:Collection
+pack under `kingdom-hearts/` in the primary worktree. The
+[reference inventory](proposal/compositor-prototype.md#owner-provided-design-references)
+records the shared lookup and observed design cues.
+
 ## Prior design checkpoint (2026-12-02)
 
 Stopped at the **EGM design checkpoint**. Nothing has been implemented. No Nix

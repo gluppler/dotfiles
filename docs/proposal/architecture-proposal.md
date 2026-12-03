@@ -195,6 +195,8 @@ pinned build, Firefox ESR becomes the better choice.
 
 Built in three layers so it can go everywhere (A4) and still follow charter
 section 13.
+Use the owner-supplied [local design references](compositor-prototype.md#owner-provided-design-references)
+when comparing menu states and theme treatments.
 
 1. **Palette and type (always on, committed).** `theme/kingdom-hearts/palette.nix` holds the colours from linux-dotfiles once: navy `#10182b`, panel `#18233c`, field `#202d4a`/`#263553`, selection `#334b78`, cream text `#f3f1e8`, warm white `#fff5cd`, gold `#f4cf70`, dark gold `#c5a659`, sky `#76b5ed`, plus the 16 terminal colours. Every module reads from it: Hyprland borders, Waybar, Wofi, dunst, hyprlock, foot, tmux, the Zsh prompt, Neovim, fzf, btop, fastfetch, GTK, Qt, Firefox, SDDM, Plymouth and GRUB.
 2. **Asset pack (on for real machines, never committed).** The owner's own `Kingdom-Hearts-ReCollection.zip` is added to the Nix store once per machine (`nix-store --add-fixed sha256 <zip>`); a fixed-hash derivation (`requireFile`) refers to it by checksum. A Nix build then does what linux-dotfiles' `stage.py` and `artwork.py` did: KH Menu fonts, the glove cursor at four sizes, icon mappings from `recollection.json`, stereo event sounds, GRUB font and images, Plymouth and SDDM art. If the ZIP is missing, the build stops with a message saying how to add it. Test machines turn this layer off and fall back to free fonts and the palette, so tests never need copyrighted files.

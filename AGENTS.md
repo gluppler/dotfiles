@@ -20,6 +20,9 @@ preferences are subject to the same gate. Use its `no_comments` hook where
 supported to avoid unnecessary code comments. Retain useful explanations
 needed for maintenance.
 
+For desktop design, use the owner-supplied local `kingdom-hearts/` directory
+in the primary dotfiles worktree. See the [reference inventory and lookup](docs/proposal/compositor-prototype.md#owner-provided-design-references).
+
 EGM artifact directory: docs/egm
 
 Use fresh isolated contexts for Goldfish reviews. Keep authoring, approval
