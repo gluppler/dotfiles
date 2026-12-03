@@ -17,8 +17,9 @@ Integration ownership is unclaimed for this amendment. Baseline is
 `ace6b7e890817f2d3120fea1a023821ea5aac1bd`. The
 [baseline report](engineering/baseline.md) records committed bytes.
 [Telemetry](engineering/telemetry.md) and [cached availability](engineering/availability.json)
-record evidence without dispatch. The current Codex turn is working, with
-remaining quota and relationship to the prior blocked Herdr session unknown.
+record evidence without dispatch. The owner reported less than 5% remaining for the current Codex route.
+Codex is paused and requires reactivation. See the
+[quota shutdown handoff](engineering/codex-quota-handoff.md).
 The owner reported on 2026-12-03 that Claude and Gemini are out of usage
 and have not renewed. Their configured routes and native delegation are
 blocked. The prior Herdr Codex quota block also remains in force.
