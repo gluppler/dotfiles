@@ -83,10 +83,19 @@ provides the twelve short tool and language guides.
 | Go | Local Go 1.27.4. The builder's check reproduced all 427 files with zero drift using a temporary build cache and offline Go settings. |
 | Rust | Pinned official Rust 1.95.0 archive, read from the existing project mirror. The hash and reproduction check passed for 48,625 HTML pages across 51,909 files, with zero differing or extra files. |
 
-Checks on the C, C++, Go and Rust landing pages and the Rust language,
-standard library, Book and Cargo indexes found 818 distinct page-to-target
-links. Every target resolved locally. Full-tree navigation, offline search and
-license review remain shelf integration checks.
+A static HTML scan found no missing target paths or active remote HTTP links
+in the C, C++ and Go candidates, across 628, 6,012 and 418 HTML pages
+respectively. The Rust scan covered 48,625 HTML pages and reported 32 missing
+local target paths and 2,017 active external links. For example, the Rust
+`alloc/alloc/struct.Layout.html` page still links to the online Playground
+from some code examples. These counts cover HTML `href` and `src` attributes,
+excluding special schemes and fragment-only links. They do not check fragment
+IDs or URLs built by JavaScript.
+
+Headless Chromium in offline mode opened all four entry pages. Searching
+for ownership in the Rust Book and Vec in the Rust standard library each
+returned a local result that opened. Resolve the Rust link findings and
+review the licenses before shelf integration.
 
 ## Gaps against the requirements
 

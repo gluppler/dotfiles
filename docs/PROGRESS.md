@@ -32,6 +32,13 @@ new document links passed local validation. The library checks establish
 reproducible HTML. They do not rerun the worked program suite. No Nix build,
 quota fixture, live provider integration or T14 hardware test was run.
 
+Follow-up validation ran the electronics guide's `--check-code` against
+`8ea52ce`, with the existing hash-locked Alpine inputs mirrored in a
+temporary directory for the assembly guests. Result was 811 passed, zero
+failed and zero skipped. This verifies the examples, including the assembly
+in QEMU. The [offline reference checks](../library/INVENTORY.md#local-language-reference-candidates-2026-12-03)
+record the Rust link findings and passed browser searches.
+
 The owner supplied Kingdom Hearts menu screenshots and the Re:Collection
 pack under `kingdom-hearts/` in the primary worktree. The
 [reference inventory](proposal/compositor-prototype.md#owner-provided-design-references)
