@@ -1,7 +1,7 @@
 # Offline library: design
 
 * **Date:** 2026-12-01
-* **Status:** Draft for the owner. Not approved. Nothing in it is built until the owner approves it (CLAUDE.md), and Codex reviews the approved commit when its usage returns.
+* **Status:** Draft for the owner. Implementation awaits design approval. Route the candidate to an eligible independent reviewer using the [model-routing policy](../engineering/model-routing.md).
 * **Inputs:** [library/REQUIREMENTS.md](../../library/REQUIREMENTS.md) (the owner's requests Q1 to Q15), [library/INVENTORY.md](../../library/INVENTORY.md) (what is pinned and missing), the Goldfish brief [concepts_brief.md](../egm/concepts_brief.md) (B3, M5, M6, M7), charter amendments A2, A3, A7, A8 and A9.
 * **Replaces:** the chapter list in [library-coverage.md](library-coverage.md) and section 7 of the [architecture proposal](architecture-proposal.md), once approved.
 
@@ -302,7 +302,7 @@ Each set follows its tool's own format, so the real tool runs it (Q11).
 
 | Stage | Contents | Done when |
 | --- | --- | --- |
-| S1 | Builder changes (policy and inline script, `eq` fields, `code_set`, questions, ids, checks), the front page and shelf, and the DC chapter finished completely | DC passes every check, with drills, MIT questions, an exam and code in four languages; reviewed by Codex |
+| S1 | Builder changes (policy and inline script, `eq` fields, `code_set`, questions, ids, checks), the front page and shelf, and the DC chapter finished completely | DC passes every check, with drills, MIT questions, an exam and code in four languages; reviewed by an eligible independent peer |
 | S2 | Transmission lines, Smith chart, high-speed signal integrity, RF, electromagnetism | Each chapter as complete as DC |
 | S3 | Verilog, FPGAs, timing, digital logic upgraded; Verilog practice set | Every sample simulates |
 | S4 | Hardware track and measurement | Sources pinned with their terms read |

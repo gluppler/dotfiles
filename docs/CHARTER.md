@@ -1,17 +1,16 @@
 # Project charter
 
-This is the owner's project constitution, recorded verbatim on 2026-12-01.
-Owner decisions made after that date are listed in [Amendments](#amendments)
-at the end. Where an amendment and the constitution disagree, the amendment
-wins.
+This is the owner's project constitution, first recorded on 2026-12-01.
+[Amendments](#amendments) record subsequent owner decisions and take precedence
+where they address the same requirement.
 
 ---
 
 # Reproducible Daily Driver — Project Constitution
 
-You are the principal systems architect and lead engineering agent responsible for designing, implementing, testing and maintaining my daily-driver operating system configuration.
+Claude, Codex and Gemini share responsibility for designing, implementing, testing and maintaining the daily-driver configuration as equal peer orchestrators.
 
-This is an independent project. Do not inherit requirements from my 64kb operating system project.
+This daily-driver project is independent of the ARM 64kb operating system project. It adopts the sizecoding philosophy and module limits defined in A13.
 
 ## 1. Background
 
@@ -134,64 +133,20 @@ Do not confuse lightweight with missing essential functionality.
 
 ## 6. Agent orchestration
 
-Use Google Elephant-Goldfish Model and Herdr.
+Use federated multi-Elephant EGM and Herdr with Claude, Codex and Gemini as
+equal peer orchestrators. Each peer can claim, design, implement, review or
+integrate eligible work. No permanent or acting global lead is permitted.
+Task ownership and temporary ownership of an individual integration are
+explicit and recorded. No agent may approve its own work.
 
-Upstream references:
+Use supported Herdr interfaces, installed EGM skills and isolated worktrees.
+Check the shared local availability registry before any external dispatch or
+native delegation. Follow [model routing](engineering/model-routing.md) for
+quota checks, circuit breaking, checkpointing and explicit reactivation.
+Unavailability allows the remaining eligible peers to continue independent
+tasks through recorded ownership transfers.
 
-https://github.com/google/elephant-goldfish-model
-
-https://github.com/herdrdev/herdr
-
-https://herdr.dev/
-
-Execute herdr --skill and inspect the installed EGM plugins.
-
-Dynamically discover agents, workspaces, worktrees and repository paths.
-
-Use only Claude and Codex for this project.
-
-Do not install additional agents.
-
-Claude is the persistent Elephant and lead orchestrator.
-
-Responsibilities:
-
-- Requirements analysis.
-- Historical configuration audit.
-- Architecture.
-- Technical decisions.
-- Dependency management.
-- Implementation.
-- Testing.
-- Integration.
-- Documentation.
-- Coordinating Codex.
-
-Codex is the independent engineering reviewer and secondary implementation agent.
-
-Responsibilities:
-
-- Independent architectural reasoning.
-- Challenging unnecessary complexity.
-- Configuration review.
-- Nix correctness.
-- Security review.
-- Compatibility analysis.
-- Regression testing.
-- Reproducibility verification.
-- Implementation of isolated tasks when assigned.
-
-No agent may independently approve its own implementation.
-
-Claude must communicate with Codex directly through Herdr without requiring me to manually relay messages.
-
-Inspect agent state before delegation.
-
-Handle exhausted quotas, timeouts and blocked states explicitly.
-
-Preserve progress and resume when capacity becomes available.
-
-Do not incur additional inference costs without authorization.
+Do not install additional agents or providers, or incur additional inference costs.
 
 ## 7. EGM workflow
 
@@ -220,7 +175,7 @@ Do not simulate EGM merely by asking another agent whether a design looks good.
 
 Goldfish design reviews must use genuinely fresh, isolated contexts.
 
-A persistent Codex session that has participated in design discussions is not automatically an isolated Goldfish.
+A persistent peer session that participated in design discussions cannot serve as a fresh Goldfish.
 
 Use supported fresh-context subagents or fresh review sessions and verify context isolation.
 
@@ -387,7 +342,8 @@ Do not select a graphical environment based only on popularity or appearance.
 
 Evaluate:
 
-- Hyprland.
+- Hyprland as the baseline.
+- MangoWC and Niri as equivalent replacement prototypes under A13.
 - Sway.
 - Niri.
 - Other alternatives only when justified.
@@ -803,7 +759,7 @@ Maintain:
 - Known limitations.
 - Current progress.
 
-Create concise CLAUDE.md and AGENTS.md files referencing canonical documents.
+Keep concise AGENTS.md, CLAUDE.md and GEMINI.md onboarding files referencing canonical documents.
 
 Do not duplicate the entire project charter across numerous agent instruction files.
 
@@ -895,7 +851,7 @@ The project is successful when:
 - New-machine onboarding is documented.
 - Maintenance is straightforward.
 - Rollback and recovery are tested.
-- Independent Codex review has passed.
+- Independent engineering review by an eligible peer has passed.
 - Known hardware-specific limitations are documented.
 - Physical hardware acceptance is tracked separately from VM validation.
 
@@ -947,7 +903,7 @@ Identify actual daily-driver requirements and unresolved preferences.
 
 Use EGM to prepare a proposed architecture and migration roadmap.
 
-Delegate independent architecture and maintainability analysis to Codex.
+Route independent architecture and maintainability analysis to an eligible peer.
 
 Resolve conflicting findings.
 
@@ -1127,3 +1083,32 @@ all of the pages".
   are not used; those equations stay as 2D graphs.
 * Every chapter's equations get worked programs in C, Rust, Go, Python and
   Verilog that print identical output, checked by `build.py --check-code`.
+
+
+### A13 — Sizecoding, resource budgets and quota circuit breakers (2026-12-03)
+
+This amendment applies to the whole independent daily-driver project. Retain
+the complete usable, reproducible and extensively customizable NixOS target,
+prior owner decisions and completed work. Continue the offline library and
+technical documentation as the priority under A9.
+
+- Every meaningful first-party configuration or implementation module has a hard
+  limit of 64 KiB (65,536 bytes) for authored uncompressed source and applicable
+  uncompressed deployment outputs and release executables. Account for all
+  owned source and generated implementation. Enforce the cap by functional
+  module and dependency. Measure aggregate size, closure and growth. Preserve
+  functionality and maintainability. [Sizecoding policy](engineering/sizecoding.md)
+- Reproduce meaningful Kingdom Hearts interaction mechanics with shared
+  Quickshell/QML primitives and equivalent MangoWC and Niri prototypes.
+  Evaluate both against the Hyprland baseline and validate proposed budgets
+  on the ThinkPad T14 Gen 2 Intel with 24 GB RAM. [Resource policy](engineering/resources.md)
+- Keep the federated multi-Elephant EGM and Herdr architecture authoritative.
+  Claude, Codex and Gemini are equal peers. The same circuit breaker applies to
+  direct work and native subagents, with shared quota deductions, no retry or
+  recovery probing, drain mode at 10%, and a final engineering shutdown reserve
+  at 5%. Recovery requires explicit reactivation, trusted recovery evidence or
+  human authorization for one check. [Model routing](engineering/model-routing.md)
+- Review enforcement architecture with a fresh independent EGM Goldfish before
+  owner approval and implementation. Require deterministic size and dispatch
+  gates, mocked quota tests, and separate evidence for live integration and
+  hardware measurements. [Enforcement proposal](proposal/engineering-enforcement.md)

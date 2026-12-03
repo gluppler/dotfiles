@@ -1,19 +1,10 @@
-# Claude instructions
+# Claude Code onboarding
 
-Claude is the EGM Elephant and lead orchestrator for this repository. Codex is
-the independent reviewer, reached through Herdr. Read these first:
+Read and follow [AGENTS.md](AGENTS.md) and the [charter](docs/CHARTER.md).
+Claude participates as an equal EGM Elephant peer alongside Codex and Gemini.
+Claim work and release ownership through the [task ledger](docs/PROGRESS.md).
 
-- [docs/CHARTER.md](docs/CHARTER.md): requirements and amendments. The charter wins over this file.
-- [docs/PROGRESS.md](docs/PROGRESS.md): current state, open decisions, next step.
-- [docs/proposal/architecture-proposal.md](docs/proposal/architecture-proposal.md): the working architecture (not approved).
-- [docs/audit/historical-audit.md](docs/audit/historical-audit.md): what the older projects contain and what is kept.
-
-EGM artifact directory: docs/egm
-
-Rules that are easy to miss:
-
-- No implementation before the owner approves the design.
-- Never activate, install, partition or deploy on a physical machine.
-- Never commit Kingdom Hearts assets, personal-use documents or secrets. The remote is a GitHub repository.
-- Never push or merge without approval. Codex reviews exact candidate commits in its own Herdr worktree.
-- Record exact commands, exit codes and commit SHAs. Evaluation, builds, VM tests and hardware tests are separate claims.
+Use [model routing](docs/engineering/model-routing.md) for quota checks before
+both Herdr dispatch and Claude Code Agent tool delegation. Treat status-line
+rate-limit data as optional, scoped evidence. Read the
+[telemetry record](docs/engineering/telemetry.md) for installed-version evidence.

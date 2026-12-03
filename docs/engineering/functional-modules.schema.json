@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Daily-driver functional modules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "modules", "exemptions", "asset_budgets"],
+  "properties": {
+    "version": {"const": 1},
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "responsibility", "interface", "tests", "source", "dependencies", "outputs"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+          "responsibility": {"$ref": "#/$defs/text"},
+          "interface": {"$ref": "#/$defs/text"},
+          "tests": {"$ref": "#/$defs/paths", "minItems": 1},
+          "source": {"$ref": "#/$defs/paths", "minItems": 1},
+          "dependencies": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["first_party", "upstream"],
+            "properties": {
+              "first_party": {"$ref": "#/$defs/paths"},
+              "upstream": {"$ref": "#/$defs/paths"}
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["variant", "build_output", "generated_config", "generated_implementation", "executables", "other_deployment"],
+              "properties": {
+                "variant": {"$ref": "#/$defs/text"},
+                "build_output": {"$ref": "#/$defs/text"},
+                "generated_config": {"$ref": "#/$defs/paths"},
+                "generated_implementation": {"$ref": "#/$defs/paths"},
+                "executables": {"$ref": "#/$defs/paths"},
+                "other_deployment": {"$ref": "#/$defs/paths"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "exemptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "category", "reason"],
+        "properties": {
+          "path": {"$ref": "#/$defs/text"},
+          "category": {"enum": ["reference_library", "documentation", "lockfile", "reference_metadata", "repository_metadata", "upstream"]},
+          "reason": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "asset_budgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "paths", "maximum_bytes"],
+        "properties": {
+          "category": {"$ref": "#/$defs/text"},
+          "paths": {"$ref": "#/$defs/paths", "minItems": 1},
+          "maximum_bytes": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "paths": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+  }
+}

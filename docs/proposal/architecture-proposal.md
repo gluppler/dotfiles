@@ -2,8 +2,8 @@
 
 * **Author:** gluppler, drafted by Claude (Elephant)
 * **Date:** 2026-12-01
-* **Status:** Working draft for the EGM design checkpoint. **Not approved.** The EGM Goldfish brainstorm reviewed this text at commit `2166026`; its findings are in [concepts_brief.md](../egm/concepts_brief.md) and are not yet applied here. No Codex review has run (Codex has no usage until 2026-12-04 03:47).
-* **Inputs:** [charter](../CHARTER.md) with amendments A1 to A7, [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md).
+* **Status:** Working draft for the EGM design checkpoint. Owner approval is pending for this proposal. The earlier brainstorm remains recorded in [concepts_brief.md](../egm/concepts_brief.md) for commit `2166026`.
+* **Inputs:** [charter](../CHARTER.md) through A13, [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md) and [enforcement design](engineering-enforcement.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
 Home Manager before implementation. Nix is not installed on the development
@@ -12,8 +12,8 @@ Mac, so nothing in this document has been evaluated or built yet.
 ## 1. What this system is
 
 One NixOS configuration, shared across machines, that boots into a complete
-Hyprland desktop designed around Kingdom Hearts from the boot menu to the
-terminal (A1, A4). It carries the offline engineering and hardware-hacking
+desktop designed around Kingdom Hearts interactions from the boot menu to
+the terminal (A1, A4, A13). Hyprland is the comparison baseline. It carries the offline engineering and hardware-hacking
 library (A2, A3), uses per-project development shells instead of global
 toolchains, and keeps security research tools in opt-in profiles.
 
@@ -100,15 +100,13 @@ pass the few values both system and user modules need. No other abstraction.
 
 ## 5. Desktop session
 
-Hyprland stays the compositor. Sway is steadier but has no animations and
-less styling, which works against A4. Niri's scrolling layout is a different
-way of working that the owner has not asked for. Hyprland's main cost is fast
-upstream change: version 0.55 moved its configuration to Lua and still reads
-the older format ([Hyprland wiki](https://wiki.hypr.land/Configuring/Start/),
-[Lua announcement](https://hypr.land/news/26_lua/)). Pinning a stable release
-and running a VM test before each update contains that risk. Whether the
-pinned Home Manager writes Lua or the older format *(unverified)* decides how
-the linux-dotfiles `hyprland.lua` is expressed.
+Hyprland is the existing baseline. Evaluate MangoWC and Niri as replacements
+using equivalent, resource-conscious prototypes. Pin candidate inputs,
+verify supported IPC and desktop integration in those versions, and record
+feature parity, layout differences and resource measurements before choosing.
+Monitor layouts remain host settings. The table preserves the original
+Hyprland baseline and the component decisions to carry forward or validate
+against each candidate.
 
 | Function | Component | Source | Note |
 | --- | --- | --- | --- |
@@ -139,6 +137,28 @@ the linux-dotfiles `hyprland.lua` is expressed.
 Daily applications, one per job: zathura (PDF), file-roller (archives), mpv
 (media), imv (images), btop (monitoring), a password manager (D8), restic
 (backup, D13). Communication apps: D11.
+
+### Shared Kingdom Hearts interactions (A13)
+
+Use one Quickshell runtime where practical, with common QML services and
+state models. A shared, keyboard-driven command registry resolves
+context-sensitive actions. Reuse menu navigation and selection state for
+target locking, multi-target selection, workspace navigation, workflow
+modes and shortcut decks. Expose resource gauges and notifications through
+shared state. Share animation scheduling, theme tokens and asset
+management. Map compositor IPC into the same workspace and window model
+through small event-driven adapters. Keep visual profiles lightweight,
+balanced and cinematic while preserving command semantics and reduced-motion
+behavior. No mechanic needs its own daemon by default.
+
+Exercise the same keyboard trace on both candidate compositors. Include
+menu open and cancel, directional navigation, target lock and invalidation
+on window close, multi-select and command confirmation, workspace switching,
+workflow mode and shortcut deck actions, notifications, and focus recovery
+after compositor IPC reconnect. Compare the behavior with effects disabled,
+then repeat under the three visual profiles. Use the
+[resource protocol](../engineering/resources.md) on the T14 and
+[size gates](../engineering/sizecoding.md) for all shared code and adapters.
 
 ### Browser (A6)
 
@@ -195,7 +215,7 @@ base icon theme under the KH icon mappings *(choose during implementation, shown
 
 | Machine | Role | Known | Must discover on the machine before a host config is deployable |
 | --- | --- | --- | --- |
-| ThinkPad T14 Gen 2 Intel | First install target | i5-1135G7, Iris Xe, 2 TB WD SN850X (older notes) | Exact RAM (notes conflict: 16 vs 24 GB), Wi-Fi chip, fingerprint reader ID, sleep state (`/sys/power/mem_sleep`), firmware versions, disk layout, display |
+| ThinkPad T14 Gen 2 Intel | First install target | i5-1135G7, Iris Xe, 2 TB WD SN850X (older notes) | 24 GB RAM (owner target). Verify installed memory, Wi-Fi chip, fingerprint reader ID, sleep state (`/sys/power/mem_sleep`), firmware versions, disk layout, display |
 | HP Omen 15 | Second target | GTX 1650 | CPU and integrated GPU vendor (both Intel and AMD variants exist), PCI bus IDs for PRIME offload, Wi-Fi chip, panel |
 | MacBook M2 | Development and orchestration only | Apple M2, 16 GB, macOS 27.0.1 | Not a NixOS target |
 | `vm` | Automated tests | | |
@@ -239,13 +259,13 @@ Each level proves only what it says:
 | Level | Check | Proves | Where it can run |
 | --- | --- | --- | --- |
 | 0 | `nixfmt` check, secret scan, `build.py --check` | Formatting, no secrets, guide in sync | Mac with Nix |
-| 1 | `nix flake check` evaluation of every host | Options exist and types match | Mac with Nix |
+| 1 | `nix flake check --no-build` for evaluation and built flake checks in CI | Option types and, after builds, the declared source and deployment size gates | Nix host and builders for applicable systems |
 | 2 | Build each host's system and home closure | Packages build for x86_64-linux | Linux builder |
-| 3 | NixOS VM tests: boot, SDDM, login, Hyprland start with a screenshot, foot, PipeWire, NetworkManager, firewall, dev shell entry, rollback to the previous generation | Those behaviours in a VM | Linux builder with KVM, or the aarch64 VM on the Mac |
+| 3 | NixOS VM tests: boot, SDDM, login, equivalent MangoWC and Niri session tests against the Hyprland baseline, foot, PipeWire, NetworkManager, firewall, dev shell entry, rollback to the previous generation | Those behaviours in a VM | Linux builder with KVM, or the aarch64 VM on the Mac |
 | 4 | Manual QEMU session with the asset pack | Visual acceptance of the theme | Mac |
-| 5 | Physical acceptance per machine: GPU acceleration, Wi-Fi, suspend and resume, battery, fingerprint, external displays | Real hardware | Each machine, with authorization |
+| 5 | Physical acceptance per machine: GPU acceleration, Wi-Fi, suspend and resume, battery, fingerprint, external displays and desktop resource budgets | Real hardware | Each machine, with authorization |
 
-The Mac has QEMU but not Nix. Every level needs Nix first (D5). An
+The Mac has QEMU but not Nix. Native flake evaluation and builds need Nix (D5). Project-local size checks and mocked quota tests can run independently. See [engineering acceptance](../engineering/acceptance.md). An
 aarch64-linux VM runs at native speed on the M2 and covers most session tests;
 the shipping machines are x86_64, which on the Mac only runs under slow
 emulation. Real x86_64 builds need an x86_64 Linux builder (a NixOS live
@@ -264,10 +284,10 @@ session on the T14, another x86_64 machine, or emulation as a last resort).
 
 | Milestone | Acceptance | Needs |
 | --- | --- | --- |
-| M0 | This design approved (after Goldfish and Codex review) | Owner |
+| M0 | This design approved after fresh EGM review and independent engineering review | Owner |
 | M1 | Nix on the Mac; a Linux builder works | D5 authorization |
 | M2 | Flake with the `vm` host evaluates, builds and boots to a console in a VM test | |
-| M3 | Complete Hyprland session in the VM with palette-only theming | |
+| M3 | Complete baseline desktop and equivalent MangoWC and Niri interaction prototypes in the VM | |
 | M4 | Asset pack derivation; GRUB, Plymouth, SDDM, cursor, icons, sounds themed; visual check in QEMU | Owner's ZIP and artwork |
 | M5 | Shell, tmux, Neovim, dev shells; startup times measured | |
 | M6 | Library packaged; pinned downloads opt-in | |
@@ -278,8 +298,10 @@ session on the T14, another x86_64 machine, or emulation as a last resort).
 | M9 | T14 install and physical acceptance; baseline measurements | Explicit authorization |
 | M10 | Omen 15 discovery, host config, install | Explicit authorization |
 
-Each milestone is one candidate commit, reviewed by Codex in its worktree
-before it is accepted.
+Record exact candidate commits for independent peer review in an isolated
+worktree. Use the [task ledger](../PROGRESS.md) and
+[model-routing policy](../engineering/model-routing.md) for claims, transfers,
+quota gating and temporary integration ownership.
 
 ## 14. Decisions for the owner
 

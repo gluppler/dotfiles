@@ -81,3 +81,15 @@ back to the source website and can keep the contents offline". The Markdown
 archive moved unchanged to `library/arm-src/archive/`; `library/arm-src/build.py`
 builds the pages in `library/arm-reference/` without the links back to the
 website; `library/arm-src/NOTICE.md` replaces the notice.
+
+## 0011 — Adopt A13 sizecoding and quota policy (accepted by owner, 2026-12-03)
+
+The 65,536-byte first-party module ceiling, resource budgets as initial
+engineering targets, shared availability, quota circuit breaker and 5%
+shutdown reserve apply project-wide. Claude, Codex and Gemini are equal
+Elephant peers with explicit task and temporary integration ownership.
+Hyprland is the baseline for comparable MangoWC and Niri trials. The
+offline library remains the priority. The [enforcement design](proposal/engineering-enforcement.md)
+awaits fresh independent EGM review and owner approval. Entry 0004 records
+historical evidence. Eligibility for future independent reviews follows
+the [current routing policy](engineering/model-routing.md).

@@ -1,6 +1,37 @@
 # Progress
 
-## Current state (2026-12-02)
+## Active ledger (2026-12-03)
+
+| Task | Work owner | State | Next executable action |
+| --- | --- | --- | --- |
+| A13 constitution, size policy, resource policy, quota and handoff rules | Codex for this worktree | Documentation, manifest and cached registry recorded | Independent exact-candidate documentation review |
+| A13 deterministic enforcement design | Unclaimed review | Awaiting eligible fresh Goldfish and owner design approval | Execute [review work order](egm/pending/a13-enforcement-review.md) using a verified eligible route |
+| Size and quota guard implementation | Unclaimed | Design gate pending | Implement and mock-test the approved plan |
+| MangoWC and Niri parity prototypes | Unclaimed | Design gate pending | Review common interaction and measurement contract, then build equivalent prototypes after approval |
+| T14 measurements and asset budget | Unclaimed | Awaiting prototypes and authorized hardware access | Record initial comparable T14 measurements |
+| Offline reference shelf and technical notes | Codex for NixOS field note | NixOS measurement note added and robotics HTML regenerated from existing sources. | Continue the existing library queue below and review local language expansions in their own task |
+| Earlier independent design tasks 1 and 2 | Unclaimed | Awaiting eligible reviewer, original order retained | Recover exact candidate and follow the queued work orders |
+
+Integration ownership is unclaimed for this amendment. Baseline is
+`ace6b7e890817f2d3120fea1a023821ea5aac1bd`. The
+[baseline report](engineering/baseline.md) records committed bytes.
+[Telemetry](engineering/telemetry.md) and [cached availability](engineering/availability.json)
+record evidence without dispatch. The current Codex turn is working, with
+remaining quota and relationship to the prior blocked Herdr session unknown.
+Claude and Gemini have no verified current allowance. Independent review and
+runtime enforcement are pending.
+
+Validation for this amendment used `git diff --check`,
+`python3 -B library/notes-src/build.py --check`,
+`python3 -B library/electronics-src/build.py --check`, and
+`python3 -B library/arm-src/build.py --check`. All exited 0. The electronics
+check initially found stale robotics HTML at the baseline. Refreshing it from
+the existing source restored the check. Manifest schema, registry seed and
+new document links passed local validation. The library checks establish
+reproducible HTML. They do not rerun the worked program suite. No Nix build,
+quota fixture, live provider integration or T14 hardware test was run.
+
+## Prior design checkpoint (2026-12-02)
 
 Stopped at the **EGM design checkpoint**. Nothing has been implemented. No Nix
 code exists yet.
@@ -38,12 +69,16 @@ The two queued architecture reviews remain open in their original order.
 * EGM: installed for Codex only (`egm@egm`, revision `4693375`, files at `~/.codex/.tmp/marketplaces/egm`). Not installed as a Claude Code plugin, so Claude's Goldfish reviewers run as general-purpose subagents told to read the persona file. A marker probe on 2026-12-01 showed these subagents receive no conversation, no `CLAUDE.md` and no memory. They do receive the git status snapshot (branch and commit titles) and the commit-attribution reminder.
 * Branch `design/initial-architecture`. Nothing pushed.
 
-## Resume Codex when usage returns
+## Recover pending reviews after authorized reactivation
 
-1. `herdr agent get dotfiles-codex` and `herdr agent read dotfiles-codex --source recent-unwrapped --lines 40`: confirm it is idle and not showing the limit.
-2. Make sure the Codex worktree is clean, then fast-forward branch `codex` to the latest candidate commit on `design/initial-architecture`.
-3. Send [egm/pending/codex-task-1.md](egm/pending/codex-task-1.md) first (independent analysis, without reading the proposal), then [codex-task-2.md](egm/pending/codex-task-2.md) (review of proposal and audit).
-4. Read the reports from the Codex worktree, record conflicts and resolutions in [decisions.md](decisions.md).
+Read the shared local registry and follow [model routing](engineering/model-routing.md).
+The historical reset timestamp does not authorize a check or dispatch. An
+eligible peer may claim the queued reviews when the fresh-context and
+independence requirements are met. Use the exact review candidate in a clean
+isolated worktree. Start with [task 1](egm/pending/codex-task-1.md) while the
+reviewer is blind to the proposal, then [task 2](egm/pending/codex-task-2.md).
+Record reports, unresolved findings and decisions in this ledger and
+[decisions.md](decisions.md).
 
 ## Next step
 
@@ -57,5 +92,4 @@ languages and a closing Sources table. The Smith chart, RF, electromagnetism and
 have generated guide pages. The owner still answers decisions L1 to L9 in
 [proposal/library-design.md](proposal/library-design.md); pages can now carry
 a script pinned by hash (charter A12), which a quiz script could use too. After that, revise the architecture proposal for the Goldfish brief
-(owner decisions are listed at its end), and have Codex review the revised
-commit when its usage returns.
+(owner decisions are listed at its end), and route the revised candidate to an eligible independent reviewer.
