@@ -5,6 +5,25 @@ This source comparison prepares the prototype gate in the
 inspected on 2026-12-03. They are evidence points, with package pins and VM
 validation still pending.
 
+## Open compositor decision
+
+Select one compositor for the daily-driver configuration after independent
+peer verdicts and comparable trials. The owner asked the federation to
+debate these options before selecting one.
+
+| Option | Argument to test | Counterargument to test |
+| --- | --- | --- |
+| Niri | Codex suggests trying Niri first. Its scrollable tiling and single event stream may suit the keyboard workflow and keep the Quickshell adapter small. | Scrolling alone is available elsewhere. Verify daily workflow, workspace semantics, compatibility and the actual resource footprint. [Design principles](https://niri-wm.github.io/niri/Development%3A-Design-Principles.html), [IPC](https://niri-wm.github.io/niri/IPC.html) |
+| MangoWC | Per-tag layouts offer scrolling as well as traditional tiling. This may preserve useful patterns from the current workflow. | The documented watcher path uses separate subscriptions for windows, focus and tags. Measure their cost and test state consistency. [Layouts](https://mangowm.github.io/docs/window-management/layouts/), [IPC](https://mangowm.github.io/docs/wm/ipc/) |
+| Hyprland | Keep the known baseline if switching yields no material improvement. Its current scrolling layout can also support a keyboard-first comparison. | Confirm whether maintaining the baseline still costs less after accounting for closure, resource use and maintenance. [Scrolling layout](https://wiki.hypr.land/configuring/layouts/scrolling-layout/) |
+
+Each eligible peer should record an independent recommendation, the
+strongest case against it, the evidence used and any open verification.
+Compare keyboard focus recovery, target locking and multi-selection, desktop
+compatibility, adapter byte size, and the agreed resource and latency metrics.
+Keep the decision open until the equivalent trials and peer verdicts are
+recorded and the owner approves the selection.
+
 ## IPC capabilities
 
 | Capability | MangoWC at `7489df105e834e80b5a58d3bb90b86ac39d0236d` | Niri at `81367d1c9ba94ad7b137ef4efab6549057e7b7e3` |

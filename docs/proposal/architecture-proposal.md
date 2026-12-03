@@ -328,3 +328,4 @@ quota gating and temporary integration ownership.
 | D15 | Browser: LibreWolf or Firefox ESR | LibreWolf, with overrides for site data and fonts on local pages | Allows a local unsigned KH theme add-on; privacy by default; see "Browser" in section 5 |
 | D16 | Default web search engine | Owner to choose (for example DuckDuckGo, Startpage, Kagi, Google) | Set once, declaratively |
 | D17 | Guide chapters to add, and their order | The ten in [library-coverage.md](library-coverage.md), transmission lines and the Smith chart first | Confirms what "the full electrical engineering content" means |
+| D18 | Select one daily-driver compositor | Open. Niri is a suggestion for the first trial. | [Peer debate list](compositor-prototype.md#open-compositor-decision), equivalent trials and owner approval. |
