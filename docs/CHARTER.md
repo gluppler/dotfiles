@@ -334,23 +334,13 @@ Ensure necessary functionality is not accidentally removed in pursuit of lower r
 
 ## 12. Graphical environment
 
-Hyprland is the initial preferred compositor because I have previously used it and value extensive customization.
+Evaluate equivalent MangoWC and Niri prototypes for reliability,
+maintainability, performance and the required desktop behavior (A13, A14).
+Select one daily-driver compositor after independent verdicts and comparable
+trials. Preserve extensive customization and a complete graphical session.
 
-However, evaluate whether Hyprland or a simpler alternative better meets the reliability, maintenance and performance requirements.
-
-Do not select a graphical environment based only on popularity or appearance.
-
-Evaluate:
-
-- Hyprland as the baseline.
-- MangoWC and Niri as equivalent replacement prototypes under A13.
-- Sway.
-- Niri.
-- Other alternatives only when justified.
-
-Preserve the selected desktop architecture across supported machines while allowing hardware-specific settings.
-
-If Hyprland is selected, provide a complete functional graphical session rather than a partial rice.
+Preserve the selected desktop architecture across supported machines while
+allowing hardware-specific settings.
 
 Cover:
 
@@ -1112,3 +1102,12 @@ technical documentation as the priority under A9.
   owner approval and implementation. Require deterministic size and dispatch
   gates, mocked quota tests, and separate evidence for live integration and
   hardware measurements. [Enforcement proposal](proposal/engineering-enforcement.md)
+
+
+### A14 — Select between MangoWC and Niri (2026-12-03)
+
+The owner ruled out Hyprland for the daily driver because it uses too many
+resources and its footprint grows too quickly. Hyprland serves as historical
+context. MangoWC and Niri remain the two candidates for equivalent testing.
+Niri is a suggestion for the first trial. Independent peer verdicts,
+comparable evidence and owner approval are required to select one.

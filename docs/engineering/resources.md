@@ -13,7 +13,8 @@ authorized hardware access.
 
 Capture the exact system build, hardware, kernel, display and refresh rate,
 power source and profile, enabled services and visual profile. Use identical
-inputs and test actions on Hyprland, MangoWC and Niri where applicable. Run
+inputs and test actions on MangoWC and Niri. Compare historical Hyprland
+measurements when their conditions and scope match. Run
 repeated cold starts, a settled idle sample, a scripted interaction sequence,
 a battery run and a sustained session. Exclude unrelated foreground apps,
 VMs and development workloads from idle desktop runs. Record the measurement
