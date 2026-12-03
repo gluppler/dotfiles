@@ -96,6 +96,10 @@ checks also confirmed that the repaired slice sort link reached its method,
 the optional missing trait script was absent, an included trait index still
 loaded, and the previously active Playground anchors were inactive.
 
+A clean tracked-source extraction of `0a9566f` reproduced the C, C++, Go and
+Rust output trees byte for byte using the existing pinned archives and Go
+1.27.4. Matching file counts were 634, 6,078, 427 and 51,910 respectively.
+
 The C, C++, Go and Rust importers and their source notices are tracked.
 They use the local Arm reference page layout. The generated full reference
 trees stay local pending license and shelf integration review.

@@ -18,6 +18,14 @@ candidate integration, pending verification of the current host path and
 fail-closed behavior. Claude Code documents a pre-tool veto as well. Confirm
 its Agent matcher and timing locally before relying on it.
 
+The installed Herdr 0.9.5 request schema exposes `agent.prompt` with
+`target`, `text` and optional `wait`. The released source resolves the
+current live pane or name and checks its occupant on the server. The
+client cannot bind that request to a previously inspected session identity.
+The [enforcement proposal](../proposal/engineering-enforcement.md#herdr-transport-on-version-095)
+records the fail-closed implication. No prompt, test agent or live
+provider request was used in this inspection.
+
 Treat context and usage statistics as separate. No authoritative account,
 provider, model-group or native subagent pool mapping, complete passive
 telemetry feed or pre-inference veto across all harnesses has been verified.

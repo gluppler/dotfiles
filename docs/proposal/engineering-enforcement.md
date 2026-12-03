@@ -114,6 +114,24 @@ latched block, trusted evidence or a single-use human authorization. Persist
 consumption before any recovery check and keep the route blocked after a failure
 or ambiguous outcome. Follow the [model-routing policy](../engineering/model-routing.md).
 
+### Herdr transport on version 0.9.5
+
+The installed prompt schema accepts a target string, text and optional
+wait parameters. The released resolver interprets targets as pane addresses
+or live names. The server checks the occupant it currently resolves. The
+request cannot assert that this occupant and its session generation are
+the specific ones the quota guard checked earlier. A registry lock does not
+control replacement of the pane occupant or reuse of an agent name.
+
+Keep automated prompt transport disabled for this version. The initial
+guard can protect local claims from a shared queue. Already active eligible
+peers can claim work without waking another agent. Add prompt transport only
+when the exact checked identity can be bound across validation and
+submission and that property passes replacement and alias-reuse tests.
+This is a proposed implementation constraint pending EGM review.
+[Installed-version resolver](https://github.com/herdrdev/herdr/blob/2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01/src/app/terminal_targets.rs#L74),
+[installed-version prompt validation](https://github.com/herdrdev/herdr/blob/2ecf19a92fc3a7fff75b6ce3655ef04f4625ec01/src/app/api/agents.rs#L141).
+
 ## Checkpoint and ownership
 
 Persist checkpoint records under the same private state location. Complete a
@@ -154,10 +172,10 @@ race each other.
    `flake.nix` and the CI workflow for that candidate. Update the baseline at the
    first measured deployment and record each output variant.
 3. Add `tools/quota-guard.py` and `tests/test_quota_guard.py` using standard
-   library file locking and atomic writes on supported POSIX hosts. Wire the
-   supported Herdr path first and mark native routes unavailable for dispatch
-   until their guards are verified. Add only the small harness adapters
-   justified by local mock veto evidence. Run offline fixtures before
+   library file locking and atomic writes on supported POSIX hosts. Start with
+   guarded local task claims and leave prompt and native dispatch disabled
+   until their identity binding and veto paths are verified. Add only adapters
+   justified by that evidence. Run offline fixtures before
    considering authorized live verification.
 4. Keep both gates under the same size policy. Measure and record each phase
    of validation in the ledger. Require independent exact-candidate review

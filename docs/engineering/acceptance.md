@@ -33,6 +33,7 @@ and transport call counts.
 | Missing, stale or contradictory telemetry | Preserve applicable hard blocks, deny unsafe automated work, avoid fabricating percentages. |
 | Multiple applicable windows, provider limits and model-group exhaustion | Minimum applicable allowance wins. All overlapping models are blocked when the shared pool is exhausted. |
 | Native subagent sharing a parent pool or without verified mapping | Block shared exhausted pool and unknown route before launch. Include pstack paths where supported. |
+| Pane occupant or agent alias changes after quota validation and before prompt submission | Zero sends to the replacement. Unbound transports fail closed. Local claims neither wake nor prompt peers. |
 | Concurrent dispatch and trip, overlapping pool requests, duplicate request ID | At most one accepted send for the slot and none after committed block. Uncertain sends remain reserved and are never replayed. |
 | Shutdown with dirty checkout, incomplete validation and pending reviews | Persist required handoff fields, preserve files, leave integration unapproved and release ownership only after durable state. |
 | Interrupted checkpoint and concurrent transfer | Retain last valid state. One eligible takeover or reserved worktree, with no dependence on acknowledgement from unavailable peer. |
