@@ -1111,3 +1111,11 @@ resources and its footprint grows too quickly. Hyprland serves as historical
 context. MangoWC and Niri remain the two candidates for equivalent testing.
 Niri is a suggestion for the first trial. Independent peer verdicts,
 comparable evidence and owner approval are required to select one.
+
+
+### A15 — Standardize non-electronics reference layouts (2026-12-03)
+
+Use the project’s offline edition of Jon’s Arm Reference as the layout and
+design baseline for the other offline references. Keep each reference in
+its own directory. The electronics guide keeps its existing layout.
+See the [library requirements](../library/REQUIREMENTS.md).

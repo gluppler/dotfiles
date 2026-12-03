@@ -14,11 +14,17 @@ lists, pipe tables, fenced code, quoted notes, links, autolinks, code spans, bol
 """
 import html
 import os
+import posixpath
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIBRARY = os.path.dirname(HERE)
+sys.path.insert(0, LIBRARY)
+from reference_layout import CSS, document
+
+NOTE_CSS = CSS + '.url { overflow-wrap: anywhere; }\n'
+
 FOLDERS = (
     ('reference', 'Language and tool notes',
      'Notes and example templates for assembly, C, C++, embedded development, Go, KiCad, Neovim, NixOS, Python, Rust, '
@@ -27,45 +33,6 @@ FOLDERS = (
      'Chapters selected from The Book of Secret Knowledge by trimstray: one-liners, shell tricks, tools, '
      'services, networks, how-tos and lists, under the MIT license.'),
 )
-
-CSS = '''
-:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
-* { box-sizing: border-box; }
-html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
-body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
-.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
-  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
-.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
-.bar .grow { flex: 1; }
-main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
-h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
-h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
-h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
-h3 { font-size: 13.5px; margin: 34px 0 8px; }
-h4, h5, h6 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
-p, li, td { color: var(--text); }
-.lede { color: var(--dim); max-width: 760px; }
-a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
-a:hover, a:focus-visible { text-decoration-color: var(--fg); }
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-.url { color: var(--dim); font-size: 12.5px; overflow-wrap: anywhere; }
-table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
-th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
-th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
-.wide { overflow-x: auto; }
-pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
-code { font-family: "Azeret Mono", monospace; }
-.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
-.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
-.toc li { break-inside: avoid; padding: 2px 0; }
-.shelf { list-style: none; padding: 0; }
-.shelf li { border-top: 1px solid var(--line); padding: 14px 0; }
-.shelf .what { display: block; color: var(--dim); font-size: 13px; }
-.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
-  border-top: 1px solid var(--faint); font-size: 13px; }
-footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
-@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
-'''
 
 HEAD = re.compile(r'^(#{1,6}) (.*)$')
 LIST = re.compile(r'^([-*]|\d+\.) (.*)$')
@@ -102,11 +69,16 @@ def cells(row):
     return [part.strip().replace('\\|', '|') for part in re.split(r'(?<!\\)\|', row)]
 
 
+def page_path(folder, name):
+    stem = name[:-3]
+    return f'{folder}/{stem}/index.html' if folder == 'reference' else f'{folder}/{stem}.html'
+
+
 class Page:
     """One Markdown note while it is converted."""
 
-    def __init__(self, folder, name, known):
-        self.folder, self.name, self.known = folder, name, known
+    def __init__(self, folder, name, known, output):
+        self.folder, self.name, self.known, self.output = folder, name, known, output
         self.ids, self.heads, self.addresses, self.missing = set(), [], 0, []
 
     def anchor(self, text):
@@ -128,7 +100,8 @@ class Page:
         if not path.endswith('.md') or local not in self.known:
             self.missing.append(address)
             return False
-        return os.path.basename(path)[:-3] + '.html' + (f'#{frag}' if frag else '')
+        target = page_path(posixpath.dirname(local), posixpath.basename(local))
+        return posixpath.relpath(target, posixpath.dirname(self.output)) + (f'#{frag}' if frag else '')
 
     def inline(self, text, kept=None):
         """Inline Markdown to HTML. Finished fragments wait in kept as placeholders, shared with the
@@ -285,30 +258,6 @@ class Page:
         return f'<div class="wide"><table><thead>{thead}</thead><tbody>{tbody}</tbody></table></div>'
 
 
-def document(title, bar, body, footer):
-    csp = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
-    name = html.unescape(re.sub(r'<[^>]+>', '', title))
-    return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="{csp}"/>
-<title>{esc(name)}</title>
-<style>{CSS}</style>
-</head>
-<body>
-<header class="bar">{bar}</header>
-<main>
-{body}
-<footer>{footer}</footer>
-</main>
-</body>
-</html>
-'''
-
-
 def build():
     """Every page, as {path relative to the library: text}."""
     known = {os.path.join(folder, name) for folder, _, _ in FOLDERS
@@ -317,40 +266,48 @@ def build():
     for folder, heading, what in FOLDERS:
         names = sorted(name for name in os.listdir(os.path.join(LIBRARY, folder)) if name.endswith('.md'))
         names = [n for n in names if n != 'LICENSE.md'] + [n for n in names if n == 'LICENSE.md']
-        titles, rendered = [], []
+        titles = []
         for name in names:
             with open(os.path.join(LIBRARY, folder, name), encoding='utf-8') as handle:
                 lines = handle.read().split('\n')
-            page = Page(folder, name, known)
-            if lines[0].startswith('# '):
-                body, title = page.blocks(lines[1:]), page.inline(lines[0][2:].strip())
-            elif name == 'LICENSE.md':
-                # A licence is kept word for word, line breaks and all.
-                body, title = f'<pre>{esc(chr(10).join(lines).strip())}</pre>', 'License'
-            else:
-                raise ValueError(f'{folder}/{name}: no title line')
-            titles.append((name[:-3] + '.html', title))
-            rendered.append((name, title, body, page))
-        for k, (name, title, body, page) in enumerate(rendered):
-            h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
-            toc = ''
-            if len(h2) >= 3:
-                toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>'
-                                                   for sid, t in h2) + '</ul>'
-            before = titles[k - 1] if k else None
-            after = titles[k + 1] if k + 1 < len(titles) else None
-            bar = (f'<a class="site" href="../index.html">Library</a><a href="index.html">{esc(heading)}</a>'
-                   '<span class="grow"></span>' + (f'<a href="{before[0]}">← previous</a>' if before else '') +
-                   (f'<a href="{after[0]}">next →</a>' if after else ''))
-            pager = ('<nav class="pager">' + (f'<a href="{before[0]}">← {before[1]}</a>' if before else '<span></span>') +
-                     (f'<a href="{after[0]}">{after[1]} →</a>' if after else '<span></span>') + '</nav>')
-            footer = f'{esc(heading)}. Built from <code>{folder}/{name}</code>, which stays the source.'
-            pages[f'{folder}/{name[:-3]}.html'] = document(title, bar, f'<h1>{title}</h1>\n{toc}\n{body}\n{pager}',
-                                                           footer)
-        shelf = ''.join(f'<li><a href="{href}">{title}</a></li>' for href, title in titles)
+            canonical = page_path(folder, name)
+            title = Page(folder, name, known, canonical).inline(lines[0][2:].strip()) if name != 'LICENSE.md' else 'License'
+            titles.append((canonical, title, lines))
+        for k, (canonical, title, lines) in enumerate(titles):
+            name = names[k]
+            legacy = f'{folder}/{name[:-3]}.html'
+            for output in dict.fromkeys((canonical, legacy)):
+                page = Page(folder, name, known, output)
+                if name == 'LICENSE.md':
+                    body = f'<pre>{esc(chr(10).join(lines).strip())}</pre>'
+                elif lines[0].startswith('# '):
+                    body = page.blocks(lines[1:])
+                else:
+                    raise ValueError(f'{folder}/{name}: no title line')
+                h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
+                toc = ''
+                if len(h2) >= 3:
+                    toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>'
+                                                       for sid, t in h2) + '</ul>'
+
+                def go(target, label, style=''):
+                    href = posixpath.relpath(target, posixpath.dirname(output))
+                    return f'<a{style} href="{href}">{label}</a>'
+
+                before = titles[k - 1] if k else None
+                after = titles[k + 1] if k + 1 < len(titles) else None
+                bar = go('index.html', 'Library', ' class="site"')
+                bar += go(f'{folder}/index.html', esc(heading)) + '<span class="grow"></span>'
+                bar += (go(before[0], '← previous') if before else '') + (go(after[0], 'next →') if after else '')
+                pager = ('<nav class="pager">' +
+                         (go(before[0], f'← {before[1]}') if before else '<span></span>') +
+                         (go(after[0], f'{after[1]} →') if after else '<span></span>') + '</nav>')
+                footer = f'{esc(heading)}. Built from <code>{folder}/{name}</code>, which stays the source.'
+                pages[output] = document(title, bar, f'<h1>{title}</h1>\n{toc}\n{body}\n{pager}', footer, css=NOTE_CSS)
+        shelf = ''.join(f'<li><a href="{posixpath.relpath(href, folder)}">{title}</a></li>' for href, title, _ in titles)
         bar = f'<a class="site" href="../index.html">Library</a><span class="grow"></span>'
         pages[f'{folder}/index.html'] = document(
-            heading, bar, f'<h1>{esc(heading)}</h1>\n<p class="lede">{esc(what)}</p>\n<ul class="shelf">{shelf}</ul>',
+            heading, bar, f'<h1>{esc(heading)}</h1>\n<p class="lede">{esc(what)}</p>\n<ul>{shelf}</ul>',
             f'{esc(heading)}: {len(titles)} pages.')
         shelves.append((f'{folder}/index.html', heading, what))
     books = [('electronics/00-contents.html', 'Electronics guide',
@@ -359,12 +316,12 @@ def build():
               'and a formula sheet.'),
              ('arm-reference/index.html', "Jon's Arm Reference",
               'Every Armv8-A and Armv9-A instruction and system register.')] + shelves
-    shelf = ''.join(f'<li><a href="{href}">{esc(name)}</a><span class="what">{esc(what)}</span></li>'
+    shelf = ''.join(f'<li><a href="{href}">{esc(name)}</a> <span class="lede">{esc(what)}</span></li>'
                     for href, name, what in books)
     pages['index.html'] = document(
         'Offline library', '<a class="site" href="index.html">Library</a><span class="grow"></span>',
         '<h1>Offline library</h1>\n<p class="lede">Everything here reads with the network unplugged: the pages link '
-        'only to each other and load nothing from outside.</p>\n' f'<ul class="shelf">{shelf}</ul>',
+        'only to each other and load nothing from outside.</p>\n' f'<ul>{shelf}</ul>',
         'Offline library.')
     return pages
 
@@ -382,6 +339,7 @@ def main(argv):
         if current != text:
             differ.append(rel)
             if not check:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, 'w', encoding='utf-8') as handle:
                     handle.write(text)
     if check:

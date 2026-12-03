@@ -46,6 +46,16 @@ pack under `kingdom-hearts/` in the primary worktree. The
 [reference inventory](proposal/compositor-prototype.md#owner-provided-design-references)
 records the shared lookup and observed design cues.
 
+A15 applies the local Jon’s Arm Reference layout to other offline
+references. Guides have canonical topic directories under `library/reference/`
+and keep their original flat HTML paths for existing links. The C, C++, Go
+and Rust importers share the Arm layout and retain distinct output roots.
+The electronics guide is outside A15. Reproduction checks passed for all
+reference builders. Offline Chromium matched the Arm layout metrics at 390
+and 1,280 pixels and exercised Rust navigation and search. A static scan
+found no unresolved local paths or active external links in the generated
+non-Arm reference pages.
+
 ## Prior design checkpoint (2026-12-02)
 
 Stopped at the **EGM design checkpoint**. Nothing has been implemented. No Nix

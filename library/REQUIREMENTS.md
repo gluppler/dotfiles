@@ -34,12 +34,13 @@ a larger project (owner, 2026-12-01), so it is kept self-contained in
 | Q13 | 2026-11-30 | "i wanted an easier way of being able to practice my engineering and hardware hacking completely offline and i hope the current offline docs have the quizzes, tests, and exams i requested unless it never finished" (A3) |
 | Q14 | 2026-12-01 | "im not sure if the offline docs cover the full electrical engineering content i asked for like the black magic smith chart etc" (A7) |
 | Q15 | 2026-12-01 | "do we have everything for our offline docs? main priority should be that" and "focus on the offline docs since they will be used for another bigger project. Make sure we have everything for the offline docs" |
+| Q16 | 2026-12-03 | "for references that arent from the electronics directory, must follow the exact same layout and design of Jon's Arm Reference with their own directory" |
 
 ## What the requests require
 
 Each line cites the requests it comes from.
 
-1. **Format.** Every page is a local, generated HTML page in the electronics guide's format, with drawn figures and no network access. The other Markdown documents (reference notes, Secret Knowledge chapters) are converted to the same format (recorded interpretation). No separate reader program (Q12).
+1. **Format.** Every page is generated local HTML with no network access. Non-electronics references use the project’s offline Jon’s Arm Reference layout. Each collection, and each short topic guide, has a dedicated directory (Q16). Electronics retains its own layout and drawn figures. No separate reader program (Q12).
 2. **Depth.** Every equation and law states when to use it, shows a worked calculation with numbers, and gives something to try (Q5, Q9). Symbols are rendered, with what each part does and how current or signals flow (Q4).
 3. **Interactivity.** Calculators, quizzes with hints, tests and exams, including material from the MIT 6.002 course's quizzes and exams (Q5, Q7, Q13).
 4. **Code in several languages.** Code examples in C/C++, Rust, Go and Assembly, not only Python (Q5); Verilog on the digital-logic and FPGA pages (Q10); rendered example templates for an unfamiliar function, hook or opcode (Q1).

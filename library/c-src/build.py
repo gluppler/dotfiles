@@ -8,10 +8,13 @@ from html import escape, unescape
 from pathlib import Path
 import posixpath
 import re
+import sys
 import tarfile
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 LIBRARY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(LIBRARY))
+from reference_layout import CSS, document
 SHELVES = {"c": "C", "cpp": "C++"}
 POS = "reference/en/"
 LANG_PAGE = re.compile(r"reference/en/(c|cpp)(?:\.html|/(.+\.html))$")
@@ -72,18 +75,15 @@ def local_figure(asset, data):
 def html_page(title, source, content, footer):
     shelf = source.split('/')[0]
     lang = SHELVES[shelf.removesuffix('-reference')]
-    def link(target, label):
-        return f'<a href="{local_link(source, target)}">{label}</a>'
-    nav = ' '.join([link('index.html', 'Library'), link(shelf + '/index.html', lang + ' reference'),
-                    link(shelf + '/contents.html', 'All articles')])
-    return f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>{escape(title)} · {lang} reference</title><link rel="stylesheet" href="{local_link(source, shelf + '/reference.css')}"></head>
-<body id="top"><header><nav>{nav}</nav></header><main>
-{content}
-</main><footer>{footer}</footer></body></html>
-'''
+    def link(target, label, style=''):
+        return f'<a{style} href="{local_link(source, target)}">{label}</a>'
+
+    bar = (link(shelf + '/index.html', lang + ' reference', ' class="site"')
+           + link('index.html', 'Library')
+           + link(shelf + '/contents.html', 'All articles') + '<span class="grow"></span>')
+    return document(escape(title), bar, content, footer, stylesheet=local_link(source, shelf + '/reference.css'),
+                    csp="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; "
+                        "base-uri 'none'; form-action 'none'")
 
 
 def read_archive(archive):
@@ -190,8 +190,8 @@ def build(archive, check):
         publish(dest, html_page('All articles', dest, f'<h1>All articles</h1><p>{len(entries):,} articles. '
                                 f'Use your browser’s Find command to look up a title.</p><ul>{body}</ul>',
                                 '<a href="NOTICE.txt">Attribution and license</a>'))
-        for common in ('reference.css', 'NOTICE.txt'):
-            publish(shelf + '/' + common, Path(__file__).with_name(common).read_bytes())
+        publish(shelf + '/reference.css', CSS + Path(__file__).with_name('reference.css').read_text())
+        publish(shelf + '/NOTICE.txt', Path(__file__).with_name('NOTICE.txt').read_bytes())
         # Report unexpected output without deleting or claiming unrelated files.
         stale = sorted(str(p.relative_to(LIBRARY)) for p in (LIBRARY / shelf).rglob('*')
                        if p.is_file() and str(p.relative_to(LIBRARY)) not in emitted)

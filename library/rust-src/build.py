@@ -13,6 +13,8 @@ import tarfile
 from urllib.parse import unquote, urlsplit
 
 LIBRARY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(LIBRARY))
+from reference_layout import CSS
 OUTPUT = LIBRARY / "rust-reference"
 LICENSES = {"COPYRIGHT", "LICENSE-APACHE", "LICENSE-MIT"}
 CSP = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; connect-src 'self' file:; frame-src 'self' file:; form-action 'self' file:; base-uri 'none'">"""
@@ -79,9 +81,26 @@ def offline_page(data, member, names):
     if 'href="slice::sort_by_key"' in page and "std/primitive.slice.html" in names:
         slice_doc = posixpath.relpath("std/primitive.slice.html", posixpath.dirname(member) or ".")
         page = page.replace('href="slice::sort_by_key"', f'href="{slice_doc}#method.sort_by_key"')
-    if member == "index.html":
-        page = page.replace('<body class="rustdoc">', '<body class="rustdoc">\n'
-                            '<p><a href="../index.html">Library</a> / Rust 1.95.0</p>')
+    root = "../" * member.count("/")
+    page = page.replace('class="light sidebar-visible"', 'class="light"')
+    page = page.replace("sidebar = sidebar || 'visible';", "sidebar = sidebar || 'hidden';")
+    bar = (f'<header class="bar"><a class="site" href="{root}index.html">Rust reference</a>'
+           f'<a href="{root}../index.html">Library</a><span class="grow"></span></header>')
+    page = re.sub(r"</head>", f'<link rel="stylesheet" href="{root}reference.css"/></head>', page, count=1,
+                  flags=re.I)
+    has_main = re.search(r"<main(?:>|\s)", page) is not None
+
+    def body_start(match):
+        body = match[0]
+        if 'class="' in body:
+            body = body.replace('class="', 'class="reference-reader ', 1)
+        else:
+            body = body[:-1] + ' class="reference-reader">'
+        return body + bar + ("" if has_main else "<main>")
+
+    page, body_count = re.subn(r"<body\b[^>]*>", body_start, page, count=1, flags=re.I)
+    if body_count and not has_main:
+        page = re.sub(r"</body>", "</main></body>", page, count=1, flags=re.I)
     return page.encode()
 
 
@@ -116,9 +135,19 @@ def main():
 
     with tarfile.open(archive, "r|xz") as tar:
         names = {path for member in tar if (path := component_path(member, root))}
-    if not {"index.html", "std/index.html", "reference/index.html", *LICENSES} <= names:
+    if "reference.css" in names or not {"index.html", "std/index.html", "reference/index.html", *LICENSES} <= names:
         sys.exit("archive missing expected Rust documentation or license files")
+    stylesheet = "reference.css"
+    style = CSS + Path(__file__).with_name(stylesheet).read_text()
+    style_path = OUTPUT / stylesheet
     stale = []
+    if not style_path.is_file() or style_path.read_text() != style:
+        if args.check:
+            stale.append(stylesheet)
+        else:
+            OUTPUT.mkdir(parents=True, exist_ok=True)
+            style_path.write_text(style)
+    names.add(stylesheet)
     with tarfile.open(archive, "r|xz") as tar:
         for member in tar:
             rel = component_path(member, root)
@@ -127,6 +156,9 @@ def main():
             data = tar.extractfile(member).read()
             if rel.endswith(".html"):
                 data = offline_page(data, rel, names)
+            elif re.fullmatch(r"static\.files/storage-[\da-f]+\.js", rel):
+                data = data.replace(b'getSettingValue("preferred-light-theme")||"light"',
+                                    b'getSettingValue("preferred-light-theme")||"dark"')
             elif re.search(r"/book-[\da-f]+\.js$", rel):
                 # mdBook probes the online Playground even before the reader clicks.
                 data = data.replace(b"Array.from(document.querySelectorAll('.playground'))", b"[]")

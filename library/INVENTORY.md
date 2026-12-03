@@ -79,9 +79,9 @@ provides the twelve short tool and language guides.
 
 | Candidate | Source and reproduction evidence | Local output bytes |
 | --- | --- | --- |
-| C and C++ | Pinned `doc-cppreference` v20250209 archive. Its hash passed the builder check, with 627 C and 6,011 C++ articles and zero drift. | 8,589,319 C and 84,636,379 C++ |
-| Go | Local Go 1.27.4. The builder's check reproduced all 427 files with zero drift using a temporary build cache and offline Go settings. | 10,260,058 |
-| Rust | The [Rust importer](rust-src/NOTICE.md) verifies the pinned Rust 1.95.0 archive. After regeneration, its check found zero differing or extra files across 48,625 HTML pages and 51,909 files in total. | 668,391,569 |
+| C and C++ | Pinned `doc-cppreference` v20250209 archive. Its hash passed the builder check, with 627 C and 6,011 C++ articles and zero drift. | 8,635,593 C and 85,058,147 C++ |
+| Go | Local Go 1.27.4. The builder's check reproduced all 427 files with zero drift using a temporary build cache and offline Go settings. | 10,315,388 |
+| Rust | The [Rust importer](rust-src/NOTICE.md) verifies the pinned Rust 1.95.0 archive. After regeneration, its check found zero differing or extra files across 48,625 HTML pages and 51,910 files in total. | 680,071,316 |
 
 A static HTML scan found no missing target paths or active remote HTTP links
 in the C, C++ and Go candidates, across 628, 6,012 and 418 HTML pages
@@ -96,7 +96,8 @@ checks also confirmed that the repaired slice sort link reached its method,
 the optional missing trait script was absent, an included trait index still
 loaded, and the previously active Playground anchors were inactive.
 
-The Rust importer and source notice are tracked. The generated candidate
+The C, C++, Go and Rust importers and their source notices are tracked.
+They use the local Arm reference page layout. The generated full reference
 trees stay local pending license and shelf integration review.
 
 ## Gaps against the requirements
