@@ -19,8 +19,10 @@ Integration ownership is unclaimed for this amendment. Baseline is
 [Telemetry](engineering/telemetry.md) and [cached availability](engineering/availability.json)
 record evidence without dispatch. The current Codex turn is working, with
 remaining quota and relationship to the prior blocked Herdr session unknown.
-Claude and Gemini have no verified current allowance. Independent review and
-runtime enforcement are pending.
+The owner reported on 2026-12-03 that Claude and Gemini are out of usage
+and have not renewed. Their configured routes and native delegation are
+blocked. The prior Herdr Codex quota block also remains in force.
+Independent review and runtime enforcement are pending.
 
 Validation for this amendment used `git diff --check`,
 `python3 -B library/notes-src/build.py --check`,
