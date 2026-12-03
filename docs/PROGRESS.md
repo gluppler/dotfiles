@@ -5,7 +5,7 @@
 | Task | Work owner | State | Next executable action |
 | --- | --- | --- | --- |
 | A13 constitution, size policy, resource policy, quota and handoff rules | Codex for this worktree | Documentation, manifest and cached registry recorded | Independent exact-candidate documentation review |
-| A13 deterministic enforcement design | Unclaimed review | Awaiting eligible fresh Goldfish and owner design approval | Execute [review work order](egm/pending/a13-enforcement-review.md) on `b913ff752112133e5f4b62f935e3bd2e1b72d066` using a verified eligible route |
+| A13 deterministic enforcement design | Unclaimed review | Awaiting eligible fresh Goldfish and owner design approval | Execute [review work order](egm/pending/a13-enforcement-review.md) on `ae284d2a8d6783f4115e0a5aa6a304bea141e52c` using a verified eligible route |
 | Size and quota guard implementation | Unclaimed | Design gate pending | Implement and mock-test the approved plan |
 | Compositor selection (D18) | Unclaimed peer verdicts | Open between Niri and MangoWC. The owner ruled out Hyprland on resource use and growth. | Eligible peers record independent positions in response to the [debate list](proposal/compositor-prototype.md#open-compositor-decision). |
 | MangoWC and Niri parity prototypes | Unclaimed | Design gate pending | Review [pinned IPC evidence and the common trial](proposal/compositor-prototype.md), then build equivalent prototypes after approval |
@@ -55,6 +55,11 @@ reference builders. Offline Chromium matched the Arm layout metrics at 390
 and 1,280 pixels and exercised Rust navigation and search. A static scan
 found no unresolved local paths or active external links in the generated
 non-Arm reference pages.
+
+A clean extraction of `0a9566f` reproduced all four full reference shelves
+byte for byte. The [enforcement evidence](engineering/telemetry.md) records
+why Herdr 0.9.5 automated prompt transport remains ineligible. No agents
+were contacted during verification.
 
 ## Prior design checkpoint (2026-12-02)
 
