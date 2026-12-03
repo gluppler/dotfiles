@@ -36,17 +36,18 @@ licence; it is in the library by the owner's decision (charter A10,
 decision 0010). Source, version, copyright and what the
 build changes are in `arm-src/NOTICE.md`.
 
-## Not obtained: five ETH readings
+## Remaining ETH readings
 
-These sites refused or did not answer automated downloads, slowly retried one
-at a time. They were not worked around; each needs a download in a browser,
-then a record added with its SHA256.
+Two previously missing PDFs were recovered and SHA-256 pinned in the main
+worktree's ignored mirror. The FPGA routing tutorial came from the
+[University of Florida](https://gstitt.ece.ufl.edu/courses/fall25/eel4720_5721/reading/Routing.pdf).
+The O-GEHL paper came from the
+[ISCA proceedings](https://pages.cs.wisc.edu/~isca2005/papers/06B-03.PDF).
+Three readings remain open.
 
 | Reading | URL | Result |
 | --- | --- | --- |
-| Gomez-Prado and Ciesielski, "A Tutorial on FPGA Routing" | http://www.gstitt.ece.ufl.edu/courses/fall13/eel4720_5721/reading/Routing.pdf | No connection |
-| Seznec, "An Optimized 2bcgskew Branch Predictor" (1993) | https://www.irisa.fr/caps/people/seznec/Optim2bcgskew.pdf | HTTP 403 |
-| Seznec, "Analysis of the O-GEometric History Length Branch Predictor" (ISCA 2005) | https://www.irisa.fr/caps/people/seznec/ISCA05.pdf | HTTP 403 |
+| Seznec, "An Optimized 2bcgskew Branch Predictor" (2003) | https://www.irisa.fr/caps/people/seznec/Optim2bcgskew.pdf | HTTP 403 |
 | Seznec and Michaud, "A Case for (Partially) Tagged Geometric History Length Branch Prediction" (JILP 2006) | https://www.irisa.fr/caps/people/seznec/JILP-COTTAGE.pdf | HTTP 403 |
 | Boole, "The Mathematical Analysis of Logic" (1847) | https://www.gutenberg.org/files/36884/36884-pdf.pdf | Connected, no data sent |
 
@@ -117,7 +118,7 @@ trees stay local pending license and shelf integration review.
 | 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Missing |
 | 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added |
 | 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`, built. C, C++, Go and Rust have local candidates above. Remaining manual and coverage gaps are open |
-| 10 Course material offline | MIT, Caltech and Cornell done; ETH done except five readings listed above |
+| 10 Course material offline | MIT, Caltech and Cornell done; ETH done except three readings listed above |
 | 11 Logisim recreated, no Java mention | Java sentence removed; recreation not started |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |
 
