@@ -67,6 +67,18 @@ python3 -B build.py --check   # exit 0: reference/, secret-knowledge/ and index.
 python3 -B build.py           # rewrite them
 ```
 
+## Build the full language references locally
+
+The short language notes are committed as HTML. The larger C, C++ and Rust
+shelves have tracked importers and build into local directories using
+archives pinned in `sources.lock`. Generate them before opening their local
+`index.html` files.
+
+| Reference | Reproduction instructions |
+| --- | --- |
+| C and C++ | [cppreference snapshot](c-src/README.md) |
+| Rust 1.95.0 | [Rust documentation component](rust-src/NOTICE.md) |
+
 ## Refill the mirror
 
 Every record in `sources.lock` can be fetched again and checked against its
