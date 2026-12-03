@@ -3,7 +3,8 @@
 Open the [language and tool references](reference/index.html) for the NixOS
 workflow. Start with [Neovim](reference/neovim.html) for editing,
 [Zephyr](reference/zephyr.html) for firmware, or [KiCad](reference/kicad.html)
-for schematic and board checks.
+for schematic and board checks. Use [NixOS](reference/nixos.html) for
+configuration checks and closure measurement.
 
 The [library home page](index.html) also opens the electronics guide, Arm
 reference and The Book of Secret Knowledge. These pages work offline and can
@@ -17,7 +18,7 @@ be read independently of the system configuration.
 | `index.html` | The library's home page: open it first. It links the four collections below. | Project-authored |
 | `electronics/` | Illustrated, animated electronics guide in 21 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, chapters on the parts themselves (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and the other parts on a board), and a formula sheet. Worked programs print the same results in every language they are given in. Some figures turn in 3D with the mouse, a finger or the arrow keys, using one inline script allowed by its hash; every page reads without it. Pages link only to each other and load nothing from the network. | Project-authored |
 | `electronics-src/` | Python generator for `electronics/` (standard library only). `code/` holds the worked programs and their conventions (`code/README.md`). `asmvm.py` builds and runs the x86-64 and AArch64 programs with gcc in small Alpine Linux virtual machines; `asmvm.lock` pins what they are made from. `armref.py` checks every AArch64 instruction against Jon's Arm Reference and links it there. `runtime.js` and `expr.py` are the unfinished practice layer. | Project-authored |
-| `reference/` | Language and tool notes with example templates: assembly, C, C++, embedded development, Go, KiCad, Neovim, Python, Rust, shell, and Zephyr, as Markdown with an HTML page beside each (open `reference/index.html`). | Project-authored |
+| `reference/` | Language and tool notes with example templates: assembly, C, C++, embedded development, Go, KiCad, Neovim, NixOS, Python, Rust, shell, and Zephyr, as Markdown with an HTML page beside each (open `reference/index.html`). | Project-authored |
 | `notes-src/` | Python generator (standard library only) for the HTML pages of `reference/` and `secret-knowledge/` and for `index.html`. The Markdown stays the source; web addresses appear as text, not links. | Project-authored |
 | `arm-reference/` | Jon's Arm Reference, version 2026.09: every Armv8-A and Armv9-A instruction (base, SIMD and floating point, SVE, SME) and system register, as 4,285 pages in the guide's look. Open `arm-reference/index.html`. Built from the Markdown archive in `arm-src/` by `arm-src/build.py`; see `arm-src/NOTICE.md`. | Arm Limited's copyright, no licence; included by owner decision (charter A10) |
 | `secret-knowledge/` | Seven chapters selected from The Book of Secret Knowledge, as Markdown with an HTML page beside each (open `secret-knowledge/index.html`). | MIT, see `secret-knowledge/LICENSE.md` |
