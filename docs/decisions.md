@@ -93,3 +93,11 @@ offline library remains the priority. The [enforcement design](proposal/engineer
 awaits fresh independent EGM review and owner approval. Entry 0004 records
 historical evidence. Eligibility for future independent reviews follows
 the [current routing policy](engineering/model-routing.md).
+
+## 0012 — Rule out Hyprland for the daily driver (accepted by owner, 2026-12-03)
+
+The owner excluded Hyprland because of its resource use and how quickly
+its footprint grows. [D18](proposal/compositor-prototype.md#open-compositor-decision)
+remains open between MangoWC and Niri. Codex's suggested first trial is Niri.
+Independent peer verdicts and comparable resource and interaction evidence
+are pending.

@@ -13,7 +13,7 @@ Mac, so nothing in this document has been evaluated or built yet.
 
 One NixOS configuration, shared across machines, that boots into a complete
 desktop designed around Kingdom Hearts interactions from the boot menu to
-the terminal (A1, A4, A13). Hyprland is the comparison baseline. It carries the offline engineering and hardware-hacking
+the terminal (A1, A4, A13). The compositor selection is between MangoWC and Niri. It carries the offline engineering and hardware-hacking
 library (A2, A3), uses per-project development shells instead of global
 toolchains, and keeps security research tools in opt-in profiles.
 
@@ -100,13 +100,12 @@ pass the few values both system and user modules need. No other abstraction.
 
 ## 5. Desktop session
 
-Hyprland is the existing baseline. Evaluate MangoWC and Niri as replacements
-using equivalent, resource-conscious prototypes. Pin candidate inputs,
+The owner ruled out Hyprland because of its resource use and growth. Evaluate
+MangoWC and Niri using equivalent, resource-conscious prototypes. Pin candidate inputs,
 verify supported IPC and desktop integration in those versions, and record
 feature parity, layout differences and resource measurements before choosing.
-Monitor layouts remain host settings. The table preserves the original
-Hyprland baseline and the component decisions to carry forward or validate
-against each candidate.
+Monitor layouts remain host settings. The table preserves historical
+Hyprland components to carry forward or validate against each candidate.
 
 | Function | Component | Source | Note |
 | --- | --- | --- | --- |
@@ -265,7 +264,7 @@ Each level proves only what it says:
 | 0 | `nixfmt` check, secret scan, `build.py --check` | Formatting, no secrets, guide in sync | Mac with Nix |
 | 1 | `nix flake check --no-build` for evaluation and built flake checks in CI | Option types and, after builds, the declared source and deployment size gates | Nix host and builders for applicable systems |
 | 2 | Build each host's system and home closure | Packages build for x86_64-linux | Linux builder |
-| 3 | NixOS VM tests: boot, SDDM, login, equivalent MangoWC and Niri session tests against the Hyprland baseline, foot, PipeWire, NetworkManager, firewall, dev shell entry, rollback to the previous generation | Those behaviours in a VM | Linux builder with KVM, or the aarch64 VM on the Mac |
+| 3 | NixOS VM tests: boot, SDDM, login, equivalent MangoWC and Niri session tests, foot, PipeWire, NetworkManager, firewall, dev shell entry, rollback to the previous generation | Those behaviours in a VM | Linux builder with KVM, or the aarch64 VM on the Mac |
 | 4 | Manual QEMU session with the asset pack | Visual acceptance of the theme | Mac |
 | 5 | Physical acceptance per machine: GPU acceleration, Wi-Fi, suspend and resume, battery, fingerprint, external displays and desktop resource budgets | Real hardware | Each machine, with authorization |
 
@@ -291,7 +290,7 @@ session on the T14, another x86_64 machine, or emulation as a last resort).
 | M0 | This design approved after fresh EGM review and independent engineering review | Owner |
 | M1 | Nix on the Mac; a Linux builder works | D5 authorization |
 | M2 | Flake with the `vm` host evaluates, builds and boots to a console in a VM test | |
-| M3 | Complete baseline desktop and equivalent MangoWC and Niri interaction prototypes in the VM | |
+| M3 | Complete equivalent MangoWC and Niri interaction prototypes in the VM | |
 | M4 | Asset pack derivation; GRUB, Plymouth, SDDM, cursor, icons, sounds themed; visual check in QEMU | Owner's ZIP and artwork |
 | M5 | Shell, tmux, Neovim, dev shells; startup times measured | |
 | M6 | Library packaged; pinned downloads opt-in | |
@@ -328,4 +327,4 @@ quota gating and temporary integration ownership.
 | D15 | Browser: LibreWolf or Firefox ESR | LibreWolf, with overrides for site data and fonts on local pages | Allows a local unsigned KH theme add-on; privacy by default; see "Browser" in section 5 |
 | D16 | Default web search engine | Owner to choose (for example DuckDuckGo, Startpage, Kagi, Google) | Set once, declaratively |
 | D17 | Guide chapters to add, and their order | The ten in [library-coverage.md](library-coverage.md), transmission lines and the Smith chart first | Confirms what "the full electrical engineering content" means |
-| D18 | Select one daily-driver compositor | Open. Niri is a suggestion for the first trial. | [Peer debate list](compositor-prototype.md#open-compositor-decision), equivalent trials and owner approval. |
+| D18 | Select one daily-driver compositor, MangoWC or Niri | Open. Niri is a suggestion for the first trial. | [Peer debate list](compositor-prototype.md#open-compositor-decision), equivalent trials and owner approval. |

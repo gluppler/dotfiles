@@ -7,15 +7,15 @@ validation still pending.
 
 ## Open compositor decision
 
-Select one compositor for the daily-driver configuration after independent
-peer verdicts and comparable trials. The owner asked the federation to
-debate these options before selecting one.
+Select MangoWC or Niri as the sole daily-driver compositor after independent
+peer verdicts and comparable trials. The owner ruled out Hyprland because
+of its resource use and the rate at which that footprint grows. Any existing
+Hyprland measurements are historical comparison data.
 
 | Option | Argument to test | Counterargument to test |
 | --- | --- | --- |
 | Niri | Codex suggests trying Niri first. Its scrollable tiling and single event stream may suit the keyboard workflow and keep the Quickshell adapter small. | Scrolling alone is available elsewhere. Verify daily workflow, workspace semantics, compatibility and the actual resource footprint. [Design principles](https://niri-wm.github.io/niri/Development%3A-Design-Principles.html), [IPC](https://niri-wm.github.io/niri/IPC.html) |
 | MangoWC | Per-tag layouts offer scrolling as well as traditional tiling. This may preserve useful patterns from the current workflow. | The documented watcher path uses separate subscriptions for windows, focus and tags. Measure their cost and test state consistency. [Layouts](https://mangowm.github.io/docs/window-management/layouts/), [IPC](https://mangowm.github.io/docs/wm/ipc/) |
-| Hyprland | Keep the known baseline if switching yields no material improvement. Its current scrolling layout can also support a keyboard-first comparison. | Confirm whether maintaining the baseline still costs less after accounting for closure, resource use and maintenance. [Scrolling layout](https://wiki.hypr.land/configuring/layouts/scrolling-layout/) |
 
 Each eligible peer should record an independent recommendation, the
 strongest case against it, the evidence used and any open verification.
