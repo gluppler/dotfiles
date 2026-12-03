@@ -77,25 +77,27 @@ These expanded shelves are present in the Codex worktree as untracked
 artifacts. The committed [reference shelf](reference/index.html) still
 provides the twelve short tool and language guides.
 
-| Candidate | Source and reproduction evidence |
-| --- | --- |
-| C and C++ | Pinned `doc-cppreference` v20250209 archive. Its hash passed the builder check, with 627 C and 6,011 C++ articles and zero drift. |
-| Go | Local Go 1.27.4. The builder's check reproduced all 427 files with zero drift using a temporary build cache and offline Go settings. |
-| Rust | Pinned official Rust 1.95.0 archive, read from the existing project mirror. The hash and reproduction check passed for 48,625 HTML pages across 51,909 files, with zero differing or extra files. |
+| Candidate | Source and reproduction evidence | Local output bytes |
+| --- | --- | --- |
+| C and C++ | Pinned `doc-cppreference` v20250209 archive. Its hash passed the builder check, with 627 C and 6,011 C++ articles and zero drift. | 8,589,319 C and 84,636,379 C++ |
+| Go | Local Go 1.27.4. The builder's check reproduced all 427 files with zero drift using a temporary build cache and offline Go settings. | 10,260,058 |
+| Rust | The [Rust importer](rust-src/NOTICE.md) verifies the pinned Rust 1.95.0 archive. After regeneration, its check found zero differing or extra files across 48,625 HTML pages and 51,909 files in total. | 668,391,569 |
 
 A static HTML scan found no missing target paths or active remote HTTP links
 in the C, C++ and Go candidates, across 628, 6,012 and 418 HTML pages
-respectively. The Rust scan covered 48,625 HTML pages and reported 32 missing
-local target paths and 2,017 active external links. For example, the Rust
-`alloc/alloc/struct.Layout.html` page still links to the online Playground
-from some code examples. These counts cover HTML `href` and `src` attributes,
-excluding special schemes and fragment-only links. They do not check fragment
-IDs or URLs built by JavaScript.
+respectively. After the Rust importer repair, the Rust scan found no missing
+or external targets across 1,712,512 local references. The scan covers HTML
+`href` and `src` attributes. It skips data, mail, telephone and JavaScript
+schemes, and does not verify every fragment ID or URL built at runtime.
 
-Headless Chromium in offline mode opened all four entry pages. Searching
-for ownership in the Rust Book and Vec in the Rust standard library each
-returned a local result that opened. Resolve the Rust link findings and
-review the licenses before shelf integration.
+Headless Chromium in offline mode opened all four entry pages. Rust Book and
+standard library search each returned a local result that opened. Browser
+checks also confirmed that the repaired slice sort link reached its method,
+the optional missing trait script was absent, an included trait index still
+loaded, and the previously active Playground anchors were inactive.
+
+The Rust importer and source notice are tracked. The generated candidate
+trees stay local pending license and shelf integration review.
 
 ## Gaps against the requirements
 

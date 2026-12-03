@@ -10,7 +10,7 @@
 | Compositor selection (D18) | Unclaimed peer verdicts | Open between Niri and MangoWC. The owner ruled out Hyprland on resource use and growth. | Eligible peers record independent positions in response to the [debate list](proposal/compositor-prototype.md#open-compositor-decision). |
 | MangoWC and Niri parity prototypes | Unclaimed | Design gate pending | Review [pinned IPC evidence and the common trial](proposal/compositor-prototype.md), then build equivalent prototypes after approval |
 | T14 measurements and asset budget | Unclaimed | Awaiting prototypes and authorized hardware access | Record initial comparable T14 measurements |
-| Offline reference shelf and technical notes | Unclaimed integration | NixOS note and robotics refresh committed. Existing C, C++, Go and Rust candidates reproduced without changes. | Continue the existing library queue and use the [local reference verification](../library/INVENTORY.md#local-language-reference-candidates-2026-12-03) for the shelf integration review |
+| Offline reference shelf and technical notes | Unclaimed integration | NixOS note and robotics refresh committed. The Rust importer is tracked and its rebuilt shelf passed the static link audit and offline browser checks. C, C++ and Go candidates passed reproduction and static link checks. | Continue the existing library queue and use the [local reference verification](../library/INVENTORY.md#local-language-reference-candidates-2026-12-03) for the shelf integration review |
 | Earlier independent design tasks 1 and 2 | Unclaimed | Awaiting eligible reviewer, original order retained | Recover exact candidate and follow the queued work orders |
 
 Integration ownership is unclaimed for this amendment. Baseline is
@@ -37,7 +37,7 @@ Follow-up validation ran the electronics guide's `--check-code` against
 temporary directory for the assembly guests. Result was 811 passed, zero
 failed and zero skipped. This verifies the examples, including the assembly
 in QEMU. The [offline reference checks](../library/INVENTORY.md#local-language-reference-candidates-2026-12-03)
-record the Rust link findings and passed browser searches.
+record the Rust importer repair, passed static link audit and offline browser checks. The Rust importer candidate is `ef1cf18cce60bd80c6969a2a813e5ffb328be3b1`.
 
 The owner supplied Kingdom Hearts menu screenshots and the Re:Collection
 pack under `kingdom-hearts/` in the primary worktree. The
