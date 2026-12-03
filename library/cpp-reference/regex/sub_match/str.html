@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::sub_match&lt;BidirIt&gt;::operator string_type, std::sub_match&lt;BidirIt&gt;::str</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::sub_match&lt;BidirIt&gt;::</span>operator string_type, <span style="font-size:0.7em; line-height:130%">std::sub_match&lt;BidirIt&gt;::</span>str</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">operator string_type<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">string_type str<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Converts to an object of the underlying <span class="t-lc"><a href="../../string/basic_string.html" title="cpp/string/basic string">std::basic_string</a></span> type.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> An implicit conversion.</div>
+<div class="t-li1"><span class="t-li">2)</span> An explicit conversion.</div>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The matched character sequence as an object of the underlying <span class="t-lc"><a href="../../string/basic_string.html" title="cpp/string/basic string">std::basic_string</a></span> type. If the <code>matched</code> member is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, then returns the empty string.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in the length of the underlying character sequence.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;regex&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> html<span class="br0">{</span>R<span class="st0">"("</span><span class="sy1">&lt;</span>a href<span class="sy1">=</span><span class="st0">"https://cppreference.com/"</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="st0">"};
+    const std::regex re{"</span><span class="br0">(</span>http<span class="sy3">|</span>https<span class="sy3">|</span>ftp<span class="br0">)</span><span class="sy4">:</span><span class="co1">//([a-z]+)\\.([a-z]{3})"};</span>
+    <a href="../match_results.html"><span class="kw2027">std::<span class="me2">smatch</span></span></a> parts<span class="sy4">;</span>
+    <a href="../regex_search.html"><span class="kw2030">std::<span class="me2">regex_search</span></span></a><span class="br0">(</span>html, parts, re<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../sub_match.html"><span class="kw2022">std::<span class="me2">ssub_match</span></span></a> <span class="kw4">const</span><span class="sy3">&amp;</span> sub <span class="sy4">:</span> parts<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">const</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s <span class="sy1">=</span> sub<span class="sy4">;</span> <span class="co1">// (1) implicit conversion</span>
+        <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>s <span class="sy1">==</span> sub.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>    <span class="co1">// (2)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">https://cppreference.com
+https
+cppreference
+com</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/regex/sub_match/str&amp;oldid=178367</code></footer>
+</main>
+</body>
+</html>

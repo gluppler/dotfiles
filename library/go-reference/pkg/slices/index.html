@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>slices</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>slices</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#All">All</a></li><li><a href="#AppendSeq">AppendSeq</a></li><li><a href="#Backward">Backward</a></li><li><a href="#BinarySearch">BinarySearch</a></li><li><a href="#BinarySearchFunc">BinarySearchFunc</a></li><li><a href="#Chunk">Chunk</a></li><li><a href="#Clip">Clip</a></li><li><a href="#Clone">Clone</a></li><li><a href="#Collect">Collect</a></li><li><a href="#Compact">Compact</a></li><li><a href="#CompactFunc">CompactFunc</a></li><li><a href="#Compare">Compare</a></li><li><a href="#CompareFunc">CompareFunc</a></li><li><a href="#Concat">Concat</a></li><li><a href="#Contains">Contains</a></li><li><a href="#ContainsFunc">ContainsFunc</a></li><li><a href="#Delete">Delete</a></li><li><a href="#DeleteFunc">DeleteFunc</a></li><li><a href="#Equal">Equal</a></li><li><a href="#EqualFunc">EqualFunc</a></li><li><a href="#Grow">Grow</a></li><li><a href="#Index">Index</a></li><li><a href="#IndexFunc">IndexFunc</a></li><li><a href="#Insert">Insert</a></li><li><a href="#IsSorted">IsSorted</a></li><li><a href="#IsSortedFunc">IsSortedFunc</a></li><li><a href="#Max">Max</a></li><li><a href="#MaxFunc">MaxFunc</a></li><li><a href="#Min">Min</a></li><li><a href="#MinFunc">MinFunc</a></li><li><a href="#Repeat">Repeat</a></li><li><a href="#Replace">Replace</a></li><li><a href="#Reverse">Reverse</a></li><li><a href="#Sort">Sort</a></li><li><a href="#SortFunc">SortFunc</a></li><li><a href="#SortStableFunc">SortStableFunc</a></li><li><a href="#Sorted">Sorted</a></li><li><a href="#SortedFunc">SortedFunc</a></li><li><a href="#SortedStableFunc">SortedStableFunc</a></li><li><a href="#Values">Values</a></li></ul></details><pre>package slices // import &quot;slices&quot;
+
+Package slices defines various functions useful with slices of any type.
+
+FUNCTIONS
+
+<span id="All">func All[Slice ~[]E, E any](s Slice) iter.Seq2[int, E]</span>
+    All returns an iterator over index-value pairs in the slice in the usual
+    order.
+
+<span id="AppendSeq">func AppendSeq[Slice ~[]E, E any](s Slice, seq iter.Seq[E]) Slice</span>
+    AppendSeq appends the values from seq to the slice and returns the extended
+    slice. If seq is empty, the result preserves the nilness of s.
+
+<span id="Backward">func Backward[Slice ~[]E, E any](s Slice) iter.Seq2[int, E]</span>
+    Backward returns an iterator over index-value pairs in the slice, traversing
+    it backward with descending indices.
+
+<span id="BinarySearch">func BinarySearch[S ~[]E, E cmp.Ordered](x S, target E) (int, bool)</span>
+    BinarySearch searches for target in a sorted slice and returns the earliest
+    position where target is found, or the position where target would appear in
+    the sort order; it also returns a bool saying whether the target is really
+    found in the slice. The slice must be sorted in increasing order.
+
+<span id="BinarySearchFunc">func BinarySearchFunc[S ~[]E, E, T any](x S, target T, cmp func(E, T) int) (int, bool)</span>
+    BinarySearchFunc works like BinarySearch, but uses a custom comparison
+    function. The slice must be sorted in increasing order, where &quot;increasing&quot;
+    is defined by cmp. cmp should return 0 if the slice element matches the
+    target, a negative number if the slice element precedes the target, or a
+    positive number if the slice element follows the target. cmp must implement
+    the same ordering as the slice, such that if cmp(a, t) &lt; 0 and cmp(b,
+    t) &gt;= 0, then a must precede b in the slice.
+
+<span id="Chunk">func Chunk[Slice ~[]E, E any](s Slice, n int) iter.Seq[Slice]</span>
+    Chunk returns an iterator over consecutive sub-slices of up to n elements of
+    s. All but the last sub-slice will have size n. All sub-slices are clipped
+    to have no capacity beyond the length. If s is empty, the sequence is empty:
+    there is no empty slice in the sequence. Chunk panics if n is less than 1.
+
+<span id="Clip">func Clip[S ~[]E, E any](s S) S</span>
+    Clip removes unused capacity from the slice, returning s[:len(s):len(s)].
+    The result preserves the nilness of s.
+
+<span id="Clone">func Clone[S ~[]E, E any](s S) S</span>
+    Clone returns a copy of the slice. The elements are copied using assignment,
+    so this is a shallow clone. The result may have additional unused capacity.
+    The result preserves the nilness of s.
+
+<span id="Collect">func Collect[E any](seq iter.Seq[E]) []E</span>
+    Collect collects values from seq into a new slice and returns it. If seq is
+    empty, the result is nil.
+
+<span id="Compact">func Compact[S ~[]E, E comparable](s S) S</span>
+    Compact replaces consecutive runs of equal elements with a single copy. This
+    is like the uniq command found on Unix. Compact modifies the contents of the
+    slice s and returns the modified slice, which may have a smaller length.
+    Compact zeroes the elements between the new length and the original length.
+    The result preserves the nilness of s.
+
+<span id="CompactFunc">func CompactFunc[S ~[]E, E any](s S, eq func(E, E) bool) S</span>
+    CompactFunc is like Compact but uses an equality function to compare
+    elements. For runs of elements that compare equal, CompactFunc keeps the
+    first one. CompactFunc zeroes the elements between the new length and the
+    original length. The result preserves the nilness of s.
+
+<span id="Compare">func Compare[S ~[]E, E cmp.Ordered](s1, s2 S) int</span>
+    Compare compares the elements of s1 and s2, using cmp.Compare on each pair
+    of elements. The elements are compared sequentially, starting at index 0,
+    until one element is not equal to the other. The result of comparing the
+    first non-matching elements is returned. If both slices are equal until one
+    of them ends, the shorter slice is considered less than the longer one.
+    The result is 0 if s1 == s2, -1 if s1 &lt; s2, and +1 if s1 &gt; s2.
+
+<span id="CompareFunc">func CompareFunc[S1 ~[]E1, S2 ~[]E2, E1, E2 any](s1 S1, s2 S2, cmp func(E1, E2) int) int</span>
+    CompareFunc is like Compare but uses a custom comparison function on
+    each pair of elements. The result is the first non-zero result of cmp;
+    if cmp always returns 0 the result is 0 if len(s1) == len(s2), -1 if len(s1)
+    &lt; len(s2), and +1 if len(s1) &gt; len(s2).
+
+<span id="Concat">func Concat[S ~[]E, E any](slices ...S) S</span>
+    Concat returns a new slice concatenating the passed in slices. If the
+    concatenation is empty, the result is nil.
+
+<span id="Contains">func Contains[S ~[]E, E comparable](s S, v E) bool</span>
+    Contains reports whether v is present in s.
+
+<span id="ContainsFunc">func ContainsFunc[S ~[]E, E any](s S, f func(E) bool) bool</span>
+    ContainsFunc reports whether at least one element e of s satisfies f(e).
+    It stops as soon as a call to f returns true.
+
+<span id="Delete">func Delete[S ~[]E, E any](s S, i, j int) S</span>
+    Delete modifies s in place by removing the elements s[i:j], and returns the
+    modified slice. Delete panics if j &gt; len(s) or s[i:j] is not a valid slice
+    of s. Delete is O(len(s)-i), so if many items must be deleted, it is better
+    to make a single call deleting them all together than to delete one at a
+    time. Delete zeroes the elements s[len(s)-(j-i):len(s)]. If the result is
+    empty, it has the same nilness as s.
+
+<span id="DeleteFunc">func DeleteFunc[S ~[]E, E any](s S, del func(E) bool) S</span>
+    DeleteFunc modifies s in place by removing any elements for which del
+    returns true, and returns the modified slice. DeleteFunc zeroes the elements
+    between the new length and the original length. If the result is empty,
+    it has the same nilness as s.
+
+<span id="Equal">func Equal[S ~[]E, E comparable](s1, s2 S) bool</span>
+    Equal reports whether two slices are equal: the same length and all elements
+    equal. If the lengths are different, Equal returns false. Otherwise,
+    the elements are compared in increasing index order, and the comparison
+    stops at the first unequal pair. Empty and nil slices are considered equal.
+    Floating point NaNs are not considered equal.
+
+<span id="EqualFunc">func EqualFunc[S1 ~[]E1, S2 ~[]E2, E1, E2 any](s1 S1, s2 S2, eq func(E1, E2) bool) bool</span>
+    EqualFunc reports whether two slices are equal using an equality function
+    on each pair of elements. If the lengths are different, EqualFunc returns
+    false. Otherwise, the elements are compared in increasing index order,
+    and the comparison stops at the first index for which eq returns false.
+
+<span id="Grow">func Grow[S ~[]E, E any](s S, n int) S</span>
+    Grow increases the slice&#x27;s capacity, if necessary, to guarantee space for
+    another n elements. After Grow(n), at least n elements can be appended
+    to the slice without another allocation. If n is negative or too large to
+    allocate the memory, Grow panics. The result preserves the nilness of s.
+
+<span id="Index">func Index[S ~[]E, E comparable](s S, v E) int</span>
+    Index returns the index of the first occurrence of v in s, or -1 if not
+    present.
+
+<span id="IndexFunc">func IndexFunc[S ~[]E, E any](s S, f func(E) bool) int</span>
+    IndexFunc returns the first index i satisfying f(s[i]), or -1 if none do.
+
+<span id="Insert">func Insert[S ~[]E, E any](s S, i int, v ...E) S</span>
+    Insert modifies s in place by inserting the values v... at index i,
+    and returns the modified slice. The elements at s[i:] are shifted up to make
+    room. In the returned slice r, r[i] == v[0], and, if i &lt; len(s), r[i+len(v)]
+    == value originally at s[i]. Insert panics if i &gt; len(s). This function is
+    O(len(s) + len(v)). If the result is empty, it has the same nilness as s.
+
+<span id="IsSorted">func IsSorted[S ~[]E, E cmp.Ordered](x S) bool</span>
+    IsSorted reports whether x is sorted in ascending order.
+
+<span id="IsSortedFunc">func IsSortedFunc[S ~[]E, E any](x S, cmp func(a, b E) int) bool</span>
+    IsSortedFunc reports whether x is sorted in ascending order, with cmp as the
+    comparison function as defined by SortFunc.
+
+<span id="Max">func Max[S ~[]E, E cmp.Ordered](x S) E</span>
+    Max returns the maximal value in x. It panics if x is empty. For
+    floating-point E, Max propagates NaNs (any NaN value in x forces the output
+    to be NaN).
+
+<span id="MaxFunc">func MaxFunc[S ~[]E, E any](x S, cmp func(a, b E) int) E</span>
+    MaxFunc returns the maximal value in x, using cmp to compare elements.
+    It panics if x is empty. If there is more than one maximal element according
+    to the cmp function, MaxFunc returns the first one.
+
+<span id="Min">func Min[S ~[]E, E cmp.Ordered](x S) E</span>
+    Min returns the minimal value in x. It panics if x is empty. For
+    floating-point numbers, Min propagates NaNs (any NaN value in x forces the
+    output to be NaN).
+
+<span id="MinFunc">func MinFunc[S ~[]E, E any](x S, cmp func(a, b E) int) E</span>
+    MinFunc returns the minimal value in x, using cmp to compare elements.
+    It panics if x is empty. If there is more than one minimal element according
+    to the cmp function, MinFunc returns the first one.
+
+<span id="Repeat">func Repeat[S ~[]E, E any](x S, count int) S</span>
+    Repeat returns a new slice that repeats the provided slice the given number
+    of times. The result has length and capacity (len(x) * count). The result is
+    never nil. Repeat panics if count is negative or if the result of (len(x) *
+    count) overflows.
+
+<span id="Replace">func Replace[S ~[]E, E any](s S, i, j int, v ...E) S</span>
+    Replace modifies s in place by replacing the elements s[i:j] with the given
+    v, and returns the modified slice. Replace panics if j &gt; len(s) or s[i:j]
+    is not a valid slice of s. When len(v) &lt; (j-i), Replace zeroes the elements
+    between the new length and the original length. If the result is empty,
+    it has the same nilness as s.
+
+<span id="Reverse">func Reverse[S ~[]E, E any](s S)</span>
+    Reverse reverses the elements of the slice in place.
+
+<span id="Sort">func Sort[S ~[]E, E cmp.Ordered](x S)</span>
+    Sort sorts a slice of any ordered type in ascending order. When sorting
+    floating-point numbers, NaNs are ordered before other values.
+
+<span id="SortFunc">func SortFunc[S ~[]E, E any](x S, cmp func(a, b E) int)</span>
+    SortFunc sorts the slice x in ascending order as determined by the cmp
+    function. This sort is not guaranteed to be stable. cmp(a, b) should return
+    a negative number when a &lt; b, a positive number when a &gt; b and zero when a
+    == b or a and b are incomparable in the sense of a strict weak ordering.
+
+    SortFunc requires that cmp is a strict weak ordering. See
+    https://en.wikipedia.org/wiki/Weak_ordering#Strict_weak_orderings.
+    The function should return 0 for incomparable items.
+
+<span id="SortStableFunc">func SortStableFunc[S ~[]E, E any](x S, cmp func(a, b E) int)</span>
+    SortStableFunc sorts the slice x while keeping the original order of equal
+    elements, using cmp to compare elements in the same way as SortFunc.
+
+<span id="Sorted">func Sorted[E cmp.Ordered](seq iter.Seq[E]) []E</span>
+    Sorted collects values from seq into a new slice, sorts the slice, and
+    returns it. If seq is empty, the result is nil.
+
+<span id="SortedFunc">func SortedFunc[E any](seq iter.Seq[E], cmp func(E, E) int) []E</span>
+    SortedFunc collects values from seq into a new slice, sorts the slice using
+    the comparison function, and returns it. If seq is empty, the result is nil.
+
+<span id="SortedStableFunc">func SortedStableFunc[E any](seq iter.Seq[E], cmp func(E, E) int) []E</span>
+    SortedStableFunc collects values from seq into a new slice. It then sorts
+    the slice while keeping the original order of equal elements, using the
+    comparison function to compare elements. It returns the new slice. If seq is
+    empty, the result is nil.
+
+<span id="Values">func Values[Slice ~[]E, E any](s Slice) iter.Seq[E]</span>
+    Values returns an iterator that yields the slice elements in order.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::polar(std::complex)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>polar<small>(std::complex)</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/complex.html" title="cpp/header/complex">&lt;complex&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span> <br>
+<a href="../complex.html"><span class="kw1480">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> polar<span class="br0">(</span> <span class="kw4">const</span> T<span class="sy3">&amp;</span> r, <span class="kw4">const</span> T<span class="sy3">&amp;</span> theta <span class="sy1">=</span> T<span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns a complex number with magnitude <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> and phase angle <span class="t-c"><span class="mw-geshi cpp source-cpp">theta</span></span>.
+</p><p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is negative or NaN, or if <span class="t-c"><span class="mw-geshi cpp source-cpp">theta</span></span> is infinite.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> magnitude
+</td></tr>
+<tr class="t-par">
+<td> theta
+</td>
+<td> -
+</td>
+<td> phase angle
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A complex number determined by <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">theta</span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">polar</span><span class="br0">(</span>r, theta<span class="br0">)</span></span></span> is equivalent to any of the following expressions:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">r <span class="sy2">*</span> <a href="../math/exp.html"><span class="kw1329">std::<span class="me2">exp</span></span></a><span class="br0">(</span>theta <span class="sy2">*</span> 1i<span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">r <span class="sy2">*</span> <span class="br0">(</span>cos<span class="br0">(</span>theta<span class="br0">)</span> <span class="sy2">+</span> sin<span class="br0">(</span>theta<span class="br0">)</span> <span class="sy2">*</span> 1i<span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../complex.html"><span class="kw1480">std::<span class="me2">complex</span></span></a><span class="br0">(</span>r <span class="sy2">*</span> cos<span class="br0">(</span>theta<span class="br0">)</span>, r <span class="sy2">*</span> sin<span class="br0">(</span>theta<span class="br0">)</span><span class="br0">)</span></span></span>.
+</li></ul>
+<p>Using polar instead of exp can be about <b>4.5x</b> faster in vectorized loops.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;complex&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;numbers&gt;</span>
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">complex_literals</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> π_2<span class="br0">{</span><a href="../constants.html"><span class="kw3344">std::<span class="me2">numbers</span><span class="sy4">::</span><span class="me2">pi</span></span></a> <span class="sy2">/</span> <span class="nu16">2.0</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> mag<span class="br0">{</span><span class="nu16">1.0</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>
+        <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/fixed.html"><span class="kw1801">std::<span class="me2">fixed</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/showpos.html"><span class="kw1787">std::<span class="me2">showpos</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setprecision.html"><span class="kw1813">std::<span class="me2">setprecision</span></span></a><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"   θ: │ polar:      │ exp:        │ complex:    │ trig:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> n<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> n <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">4</span><span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">const</span> <span class="kw4">auto</span> θ<span class="br0">{</span>n <span class="sy2">*</span> π_2<span class="br0">}</span><span class="sy4">;</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="nu0">90</span> <span class="sy2">*</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">"° │ "</span>
+                  <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">polar</span><span class="br0">(</span>mag, θ<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" │ "</span>
+                  <span class="sy1">&lt;&lt;</span> mag <span class="sy2">*</span> <a href="../math/exp.html"><span class="kw1329">std::<span class="me2">exp</span></span></a><span class="br0">(</span>θ <span class="sy2">*</span> 1.0i<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" │ "</span>
+                  <span class="sy1">&lt;&lt;</span> <a href="../complex.html"><span class="kw1480">std::<span class="me2">complex</span></span></a><span class="br0">(</span>mag <span class="sy2">*</span> cos<span class="br0">(</span>θ<span class="br0">)</span>, mag <span class="sy2">*</span> sin<span class="br0">(</span>θ<span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" │ "</span>
+                  <span class="sy1">&lt;&lt;</span> mag <span class="sy2">*</span> <span class="br0">(</span>cos<span class="br0">(</span>θ<span class="br0">)</span> <span class="sy2">+</span> 1.0i <span class="sy2">*</span> sin<span class="br0">(</span>θ<span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">
+   θ: │ polar:      │ exp:        │ complex:    │ trig:
+  +0° │ (+1.0,+0.0) │ (+1.0,+0.0) │ (+1.0,+0.0) │ (+1.0,+0.0)
+ +90° │ (+0.0,+1.0) │ (+0.0,+1.0) │ (+0.0,+1.0) │ (+0.0,+1.0)
++180° │ (-1.0,+0.0) │ (-1.0,+0.0) │ (-1.0,+0.0) │ (-1.0,+0.0)
++270° │ (-0.0,-1.0) │ (-0.0,-1.0) │ (-0.0,-1.0) │ (-0.0,-1.0)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2459</a>
+</td>
+<td>C++98
+</td>
+<td>behavior unclear for some inputs
+</td>
+<td>made undefined
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2870</a>
+</td>
+<td>C++98
+</td>
+<td>default value of parameter <span class="t-c"><span class="mw-geshi cpp source-cpp">theta</span></span> not dependent
+</td>
+<td>made dependent
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="abs.html" title="cpp/numeric/complex/abs"> <span class="t-lines"><span>abs<span class="t-dsc-small">(std::complex)</span></span></span></a></div></div>
+</td>
+<td>  returns the magnitude of a complex number <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="arg.html" title="cpp/numeric/complex/arg"> <span class="t-lines"><span>arg</span></span></a></div></div>
+</td>
+<td>  returns the phase angle <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exp.html" title="cpp/numeric/complex/exp"> <span class="t-lines"><span>exp<span class="t-dsc-small">(std::complex)</span></span></span></a></div></div>
+</td>
+<td>  complex base <i>e</i> exponential <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2459</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2870</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/complex/polar&amp;oldid=160824</code></footer>
+</main>
+</body>
+</html>

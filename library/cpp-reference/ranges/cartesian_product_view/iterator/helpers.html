@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::cartesian_product_view&lt;First, Vs...&gt;::iterator&lt;Const&gt;::next, std::ranges::cartesian_product_view&lt;First, Vs...&gt;::iterator&lt;Const&gt;::prev, std::ranges::cartesian_product_view&lt;First, Vs...&gt;::iterator&lt;Const&gt;::distance_from</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::cartesian_product_view&lt;First, Vs...&gt;::<i>iterator</i>&lt;Const&gt;::</span><i>next</i>, <span style="font-size:0.7em; line-height:130%">std::ranges::cartesian_product_view&lt;First, Vs...&gt;::<i>iterator</i>&lt;Const&gt;::</span><i>prev</i>, <span style="font-size:0.7em; line-height:130%">std::ranges::cartesian_product_view&lt;First, Vs...&gt;::<i>iterator</i>&lt;Const&gt;::</span><i>distance_from</i></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p><span id="next"></span>
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::ranges::cartesian_product_view::iterator::next"><span style="font-size:0.7em; line-height:130%">std::ranges::cartesian_product_view::<i>iterator</i>::</span><i>next</i></span></h2>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N <span class="sy1">=</span> sizeof...<span class="br0">(</span>Vs<span class="br0">)</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">void</span> <span class="coMULTI">/*next*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> <br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If called with default template parameter, recursively generates the next element (the tuple of iterators) in <code>cartesian_product_view</code>.
+</p><p>Let <a href="../iterator.html#Data_members" title="cpp/ranges/cartesian product view/iterator"><code><i>current_</i></code></a> denote the underlying tuple of iterators. Equivalent to:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">auto</span><span class="sy3">&amp;</span> it <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>current_<span class="br0">)</span><span class="sy4">;</span>
+<span class="sy2">++</span>it<span class="sy4">;</span>
+<span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>N <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>it <span class="sy1">==</span> <a href="../../end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>parent_<span class="sy2">-</span><span class="sy1">&gt;</span>bases_<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        it <span class="sy1">=</span> <a href="../../begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>parent_<span class="sy2">-</span><span class="sy1">&gt;</span>bases_<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        next<span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Used in the following non-static member functions:
+</p>
+<ul><li> <span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">cartesian_product_view</span><span class="sy4">::</span></span><a href="operator_arith.html" title="cpp/ranges/cartesian product view/iterator/operator arith"><code>operator+</code></a>
+</li></ul>
+</div>
+<p><span id="prev"></span>
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::ranges::cartesian_product_view::iterator::prev"><span style="font-size:0.7em; line-height:130%">std::ranges::cartesian_product_view::<i>iterator</i>::</span><i>prev</i></span></h2>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N <span class="sy1">=</span> sizeof...<span class="br0">(</span>Vs<span class="br0">)</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">void</span> <span class="coMULTI">/*prev*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> <br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If called with default template parameter, recursively generates the previous element (the tuple of iterators) in <code>cartesian_product_view</code>.
+</p><p>Let <a href="../iterator.html#Data_members" title="cpp/ranges/cartesian product view/iterator"><code><i>current_</i></code></a> denote the underlying tuple of iterators. Equivalent to:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">auto</span><span class="sy3">&amp;</span> it <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>current_<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>N <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>it <span class="sy1">==</span> <a href="../../begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>parent_<span class="sy2">-</span><span class="sy1">&gt;</span>bases_<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        it <span class="sy1">=</span> <span class="coMULTI">/*cartesian-common-arg-end*/</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>parent_<span class="sy2">-</span><span class="sy1">&gt;</span>bases_<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        prev<span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+<span class="sy2">--</span>it<span class="sy4">;</span></pre></div></div>
+<p>Used in the following non-static member functions:
+</p>
+<ul><li> <span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">cartesian_product_view</span><span class="sy4">::</span></span><a href="operator_arith.html" title="cpp/ranges/cartesian product view/iterator/operator arith"><code>operator-</code></a>
+</li></ul>
+</div>
+<p><span id="distance_from"></span>
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::ranges::cartesian_product_view::iterator::distance_from"><span style="font-size:0.7em; line-height:130%">std::ranges::cartesian_product_view::<i>iterator</i>::</span><i>distance_from</i></span></h2>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Tuple <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> difference_type<br>
+</p>
+    <span class="coMULTI">/*distance-from*/</span><span class="br0">(</span> <span class="kw4">const</span> Tuple<span class="sy3">&amp;</span> t <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> <br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the "distance" (i.e., number of "hops") between two <a href="../iterator.html" title="cpp/ranges/cartesian product view/iterator">iterators</a>.
+</p><p>Let:
+</p>
+<ul><li> <a href="../iterator.html#Data_members" title="cpp/ranges/cartesian product view/iterator"><code><i>parent_</i></code></a> be the underlying pointer to <code>cartesian_product_view</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-size*/</span><span class="br0">(</span>N<span class="br0">)</span></span></span> be:
+<ul><li> the product of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>difference_type<span class="sy1">&gt;</span><span class="br0">(</span><a href="../../size.html"><span class="kw3118">ranges::<span class="me2">size</span></span></a><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>parent_<span class="sy2">-</span><span class="sy1">&gt;</span>bases_<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-size*/</span><span class="br0">(</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">N ≤ sizeof...<span class="br0">(</span>Vs<span class="br0">)</span></span></span>, otherwise
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>difference_type<span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</li></ul>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-distance*/</span><span class="br0">(</span>N<span class="br0">)</span></span></span> be the product of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>difference_type<span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>current_<span class="br0">)</span> <span class="sy2">-</span> std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-size*/</span><span class="br0">(</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-sum*/</span></span></span> be the sum of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-distance*/</span><span class="br0">(</span>N<span class="br0">)</span></span></span> for every integer <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">0</span> ≤ N ≤ sizeof...<span class="br0">(</span>Vs<span class="br0">)</span></span></span>.
+</li></ul>
+<p>Returns: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-sum*/</span></span></span>.
+</p><p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*scaled-sum*/</span></span></span> cannot be represented by <code>difference_type</code>.
+</p><p>Used in the following functions:
+</p>
+<ul><li> <a href="operator_arith2.html" title="cpp/ranges/cartesian product view/iterator/operator arith2"><code>operator-</code></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">const</span> <span class="coMULTI">/*iterator*/</span><span class="sy3">&amp;</span>, <span class="kw4">const</span> <span class="coMULTI">/*iterator*/</span><span class="sy3">&amp;</span><span class="br0">)</span></span>
+</li><li> <a href="operator_arith2.html" title="cpp/ranges/cartesian product view/iterator/operator arith2"><code>operator-</code></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">const</span> <span class="coMULTI">/*iterator*/</span><span class="sy3">&amp;</span>, <a href="../../../iterator/default_sentinel.html"><span class="kw2896">std::<span class="me2">default_sentinel_t</span></span></a><span class="br0">)</span></span>
+</li></ul>
+<h3> <span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> t
+</td>
+<td> -
+</td>
+<td> a tuple of iterators to find the distance to
+</td></tr></table>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/cartesian_product_view/iterator/helpers&amp;oldid=156897</code></footer>
+</main>
+</body>
+</html>

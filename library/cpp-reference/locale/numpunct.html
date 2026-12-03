@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::numpunct</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>numpunct</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/locale.html" title="cpp/header/locale">&lt;locale&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CharT <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> numpunct<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The facet <code>std::numpunct</code> encapsulates numeric punctuation preferences. Stream I/O operations use <code>std::numpunct</code> through <span class="t-lc"><a href="num_get.html" title="cpp/locale/num get">std::num_get</a></span> and <span class="t-lc"><a href="num_put.html" title="cpp/locale/num put">std::num_put</a></span> for parsing numeric input and formatting numeric output.
+</p><p>The numbers that are supported by <code>std::numpunct</code> have the format described below. Here <code>digit</code> represents the radix set specified by the <code>fmtflags</code> argument value, <code>thousands-sep</code> and <code>decimal-point</code> are the results of <span class="t-lc"><a href="numpunct/thousands_sep.html" title="cpp/locale/numpunct/thousands sep">thousands_sep()</a></span> and <span class="t-lc"><a href="numpunct/decimal_point.html" title="cpp/locale/numpunct/decimal point">decimal_point()</a></span> functions respectively.
+</p><p>The format of integer values is as follows:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">integer     ::= [sign] units
+sign        ::= plusminus
+plusminus   ::= '+' | '-'
+units       ::= digits [thousands-sep units]
+digits      ::= digit [digits]</pre></div></div>
+<p>The number of digits between the <code>thousand-sep</code>s (maximum size of <code>digits</code>) is specified by the result of <span class="t-lc"><a href="numpunct/grouping.html" title="cpp/locale/numpunct/grouping">grouping()</a></span>.
+</p><p>The format of floating-point values is as follows:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">floatval    ::= [sign] units [decimal-point [digits]] [e [sign] digits] |
+                [sign]        decimal-point  digits   [e [sign] digits]
+e           ::= 'e' | 'E'</pre></div></div>
+<div class="t-inheritance-diagram">
+<div class="center"><div class="noresize"><map name="ImageMap_1_1022127375"><area href="locale/facet.html" shape="rect" coords="5,6,107,39" alt="cpp/locale/locale/facet" title="cpp/locale/locale/facet"></map><img alt="std-numpunct-inheritance.svg" src="../images/std-numpunct-inheritance.svg" width="243" height="45" usemap="#ImageMap_1_1022127375"></div></div>
+<div style="text-align:center;">
+<p><span style="font-size:0.7em; line-height:130%">Inheritance diagram</span>
+</p>
+</div>
+</div>
+<h3><span class="mw-headline" id="Specializations">Specializations</span></h3>
+<p>The standard library is guaranteed to provide the following specializations (they are <a href="locale.html" title="cpp/locale/locale">required to be implemented by any locale object</a>):
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in header <code><a href="../header/locale.html" title="cpp/header/locale">&lt;locale&gt;</a></code> </div>
+</td></tr>
+
+<tr class="t-dsc">
+<td> <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">numpunct</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span></span>
+</td>
+<td> provides equivalents of the "C" locale preferences
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">numpunct</span><span class="sy1">&lt;</span><span class="kw4">wchar_t</span><span class="sy1">&gt;</span></span>
+</td>
+<td> provides wide character equivalents of the "C" locale preferences
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Nested_types">Nested types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>char_type</code>
+</td>
+<td> <code>CharT</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>string_type</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">basic_string</span></span></a><span class="sy1">&lt;</span>CharT<span class="sy1">&gt;</span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Data_members">Data members</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member
+</td>
+<td> Description
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-dsc-small"><span class="t-lc"><a href="locale/id.html" title="cpp/locale/locale/id">std::locale::id</a></span></span> <code>id</code> <span class="t-cmark">[static]</span>
+</td>
+<td> the identifier of the <a href="locale/facet.html#Facet_class" title="cpp/locale/locale/facet">facet</a>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="numpunct/numpunct.html" title="cpp/locale/numpunct/numpunct"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a new <code>numpunct</code> facet <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="numpunct/~numpunct.html" title="cpp/locale/numpunct/~numpunct"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destructs a <code>numpunct</code> facet <br> <span class="t-mark">(protected member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/decimal_point.html" title="cpp/locale/numpunct/decimal point"> <span class="t-lines"><span>decimal_point</span></span></a></div></div>
+</td>
+<td>  invokes <code>do_decimal_point</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/thousands_sep.html" title="cpp/locale/numpunct/thousands sep"> <span class="t-lines"><span>thousands_sep</span></span></a></div></div>
+</td>
+<td>  invokes <code>do_thousands_sep</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/grouping.html" title="cpp/locale/numpunct/grouping"> <span class="t-lines"><span>grouping</span></span></a></div></div>
+</td>
+<td>  invokes <code>do_grouping</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/truefalsename.html" title="cpp/locale/numpunct/truefalsename"> <span class="t-lines"><span>truename</span><span>falsename</span></span></a></div></div>
+</td>
+<td>  invokes <code>do_truename</code> or <code>do_falsename</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Protected_member_functions">Protected member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/decimal_point.html" title="cpp/locale/numpunct/decimal point"> <span class="t-lines"><span>do_decimal_point</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  provides the character to use as decimal point <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/thousands_sep.html" title="cpp/locale/numpunct/thousands sep"> <span class="t-lines"><span>do_thousands_sep</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  provides the character to use as thousands separator <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/grouping.html" title="cpp/locale/numpunct/grouping"> <span class="t-lines"><span>do_grouping</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  provides the numbers of digits between each pair of thousands separators <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct/truefalsename.html" title="cpp/locale/numpunct/truefalsename"> <span class="t-lines"><span>do_truename</span><span>do_falsename</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  provides the string to use as the name of the boolean <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The following example changes the string representations of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>:</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+
+<span class="kw1">struct</span> french_bool <span class="sy4">:</span> std<span class="sy4">::</span><span class="me2">numpunct</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    string_type do_truename<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> override <span class="br0">{</span> <span class="kw1">return</span> <span class="st0">"vrai"</span><span class="sy4">;</span> <span class="br0">}</span>
+    string_type do_falsename<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> override <span class="br0">{</span> <span class="kw1">return</span> <span class="st0">"faux"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"default locale: "</span>
+              <span class="sy1">&lt;&lt;</span> <a href="../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="kw2">true</span> <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> <span class="kw2">false</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span><a href="locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">getloc</span><span class="br0">(</span><span class="br0">)</span>, new french_bool<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"locale with modified numpunct: "</span>
+              <span class="sy1">&lt;&lt;</span> <a href="../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="kw2">true</span> <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> <span class="kw2">false</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">default locale: true, false
+locale with modified numpunct: vrai, faux</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 338</a>
+</td>
+<td>C++98
+</td>
+<td>the <code>sign</code> token allowed an optional whitespace following <code>+</code> or <code>-</code>
+</td>
+<td>removed the whitespace
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="numpunct_byname.html" title="cpp/locale/numpunct byname"> <span class="t-lines"><span>numpunct_byname</span></span></a></div></div>
+</td>
+<td>  creates a numpunct facet for the named locale <br> <span class="t-mark">(class template)</span>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue338</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/locale/numpunct&amp;oldid=179744</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::sized_sentinel_for, std::disable_sized_sentinel_for</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>sized_sentinel_for, <span style="font-size:0.7em; line-height:130%">std::</span>disable_sized_sentinel_for</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> S, <span class="kw1">class</span> I <span class="sy1">&gt;</span><br>
+<p>    concept sized_sentinel_for <span class="sy1">=</span><br>
+        <a href="sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>S, I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+        <span class="sy3">!</span>std<span class="sy4">::</span><span class="me2">disable_sized_sentinel_for</span><span class="sy1">&lt;</span><a href="../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span>S<span class="sy1">&gt;</span>,<br>
+                                         <a href="../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+        requires<span class="br0">(</span><span class="kw4">const</span> I<span class="sy3">&amp;</span> i, <span class="kw4">const</span> S<span class="sy3">&amp;</span> s<span class="br0">)</span> <span class="br0">{</span><br>
+            <span class="br0">{</span> s <span class="sy2">-</span> i <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2950">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="iter_t.html"><span class="kw2892">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="sy4">;</span><br>
+            <span class="br0">{</span> i <span class="sy2">-</span> s <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2950">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="iter_t.html"><span class="kw2892">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="sy4">;</span><br>
+</p>
+        <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> S, <span class="kw1">class</span> I <span class="sy1">&gt;</span><br>
+    <span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> disable_sized_sentinel_for <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The <code>sized_sentinel_for</code> concept specifies that an object of the iterator type <code>I</code> and an object of the sentinel type <code>S</code> can be subtracted to compute the distance between them in constant time.</div>
+<div class="t-li1"><span class="t-li">2)</span> The <code>disable_sized_sentinel_for</code> variable template can be used to prevent iterators and sentinels that can be subtracted but do not actually model <code>sized_sentinel_for</code> from satisfying the concept.</div>
+<div class="t-li1"><span class="t-li"></span> A program may specialize <code>disable_sized_sentinel_for</code> for cv-unqualified non-array object type <code>S</code> and <code>I</code>, as long as at least one of which is a <a href="../language/type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a>. Such specializations are usable in <a href="../language/constant_expression.html" title="cpp/language/constant expression">constant expressions</a> and have type <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="kw4">bool</span></span>.</div>
+<h3><span class="mw-headline" id="Semantic_requirements">Semantic requirements</span></h3>
+<p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> be an iterator of type <code>I</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> a sentinel of type <code>S</code> such that <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span><code>)</code></span> denotes a range. Let <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> be the smallest number of applications of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>i</span></span> necessary to make <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>i <span class="sy1">==</span> s<span class="br0">)</span></span></span> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>. <code>I</code> and <code>S</code> model <code>sized_sentinel_for&lt;S, I&gt;</code> only if all following conditions are satisfied:
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> is representable by <span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2892">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">s <span class="sy2">-</span> i</span></span> is well-defined and equals <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span>n</span></span> is representable by <span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2892">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy2">-</span> s</span></span> is well-defined and equals <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span>n</span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Equality_preservation">Equality preservation</span></h3>
+<p>Expressions declared in <a href="../language/requires.html" title="cpp/language/requires"><span class="mw-geshi cpp source-cpp">requires</span> expressions</a> of the standard library concepts are required to be <a href="../concepts.html#Equality_preservation" title="cpp/concepts">equality-preserving</a> (except where stated otherwise).
+</p>
+<h3><span class="mw-headline" id="Implicit_expression_variations">Implicit expression variations</span></h3>
+<p>A <a href="../language/requires.html" title="cpp/language/requires"><span class="mw-geshi cpp source-cpp">requires</span> expression</a> that uses an expression that is non-modifying for some constant lvalue operand also requires <a href="../concepts.html#Implicit_expression_variations" title="cpp/concepts">implicit expression variations</a>.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ranges/sized_range.html" title="cpp/ranges/sized range"> <span class="t-lines"><span>ranges::sized_range</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a range knows its size in constant time <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../ranges/size.html" title="cpp/ranges/size"> <span class="t-lines"><span>ranges::size</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns an integer equal to the size of a range<br><span class="t-mark">(customization point object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/sized_sentinel_for&amp;oldid=170161</code></footer>
+</main>
+</body>
+</html>

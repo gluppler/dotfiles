@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::regex_traits&lt;CharT&gt;::lookup_collatename</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::regex_traits&lt;CharT&gt;::</span>lookup_collatename</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ForwardIt <span class="sy1">&gt;</span><br>
+string_type lookup_collatename<span class="br0">(</span> ForwardIt first, ForwardIt last <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If the character sequence <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> represents the name of a valid collating element in the currently imbued locale, returns the name of that collating element. Otherwise, returns an empty string.
+</p><p>Collating elements are the symbols found in POSIX regular expressions between <code>[.</code> and <code>.]</code>. For example, <code>[.a.]</code> matches the character <code>a</code> in the C locale. <code>[.tilde.]</code> matches the character <code>~</code> in the C locale as well. <code>[.ch.]</code> matches the digraph <code>ch</code> in Czech locale, but generates <span class="t-lc"><a href="../regex_error.html" title="cpp/regex/regex error">std::regex_error</a></span> with error code <span class="t-lc"><a href="../error_type.html" title="cpp/regex/error type">std::regex_constants::error_collate</a></span> in most other locales.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> a pair of iterators which determines the sequence of characters that represents a collating element name
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>ForwardIt</code> must meet the requirements of <a href="../../named_req/ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The representation of the named collating element as a character string.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;regex&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw1">struct</span> noisy_traits <span class="sy4">:</span> <a href="../regex_traits.html"><span class="kw2043">std::<span class="me2">regex_traits</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Iter<span class="sy1">&gt;</span>
+    string_type lookup_collatename<span class="br0">(</span>Iter first, Iter last<span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        string_type result <span class="sy1">=</span> regex_traits<span class="sy4">::</span><span class="me2">lookup_collatename</span><span class="br0">(</span>first, last<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"regex_traits&lt;&gt;::lookup_collatename(<span class="es1">\"</span>"</span>
+                  <span class="sy1">&lt;&lt;</span> string_type<span class="br0">(</span>first, last<span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span>) returns <span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> result <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">return</span> result<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> str <span class="sy1">=</span> <span class="st0">"z|}a"</span><span class="sy4">;</span> <span class="co1">// C locale collation order: x,y,z,{,|,},~</span>
+    <a href="../basic_regex.html"><span class="kw2016">std::<span class="me2">basic_regex</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span>, noisy_traits<span class="sy1">&gt;</span> re<span class="br0">(</span><span class="st0">"[x-[.tilde.]]*a"</span>, std<span class="sy4">::</span><span class="me2">regex</span><span class="sy4">::</span><span class="me2">basic</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../regex_match.html"><span class="kw2029">std::<span class="me2">regex_match</span></span></a><span class="br0">(</span>str, re<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">regex_traits&lt;&gt;::lookup_collatename("tilde") returns "~"
+true</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/regex/regex_traits/lookup_collatename&amp;oldid=161051</code></footer>
+</main>
+</body>
+</html>

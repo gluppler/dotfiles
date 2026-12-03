@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::uncaught_exception, std::uncaught_exceptions</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>uncaught_exception, <span style="font-size:0.7em; line-height:130%">std::</span>uncaught_exceptions</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/exception.html" title="cpp/header/exception">&lt;exception&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(1)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> uncaught_exception<span class="br0">(</span><span class="br0">)</span> <span class="kw1">throw</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-cxx11">(until C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11 t-until-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> uncaught_exception<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark">(deprecated in C++17)</span> <br><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> uncaught_exceptions<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span> <br><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Detects if the current thread has a live exception object, that is, an exception has been thrown or rethrown and not yet entered a matching catch clause, <span class="t-lc"><a href="terminate.html" title="cpp/error/terminate">std::terminate</a></span> or <span class="t-lc"><a href="unexpected.html" title="cpp/error/unexpected">std::unexpected</a></span>. In other words, <code>std::uncaught_exception</code> detects if <a href="../language/throw.html#Stack_unwinding" title="cpp/language/throw">stack unwinding</a> is currently in progress.</div>
+<div class="t-li1"><span class="t-li">2)</span> Detects how many exceptions in the current thread have been thrown or rethrown and not yet entered their matching catch clauses.</div>
+<p>Sometimes it's safe to throw an exception even while <span class="t-rev-inl t-until-cxx17"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">uncaught_exception</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span></span></span></span><span><span class="t-mark-rev t-until-cxx17">(until C++17)</span></span></span> <span class="t-rev-inl t-since-cxx17"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">uncaught_exceptions</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&gt;</span> <span class="nu0">0</span></span></span></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>. For example, if <a href="../language/throw.html#Stack_unwinding" title="cpp/language/throw">stack unwinding</a> causes an object to be destructed, the destructor for that object could run code that throws an exception as long as the exception is caught by some catch block before escaping the destructor.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if stack unwinding is currently in progress in this thread, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.</div>
+<div class="t-li1"><span class="t-li">2)</span> The number of uncaught exception objects in the current thread.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>An example where int-returning <code>uncaught_exceptions</code> is used is the <a rel="nofollow" class="external text" href="#source-1">boost.log</a> library: the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">BOOST_LOG<span class="br0">(</span>logger<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> foo<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span> first creates a guard object and records the number of uncaught exceptions in its constructor. The output is performed by the guard object's destructor unless <span class="t-c"><span class="mw-geshi cpp source-cpp">foo<span class="br0">(</span><span class="br0">)</span></span></span> throws (in which case the number of uncaught exceptions in the destructor is greater than what the constructor observed).
+</p><p><a href="../experimental/scope_fail.html" title="cpp/experimental/scope fail"><tt>std::experimental::scope_fail</tt></a> and <a href="../experimental/scope_success.html" title="cpp/experimental/scope success"><tt>std::experimental::scope_success</tt></a> in LFTS v3 rely on the functionality of <code>uncaught_exceptions</code>, because their destructors need to do different things that depend on whether is called during stack unwinding.
+</p>
+<table class="wikitable sortable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_uncaught_exceptions" title="cpp/feature test"><code>__cpp_lib_uncaught_exceptions</code></a></td>
+<td><a href="../compiler_support/17.html#cpp_lib_uncaught_exceptions_201411L" title="cpp/compiler support/17"><code>201411L</code></a></td>
+<td><span class="t-mark">(C++17)</span></td>
+<td><code>std::uncaught_exceptions</code>
+</td></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_constexpr_exceptions" title="cpp/feature test"><code>__cpp_lib_constexpr_exceptions</code></a></td>
+<td><a href="../compiler_support/26.html#cpp_lib_constexpr_exceptions_202411L" title="cpp/compiler support/26"><code>202411L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> for exception types
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;exception&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+
+<span class="kw1">struct</span> Foo
+<span class="br0">{</span>
+    <span class="kw4">char</span> id<span class="br0">{</span><span class="st0">'?'</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">int</span> count <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">uncaught_exceptions</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    ~Foo<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        count <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">uncaught_exceptions</span><span class="br0">(</span><span class="br0">)</span>
+            <span class="sy4">?</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> id <span class="sy1">&lt;&lt;</span> <span class="st0">".~Foo() called normally<span class="es1">\n</span>"</span>
+            <span class="sy4">:</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> id <span class="sy1">&lt;&lt;</span> <span class="st0">".~Foo() called during stack unwinding<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Foo f<span class="br0">{</span><span class="st0">'f'</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        Foo g<span class="br0">{</span><span class="st0">'g'</span><span class="br0">}</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Exception thrown<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">throw</span> <a href="runtime_error.html"><span class="kw774">std::<span class="me2">runtime_error</span></span></a><span class="br0">(</span><span class="st0">"test exception"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Exception caught: "</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Exception thrown
+g.~Foo() called during stack unwinding
+Exception caught: test exception
+f.~Foo() called normally</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 70</a>
+</td>
+<td>C++98
+</td>
+<td>the exception specification of <code>uncaught_exception()</code> was missing
+</td>
+<td>specified as <code>throw()</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="terminate.html" title="cpp/error/terminate"> <span class="t-lines"><span>terminate</span></span></a></div></div>
+</td>
+<td>  function called when exception handling fails <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exception_ptr.html" title="cpp/error/exception ptr"> <span class="t-lines"><span>exception_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  shared pointer type for handling exception objects <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="current_exception.html" title="cpp/error/current exception"> <span class="t-lines"><span>current_exception</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  captures the current exception in a <span class="t-lc"><a href="exception_ptr.html" title="cpp/error/exception ptr">std::exception_ptr</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="External_links">External links</span></h3>
+<table style="border-top:solid 1px;border-bottom:none;border-left:none;border-right:none;">
+
+<tr style="vertical-align:top;">
+<td>1. </td>
+<td><a rel="nofollow" class="external text" href="#source-3">GOTW issue 47: Uncaught Exceptions</a>
+</td></tr>
+<tr style="vertical-align:top;">
+<td>2. </td>
+<td><a rel="nofollow" class="external text" href="#source-4">Rationale for <code>std::uncaught_exceptions</code></a> (N4125)
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.boost.org/doc/libs/release/libs/log/doc/html/index.html</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue70</code></li><li id="source-3"><code>http://www.gotw.ca/gotw/047.htm</code></li><li id="source-4"><code>https://wg21.link/n4152</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/uncaught_exception&amp;oldid=178563</code></footer>
+</main>
+</body>
+</html>

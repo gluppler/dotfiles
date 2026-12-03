@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::fsetpos</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>fsetpos</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> fsetpos<span class="br0">(</span> <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream, <span class="kw4">const</span> <a href="fpos_t.html"><span class="kw1894">std::<span class="me2">fpos_t</span></span></a><span class="sy2">*</span> pos <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Sets the file position indicator and the multibyte parsing state (if any) for the C file stream <code>stream</code> according to the value pointed to by <code>pos</code>.
+</p><p>Besides establishing new parse state and position, a call to this function undoes the effects of <span class="t-lc"><a href="ungetc.html" title="cpp/io/c/ungetc">std::ungetc</a></span> and clears the end-of-file state, if it is set.
+</p><p>If a read or write error occurs, the error indicator (<span class="t-lc"><a href="ferror.html" title="cpp/io/c/ferror">std::ferror</a></span>) for the stream is set.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  stream
+</td>
+<td> -
+</td>
+<td>  file stream to modify
+</td></tr>
+<tr class="t-par">
+<td>  pos
+</td>
+<td> -
+</td>
+<td>  pointer to a <span class="t-c"><span class="mw-geshi cpp source-cpp">fpos_t</span></span> object obtained from <span class="t-lc"><a href="fgetpos.html" title="cpp/io/c/fgetpos">std::fgetpos</a></span> called on a stream associated with the same file
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> upon success, nonzero value otherwise. Also, sets <span class="t-lc"><a href="../../error/errno.html" title="cpp/error/errno">errno</a></span> on failure.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>After seeking to a non-end position in a wide stream, the next call to any output function may render the remainder of the file undefined, e.g. by outputting a multibyte sequence of a different length.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Prepare an array of floating-point values.</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> SIZE <span class="sy1">=</span> <span class="nu0">5</span><span class="sy4">;</span>
+    <span class="kw4">double</span> A<span class="br0">[</span>SIZE<span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>., <span class="nu0">2</span>., <span class="nu0">3</span>., <span class="nu0">4</span>., <span class="nu0">5</span>.<span class="br0">}</span><span class="sy4">;</span>
+    <span class="co1">// Write array to a file.</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a> <span class="sy2">*</span> fp <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span><span class="st0">"test.bin"</span>, <span class="st0">"wb"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fwrite.html"><span class="kw1837">std::<span class="me2">fwrite</span></span></a><span class="br0">(</span>A, sizeof<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, SIZE, fp<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fclose.html"><span class="kw1833">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Read the values into array B.</span>
+    <span class="kw4">double</span> B<span class="br0">[</span>SIZE<span class="br0">]</span><span class="sy4">;</span>
+    fp <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span><span class="st0">"test.bin"</span>, <span class="st0">"rb"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fpos_t.html"><span class="kw1894">std::<span class="me2">fpos_t</span></span></a> pos<span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="fgetpos.html"><span class="kw1883">std::<span class="me2">fgetpos</span></span></a><span class="br0">(</span>fp, <span class="sy3">&amp;</span>pos<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>      <span class="co1">// current position: start of file</span>
+    <span class="br0">{</span>
+       <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"fgetpos()"</span><span class="br0">)</span><span class="sy4">;</span>
+       <a href="fprintf.html"><span class="kw1863">std::<span class="me2">fprintf</span></span></a><span class="br0">(</span><span class="kw2">stderr</span>, <span class="st0">"fgetpos() failed in file %s at line # %d<span class="es1">\n</span>"</span>,
+                    __FILE__, __LINE__<span class="sy2">-</span><span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+       <a href="../../utility/program/exit.html"><span class="kw971">std::<span class="me2">exit</span></span></a><span class="br0">(</span><a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">int</span> ret_code <span class="sy1">=</span> <a href="fread.html"><span class="kw1836">std::<span class="me2">fread</span></span></a><span class="br0">(</span>B, sizeof<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, <span class="nu0">1</span>, fp<span class="br0">)</span><span class="sy4">;</span>      <span class="co1">// read one value</span>
+    <span class="co1">// current position: after reading one value</span>
+    <a href="fprintf.html"><span class="kw1862">std::<span class="me2">printf</span></span></a><span class="br0">(</span><span class="st0">"%.1f; read count = %d<span class="es1">\n</span>"</span>, B<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, ret_code<span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// print one value and ret_code</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">fsetpos</span><span class="br0">(</span>fp, <span class="sy3">&amp;</span>pos<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>   <span class="co1">// reset current position to start of file</span>
+    <span class="br0">{</span>
+       <span class="kw1">if</span> <span class="br0">(</span><a href="ferror.html"><span class="kw1888">std::<span class="me2">ferror</span></span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="br0">)</span>
+       <span class="br0">{</span>
+          <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"fsetpos()"</span><span class="br0">)</span><span class="sy4">;</span>
+          <a href="fprintf.html"><span class="kw1863">std::<span class="me2">fprintf</span></span></a><span class="br0">(</span><span class="kw2">stderr</span>, <span class="st0">"fsetpos() failed in file %s at line # %d<span class="es1">\n</span>"</span>,
+                       __FILE__, __LINE__<span class="sy2">-</span><span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+          <a href="../../utility/program/exit.html"><span class="kw971">std::<span class="me2">exit</span></span></a><span class="br0">(</span><a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+       <span class="br0">}</span>
+    <span class="br0">}</span>
+
+    ret_code <span class="sy1">=</span> <a href="fread.html"><span class="kw1836">std::<span class="me2">fread</span></span></a><span class="br0">(</span>B, sizeof<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, <span class="nu0">1</span>, fp<span class="br0">)</span><span class="sy4">;</span>         <span class="co1">// re-read first value</span>
+    <a href="fprintf.html"><span class="kw1862">std::<span class="me2">printf</span></span></a><span class="br0">(</span><span class="st0">"%.1f; read count = %d<span class="es1">\n</span>"</span>, B<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, ret_code<span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// print one value and ret_code</span>
+    <a href="fclose.html"><span class="kw1833">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1.0; read count = 1
+1.0; read count = 1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetpos.html" title="cpp/io/c/fgetpos"> <span class="t-lines"><span>fgetpos</span></span></a></div></div>
+</td>
+<td>  gets the file position indicator <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ftell.html" title="cpp/io/c/ftell"> <span class="t-lines"><span>ftell</span></span></a></div></div>
+</td>
+<td>  returns the current file position indicator <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fseek.html" title="cpp/io/c/fseek"> <span class="t-lines"><span>fseek</span></span></a></div></div>
+</td>
+<td>  moves the file position indicator to a specific location in a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/fsetpos.html" title="c/io/fsetpos">C documentation</a></span> for <span class="t-dsc-see-tt"><span>fsetpos</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/fsetpos&amp;oldid=127258</code></footer>
+</main>
+</body>
+</html>

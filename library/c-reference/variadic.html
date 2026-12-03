@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Variadic functions</title>
+<link rel="stylesheet" href="reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="index.html">C reference</a><a href="../index.html">Library</a><a href="contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Variadic functions</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Variadic functions are functions (e.g. <span class="t-lc"><a href="io/fprintf.html" title="c/io/fprintf">printf</a></span>) which take a variable number of arguments.
+</p><p>The declaration of a variadic function uses an ellipsis as the last parameter, e.g. <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">int</span> <a href="io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> format, ...<span class="br0">)</span><span class="sy4">;</span></span></span>. See <a href="language/variadic.html" title="c/language/variadic">variadic arguments</a> for additional detail on the syntax and automatic argument conversions.
+</p><p>Accessing the variadic arguments from the function body uses the following library facilities:
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Types"> Types </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="variadic/va_list.html" title="c/variadic/va list"> <span class="t-lines"><span>va_list</span></span></a></div></div>
+</td>
+<td>  holds the information needed by <span class="t-lc">va_start</span>, <span class="t-lc">va_arg</span>, <span class="t-lc">va_end</span>, and <span class="t-lc">va_copy</span> <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Macros"> Macros </span></h5>
+</td></tr>
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in header <code><strong class="selflink"><tt>&lt;stdarg.h&gt;</tt></strong></code> </div>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="variadic/va_start.html" title="c/variadic/va start"> <span class="t-lines"><span>va_start</span></span></a></div></div>
+</td>
+<td>   enables access to variadic function arguments <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="variadic/va_arg.html" title="c/variadic/va arg"> <span class="t-lines"><span>va_arg</span></span></a></div></div>
+</td>
+<td>   accesses the next variadic function argument <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="variadic/va_copy.html" title="c/variadic/va copy"> <span class="t-lines"><span>va_copy</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   makes a copy of the variadic function arguments  <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="variadic/va_end.html" title="c/variadic/va end"> <span class="t-lines"><span>va_end</span></span></a></div></div>
+</td>
+<td>   ends traversal of the variadic function arguments <br> <span class="t-mark">(function macro)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Print values of different types.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdarg.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">void</span> simple_printf<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> fmt, ...<span class="br0">)</span>
+<span class="br0">{</span>
+    va_list args<span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span>va_start<span class="br0">(</span>args, fmt<span class="br0">)</span><span class="sy4">;</span> <span class="sy2">*</span>fmt <span class="sy3">!</span><span class="sy1">=</span> <span class="st0">'<span class="es5">\0</span>'</span><span class="sy4">;</span> <span class="sy2">++</span>fmt<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">switch</span><span class="br0">(</span><span class="sy2">*</span>fmt<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">case</span> <span class="st0">'d'</span><span class="sy4">:</span>
+            <span class="br0">{</span>
+                <span class="kw4">int</span> i <span class="sy1">=</span> va_arg<span class="br0">(</span>args, <span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>
+                <a href="io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"%d<span class="es1">\n</span>"</span>, i<span class="br0">)</span><span class="sy4">;</span>
+                <span class="kw1">break</span><span class="sy4">;</span>
+            <span class="br0">}</span>
+            <span class="kw1">case</span> <span class="st0">'c'</span><span class="sy4">:</span>
+            <span class="br0">{</span>
+                <span class="co1">// A 'char' variable will be promoted to 'int'</span>
+                <span class="co1">// A character literal in C is already 'int' by itself</span>
+                <span class="kw4">int</span> c <span class="sy1">=</span> va_arg<span class="br0">(</span>args, <span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>
+                <a href="io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"%c<span class="es1">\n</span>"</span>, c<span class="br0">)</span><span class="sy4">;</span>
+                <span class="kw1">break</span><span class="sy4">;</span>
+            <span class="br0">}</span>
+            <span class="kw1">case</span> <span class="st0">'f'</span><span class="sy4">:</span>
+            <span class="br0">{</span>
+                <span class="kw4">double</span> d <span class="sy1">=</span> va_arg<span class="br0">(</span>args, <span class="kw4">double</span><span class="br0">)</span><span class="sy4">;</span>
+                <a href="io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"%f<span class="es1">\n</span>"</span>, d<span class="br0">)</span><span class="sy4">;</span>
+                <span class="kw1">break</span><span class="sy4">;</span>
+            <span class="br0">}</span>
+            <span class="kw1">default</span><span class="sy4">:</span>
+                <a href="io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"Unknown formatter!"</span><span class="br0">)</span><span class="sy4">;</span>
+                <span class="kw1">goto</span> END<span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+END<span class="sy4">:</span>
+    va_end<span class="br0">(</span>args<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    simple_printf<span class="br0">(</span><span class="st0">"dcff"</span>, <span class="nu0">3</span>, <span class="st0">'a'</span>, <span class="nu16">1.969</span>, <span class="nu16">42.5</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">3
+a
+1.969000
+42.50000</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.16 Variable arguments &lt;stdarg.h&gt; (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.16 Variable arguments &lt;stdarg.h&gt; (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.16 Variable arguments &lt;stdarg.h&gt; (p: 269-272)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.15 Variable arguments &lt;stdarg.h&gt; (p: 249-252)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.8 VARIABLE ARGUMENTS &lt;stdarg.h&gt;
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../cpp-reference/utility/variadic.html" title="cpp/utility/variadic">C++ documentation</a></span> for <span class=""><span>Variadic functions</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/variadic&amp;oldid=180120</code></footer>
+</main>
+</body>
+</html>

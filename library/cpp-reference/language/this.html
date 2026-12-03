@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>The this pointer</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>The <code>this</code> pointer</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>this</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>The expression <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> is a <a href="value_category.html#prvalue" title="cpp/language/value category">prvalue</a> <a href="expressions.html" title="cpp/language/expressions">expression</a> whose value is the address of the <a href="overload_resolution.html" title="cpp/language/overload resolution">implicit object parameter</a> (object on which the implicit object member function is being called). It can appear in the following contexts:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Within the body of any <a href="member_functions.html" title="cpp/language/member functions">implicit object member function</a>, including <a href="initializer_list.html" title="cpp/language/initializer list" class="mw-redirect">member initializer list</a><span class="t-rev-inl t-since-cxx11"><span>, and <a href="lambda.html#closure_type_fun_operator" title="cpp/language/lambda">lambda expression body</a></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Within the <a href="function.html" title="cpp/language/function">declaration</a> of any implicit object member function anywhere after the (optional) cv-qualifier sequence, including the <a href="exceptions.html" title="cpp/language/exceptions">exception specification</a><span class="t-rev-inl t-since-cxx11"><span> and the trailing return type</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.</div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<div class="t-li1"><span class="t-li">3)</span> Within <a href="data_members.html#Member_initialization" title="cpp/language/data members">default member initializer</a>.</div>
+<div class="t-li1"><span class="t-li">4)</span> Within <a href="lambda.html#Lambda_capture" title="cpp/language/lambda">capture list</a> of a lambda expression.</div>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> can only associate with the innermost enclosing class of its appearance, even if the appearance is invalid in the context:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> Outer
+<span class="br0">{</span>
+    <span class="kw4">int</span> a<span class="br0">[</span>sizeof<span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>            <span class="co1">// Error: not inside a member function</span>
+    <span class="kw4">unsigned</span> <span class="kw4">int</span> sz <span class="sy1">=</span> sizeof<span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK: in default member initializer</span>
+
+    <span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">int</span> b<span class="br0">[</span>sizeof<span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>     <span class="co1">// OK</span>
+
+        <span class="kw1">struct</span> Inner
+        <span class="br0">{</span>
+            <span class="kw4">int</span> c<span class="br0">[</span>sizeof<span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// Error: not inside a member function of Inner</span>
+                                  <span class="co1">// “this” is not associated with Outer</span>
+                                  <span class="co1">// even if it is inside a member function of Outer</span>
+        <span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>The type of <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> in a member function of class <code>X</code> is <code>X*</code> (pointer to X). If the member function is <a href="member_functions.html" title="cpp/language/member functions">declared with a cv-qualifier sequence</a> <i>cv</i>, the type of <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> is <code><i>cv</i> X*</code> (pointer to identically cv-qualified X). Since constructors and destructors cannot be declared with cv-qualifiers, the type of <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> in them is always <code>X*</code>, even when constructing or destroying a const object.
+</p><p>In class templates, <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> is a <a href="dependent_name.html" title="cpp/language/dependent name">dependent expression</a>, and explicit <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span></span></span> may be used to force another expression to become dependent.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> B
+<span class="br0">{</span>
+    <span class="kw4">int</span> var<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> D <span class="sy4">:</span> B<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    D<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// var = 1;    // Error: “var” was not declared in this scope</span>
+        this<span class="sy2">-</span><span class="sy1">&gt;</span>var <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p><a href="initializer_list.html" title="cpp/language/constructor">During construction</a> of an object, if the value of the object or any of its subobjects is accessed through a glvalue that is not obtained, directly or indirectly, from the constructor's <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> pointer, the value of the object or subobject thus obtained is unspecified. In other words, the this pointer cannot be aliased in a constructor:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">extern</span> <span class="kw1">struct</span> D d<span class="sy4">;</span>
+
+<span class="kw1">struct</span> D
+<span class="br0">{</span>
+    D<span class="br0">(</span><span class="kw4">int</span> a<span class="br0">)</span> <span class="sy4">:</span> a<span class="br0">(</span>a<span class="br0">)</span>, b<span class="br0">(</span>d.<span class="me1">a</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// b(a) or b(this-&gt;a) would be correct</span>
+    <span class="kw4">int</span> a, b<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+D d <span class="sy1">=</span> D<span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// because b(d.a) did not obtain a through this, d.b is now unspecified</span></pre></div></div>
+<p>It is possible to execute <span class="t-c"><span class="mw-geshi cpp source-cpp">delete this<span class="sy4">;</span></span></span>, if the program can guarantee that the object was allocated by <span class="mw-geshi cpp source-cpp">new</span>, however, this renders every pointer to the deallocated object invalid, including the <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> pointer itself: after <span class="t-c"><span class="mw-geshi cpp source-cpp">delete this<span class="sy4">;</span></span></span> returns, such member function cannot refer to a member of a class (since this involves an implicit dereference of <code>this</code>) and no other member function may be called.
+</p><p>This can be used in the member function of the reference-counting pointer <span class="t-rev-inl t-since-cxx11"><span>(for example, <span class="t-lc"><a href="../memory/shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span>)</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> responsible for decrementing the reference count, when the last reference to the managed object goes out of scope.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> ref
+<span class="br0">{</span>
+    <span class="co1">// ...</span>
+    <span class="kw4">void</span> incRef<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="sy2">++</span>mnRef<span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">void</span> decRef<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">if</span> <span class="br0">(</span><span class="sy2">--</span>mnRef <span class="sy1">==</span> <span class="nu0">0</span><span class="br0">)</span> delete this<span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/this.html" title="cpp/keyword/this"><tt>this</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> T
+<span class="br0">{</span>
+    <span class="kw4">int</span> x<span class="sy4">;</span>
+
+    <span class="kw4">void</span> foo<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        x <span class="sy1">=</span> <span class="nu0">6</span><span class="sy4">;</span>       <span class="co1">// same as this-&gt;x = 6;</span>
+        this<span class="sy2">-</span><span class="sy1">&gt;</span>x <span class="sy1">=</span> <span class="nu0">5</span><span class="sy4">;</span> <span class="co1">// explicit use of this-&gt;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">void</span> foo<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+    <span class="co1">//  x = 7; // Error: *this is constant</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">void</span> foo<span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="co1">// parameter x shadows the member with the same name</span>
+    <span class="br0">{</span>
+        this<span class="sy2">-</span><span class="sy1">&gt;</span>x <span class="sy1">=</span> x<span class="sy4">;</span> <span class="co1">// unqualified x refers to the parameter</span>
+                     <span class="co1">// “this-&gt;” is required for disambiguation</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">int</span> y<span class="sy4">;</span>
+    T<span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="sy4">:</span> x<span class="br0">(</span>x<span class="br0">)</span>,      <span class="co1">// uses parameter x to initialize member x</span>
+               y<span class="br0">(</span>this<span class="sy2">-</span><span class="sy1">&gt;</span>x<span class="br0">)</span> <span class="co1">// uses member x to initialize member y</span>
+    <span class="br0">{</span><span class="br0">}</span>
+
+    T<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> T<span class="sy3">&amp;</span> b<span class="br0">)</span>
+    <span class="br0">{</span>
+        x <span class="sy1">=</span> b.<span class="me1">x</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span> <span class="co1">// many overloaded operators return *this</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 760</a>
+</td>
+<td>C++98
+</td>
+<td>when <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> is used in a nested class, it was<br>unspecified whether it is associated with<br>the nested class or the enclosing class
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> always associates with<br>the innermost nested class,<br>regardless of whether it is in<br>a non-static member function
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 2271</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> could be aliased when<br>constructing a non-const object
+</td>
+<td>alias is also<br>prohibited in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 2869</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> could be used in a<br>static member function of a non-associated class
+</td>
+<td>made clear
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/760.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/2271.html</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/2869.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/this&amp;oldid=174592</code></footer>
+</main>
+</body>
+</html>

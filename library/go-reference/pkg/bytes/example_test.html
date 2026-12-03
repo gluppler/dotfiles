@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>bytes · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>bytes · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2011 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package bytes_test
+
+import (
+	&quot;bytes&quot;
+	&quot;encoding/base64&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;os&quot;
+	&quot;slices&quot;
+	&quot;strconv&quot;
+	&quot;unicode&quot;
+)
+
+func ExampleBuffer() {
+	var b bytes.Buffer // A Buffer needs no initialization.
+	b.Write([]byte(&quot;Hello &quot;))
+	fmt.Fprintf(&amp;b, &quot;world!&quot;)
+	b.WriteTo(os.Stdout)
+	// Output: Hello world!
+}
+
+func ExampleBuffer_reader() {
+	// A Buffer can turn a string or a []byte into an io.Reader.
+	buf := bytes.NewBufferString(&quot;R29waGVycyBydWxlIQ==&quot;)
+	dec := base64.NewDecoder(base64.StdEncoding, buf)
+	io.Copy(os.Stdout, dec)
+	// Output: Gophers rule!
+}
+
+func ExampleBuffer_Bytes() {
+	buf := bytes.Buffer{}
+	buf.Write([]byte{&#x27;h&#x27;, &#x27;e&#x27;, &#x27;l&#x27;, &#x27;l&#x27;, &#x27;o&#x27;, &#x27; &#x27;, &#x27;w&#x27;, &#x27;o&#x27;, &#x27;r&#x27;, &#x27;l&#x27;, &#x27;d&#x27;})
+	os.Stdout.Write(buf.Bytes())
+	// Output: hello world
+}
+
+func ExampleBuffer_AvailableBuffer() {
+	var buf bytes.Buffer
+	for i := 0; i &lt; 4; i++ {
+		b := buf.AvailableBuffer()
+		b = strconv.AppendInt(b, int64(i), 10)
+		b = append(b, &#x27; &#x27;)
+		buf.Write(b)
+	}
+	os.Stdout.Write(buf.Bytes())
+	// Output: 0 1 2 3
+}
+
+func ExampleBuffer_Cap() {
+	buf1 := bytes.NewBuffer(make([]byte, 10))
+	buf2 := bytes.NewBuffer(make([]byte, 0, 10))
+	fmt.Println(buf1.Cap())
+	fmt.Println(buf2.Cap())
+	// Output:
+	// 10
+	// 10
+}
+
+func ExampleBuffer_Grow() {
+	var b bytes.Buffer
+	b.Grow(64)
+	bb := b.Bytes()
+	b.Write([]byte(&quot;64 bytes or fewer&quot;))
+	fmt.Printf(&quot;%q&quot;, bb[:b.Len()])
+	// Output: &quot;64 bytes or fewer&quot;
+}
+
+func ExampleBuffer_Len() {
+	var b bytes.Buffer
+	b.Grow(64)
+	b.Write([]byte(&quot;abcde&quot;))
+	fmt.Printf(&quot;%d&quot;, b.Len())
+	// Output: 5
+}
+
+func ExampleBuffer_Next() {
+	var b bytes.Buffer
+	b.Grow(64)
+	b.Write([]byte(&quot;abcde&quot;))
+	fmt.Printf(&quot;%s\n&quot;, b.Next(2))
+	fmt.Printf(&quot;%s\n&quot;, b.Next(2))
+	fmt.Printf(&quot;%s&quot;, b.Next(2))
+	// Output:
+	// ab
+	// cd
+	// e
+}
+
+func ExampleBuffer_Read() {
+	var b bytes.Buffer
+	b.Grow(64)
+	b.Write([]byte(&quot;abcde&quot;))
+	rdbuf := make([]byte, 1)
+	n, err := b.Read(rdbuf)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(n)
+	fmt.Println(b.String())
+	fmt.Println(string(rdbuf))
+	// Output:
+	// 1
+	// bcde
+	// a
+}
+
+func ExampleBuffer_ReadByte() {
+	var b bytes.Buffer
+	b.Grow(64)
+	b.Write([]byte(&quot;abcde&quot;))
+	c, err := b.ReadByte()
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(c)
+	fmt.Println(b.String())
+	// Output:
+	// 97
+	// bcde
+}
+
+func ExampleClone() {
+	b := []byte(&quot;abc&quot;)
+	clone := bytes.Clone(b)
+	fmt.Printf(&quot;%s\n&quot;, clone)
+	clone[0] = &#x27;d&#x27;
+	fmt.Printf(&quot;%s\n&quot;, b)
+	fmt.Printf(&quot;%s\n&quot;, clone)
+	// Output:
+	// abc
+	// abc
+	// dbc
+}
+
+func ExampleCompare() {
+	// Interpret Compare&#x27;s result by comparing it to zero.
+	var a, b []byte
+	if bytes.Compare(a, b) &lt; 0 {
+		// a less b
+	}
+	if bytes.Compare(a, b) &lt;= 0 {
+		// a less or equal b
+	}
+	if bytes.Compare(a, b) &gt; 0 {
+		// a greater b
+	}
+	if bytes.Compare(a, b) &gt;= 0 {
+		// a greater or equal b
+	}
+
+	// Prefer Equal to Compare for equality comparisons.
+	if bytes.Equal(a, b) {
+		// a equal b
+	}
+	if !bytes.Equal(a, b) {
+		// a not equal b
+	}
+}
+
+func ExampleCompare_search() {
+	// Binary search to find a matching byte slice.
+	var needle []byte
+	var haystack [][]byte // Assume sorted
+	_, found := slices.BinarySearchFunc(haystack, needle, bytes.Compare)
+	if found {
+		// Found it!
+	}
+}
+
+func ExampleContains() {
+	fmt.Println(bytes.Contains([]byte(&quot;seafood&quot;), []byte(&quot;foo&quot;)))
+	fmt.Println(bytes.Contains([]byte(&quot;seafood&quot;), []byte(&quot;bar&quot;)))
+	fmt.Println(bytes.Contains([]byte(&quot;seafood&quot;), []byte(&quot;&quot;)))
+	fmt.Println(bytes.Contains([]byte(&quot;&quot;), []byte(&quot;&quot;)))
+	// Output:
+	// true
+	// false
+	// true
+	// true
+}
+
+func ExampleContainsAny() {
+	fmt.Println(bytes.ContainsAny([]byte(&quot;I like seafood.&quot;), &quot;fÄo!&quot;))
+	fmt.Println(bytes.ContainsAny([]byte(&quot;I like seafood.&quot;), &quot;去是伟大的.&quot;))
+	fmt.Println(bytes.ContainsAny([]byte(&quot;I like seafood.&quot;), &quot;&quot;))
+	fmt.Println(bytes.ContainsAny([]byte(&quot;&quot;), &quot;&quot;))
+	// Output:
+	// true
+	// true
+	// false
+	// false
+}
+
+func ExampleContainsRune() {
+	fmt.Println(bytes.ContainsRune([]byte(&quot;I like seafood.&quot;), &#x27;f&#x27;))
+	fmt.Println(bytes.ContainsRune([]byte(&quot;I like seafood.&quot;), &#x27;ö&#x27;))
+	fmt.Println(bytes.ContainsRune([]byte(&quot;去是伟大的!&quot;), &#x27;大&#x27;))
+	fmt.Println(bytes.ContainsRune([]byte(&quot;去是伟大的!&quot;), &#x27;!&#x27;))
+	fmt.Println(bytes.ContainsRune([]byte(&quot;&quot;), &#x27;@&#x27;))
+	// Output:
+	// true
+	// false
+	// true
+	// true
+	// false
+}
+
+func ExampleContainsFunc() {
+	f := func(r rune) bool {
+		return r &gt;= &#x27;a&#x27; &amp;&amp; r &lt;= &#x27;z&#x27;
+	}
+	fmt.Println(bytes.ContainsFunc([]byte(&quot;HELLO&quot;), f))
+	fmt.Println(bytes.ContainsFunc([]byte(&quot;World&quot;), f))
+	// Output:
+	// false
+	// true
+}
+
+func ExampleCount() {
+	fmt.Println(bytes.Count([]byte(&quot;cheese&quot;), []byte(&quot;e&quot;)))
+	fmt.Println(bytes.Count([]byte(&quot;five&quot;), []byte(&quot;&quot;))) // before &amp; after each rune
+	// Output:
+	// 3
+	// 5
+}
+
+func ExampleCut() {
+	show := func(s, sep string) {
+		before, after, found := bytes.Cut([]byte(s), []byte(sep))
+		fmt.Printf(&quot;Cut(%q, %q) = %q, %q, %v\n&quot;, s, sep, before, after, found)
+	}
+	show(&quot;Gopher&quot;, &quot;Go&quot;)
+	show(&quot;Gopher&quot;, &quot;ph&quot;)
+	show(&quot;Gopher&quot;, &quot;er&quot;)
+	show(&quot;Gopher&quot;, &quot;Badger&quot;)
+	// Output:
+	// Cut(&quot;Gopher&quot;, &quot;Go&quot;) = &quot;&quot;, &quot;pher&quot;, true
+	// Cut(&quot;Gopher&quot;, &quot;ph&quot;) = &quot;Go&quot;, &quot;er&quot;, true
+	// Cut(&quot;Gopher&quot;, &quot;er&quot;) = &quot;Goph&quot;, &quot;&quot;, true
+	// Cut(&quot;Gopher&quot;, &quot;Badger&quot;) = &quot;Gopher&quot;, &quot;&quot;, false
+}
+
+func ExampleCutPrefix() {
+	show := func(s, prefix string) {
+		after, found := bytes.CutPrefix([]byte(s), []byte(prefix))
+		fmt.Printf(&quot;CutPrefix(%q, %q) = %q, %v\n&quot;, s, prefix, after, found)
+	}
+	show(&quot;Gopher&quot;, &quot;Go&quot;)
+	show(&quot;Gopher&quot;, &quot;ph&quot;)
+	// Output:
+	// CutPrefix(&quot;Gopher&quot;, &quot;Go&quot;) = &quot;pher&quot;, true
+	// CutPrefix(&quot;Gopher&quot;, &quot;ph&quot;) = &quot;Gopher&quot;, false
+}
+
+func ExampleCutSuffix() {
+	show := func(s, suffix string) {
+		before, found := bytes.CutSuffix([]byte(s), []byte(suffix))
+		fmt.Printf(&quot;CutSuffix(%q, %q) = %q, %v\n&quot;, s, suffix, before, found)
+	}
+	show(&quot;Gopher&quot;, &quot;Go&quot;)
+	show(&quot;Gopher&quot;, &quot;er&quot;)
+	// Output:
+	// CutSuffix(&quot;Gopher&quot;, &quot;Go&quot;) = &quot;Gopher&quot;, false
+	// CutSuffix(&quot;Gopher&quot;, &quot;er&quot;) = &quot;Goph&quot;, true
+}
+
+func ExampleEqual() {
+	fmt.Println(bytes.Equal([]byte(&quot;Go&quot;), []byte(&quot;Go&quot;)))
+	fmt.Println(bytes.Equal([]byte(&quot;Go&quot;), []byte(&quot;C++&quot;)))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleEqualFold() {
+	fmt.Println(bytes.EqualFold([]byte(&quot;Go&quot;), []byte(&quot;go&quot;)))
+	// Output: true
+}
+
+func ExampleFields() {
+	fmt.Printf(&quot;Fields are: %q&quot;, bytes.Fields([]byte(&quot;  foo bar  baz   &quot;)))
+	// Output: Fields are: [&quot;foo&quot; &quot;bar&quot; &quot;baz&quot;]
+}
+
+func ExampleFieldsFunc() {
+	f := func(c rune) bool {
+		return !unicode.IsLetter(c) &amp;&amp; !unicode.IsNumber(c)
+	}
+	fmt.Printf(&quot;Fields are: %q&quot;, bytes.FieldsFunc([]byte(&quot;  foo1;bar2,baz3...&quot;), f))
+	// Output: Fields are: [&quot;foo1&quot; &quot;bar2&quot; &quot;baz3&quot;]
+}
+
+func ExampleHasPrefix() {
+	fmt.Println(bytes.HasPrefix([]byte(&quot;Gopher&quot;), []byte(&quot;Go&quot;)))
+	fmt.Println(bytes.HasPrefix([]byte(&quot;Gopher&quot;), []byte(&quot;C&quot;)))
+	fmt.Println(bytes.HasPrefix([]byte(&quot;Gopher&quot;), []byte(&quot;&quot;)))
+	// Output:
+	// true
+	// false
+	// true
+}
+
+func ExampleHasSuffix() {
+	fmt.Println(bytes.HasSuffix([]byte(&quot;Amigo&quot;), []byte(&quot;go&quot;)))
+	fmt.Println(bytes.HasSuffix([]byte(&quot;Amigo&quot;), []byte(&quot;O&quot;)))
+	fmt.Println(bytes.HasSuffix([]byte(&quot;Amigo&quot;), []byte(&quot;Ami&quot;)))
+	fmt.Println(bytes.HasSuffix([]byte(&quot;Amigo&quot;), []byte(&quot;&quot;)))
+	// Output:
+	// true
+	// false
+	// false
+	// true
+}
+
+func ExampleIndex() {
+	fmt.Println(bytes.Index([]byte(&quot;chicken&quot;), []byte(&quot;ken&quot;)))
+	fmt.Println(bytes.Index([]byte(&quot;chicken&quot;), []byte(&quot;dmr&quot;)))
+	// Output:
+	// 4
+	// -1
+}
+
+func ExampleIndexByte() {
+	fmt.Println(bytes.IndexByte([]byte(&quot;chicken&quot;), byte(&#x27;k&#x27;)))
+	fmt.Println(bytes.IndexByte([]byte(&quot;chicken&quot;), byte(&#x27;g&#x27;)))
+	// Output:
+	// 4
+	// -1
+}
+
+func ExampleIndexFunc() {
+	f := func(c rune) bool {
+		return unicode.Is(unicode.Han, c)
+	}
+	fmt.Println(bytes.IndexFunc([]byte(&quot;Hello, 世界&quot;), f))
+	fmt.Println(bytes.IndexFunc([]byte(&quot;Hello, world&quot;), f))
+	// Output:
+	// 7
+	// -1
+}
+
+func ExampleIndexAny() {
+	fmt.Println(bytes.IndexAny([]byte(&quot;chicken&quot;), &quot;aeiouy&quot;))
+	fmt.Println(bytes.IndexAny([]byte(&quot;crwth&quot;), &quot;aeiouy&quot;))
+	// Output:
+	// 2
+	// -1
+}
+
+func ExampleIndexRune() {
+	fmt.Println(bytes.IndexRune([]byte(&quot;chicken&quot;), &#x27;k&#x27;))
+	fmt.Println(bytes.IndexRune([]byte(&quot;chicken&quot;), &#x27;d&#x27;))
+	// Output:
+	// 4
+	// -1
+}
+
+func ExampleJoin() {
+	s := [][]byte{[]byte(&quot;foo&quot;), []byte(&quot;bar&quot;), []byte(&quot;baz&quot;)}
+	fmt.Printf(&quot;%s&quot;, bytes.Join(s, []byte(&quot;, &quot;)))
+	// Output: foo, bar, baz
+}
+
+func ExampleLastIndex() {
+	fmt.Println(bytes.Index([]byte(&quot;go gopher&quot;), []byte(&quot;go&quot;)))
+	fmt.Println(bytes.LastIndex([]byte(&quot;go gopher&quot;), []byte(&quot;go&quot;)))
+	fmt.Println(bytes.LastIndex([]byte(&quot;go gopher&quot;), []byte(&quot;rodent&quot;)))
+	// Output:
+	// 0
+	// 3
+	// -1
+}
+
+func ExampleLastIndexAny() {
+	fmt.Println(bytes.LastIndexAny([]byte(&quot;go gopher&quot;), &quot;MüQp&quot;))
+	fmt.Println(bytes.LastIndexAny([]byte(&quot;go 地鼠&quot;), &quot;地大&quot;))
+	fmt.Println(bytes.LastIndexAny([]byte(&quot;go gopher&quot;), &quot;z,!.&quot;))
+	// Output:
+	// 5
+	// 3
+	// -1
+}
+
+func ExampleLastIndexByte() {
+	fmt.Println(bytes.LastIndexByte([]byte(&quot;go gopher&quot;), byte(&#x27;g&#x27;)))
+	fmt.Println(bytes.LastIndexByte([]byte(&quot;go gopher&quot;), byte(&#x27;r&#x27;)))
+	fmt.Println(bytes.LastIndexByte([]byte(&quot;go gopher&quot;), byte(&#x27;z&#x27;)))
+	// Output:
+	// 3
+	// 8
+	// -1
+}
+
+func ExampleLastIndexFunc() {
+	fmt.Println(bytes.LastIndexFunc([]byte(&quot;go gopher!&quot;), unicode.IsLetter))
+	fmt.Println(bytes.LastIndexFunc([]byte(&quot;go gopher!&quot;), unicode.IsPunct))
+	fmt.Println(bytes.LastIndexFunc([]byte(&quot;go gopher!&quot;), unicode.IsNumber))
+	// Output:
+	// 8
+	// 9
+	// -1
+}
+
+func ExampleMap() {
+	rot13 := func(r rune) rune {
+		switch {
+		case r &gt;= &#x27;A&#x27; &amp;&amp; r &lt;= &#x27;Z&#x27;:
+			return &#x27;A&#x27; + (r-&#x27;A&#x27;+13)%26
+		case r &gt;= &#x27;a&#x27; &amp;&amp; r &lt;= &#x27;z&#x27;:
+			return &#x27;a&#x27; + (r-&#x27;a&#x27;+13)%26
+		}
+		return r
+	}
+	fmt.Printf(&quot;%s\n&quot;, bytes.Map(rot13, []byte(&quot;&#x27;Twas brillig and the slithy gopher...&quot;)))
+	// Output:
+	// &#x27;Gjnf oevyyvt naq gur fyvgul tbcure...
+}
+
+func ExampleReader_Len() {
+	fmt.Println(bytes.NewReader([]byte(&quot;Hi!&quot;)).Len())
+	fmt.Println(bytes.NewReader([]byte(&quot;こんにちは!&quot;)).Len())
+	// Output:
+	// 3
+	// 16
+}
+
+func ExampleRepeat() {
+	fmt.Printf(&quot;ba%s&quot;, bytes.Repeat([]byte(&quot;na&quot;), 2))
+	// Output: banana
+}
+
+func ExampleReplace() {
+	fmt.Printf(&quot;%s\n&quot;, bytes.Replace([]byte(&quot;oink oink oink&quot;), []byte(&quot;k&quot;), []byte(&quot;ky&quot;), 2))
+	fmt.Printf(&quot;%s\n&quot;, bytes.Replace([]byte(&quot;oink oink oink&quot;), []byte(&quot;oink&quot;), []byte(&quot;moo&quot;), -1))
+	// Output:
+	// oinky oinky oink
+	// moo moo moo
+}
+
+func ExampleReplaceAll() {
+	fmt.Printf(&quot;%s\n&quot;, bytes.ReplaceAll([]byte(&quot;oink oink oink&quot;), []byte(&quot;oink&quot;), []byte(&quot;moo&quot;)))
+	// Output:
+	// moo moo moo
+}
+
+func ExampleRunes() {
+	rs := bytes.Runes([]byte(&quot;go gopher&quot;))
+	for _, r := range rs {
+		fmt.Printf(&quot;%#U\n&quot;, r)
+	}
+	// Output:
+	// U+0067 &#x27;g&#x27;
+	// U+006F &#x27;o&#x27;
+	// U+0020 &#x27; &#x27;
+	// U+0067 &#x27;g&#x27;
+	// U+006F &#x27;o&#x27;
+	// U+0070 &#x27;p&#x27;
+	// U+0068 &#x27;h&#x27;
+	// U+0065 &#x27;e&#x27;
+	// U+0072 &#x27;r&#x27;
+}
+
+func ExampleSplit() {
+	fmt.Printf(&quot;%q\n&quot;, bytes.Split([]byte(&quot;a,b,c&quot;), []byte(&quot;,&quot;)))
+	fmt.Printf(&quot;%q\n&quot;, bytes.Split([]byte(&quot;a man a plan a canal panama&quot;), []byte(&quot;a &quot;)))
+	fmt.Printf(&quot;%q\n&quot;, bytes.Split([]byte(&quot; xyz &quot;), []byte(&quot;&quot;)))
+	fmt.Printf(&quot;%q\n&quot;, bytes.Split([]byte(&quot;&quot;), []byte(&quot;Bernardo O&#x27;Higgins&quot;)))
+	// Output:
+	// [&quot;a&quot; &quot;b&quot; &quot;c&quot;]
+	// [&quot;&quot; &quot;man &quot; &quot;plan &quot; &quot;canal panama&quot;]
+	// [&quot; &quot; &quot;x&quot; &quot;y&quot; &quot;z&quot; &quot; &quot;]
+	// [&quot;&quot;]
+}
+
+func ExampleSplitN() {
+	fmt.Printf(&quot;%q\n&quot;, bytes.SplitN([]byte(&quot;a,b,c&quot;), []byte(&quot;,&quot;), 2))
+	z := bytes.SplitN([]byte(&quot;a,b,c&quot;), []byte(&quot;,&quot;), 0)
+	fmt.Printf(&quot;%q (nil = %v)\n&quot;, z, z == nil)
+	// Output:
+	// [&quot;a&quot; &quot;b,c&quot;]
+	// [] (nil = true)
+}
+
+func ExampleSplitAfter() {
+	fmt.Printf(&quot;%q\n&quot;, bytes.SplitAfter([]byte(&quot;a,b,c&quot;), []byte(&quot;,&quot;)))
+	// Output: [&quot;a,&quot; &quot;b,&quot; &quot;c&quot;]
+}
+
+func ExampleSplitAfterN() {
+	fmt.Printf(&quot;%q\n&quot;, bytes.SplitAfterN([]byte(&quot;a,b,c&quot;), []byte(&quot;,&quot;), 2))
+	// Output: [&quot;a,&quot; &quot;b,c&quot;]
+}
+
+func ExampleTitle() {
+	fmt.Printf(&quot;%s&quot;, bytes.Title([]byte(&quot;her royal highness&quot;)))
+	// Output: Her Royal Highness
+}
+
+func ExampleToTitle() {
+	fmt.Printf(&quot;%s\n&quot;, bytes.ToTitle([]byte(&quot;loud noises&quot;)))
+	fmt.Printf(&quot;%s\n&quot;, bytes.ToTitle([]byte(&quot;брат&quot;)))
+	// Output:
+	// LOUD NOISES
+	// БРАТ
+}
+
+func ExampleToTitleSpecial() {
+	str := []byte(&quot;ahoj vývojári golang&quot;)
+	totitle := bytes.ToTitleSpecial(unicode.AzeriCase, str)
+	fmt.Println(&quot;Original : &quot; + string(str))
+	fmt.Println(&quot;ToTitle : &quot; + string(totitle))
+	// Output:
+	// Original : ahoj vývojári golang
+	// ToTitle : AHOJ VÝVOJÁRİ GOLANG
+}
+
+func ExampleToValidUTF8() {
+	fmt.Printf(&quot;%s\n&quot;, bytes.ToValidUTF8([]byte(&quot;abc&quot;), []byte(&quot;\uFFFD&quot;)))
+	fmt.Printf(&quot;%s\n&quot;, bytes.ToValidUTF8([]byte(&quot;a\xffb\xC0\xAFc\xff&quot;), []byte(&quot;&quot;)))
+	fmt.Printf(&quot;%s\n&quot;, bytes.ToValidUTF8([]byte(&quot;\xed\xa0\x80&quot;), []byte(&quot;abc&quot;)))
+	// Output:
+	// abc
+	// abc
+	// abc
+}
+
+func ExampleTrim() {
+	fmt.Printf(&quot;[%q]&quot;, bytes.Trim([]byte(&quot; !!! Achtung! Achtung! !!! &quot;), &quot;! &quot;))
+	// Output: [&quot;Achtung! Achtung&quot;]
+}
+
+func ExampleTrimFunc() {
+	fmt.Println(string(bytes.TrimFunc([]byte(&quot;go-gopher!&quot;), unicode.IsLetter)))
+	fmt.Println(string(bytes.TrimFunc([]byte(&quot;\&quot;go-gopher!\&quot;&quot;), unicode.IsLetter)))
+	fmt.Println(string(bytes.TrimFunc([]byte(&quot;go-gopher!&quot;), unicode.IsPunct)))
+	fmt.Println(string(bytes.TrimFunc([]byte(&quot;1234go-gopher!567&quot;), unicode.IsNumber)))
+	// Output:
+	// -gopher!
+	// &quot;go-gopher!&quot;
+	// go-gopher
+	// go-gopher!
+}
+
+func ExampleTrimLeft() {
+	fmt.Print(string(bytes.TrimLeft([]byte(&quot;453gopher8257&quot;), &quot;0123456789&quot;)))
+	// Output:
+	// gopher8257
+}
+
+func ExampleTrimLeftFunc() {
+	fmt.Println(string(bytes.TrimLeftFunc([]byte(&quot;go-gopher&quot;), unicode.IsLetter)))
+	fmt.Println(string(bytes.TrimLeftFunc([]byte(&quot;go-gopher!&quot;), unicode.IsPunct)))
+	fmt.Println(string(bytes.TrimLeftFunc([]byte(&quot;1234go-gopher!567&quot;), unicode.IsNumber)))
+	// Output:
+	// -gopher
+	// go-gopher!
+	// go-gopher!567
+}
+
+func ExampleTrimPrefix() {
+	var b = []byte(&quot;Goodbye,, world!&quot;)
+	b = bytes.TrimPrefix(b, []byte(&quot;Goodbye,&quot;))
+	b = bytes.TrimPrefix(b, []byte(&quot;See ya,&quot;))
+	fmt.Printf(&quot;Hello%s&quot;, b)
+	// Output: Hello, world!
+}
+
+func ExampleTrimSpace() {
+	fmt.Printf(&quot;%s&quot;, bytes.TrimSpace([]byte(&quot; \t\n a lone gopher \n\t\r\n&quot;)))
+	// Output: a lone gopher
+}
+
+func ExampleTrimSuffix() {
+	var b = []byte(&quot;Hello, goodbye, etc!&quot;)
+	b = bytes.TrimSuffix(b, []byte(&quot;goodbye, etc!&quot;))
+	b = bytes.TrimSuffix(b, []byte(&quot;gopher&quot;))
+	b = append(b, bytes.TrimSuffix([]byte(&quot;world!&quot;), []byte(&quot;x!&quot;))...)
+	os.Stdout.Write(b)
+	// Output: Hello, world!
+}
+
+func ExampleTrimRight() {
+	fmt.Print(string(bytes.TrimRight([]byte(&quot;453gopher8257&quot;), &quot;0123456789&quot;)))
+	// Output:
+	// 453gopher
+}
+
+func ExampleTrimRightFunc() {
+	fmt.Println(string(bytes.TrimRightFunc([]byte(&quot;go-gopher&quot;), unicode.IsLetter)))
+	fmt.Println(string(bytes.TrimRightFunc([]byte(&quot;go-gopher!&quot;), unicode.IsPunct)))
+	fmt.Println(string(bytes.TrimRightFunc([]byte(&quot;1234go-gopher!567&quot;), unicode.IsNumber)))
+	// Output:
+	// go-
+	// go-gopher
+	// 1234go-gopher!
+}
+
+func ExampleToLower() {
+	fmt.Printf(&quot;%s&quot;, bytes.ToLower([]byte(&quot;Gopher&quot;)))
+	// Output: gopher
+}
+
+func ExampleToLowerSpecial() {
+	str := []byte(&quot;AHOJ VÝVOJÁRİ GOLANG&quot;)
+	totitle := bytes.ToLowerSpecial(unicode.AzeriCase, str)
+	fmt.Println(&quot;Original : &quot; + string(str))
+	fmt.Println(&quot;ToLower : &quot; + string(totitle))
+	// Output:
+	// Original : AHOJ VÝVOJÁRİ GOLANG
+	// ToLower : ahoj vývojári golang
+}
+
+func ExampleToUpper() {
+	fmt.Printf(&quot;%s&quot;, bytes.ToUpper([]byte(&quot;Gopher&quot;)))
+	// Output: GOPHER
+}
+
+func ExampleToUpperSpecial() {
+	str := []byte(&quot;ahoj vývojári golang&quot;)
+	totitle := bytes.ToUpperSpecial(unicode.AzeriCase, str)
+	fmt.Println(&quot;Original : &quot; + string(str))
+	fmt.Println(&quot;ToUpper : &quot; + string(totitle))
+	// Output:
+	// Original : ahoj vývojári golang
+	// ToUpper : AHOJ VÝVOJÁRİ GOLANG
+}
+
+func ExampleLines() {
+	text := []byte(&quot;Hello\nWorld\nGo Programming\n&quot;)
+	for line := range bytes.Lines(text) {
+		fmt.Printf(&quot;%q\n&quot;, line)
+	}
+
+	// Output:
+	// &quot;Hello\n&quot;
+	// &quot;World\n&quot;
+	// &quot;Go Programming\n&quot;
+}
+
+func ExampleSplitSeq() {
+	s := []byte(&quot;a,b,c,d&quot;)
+	for part := range bytes.SplitSeq(s, []byte(&quot;,&quot;)) {
+		fmt.Printf(&quot;%q\n&quot;, part)
+	}
+
+	// Output:
+	// &quot;a&quot;
+	// &quot;b&quot;
+	// &quot;c&quot;
+	// &quot;d&quot;
+}
+
+func ExampleSplitAfterSeq() {
+	s := []byte(&quot;a,b,c,d&quot;)
+	for part := range bytes.SplitAfterSeq(s, []byte(&quot;,&quot;)) {
+		fmt.Printf(&quot;%q\n&quot;, part)
+	}
+
+	// Output:
+	// &quot;a,&quot;
+	// &quot;b,&quot;
+	// &quot;c,&quot;
+	// &quot;d&quot;
+}
+
+func ExampleFieldsSeq() {
+	text := []byte(&quot;The quick brown fox&quot;)
+	fmt.Println(&quot;Split byte slice into fields:&quot;)
+	for word := range bytes.FieldsSeq(text) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	textWithSpaces := []byte(&quot;  lots   of   spaces  &quot;)
+	fmt.Println(&quot;\nSplit byte slice with multiple spaces:&quot;)
+	for word := range bytes.FieldsSeq(textWithSpaces) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	// Output:
+	// Split byte slice into fields:
+	// &quot;The&quot;
+	// &quot;quick&quot;
+	// &quot;brown&quot;
+	// &quot;fox&quot;
+	//
+	// Split byte slice with multiple spaces:
+	// &quot;lots&quot;
+	// &quot;of&quot;
+	// &quot;spaces&quot;
+}
+
+func ExampleFieldsFuncSeq() {
+	text := []byte(&quot;The quick brown fox&quot;)
+	fmt.Println(&quot;Split on whitespace(similar to FieldsSeq):&quot;)
+	for word := range bytes.FieldsFuncSeq(text, unicode.IsSpace) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	mixedText := []byte(&quot;abc123def456ghi&quot;)
+	fmt.Println(&quot;\nSplit on digits:&quot;)
+	for word := range bytes.FieldsFuncSeq(mixedText, unicode.IsDigit) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	// Output:
+	// Split on whitespace(similar to FieldsSeq):
+	// &quot;The&quot;
+	// &quot;quick&quot;
+	// &quot;brown&quot;
+	// &quot;fox&quot;
+	//
+	// Split on digits:
+	// &quot;abc&quot;
+	// &quot;def&quot;
+	// &quot;ghi&quot;
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

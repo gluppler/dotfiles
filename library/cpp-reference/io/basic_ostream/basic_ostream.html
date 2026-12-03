@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ostream&lt;CharT,Traits&gt;::basic_ostream</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ostream&lt;CharT,Traits&gt;::</span>basic_ostream</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">explicit</span> basic_ostream<span class="br0">(</span> <a href="../basic_streambuf.html"><span class="kw1683">std::<span class="me2">basic_streambuf</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> sb <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+basic_ostream<span class="br0">(</span> <span class="kw4">const</span> basic_ostream<span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+basic_ostream<span class="br0">(</span> basic_ostream<span class="sy3">&amp;&amp;</span> rhs <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Constructs the <code>basic_ostream</code> object, assigning initial values to the base class by calling <span class="t-lc"><a href="../basic_ios/init.html" title="cpp/io/basic ios/init">basic_ios::init(sb)</a></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> The copy constructor is protected, and is deleted. Output streams are not copyable.</div>
+<div class="t-li1"><span class="t-li">3)</span> The move constructor uses <span class="t-c"><span class="mw-geshi cpp source-cpp">basic_ios<span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>rhs<span class="br0">)</span></span></span> to move all <code>basic_ios</code> members, except for the <code>rdbuf()</code>, from <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> into <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>. This move constructor is protected: it is called by the move constructors of movable output stream classes <span class="t-lc"><a href="../basic_ofstream.html" title="cpp/io/basic ofstream">std::basic_ofstream</a></span> and <span class="t-lc"><a href="../basic_ostringstream.html" title="cpp/io/basic ostringstream">std::basic_ostringstream</a></span>, which know how to correctly move the associated streambuffer.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> sb
+</td>
+<td> -
+</td>
+<td> streambuffer to use as output sequence
+</td></tr>
+<tr class="t-par">
+<td> rhs
+</td>
+<td> -
+</td>
+<td> basic_ostream to initialize from
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Because <span class="t-lc"><a href="../basic_ios/init.html" title="cpp/io/basic ios/init">basic_ios::init(sb)</a></span> sets <code>badbit</code> when <span class="t-c"><span class="mw-geshi cpp source-cpp">sb</span></span> is a null pointer, and because <a href="sentry.html" title="cpp/io/basic ostream/sentry"><tt>basic_ostream::sentry</tt></a> does nothing if the stream is already in a failed state, writing to a stream constructed from a null pointer <span class="t-c"><span class="mw-geshi cpp source-cpp">sb</span></span> is a no-op.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// ERROR: copy ctor is deleted</span>
+<span class="co1">//  std::ostream myout(std::cout);</span>
+
+    <span class="co1">// OK: shares buffer with cout</span>
+    <a href="../basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a> myout<span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// ERROR: move constructor is protected</span>
+<span class="co1">//  std::ostream s2(std::move(std::ostringstream() &lt;&lt; 7.1));</span>
+
+    <span class="co1">// OK: move ctor called through the derived class</span>
+    <a href="../basic_ostringstream.html"><span class="kw1753">std::<span class="me2">ostringstream</span></span></a> s2<span class="br0">(</span><a href="../basic_ostringstream.html"><span class="kw1753">std::<span class="me2">ostringstream</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="nu16">7.1</span><span class="br0">)</span><span class="sy4">;</span>
+    myout <span class="sy1">&lt;&lt;</span> s2.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a> dev_null<span class="br0">{</span>nullptr<span class="br0">}</span><span class="sy4">;</span> <span class="co1">// see Notes above</span>
+    dev_null <span class="sy1">&lt;&lt;</span> <span class="st0">"no-op"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">7.1</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ostream/basic_ostream&amp;oldid=158549</code></footer>
+</main>
+</body>
+</html>

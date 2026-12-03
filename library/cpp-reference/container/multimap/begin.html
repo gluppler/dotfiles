@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::multimap&lt;Key,T,Compare,Allocator&gt;::begin, std::multimap&lt;Key,T,Compare,Allocator&gt;::cbegin</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::multimap&lt;Key,T,Compare,Allocator&gt;::</span>begin, <span style="font-size:0.7em; line-height:130%">std::multimap&lt;Key,T,Compare,Allocator&gt;::</span>cbegin</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">iterator begin<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(noexcept since C++11)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">const_iterator begin<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(noexcept since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp">const_iterator cbegin<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns an iterator to the first element of the <code>multimap</code>.
+</p><p>If the <code>multimap</code> is empty, the returned iterator will be equal to <span class="t-lc"><a href="end.html" title="cpp/container/multimap/end">end()</a></span>.
+</p>
+<div class="t-image">
+<p><img alt="range-begin-end.svg" src="../../images/range-begin-end.svg" width="546" height="157">
+</p>
+</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Iterator to the first element.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Constant.
+</p>
+<h3> <span class="mw-headline" id="Notes">Notes</span></h3>
+<p>libc++ backports <code>cbegin()</code> to C++98 mode.</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;cstddef&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;map&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> show_node <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> node, <span class="kw4">char</span> ending <span class="sy1">=</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"{ "</span> <span class="sy1">&lt;&lt;</span> node.<span class="me1">first</span> <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> node.<span class="me1">second</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" }"</span> <span class="sy1">&lt;&lt;</span> ending<span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../multimap.html"><span class="kw1293">std::<span class="me2">multimap</span></span></a><span class="sy1">&lt;</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a>, <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> mmap<span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>mmap.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> mmap.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// OK</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> mmap.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+
+    mmap.<span class="me1">insert</span><span class="br0">(</span><span class="br0">{</span> sizeof<span class="br0">(</span><span class="kw4">long</span><span class="br0">)</span>, <span class="st0">"LONG"</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    show_node<span class="br0">(</span><span class="sy2">*</span><span class="br0">(</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>mmap.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> mmap.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// OK</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> mmap.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    mmap.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>second <span class="sy1">=</span> <span class="st0">"long"</span><span class="sy4">;</span>
+    show_node<span class="br0">(</span><span class="sy2">*</span><span class="br0">(</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    mmap.<span class="me1">insert</span><span class="br0">(</span><span class="br0">{</span> sizeof<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span>, <span class="st0">"int"</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    show_node<span class="br0">(</span><span class="sy2">*</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    mmap.<span class="me1">insert</span><span class="br0">(</span><span class="br0">{</span> sizeof<span class="br0">(</span><span class="kw4">short</span><span class="br0">)</span>, <span class="st0">"short"</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    show_node<span class="br0">(</span><span class="sy2">*</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    mmap.<span class="me1">insert</span><span class="br0">(</span><span class="br0">{</span> sizeof<span class="br0">(</span><span class="kw4">char</span><span class="br0">)</span>, <span class="st0">"char"</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    show_node<span class="br0">(</span><span class="sy2">*</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    mmap.<span class="me1">insert</span><span class="br0">(</span><span class="br0">{</span><span class="br0">{</span> sizeof<span class="br0">(</span><span class="kw4">float</span><span class="br0">)</span>, <span class="st0">"float"</span> <span class="br0">}</span>, <span class="br0">{</span> sizeof<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, <span class="st0">"double"</span><span class="br0">}</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"mmap = { "</span><span class="sy4">;</span>
+    <a href="../../algorithm/for_each.html"><span class="kw1580">std::<span class="me2">for_each</span></span></a><span class="br0">(</span>mmap.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, mmap.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> n<span class="br0">)</span> <span class="br0">{</span> show_node<span class="br0">(</span>n, <span class="st0">' '</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"};<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">{ 8, LONG }
+{ 8, long }
+{ 4, int }
+{ 2, short }
+{ 1, char }
+mmap = { { 1, char } { 2, short } { 4, int } { 4, float } { 8, long } { 8, double } };</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="end.html" title="cpp/container/multimap/end"> <span class="t-lines"><span>end</span><span>cend</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  returns an iterator to the end <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../iterator/begin.html" title="cpp/iterator/begin"> <span class="t-lines"><span>begin</span><span>cbegin</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span></span></div></div>
+</td>
+<td>  returns an iterator to the beginning of a container or array <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/multimap/begin&amp;oldid=161944</code></footer>
+</main>
+</body>
+</html>

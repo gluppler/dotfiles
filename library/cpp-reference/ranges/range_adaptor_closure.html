@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::range_adaptor_closure</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>range_adaptor_closure</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/ranges.html" title="cpp/header/ranges">&lt;ranges&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> D <span class="sy1">&gt;</span><br>
+<p>    requires <a href="../types/is_object.html"><span class="kw494">std::<span class="me2">is_object_v</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>D, <a href="../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;&gt;</span><br>
+</p>
+<span class="kw1">class</span> range_adaptor_closure <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::ranges::range_adaptor_closure</code> is a helper class template for defining a <a href="../named_req/RangeAdaptorClosureObject.html" title="cpp/named req/RangeAdaptorClosureObject"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RangeAdaptorClosureObject</span></a>.
+</p><p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> be the object of type <code>T</code>, the implementation ensures that <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is a range adaptor closure object if all the requirements are met:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is a unary function object that takes one <a href="range.html" title="cpp/ranges/range"><code>range</code></a> argument.
+</li><li> <code>T</code> has exactly one public base class <span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">range_adaptor_closure</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span>, and <code>T</code> has no base classes of type <span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">range_adaptor_closure</span><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span> for any other type <code>U</code>.
+</li><li> <code>T</code> does not satisfy <a href="range.html" title="cpp/ranges/range"><code>range</code></a>.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_ranges" title="cpp/feature test"><code>__cpp_lib_ranges</code></a></td>
+<td><a href="../compiler_support/23.html#cpp_lib_ranges_202202L" title="cpp/compiler support/23"><code>202202L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><code>std::ranges::range_adaptor_closure</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+
+<span class="co1">// Define Slice as a range adaptor closure</span>
+<span class="kw1">struct</span> Slice <span class="sy4">:</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">range_adaptor_closure</span><span class="sy1">&lt;</span>Slice<span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> start <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> end <span class="sy1">=</span> <a href="../string/basic_string_view/npos.html"><span class="kw1257">std::<span class="me2">string_view</span><span class="sy4">::</span><span class="me2">npos</span></span></a><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> sv<span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> sv.<span class="me1">substr</span><span class="br0">(</span>start, end <span class="sy2">-</span> start<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> str <span class="sy1">=</span> <span class="st0">"01234567"</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> Slice slicer<span class="br0">{</span>.<span class="me1">start</span> <span class="sy1">=</span> <span class="nu0">1</span>, .<span class="me1">end</span> <span class="sy1">=</span> <span class="nu0">6</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="co1">// use slicer as a normal function object</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> sv1 <span class="sy1">=</span> slicer<span class="br0">(</span>str<span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>sv1 <span class="sy1">==</span> <span class="st0">"12345"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// use slicer as a range adaptor closure object</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> sv2 <span class="sy1">=</span> str <span class="sy3">|</span> slicer<span class="sy4">;</span>
+    static_assert<span class="br0">(</span>sv2 <span class="sy1">==</span> <span class="st0">"12345"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// range adaptor closures can be composed</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> slice_and_drop <span class="sy1">=</span> slicer <span class="sy3">|</span> std<span class="sy4">::</span><a href="drop_view.html"><span class="kw2946">views::<span class="me2">drop</span></span></a><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="br0">(</span>str <span class="sy3">|</span> slice_and_drop<span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"345"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/range_adaptor_closure&amp;oldid=176010</code></footer>
+</main>
+</body>
+</html>

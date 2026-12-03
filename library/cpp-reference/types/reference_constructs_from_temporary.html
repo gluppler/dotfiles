@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::reference_constructs_from_temporary</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>reference_constructs_from_temporary</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/type_traits.html" title="cpp/header/type traits">&lt;type_traits&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> reference_constructs_from_temporary<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Let <code>V</code> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> if <code>U</code> is a scalar type or <i>cv</i> <code>void</code>, or <code>U</code> otherwise. If <code>T</code> is a reference type, and given a hypothetic expression <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>e<span class="br0">)</span></span></span> is <code>V</code>, the variable definition <span class="t-c"><span class="mw-geshi cpp source-cpp">T ref<span class="br0">(</span>e<span class="br0">)</span><span class="sy4">;</span></span></span> is well-formed and <a href="../language/reference_initialization.html#Lifetime_of_a_temporary" title="cpp/language/reference initialization">binds a temporary object</a> to <code>ref</code>, then provides the member constant <code>value</code> equal to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>. Otherwise, <code>value</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p><p>If <code>T</code> is an lvalue reference type to a const- but not volatile-qualified object type or an rvalue reference type, both <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> shall be <a href="../language/type-id.html#Incomplete_type" title="cpp/language/type">complete types</a>, <i>cv</i> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span></span>, or an <a href="../language/array.html#Arrays_of_unknown_bound" title="cpp/language/array">arrays of unknown bound</a>; otherwise the behavior is undefined.
+</p><p>If an instantiation of a template above depends, directly or indirectly, on an incomplete type, and that instantiation could yield a different result if that type were hypothetically completed, the behavior is undefined.
+</p><p>If the program adds specializations for <code>std::reference_constructs_from_temporary</code> or <code>std::reference_constructs_from_temporary_v</code>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Helper_variable_template">Helper variable template</span></h3>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<p><span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> reference_constructs_from_temporary_v <span class="sy1">=</span><br>
+</p>
+    std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary</span><span class="sy1">&lt;</span>T, U<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-template-editlink" style="">
+</div><div class="t-inherited">
+<h2> <span class="mw-headline" id="Inherited_from_std::integral_constant">Inherited from <a href="integral_constant.html" title="cpp/types/integral constant"> <span style="font-size:0.7em; line-height:130%">std::</span>integral_constant</a></span></h2>
+<h3> <span class="mw-headline" id="Member_constants">Member constants</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>value</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>   <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>T</code> is a reference type, a <code>U</code> value can be bound to <code>T</code> in direct-initialization, and a temporary object would be bound to the reference, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise  <br> <span class="t-mark">(public static member constant)</span>
+</td></tr>
+
+</table>
+<h3> <span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>operator bool</span></span></div></div>
+</td>
+<td>   converts the object to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, returns <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span>  <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>operator()</span></span></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span></span></div></div>
+</td>
+<td>   returns <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span>  <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+</table>
+<h3> <span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Type
+</td>
+<td>  Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>value_type</code>
+</td>
+<td>  <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>type</code>
+</td>
+<td>  <span class="mw-geshi cpp source-cpp"><a href="integral_constant.html"><span class="kw652">std::<span class="me2">integral_constant</span></span></a><span class="sy1">&lt;</span><span class="kw4">bool</span>, value<span class="sy1">&gt;</span></span>
+</td></tr>
+
+</table>
+</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>std::reference_constructs_from_temporary</code> can be used for rejecting some cases that always produce dangling references.
+</p><p>It is also possible to use member initializer list to reject binding a temporary object to a reference if the compiler has implemented <a rel="nofollow" class="external text" href="#source-1">CWG1696</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;type_traits&gt;</span>
+
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary_v</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy3">&amp;&amp;</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> <span class="sy1">==</span> <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary_v</span><span class="sy1">&lt;</span><span class="kw4">const</span> <span class="kw4">int</span><span class="sy3">&amp;</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> <span class="sy1">==</span> <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary_v</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy3">&amp;&amp;</span>, <span class="kw4">int</span><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span> <span class="sy1">==</span> <span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary_v</span><span class="sy1">&lt;</span><span class="kw4">const</span> <span class="kw4">int</span><span class="sy3">&amp;</span>, <span class="kw4">int</span><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span> <span class="sy1">==</span> <span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary_v</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy3">&amp;&amp;</span>, <span class="kw4">long</span><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span> <span class="sy1">==</span> <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary_v</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy3">&amp;&amp;</span>, <span class="kw4">long</span><span class="sy1">&gt;</span> <span class="sy1">==</span> <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_constructible.html" title="cpp/types/is constructible"> <span class="t-lines"><span>is_constructible</span><span>is_trivially_constructible</span><span>is_nothrow_constructible</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   checks if a type has a constructor for specific arguments  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="../utility/tuple/tuple.html" title="cpp/utility/tuple/tuple"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a new <code>tuple</code> <br> <span class="t-mark">(public member function of <code>std::tuple&lt;Types...&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="../utility/pair/pair.html" title="cpp/utility/pair/pair"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs new <code>pair</code> <br> <span class="t-mark">(public member function of <code>std::pair&lt;T1,T2&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/make_from_tuple.html" title="cpp/utility/make from tuple"> <span class="t-lines"><span>make_from_tuple</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  construct an object with a tuple of arguments <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/1696.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/types/reference_constructs_from_temporary&amp;oldid=161357</code></footer>
+</main>
+</body>
+</html>

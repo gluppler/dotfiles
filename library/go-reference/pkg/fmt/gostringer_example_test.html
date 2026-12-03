@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>fmt · gostringer_example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>fmt · gostringer_example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package fmt_test
+
+import (
+	&quot;fmt&quot;
+)
+
+// Address has a City, State and a Country.
+type Address struct {
+	City    string
+	State   string
+	Country string
+}
+
+// Person has a Name, Age and Address.
+type Person struct {
+	Name string
+	Age  uint
+	Addr *Address
+}
+
+// GoString makes Person satisfy the GoStringer interface.
+// The return value is valid Go code that can be used to reproduce the Person struct.
+func (p Person) GoString() string {
+	if p.Addr != nil {
+		return fmt.Sprintf(&quot;Person{Name: %q, Age: %d, Addr: &amp;Address{City: %q, State: %q, Country: %q}}&quot;, p.Name, int(p.Age), p.Addr.City, p.Addr.State, p.Addr.Country)
+	}
+	return fmt.Sprintf(&quot;Person{Name: %q, Age: %d}&quot;, p.Name, int(p.Age))
+}
+
+func ExampleGoStringer() {
+	p1 := Person{
+		Name: &quot;Warren&quot;,
+		Age:  31,
+		Addr: &amp;Address{
+			City:    &quot;Denver&quot;,
+			State:   &quot;CO&quot;,
+			Country: &quot;U.S.A.&quot;,
+		},
+	}
+	// If GoString() wasn&#x27;t implemented, the output of `fmt.Printf(&quot;%#v&quot;, p1)` would be similar to
+	// Person{Name:&quot;Warren&quot;, Age:0x1f, Addr:(*main.Address)(0x10448240)}
+	fmt.Printf(&quot;%#v\n&quot;, p1)
+
+	p2 := Person{
+		Name: &quot;Theia&quot;,
+		Age:  4,
+	}
+	// If GoString() wasn&#x27;t implemented, the output of `fmt.Printf(&quot;%#v&quot;, p2)` would be similar to
+	// Person{Name:&quot;Theia&quot;, Age:0x4, Addr:(*main.Address)(nil)}
+	fmt.Printf(&quot;%#v\n&quot;, p2)
+
+	// Output:
+	// Person{Name: &quot;Warren&quot;, Age: 31, Addr: &amp;Address{City: &quot;Denver&quot;, State: &quot;CO&quot;, Country: &quot;U.S.A.&quot;}}
+	// Person{Name: &quot;Theia&quot;, Age: 4}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

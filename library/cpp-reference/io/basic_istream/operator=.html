@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_istream&lt;CharT,Traits&gt;::operator=</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_istream&lt;CharT,Traits&gt;::</span>operator=</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+basic_istream<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> basic_istream<span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+basic_istream<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> basic_istream<span class="sy3">&amp;&amp;</span> rhs <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The copy assignment operator is protected, and is deleted. Input streams are not CopyAssignable.</div>
+<div class="t-li1"><span class="t-li">2)</span> The move assignment operator exchanges the <a href="gcount.html" title="cpp/io/basic istream/gcount"><code>gcount()</code></a> values and all data members of the base class, except for <a href="../basic_ios/rdbuf.html" title="cpp/io/basic ios/rdbuf"><tt>rdbuf()</tt></a>, with <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>, as if by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">swap<span class="br0">(</span><span class="sy2">*</span>rhs<span class="br0">)</span></span></span>. This move assignment operator is protected: it is only called by the move assignment operators of the derived movable input stream classes <span class="t-lc"><a href="../basic_ifstream.html" title="cpp/io/basic ifstream">std::basic_ifstream</a></span> and <span class="t-lc"><a href="../basic_istringstream.html" title="cpp/io/basic istringstream">std::basic_istringstream</a></span>, which know how to correctly move-assign the associated streambuffers.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> rhs
+</td>
+<td> -
+</td>
+<td> the basic_istream object from which to assign to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a> s1<span class="sy4">;</span>
+    s1 <span class="sy1">=</span> <a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a><span class="br0">(</span><span class="st0">"test"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+
+<span class="co1">//  std::cin = std::istringstream("test"); // ERROR: 'operator=' is protected</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_istream/operator%3D&amp;oldid=158523</code></footer>
+</main>
+</body>
+</html>

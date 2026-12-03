@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>tss_set</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>tss_set</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../thread.html" title="c/thread"><tt>&lt;threads.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> tss_set<span class="br0">(</span> <a href="../thread.html"><span class="kw1034">tss_t</span></a> tss_id, <span class="kw4">void</span> <span class="sy2">*</span>val <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Sets the value of the thread-specific storage identified by <code>tss_id</code> for the current thread to <code>val</code>. Different threads may set different values to the same key.
+</p><p>The destructor, if available, is not invoked.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  tss_id
+</td>
+<td> -
+</td>
+<td>  thread-specific storage key, obtained from <span class="t-lc"><a href="tss_create.html" title="c/thread/tss create">tss_create</a></span> and not deleted by <span class="t-lc"><a href="tss_delete.html" title="c/thread/tss delete">tss_delete</a></span>
+</td></tr>
+<tr class="t-par">
+<td>  val
+</td>
+<td> -
+</td>
+<td>  value to set thread-specific storage to
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-lc"><a href="thrd_errors.html" title="c/thread/thrd errors">thrd_success</a></span> if successful, <span class="t-lc"><a href="thrd_errors.html" title="c/thread/thrd errors">thrd_error</a></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The POSIX equivalent of this function is <a rel="nofollow" class="external text" href="#source-1"><code>pthread_setspecific</code></a>.
+</p><p>Typically TSS is used to store pointers to blocks of dynamically allocated memory that have been reserved for use by the calling thread.
+</p><p><code>tss_set</code> may be called in the TSS destructor. If the destructor exits with non-NULL value in the TSS storage, it will be retried by <span class="t-lc"><a href="thrd_exit.html" title="c/thread/thrd exit">thrd_exit</a></span> up to <span class="t-lc"><a href="TSS_DTOR_ITERATIONS.html" title="c/thread/TSS DTOR ITERATIONS">TSS_DTOR_ITERATIONS</a></span> times, after which the storage will be lost.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: improve, perhaps look for POSIX examples for inspiration </td></tr></table>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">int</span> thread_func<span class="br0">(</span><span class="kw4">void</span> <span class="sy2">*</span>arg<span class="br0">)</span> <span class="br0">{</span>
+    <a href="../thread.html"><span class="kw1034">tss_t</span></a> key<span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="thrd_errors.html"><span class="kw1005">thrd_success</span></a> <span class="sy1">==</span> <a href="tss_create.html"><span class="kw1036">tss_create</span></a><span class="br0">(</span><span class="sy3">&amp;</span>key, <a href="../memory/free.html"><span class="kw406">free</span></a><span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+        tss_set<span class="br0">(</span>key, <a href="../memory/malloc.html"><span class="kw403">malloc</span></a><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// stores a pointer on TSS</span>
+        <span class="co1">// ...</span>
+    <span class="br0">}</span>
+<span class="br0">}</span> <span class="co1">// calls free() for the pointer stored on TSS</span></pre></div></div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.26.6.4 The tss_set function (p: 282-283)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.26.6.4 The tss_set function (p: 387)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="tss_get.html" title="c/thread/tss get"> <span class="t-lines"><span>tss_get</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   reads from thread-specific storage  <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>http://pubs.opengroup.org/onlinepubs/9699919799/functions/pthread_setspecific.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/thread/tss_set&amp;oldid=138762</code></footer>
+</main>
+</body>
+</html>

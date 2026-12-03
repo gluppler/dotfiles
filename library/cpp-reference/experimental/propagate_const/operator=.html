@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::propagate_const&lt;T&gt;::operator=</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::propagate_const&lt;T&gt;::</span>operator=</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> propagate_const<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> propagate_const<span class="sy3">&amp;&amp;</span> p <span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> propagate_const<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> propagate_const<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> pu <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> propagate_const<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> U<span class="sy3">&amp;&amp;</span> u <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp">propagate_const<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> propagate_const<span class="sy3">&amp;</span> <span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Let <code>t_</code> designate the private data member that is the wrapped pointer-like object.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Explicitly defaulted move assignment operator that move assigns <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>t_</span></span> from <span class="t-c"><span class="mw-geshi cpp source-cpp">p.<span class="me1">t_</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Assigns <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>pu.<span class="me1">t_</span><span class="br0">)</span></span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>t_</span></span>.<br>This overload participates in overload resolution only if <code>U</code> is implicitly convertible to <code>T</code>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Assigns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="br0">(</span>u<span class="br0">)</span></span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>t_</span></span>.<br>This overload participates in overload resolution only if <code>U</code> is implicitly convertible to <code>T</code> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> is not a specialization of <code>propagate_const</code>.</div>
+<div class="t-li1"><span class="t-li">4)</span> Copy assignment operator is explicitly deleted. <code>propagate_const</code> is non-copyable.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> another <code>propagate_const</code> object to move from
+</td></tr>
+<tr class="t-par">
+<td> pu
+</td>
+<td> -
+</td>
+<td> another <code>propagate_const</code> object of a different specialization to move from
+</td></tr>
+<tr class="t-par">
+<td> u
+</td>
+<td> -
+</td>
+<td> another object to assign to the contained pointer
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value"> Return value </span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>.
+</p>
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/propagate_const/operator%3D&amp;oldid=155163</code></footer>
+</main>
+</body>
+</html>

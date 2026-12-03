@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::make_any</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>make_any</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/any.html" title="cpp/header/any">&lt;any&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<a href="../any.html"><span class="kw1078">std::<span class="me2">any</span></span></a> make_any<span class="br0">(</span> Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<a href="../any.html"><span class="kw1078">std::<span class="me2">any</span></span></a> make_any<span class="br0">(</span> <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> il, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs an <code>any</code> object containing an object of type <code>T</code>, passing the provided arguments to <code>T</code>'s constructor.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <a href="../any.html"><span class="kw1078">std::<span class="me2">any</span></span></a><span class="br0">(</span><a href="../in_place.html"><span class="kw1090">std::<span class="me2">in_place_type</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>, <a href="../forward.html"><span class="kw1124">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span></span></span></div>
+<div class="t-li1"><span class="t-li">2)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <a href="../any.html"><span class="kw1078">std::<span class="me2">any</span></span></a><span class="br0">(</span><a href="../in_place.html"><span class="kw1090">std::<span class="me2">in_place_type</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>, il, <a href="../forward.html"><span class="kw1124">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span></span></span></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;any&gt;</span>
+<span class="co2">#include &lt;complex&gt;</span>
+<span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> a0 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">make_any</span><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">"Hello, std::any!<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> a1 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">make_any</span><span class="sy1">&lt;</span><a href="../../numeric/complex.html"><span class="kw1479">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;&gt;</span><span class="br0">(</span><span class="nu16">0.1</span>, <span class="nu16">2.3</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="any_cast.html"><span class="kw1079">std::<span class="me2">any_cast</span></span></a><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>a0<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="any_cast.html"><span class="kw1079">std::<span class="me2">any_cast</span></span></a><span class="sy1">&lt;</span><a href="../../numeric/complex.html"><span class="kw1479">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>a1<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> lambda <span class="sy1">=</span> <a href="../functional/function.html"><span class="kw1066">std::<span class="me2">function</span></span></a><span class="sy1">&lt;</span><span class="kw4">void</span><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="co1">// Put a lambda into std::any. Attempt #1 (failed).</span>
+    <a href="../any.html"><span class="kw1078">std::<span class="me2">any</span></span></a> a2 <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Lambda #1.<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a2.type() = <span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> a2.<span class="me1">type</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <span class="co1">// any_cast casts to &lt;void(void)&gt; but actual type is not</span>
+    <span class="co1">// a std::function..., but ~ main::{lambda()#1}, and it is</span>
+    <span class="co1">// unique for each lambda. So, this throws...</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <a href="any_cast.html"><span class="kw1079">std::<span class="me2">any_cast</span></span></a><span class="sy1">&lt;</span>lambda<span class="sy1">&gt;</span><span class="br0">(</span>a2<span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><a href="bad_any_cast.html"><span class="kw1080">std::<span class="me2">bad_any_cast</span></span></a> <span class="kw4">const</span><span class="sy3">&amp;</span> ex<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> ex.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="co1">// Put a lambda into std::any. Attempt #2 (successful).</span>
+    <span class="kw4">auto</span> a3 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">make_any</span><span class="sy1">&lt;</span>lambda<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Lambda #2.<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a3.type() = <span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> a3.<span class="me1">type</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="any_cast.html"><span class="kw1079">std::<span class="me2">any_cast</span></span></a><span class="sy1">&lt;</span>lambda<span class="sy1">&gt;</span><span class="br0">(</span>a3<span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Hello, std::any!
+(0.1,2.3)
+a2.type() = "Z4mainEUlvE_"
+bad any_cast
+a3.type() = "St8functionIFvvEE"
+Lambda #2.</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="any.html" title="cpp/utility/any/any"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs an <code>any</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="any_cast.html" title="cpp/utility/any/any cast"> <span class="t-lines"><span>any_cast</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  type-safe access to the contained object <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/any/make_any&amp;oldid=150818</code></footer>
+</main>
+</body>
+</html>

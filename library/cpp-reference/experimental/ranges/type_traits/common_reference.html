@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::common_reference</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>common_reference</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/type_traits.html" title="cpp/header/experimental/ranges/type traits">&lt;experimental/ranges/type_traits&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">T</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> common_reference<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Determines the common reference type of the types <code>T...</code>, that is, the type to which all the types in <code>T...</code> can be converted or bound. If such a type exists (as determined according to the rules below), the member <code>type</code> names that type. Otherwise, there is no member <code>type</code>. The behavior is undefined if any of the types in <code>T...</code> is an incomplete type other than (possibly cv-qualified) <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span></span>.
+</p><p>When given reference types, <code>common_reference</code> attempts to find a reference type to which the supplied reference types can all be bound, but may return a non-reference type if it cannot find such a reference type.
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>T<span class="br0">)</span></span></span> is zero, there is no member <code>type</code>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>T<span class="br0">)</span></span></span> is one (i.e., <code>T...</code> contains only one type <code>T0</code>), the member <code>type</code> names the same type as <span class="t-c"><span class="mw-geshi cpp source-cpp">T0</span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>T<span class="br0">)</span></span></span> is two (i.e., <code>T...</code> contains two types <code>T1</code> and <code>T2</code>):
+<ul><li> If <code>T1</code> and <code>T2</code> are both reference types, and the <i>simple common reference type</i> <code>S</code> of <code>T1</code> and <code>T2</code> (as defined below) exists, then the member type <code>type</code> names <code>S</code>;
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">basic_common_reference<span class="sy1">&lt;</span>T1R, T2R, T1Q, T2Q<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span></span></span> exists, where <code>TiR</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><a href="../../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>Ti<span class="sy1">&gt;&gt;</span></span></span> and <code>TiQ</code> is an alias template such that <span class="t-c"><span class="mw-geshi cpp source-cpp">TiQ<span class="sy1">&lt;</span>TiR<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">Ti</span></span>, then the member type <code>type</code> names that type;
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="kw2">false</span><span class="sy4">?</span> val<span class="sy1">&lt;</span>T1<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy4">:</span> val<span class="sy1">&lt;</span>T2<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>, where <code>val</code> is a function template <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> T val<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>, denotes a valid type, then the member type <code>type</code> names that type;
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="common_type.html"><span class="kw2837">ranges::<span class="me2">common_type_t</span></span></a><span class="sy1">&lt;</span>T1, T2<span class="sy1">&gt;</span></span></span> is a valid type, then the member type <code>type</code> names that type;
+</li><li> Otherwise, there is no member type.
+</li></ul>
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>T<span class="br0">)</span></span></span> is greater than two (i.e., <code>T...</code> consists of the types <code>T1, T2, R...</code>), then if <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">common_reference_t</span><span class="sy1">&lt;</span>T1, T2<span class="sy1">&gt;</span></span></span> exists, the member <code>type</code> denotes <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">common_reference_t</span><span class="sy1">&lt;</span>ranges<span class="sy4">::</span><span class="me2">common_reference_t</span><span class="sy1">&lt;</span>T1, T2<span class="sy1">&gt;</span>, R...<span class="sy1">&gt;</span></span></span> if such a type exists. In all other cases, there is no member <code>type</code>.
+</li></ul>
+<p>The <i>simple common reference type</i> of two reference types <code>T1</code> and <code>T2</code> is defined as follows:
+</p>
+<ul><li> If <code>T1</code> is <code><i>cv1</i> X &amp;</code> and <code>T2</code> is <code><i>cv2</i> Y &amp;</code> (i.e., both are lvalue reference types): their simple common reference type is <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="kw2">false</span><span class="sy4">?</span> <a href="../../../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>cv12 X <span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy4">:</span> <a href="../../../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>cv12 Y <span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>, where <i>cv12</i> is the union of <i>cv1</i> and <i>cv2</i>, if that type exists and is a reference type.
+</li><li> If <code>T1</code> and <code>T2</code> are both rvalue reference types: if the simple common reference type of <code>T1 &amp;</code> and <code>T2 &amp;</code> (determined according to the previous bullet) exists, then let <code>C</code> denote that type's corresponding rvalue reference type. If <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/is_convertible.html"><span class="kw597">std::<span class="me2">is_convertible</span></span></a><span class="sy1">&lt;</span>T1, C<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/is_convertible.html"><span class="kw597">std::<span class="me2">is_convertible</span></span></a><span class="sy1">&lt;</span>T2, C<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> are both <code>true</code>, then the simple common reference type of <code>T1</code> and <code>T2</code> is <code>C</code>.
+</li><li> Otherwise, one of the two types must be an lvalue reference type <code>A &amp;</code> and the other must be an rvalue reference type <code>B &amp;&amp;</code> (<code>A</code> and <code>B</code> might be cv-qualified). Let <code>D</code> denote the simple common reference type of <span class="t-c"><span class="mw-geshi cpp source-cpp">A <span class="sy3">&amp;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">B <span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>, if any. If <span class="t-c"><span class="mw-geshi cpp source-cpp">D</span></span> exists and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/is_convertible.html"><span class="kw597">std::<span class="me2">is_convertible</span></span></a><span class="sy1">&lt;</span>B <span class="sy3">&amp;&amp;</span>, D<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <code>true</code>, then the simple common reference type is <code>D</code>.
+</li><li> Otherwise, there's no simple common reference type.
+</li></ul>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Name
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>type</code>
+</td>
+<td> the common reference type for all <code>T...</code>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Helper_types">Helper types</span></h3>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">T</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> common_reference_t <span class="sy1">=</span> <span class="kw1">typename</span> common_reference<span class="sy1">&lt;</span>T...<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U, <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span><span class="sy1">&gt;</span> <span class="kw1">class</span> TQual, <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span><span class="sy1">&gt;</span> <span class="kw1">class</span> UQual <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> basic_common_reference <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class template <code>basic_common_reference</code> is a customization point that allows users to influence the result of <code>common_reference</code> for user-defined types (typically proxy references). The primary template is empty.
+</p>
+<h3><span class="mw-headline" id="Specializations">Specializations</span></h3>
+<p>A program may specialize <code>basic_common_reference&lt;T, U, TQual, UQual&gt;</code> on the first two parameters <code>T</code> and <code>U</code> if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>T, <a href="../../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>U, <a href="../../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;&gt;</span></span></span> are both true and at least one of them depends on a program-defined type.
+</p><p>If such a specialization has a member named <code>type</code>, it must be a public and unambiguous member type that names a type to which both <span class="t-c"><span class="mw-geshi cpp source-cpp">TQual<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">UQual<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> are convertible. Additionally, <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">basic_common_reference</span><span class="sy1">&lt;</span>T, U, TQual, UQual<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">basic_common_reference</span><span class="sy1">&lt;</span>U, T, UQual, TQual<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span></span></span> must denote the same type.
+</p><p>A program may not specialize <code>basic_common_reference</code> on the third or fourth parameters, nor may it specialize <code>common_reference</code> itself. A program that adds specializations in violation of these rules has undefined behavior.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete </td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../../types/common_type.html" title="cpp/types/common type"> <span class="t-lines"><span>common_type</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   determines the common type of a group of types  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="common_type.html" title="cpp/experimental/ranges/type traits/common type"> <span class="t-lines"><span>common_type</span></span></a></div></div>
+</td>
+<td>  determine the common type of a set of types <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../concepts/CommonReference.html" title="cpp/experimental/ranges/concepts/CommonReference"> <span class="t-lines"><span>CommonReference</span></span></a></div></div>
+</td>
+<td>  specifies that two types share a common reference type <br> <span class="t-mark">(concept)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/type_traits/common_reference&amp;oldid=159307</code></footer>
+</main>
+</body>
+</html>

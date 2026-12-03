@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>syscall/js · js_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>syscall/js · js_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build js &amp;&amp; wasm
+
+// To run these tests:
+//
+// - Install Node
+// - Add /path/to/go/lib/wasm to your $PATH (so that &quot;go test&quot; can find
+//   &quot;go_js_wasm_exec&quot;).
+// - GOOS=js GOARCH=wasm go test
+//
+// See -exec in &quot;go help test&quot;, and &quot;go help run&quot; for details.
+
+package js_test
+
+import (
+	&quot;fmt&quot;
+	&quot;math&quot;
+	&quot;runtime&quot;
+	&quot;syscall/js&quot;
+	&quot;testing&quot;
+)
+
+var dummys = js.Global().Call(&quot;eval&quot;, `({
+	someBool: true,
+	someString: &quot;abc\u1234&quot;,
+	someInt: 42,
+	someFloat: 42.123,
+	someArray: [41, 42, 43],
+	someDate: new Date(),
+	add: function(a, b) {
+		return a + b;
+	},
+	zero: 0,
+	stringZero: &quot;0&quot;,
+	NaN: NaN,
+	emptyObj: {},
+	emptyArray: [],
+	Infinity: Infinity,
+	NegInfinity: -Infinity,
+	objNumber0: new Number(0),
+	objBooleanFalse: new Boolean(false),
+})`)
+
+//go:wasmimport _gotest add
+func testAdd(uint32, uint32) uint32
+
+func TestWasmImport(t *testing.T) {
+	a := uint32(3)
+	b := uint32(5)
+	want := a + b
+	if got := testAdd(a, b); got != want {
+		t.Errorf(&quot;got %v, want %v&quot;, got, want)
+	}
+}
+
+// testCallExport is imported from host (wasm_exec.js), which calls testExport.
+//
+//go:wasmimport _gotest callExport
+func testCallExport(a int32, b int64) int64
+
+//go:wasmexport testExport
+func testExport(a int32, b int64) int64 {
+	testExportCalled = true
+	// test stack growth
+	growStack(1000)
+	// force a goroutine switch
+	ch := make(chan int64)
+	go func() {
+		ch &lt;- int64(a)
+		ch &lt;- b
+	}()
+	return &lt;-ch + &lt;-ch
+}
+
+//go:wasmexport testExport0
+func testExport0() { // no arg or result (see issue 69584)
+	runtime.GC()
+}
+
+var testExportCalled bool
+
+func growStack(n int64) {
+	if n &gt; 0 {
+		growStack(n - 1)
+	}
+}
+
+func TestWasmExport(t *testing.T) {
+	testExportCalled = false
+	a := int32(123)
+	b := int64(456)
+	want := int64(a) + b
+	if got := testCallExport(a, b); got != want {
+		t.Errorf(&quot;got %v, want %v&quot;, got, want)
+	}
+	if !testExportCalled {
+		t.Error(&quot;testExport not called&quot;)
+	}
+}
+
+func TestBool(t *testing.T) {
+	want := true
+	o := dummys.Get(&quot;someBool&quot;)
+	if got := o.Bool(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	dummys.Set(&quot;otherBool&quot;, want)
+	if got := dummys.Get(&quot;otherBool&quot;).Bool(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if !dummys.Get(&quot;someBool&quot;).Equal(dummys.Get(&quot;someBool&quot;)) {
+		t.Errorf(&quot;same value not equal&quot;)
+	}
+}
+
+func TestString(t *testing.T) {
+	want := &quot;abc\u1234&quot;
+	o := dummys.Get(&quot;someString&quot;)
+	if got := o.String(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	dummys.Set(&quot;otherString&quot;, want)
+	if got := dummys.Get(&quot;otherString&quot;).String(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if !dummys.Get(&quot;someString&quot;).Equal(dummys.Get(&quot;someString&quot;)) {
+		t.Errorf(&quot;same value not equal&quot;)
+	}
+
+	if got, want := js.Undefined().String(), &quot;&lt;undefined&gt;&quot;; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got, want := js.Null().String(), &quot;&lt;null&gt;&quot;; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got, want := js.ValueOf(true).String(), &quot;&lt;boolean: true&gt;&quot;; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got, want := js.ValueOf(42.5).String(), &quot;&lt;number: 42.5&gt;&quot;; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got, want := js.Global().Call(&quot;Symbol&quot;).String(), &quot;&lt;symbol&gt;&quot;; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got, want := js.Global().String(), &quot;&lt;object&gt;&quot;; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got, want := js.Global().Get(&quot;setTimeout&quot;).String(), &quot;&lt;function&gt;&quot;; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+}
+
+func TestInt(t *testing.T) {
+	want := 42
+	o := dummys.Get(&quot;someInt&quot;)
+	if got := o.Int(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	dummys.Set(&quot;otherInt&quot;, want)
+	if got := dummys.Get(&quot;otherInt&quot;).Int(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if !dummys.Get(&quot;someInt&quot;).Equal(dummys.Get(&quot;someInt&quot;)) {
+		t.Errorf(&quot;same value not equal&quot;)
+	}
+	if got := dummys.Get(&quot;zero&quot;).Int(); got != 0 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 0)
+	}
+}
+
+func TestIntConversion(t *testing.T) {
+	testIntConversion(t, 0)
+	testIntConversion(t, 1)
+	testIntConversion(t, -1)
+	testIntConversion(t, 1&lt;&lt;20)
+	testIntConversion(t, -1&lt;&lt;20)
+	testIntConversion(t, 1&lt;&lt;40)
+	testIntConversion(t, -1&lt;&lt;40)
+	testIntConversion(t, 1&lt;&lt;60)
+	testIntConversion(t, -1&lt;&lt;60)
+}
+
+func testIntConversion(t *testing.T, want int) {
+	if got := js.ValueOf(want).Int(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+}
+
+func TestFloat(t *testing.T) {
+	want := 42.123
+	o := dummys.Get(&quot;someFloat&quot;)
+	if got := o.Float(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	dummys.Set(&quot;otherFloat&quot;, want)
+	if got := dummys.Get(&quot;otherFloat&quot;).Float(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if !dummys.Get(&quot;someFloat&quot;).Equal(dummys.Get(&quot;someFloat&quot;)) {
+		t.Errorf(&quot;same value not equal&quot;)
+	}
+}
+
+func TestObject(t *testing.T) {
+	if !dummys.Get(&quot;someArray&quot;).Equal(dummys.Get(&quot;someArray&quot;)) {
+		t.Errorf(&quot;same value not equal&quot;)
+	}
+
+	// An object and its prototype should not be equal.
+	proto := js.Global().Get(&quot;Object&quot;).Get(&quot;prototype&quot;)
+	o := js.Global().Call(&quot;eval&quot;, &quot;new Object()&quot;)
+	if proto.Equal(o) {
+		t.Errorf(&quot;object equals to its prototype&quot;)
+	}
+}
+
+func TestFrozenObject(t *testing.T) {
+	o := js.Global().Call(&quot;eval&quot;, &quot;(function () { let o = new Object(); o.field = 5; Object.freeze(o); return o; })()&quot;)
+	want := 5
+	if got := o.Get(&quot;field&quot;).Int(); want != got {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+}
+
+func TestEqual(t *testing.T) {
+	if !dummys.Get(&quot;someFloat&quot;).Equal(dummys.Get(&quot;someFloat&quot;)) {
+		t.Errorf(&quot;same float is not equal&quot;)
+	}
+	if !dummys.Get(&quot;emptyObj&quot;).Equal(dummys.Get(&quot;emptyObj&quot;)) {
+		t.Errorf(&quot;same object is not equal&quot;)
+	}
+	if dummys.Get(&quot;someFloat&quot;).Equal(dummys.Get(&quot;someInt&quot;)) {
+		t.Errorf(&quot;different values are not unequal&quot;)
+	}
+}
+
+func TestNaN(t *testing.T) {
+	if !dummys.Get(&quot;NaN&quot;).IsNaN() {
+		t.Errorf(&quot;JS NaN is not NaN&quot;)
+	}
+	if !js.ValueOf(math.NaN()).IsNaN() {
+		t.Errorf(&quot;Go NaN is not NaN&quot;)
+	}
+	if dummys.Get(&quot;NaN&quot;).Equal(dummys.Get(&quot;NaN&quot;)) {
+		t.Errorf(&quot;NaN is equal to NaN&quot;)
+	}
+}
+
+func TestUndefined(t *testing.T) {
+	if !js.Undefined().IsUndefined() {
+		t.Errorf(&quot;undefined is not undefined&quot;)
+	}
+	if !js.Undefined().Equal(js.Undefined()) {
+		t.Errorf(&quot;undefined is not equal to undefined&quot;)
+	}
+	if dummys.IsUndefined() {
+		t.Errorf(&quot;object is undefined&quot;)
+	}
+	if js.Undefined().IsNull() {
+		t.Errorf(&quot;undefined is null&quot;)
+	}
+	if dummys.Set(&quot;test&quot;, js.Undefined()); !dummys.Get(&quot;test&quot;).IsUndefined() {
+		t.Errorf(&quot;could not set undefined&quot;)
+	}
+}
+
+func TestNull(t *testing.T) {
+	if !js.Null().IsNull() {
+		t.Errorf(&quot;null is not null&quot;)
+	}
+	if !js.Null().Equal(js.Null()) {
+		t.Errorf(&quot;null is not equal to null&quot;)
+	}
+	if dummys.IsNull() {
+		t.Errorf(&quot;object is null&quot;)
+	}
+	if js.Null().IsUndefined() {
+		t.Errorf(&quot;null is undefined&quot;)
+	}
+	if dummys.Set(&quot;test&quot;, js.Null()); !dummys.Get(&quot;test&quot;).IsNull() {
+		t.Errorf(&quot;could not set null&quot;)
+	}
+	if dummys.Set(&quot;test&quot;, nil); !dummys.Get(&quot;test&quot;).IsNull() {
+		t.Errorf(&quot;could not set nil&quot;)
+	}
+}
+
+func TestLength(t *testing.T) {
+	if got := dummys.Get(&quot;someArray&quot;).Length(); got != 3 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 3)
+	}
+}
+
+func TestGet(t *testing.T) {
+	// positive cases get tested per type
+
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).Get(&quot;badField&quot;)
+	})
+}
+
+func TestSet(t *testing.T) {
+	// positive cases get tested per type
+
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).Set(&quot;badField&quot;, 42)
+	})
+}
+
+func TestDelete(t *testing.T) {
+	dummys.Set(&quot;test&quot;, 42)
+	dummys.Delete(&quot;test&quot;)
+	if dummys.Call(&quot;hasOwnProperty&quot;, &quot;test&quot;).Bool() {
+		t.Errorf(&quot;property still exists&quot;)
+	}
+
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).Delete(&quot;badField&quot;)
+	})
+}
+
+func TestIndex(t *testing.T) {
+	if got := dummys.Get(&quot;someArray&quot;).Index(1).Int(); got != 42 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 42)
+	}
+
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).Index(1)
+	})
+}
+
+func TestSetIndex(t *testing.T) {
+	dummys.Get(&quot;someArray&quot;).SetIndex(2, 99)
+	if got := dummys.Get(&quot;someArray&quot;).Index(2).Int(); got != 99 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 99)
+	}
+
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).SetIndex(2, 99)
+	})
+}
+
+func TestCall(t *testing.T) {
+	var i int64 = 40
+	if got := dummys.Call(&quot;add&quot;, i, 2).Int(); got != 42 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 42)
+	}
+	if got := dummys.Call(&quot;add&quot;, js.Global().Call(&quot;eval&quot;, &quot;40&quot;), 2).Int(); got != 42 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 42)
+	}
+
+	expectPanic(t, func() {
+		dummys.Call(&quot;zero&quot;)
+	})
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).Call(&quot;badMethod&quot;)
+	})
+}
+
+func TestInvoke(t *testing.T) {
+	var i int64 = 40
+	if got := dummys.Get(&quot;add&quot;).Invoke(i, 2).Int(); got != 42 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 42)
+	}
+
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).Invoke()
+	})
+}
+
+func TestNew(t *testing.T) {
+	if got := js.Global().Get(&quot;Array&quot;).New(42).Length(); got != 42 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 42)
+	}
+
+	expectValueError(t, func() {
+		dummys.Get(&quot;zero&quot;).New()
+	})
+}
+
+func TestInstanceOf(t *testing.T) {
+	someArray := js.Global().Get(&quot;Array&quot;).New()
+	if got, want := someArray.InstanceOf(js.Global().Get(&quot;Array&quot;)), true; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got, want := someArray.InstanceOf(js.Global().Get(&quot;Function&quot;)), false; got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+}
+
+func TestType(t *testing.T) {
+	if got, want := js.Undefined().Type(), js.TypeUndefined; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.Null().Type(), js.TypeNull; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.ValueOf(true).Type(), js.TypeBoolean; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.ValueOf(0).Type(), js.TypeNumber; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.ValueOf(42).Type(), js.TypeNumber; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.ValueOf(&quot;test&quot;).Type(), js.TypeString; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.Global().Get(&quot;Symbol&quot;).Invoke(&quot;test&quot;).Type(), js.TypeSymbol; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.Global().Get(&quot;Array&quot;).New().Type(), js.TypeObject; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+	if got, want := js.Global().Get(&quot;Array&quot;).Type(), js.TypeFunction; got != want {
+		t.Errorf(&quot;got %s, want %s&quot;, got, want)
+	}
+}
+
+type object = map[string]any
+type array = []any
+
+func TestValueOf(t *testing.T) {
+	a := js.ValueOf(array{0, array{0, 42, 0}, 0})
+	if got := a.Index(1).Index(1).Int(); got != 42 {
+		t.Errorf(&quot;got %v, want %v&quot;, got, 42)
+	}
+
+	o := js.ValueOf(object{&quot;x&quot;: object{&quot;y&quot;: 42}})
+	if got := o.Get(&quot;x&quot;).Get(&quot;y&quot;).Int(); got != 42 {
+		t.Errorf(&quot;got %v, want %v&quot;, got, 42)
+	}
+}
+
+func TestZeroValue(t *testing.T) {
+	var v js.Value
+	if !v.IsUndefined() {
+		t.Error(&quot;zero js.Value is not js.Undefined()&quot;)
+	}
+}
+
+func TestFuncOf(t *testing.T) {
+	c := make(chan struct{})
+	cb := js.FuncOf(func(this js.Value, args []js.Value) any {
+		if got := args[0].Int(); got != 42 {
+			t.Errorf(&quot;got %#v, want %#v&quot;, got, 42)
+		}
+		c &lt;- struct{}{}
+		return nil
+	})
+	defer cb.Release()
+	js.Global().Call(&quot;setTimeout&quot;, cb, 0, 42)
+	&lt;-c
+}
+
+func TestInvokeFunction(t *testing.T) {
+	called := false
+	cb := js.FuncOf(func(this js.Value, args []js.Value) any {
+		cb2 := js.FuncOf(func(this js.Value, args []js.Value) any {
+			called = true
+			return 42
+		})
+		defer cb2.Release()
+		return cb2.Invoke()
+	})
+	defer cb.Release()
+	if got := cb.Invoke().Int(); got != 42 {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, 42)
+	}
+	if !called {
+		t.Error(&quot;function not called&quot;)
+	}
+}
+
+func TestInterleavedFunctions(t *testing.T) {
+	c1 := make(chan struct{})
+	c2 := make(chan struct{})
+
+	js.Global().Get(&quot;setTimeout&quot;).Invoke(js.FuncOf(func(this js.Value, args []js.Value) any {
+		c1 &lt;- struct{}{}
+		&lt;-c2
+		return nil
+	}), 0)
+
+	&lt;-c1
+	c2 &lt;- struct{}{}
+	// this goroutine is running, but the callback of setTimeout did not return yet, invoke another function now
+	f := js.FuncOf(func(this js.Value, args []js.Value) any {
+		return nil
+	})
+	f.Invoke()
+}
+
+func ExampleFuncOf() {
+	var cb js.Func
+	cb = js.FuncOf(func(this js.Value, args []js.Value) any {
+		fmt.Println(&quot;button clicked&quot;)
+		cb.Release() // release the function if the button will not be clicked again
+		return nil
+	})
+	js.Global().Get(&quot;document&quot;).Call(&quot;getElementById&quot;, &quot;myButton&quot;).Call(&quot;addEventListener&quot;, &quot;click&quot;, cb)
+}
+
+// See
+// - https://developer.mozilla.org/en-US/docs/Glossary/Truthy
+// - https://stackoverflow.com/questions/19839952/all-falsey-values-in-javascript/19839953#19839953
+// - http://www.ecma-international.org/ecma-262/5.1/#sec-9.2
+func TestTruthy(t *testing.T) {
+	want := true
+	for _, key := range []string{
+		&quot;someBool&quot;, &quot;someString&quot;, &quot;someInt&quot;, &quot;someFloat&quot;, &quot;someArray&quot;, &quot;someDate&quot;,
+		&quot;stringZero&quot;, // &quot;0&quot; is truthy
+		&quot;add&quot;,        // functions are truthy
+		&quot;emptyObj&quot;, &quot;emptyArray&quot;, &quot;Infinity&quot;, &quot;NegInfinity&quot;,
+		// All objects are truthy, even if they&#x27;re Number(0) or Boolean(false).
+		&quot;objNumber0&quot;, &quot;objBooleanFalse&quot;,
+	} {
+		if got := dummys.Get(key).Truthy(); got != want {
+			t.Errorf(&quot;%s: got %#v, want %#v&quot;, key, got, want)
+		}
+	}
+
+	want = false
+	if got := dummys.Get(&quot;zero&quot;).Truthy(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got := dummys.Get(&quot;NaN&quot;).Truthy(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got := js.ValueOf(&quot;&quot;).Truthy(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got := js.Null().Truthy(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+	if got := js.Undefined().Truthy(); got != want {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, want)
+	}
+}
+
+func expectValueError(t *testing.T, fn func()) {
+	defer func() {
+		err := recover()
+		if _, ok := err.(*js.ValueError); !ok {
+			t.Errorf(&quot;expected *js.ValueError, got %T&quot;, err)
+		}
+	}()
+	fn()
+}
+
+func expectPanic(t *testing.T, fn func()) {
+	defer func() {
+		err := recover()
+		if err == nil {
+			t.Errorf(&quot;expected panic&quot;)
+		}
+	}()
+	fn()
+}
+
+var copyTests = []struct {
+	srcLen  int
+	dstLen  int
+	copyLen int
+}{
+	{5, 3, 3},
+	{3, 5, 3},
+	{0, 0, 0},
+}
+
+func TestCopyBytesToGo(t *testing.T) {
+	for _, tt := range copyTests {
+		t.Run(fmt.Sprintf(&quot;%d-to-%d&quot;, tt.srcLen, tt.dstLen), func(t *testing.T) {
+			src := js.Global().Get(&quot;Uint8Array&quot;).New(tt.srcLen)
+			if tt.srcLen &gt;= 2 {
+				src.SetIndex(1, 42)
+			}
+			dst := make([]byte, tt.dstLen)
+
+			if got, want := js.CopyBytesToGo(dst, src), tt.copyLen; got != want {
+				t.Errorf(&quot;copied %d, want %d&quot;, got, want)
+			}
+			if tt.dstLen &gt;= 2 {
+				if got, want := int(dst[1]), 42; got != want {
+					t.Errorf(&quot;got %d, want %d&quot;, got, want)
+				}
+			}
+		})
+	}
+}
+
+func TestCopyBytesToJS(t *testing.T) {
+	for _, tt := range copyTests {
+		t.Run(fmt.Sprintf(&quot;%d-to-%d&quot;, tt.srcLen, tt.dstLen), func(t *testing.T) {
+			src := make([]byte, tt.srcLen)
+			if tt.srcLen &gt;= 2 {
+				src[1] = 42
+			}
+			dst := js.Global().Get(&quot;Uint8Array&quot;).New(tt.dstLen)
+
+			if got, want := js.CopyBytesToJS(dst, src), tt.copyLen; got != want {
+				t.Errorf(&quot;copied %d, want %d&quot;, got, want)
+			}
+			if tt.dstLen &gt;= 2 {
+				if got, want := dst.Index(1).Int(), 42; got != want {
+					t.Errorf(&quot;got %d, want %d&quot;, got, want)
+				}
+			}
+		})
+	}
+}
+
+func TestGarbageCollection(t *testing.T) {
+	before := js.JSGo.Get(&quot;_values&quot;).Length()
+	for i := 0; i &lt; 1000; i++ {
+		_ = js.Global().Get(&quot;Object&quot;).New().Call(&quot;toString&quot;).String()
+		runtime.GC()
+	}
+	after := js.JSGo.Get(&quot;_values&quot;).Length()
+	if after-before &gt; 500 {
+		t.Errorf(&quot;garbage collection ineffective&quot;)
+	}
+}
+
+// This table is used for allocation tests. We expect a specific allocation
+// behavior to be seen, depending on the number of arguments applied to various
+// JavaScript functions.
+// Note: All JavaScript functions return a JavaScript array, which will cause
+// one allocation to be created to track the Value.gcPtr for the Value finalizer.
+var allocTests = []struct {
+	argLen   int // The number of arguments to use for the syscall
+	expected int // The expected number of allocations
+}{
+	// For less than or equal to 16 arguments, we expect 1 allocation:
+	// - makeValue new(ref)
+	{0, 1},
+	{2, 1},
+	{15, 1},
+	{16, 1},
+	// For greater than 16 arguments, we expect 3 allocation:
+	// - makeValue: new(ref)
+	// - makeArgSlices: argVals = make([]Value, size)
+	// - makeArgSlices: argRefs = make([]ref, size)
+	{17, 3},
+	{32, 3},
+	{42, 3},
+}
+
+// TestCallAllocations ensures the correct allocation profile for Value.Call
+func TestCallAllocations(t *testing.T) {
+	for _, test := range allocTests {
+		args := make([]any, test.argLen)
+
+		tmpArray := js.Global().Get(&quot;Array&quot;).New(0)
+		numAllocs := testing.AllocsPerRun(100, func() {
+			tmpArray.Call(&quot;concat&quot;, args...)
+		})
+
+		if numAllocs != float64(test.expected) {
+			t.Errorf(&quot;got numAllocs %#v, want %#v&quot;, numAllocs, test.expected)
+		}
+	}
+}
+
+// TestInvokeAllocations ensures the correct allocation profile for Value.Invoke
+func TestInvokeAllocations(t *testing.T) {
+	for _, test := range allocTests {
+		args := make([]any, test.argLen)
+
+		tmpArray := js.Global().Get(&quot;Array&quot;).New(0)
+		concatFunc := tmpArray.Get(&quot;concat&quot;).Call(&quot;bind&quot;, tmpArray)
+		numAllocs := testing.AllocsPerRun(100, func() {
+			concatFunc.Invoke(args...)
+		})
+
+		if numAllocs != float64(test.expected) {
+			t.Errorf(&quot;got numAllocs %#v, want %#v&quot;, numAllocs, test.expected)
+		}
+	}
+}
+
+// TestNewAllocations ensures the correct allocation profile for Value.New
+func TestNewAllocations(t *testing.T) {
+	arrayConstructor := js.Global().Get(&quot;Array&quot;)
+
+	for _, test := range allocTests {
+		args := make([]any, test.argLen)
+
+		numAllocs := testing.AllocsPerRun(100, func() {
+			arrayConstructor.New(args...)
+		})
+
+		if numAllocs != float64(test.expected) {
+			t.Errorf(&quot;got numAllocs %#v, want %#v&quot;, numAllocs, test.expected)
+		}
+	}
+}
+
+// BenchmarkDOM is a simple benchmark which emulates a webapp making DOM operations.
+// It creates a div, and sets its id. Then searches by that id and sets some data.
+// Finally it removes that div.
+func BenchmarkDOM(b *testing.B) {
+	document := js.Global().Get(&quot;document&quot;)
+	if document.IsUndefined() {
+		b.Skip(&quot;Not a browser environment. Skipping.&quot;)
+	}
+	const data = &quot;someString&quot;
+	for i := 0; i &lt; b.N; i++ {
+		div := document.Call(&quot;createElement&quot;, &quot;div&quot;)
+		div.Call(&quot;setAttribute&quot;, &quot;id&quot;, &quot;myDiv&quot;)
+		document.Get(&quot;body&quot;).Call(&quot;appendChild&quot;, div)
+		myDiv := document.Call(&quot;getElementById&quot;, &quot;myDiv&quot;)
+		myDiv.Set(&quot;innerHTML&quot;, data)
+
+		if got, want := myDiv.Get(&quot;innerHTML&quot;).String(), data; got != want {
+			b.Errorf(&quot;got %s, want %s&quot;, got, want)
+		}
+		document.Get(&quot;body&quot;).Call(&quot;removeChild&quot;, div)
+	}
+}
+
+func TestGlobal(t *testing.T) {
+	ident := js.FuncOf(func(this js.Value, args []js.Value) any {
+		return args[0]
+	})
+	defer ident.Release()
+
+	if got := ident.Invoke(js.Global()); !got.Equal(js.Global()) {
+		t.Errorf(&quot;got %#v, want %#v&quot;, got, js.Global())
+	}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

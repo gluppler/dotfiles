@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>image/draw · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>image/draw · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package draw_test
+
+import (
+	&quot;fmt&quot;
+	&quot;image&quot;
+	&quot;image/color&quot;
+	&quot;image/draw&quot;
+	&quot;math&quot;
+)
+
+func ExampleDrawer_floydSteinberg() {
+	const width = 130
+	const height = 50
+
+	im := image.NewGray(image.Rectangle{Max: image.Point{X: width, Y: height}})
+	for x := 0; x &lt; width; x++ {
+		for y := 0; y &lt; height; y++ {
+			dist := math.Sqrt(math.Pow(float64(x-width/2), 2)/3+math.Pow(float64(y-height/2), 2)) / (height / 1.5) * 255
+			var gray uint8
+			if dist &gt; 255 {
+				gray = 255
+			} else {
+				gray = uint8(dist)
+			}
+			im.SetGray(x, y, color.Gray{Y: 255 - gray})
+		}
+	}
+	pi := image.NewPaletted(im.Bounds(), []color.Color{
+		color.Gray{Y: 255},
+		color.Gray{Y: 160},
+		color.Gray{Y: 70},
+		color.Gray{Y: 35},
+		color.Gray{Y: 0},
+	})
+
+	draw.FloydSteinberg.Draw(pi, im.Bounds(), im, image.Point{})
+	shade := []string{&quot; &quot;, &quot;░&quot;, &quot;▒&quot;, &quot;▓&quot;, &quot;█&quot;}
+	for i, p := range pi.Pix {
+		fmt.Print(shade[p])
+		if (i+1)%width == 0 {
+			fmt.Print(&quot;\n&quot;)
+		}
+	}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

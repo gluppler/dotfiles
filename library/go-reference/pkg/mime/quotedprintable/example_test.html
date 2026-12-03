@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>mime/quotedprintable · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>mime/quotedprintable · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package quotedprintable_test
+
+import (
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;mime/quotedprintable&quot;
+	&quot;os&quot;
+	&quot;strings&quot;
+)
+
+func ExampleNewReader() {
+	for _, s := range []string{
+		`=48=65=6C=6C=6F=2C=20=47=6F=70=68=65=72=73=21`,
+		`invalid escape: &lt;b style=&quot;font-size: 200%&quot;&gt;hello&lt;/b&gt;`,
+		&quot;Hello, Gophers! This symbol will be unescaped: =3D and this will be written in =\r\none line.&quot;,
+	} {
+		b, err := io.ReadAll(quotedprintable.NewReader(strings.NewReader(s)))
+		fmt.Printf(&quot;%s %v\n&quot;, b, err)
+	}
+	// Output:
+	// Hello, Gophers! &lt;nil&gt;
+	// invalid escape: &lt;b style=&quot;font-size: 200%&quot;&gt;hello&lt;/b&gt; &lt;nil&gt;
+	// Hello, Gophers! This symbol will be unescaped: = and this will be written in one line. &lt;nil&gt;
+}
+
+func ExampleNewWriter() {
+	w := quotedprintable.NewWriter(os.Stdout)
+	w.Write([]byte(&quot;These symbols will be escaped: = \t&quot;))
+	w.Close()
+
+	// Output:
+	// These symbols will be escaped: =3D =09
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

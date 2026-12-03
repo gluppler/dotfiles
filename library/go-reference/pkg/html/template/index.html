@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>html/template</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>html/template</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li><li><a href="examplefiles_test.html">examplefiles_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#HTMLEscape">HTMLEscape</a></li><li><a href="#HTMLEscapeString">HTMLEscapeString</a></li><li><a href="#HTMLEscaper">HTMLEscaper</a></li><li><a href="#IsTrue">IsTrue</a></li><li><a href="#JSEscape">JSEscape</a></li><li><a href="#JSEscapeString">JSEscapeString</a></li><li><a href="#JSEscaper">JSEscaper</a></li><li><a href="#URLQueryEscaper">URLQueryEscaper</a></li><li><a href="#CSS">CSS</a></li><li><a href="#Error">Error</a></li><li><a href="#Error.Error">Error.Error</a></li><li><a href="#ErrorCode">ErrorCode</a></li><li><a href="#FuncMap">FuncMap</a></li><li><a href="#HTML">HTML</a></li><li><a href="#HTMLAttr">HTMLAttr</a></li><li><a href="#JS">JS</a></li><li><a href="#JSStr">JSStr</a></li><li><a href="#Srcset">Srcset</a></li><li><a href="#Template">Template</a></li><li><a href="#Must">Must</a></li><li><a href="#New">New</a></li><li><a href="#ParseFS">ParseFS</a></li><li><a href="#ParseFiles">ParseFiles</a></li><li><a href="#ParseGlob">ParseGlob</a></li><li><a href="#Template.AddParseTree">Template.AddParseTree</a></li><li><a href="#Template.Clone">Template.Clone</a></li><li><a href="#Template.DefinedTemplates">Template.DefinedTemplates</a></li><li><a href="#Template.Delims">Template.Delims</a></li><li><a href="#Template.Execute">Template.Execute</a></li><li><a href="#Template.ExecuteTemplate">Template.ExecuteTemplate</a></li><li><a href="#Template.Funcs">Template.Funcs</a></li><li><a href="#Template.Lookup">Template.Lookup</a></li><li><a href="#Template.Name">Template.Name</a></li><li><a href="#Template.New">Template.New</a></li><li><a href="#Template.Option">Template.Option</a></li><li><a href="#Template.Parse">Template.Parse</a></li><li><a href="#Template.ParseFS">Template.ParseFS</a></li><li><a href="#Template.ParseFiles">Template.ParseFiles</a></li><li><a href="#Template.ParseGlob">Template.ParseGlob</a></li><li><a href="#Template.Templates">Template.Templates</a></li><li><a href="#URL">URL</a></li></ul></details><pre>package template // import &quot;html/template&quot;
+
+Package template (html/template) implements data-driven templates for generating
+HTML output safe against code injection. It provides the same interface as
+text/template and should be used instead of text/template whenever the output is
+HTML.
+
+The documentation here focuses on the security features of the package. For
+information about how to program the templates themselves, see the documentation
+for text/template.
+
+# Introduction
+
+This package wraps text/template so you can share its template API to parse and
+execute HTML templates safely.
+
+    tmpl, err := template.New(&quot;name&quot;).Parse(...)
+    // Error checking elided
+    err = tmpl.Execute(out, data)
+
+If successful, tmpl will now be injection-safe. Otherwise, err is an error
+defined in the docs for ErrorCode.
+
+HTML templates treat data values as plain text which should be encoded so
+they can be safely embedded in an HTML document. The escaping is contextual,
+so actions can appear within JavaScript, CSS, and URI contexts.
+
+Comments are stripped from output, except for those passed in via the HTML, CSS,
+and JS types for their respective contexts.
+
+The security model used by this package assumes that template authors are
+trusted, while Execute&#x27;s data parameter is not. More details are provided below.
+
+Example
+
+    import &quot;text/template&quot;
+    ...
+    t, err := template.New(&quot;foo&quot;).Parse(`{{define &quot;T&quot;}}Hello, {{.}}!{{end}}`)
+    err = t.ExecuteTemplate(out, &quot;T&quot;, &quot;&lt;script&gt;alert(&#x27;you have been pwned&#x27;)&lt;/script&gt;&quot;)
+
+produces
+
+    Hello, &lt;script&gt;alert(&#x27;you have been pwned&#x27;)&lt;/script&gt;!
+
+but the contextual autoescaping in html/template
+
+    import &quot;html/template&quot;
+    ...
+    t, err := template.New(&quot;foo&quot;).Parse(`{{define &quot;T&quot;}}Hello, {{.}}!{{end}}`)
+    err = t.ExecuteTemplate(out, &quot;T&quot;, &quot;&lt;script&gt;alert(&#x27;you have been pwned&#x27;)&lt;/script&gt;&quot;)
+
+produces safe, escaped HTML output
+
+    Hello, &amp;lt;script&amp;gt;alert(&amp;#39;you have been pwned&amp;#39;)&amp;lt;/script&amp;gt;!
+
+# Contexts
+
+This package understands HTML, CSS, JavaScript, and URIs. It adds sanitizing
+functions to each simple action pipeline, so given the excerpt
+
+    &lt;a href=&quot;/search?q={{.}}&quot;&gt;{{.}}&lt;/a&gt;
+
+At parse time each {{.}} is overwritten to add escaping functions as necessary.
+In this case it becomes
+
+    &lt;a href=&quot;/search?q={{. | urlescaper | attrescaper}}&quot;&gt;{{. | htmlescaper}}&lt;/a&gt;
+
+where urlescaper, attrescaper, and htmlescaper are aliases for internal escaping
+functions.
+
+For these internal escaping functions, if an action pipeline evaluates to a nil
+interface value, it is treated as though it were an empty string.
+
+# Namespaced and data- attributes
+
+Attributes with a namespace are treated as if they had no namespace. Given the
+excerpt
+
+    &lt;a my:href=&quot;{{.}}&quot;&gt;&lt;/a&gt;
+
+At parse time the attribute will be treated as if it were just &quot;href&quot;. So at
+parse time the template becomes:
+
+    &lt;a my:href=&quot;{{. | urlescaper | attrescaper}}&quot;&gt;&lt;/a&gt;
+
+Similarly to attributes with namespaces, attributes with a &quot;data-&quot; prefix are
+treated as if they had no &quot;data-&quot; prefix. So given
+
+    &lt;a data-href=&quot;{{.}}&quot;&gt;&lt;/a&gt;
+
+At parse time this becomes
+
+    &lt;a data-href=&quot;{{. | urlescaper | attrescaper}}&quot;&gt;&lt;/a&gt;
+
+If an attribute has both a namespace and a &quot;data-&quot; prefix, only the namespace
+will be removed when determining the context. For example
+
+    &lt;a my:data-href=&quot;{{.}}&quot;&gt;&lt;/a&gt;
+
+This is handled as if &quot;my:data-href&quot; was just &quot;data-href&quot; and not &quot;href&quot; as it
+would be if the &quot;data-&quot; prefix were to be ignored too. Thus at parse time this
+becomes just
+
+    &lt;a my:data-href=&quot;{{. | attrescaper}}&quot;&gt;&lt;/a&gt;
+
+As a special case, attributes with the namespace &quot;xmlns&quot; are always treated as
+containing URLs. Given the excerpts
+
+    &lt;a xmlns:title=&quot;{{.}}&quot;&gt;&lt;/a&gt;
+    &lt;a xmlns:href=&quot;{{.}}&quot;&gt;&lt;/a&gt;
+    &lt;a xmlns:onclick=&quot;{{.}}&quot;&gt;&lt;/a&gt;
+
+At parse time they become:
+
+    &lt;a xmlns:title=&quot;{{. | urlescaper | attrescaper}}&quot;&gt;&lt;/a&gt;
+    &lt;a xmlns:href=&quot;{{. | urlescaper | attrescaper}}&quot;&gt;&lt;/a&gt;
+    &lt;a xmlns:onclick=&quot;{{. | urlescaper | attrescaper}}&quot;&gt;&lt;/a&gt;
+
+# Errors
+
+See the documentation of ErrorCode for details.
+
+# A fuller picture
+
+The rest of this package comment may be skipped on first reading; it includes
+details necessary to understand escaping contexts and error messages. Most users
+will not need to understand these details.
+
+# Contexts
+
+Assuming {{.}} is `O&#x27;Reilly: How are &lt;i&gt;you&lt;/i&gt;?`, the table below shows how
+{{.}} appears when used in the context to the left.
+
+    Context                          {{.}} After
+    {{.}}                            O&#x27;Reilly: How are &amp;lt;i&amp;gt;you&amp;lt;/i&amp;gt;?
+    &lt;a title=&#x27;{{.}}&#x27;&gt;                O&amp;#39;Reilly: How are you?
+    &lt;a href=&quot;/{{.}}&quot;&gt;                O&amp;#39;Reilly: How are %3ci%3eyou%3c/i%3e?
+    &lt;a href=&quot;?q={{.}}&quot;&gt;              O&amp;#39;Reilly%3a%20How%20are%3ci%3e...%3f
+    &lt;a onx=&#x27;f(&quot;{{.}}&quot;)&#x27;&gt;             O\x27Reilly: How are \x3ci\x3eyou...?
+    &lt;a onx=&#x27;f({{.}})&#x27;&gt;               &quot;O\x27Reilly: How are \x3ci\x3eyou...?&quot;
+    &lt;a onx=&#x27;pattern = /{{.}}/;&#x27;&gt;     O\x27Reilly: How are \x3ci\x3eyou...\x3f
+
+If used in an unsafe context, then the value might be filtered out:
+
+    Context                          {{.}} After
+    &lt;a href=&quot;{{.}}&quot;&gt;                 #ZgotmplZ
+
+since &quot;O&#x27;Reilly:&quot; is not an allowed protocol like &quot;http:&quot;.
+
+If {{.}} is the innocuous word, `left`, then it can appear more widely,
+
+    Context                              {{.}} After
+    {{.}}                                left
+    &lt;a title=&#x27;{{.}}&#x27;&gt;                    left
+    &lt;a href=&#x27;{{.}}&#x27;&gt;                     left
+    &lt;a href=&#x27;/{{.}}&#x27;&gt;                    left
+    &lt;a href=&#x27;?dir={{.}}&#x27;&gt;                left
+    &lt;a style=&quot;border-{{.}}: 4px&quot;&gt;        left
+    &lt;a style=&quot;align: {{.}}&quot;&gt;             left
+    &lt;a style=&quot;background: &#x27;{{.}}&#x27;&gt;       left
+    &lt;a style=&quot;background: url(&#x27;{{.}}&#x27;)&gt;  left
+    &lt;style&gt;p.{{.}} {color:red}&lt;/style&gt;   left
+
+Non-string values can be used in JavaScript contexts. If {{.}} is
+
+    struct{A,B string}{ &quot;foo&quot;, &quot;bar&quot; }
+
+in the escaped template
+
+    &lt;script&gt;var pair = {{.}};&lt;/script&gt;
+
+then the template output is
+
+    &lt;script&gt;var pair = {&quot;A&quot;: &quot;foo&quot;, &quot;B&quot;: &quot;bar&quot;};&lt;/script&gt;
+
+See package json to understand how non-string content is marshaled for embedding
+in JavaScript contexts.
+
+# Typed Strings
+
+By default, this package assumes that all pipelines produce a plain text string.
+It adds escaping pipeline stages necessary to correctly and safely embed that
+plain text string in the appropriate context.
+
+When a data value is not plain text, you can make sure it is not over-escaped by
+marking it with its type.
+
+Types HTML, JS, URL, and others from content.go can carry safe content that is
+exempted from escaping.
+
+The template
+
+    Hello, {{.}}!
+
+can be invoked with
+
+    tmpl.Execute(out, template.HTML(`&lt;b&gt;World&lt;/b&gt;`))
+
+to produce
+
+    Hello, &lt;b&gt;World&lt;/b&gt;!
+
+instead of the
+
+    Hello, &amp;lt;b&amp;gt;World&amp;lt;b&amp;gt;!
+
+that would have been produced if {{.}} was a regular string.
+
+# Security Model
+
+https://web.archive.org/web/20160501113828/http://js-quasis-libraries-and-repl.googlecode.com/svn/trunk/safetemplate.html#problem_definition
+defines &quot;safe&quot; as used by this package.
+
+This package assumes that template authors are trusted, that Execute&#x27;s data
+parameter is not, and seeks to preserve the properties below in the face of
+untrusted data:
+
+Structure Preservation Property: &quot;... when a template author writes an HTML tag
+in a safe templating language, the browser will interpret the corresponding
+portion of the output as a tag regardless of the values of untrusted data,
+and similarly for other structures such as attribute boundaries and JS and CSS
+string boundaries.&quot;
+
+Code Effect Property: &quot;... only code specified by the template author should run
+as a result of injecting the template output into a page and all code specified
+by the template author should run as a result of the same.&quot;
+
+Least Surprise Property: &quot;A developer (or code reviewer) familiar with HTML,
+CSS, and JavaScript, who knows that contextual autoescaping happens should be
+able to look at a {{.}} and correctly infer what sanitization happens.&quot;
+
+Previously, ECMAScript 6 template literal were disabled by default,
+and could be enabled with the GODEBUG=jstmpllitinterp=1 environment variable.
+Template literals are now supported by default, and setting jstmpllitinterp has
+no effect.
+
+FUNCTIONS
+
+<span id="HTMLEscape">func HTMLEscape(w io.Writer, b []byte)</span>
+    HTMLEscape writes to w the escaped HTML equivalent of the plain text data b.
+
+<span id="HTMLEscapeString">func HTMLEscapeString(s string) string</span>
+    HTMLEscapeString returns the escaped HTML equivalent of the plain text data
+    s.
+
+<span id="HTMLEscaper">func HTMLEscaper(args ...any) string</span>
+    HTMLEscaper returns the escaped HTML equivalent of the textual
+    representation of its arguments.
+
+<span id="IsTrue">func IsTrue(val any) (truth, ok bool)</span>
+    IsTrue reports whether the value is &#x27;true&#x27;, in the sense of not the zero of
+    its type, and whether the value has a meaningful truth value. This is the
+    definition of truth used by if and other such actions.
+
+<span id="JSEscape">func JSEscape(w io.Writer, b []byte)</span>
+    JSEscape writes to w the escaped JavaScript equivalent of the plain text
+    data b.
+
+<span id="JSEscapeString">func JSEscapeString(s string) string</span>
+    JSEscapeString returns the escaped JavaScript equivalent of the plain text
+    data s.
+
+<span id="JSEscaper">func JSEscaper(args ...any) string</span>
+    JSEscaper returns the escaped JavaScript equivalent of the textual
+    representation of its arguments.
+
+<span id="URLQueryEscaper">func URLQueryEscaper(args ...any) string</span>
+    URLQueryEscaper returns the escaped value of the textual representation of
+    its arguments in a form suitable for embedding in a URL query.
+
+
+TYPES
+
+<span id="CSS">type CSS string</span>
+    CSS encapsulates known safe content that matches any of:
+     1. The CSS3 stylesheet production, such as `p { color: purple }`.
+     2. The CSS3 rule production, such as `a[href=~&quot;https:&quot;].foo#bar`.
+     3. CSS3 declaration productions, such as `color: red; margin: 2px`.
+     4. The CSS3 value production, such as `rgba(0, 0, 255, 127)`.
+
+    See https://www.w3.org/TR/css3-syntax/#parsing and
+    https://web.archive.org/web/20090211114933/http://w3.org/TR/css3-syntax#style
+
+    Use of this type presents a security risk: the encapsulated content should
+    come from a trusted source, as it will be included verbatim in the template
+    output.
+
+<span id="Error">type Error struct {</span>
+	// ErrorCode describes the kind of error.
+	ErrorCode ErrorCode
+	// Node is the node that caused the problem, if known.
+	// If not nil, it overrides Name and Line.
+	Node parse.Node
+	// Name is the name of the template in which the error was encountered.
+	Name string
+	// Line is the line number of the error in the template source or 0.
+	Line int
+	// Description is a human-readable description of the problem.
+	Description string
+}
+    Error describes a problem encountered during template Escaping.
+
+<span id="Error.Error">func (e *Error) Error() string</span>
+
+<span id="ErrorCode">type ErrorCode int</span>
+    ErrorCode is a code for a kind of error.
+
+const (
+	// OK indicates the lack of an error.
+	OK ErrorCode = iota
+
+	// ErrAmbigContext: &quot;... appears in an ambiguous context within a URL&quot;
+	// Example:
+	//   &lt;a href=&quot;
+	//      {{if .C}}
+	//        /path/
+	//      {{else}}
+	//        /search?q=
+	//      {{end}}
+	//      {{.X}}
+	//   &quot;&gt;
+	// Discussion:
+	//   {{.X}} is in an ambiguous URL context since, depending on {{.C}},
+	//  it may be either a URL suffix or a query parameter.
+	//   Moving {{.X}} into the condition removes the ambiguity:
+	//   &lt;a href=&quot;{{if .C}}/path/{{.X}}{{else}}/search?q={{.X}}&quot;&gt;
+	ErrAmbigContext
+
+	// ErrBadHTML: &quot;expected space, attr name, or end of tag, but got ...&quot;,
+	//   &quot;... in unquoted attr&quot;, &quot;... in attribute name&quot;
+	// Example:
+	//   &lt;a href = /search?q=foo&gt;
+	//   &lt;href=foo&gt;
+	//   &lt;form na&lt;e=...&gt;
+	//   &lt;option selected&lt;
+	// Discussion:
+	//   This is often due to a typo in an HTML element, but some runes
+	//   are banned in tag names, attribute names, and unquoted attribute
+	//   values because they can tickle parser ambiguities.
+	//   Quoting all attributes is the best policy.
+	ErrBadHTML
+
+	// ErrBranchEnd: &quot;{{if}} branches end in different contexts&quot;
+	// Examples:
+	//   {{if .C}}&lt;a href=&quot;{{end}}{{.X}}
+	//   &lt;script {{with .T}}type=&quot;{{.}}&quot;{{end}}&gt;
+	// Discussion:
+	//   Package html/template statically examines each path through an
+	//   {{if}}, {{range}}, or {{with}} to escape any following pipelines.
+	//   The first example is ambiguous since {{.X}} might be an HTML text node,
+	//   or a URL prefix in an HTML attribute. The context of {{.X}} is
+	//   used to figure out how to escape it, but that context depends on
+	//   the run-time value of {{.C}} which is not statically known.
+	//   The second example is ambiguous as the script type attribute
+	//   can change the type of escaping needed for the script contents.
+	//
+	//   The problem is usually something like missing quotes or angle
+	//   brackets, or can be avoided by refactoring to put the two contexts
+	//   into different branches of an if, range or with. If the problem
+	//   is in a {{range}} over a collection that should never be empty,
+	//   adding a dummy {{else}} can help.
+	ErrBranchEnd
+
+	// ErrEndContext: &quot;... ends in a non-text context: ...&quot;
+	// Examples:
+	//   &lt;div
+	//   &lt;div title=&quot;no close quote&gt;
+	//   &lt;script&gt;f()
+	// Discussion:
+	//   Executed templates should produce a DocumentFragment of HTML.
+	//   Templates that end without closing tags will trigger this error.
+	//   Templates that should not be used in an HTML context or that
+	//   produce incomplete Fragments should not be executed directly.
+	//
+	//   {{define &quot;main&quot;}} &lt;script&gt;{{template &quot;helper&quot;}}&lt;/script&gt; {{end}}
+	//   {{define &quot;helper&quot;}} document.write(&#x27; &lt;div title=&quot; &#x27;) {{end}}
+	//
+	//   &quot;helper&quot; does not produce a valid document fragment, so should
+	//   not be Executed directly.
+	ErrEndContext
+
+	// ErrNoSuchTemplate: &quot;no such template ...&quot;
+	// Examples:
+	//   {{define &quot;main&quot;}}&lt;div {{template &quot;attrs&quot;}}&gt;{{end}}
+	//   {{define &quot;attrs&quot;}}href=&quot;{{.URL}}&quot;{{end}}
+	// Discussion:
+	//   Package html/template looks through template calls to compute the
+	//   context.
+	//   Here the {{.URL}} in &quot;attrs&quot; must be treated as a URL when called
+	//   from &quot;main&quot;, but you will get this error if &quot;attrs&quot; is not defined
+	//   when &quot;main&quot; is parsed.
+	ErrNoSuchTemplate
+
+	// ErrOutputContext: &quot;cannot compute output context for template ...&quot;
+	// Examples:
+	//   {{define &quot;t&quot;}}{{if .T}}{{template &quot;t&quot; .T}}{{end}}{{.H}}&quot;,{{end}}
+	// Discussion:
+	//   A recursive template does not end in the same context in which it
+	//   starts, and a reliable output context cannot be computed.
+	//   Look for typos in the named template.
+	//   If the template should not be called in the named start context,
+	//   look for calls to that template in unexpected contexts.
+	//   Maybe refactor recursive templates to not be recursive.
+	ErrOutputContext
+
+	// ErrPartialCharset: &quot;unfinished JS regexp charset in ...&quot;
+	// Example:
+	//     &lt;script&gt;var pattern = /foo[{{.Chars}}]/&lt;/script&gt;
+	// Discussion:
+	//   Package html/template does not support interpolation into regular
+	//   expression literal character sets.
+	ErrPartialCharset
+
+	// ErrPartialEscape: &quot;unfinished escape sequence in ...&quot;
+	// Example:
+	//   &lt;script&gt;alert(&quot;\{{.X}}&quot;)&lt;/script&gt;
+	// Discussion:
+	//   Package html/template does not support actions following a
+	//   backslash.
+	//   This is usually an error and there are better solutions; for
+	//   example
+	//     &lt;script&gt;alert(&quot;{{.X}}&quot;)&lt;/script&gt;
+	//   should work, and if {{.X}} is a partial escape sequence such as
+	//   &quot;xA0&quot;, mark the whole sequence as safe content: JSStr(`\xA0`)
+	ErrPartialEscape
+
+	// ErrRangeLoopReentry: &quot;on range loop re-entry: ...&quot;
+	// Example:
+	//   &lt;script&gt;var x = [{{range .}}&#x27;{{.}},{{end}}]&lt;/script&gt;
+	// Discussion:
+	//   If an iteration through a range would cause it to end in a
+	//   different context than an earlier pass, there is no single context.
+	//   In the example, there is missing a quote, so it is not clear
+	//   whether {{.}} is meant to be inside a JS string or in a JS value
+	//   context. The second iteration would produce something like
+	//
+	//     &lt;script&gt;var x = [&#x27;firstValue,&#x27;secondValue]&lt;/script&gt;
+	ErrRangeLoopReentry
+
+	// ErrSlashAmbig: &#x27;/&#x27; could start a division or regexp.
+	// Example:
+	//   &lt;script&gt;
+	//     {{if .C}}var x = 1{{end}}
+	//     /-{{.N}}/i.test(x) ? doThis : doThat();
+	//   &lt;/script&gt;
+	// Discussion:
+	//   The example above could produce `var x = 1/-2/i.test(s)...`
+	//   in which the first &#x27;/&#x27; is a mathematical division operator or it
+	//   could produce `/-2/i.test(s)` in which the first &#x27;/&#x27; starts a
+	//   regexp literal.
+	//   Look for missing semicolons inside branches, and maybe add
+	//   parentheses to make it clear which interpretation you intend.
+	ErrSlashAmbig
+
+	// ErrPredefinedEscaper: &quot;predefined escaper ... disallowed in template&quot;
+	// Example:
+	//   &lt;div class={{. | html}}&gt;Hello&lt;div&gt;
+	// Discussion:
+	//   Package html/template already contextually escapes all pipelines to
+	//   produce HTML output safe against code injection. Manually escaping
+	//   pipeline output using the predefined escapers &quot;html&quot; or &quot;urlquery&quot; is
+	//   unnecessary, and may affect the correctness or safety of the escaped
+	//   pipeline output in Go 1.8 and earlier.
+	//
+	//   In most cases, such as the given example, this error can be resolved by
+	//   simply removing the predefined escaper from the pipeline and letting the
+	//   contextual autoescaper handle the escaping of the pipeline. In other
+	//   instances, where the predefined escaper occurs in the middle of a
+	//   pipeline where subsequent commands expect escaped input, e.g.
+	//     {{.X | html | makeALink}}
+	//   where makeALink does
+	//     return `&lt;a href=&quot;`+input+`&quot;&gt;link&lt;/a&gt;`
+	//   consider refactoring the surrounding template to make use of the
+	//   contextual autoescaper, i.e.
+	//     &lt;a href=&quot;{{.X}}&quot;&gt;link&lt;/a&gt;
+	//
+	//   To ease migration to Go 1.9 and beyond, &quot;html&quot; and &quot;urlquery&quot; will
+	//   continue to be allowed as the last command in a pipeline. However, if the
+	//   pipeline occurs in an unquoted attribute value context, &quot;html&quot; is
+	//   disallowed. Avoid using &quot;html&quot; and &quot;urlquery&quot; entirely in new templates.
+	ErrPredefinedEscaper
+
+	// ErrJSTemplate: &quot;... appears in a JS template literal&quot;
+	// Example:
+	//     &lt;script&gt;var tmpl = `{{.Interp}}`&lt;/script&gt;
+	// Discussion:
+	//   Package html/template does not support actions inside of JS template
+	//   literals.
+	//
+	// Deprecated: ErrJSTemplate is no longer returned when an action is present
+	// in a JS template literal. Actions inside of JS template literals are now
+	// escaped as expected.
+	ErrJSTemplate
+)
+    We define codes for each error that manifests while escaping templates,
+    but escaped templates may also fail at runtime.
+
+    Output: &quot;ZgotmplZ&quot; Example:
+
+        &lt;img src=&quot;{{.X}}&quot;&gt;
+        where {{.X}} evaluates to `javascript:...`
+
+    Discussion:
+
+        &quot;ZgotmplZ&quot; is a special value that indicates that unsafe content reached a
+        CSS or URL context at runtime. The output of the example will be
+          &lt;img src=&quot;#ZgotmplZ&quot;&gt;
+        If the data comes from a trusted source, use content types to exempt it
+        from filtering: URL(`javascript:...`).
+
+<span id="FuncMap">type FuncMap = template.FuncMap</span>
+
+<span id="HTML">type HTML string</span>
+    HTML encapsulates a known safe HTML document fragment. It should not be
+    used for HTML from a third-party, or HTML with unclosed tags or comments.
+    The outputs of a sound HTML sanitizer and a template escaped by this package
+    are fine for use with HTML.
+
+    Use of this type presents a security risk: the encapsulated content should
+    come from a trusted source, as it will be included verbatim in the template
+    output.
+
+<span id="HTMLAttr">type HTMLAttr string</span>
+    HTMLAttr encapsulates an HTML attribute from a trusted source, for example,
+    ` dir=&quot;ltr&quot;`.
+
+    Use of this type presents a security risk: the encapsulated content should
+    come from a trusted source, as it will be included verbatim in the template
+    output.
+
+<span id="JS">type JS string</span>
+    JS encapsulates a known safe EcmaScript5 Expression, for example,
+    `(x + y * z())`. Template authors are responsible for ensuring that typed
+    expressions do not break the intended precedence and that there is no
+    statement/expression ambiguity as when passing an expression like &quot;{ foo:
+    bar() }\n[&#x27;foo&#x27;]()&quot;, which is both a valid Expression and a valid Program
+    with a very different meaning.
+
+    Use of this type presents a security risk: the encapsulated content should
+    come from a trusted source, as it will be included verbatim in the template
+    output.
+
+    Using JS to include valid but untrusted JSON is not safe. A safe alternative
+    is to parse the JSON with json.Unmarshal and then pass the resultant
+    object into the template, where it will be converted to sanitized JSON when
+    presented in a JavaScript context.
+
+<span id="JSStr">type JSStr string</span>
+    JSStr encapsulates a sequence of characters meant to be embedded between
+    quotes in a JavaScript expression. The string must match a series of
+    StringCharacters:
+
+        StringCharacter :: SourceCharacter but not `\` or LineTerminator
+                         | EscapeSequence
+
+    Note that LineContinuations are not allowed. JSStr(&quot;foo\\nbar&quot;) is fine,
+    but JSStr(&quot;foo\\\nbar&quot;) is not.
+
+    Use of this type presents a security risk: the encapsulated content should
+    come from a trusted source, as it will be included verbatim in the template
+    output.
+
+<span id="Srcset">type Srcset string</span>
+    Srcset encapsulates a known safe srcset attribute (see
+    https://w3c.github.io/html/semantics-embedded-content.html#element-attrdef-img-srcset).
+
+    Use of this type presents a security risk: the encapsulated content should
+    come from a trusted source, as it will be included verbatim in the template
+    output.
+
+<span id="Template">type Template struct {</span>
+
+	// The underlying template&#x27;s parse tree, updated to be HTML-safe
+	// after the first execution.
+	Tree *parse.Tree
+	// Has unexported fields.
+}
+    Template is a specialized Template from &quot;text/template&quot; that produces a safe
+    HTML document fragment.
+
+<span id="Must">func Must(t *Template, err error) *Template</span>
+    Must is a helper that wraps a call to a function returning (*Template,
+    error) and panics if the error is non-nil. It is intended for use in
+    variable initializations such as
+
+        var t = template.Must(template.New(&quot;name&quot;).Parse(&quot;html&quot;))
+
+<span id="New">func New(name string) *Template</span>
+    New allocates a new HTML template with the given name.
+
+<span id="ParseFS">func ParseFS(fs fs.FS, patterns ...string) (*Template, error)</span>
+    ParseFS is like ParseFiles or ParseGlob but reads from the file system fs
+    instead of the host operating system&#x27;s file system. It accepts a list of
+    glob patterns. (Note that most file names serve as glob patterns matching
+    only themselves.)
+
+<span id="ParseFiles">func ParseFiles(filenames ...string) (*Template, error)</span>
+    ParseFiles creates a new Template and parses the template definitions from
+    the named files. The returned template&#x27;s name will have the (base) name
+    and (parsed) contents of the first file. There must be at least one file.
+    If an error occurs, parsing stops and the returned *Template is nil.
+
+    When parsing multiple files with the same name in different directories,
+    the last one mentioned will be the one that results. For instance,
+    ParseFiles(&quot;a/foo&quot;, &quot;b/foo&quot;) stores &quot;b/foo&quot; as the template named &quot;foo&quot;,
+    while &quot;a/foo&quot; is unavailable.
+
+<span id="ParseGlob">func ParseGlob(pattern string) (*Template, error)</span>
+    ParseGlob creates a new Template and parses the template definitions from
+    the files identified by the pattern. The files are matched according to the
+    semantics of filepath.Match, and the pattern must match at least one file.
+    The returned template will have the (base) name and (parsed) contents of
+    the first file matched by the pattern. ParseGlob is equivalent to calling
+    ParseFiles with the list of files matched by the pattern.
+
+    When parsing multiple files with the same name in different directories,
+    the last one mentioned will be the one that results.
+
+<span id="Template.AddParseTree">func (t *Template) AddParseTree(name string, tree *parse.Tree) (*Template, error)</span>
+    AddParseTree creates a new template with the name and parse tree and
+    associates it with t.
+
+    It returns an error if t or any associated template has already been
+    executed.
+
+<span id="Template.Clone">func (t *Template) Clone() (*Template, error)</span>
+    Clone returns a duplicate of the template, including all associated
+    templates. The actual representation is not copied, but the name space of
+    associated templates is, so further calls to Template.Parse in the copy will
+    add templates to the copy but not to the original. Template.Clone can be
+    used to prepare common templates and use them with variant definitions for
+    other templates by adding the variants after the clone is made.
+
+    It returns an error if t has already been executed.
+
+<span id="Template.DefinedTemplates">func (t *Template) DefinedTemplates() string</span>
+    DefinedTemplates returns a string listing the defined templates, prefixed
+    by the string &quot;; defined templates are: &quot;. If there are none, it returns the
+    empty string. Used to generate an error message.
+
+<span id="Template.Delims">func (t *Template) Delims(left, right string) *Template</span>
+    Delims sets the action delimiters to the specified strings, to be used
+    in subsequent calls to Template.Parse, ParseFiles, or ParseGlob. Nested
+    template definitions will inherit the settings. An empty delimiter stands
+    for the corresponding default: {{ or }}. The return value is the template,
+    so calls can be chained.
+
+<span id="Template.Execute">func (t *Template) Execute(wr io.Writer, data any) error</span>
+    Execute applies a parsed template to the specified data object, writing
+    the output to wr. If an error occurs executing the template or writing its
+    output, execution stops, but partial results may already have been written
+    to the output writer. A template may be executed safely in parallel,
+    although if parallel executions share a Writer the output may be
+    interleaved.
+
+<span id="Template.ExecuteTemplate">func (t *Template) ExecuteTemplate(wr io.Writer, name string, data any) error</span>
+    ExecuteTemplate applies the template associated with t that has the given
+    name to the specified data object and writes the output to wr. If an error
+    occurs executing the template or writing its output, execution stops,
+    but partial results may already have been written to the output writer. A
+    template may be executed safely in parallel, although if parallel executions
+    share a Writer the output may be interleaved.
+
+<span id="Template.Funcs">func (t *Template) Funcs(funcMap FuncMap) *Template</span>
+    Funcs adds the elements of the argument map to the template&#x27;s function map.
+    Any function used in the template must be added before the template is
+    parsed. Funcs may be called more than once, including after parsing (for
+    example, after Template.Clone), to replace a function of the same name;
+    the replacement is used when the template is executed. It panics if a value
+    in the map is not a function with appropriate return type. The return value
+    is the template, so calls can be chained.
+
+<span id="Template.Lookup">func (t *Template) Lookup(name string) *Template</span>
+    Lookup returns the template with the given name that is associated with t,
+    or nil if there is no such template.
+
+<span id="Template.Name">func (t *Template) Name() string</span>
+    Name returns the name of the template.
+
+<span id="Template.New">func (t *Template) New(name string) *Template</span>
+    New allocates a new HTML template associated with the given one and with the
+    same delimiters. The association, which is transitive, allows one template
+    to invoke another with a {{template}} action.
+
+    If a template with the given name already exists, the new HTML template will
+    replace it. The existing template will be reset and disassociated with t.
+
+<span id="Template.Option">func (t *Template) Option(opt ...string) *Template</span>
+    Option sets options for the template. Options are described by strings,
+    either a simple string or &quot;key=value&quot;. There can be at most one equals
+    sign in an option string. If the option string is unrecognized or otherwise
+    invalid, Option panics.
+
+    Known options:
+
+    missingkey: Control the behavior during execution if a map is indexed with a
+    key that is not present in the map.
+
+        &quot;missingkey=default&quot; or &quot;missingkey=invalid&quot;
+        	The default behavior: Do nothing and continue execution.
+        	If printed, the result of the index operation is the string
+        	&quot;&lt;no value&gt;&quot;.
+        &quot;missingkey=zero&quot;
+        	The operation returns the zero value for the map type&#x27;s element.
+        &quot;missingkey=error&quot;
+        	Execution stops immediately with an error.
+
+<span id="Template.Parse">func (t *Template) Parse(text string) (*Template, error)</span>
+    Parse parses text as a template body for t. Named template definitions
+    ({{define ...}} or {{block ...}} statements) in text define additional
+    templates associated with t and are removed from the definition of t itself.
+
+    Templates can be redefined in successive calls to Parse, before
+    the first use of Template.Execute on t or any associated template.
+    A template definition with a body containing only white space and comments
+    is considered empty and will not replace an existing template&#x27;s body. This
+    allows using Parse to add new named template definitions without overwriting
+    the main template body.
+
+<span id="Template.ParseFS">func (t *Template) ParseFS(fs fs.FS, patterns ...string) (*Template, error)</span>
+    ParseFS is like Template.ParseFiles or Template.ParseGlob but reads from
+    the file system fs instead of the host operating system&#x27;s file system.
+    It accepts a list of glob patterns. (Note that most file names serve as glob
+    patterns matching only themselves.)
+
+<span id="Template.ParseFiles">func (t *Template) ParseFiles(filenames ...string) (*Template, error)</span>
+    ParseFiles parses the named files and associates the resulting templates
+    with t. If an error occurs, parsing stops and the returned template is nil;
+    otherwise it is t. There must be at least one file.
+
+    When parsing multiple files with the same name in different directories,
+    the last one mentioned will be the one that results.
+
+    ParseFiles returns an error if t or any associated template has already been
+    executed.
+
+<span id="Template.ParseGlob">func (t *Template) ParseGlob(pattern string) (*Template, error)</span>
+    ParseGlob parses the template definitions in the files identified by the
+    pattern and associates the resulting templates with t. The files are matched
+    according to the semantics of filepath.Match, and the pattern must match
+    at least one file. ParseGlob is equivalent to calling t.ParseFiles with the
+    list of files matched by the pattern.
+
+    When parsing multiple files with the same name in different directories,
+    the last one mentioned will be the one that results.
+
+    ParseGlob returns an error if t or any associated template has already been
+    executed.
+
+<span id="Template.Templates">func (t *Template) Templates() []*Template</span>
+    Templates returns a slice of the templates associated with t, including t
+    itself.
+
+<span id="URL">type URL string</span>
+    URL encapsulates a known safe URL or URL substring (see RFC 3986). A URL
+    like `javascript:checkThatFormNotEditedBeforeLeavingPage()` from a trusted
+    source should go in the page, but by default dynamic `javascript:` URLs are
+    filtered out since they are a frequently exploited injection vector.
+
+    Use of this type presents a security risk: the encapsulated content should
+    come from a trusted source, as it will be included verbatim in the template
+    output.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

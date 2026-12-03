@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>EXIT_SUCCESS, EXIT_FAILURE</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>EXIT_SUCCESS, EXIT_FAILURE</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../program.html" title="c/program"><tt>&lt;stdlib.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="co2">#define EXIT_SUCCESS /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="co2">#define EXIT_FAILURE /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>EXIT_SUCCESS</code> and <code>EXIT_FAILURE</code> macros expand into integral constant expressions that can be used as arguments to the <span class="t-lc"><a href="exit.html" title="c/program/exit">exit</a></span> function (and, therefore, as the values to return from the <a href="../language/main_function.html" title="c/language/main function">main function</a>), and indicate program execution status.
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Constant
+</td>
+<td> Description
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>EXIT_SUCCESS</code>
+</td>
+<td> successful execution of a program
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>EXIT_FAILURE</code>
+</td>
+<td> unsuccessful execution of a program
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Both <code>EXIT_SUCCESS</code> and the value zero indicate successful program execution status (see <span class="t-lc"><a href="exit.html" title="c/program/exit">exit</a></span>), although it is not required that <code>EXIT_SUCCESS</code> equals zero.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/FILE.html"><span class="kw882">FILE</span></a><span class="sy2">*</span> fp <span class="sy1">=</span> <a href="../io/fopen.html"><span class="kw817">fopen</span></a><span class="br0">(</span><span class="st0">"data.txt"</span>, <span class="st0">"r"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>fp <span class="sy1">==</span> <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+       <a href="../io/fprintf.html"><span class="kw850">fprintf</span></a><span class="br0">(</span><a href="../io/std_streams.html"><span class="kw886">stderr</span></a>, <span class="st0">"fopen() failed in file %s at line #%d"</span>, __FILE__, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+       <a href="exit.html"><span class="kw488">exit</span></a><span class="br0">(</span>EXIT_FAILURE<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="coMULTI">/* Normal processing continues here. */</span>
+    <a href="../io/fclose.html"><span class="kw820">fclose</span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"Normal Return<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> EXIT_SUCCESS<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">fopen() failed in file main.cpp at line #9</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.22/3 General utilities &lt;stdlib.h&gt; (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.22/3 General utilities &lt;stdlib.h&gt; (p: 248)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.22/3 General utilities &lt;stdlib.h&gt; (p: 340)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.20/3 General utilities &lt;stdlib.h&gt; (p: 306)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.10 General utilities &lt;stdlib.h&gt;
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/utility/program/EXIT_status.html" title="cpp/utility/program/EXIT status">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>EXIT_SUCCESS</span>, <span>EXIT_FAILURE</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/program/EXIT_status&amp;oldid=178295</code></footer>
+</main>
+</body>
+</html>

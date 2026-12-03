@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>time</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>time</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../chrono.html" title="c/chrono"><tt>&lt;time.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><a href="time_t.html"><span class="kw523">time_t</span></a> time<span class="br0">(</span> <a href="time_t.html"><span class="kw523">time_t</span></a><span class="sy2">*</span> arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the current calendar time encoded as a <span class="t-lc"><a href="time_t.html" title="c/chrono/time t">time_t</a></span> object, and also stores it in the <span class="t-lc"><a href="time_t.html" title="c/chrono/time t">time_t</a></span> object pointed to by <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> (unless <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is a null pointer)
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> arg
+</td>
+<td> -
+</td>
+<td> pointer to a <span class="t-lc"><a href="time_t.html" title="c/chrono/time t">time_t</a></span> object where the time will be stored, or a null pointer
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Current calendar time encoded as <span class="t-lc"><a href="time_t.html" title="c/chrono/time t">time_t</a></span> object on success, <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><a href="time_t.html"><span class="kw523">time_t</span></a><span class="br0">)</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span></span></span> on error. If <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is not a null pointer, the return value is also stored in the object pointed to by  <span class="t-c"><span class="mw-geshi c source-c">arg</span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The encoding of calendar time in <span class="t-lc"><a href="time_t.html" title="c/chrono/time t">time_t</a></span> is unspecified, but most systems conform to <a rel="nofollow" class="external text" href="#source-1">POSIX specification</a> and return a value of integral type holding the number of seconds since <a rel="nofollow" class="external text" href="#source-2">the Epoch</a>. Implementations in which <span class="t-lc"><a href="time_t.html" title="c/chrono/time t">time_t</a></span> is a 32-bit signed integer (many historical implementations) fail in the year <a href="#source-3" class="extiw" title="enwiki:Year 2038 problem">2038</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdint.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;time.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="time_t.html"><span class="kw523">time_t</span></a> result <span class="sy1">=</span> time<span class="br0">(</span><a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>result <span class="sy3">!</span><span class="sy1">=</span> <span class="br0">(</span><a href="time_t.html"><span class="kw523">time_t</span></a><span class="br0">)</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"The current time is %s(%jd seconds since the Epoch)<span class="es1">\n</span>"</span>,
+               <a href="asctime.html"><span class="kw514">asctime</span></a><span class="br0">(</span><a href="gmtime.html"><span class="kw518">gmtime</span></a><span class="br0">(</span><span class="sy3">&amp;</span>result<span class="br0">)</span><span class="br0">)</span>, <span class="br0">(</span><a href="../types/integer.html"><span class="kw118">intmax_t</span></a><span class="br0">)</span>result<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">The current time is Fri Apr 24 15:05:25 2015
+(1429887925 seconds since the Epoch)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.27.2.4 The time function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.27.2.4 The time function (p: 286)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.27.2.4 The time function (p: 391)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.23.2.4 The time function (p: 341)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.12.2.4 The time function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="localtime.html" title="c/chrono/localtime"> <span class="t-lines"><span>localtime</span><span>localtime_r</span><span>localtime_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c23">(C23)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   converts time since epoch to calendar time expressed as local time <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="gmtime.html" title="c/chrono/gmtime"> <span class="t-lines"><span>gmtime</span><span>gmtime_r</span><span>gmtime_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c23">(C23)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   converts time since epoch to calendar time expressed as Coordinated Universal Time (UTC) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="timespec_get.html" title="c/chrono/timespec get"> <span class="t-lines"><span>timespec_get</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   returns the calendar time in seconds and nanoseconds based on a given time base  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/chrono/c/time.html" title="cpp/chrono/c/time">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>time</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9799919799/functions/time.html</code></li><li id="source-2"><code>https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html#tag_04_15</code></li><li id="source-3"><code>https://en.wikipedia.org/wiki/Year_2038_problem</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/chrono/time&amp;oldid=180264</code></footer>
+</main>
+</body>
+</html>

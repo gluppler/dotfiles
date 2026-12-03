@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>__STDC_ENDIAN_LITTLE__, __STDC_ENDIAN_BIG__, __STDC_ENDIAN_NATIVE__</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>__STDC_ENDIAN_LITTLE__, __STDC_ENDIAN_BIG__, __STDC_ENDIAN_NATIVE__</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../numeric.html#Bit_manipulation" title="c/numeric"><tt>&lt;stdbit.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define __STDC_ENDIAN_LITTLE__ /* implementation-defined */</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define __STDC_ENDIAN_BIG__    /* implementation-defined */</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define __STDC_ENDIAN_NATIVE__ /* implementation-defined */</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Indicates the <a href="#source-1" class="extiw" title="enwiki:Endianness">endianness</a> of all <a href="../../cpp-reference/language/type-id.html" title="cpp/language/type">scalar types</a>:
+</p>
+<ul><li> If all scalar types are little-endian, <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_NATIVE__</span></span> equals <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_LITTLE__</span></span>.
+</li><li> If all scalar types are big-endian, <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_NATIVE__</span></span> equals <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_BIG__</span></span>.
+</li><li> If the platform uses neither little-endian nor big-endian, <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_NATIVE__</span></span> equals neither <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_BIG__</span></span> nor <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_LITTLE__</span></span>.
+</li><li> The values of the integer constant expressions for <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_BIG__</span></span> and <span class="t-c"><span class="mw-geshi c source-c">__STDC_ENDIAN_LITTLE__</span></span> are not equal.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdbit.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">switch</span><span class="br0">(</span>__STDC_ENDIAN_NATIVE__<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">case</span> __STDC_ENDIAN_LITTLE__<span class="sy4">:</span>
+            <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"__STDC_ENDIAN_LITTLE__<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> __STDC_ENDIAN_BIG__<span class="sy4">:</span>
+            <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"__STDC_ENDIAN_BIG__<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">default</span><span class="sy4">:</span>
+            <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"mixed-endian<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">return</span> __STDC_ENDIAN_NATIVE__<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">mixed-endian</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/types/endian.html" title="cpp/types/endian">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>endian</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Endianness#Overview</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/bit/endian&amp;oldid=178957</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::unique_resource&lt;R, D&gt;::reset</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::unique_resource&lt;R, D&gt;::</span>reset</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-libfund_ts_3">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> reset<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-3 t-mark-ts">(library fundamentals TS v3)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_3">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RR <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> reset<span class="br0">(</span> RR<span class="sy3">&amp;&amp;</span> r <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-3 t-mark-ts">(library fundamentals TS v3)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Disposes the resource by calling the deleter with the underlying resource handle if the <code>unique_resource</code> owns it. The <code>unique_resource</code> does not own the resource after the call.</div>
+<div class="t-li1"><span class="t-li">2)</span> Replaces the resource by calling <span class="t-v">(1)</span> and then assigns the stored resource handle with <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>RR<span class="sy1">&gt;</span><span class="br0">(</span>r<span class="br0">)</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_assignable.html"><span class="kw556">std::<span class="me2">is_nothrow_assignable_v</span></span></a><span class="sy1">&lt;</span>RS, RR<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, otherwise <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/as_const.html"><span class="kw1129">std::<span class="me2">as_const</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span>, where <code>RS</code> is the type of stored resource handle. The <code>unique_resource</code> owns the resource after the call.</div>
+<div class="t-li1"><span class="t-li"></span> If copy-assignment of the store resource handle throws an exception, calls <span class="t-c"><span class="mw-geshi cpp source-cpp">del_<span class="br0">(</span>r<span class="br0">)</span></span></span>, where <code>del</code> is the deleter object.</div>
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if the selected assignment expression assigning the stored resource handle is well-formed.</div>
+<div class="t-li1"><span class="t-li"></span> The program is ill-formed if <span class="t-c"><span class="mw-geshi cpp source-cpp">del_<span class="br0">(</span>r<span class="br0">)</span></span></span> is ill-formed.</div>
+<div class="t-li1"><span class="t-li"></span> The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">del_<span class="br0">(</span>r<span class="br0">)</span></span></span> results in undefined behavior or throws an exception.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> resource handle for a new resource to manage
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">2)</span> Any exception thrown in assigning the stored resource handle.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The mechanism ensures no leaking of resources.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../memory/unique_ptr/reset.html" title="cpp/memory/unique ptr/reset"> <span class="t-lines"><span>reset</span></span></a></div></div>
+</td>
+<td>  replaces the managed object <br> <span class="t-mark">(public member function of <code>std::unique_ptr&lt;T,Deleter&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/unique_resource/reset&amp;oldid=156351</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>operator==, operator&lt;=&gt;(std::stacktrace_entry)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>operator==, operator&lt;=&gt;<small>(std::stacktrace_entry)</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span> <span class="kw4">const</span> stacktrace_entry<span class="sy3">&amp;</span> lhs,<br>
+                                  <span class="kw4">const</span> stacktrace_entry<span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <a href="../compare/strong_ordering.html"><span class="kw2678">std::<span class="me2">strong_ordering</span></span></a><br>
+    operator<span class="sy1">&lt;=&gt;</span><span class="br0">(</span> <span class="kw4">const</span> stacktrace_entry<span class="sy3">&amp;</span> lhs, <span class="kw4">const</span> stacktrace_entry<span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Compares <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> for equality. Two <code>stacktrace_entry</code> values are equal if and only if they represent the same stacktrace entry, or both of them are empty.</div>
+<div class="t-li1"><span class="t-li">2)</span> Gets the relative order between <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> in the unspecified strict total order over all <code>stacktrace_entry</code> values which is consistent with the equality relation established by <code>operator==</code>.</div>
+<p>These functions are not visible to ordinary <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">unqualified</a> or <a href="../../language/qualified_lookup.html" title="cpp/language/qualified lookup">qualified lookup</a>, and can only be found by <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> when std::stacktrace_entry is an associated class of the arguments.
+</p><p>The <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, and <code>!=</code> operators are <a href="../../language/operators.html#Comparison_operators" title="cpp/language/operators">synthesized</a> from <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> and <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span> respectively.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> lhs, rhs
+</td>
+<td> -
+</td>
+<td> <code>stacktrace_entry</code> values to compare
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if two <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> compare equal, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-lc">std::strong_ordering::equal</span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> compare equal.</div>
+<div class="t-li1"><span class="t-li"></span> Otherwise, <span class="t-lc">std::strong_ordering::less</span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> is ordered before <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> in the strict total order.</div>
+<div class="t-li1"><span class="t-li"></span> Otherwise, <span class="t-lc">std::strong_ordering::greater</span> (in which case <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> is ordered before <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> in the strict total order).</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/stacktrace_entry/operator_cmp&amp;oldid=160686</code></footer>
+</main>
+</body>
+</html>

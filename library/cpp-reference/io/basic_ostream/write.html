@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ostream&lt;CharT,Traits&gt;::write</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ostream&lt;CharT,Traits&gt;::</span>write</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">basic_ostream<span class="sy3">&amp;</span> write<span class="br0">(</span> <span class="kw4">const</span> char_type<span class="sy2">*</span> s, <a href="../streamsize.html"><span class="kw1821">std::<span class="me2">streamsize</span></span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Behaves as an <a href="../../named_req/UnformattedOutputFunction.html" title="cpp/named req/UnformattedOutputFunction"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UnformattedOutputFunction</span></a>. After constructing and checking the sentry object, outputs the characters from successive locations in the character array whose first element is pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>. Characters are inserted into the output sequence until one of the following occurs:
+</p>
+<ul><li> exactly <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> characters are inserted
+</li><li> inserting into the output sequence fails (in which case <span class="t-c"><span class="mw-geshi cpp source-cpp">setstate<span class="br0">(</span>badbit<span class="br0">)</span></span></span> is called).
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> pointer to the character string to write
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> number of characters to write
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-template-editlink" style="">
+</div><span class="t-lc"><a href="../ios_base/failure.html" title="cpp/io/ios base/failure">failure</a></span> if an error occurred (the error state flag is not <span class="t-lc"><a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate">goodbit</a></span>) and <span class="t-lc"><a href="../basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions">exceptions()</a></span> is set to throw for that state.
+<p>If an internal operation throws an exception, it is caught and <span class="t-lc"><a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate">badbit</a></span> is set. If <span class="t-lc"><a href="../basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions">exceptions()</a></span> is set for <code>badbit</code>, the exception is rethrown.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function is not overloaded for the types <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">signed</span> <span class="kw4">char</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">char</span></span></span>, unlike the formatted <a href="operator_ltlt2.html" title="cpp/io/basic ostream/operator ltlt2">operator&lt;&lt;</a>.
+</p><p>Also, unlike the formatted output functions, this function does not set the <span class="t-lc"><a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate">failbit</a></span> on failure.
+</p><p>When using a non-converting locale (the default locale is non-converting), the overrider of this function in <span class="t-lc"><a href="../basic_ofstream.html" title="cpp/io/basic ofstream">std::basic_ofstream</a></span> may be optimized for zero-copy bulk I/O (by means of overriding <span class="t-lc"><a href="../basic_streambuf/sputn.html" title="cpp/io/basic streambuf/sputn">std::streambuf::xsputn</a></span>).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>This function may be used to output object representations, i.e. binary output</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu12">0x41424344</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">write</span><span class="br0">(</span><span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>n<span class="br0">)</span>, sizeof n<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw4">char</span> c<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"This is sample text."</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">write</span><span class="br0">(</span>c, <span class="nu0">4</span><span class="br0">)</span>.<span class="me1">write</span><span class="br0">(</span><span class="st0">"!<span class="es1">\n</span>"</span>, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">DCBA
+This!</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="operator_ltlt2.html" title="cpp/io/basic ostream/operator ltlt2"> <span class="t-lines"><span>operator&lt;&lt;<span class="t-dsc-small">(std::basic_ostream)</span></span></span></a></div></div>
+</td>
+<td>  inserts character data or insert into rvalue stream <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="put.html" title="cpp/io/basic ostream/put"> <span class="t-lines"><span>put</span></span></a></div></div>
+</td>
+<td>  inserts a character <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ostream/write&amp;oldid=154113</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>cmd/distpack</title>
+<link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Go reference</a><a href="../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>cmd/distpack</h1>
+<details><summary>Declarations</summary><ul class="toc"><li><a href="#Archive">Archive</a></li><li><a href="#NewArchive">NewArchive</a></li><li><a href="#Archive.Add">Archive.Add</a></li><li><a href="#Archive.AddPrefix">Archive.AddPrefix</a></li><li><a href="#Archive.Clone">Archive.Clone</a></li><li><a href="#Archive.Filter">Archive.Filter</a></li><li><a href="#Archive.Remove">Archive.Remove</a></li><li><a href="#Archive.RenameGoMod">Archive.RenameGoMod</a></li><li><a href="#Archive.SetMode">Archive.SetMode</a></li><li><a href="#Archive.SetTime">Archive.SetTime</a></li><li><a href="#Archive.Sort">Archive.Sort</a></li><li><a href="#File">File</a></li><li><a href="#File.Info">File.Info</a></li></ul></details><pre>Distpack creates the tgz and zip files for a Go distribution. It writes into
+GOROOT/pkg/distpack:
+
+  - a binary distribution (tgz or zip) for the current GOOS and GOARCH
+  - a source distribution that is independent of GOOS/GOARCH
+  - the module mod, info, and zip files for a distribution in module form (as
+    used by GOTOOLCHAIN support in the go command).
+
+Distpack is typically invoked by the -distpack flag to make.bash.
+A cross-compiled distribution for goos/goarch can be built using:
+
+    GOOS=goos GOARCH=goarch ./make.bash -distpack
+
+To test that the module downloads are usable with the go command:
+
+    ./make.bash -distpack
+    mkdir -p /tmp/goproxy/golang.org/toolchain/
+    ln -sf $(pwd)/../pkg/distpack /tmp/goproxy/golang.org/toolchain/@v
+    GOPROXY=file:///tmp/goproxy GOTOOLCHAIN=$(sed 1q ../VERSION) gotip version
+
+gotip can be replaced with an older released Go version once there is one.
+It just can&#x27;t be the one make.bash built, because it knows it is already that
+version and will skip the download.
+
+TYPES
+
+<span id="Archive">type Archive struct {</span>
+	Files []File
+}
+    An Archive describes an archive to write: a collection of files. Directories
+    are implied by the files and not explicitly listed.
+
+<span id="NewArchive">func NewArchive(dir string) (*Archive, error)</span>
+    NewArchive returns a new Archive containing all the files in the directory
+    dir. The archive can be amended afterward using methods like Add and Filter.
+
+<span id="Archive.Add">func (a *Archive) Add(name, src string, info fs.FileInfo)</span>
+    Add adds a file with the given name and info to the archive. The content of
+    the file comes from the operating system file src. After a sequence of one
+    or more calls to Add, the caller should invoke Sort to re-sort the archive&#x27;s
+    files.
+
+<span id="Archive.AddPrefix">func (a *Archive) AddPrefix(prefix string)</span>
+    AddPrefix adds a prefix to all file names in the archive.
+
+<span id="Archive.Clone">func (a *Archive) Clone() *Archive</span>
+    Clone returns a copy of the Archive. Method calls like Add and Filter
+    invoked on the copy do not affect the original, nor do calls on the original
+    affect the copy.
+
+<span id="Archive.Filter">func (a *Archive) Filter(keep func(name string) bool)</span>
+    Filter removes files from the archive for which keep(name) returns false.
+
+<span id="Archive.Remove">func (a *Archive) Remove(patterns ...string)</span>
+    Remove removes files matching any of the patterns from the archive.
+    The patterns use the syntax of path.Match, with an extension of allowing
+    a leading **/ or trailing /**, which match any number of path elements
+    (including no path elements) before or after the main match.
+
+<span id="Archive.RenameGoMod">func (a *Archive) RenameGoMod()</span>
+    RenameGoMod renames the go.mod files in the archive to _go.mod, for use with
+    the module form, which cannot contain other go.mod files.
+
+<span id="Archive.SetMode">func (a *Archive) SetMode(mode func(name string, m fs.FileMode) fs.FileMode)</span>
+    SetMode changes the mode of every file in the archive to be mode(name, m),
+    where m is the file&#x27;s current mode.
+
+<span id="Archive.SetTime">func (a *Archive) SetTime(t time.Time)</span>
+    SetTime sets the modification time of all files in the archive to t.
+
+<span id="Archive.Sort">func (a *Archive) Sort()</span>
+    Sort sorts the files in the archive. It is only necessary to call Sort
+    after calling Add or RenameGoMod. NewArchive returns a sorted archive,
+    and the other methods preserve the sorting of the archive.
+
+<span id="File">type File struct {</span>
+	Name string    // name in archive
+	Time time.Time // modification time
+	Mode fs.FileMode
+	Size int64
+	Src  string // source file in OS file system
+}
+    A File describes a single file to write to an archive.
+
+<span id="File.Info">func (f *File) Info() fs.FileInfo</span>
+    Info returns a FileInfo about the file, for use with tar.FileInfoHeader and
+    zip.FileInfoHeader.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

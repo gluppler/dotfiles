@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::not_fn</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::</span>not_fn</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/experimental/functional.html" title="cpp/header/experimental/functional">&lt;experimental/functional&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F<span class="sy1">&gt;</span><br>
+<span class="coMULTI">/*unspecified*/</span> not_fn<span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Creates a forwarding call wrapper that returns the complement of the callable object it holds.
+</p>
+<h3><span class="mw-headline" id="Parameters"> Parameters </span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  f
+</td>
+<td> -
+</td>
+<td>  the object from which the <a href="../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> object held by the wrapper is constructed
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Let <code>FD</code> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span></span></span> and <code>fd</code> be an lvalue of type <code>FD</code> constructed from <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span></span></span>.
+</p><p><code>not_fn</code> returns a forwarding call wrapper <code>fn</code> of unspecified type such that <span class="t-c"><span class="mw-geshi cpp source-cpp">fn<span class="br0">(</span>a1, a2, ..., aN<span class="br0">)</span></span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>INVOKE<span class="br0">(</span>fd, a1, ..., aN<span class="br0">)</span></span></span>, where <code>INVOKE</code> is the operation described in <a href="../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a>.
+</p><p>The returned call wrapper is always <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>, and is <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a> if FD is <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>.
+</p>
+<h3><span class="mw-headline" id="Remarks"> Remarks </span></h3>
+<p>If <code>fd</code> is not <a href="../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a>, or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_constructible.html"><span class="kw527">std::<span class="me2">is_constructible</span></span></a><span class="sy1">&lt;</span>FD, F<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> is not <code>true</code>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Exceptions"> Exceptions </span></h3>
+<p>Throws no exceptions, unless the construction of <code>fd</code> throws.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation"> Possible implementation </span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> detail <span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> not_fn_t <span class="br0">{</span>
+        F f<span class="sy4">;</span>
+        <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+        <span class="kw4">auto</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span>
+            <span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <span class="sy2">-</span><span class="sy1">&gt;</span> decltype<span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+            <span class="kw1">return</span> <span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+
+        <span class="co1">// cv-qualified overload for QoI</span>
+        <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+        <span class="kw4">auto</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span> <span class="kw4">const</span>
+            <span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <span class="sy2">-</span><span class="sy1">&gt;</span> decltype<span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+            <span class="kw1">return</span> <span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+
+        <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+        <span class="kw4">auto</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span> <span class="kw4">volatile</span>
+            <span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <span class="sy2">-</span><span class="sy1">&gt;</span> decltype<span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+            <span class="kw1">return</span> <span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+        <span class="kw4">auto</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw4">volatile</span>
+            <span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <span class="sy2">-</span><span class="sy1">&gt;</span> decltype<span class="br0">(</span><span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+            <span class="kw1">return</span> <span class="sy3">!</span><a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span>
+detail<span class="sy4">::</span><span class="me2">not_fn_t</span><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;&gt;</span> not_fn<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="br0">{</span> <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span> <span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes"> Notes </span></h3>
+<p><code>not_fn</code> is intended to replace the C++03-era negators <span class="t-lc"><a href="../utility/functional/not1.html" title="cpp/utility/functional/not1">std::not1</a></span> and <span class="t-lc"><a href="../utility/functional/not2.html" title="cpp/utility/functional/not2">std::not2</a></span>.
+</p>
+<h3><span class="mw-headline" id="See_also"> See also </span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/not_fn.html" title="cpp/utility/functional/not fn"> <span class="t-lines"><span>not_fn</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  creates a function object that returns the complement of the result of the function object it holds <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/not_fn&amp;oldid=103392</code></footer>
+</main>
+</body>
+</html>

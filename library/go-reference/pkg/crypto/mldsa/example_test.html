@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/mldsa · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/mldsa · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2026 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build !fips140v1.0
+
+package mldsa_test
+
+import (
+	&quot;crypto/mldsa&quot;
+	&quot;fmt&quot;
+	&quot;log&quot;
+)
+
+func Example() {
+	// The signer generates a new ML-DSA-44 key pair.
+	sk, err := mldsa.GenerateKey(mldsa.MLDSA44())
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// The signer publishes the public key encoding.
+	publicKey := sk.PublicKey().Bytes()
+	fmt.Printf(&quot;public key: %d bytes\n&quot;, len(publicKey))
+
+	// The signer signs a message and publishes the signature.
+	msg := []byte(&quot;hello, world&quot;)
+	sig, err := sk.Sign(nil, msg, &amp;mldsa.Options{Context: &quot;example&quot;})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;signature: %d bytes\n&quot;, len(sig))
+
+	// The verifier reconstructs the public key and checks the signature.
+	// The context string must match the one used by the signer.
+	pk, err := mldsa.NewPublicKey(mldsa.MLDSA44(), publicKey)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := mldsa.Verify(pk, msg, sig, &amp;mldsa.Options{Context: &quot;example&quot;}); err != nil {
+		log.Fatal(&quot;invalid signature: &quot;, err)
+	}
+
+	// Output:
+	// public key: 1312 bytes
+	// signature: 2420 bytes
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

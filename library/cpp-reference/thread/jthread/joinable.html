@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::jthread::joinable</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::jthread::</span>joinable</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> joinable<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if the <code>std::jthread</code> object identifies an active thread of execution. Specifically, returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">get_id<span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">jthread</span><span class="sy4">::</span><span class="me2">id</span><span class="br0">(</span><span class="br0">)</span></span></span>. So a default constructed <code>jthread</code> is not joinable.
+</p><p>A thread that has finished executing code, but has not yet been joined is still considered an active thread of execution and is therefore joinable.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the <code>std::jthread</code> object identifies an active thread of execution, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono_literals</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> foo<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../sleep_for.html"><span class="kw2170">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>500ms<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a><span class="sy4">;</span>
+
+    <a href="../jthread.html"><span class="kw3258">std::<span class="me2">jthread</span></span></a> t<span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"before starting, joinable: "</span> <span class="sy1">&lt;&lt;</span> t.<span class="me1">joinable</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    t <span class="sy1">=</span> <a href="../jthread.html"><span class="kw3258">std::<span class="me2">jthread</span></span></a><span class="br0">{</span>foo<span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"after starting, joinable: "</span> <span class="sy1">&lt;&lt;</span> t.<span class="me1">joinable</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    t.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"after joining, joinable: "</span> <span class="sy1">&lt;&lt;</span> t.<span class="me1">joinable</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    t <span class="sy1">=</span> <a href="../jthread.html"><span class="kw3258">std::<span class="me2">jthread</span></span></a><span class="br0">{</span>foo<span class="br0">}</span><span class="sy4">;</span>
+    t.<span class="me1">detach</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"after detaching, joinable: "</span> <span class="sy1">&lt;&lt;</span> t.<span class="me1">joinable</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">before starting, joinable: false
+after starting, joinable: true
+after joining, joinable: false
+after detaching, joinable: false</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 33.4.4.3 Members [thread.jthread.mem]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 32.4.3.2 Members [thread.jthread.mem]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get_id.html" title="cpp/thread/jthread/get id"> <span class="t-lines"><span>get_id</span></span></a></div></div>
+</td>
+<td>  returns the <i>id</i> of the thread <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="join.html" title="cpp/thread/jthread/join"> <span class="t-lines"><span>join</span></span></a></div></div>
+</td>
+<td>  waits for the thread to finish its execution <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="detach.html" title="cpp/thread/jthread/detach"> <span class="t-lines"><span>detach</span></span></a></div></div>
+</td>
+<td>  permits the thread to execute independently from the thread handle <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/jthread/joinable&amp;oldid=120726</code></footer>
+</main>
+</body>
+</html>

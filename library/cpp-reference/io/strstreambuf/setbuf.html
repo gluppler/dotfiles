@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strstreambuf::setbuf</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::strstreambuf::</span>setbuf</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw1">virtual</span> streambuf<span class="sy2">*</span> setbuf<span class="br0">(</span> <span class="kw4">char</span><span class="sy2">*</span> s, <a href="../streamsize.html"><span class="kw1821">std::<span class="me2">streamsize</span></span></a> n <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark">(deprecated in C++98)</span> <br><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> is a null pointer and <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> is zero, this function has no effect.
+</p><p>Otherwise, the effect is implementation-defined: some implementations do nothing, while some implementations deallocate the dynamic member array used as the buffer and begin using the user-supplied character array of size <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>, whose first element is pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>.
+</p><p>This function is protected virtual, it may only be called through <code>pubsetbuf()</code> or from member functions of a user-defined class derived from <code>std::strstreambuf</code>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> pointer to the first byte in the user-provided buffer
+</td></tr>
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> the number of bytes in the user-provided buffer
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Implementation test to check if <code>setbuf()</code> is supported on a dynamic strstream (output obtained with Sun Studio):</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;strstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> a<span class="br0">[</span><span class="nu0">100</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../strstream.html"><span class="kw1772">std::<span class="me2">strstream</span></span></a> str<span class="sy4">;</span>
+    str.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>pubsetbuf<span class="br0">(</span>a, sizeof a<span class="br0">)</span><span class="sy4">;</span>
+    str <span class="sy1">&lt;&lt;</span> <span class="st0">"Test string"</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/ends.html"><span class="kw1806">std::<span class="me2">ends</span></span></a><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"user-provided buffer holds <span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">user-provided buffer holds "Test string"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 66</a>
+</td>
+<td>C++98
+</td>
+<td>the effect of <code>setbuf()</code> was "performs an operation that is<br>defined separately for each class derived from <code>strstreambuf</code>",<br>but there are no classes derived from <code>strstreambuf</code>
+</td>
+<td>the effect is<br>implementation-defined
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/pubsetbuf.html" title="cpp/io/basic streambuf/pubsetbuf"> <span class="t-lines"><span>pubsetbuf</span></span></a></div></div>
+</td>
+<td>  invokes <span class="t-c"><span class="mw-geshi cpp source-cpp">setbuf<span class="br0">(</span><span class="br0">)</span></span></span> <br> <span class="t-mark">(public member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/pubsetbuf.html" title="cpp/io/basic streambuf/pubsetbuf"> <span class="t-lines"><span>setbuf</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  replaces the buffer with user-defined array, if permitted <br> <span class="t-mark">(virtual protected member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_stringbuf/setbuf.html" title="cpp/io/basic stringbuf/setbuf"> <span class="t-lines"><span>setbuf</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  attempts to replace the controlled character sequence with an array <br> <span class="t-mark">(virtual protected member function of <code>std::basic_stringbuf&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_filebuf/setbuf.html" title="cpp/io/basic filebuf/setbuf"> <span class="t-lines"><span>setbuf</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  provides user-supplied buffer or turns this filebuf unbuffered <br> <span class="t-mark">(virtual protected member function of <code>std::basic_filebuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue66</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/strstreambuf/setbuf&amp;oldid=170652</code></footer>
+</main>
+</body>
+</html>

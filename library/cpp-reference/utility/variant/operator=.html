@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::variant&lt;Types...&gt;::operator=</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::variant&lt;Types...&gt;::</span>operator=</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> variant<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> variant<span class="sy3">&amp;</span> rhs <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> variant<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> variant<span class="sy3">&amp;&amp;</span> rhs <span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see below */</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td><div><span id="Version_3"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+variant<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> T<span class="sy3">&amp;&amp;</span> t <span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see below */</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span> <br><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Assigns a new value to an existing <code>variant</code> object.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Copy-assignment:
+<ul><li> If both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> are valueless by exception, does nothing.
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> is valueless, but <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is not, destroys the value contained in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and makes it valueless.
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> holds the same alternative as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, assigns the value contained in <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> to the value contained in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>. If an exception is thrown, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> does not become valueless: the value depends on the exception safety guarantee of the alternative's copy assignment.
+</li><li> Otherwise, if the alternative held by <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> is either nothrow copy constructible or <i>not</i> nothrow move constructible (as determined by <span class="t-lc"><a href="../../types/is_copy_constructible.html" title="cpp/types/is copy constructible">std::is_nothrow_copy_constructible</a></span> and <span class="t-lc"><a href="../../types/is_move_constructible.html" title="cpp/types/is move constructible">std::is_nothrow_move_constructible</a></span>, respectively), equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>emplace<span class="sy1">&lt;</span>rhs.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span><a href="get_if.html"><span class="kw1096">std::<span class="me2">get_if</span></span></a><span class="sy1">&lt;</span>rhs.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>rhs<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span>. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> may become <a href="valueless_by_exception.html" title="cpp/utility/variant/valueless by exception"><code>valueless_by_exception</code></a> if an exception is thrown on the copy-construction inside <a href="emplace.html" title="cpp/utility/variant/emplace"><code>emplace</code></a>.
+</li><li> Otherwise, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>operator<span class="sy1">=</span><span class="br0">(</span>variant<span class="br0">(</span>rhs<span class="br0">)</span><span class="br0">)</span></span></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li"></span> This overload is defined as deleted unless <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw540">std::<span class="me2">is_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_assignable.html"><span class="kw558">std::<span class="me2">is_copy_assignable_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for all <code>T_i</code> in <code>Types...</code>. This overload is trivial if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw542">std::<span class="me2">is_trivially_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span>,<span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_assignable.html"><span class="kw560">std::<span class="me2">is_trivially_copy_assignable_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_destructible.html"><span class="kw572">std::<span class="me2">is_trivially_destructible_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span> are all <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for all <code>T_i</code> in <code>Types...</code>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Move-assignment:
+<ul><li> If both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> are valueless by exception, does nothing.
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> is valueless, but <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is not, destroys the value contained in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and makes it valueless.
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> holds the same alternative as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, assigns <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">*</span><a href="get_if.html"><span class="kw1096">std::<span class="me2">get_if</span></span></a><span class="sy1">&lt;</span>j<span class="sy1">&gt;</span><span class="br0">(</span><a href="../../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>rhs<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span> to the value contained in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, with <code>j</code> being <code>index()</code>. If an exception is thrown, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> does not become valueless: the value depends on the exception safety guarantee of the alternative's move assignment.
+</li><li> Otherwise (if <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> hold different alternatives), equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>emplace<span class="sy1">&lt;</span>rhs.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">*</span><a href="get_if.html"><span class="kw1096">std::<span class="me2">get_if</span></span></a><span class="sy1">&lt;</span>rhs.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>rhs<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span>. If an exception is thrown by <code>T_i</code>'s move constructor, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> becomes <a href="valueless_by_exception.html" title="cpp/utility/variant/valueless by exception"><code>valueless_by_exception</code></a>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw546">std::<span class="me2">is_move_constructible_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_assignable.html"><span class="kw564">std::<span class="me2">is_move_assignable_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for all <code>T_i</code> in <code>Types...</code>. This overload is trivial if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw548">std::<span class="me2">is_trivially_move_constructible_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_assignable.html"><span class="kw566">std::<span class="me2">is_trivially_move_assignable_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_destructible.html"><span class="kw572">std::<span class="me2">is_trivially_destructible_v</span></span></a><span class="sy1">&lt;</span>T_i<span class="sy1">&gt;</span></span></span> are all <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for all <code>T_i</code> in <code>Types...</code>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Converting assignment.
+<ul><li> Determines the alternative type <code>T_j</code> that would be selected by overload resolution for the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span></span></span> if there was an overload of imaginary function <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="br0">(</span>T_i<span class="br0">)</span></span></span> for every <code>T_i</code> from <code>Types...</code> in scope at the same time, except that:
+</li></ul>
+<dl><dd><ul><li> An overload <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="br0">(</span>T_i<span class="br0">)</span></span></span> is only considered if the declaration <span class="t-c"><span class="mw-geshi cpp source-cpp">T_i x<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span> <a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span> <span class="br0">}</span><span class="sy4">;</span></span></span> is valid for some invented variable <code>x</code>;
+</li></ul>
+</dd></dl>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> already holds a <code>T_j</code>, assigns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span></span></span> to the value contained in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>. If an exception is thrown, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> does not become valueless: the value depends on the exception safety guarantee of the assignment called.
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw532">std::<span class="me2">is_nothrow_constructible_v</span></span></a><span class="sy1">&lt;</span>T_j, T<span class="sy1">&gt;</span> <span class="sy3">||</span> <span class="sy3">!</span><a href="../../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span>T_j<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>emplace<span class="sy1">&lt;</span>j<span class="sy1">&gt;</span><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span></span></span>. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> may become <a href="valueless_by_exception.html" title="cpp/utility/variant/valueless by exception"><code>valueless_by_exception</code></a> if an exception is thrown on the initialization inside <a href="emplace.html" title="cpp/utility/variant/emplace"><code>emplace</code></a>.
+</li><li> Otherwise, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>emplace<span class="sy1">&lt;</span>j<span class="sy1">&gt;</span><span class="br0">(</span>T_j<span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span>.
+</li></ul>
+<p>This overload participates in overload resolution only if <span class="t-rev-inl t-until-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span> is not the same type as <a href="../variant.html" title="cpp/utility/variant"><code>variant</code></a> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_assignable.html"><span class="kw552">std::<span class="me2">is_assignable_v</span></span></a><span class="sy1">&lt;</span>T_j<span class="sy3">&amp;</span>, T<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T_j, T<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> and the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span></span></span> (with F being the above-mentioned set of imaginary functions) is well formed.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> v1<span class="sy4">;</span>
+v1 <span class="sy1">=</span> <span class="st0">"abc"</span><span class="sy4">;</span> <span class="co1">// OK</span>
+<a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a>, <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> v2<span class="sy4">;</span>
+v2 <span class="sy1">=</span> <span class="st0">"abc"</span><span class="sy4">;</span> <span class="co1">// Error</span>
+<a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a> <span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a>, <span class="kw4">bool</span><span class="sy1">&gt;</span> v3<span class="sy4">;</span>
+v3 <span class="sy1">=</span> <span class="st0">"abc"</span><span class="sy4">;</span> <span class="co1">// OK, chooses string; bool is not a candidate</span>
+<a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><span class="kw4">float</span>, <span class="kw4">long</span>, <span class="kw4">double</span><span class="sy1">&gt;</span> v4<span class="sy4">;</span> <span class="co1">// holds float</span>
+v4 <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="co1">// OK, holds long; float and double are not candidates</span></pre></div></div></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> rhs
+</td>
+<td> -
+</td>
+<td> another <code>variant</code>
+</td></tr>
+<tr class="t-par">
+<td> t
+</td>
+<td> -
+</td>
+<td> a value convertible to one of the variant's alternatives
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> May throw any exception thrown by assignment and copy/move initialization of any alternative.</div>
+<div class="t-li1"><span class="t-li">2)</span> <div class="t-noexcept-full"><a href="../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><span class="br0">(</span><span class="br0">(</span><a href="../../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span>Types<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+           <a href="../../types/is_move_assignable.html"><span class="kw568">std::<span class="me2">is_nothrow_move_assignable_v</span></span></a><span class="sy1">&lt;</span>Types<span class="sy1">&gt;</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> ...<span class="br0">)</span><span class="br0">)</span></span></span></div></div></div>
+<div class="t-li1"><span class="t-li">3)</span> <div class="t-noexcept-full"><a href="../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><a href="../../types/is_assignable.html"><span class="kw556">std::<span class="me2">is_nothrow_assignable_v</span></span></a><span class="sy1">&lt;</span>T_j<span class="sy3">&amp;</span>, T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+         <a href="../../types/is_constructible.html"><span class="kw532">std::<span class="me2">is_nothrow_constructible_v</span></span></a><span class="sy1">&lt;</span>T_j, T<span class="sy1">&gt;</span><span class="br0">)</span></span></span></div></div></div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_variant" title="cpp/feature test"><code>__cpp_lib_variant</code></a></td>
+<td><a href="../../compiler_support/20.html" title="cpp/compiler support/20"><code>202106L</code></a></td>
+<td><span class="t-mark">(C++20)</span><br><span class="t-mark">(DR)</span></td>
+<td>Fully <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> <code>std::variant</code> <span class="t-v">(<a href="operator=.html#Version_3">3</a>)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+<span class="co2">#include &lt;variant&gt;</span>
+
+<a href="../../io/basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> operator<span class="sy1">&lt;&lt;</span><span class="br0">(</span><a href="../../io/basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> os, <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> <span class="kw4">const</span><span class="sy3">&amp;</span> va<span class="br0">)</span>
+<span class="br0">{</span>
+    os <span class="sy1">&lt;&lt;</span> <span class="st0">": { "</span><span class="sy4">;</span>
+
+    <a href="visit.html"><span class="kw1094">std::<span class="me2">visit</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> arg<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> T <span class="sy1">=</span> <a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>arg<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span>
+            os <span class="sy1">&lt;&lt;</span> arg<span class="sy4">;</span>
+        <span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>T, <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">)</span>
+            os <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>arg<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>, va<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> os <span class="sy1">&lt;&lt;</span> <span class="st0">" };<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> a<span class="br0">{</span><span class="nu0">2017</span><span class="br0">}</span>, b<span class="br0">{</span><span class="st0">"CppCon"</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a"</span> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">"b"</span> <span class="sy1">&lt;&lt;</span> b <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(1) operator=( const variant&amp; rhs )<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    a <span class="sy1">=</span> b<span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a"</span> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">"b"</span> <span class="sy1">&lt;&lt;</span> b <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(2) operator=( variant&amp;&amp; rhs )<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    a <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>b<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a"</span> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">"b"</span> <span class="sy1">&lt;&lt;</span> b <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(3) operator=( T&amp;&amp; t ), where T is int<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    a <span class="sy1">=</span> <span class="nu0">2019</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a"</span> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(3) operator=( T&amp;&amp; t ), where T is std::string<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s<span class="br0">{</span><span class="st0">"CppNow"</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"s: "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>s<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    a <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>s<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a"</span> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">"s: "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>s<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">a: { 2017 };
+b: { "CppCon" };
+
+(1) operator=( const variant&amp; rhs )
+a: { "CppCon" };
+b: { "CppCon" };
+
+(2) operator=( variant&amp;&amp; rhs )
+a: { "CppCon" };
+b: { "" };
+
+(3) operator=( T&amp;&amp; t ), where T is int
+a: { 2019 };
+
+(3) operator=( T&amp;&amp; t ), where T is std::string
+s: "CppNow"
+a: { "CppNow" };
+s: ""</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3024</a>
+</td>
+<td>C++17
+</td>
+<td>copy assignment operator doesn't participate in overload resolution<br>if any member type is not copyable
+</td>
+<td>defined as deleted instead
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3585</a>
+</td>
+<td>C++17
+</td>
+<td>converting assignment was sometimes unexpectedly ill-formed<br>because there was no available move assignment
+</td>
+<td>made well-formed
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">P0602R4</a>
+</td>
+<td>C++17
+</td>
+<td>copy/move assignment may not be trivial<br>even if underlying operations are trivial
+</td>
+<td>required to propagate triviality
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">P0608R3</a>
+</td>
+<td>C++17
+</td>
+<td>converting assignment blindly assembles an overload set,<br>leading to unintended conversions
+</td>
+<td>narrowing and boolean conversions<br>not considered
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">P2231R1</a>
+</td>
+<td>C++20
+</td>
+<td>converting assignment <span class="t-v">(<a href="operator=.html#Version_3">3</a>)</span> was not <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span><br>while the required operations can be <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> in C++20
+</td>
+<td>made <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="emplace.html" title="cpp/utility/variant/emplace"> <span class="t-lines"><span>emplace</span></span></a></div></div>
+</td>
+<td>  constructs a value in the <code>variant</code>, in place <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3024</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3585</code></li><li id="source-3"><code>https://wg21.link/P0602R4</code></li><li id="source-4"><code>https://wg21.link/P0608R3</code></li><li id="source-5"><code>https://wg21.link/P2231R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/variant/operator%3D&amp;oldid=172844</code></footer>
+</main>
+</body>
+</html>

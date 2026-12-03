@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>operator&lt;&lt;,&gt;&gt;(std::discard_block_engine)</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>operator&lt;&lt;,&gt;&gt;<small>(std::discard_block_engine)</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CharT, <span class="kw1">class</span> Traits <span class="sy1">&gt;</span><br>
+<p><span class="kw1">friend</span> <a href="../../../io/basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT,Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> <br>
+    operator<span class="sy1">&lt;&lt;</span><span class="br0">(</span> <a href="../../../io/basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT,Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> ost, <br>
+</p>
+                discard_block_engine<span class="sy1">&lt;&gt;</span><span class="sy3">&amp;</span> e <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CharT, <span class="kw1">class</span> Traits <span class="sy1">&gt;</span><br>
+<p><span class="kw1">friend</span> <a href="../../../io/basic_istream.html"><span class="kw1730">std::<span class="me2">basic_istream</span></span></a><span class="sy1">&lt;</span>CharT,Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> <br>
+    operator<span class="sy1">&gt;&gt;</span><span class="br0">(</span> <a href="../../../io/basic_istream.html"><span class="kw1730">std::<span class="me2">basic_istream</span></span></a><span class="sy1">&lt;</span>CharT,Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> ist, <br>
+</p>
+                discard_block_engine<span class="sy3">&amp;</span> e <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Serializes the internal state of the pseudo-random number engine adaptor as a sequence of decimal numbers separated by one or more spaces, and inserts it to the stream <span class="t-c"><span class="mw-geshi cpp source-cpp">ost</span></span>. The fill character and the formatting flags of the stream are ignored and unaffected. </div>
+<div class="t-li1"><span class="t-li">2)</span> Restores the internal state of the pseudo-random number engine adaptor <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> from the serialized representation, which was created by an earlier call to <code>operator&lt;&lt;</code> using a stream with the same imbued locale and the same <code>CharT</code> and <code>Traits</code>. If the input cannot be deserialized, <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> is left unchanged and <code>failbit</code> is raised on <span class="t-c"><span class="mw-geshi cpp source-cpp">ist</span></span>.</div>
+<p>These function templates are not visible to ordinary <a href="../../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">unqualified</a> or <a href="../../../language/qualified_lookup.html" title="cpp/language/qualified lookup">qualified lookup</a>, and can only be found by <a href="../../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> when std::discard_block_engine&lt;Engine, p, r&gt; is an associated class of the arguments.
+</p><p>If a textual representation is written using <span class="t-c"><span class="mw-geshi cpp source-cpp">os <span class="sy1">&lt;&lt;</span> x</span></span> and that representation is restored into the same or a different object <code>y</code> of the same type using <span class="t-c"><span class="mw-geshi cpp source-cpp">is <span class="sy1">&gt;&gt;</span> y</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">x <span class="sy1">==</span> y</span></span>.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: standard also defines what the textual representation consists of </td></tr></table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ost
+</td>
+<td> -
+</td>
+<td> output stream to insert the data to
+</td></tr>
+<tr class="t-par">
+<td> ist
+</td>
+<td> -
+</td>
+<td> input stream to extract the data from
+</td></tr>
+<tr class="t-par">
+<td> e
+</td>
+<td> -
+</td>
+<td> engine adaptor to serialize or restore
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">ost</span></span></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">ist</span></span></div>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete </td></tr></table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> May throw implementation-defined exceptions.</div>
+<div class="t-li1"><span class="t-li">2)</span> May throw <span class="t-lc"><a href="../../../io/ios_base/failure.html" title="cpp/io/ios base/failure">std::ios_base::failure</a></span> when setting <code>failbit</code>.</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3519</a>
+</td>
+<td>C++11
+</td>
+<td>the form of insertion and extraction operators were unspecified
+</td>
+<td>specified to be hidden friends
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3519</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/random/discard_block_engine/operator_ltltgtgt&amp;oldid=132161</code></footer>
+</main>
+</body>
+</html>

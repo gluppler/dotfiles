@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::enable_shared_from_this</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>enable_shared_from_this</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> enable_shared_from_this<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::enable_shared_from_this</code> allows an object <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> that is currently managed by a <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> named <span class="t-c"><span class="mw-geshi cpp source-cpp">pt</span></span> to safely generate additional <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> instances <span class="t-c"><span class="mw-geshi cpp source-cpp">pt1</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">pt2</span></span> etc. that all share ownership of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> with <span class="t-c"><span class="mw-geshi cpp source-cpp">pt</span></span>.
+</p><p>Publicly inheriting from <code>std::enable_shared_from_this&lt;T&gt;</code> provides the type <code>T</code> with a member function <code>shared_from_this</code>.  If an object <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> of type <code>T</code> is managed by a <span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> named <span class="t-c"><span class="mw-geshi cpp source-cpp">pt</span></span>, then calling <code>T::shared_from_this</code> will return a new <span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> that shares ownership of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> with <span class="t-c"><span class="mw-geshi cpp source-cpp">pt</span></span>.
+</p>
+<h3><span class="mw-headline" id="Data_members">Data members</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member
+</td>
+<td> Description
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span id="weak_this"></span><span class="t-dsc-small"><span class="mw-geshi cpp source-cpp">mutable <a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> <code><i>weak_this</i></code>
+</td>
+<td> the object tracking the control block of the first shared owner of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span><br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member object*</span>)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="enable_shared_from_this/enable_shared_from_this.html" title="cpp/memory/enable shared from this/enable shared from this"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs an <code>enable_shared_from_this</code> object <br> <span class="t-mark">(protected member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="enable_shared_from_this/~enable_shared_from_this.html" title="cpp/memory/enable shared from this/~enable shared from this"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys an <code>enable_shared_from_this</code> object <br> <span class="t-mark">(protected member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="enable_shared_from_this/operator=.html" title="cpp/memory/enable shared from this/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  returns a reference to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> <br> <span class="t-mark">(protected member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="enable_shared_from_this/shared_from_this.html" title="cpp/memory/enable shared from this/shared from this"> <span class="t-lines"><span>shared_from_this</span></span></a></div></div>
+</td>
+<td>  returns a <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> which shares ownership of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="enable_shared_from_this/weak_from_this.html" title="cpp/memory/enable shared from this/weak from this"> <span class="t-lines"><span>weak_from_this</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  returns a <span class="t-lc"><a href="weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span> which shares ownership of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The constructors of <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> detect the presence of an unambiguous and accessible (i.e. public inheritance is mandatory) <code>enable_shared_from_this</code> base and assign the newly created <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> to <code><i>weak_this</i></code> if not already owned by a live <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span>. Constructing a <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> for an object that is already managed by another <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> will not consult <code><i>weak_this</i></code> and thus will lead to undefined behavior.
+</p><p>It is permitted to call <code>shared_from_this</code> only on a previously shared object, i.e. on an object managed by <span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span>. Otherwise, <span class="t-lc"><a href="bad_weak_ptr.html" title="cpp/memory/bad weak ptr">std::bad_weak_ptr</a></span> is thrown (by the <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> constructor from a default-constructed <code><i>weak_this</i></code> ﻿).
+</p><p><code>enable_shared_from_this</code> provides the safe alternative to an expression like <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>this<span class="br0">)</span></span></span>, which is likely to result in <span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> being destructed more than once by multiple owners that are unaware of each other (see example below).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw1">class</span> Good <span class="sy4">:</span> <span class="kw1">public</span> std<span class="sy4">::</span><span class="me2">enable_shared_from_this</span><span class="sy1">&lt;</span>Good<span class="sy1">&gt;</span>
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Good<span class="sy1">&gt;</span> getptr<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> shared_from_this<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">class</span> Best <span class="sy4">:</span> <span class="kw1">public</span> std<span class="sy4">::</span><span class="me2">enable_shared_from_this</span><span class="sy1">&lt;</span>Best<span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <span class="kw1">struct</span> Private<span class="br0">{</span> <span class="kw1">explicit</span> Private<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="co1">// Constructor is only usable by this class</span>
+    Best<span class="br0">(</span>Private<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+    <span class="co1">// Everyone else has to use this factory function</span>
+    <span class="co1">// Hence all Best objects will be contained in shared_ptr</span>
+    <span class="kw4">static</span> <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Best<span class="sy1">&gt;</span> create<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <a href="shared_ptr/make_shared.html"><span class="kw740">std::<span class="me2">make_shared</span></span></a><span class="sy1">&lt;</span>Best<span class="sy1">&gt;</span><span class="br0">(</span>Private<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Best<span class="sy1">&gt;</span> getptr<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> shared_from_this<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> Bad
+<span class="br0">{</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Bad<span class="sy1">&gt;</span> getptr<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Bad<span class="sy1">&gt;</span><span class="br0">(</span>this<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    ~Bad<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Bad::~Bad() called<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> testGood<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Good: the two shared_ptr's share the same object</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Good<span class="sy1">&gt;</span> good0 <span class="sy1">=</span> <a href="shared_ptr/make_shared.html"><span class="kw740">std::<span class="me2">make_shared</span></span></a><span class="sy1">&lt;</span>Good<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Good<span class="sy1">&gt;</span> good1 <span class="sy1">=</span> good0<span class="sy2">-</span><span class="sy1">&gt;</span>getptr<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"good1.use_count() = "</span> <span class="sy1">&lt;&lt;</span> good1.<span class="me1">use_count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> misuseGood<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Bad: shared_from_this is called without having std::shared_ptr owning the caller</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        Good not_so_good<span class="sy4">;</span>
+        <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Good<span class="sy1">&gt;</span> gp1 <span class="sy1">=</span> not_so_good.<span class="me1">getptr</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><a href="bad_weak_ptr.html"><span class="kw748">std::<span class="me2">bad_weak_ptr</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// undefined behavior (until C++17) and std::bad_weak_ptr thrown (since C++17)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> testBest<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Best: Same but cannot stack-allocate it:</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Best<span class="sy1">&gt;</span> best0 <span class="sy1">=</span> Best<span class="sy4">::</span><span class="me2">create</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Best<span class="sy1">&gt;</span> best1 <span class="sy1">=</span> best0<span class="sy2">-</span><span class="sy1">&gt;</span>getptr<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"best1.use_count() = "</span> <span class="sy1">&lt;&lt;</span> best1.<span class="me1">use_count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// Best stackBest; // &lt;- Will not compile because Best::Best() is private.</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> testBad<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Bad, each shared_ptr thinks it is the only owner of the object</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Bad<span class="sy1">&gt;</span> bad0 <span class="sy1">=</span> <a href="shared_ptr/make_shared.html"><span class="kw740">std::<span class="me2">make_shared</span></span></a><span class="sy1">&lt;</span>Bad<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Bad<span class="sy1">&gt;</span> bad1 <span class="sy1">=</span> bad0<span class="sy2">-</span><span class="sy1">&gt;</span>getptr<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"bad1.use_count() = "</span> <span class="sy1">&lt;&lt;</span> bad1.<span class="me1">use_count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span> <span class="co1">// UB: double-delete of Bad</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    testGood<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    misuseGood<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    testBest<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    testBad<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">good1.use_count() = 2
+bad_weak_ptr
+best1.use_count() = 2
+bad1.use_count() = 1
+Bad::~Bad() called
+Bad::~Bad() called
+*** glibc detected *** ./test: double free or corruption</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2179</a><br>(<a rel="nofollow" class="external text" href="#source-2">P0033R1</a>)
+</td>
+<td>C++11
+</td>
+<td>given type <code>T</code> derived from <code>enable_shared_from_this</code>, the behavior of<br>constructing two <span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span>s from the same <span class="mw-geshi cpp source-cpp">T<span class="sy2">*</span></span> object was unclear
+</td>
+<td>the behavior is<br>undefined in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2529</a><br>(<a rel="nofollow" class="external text" href="#source-2">P0033R1</a>)
+</td>
+<td>C++11
+</td>
+<td>it was unclear how the underlying <span class="t-lc"><a href="weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span> is updated
+</td>
+<td>made clear
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="shared_ptr.html" title="cpp/memory/shared ptr"> <span class="t-lines"><span>shared_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  smart pointer with shared object ownership semantics <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="shared_ptr/make_shared.html" title="cpp/memory/shared ptr/make shared"> <span class="t-lines"><span>make_shared</span><span>make_shared_for_overwrite</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  creates a shared pointer that manages a new object <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2179</code></li><li id="source-2"><code>https://wg21.link/P0033R1</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2529</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/enable_shared_from_this&amp;oldid=177226</code></footer>
+</main>
+</body>
+</html>

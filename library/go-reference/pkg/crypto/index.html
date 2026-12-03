@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#RegisterHash">RegisterHash</a></li><li><a href="#SignMessage">SignMessage</a></li><li><a href="#Decapsulator">Decapsulator</a></li><li><a href="#Decrypter">Decrypter</a></li><li><a href="#DecrypterOpts">DecrypterOpts</a></li><li><a href="#Encapsulator">Encapsulator</a></li><li><a href="#Hash">Hash</a></li><li><a href="#Hash.Available">Hash.Available</a></li><li><a href="#Hash.HashFunc">Hash.HashFunc</a></li><li><a href="#Hash.New">Hash.New</a></li><li><a href="#Hash.Size">Hash.Size</a></li><li><a href="#Hash.String">Hash.String</a></li><li><a href="#MessageSigner">MessageSigner</a></li><li><a href="#PrivateKey">PrivateKey</a></li><li><a href="#PublicKey">PublicKey</a></li><li><a href="#Signer">Signer</a></li><li><a href="#SignerOpts">SignerOpts</a></li></ul></details><pre>package crypto // import &quot;crypto&quot;
+
+Package crypto collects common cryptographic constants.
+
+FUNCTIONS
+
+<span id="RegisterHash">func RegisterHash(h Hash, f func() hash.Hash)</span>
+    RegisterHash registers a function that returns a new instance of the given
+    hash function. This is intended to be called from the init function in
+    packages that implement hash functions.
+
+<span id="SignMessage">func SignMessage(signer Signer, rand io.Reader, msg []byte, opts SignerOpts) (signature []byte, err error)</span>
+    SignMessage signs msg with signer. If signer implements MessageSigner,
+    MessageSigner.SignMessage is called directly. Otherwise, msg is hashed with
+    opts.HashFunc() and signed with Signer.Sign.
+
+
+TYPES
+
+<span id="Decapsulator">type Decapsulator interface {</span>
+	Encapsulator() Encapsulator
+	Decapsulate(ciphertext []byte) (sharedKey []byte, err error)
+}
+    Decapsulator is an interface for an opaque private KEM key that can be used
+    for decapsulation operations. For example, an ML-KEM key kept in a hardware
+    module.
+
+    It is implemented, for example, by crypto/mlkem.DecapsulationKey768.
+
+<span id="Decrypter">type Decrypter interface {</span>
+	// Public returns the public key corresponding to the opaque,
+	// private key.
+	Public() PublicKey
+
+	// Decrypt decrypts msg. The opts argument should be appropriate for
+	// the primitive used. See the documentation in each implementation for
+	// details.
+	Decrypt(rand io.Reader, msg []byte, opts DecrypterOpts) (plaintext []byte, err error)
+}
+    Decrypter is an interface for an opaque private key that can be used for
+    asymmetric decryption operations. An example would be an RSA key kept in a
+    hardware module.
+
+<span id="DecrypterOpts">type DecrypterOpts any</span>
+
+<span id="Encapsulator">type Encapsulator interface {</span>
+	Bytes() []byte
+	Encapsulate() (sharedKey, ciphertext []byte)
+}
+    Encapsulator is an interface for a public KEM key that can be used for
+    encapsulation operations.
+
+    It is implemented, for example, by crypto/mlkem.EncapsulationKey768.
+
+<span id="Hash">type Hash uint</span>
+    Hash identifies a cryptographic hash function that is implemented in another
+    package.
+
+const (
+	MD4         Hash = 1 + iota // import golang.org/x/crypto/md4
+	MD5                         // import crypto/md5
+	SHA1                        // import crypto/sha1
+	SHA224                      // import crypto/sha256
+	SHA256                      // import crypto/sha256
+	SHA384                      // import crypto/sha512
+	SHA512                      // import crypto/sha512
+	MD5SHA1                     // no implementation; MD5+SHA1 used for TLS RSA
+	RIPEMD160                   // import golang.org/x/crypto/ripemd160
+	SHA3_224                    // import crypto/sha3
+	SHA3_256                    // import crypto/sha3
+	SHA3_384                    // import crypto/sha3
+	SHA3_512                    // import crypto/sha3
+	SHA512_224                  // import crypto/sha512
+	SHA512_256                  // import crypto/sha512
+	BLAKE2s_256                 // import golang.org/x/crypto/blake2s
+	BLAKE2b_256                 // import golang.org/x/crypto/blake2b
+	BLAKE2b_384                 // import golang.org/x/crypto/blake2b
+	BLAKE2b_512                 // import golang.org/x/crypto/blake2b
+
+	// MLDSAMu is a sentinel value for a [pre-hashed μ message representative].
+	// It has no implementation, but is used as a [SignerOpts.HashFunc] return
+	// value for [crypto/mldsa.PrivateKey.Sign].
+	//
+	// [pre-hashed μ message representative]: https://www.rfc-editor.org/rfc/rfc9881.html#externalmu
+	MLDSAMu
+)
+<span id="Hash.Available">func (h Hash) Available() bool</span>
+    Available reports whether the given hash function is linked into the binary.
+
+<span id="Hash.HashFunc">func (h Hash) HashFunc() Hash</span>
+    HashFunc simply returns the value of h so that Hash implements SignerOpts.
+
+<span id="Hash.New">func (h Hash) New() hash.Hash</span>
+    New returns a new hash.Hash calculating the given hash function. New panics
+    if the hash function is not linked into the binary.
+
+<span id="Hash.Size">func (h Hash) Size() int</span>
+    Size returns the length, in bytes, of a digest resulting from the given hash
+    function. It doesn&#x27;t require that the hash function in question be linked
+    into the program.
+
+<span id="Hash.String">func (h Hash) String() string</span>
+
+<span id="MessageSigner">type MessageSigner interface {</span>
+	Signer
+	SignMessage(rand io.Reader, msg []byte, opts SignerOpts) (signature []byte, err error)
+}
+    MessageSigner is an interface for an opaque private key that can be used
+    for signing operations where the message is not pre-hashed by the caller.
+    It is a superset of the Signer interface so that it can be passed to APIs
+    which accept Signer, which may try to do an interface upgrade.
+
+    MessageSigner.SignMessage and MessageSigner.Sign should produce the same
+    result given the same opts. In particular, MessageSigner.SignMessage should
+    only accept a zero opts.HashFunc if the Signer would also accept messages
+    which are not pre-hashed.
+
+    Implementations which do not provide the pre-hashed Sign API should
+    implement Signer.Sign by always returning an error.
+
+<span id="PrivateKey">type PrivateKey any</span>
+    PrivateKey represents a private key using an unspecified algorithm.
+
+    Although this type is an empty interface for backwards compatibility
+    reasons, all private key types in the standard library implement the
+    following interface
+
+        interface{
+            Public() crypto.PublicKey
+            Equal(x crypto.PrivateKey) bool
+        }
+
+    as well as purpose-specific interfaces such as Signer and Decrypter,
+    which can be used for increased type safety within applications.
+
+<span id="PublicKey">type PublicKey any</span>
+    PublicKey represents a public key using an unspecified algorithm.
+
+    Although this type is an empty interface for backwards compatibility
+    reasons, all public key types in the standard library implement the
+    following interface
+
+        interface{
+            Equal(x crypto.PublicKey) bool
+        }
+
+    which can be used for increased type safety within applications.
+
+<span id="Signer">type Signer interface {</span>
+	// Public returns the public key corresponding to the opaque,
+	// private key.
+	Public() PublicKey
+
+	// Sign signs digest with the private key, possibly using entropy from
+	// rand. For an RSA key, the resulting signature should be either a
+	// PKCS #1 v1.5 or PSS signature (as indicated by opts). For an (EC)DSA
+	// key, it should be a DER-serialised, ASN.1 signature structure.
+	//
+	// Hash implements the SignerOpts interface and, in most cases, one can
+	// simply pass in the hash function used as opts. Sign may also attempt
+	// to type assert opts to other types in order to obtain algorithm
+	// specific values. See the documentation in each package for details.
+	//
+	// Note that when a signature of a hash of a larger message is needed,
+	// the caller is responsible for hashing the larger message and passing
+	// the hash (as digest) and the hash function (as opts) to Sign.
+	Sign(rand io.Reader, digest []byte, opts SignerOpts) (signature []byte, err error)
+}
+    Signer is an interface for an opaque private key that can be used for
+    signing operations. For example, an RSA key kept in a hardware module.
+
+<span id="SignerOpts">type SignerOpts interface {</span>
+	// HashFunc returns an identifier for the hash function used to produce
+	// the message passed to Signer.Sign, or else zero to indicate that no
+	// hashing was done.
+	HashFunc() Hash
+}
+    SignerOpts contains options for signing with a Signer.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

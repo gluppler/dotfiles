@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>cmd/pack</title>
+<link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Go reference</a><a href="../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>cmd/pack</h1>
+<details><summary>Declarations</summary><ul class="toc"><li><a href="#Archive">Archive</a></li><li><a href="#FileLike">FileLike</a></li></ul></details><pre>Pack is a simple version of the traditional Unix ar tool. It implements only the
+operations needed by Go.
+
+Usage:
+
+    go tool pack op file.a [name...]
+
+Pack applies the operation to the archive, using the names as arguments to the
+operation.
+
+The operation op is given by one of these letters:
+
+    c	append files (from the file system) to a new archive
+    p	print files from the archive
+    r	append files (from the file system) to the archive
+    t	list files from the archive
+    x	extract files from the archive
+
+The archive argument to the c command must be non-existent or a valid archive
+file, which will be cleared before adding new entries. It is an error if the
+file exists but is not an archive.
+
+For the p, t, and x commands, listing no names on the command line causes the
+operation to apply to all files in the archive.
+
+In contrast to Unix ar, the r operation always appends to the archive, even if
+a file with the given name already exists in the archive. In this way pack&#x27;s r
+operation is more like Unix ar&#x27;s rq operation.
+
+Adding the letter v to an operation, as in pv or rv, enables verbose operation:
+For the c and r commands, names are printed as files are added. For the p
+command, each file is prefixed by the name on a line by itself. For the t
+command, the listing includes additional file metadata. For the x command,
+names are printed as files are extracted.
+
+TYPES
+
+<span id="Archive">type Archive struct {</span>
+	// Has unexported fields.
+}
+    An Archive represents an open archive file. It is always scanned
+    sequentially from start to end, without backing up.
+
+<span id="FileLike">type FileLike interface {</span>
+	Name() string
+	Stat() (fs.FileInfo, error)
+	Read([]byte) (int, error)
+	Close() error
+}
+    FileLike abstracts the few methods we need, so we can test without needing
+    real files.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

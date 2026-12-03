@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::unreachable</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>unreachable</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/utility.html" title="cpp/header/utility">&lt;utility&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> unreachable<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Invokes <a href="../language/ub.html" title="cpp/language/ub">undefined behavior</a> at a given point.
+</p><p>An implementation may use this to optimize impossible code branches away (typically, in optimized builds) or to trap them to prevent further execution (typically, in debug builds).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_unreachable" title="cpp/feature test"><code>__cpp_lib_unreachable</code></a></td>
+<td><a href="../compiler_support/23.html#cpp_lib_unreachable_202202L" title="cpp/compiler support/23"><code>202202L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><code>std::unreachable</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw1">inline</span> <span class="kw4">void</span> unreachable<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Uses compiler specific extensions if possible.</span>
+    <span class="co1">// Even if no extension is used, undefined behavior is still raised by</span>
+    <span class="co1">// an empty function body and the noreturn attribute.</span>
+<span class="co2">#if defined(_MSC_VER) &amp;&amp; !defined(__clang__) // MSVC</span>
+    __assume<span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="co2">#else // GCC, Clang</span>
+    __builtin_unreachable<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="co2">#endif</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;cstddef&gt;</span>
+<span class="co2">#include &lt;cstdint&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">struct</span> Color <span class="br0">{</span> <a href="../types/integer.html"><span class="kw127">std::<span class="me2">uint8_t</span></span></a> r, g, b, a<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// Assume that only restricted set of texture caps is supported.</span>
+<span class="kw4">void</span> generate_texture<span class="br0">(</span><a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span>Color<span class="sy1">&gt;</span><span class="sy3">&amp;</span> tex, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> xy<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">switch</span> <span class="br0">(</span>xy<span class="br0">)</span>
+    <span class="br0">{</span>
+    <span class="kw1">case</span> <span class="nu0">128</span><span class="sy4">:</span> <span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw1">case</span> <span class="nu0">256</span><span class="sy4">:</span> <span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw1">case</span> <span class="nu0">512</span><span class="sy4">:</span> <span class="coMULTI">/* ... */</span>
+        tex.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        tex.<span class="me1">resize</span><span class="br0">(</span>xy <span class="sy2">*</span> xy, Color<span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">0</span>, <span class="nu0">0</span>, <span class="nu0">0</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">break</span><span class="sy4">;</span>
+    <span class="kw1">default</span><span class="sy4">:</span>
+        std<span class="sy4">::</span><span class="me2">unreachable</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span>Color<span class="sy1">&gt;</span> tex<span class="sy4">;</span>
+    generate_texture<span class="br0">(</span>tex, <span class="nu0">128</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>tex.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">128</span> <span class="sy2">*</span> <span class="nu0">128</span><span class="br0">)</span><span class="sy4">;</span>
+    generate_texture<span class="br0">(</span>tex, <span class="nu0">32</span><span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// Results in undefined behavior</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Segmentation fault</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <code>[[<a href="../language/attributes/assume.html" title="cpp/language/attributes/assume">assume</a>(<i>expression</i>)]]</code><span class="t-mark-rev t-since-cxx23">(C++23)</span>
+</td>
+<td> specifies that the <i>expression</i> will always evaluate to <span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span> at a given point<br><span class="t-mark">(attribute specifier)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../memory/assume_aligned.html" title="cpp/memory/assume aligned"> <span class="t-lines"><span>assume_aligned</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  informs the compiler that a pointer is aligned <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/program/unreachable.html" title="c/program/unreachable">C documentation</a></span> for <span class="t-dsc-see-tt"><span>unreachable</span></span></div>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="External_Links">External Links</span></h3>
+<table style="border-top:solid 1px;border-bottom:none;border-left:none;border-right:none;">
+
+<tr style="vertical-align:top;">
+<td>1. </td>
+<td><a rel="nofollow" class="external text" href="#source-1">GCC docs: <code>__builtin_unreachable</code></a>
+</td></tr>
+<tr style="vertical-align:top;">
+<td>2. </td>
+<td><a rel="nofollow" class="external text" href="#source-2">Clang docs: <code>__builtin_unreachable</code></a>
+</td></tr>
+<tr style="vertical-align:top;">
+<td>3. </td>
+<td><a rel="nofollow" class="external text" href="#source-3">MSVC docs: <code>__assume</code></a>
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005funreachable</code></li><li id="source-2"><code>https://clang.llvm.org/docs/LanguageExtensions.html#builtin-unreachable</code></li><li id="source-3"><code>https://docs.microsoft.com/en-us/cpp/intrinsics/assume</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/unreachable&amp;oldid=178606</code></footer>
+</main>
+</body>
+</html>

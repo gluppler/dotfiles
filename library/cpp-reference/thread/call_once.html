@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::call_once</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>call_once</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/mutex.html" title="cpp/header/mutex">&lt;mutex&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Callable, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> call_once<span class="br0">(</span> <a href="once_flag.html"><span class="kw2195">std::<span class="me2">once_flag</span></span></a><span class="sy3">&amp;</span> flag, Callable<span class="sy3">&amp;&amp;</span> f, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Executes the <a href="../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> object <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> exactly once, even if called concurrently from several threads.
+</p><p>In detail:
+</p>
+<ul><li> If, by the time <code>std::call_once</code> is called, <span class="t-c"><span class="mw-geshi cpp source-cpp">flag</span></span> indicates that <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> was already called, <code>std::call_once</code> returns right away (such a call to <code>std::call_once</code> is known as <i>passive</i>).
+</li></ul>
+<ul><li> Otherwise, <code>std::call_once</code> calls <span class="t-c"><a href="../utility/functional.html" title="cpp/utility/functional"><tt><i>INVOKE</i></tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Callable<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span>, <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span></span></span>. Unlike the <span class="t-lc"><a href="thread.html" title="cpp/thread/thread">std::thread</a></span> constructor or <span class="t-lc"><a href="async.html" title="cpp/thread/async">std::async</a></span>, the arguments are not moved or copied because they do not need to be transferred to another thread of execution (such a call to <code>std::call_once</code> is known as <i>active</i>).
+</li></ul>
+<dl><dd><ul><li> If that invocation throws an exception, it is propagated to the caller of <code>std::call_once</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">flag</span></span> is not flipped so that another call will be attempted (such a call to <code>std::call_once</code> is known as <i>exceptional</i> ﻿).
+</li><li> If that invocation returns normally (such a call to <code>std::call_once</code> is known as <i>returning</i>), <span class="t-c"><span class="mw-geshi cpp source-cpp">flag</span></span> is flipped, and all other calls to <code>std::call_once</code> with the same <span class="t-c"><span class="mw-geshi cpp source-cpp">flag</span></span> are guaranteed to be <i>passive</i>.
+</li></ul>
+</dd></dl>
+<p>All <i>active</i> calls on the same <span class="t-c"><span class="mw-geshi cpp source-cpp">flag</span></span> form a single total order consisting of zero or more <i>exceptional</i> calls, followed by one <i>returning</i> call. The end of each <i>active</i> call synchronizes-with the next <i>active</i> call in that order.
+</p><p>The return from the <i>returning</i> call synchronizes-with the returns from all <i>passive</i> calls on the same <span class="t-c"><span class="mw-geshi cpp source-cpp">flag</span></span>: this means that all concurrent calls to <code>std::call_once</code> are guaranteed to observe any side-effects made by the <i>active</i> call, with no additional synchronization.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> flag
+</td>
+<td> -
+</td>
+<td> an object, for which exactly one function gets executed
+</td></tr>
+<tr class="t-par">
+<td> f
+</td>
+<td> -
+</td>
+<td> <a href="../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> object to invoke
+</td></tr>
+<tr class="t-par">
+<td> args...
+</td>
+<td> -
+</td>
+<td> arguments to pass to the function
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<ul><li> <span class="t-lc"><a href="../error/system_error.html" title="cpp/error/system error">std::system_error</a></span> if any condition prevents calls to <code>std::call_once</code> from executing as specified.
+</li><li> Any exception thrown by <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If concurrent calls to <code>std::call_once</code> pass different functions <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>, it is unspecified which <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> will be called. The selected function runs in the same thread as the <code>std::call_once</code> invocation it was passed to.
+</p><p>Initialization of <a href="../language/storage_duration.html" title="cpp/language/storage duration">function-local statics</a> is guaranteed to occur only once even when called from multiple threads, and may be more efficient than the equivalent code using <code>std::call_once</code>.
+</p><p>The POSIX equivalent of this function is <a rel="nofollow" class="external text" href="#source-1"><code>pthread_once</code></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;mutex&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+
+<a href="once_flag.html"><span class="kw2195">std::<span class="me2">once_flag</span></span></a> flag1, flag2<span class="sy4">;</span>
+
+<span class="kw4">void</span> simple_do_once<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">call_once</span><span class="br0">(</span>flag1, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="br0">)</span><span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Simple example: called once<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> may_throw_function<span class="br0">(</span><span class="kw4">bool</span> do_throw<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>do_throw<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Throw: call_once will retry<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="co1">// this may appear more than once</span>
+        <span class="kw1">throw</span> <a href="../error/exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Did not throw, call_once will not attempt again<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="co1">// guaranteed once</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> do_once<span class="br0">(</span><span class="kw4">bool</span> do_throw<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        std<span class="sy4">::</span><span class="me2">call_once</span><span class="br0">(</span>flag2, may_throw_function, do_throw<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> st1<span class="br0">(</span>simple_do_once<span class="br0">)</span><span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> st2<span class="br0">(</span>simple_do_once<span class="br0">)</span><span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> st3<span class="br0">(</span>simple_do_once<span class="br0">)</span><span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> st4<span class="br0">(</span>simple_do_once<span class="br0">)</span><span class="sy4">;</span>
+    st1.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    st2.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    st3.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    st4.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> t1<span class="br0">(</span>do_once, <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> t2<span class="br0">(</span>do_once, <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> t3<span class="br0">(</span>do_once, <span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> t4<span class="br0">(</span>do_once, <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+    t1.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    t2.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    t3.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    t4.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Simple example: called once
+Throw: call_once will retry
+Throw: call_once will retry
+Throw: call_once will retry
+Did not throw, call_once will not attempt again</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2080</a>
+</td>
+<td>C++11
+</td>
+<td><span class="t-lc"><a href="../error/invalid_argument.html" title="cpp/error/invalid argument">std::invalid_argument</a></span> would be thrown if <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is invalid,<br>but the scenario where <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is invalidated is not specified
+</td>
+<td>removed this error condition
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2442</a>
+</td>
+<td>C++11
+</td>
+<td>the arguments were copied and/or moved before invocation
+</td>
+<td>no copying/moving is performed
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="once_flag.html" title="cpp/thread/once flag"> <span class="t-lines"><span>once_flag</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  helper object to ensure that <strong class="selflink"><tt>call_once</tt></strong> invokes the function only once <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/thread/ONCE_FLAG_INIT.html" title="c/thread/call once">C documentation</a></span> for <span class="t-dsc-see-tt"><span>call_once</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/pthread_once.html</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2080</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2442</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/call_once&amp;oldid=161108</code></footer>
+</main>
+</body>
+</html>

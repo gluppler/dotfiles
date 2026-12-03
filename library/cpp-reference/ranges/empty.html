@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::empty</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>empty</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/ranges.html" title="cpp/header/ranges">&lt;ranges&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw1">namespace</span> <span class="coMULTI">/*unspecified*/</span> <span class="br0">{</span><br>
+<p>    <span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> empty <span class="sy1">=</span> <span class="coMULTI">/*unspecified*/</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark">(customization point object)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* see below */</span><br>
+</p>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span> empty<span class="br0">(</span> T<span class="sy3">&amp;&amp;</span> t <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Determines whether or not <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> has any elements.
+</p><p>A call to <code>ranges::empty</code> is <a href="../language/expressions.html#Expression-equivalence" title="cpp/language/expressions">expression-equivalent</a> to:
+</p>
+<ol><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>t.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>, if that expression is valid.
+</li><li> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><a href="size.html"><span class="kw3118">ranges::<span class="me2">size</span></span></a><span class="br0">(</span>t<span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="br0">)</span></span></span>, if that expression is valid.
+</li><li> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span><a href="begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>t<span class="br0">)</span> <span class="sy1">==</span> <a href="end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span></span></span>, if that expression is valid and <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><a href="begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span></span></span> models <span class="t-lc"><a href="../iterator/forward_iterator.html" title="cpp/iterator/forward iterator">std::forward_iterator</a></span>.
+</li></ol>
+<p>In all other cases, a call to <code>ranges::empty</code> is ill-formed, which can result in <a href="../language/sfinae.html" title="cpp/language/sfinae">substitution failure</a> when <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">empty</span><span class="br0">(</span>t<span class="br0">)</span></span></span> appears in the immediate context of a template instantiation.
+</p>
+<h3> <span class="mw-headline" id="Customization_point_objects">Customization point objects</span></h3>
+<p>The name <code>ranges::empty</code> denotes a <i>customization point object</i>, which is a const <a href="../named_req/FunctionObject.html" title="cpp/named req/FunctionObject">function object</a> of a <a href="../named_req/LiteralType.html" title="cpp/named req/LiteralType">literal</a> <a href="../concepts/semiregular.html" title="cpp/concepts/semiregular"><code>semiregular</code></a> class type. For exposition purposes, the cv-unqualified version of its type is denoted as <code><i>__empty_fn</i></code>.
+</p><p>All instances of <code><i>__empty_fn</i></code> are equal. The effects of invoking different instances of type <code><i>__empty_fn</i></code> on the same arguments are equivalent, regardless of whether the expression denoting the instance is an lvalue or rvalue, and is const-qualified or not (however, a volatile-qualified instance is not required to be invocable). Thus, <code>ranges::empty</code> can be copied freely and its copies can be used interchangeably.
+</p><p>Given a set of types <code>Args...</code>, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>...</span></span> meet the requirements for arguments to <code>ranges::empty</code> above, <code><i>__empty_fn</i></code> models<br>
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__empty_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __empty_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__empty_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>, and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __empty_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>.<br>
+</li></ul>
+<p>Otherwise, no function call operator of <code><i>__empty_fn</i></code> participates in overload resolution.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R<span class="sy1">&gt;</span>
+<span class="kw4">void</span> print<span class="br0">(</span><span class="kw4">char</span> id, R<span class="sy3">&amp;&amp;</span> r<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">empty</span><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\t</span>'</span> <span class="sy1">&lt;&lt;</span> id <span class="sy1">&lt;&lt;</span> <span class="st0">") Empty<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">return</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\t</span>'</span> <span class="sy1">&lt;&lt;</span> id <span class="sy1">&lt;&lt;</span> <span class="st0">") Elements:"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> element <span class="sy4">:</span> r<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> element<span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">{</span>
+        <span class="kw4">auto</span> v <span class="sy1">=</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(1) ranges::empty uses std::vector::empty:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        print<span class="br0">(</span><span class="st0">'a'</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+        v.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        print<span class="br0">(</span><span class="st0">'b'</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(2) ranges::empty uses ranges::size(initializer_list):<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw4">auto</span> il <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">7</span>, <span class="nu0">8</span>, <span class="nu0">9</span><span class="br0">}</span><span class="sy4">;</span>
+        print<span class="br0">(</span><span class="st0">'a'</span>, il<span class="br0">)</span><span class="sy4">;</span>
+
+        print<span class="br0">(</span><span class="st0">'b'</span>, <a href="../utility/initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(2) ranges::empty on a raw array uses ranges::size:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw4">int</span> array<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">6</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// array has a known bound</span>
+        print<span class="br0">(</span><span class="st0">'a'</span>, array<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="br0">{</span>
+        <span class="kw1">struct</span> Scanty <span class="sy4">:</span> <span class="kw1">private</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span>
+        <span class="br0">{</span>
+            <span class="kw1">using</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">begin</span><span class="sy4">;</span>
+            <span class="kw1">using</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">end</span><span class="sy4">;</span>
+            <span class="kw1">using</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">push_back</span><span class="sy4">;</span>
+            <span class="co1">// Note: both empty() and size() are hidden</span>
+        <span class="br0">}</span><span class="sy4">;</span>
+
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"(3) calling ranges::empty on an object w/o empty() or size():<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        Scanty y<span class="sy4">;</span>
+        print<span class="br0">(</span><span class="st0">'a'</span>, y<span class="br0">)</span><span class="sy4">;</span>
+        y.<span class="me1">push_back</span><span class="br0">(</span><span class="nu0">42</span><span class="br0">)</span><span class="sy4">;</span>
+        print<span class="br0">(</span><span class="st0">'b'</span>, y<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">(1) ranges::empty uses std::vector::empty:
+        a) Elements: 1 2 3
+        b) Empty
+(2) ranges::empty uses ranges::size(initializer_list):
+        a) Elements: 7 8 9
+        b) Empty
+(2) ranges::empty on a raw array uses ranges::size:
+        a) Elements: 4 5 6
+(3) calling ranges::empty on an object w/o empty() or size():
+        a) Empty
+        b) Elements: 42</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/empty.html" title="cpp/iterator/empty"> <span class="t-lines"><span>empty</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the container is empty <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/empty&amp;oldid=160900</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/gob · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/gob · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2013 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gob_test
+
+import (
+	&quot;bytes&quot;
+	&quot;encoding/gob&quot;
+	&quot;fmt&quot;
+	&quot;log&quot;
+)
+
+type P struct {
+	X, Y, Z int
+	Name    string
+}
+
+type Q struct {
+	X, Y *int32
+	Name string
+}
+
+// This example shows the basic usage of the package: Create an encoder,
+// transmit some values, receive them with a decoder.
+func Example_basic() {
+	// Initialize the encoder and decoder. Normally enc and dec would be
+	// bound to network connections and the encoder and decoder would
+	// run in different processes.
+	var network bytes.Buffer        // Stand-in for a network connection
+	enc := gob.NewEncoder(&amp;network) // Will write to network.
+	dec := gob.NewDecoder(&amp;network) // Will read from network.
+
+	// Encode (send) some values.
+	err := enc.Encode(P{3, 4, 5, &quot;Pythagoras&quot;})
+	if err != nil {
+		log.Fatal(&quot;encode error:&quot;, err)
+	}
+	err = enc.Encode(P{1782, 1841, 1922, &quot;Treehouse&quot;})
+	if err != nil {
+		log.Fatal(&quot;encode error:&quot;, err)
+	}
+
+	// Decode (receive) and print the values.
+	var q Q
+	err = dec.Decode(&amp;q)
+	if err != nil {
+		log.Fatal(&quot;decode error 1:&quot;, err)
+	}
+	fmt.Printf(&quot;%q: {%d, %d}\n&quot;, q.Name, *q.X, *q.Y)
+	err = dec.Decode(&amp;q)
+	if err != nil {
+		log.Fatal(&quot;decode error 2:&quot;, err)
+	}
+	fmt.Printf(&quot;%q: {%d, %d}\n&quot;, q.Name, *q.X, *q.Y)
+
+	// Output:
+	// &quot;Pythagoras&quot;: {3, 4}
+	// &quot;Treehouse&quot;: {1782, 1841}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

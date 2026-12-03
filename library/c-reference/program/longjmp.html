@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>longjmp</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>longjmp</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../program.html" title="c/program"><tt>&lt;setjmp.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">void</span> longjmp<span class="br0">(</span> <a href="jmp_buf.html"><span class="kw510">jmp_buf</span></a> env, <span class="kw4">int</span> status <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-c11">(until C11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c11 t-until-c23">
+<td> <div><span class="mw-geshi c source-c">_Noreturn <span class="kw4">void</span> longjmp<span class="br0">(</span> <a href="jmp_buf.html"><span class="kw510">jmp_buf</span></a> env, <span class="kw4">int</span> status <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> <br><span class="t-mark-rev t-until-c23">(until C23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> longjmp<span class="br0">(</span> <a href="jmp_buf.html"><span class="kw510">jmp_buf</span></a> env, <span class="kw4">int</span> status <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Loads the execution context <code>env</code> saved by a previous call to <span class="t-lc"><a href="setjmp.html" title="c/program/setjmp">setjmp</a></span>. This function does not return. Control is transferred to the call site of the macro <span class="t-lc"><a href="setjmp.html" title="c/program/setjmp">setjmp</a></span> that set up <code>env</code>. That <span class="t-lc"><a href="setjmp.html" title="c/program/setjmp">setjmp</a></span> then returns the value, passed as the <code>status</code>.
+</p><p>If the function that called <span class="t-lc"><a href="setjmp.html" title="c/program/setjmp">setjmp</a></span> has exited (whether by return or by a different <code>longjmp</code> higher up the stack), the behavior is undefined. In other words, only long jumps up the call stack are allowed.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-c11"><td>
+<p>Jumping across threads (if the function that called <code>setjmp</code>  was executed by another thread) is also undefined behavior.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-c11">(since C11)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-c99"><td>
+<p>If when <span class="t-lc"><a href="setjmp.html" title="c/program/setjmp">setjmp</a></span> was called, a <a href="../language/array.html" title="c/language/array">VLA</a> or another <a href="../language/declarations.html" title="c/language/declarations">variably-modified type</a> variable was in scope and control left that scope, <code>longjmp</code> to that <code>setjmp</code> invokes undefined behavior even if control remained within the function.
+</p><p>On the way up the stack, <code>longjmp</code> does not deallocate any VLAs, memory leaks may occur if their lifetimes are terminated in this way:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">void</span> g<span class="br0">(</span><span class="kw4">int</span> n<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> a<span class="br0">[</span>n<span class="br0">]</span><span class="sy4">;</span> <span class="co1">// a may remain allocated</span>
+    h<span class="br0">(</span>n<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// does not return</span>
+<span class="br0">}</span>
+<span class="kw4">void</span> h<span class="br0">(</span><span class="kw4">int</span> n<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> b<span class="br0">[</span>n<span class="br0">]</span><span class="sy4">;</span> <span class="co1">// b may remain allocated</span>
+    longjmp<span class="br0">(</span>buf, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// might cause a memory leak for h's b and g's a</span>
+<span class="br0">}</span></pre></div></div>
+</td>
+<td><span class="t-mark-rev t-since-c99">(since C99)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  env
+</td>
+<td> -
+</td>
+<td>  variable referring to the execution state of the program saved by <span class="t-lc"><a href="setjmp.html" title="c/program/setjmp">setjmp</a></span>
+</td></tr>
+<tr class="t-par">
+<td>  status
+</td>
+<td> -
+</td>
+<td>  the value to return from <span class="t-lc"><a href="setjmp.html" title="c/program/setjmp">setjmp</a></span>. If it is equal to <span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span>, <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">1</span></span></span> is used instead
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>longjmp</code> is intended for handling unexpected error conditions where the function cannot return meaningfully. This is similar to exception handling in other programming languages.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;setjmp.h&gt;</span>
+<span class="co2">#include &lt;stdnoreturn.h&gt;</span>
+
+<a href="jmp_buf.html"><span class="kw510">jmp_buf</span></a> my_jump_buffer<span class="sy4">;</span>
+
+noreturn <span class="kw4">void</span> foo<span class="br0">(</span><span class="kw4">int</span> status<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"foo(%d) called<span class="es1">\n</span>"</span>, status<span class="br0">)</span><span class="sy4">;</span>
+    longjmp<span class="br0">(</span>my_jump_buffer, status <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// will return status+1 out of setjmp</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">volatile</span> <span class="kw4">int</span> count <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="co1">// modified local vars in setjmp scope must be volatile</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="setjmp.html"><span class="kw509">setjmp</span></a><span class="br0">(</span>my_jump_buffer<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">5</span><span class="br0">)</span> <span class="co1">// compare against constant in an if</span>
+        foo<span class="br0">(</span><span class="sy2">++</span>count<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">foo(1) called
+foo(2) called
+foo(3) called
+foo(4) called</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.13.2.1 The longjmp macro (p: 191-192)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.13.2.1 The longjmp macro (p: 263-264)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.13.2.1 The longjmp macro (p: 244-245)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.6.2.1 The longjmp function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="setjmp.html" title="c/program/setjmp"> <span class="t-lines"><span>setjmp</span></span></a></div></div>
+</td>
+<td>   saves the context  <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/utility/program/longjmp.html" title="cpp/utility/program/longjmp">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>longjmp</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/program/longjmp&amp;oldid=154421</code></footer>
+</main>
+</body>
+</html>

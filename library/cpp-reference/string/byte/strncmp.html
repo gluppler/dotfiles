@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strncmp</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>strncmp</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstring.html" title="cpp/header/cstring">&lt;cstring&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> strncmp<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> lhs, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> rhs, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Compares at most <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> characters of two possibly null-terminated arrays. The comparison is done lexicographically. Characters following the null character are not compared.
+</p><p>The sign of the result is the sign of the difference between the values of the first pair of characters (both interpreted as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">char</span></span></span>) that differ in the arrays being compared.
+</p><p>The behavior is undefined when access occurs past the end of either array <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>. The behavior is undefined when either <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> is the null pointer.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> lhs, rhs
+</td>
+<td> -
+</td>
+<td> pointers to the possibly null-terminated arrays to compare
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> maximum number of characters to compare
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Negative value if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> appears before <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> in lexicographical order.
+</p><p>Zero if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> compare equal, or if <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> is zero.
+</p><p>Positive value if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> appears after <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> in lexicographical order.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function is not locale-sensitive, unlike <span class="t-lc"><a href="strcoll.html" title="cpp/string/byte/strcoll">std::strcoll</a></span> and <span class="t-lc"><a href="strxfrm.html" title="cpp/string/byte/strxfrm">std::strxfrm</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">void</span> demo<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> lhs, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> rhs, <span class="kw4">int</span> sz<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> rc <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">strncmp</span><span class="br0">(</span>lhs, rhs, sz<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>rc <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"First "</span> <span class="sy1">&lt;&lt;</span> sz <span class="sy1">&lt;&lt;</span> <span class="st0">" chars of ["</span>
+                  <span class="sy1">&lt;&lt;</span> lhs <span class="sy1">&lt;&lt;</span> <span class="st0">"] precede ["</span> <span class="sy1">&lt;&lt;</span> rhs <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span>rc <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"First "</span> <span class="sy1">&lt;&lt;</span> sz <span class="sy1">&lt;&lt;</span> <span class="st0">" chars of ["</span>
+                  <span class="sy1">&lt;&lt;</span> lhs <span class="sy1">&lt;&lt;</span> <span class="st0">"] follow ["</span> <span class="sy1">&lt;&lt;</span> rhs <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"First "</span> <span class="sy1">&lt;&lt;</span> sz <span class="sy1">&lt;&lt;</span> <span class="st0">" chars of ["</span>
+                  <span class="sy1">&lt;&lt;</span> lhs <span class="sy1">&lt;&lt;</span> <span class="st0">"] equal ["</span> <span class="sy1">&lt;&lt;</span> rhs <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    demo<span class="br0">(</span><span class="st0">"Hello, world!"</span>, <span class="st0">"Hello, everybody!"</span>, <span class="nu0">13</span><span class="br0">)</span><span class="sy4">;</span>
+    demo<span class="br0">(</span><span class="st0">"Hello, everybody!"</span>, <span class="st0">"Hello, world!"</span>, <span class="nu0">13</span><span class="br0">)</span><span class="sy4">;</span>
+    demo<span class="br0">(</span><span class="st0">"Hello, everybody!"</span>, <span class="st0">"Hello, world!"</span>, <span class="nu0">7</span><span class="br0">)</span><span class="sy4">;</span>
+    demo<span class="br0">(</span><span class="st0">"Hello, everybody!"</span> <span class="sy2">+</span> <span class="nu0">12</span>, <span class="st0">"Hello, somebody!"</span> <span class="sy2">+</span> <span class="nu0">11</span>, <span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">First 13 chars of [Hello, world!] follow [Hello, everybody!]
+First 13 chars of [Hello, everybody!] precede [Hello, world!]
+First 7 chars of [Hello, everybody!] equal [Hello, world!]
+First 5 chars of [body!] equal [body!]</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strcmp.html" title="cpp/string/byte/strcmp"> <span class="t-lines"><span>strcmp</span></span></a></div></div>
+</td>
+<td>  compares two strings <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/wcsncmp.html" title="cpp/string/wide/wcsncmp"> <span class="t-lines"><span>wcsncmp</span></span></a></div></div>
+</td>
+<td>  compares a certain amount of characters from two wide strings <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="memcmp.html" title="cpp/string/byte/memcmp"> <span class="t-lines"><span>memcmp</span></span></a></div></div>
+</td>
+<td>  compares two buffers <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strcoll.html" title="cpp/string/byte/strcoll"> <span class="t-lines"><span>strcoll</span></span></a></div></div>
+</td>
+<td>  compares two strings in accordance to the current locale <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/byte/strncmp.html" title="c/string/byte/strncmp">C documentation</a></span> for <span class="t-dsc-see-tt"><span>strncmp</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/byte/strncmp&amp;oldid=153458</code></footer>
+</main>
+</body>
+</html>

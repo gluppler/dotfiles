@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Standard library header &lt;linalg&gt; (C++26)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">Standard library header</span> &lt;linalg&gt; <span class="t-mark-rev t-since-cxx26">(C++26)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>This header is part of the <a href="../numeric.html" title="cpp/numeric">numeric</a> library.
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Classes">Classes</span></h3>
+</td></tr>
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in  namespace <code>std::linalg</code> </div>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-1" class="new" title="cpp/numeric/linalg/layout blas packed (page does not exist)"> <span class="t-lines"><span>layout_blas_packed</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  <span class="t-lc">std::mdspan</span> layout mapping policy that represents a square matrix that stores only the entries in one triangle, in a packed contiguous format <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-2" class="new" title="cpp/numeric/linalg/scaled accessor (page does not exist)"> <span class="t-lines"><span>scaled_accessor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  <span class="t-lc">std::mdspan</span> accessor policy whose reference represents the product of a scaling factor that is fixed and its nested <span class="t-lc">std::mdspan</span> accessor's reference <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-3" class="new" title="cpp/numeric/linalg/conjugated accessor (page does not exist)"> <span class="t-lines"><span>conjugated_accessor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  <span class="t-lc">std::mdspan</span> accessor policy whose reference represents the complex conjugate of its nested <span class="t-lc">std::mdspan</span> accessor's reference <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-4" class="new" title="cpp/numeric/linalg/layout transpose (page does not exist)"> <span class="t-lines"><span>layout_transpose</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  <span class="t-lc">std::mdspan</span> layout mapping policy that swaps the rightmost two indices, extents, and strides of any unique layout mapping policy <br> <span class="t-mark">(class template)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Tags">Tags</span></h3>
+</td></tr>
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in  namespace <code>std::linalg</code> </div>
+</td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="#source-5" class="new" title="cpp/numeric/linalg/storage order tags (page does not exist)"> <span class="t-lines"><span>column_major</span><span>row_major</span><span>column_major_t</span><span>row_major_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td> describe the order of elements in an <span class="t-lc">std::mdspan</span> with <span class="t-lc">linalg::layout_blas_packed</span> layout<br><span class="t-mark">(tag)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="#source-6" class="new" title="cpp/numeric/linalg/triangle tags (page does not exist)"> <span class="t-lines"><span>upper_triangle</span><span>lower_triangle</span><span>upper_triangle_t</span><span>lower_triangle_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td> specify whether algorithms and other users of a matrix should access the upper triangle or lower triangle of the matrix<br><span class="t-mark">(tag)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="#source-7" class="new" title="cpp/numeric/linalg/diagonal tags (page does not exist)"> <span class="t-lines"><span>implicit_unit_diagonal</span><span>explicit_diagonal</span><span>implicit_unit_diagonal_t</span><span>explicit_diagonal_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td> specify whether algorithms should access diagonal entries of the matrix<br><span class="t-mark">(tag)</span></td></tr>
+
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Functions">Functions</span></h3>
+</td></tr>
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in  namespace <code>std::linalg</code> </div>
+</td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="In-place_transformations"> In-place transformations </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-8" class="new" title="cpp/numeric/linalg/scaled (page does not exist)"> <span class="t-lines"><span>scaled</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns a new read-only <span class="t-lc">std::mdspan</span> computed by the elementwise product of the scaling factor and the corresponding elements of the given <span class="t-lc">std::mdspan</span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-9" class="new" title="cpp/numeric/linalg/conjugated (page does not exist)"> <span class="t-lines"><span>conjugated</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns a new read-only <span class="t-lc">std::mdspan</span> whose elements are the complex conjugates of the corresponding elements of the given <span class="t-lc">std::mdspan</span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-10" class="new" title="cpp/numeric/linalg/transposed (page does not exist)"> <span class="t-lines"><span>transposed</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns a new <span class="t-lc">std::mdspan</span> representing the transpose of the input matrix by the given <span class="t-lc">std::mdspan</span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-11" class="new" title="cpp/numeric/linalg/conjugate transposed (page does not exist)"> <span class="t-lines"><span>conjugate_transposed</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns a conjugate transpose view of an object <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="BLAS_1_functions"> BLAS 1 functions </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-12" class="new" title="cpp/numeric/linalg/setup givens rotation (page does not exist)"> <span class="t-lines"><span>setup_givens_rotation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  generates plane rotation <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-13" class="new" title="cpp/numeric/linalg/apply givens rotation (page does not exist)"> <span class="t-lines"><span>apply_givens_rotation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  applies plane rotation to vectors <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-14" class="new" title="cpp/numeric/linalg/swap elements (page does not exist)"> <span class="t-lines"><span>swap_elements</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  swaps all corresponding elements of matrix or vector <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-15" class="new" title="cpp/numeric/linalg/scale (page does not exist)"> <span class="t-lines"><span>scale</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  overwrites matrix or vector with the result of computing the elementwise multiplication by a scalar <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-16" class="new" title="cpp/numeric/linalg/copy (page does not exist)"> <span class="t-lines"><span>copy</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  copies elements of one matrix or vector into another <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-17" class="new" title="cpp/numeric/linalg/add (page does not exist)"> <span class="t-lines"><span>add</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  adds vectors or matrices elementwise <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-18" class="new" title="cpp/numeric/linalg/dot (page does not exist)"> <span class="t-lines"><span>dot</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns nonconjugated dot product of two vectors <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-19" class="new" title="cpp/numeric/linalg/dotc (page does not exist)"> <span class="t-lines"><span>dotc</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns conjugated dot product of two vectors <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-20" class="new" title="cpp/numeric/linalg/vector sum of squares (page does not exist)"> <span class="t-lines"><span>vector_sum_of_squares</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns scaled sum of squares of the vector elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-21" class="new" title="cpp/numeric/linalg/vector two norm (page does not exist)"> <span class="t-lines"><span>vector_two_norm</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns Euclidean norm of a vector <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-22" class="new" title="cpp/numeric/linalg/vector abs sum (page does not exist)"> <span class="t-lines"><span>vector_abs_sum</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns sum of absolute values of the vector elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-23" class="new" title="cpp/numeric/linalg/vector idx abs max (page does not exist)"> <span class="t-lines"><span>vector_idx_abs_max</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns index of maximum absolute value of vector elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-24" class="new" title="cpp/numeric/linalg/matrix frob norm (page does not exist)"> <span class="t-lines"><span>matrix_frob_norm</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns Frobenius norm of a matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-25" class="new" title="cpp/numeric/linalg/matrix one norm (page does not exist)"> <span class="t-lines"><span>matrix_one_norm</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns one norm of a matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-26" class="new" title="cpp/numeric/linalg/matrix inf norm (page does not exist)"> <span class="t-lines"><span>matrix_inf_norm</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns infinity norm of a matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="BLAS_2_functions"> BLAS 2 functions </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-27" class="new" title="cpp/numeric/linalg/matrix vector product (page does not exist)"> <span class="t-lines"><span>matrix_vector_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes matrix-vector product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-28" class="new" title="cpp/numeric/linalg/symmetric matrix vector product (page does not exist)"> <span class="t-lines"><span>symmetric_matrix_vector_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes symmetric matrix-vector product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-29" class="new" title="cpp/numeric/linalg/hermitian matrix vector product (page does not exist)"> <span class="t-lines"><span>hermitian_matrix_vector_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes Hermitian matrix-vector product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-30" class="new" title="cpp/numeric/linalg/triangular matrix vector product (page does not exist)"> <span class="t-lines"><span>triangular_matrix_vector_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes triangular matrix-vector product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-31" class="new" title="cpp/numeric/linalg/triangular matrix vector solve (page does not exist)"> <span class="t-lines"><span>triangular_matrix_vector_solve</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  solves a triangular linear system <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-32" class="new" title="cpp/numeric/linalg/matrix rank 1 update (page does not exist)"> <span class="t-lines"><span>matrix_rank_1_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs nonsymmetric nonconjugated rank-1 update of a matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-33" class="new" title="cpp/numeric/linalg/matrix rank 1 update c (page does not exist)"> <span class="t-lines"><span>matrix_rank_1_update_c</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs nonsymmetric conjugated rank-1 update of a matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-34" class="new" title="cpp/numeric/linalg/symmetric matrix rank 1 update (page does not exist)"> <span class="t-lines"><span>symmetric_matrix_rank_1_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-1 update of a symmetric matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-35" class="new" title="cpp/numeric/linalg/hermitian matrix rank 1 update (page does not exist)"> <span class="t-lines"><span>hermitian_matrix_rank_1_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-1 update of a Hermitian matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-36" class="new" title="cpp/numeric/linalg/hermitian matrix rank 2 update (page does not exist)"> <span class="t-lines"><span>hermitian_matrix_rank_2_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-2 update of a symmetric matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-36" class="new" title="cpp/numeric/linalg/hermitian matrix rank 2 update (page does not exist)"> <span class="t-lines"><span>hermitian_matrix_rank_2_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-2 update of a Hermitian matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="BLAS_3_functions"> BLAS 3 functions </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-37" class="new" title="cpp/numeric/linalg/matrix product (page does not exist)"> <span class="t-lines"><span>matrix_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes matrix-matrix product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-38" class="new" title="cpp/numeric/linalg/symmetric matrix product (page does not exist)"> <span class="t-lines"><span>symmetric_matrix_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes symmetric matrix-matrix product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-39" class="new" title="cpp/numeric/linalg/hermitian matrix product (page does not exist)"> <span class="t-lines"><span>hermitian_matrix_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes Hermitian matrix-matrix product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-40" class="new" title="cpp/numeric/linalg/triangular matrix product (page does not exist)"> <span class="t-lines"><span>triangular_matrix_product</span><span>triangular_matrix_left_product</span><span>triangular_matrix_right_product</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  computes triangular matrix-matrix product <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-41" class="new" title="cpp/numeric/linalg/symmetric matrix rank k update (page does not exist)"> <span class="t-lines"><span>symmetric_matrix_rank_k_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-k update of a symmetric matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-42" class="new" title="cpp/numeric/linalg/hermitian matrix rank k update (page does not exist)"> <span class="t-lines"><span>hermitian_matrix_rank_k_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-k update of a Hermitian matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-43" class="new" title="cpp/numeric/linalg/symmetric matrix rank 2k update (page does not exist)"> <span class="t-lines"><span>symmetric_matrix_rank_2k_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-2k update of a symmetric matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-44" class="new" title="cpp/numeric/linalg/hermitian matrix rank 2k update (page does not exist)"> <span class="t-lines"><span>hermitian_matrix_rank_2k_update</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  performs rank-2k update of a Hermitian matrix <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-45" class="new" title="cpp/numeric/linalg/triangular matrix matrix solve (page does not exist)"> <span class="t-lines"><span>triangular_matrix_matrix_left_solve</span><span>triangular_matrix_matrix_right_solve</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  solves multiple triangular linear systems <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Synopsis">Synopsis</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">linalg</span> <span class="br0">{</span>
+
+<span class="co1">// storage order tags</span>
+<span class="kw1">struct</span> column_major_t<span class="sy4">;</span>
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> column_major_t column_major<span class="sy4">;</span>
+<span class="kw1">struct</span> row_major_t<span class="sy4">;</span>
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> row_major_t row_major<span class="sy4">;</span>
+
+<span class="co1">// triangle tags</span>
+<span class="kw1">struct</span> upper_triangle_t<span class="sy4">;</span>
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> upper_triangle_t upper_triangle<span class="sy4">;</span>
+<span class="kw1">struct</span> lower_triangle_t<span class="sy4">;</span>
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> lower_triangle_t lower_triangle<span class="sy4">;</span>
+
+<span class="co1">// diagonal tags</span>
+<span class="kw1">struct</span> implicit_unit_diagonal_t<span class="sy4">;</span>
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> implicit_unit_diagonal_t implicit_unit_diagonal<span class="sy4">;</span>
+<span class="kw1">struct</span> explicit_diagonal_t<span class="sy4">;</span>
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> explicit_diagonal_t explicit_diagonal<span class="sy4">;</span>
+
+<span class="co1">// class template layout_blas_packed</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Triangle, <span class="kw1">class</span> StorageOrder<span class="sy1">&gt;</span>
+<span class="kw1">class</span> layout_blas_packed<span class="sy4">;</span>
+
+<span class="co1">// exposition-only concepts and traits</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> __is_mdspan<span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __in_vector <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __out_vector <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __inout_vector <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __in_matrix <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __out_matrix <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __inout_matrix <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __possibly_packed_inout_matrix <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __in_object <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __out_object <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+concept __inout_object <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+<span class="co1">// scaled in-place transformation</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ScalingFactor, <span class="kw1">class</span> Accessor<span class="sy1">&gt;</span>
+<span class="kw1">class</span> scaled_accessor<span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ScalingFactor,
+         <span class="kw1">class</span> ElementType, <span class="kw1">class</span> Extents, <span class="kw1">class</span> Layout, <span class="kw1">class</span> Accessor<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> scaled<span class="br0">(</span>ScalingFactor scaling_factor,
+                      mdspan<span class="sy1">&lt;</span>ElementType, Extents, Layout, Accessor<span class="sy1">&gt;</span> x<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// conjugated in-place transformation</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Accessor<span class="sy1">&gt;</span>
+<span class="kw1">class</span> conjugated_accessor<span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ElementType, <span class="kw1">class</span> Extents, <span class="kw1">class</span> Layout, <span class="kw1">class</span> Accessor<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> conjugated<span class="br0">(</span>mdspan<span class="sy1">&lt;</span>ElementType, Extents, Layout, Accessor<span class="sy1">&gt;</span> a<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// transposed in-place transformation</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Layout<span class="sy1">&gt;</span>
+<span class="kw1">class</span> layout_transpose<span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ElementType, <span class="kw1">class</span> Extents, <span class="kw1">class</span> Layout, <span class="kw1">class</span> Accessor<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> transposed<span class="br0">(</span>mdspan<span class="sy1">&lt;</span>ElementType, Extents, Layout, Accessor<span class="sy1">&gt;</span> a<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// conjugated transposed in-place transformation</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ElementType, <span class="kw1">class</span> Extents, <span class="kw1">class</span> Layout, <span class="kw1">class</span> Accessor<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> conjugate_transposed<span class="br0">(</span>mdspan<span class="sy1">&lt;</span>ElementType, Extents, Layout, Accessor<span class="sy1">&gt;</span> a<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// algorithms</span>
+<span class="co1">// compute Givens rotation</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> setup_givens_rotation_result <span class="br0">{</span>
+  Real c<span class="sy4">;</span>
+  Real s<span class="sy4">;</span>
+  Real r<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> setup_givens_rotation_result<span class="sy1">&lt;</span>complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;&gt;</span> <span class="br0">{</span>
+  Real c<span class="sy4">;</span>
+  complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;</span> s<span class="sy4">;</span>
+  complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;</span> r<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+setup_givens_rotation_result<span class="sy1">&lt;</span>Real<span class="sy1">&gt;</span> setup_givens_rotation<span class="br0">(</span>Real a, Real b<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+setup_givens_rotation_result<span class="sy1">&lt;</span>complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;&gt;</span>
+setup_givens_rotation<span class="br0">(</span>complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;</span> a, complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;</span> b<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+<span class="co1">// apply computed Givens rotation</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__inout_vector InOutVec1, __inout_vector InOutVec2, <span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+<span class="kw4">void</span> apply_givens_rotation<span class="br0">(</span>InOutVec1 x, InOutVec2 y, Real c, Real s<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __inout_vector InOutVec1, __inout_vector InOutVec2, <span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+<span class="kw4">void</span> apply_givens_rotation<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                           InOutVec1 x, InOutVec2 y, Real c, Real s<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__inout_vector InOutVec1, __inout_vector InOutVec2, <span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+<span class="kw4">void</span> apply_givens_rotation<span class="br0">(</span>InOutVec1 x, InOutVec2 y, Real c, complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;</span> s<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __inout_vector InOutVec1, __inout_vector InOutVec2, <span class="kw1">class</span> Real<span class="sy1">&gt;</span>
+<span class="kw4">void</span> apply_givens_rotation<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                           InOutVec1 x, InOutVec2 y, Real c, complex<span class="sy1">&lt;</span>Real<span class="sy1">&gt;</span> s<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// swap elements</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__inout_object InOutObj1, __inout_object InOutObj2<span class="sy1">&gt;</span>
+<span class="kw4">void</span> swap_elements<span class="br0">(</span>InOutObj1 x, InOutObj2 y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __inout_object InOutObj1, __inout_object InOutObj2<span class="sy1">&gt;</span>
+<span class="kw4">void</span> swap_elements<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InOutObj1 x, InOutObj2 y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// multiply elements by scalar</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Scalar, __inout_object InOutObj<span class="sy1">&gt;</span>
+<span class="kw4">void</span> scale<span class="br0">(</span>Scalar alpha, InOutObj x<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, <span class="kw1">class</span> Scalar, __inout_object InOutObj<span class="sy1">&gt;</span>
+<span class="kw4">void</span> scale<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, Scalar alpha, InOutObj x<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// copy elements</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_object InObj, __out_object OutObj<span class="sy1">&gt;</span>
+<span class="kw4">void</span> copy<span class="br0">(</span>InObj x, OutObj y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_object InObj, __out_object OutObj<span class="sy1">&gt;</span>
+<span class="kw4">void</span> copy<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InObj x, OutObj y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// add elementwise</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_object InObj1, __in_object InObj2, __out_object OutObj<span class="sy1">&gt;</span>
+<span class="kw4">void</span> add<span class="br0">(</span>InObj1 x, InObj2 y, OutObj z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_object InObj1, __in_object InObj2, __out_object OutObj<span class="sy1">&gt;</span>
+<span class="kw4">void</span> add<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InObj1 x, InObj2 y, OutObj z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// nonconjugated dot product of two vectors</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar dot<span class="br0">(</span>InVec1 v1, InVec2 v2, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec1, __in_vector InVec2, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar dot<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec1 v1, InVec2 v2, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> dot<span class="br0">(</span>InVec1 v1, InVec2 v2<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec1, __in_vector InVec2<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> dot<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec1 v1, InVec2 v2<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="co1">// conjugated dot product of two vectors</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar dotc<span class="br0">(</span>InVec1 v1, InVec2 v2, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec1, __in_vector InVec2, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar dotc<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec1 v1, InVec2 v2, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> dotc<span class="br0">(</span>InVec1 v1, InVec2 v2<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec1, __in_vector InVec2<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> dotc<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec1 v1, InVec2 v2<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="co1">// Scaled sum of squares of a vector's elements</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> sum_of_squares_result <span class="br0">{</span>
+  Scalar scaling_factor<span class="sy4">;</span>
+  Scalar scaled_sum_of_squares<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+sum_of_squares_result<span class="sy1">&lt;</span>Scalar<span class="sy1">&gt;</span>
+vector_sum_of_squares<span class="br0">(</span>InVec v, sum_of_squares_result<span class="sy1">&lt;</span>Scalar<span class="sy1">&gt;</span> init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+sum_of_squares_result<span class="sy1">&lt;</span>Scalar<span class="sy1">&gt;</span>
+vector_sum_of_squares<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec v,
+                      sum_of_squares_result<span class="sy1">&lt;</span>Scalar<span class="sy1">&gt;</span> init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Euclidean norm of a vector</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar vector_two_norm<span class="br0">(</span>InVec v, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar vector_two_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec v, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> vector_two_norm<span class="br0">(</span>InVec v<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> vector_two_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec v<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="co1">// sum of absolute values of vector elements</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar vector_abs_sum<span class="br0">(</span>InVec v, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar vector_abs_sum<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec v, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> vector_abs_sum<span class="br0">(</span>InVec v<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> vector_abs_sum<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec v<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="co1">// index of maximum absolute value of vector elements</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec<span class="sy1">&gt;</span>
+<span class="kw1">typename</span> InVec<span class="sy4">::</span><span class="me2">extents_type</span> vector_idx_abs_max<span class="br0">(</span>InVec v<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_vector InVec<span class="sy1">&gt;</span>
+<span class="kw1">typename</span> InVec<span class="sy4">::</span><span class="me2">extents_type</span> vector_idx_abs_max<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InVec v<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Frobenius norm of a matrix</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar matrix_frob_norm<span class="br0">(</span>InMat A, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_matrix InMat, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar matrix_frob_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                        InMat A, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> matrix_frob_norm<span class="br0">(</span>InMat A<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_matrix InMat<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> matrix_frob_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InMat A<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="co1">// One norm of a matrix</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar matrix_one_norm<span class="br0">(</span>InMat A, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_matrix InMat, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar matrix_one_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                       InMat A, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> matrix_one_norm<span class="br0">(</span>InMat A<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_matrix InMat<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> matrix_one_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InMat A<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="co1">// Infinity norm of a matrix</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar matrix_inf_norm<span class="br0">(</span>InMat A, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_matrix InMat, <span class="kw1">class</span> Scalar<span class="sy1">&gt;</span>
+Scalar matrix_inf_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                       InMat A, Scalar init<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> matrix_inf_norm<span class="br0">(</span>InMat A<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy, __in_matrix InMat<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> matrix_inf_norm<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InMat A<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+<span class="co1">// general matrix-vector product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_vector_product<span class="br0">(</span>InMat A, InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                           InMat A, InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, __in_vector InVec1,
+         __in_vector InVec2, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_vector_product<span class="br0">(</span>InMat A, InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, __in_vector InVec1,
+         __in_vector InVec2, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                           InMat A, InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// symmetric matrix-vector product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_vector_product<span class="br0">(</span>InMat A, Triangle t,
+                                     InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                     InMat A, Triangle t,
+                                     InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec1, __in_vector InVec2,
+         __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_vector_product<span class="br0">(</span>InMat A, Triangle t,
+                                     InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec1, __in_vector InVec2,
+         __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                     InMat A, Triangle t,
+                                     InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Hermitian matrix-vector product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_vector_product<span class="br0">(</span>InMat A, Triangle t,
+                                     InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                     InMat A, Triangle t,
+                                     InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec1, __in_vector InVec2,
+         __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_vector_product<span class="br0">(</span>InMat A, Triangle t,
+                                     InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle,
+         __in_vector InVec1, __in_vector InVec2,
+         __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                     InMat A, Triangle t,
+                                     InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Triangular matrix-vector product</span>
+<span class="co1">// Overwriting triangular matrix-vector product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_product<span class="br0">(</span>InMat A, Triangle t, DiagonalStorage d,
+                                      InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                      InMat A, Triangle t, DiagonalStorage d,
+                                      InVec x, OutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// In-place triangular matrix-vector product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_vector InOutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_product<span class="br0">(</span>InMat A, Triangle t, DiagonalStorage d,
+                                      InOutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_vector InOutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                      InMat A, Triangle t, DiagonalStorage d,
+                                      InOutVec y<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Updating triangular matrix-vector product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec1, __in_vector InVec2,
+         __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_product<span class="br0">(</span>InMat A, Triangle t, DiagonalStorage d,
+                                      InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec1, __in_vector InVec2,
+         __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                      InMat A, Triangle t, DiagonalStorage d,
+                                      InVec1 x, InVec2 y, OutVec z<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Solve a triangular linear system, not in place</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec, __out_vector OutVec, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>InMat A, Triangle t, DiagonalStorage d,
+                                    InVec b, OutVec x, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec, __out_vector OutVec, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InMat A, Triangle t, DiagonalStorage d,
+                                    InVec b, OutVec x, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>InMat A, Triangle t, DiagonalStorage d,
+                                    InVec b, OutVec x<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_vector InVec, __out_vector OutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InMat A, Triangle t, DiagonalStorage d,
+                                    InVec b, OutVec x<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Solve a triangular linear system, in place</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_vector InOutVec, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>InMat A, Triangle t, DiagonalStorage d,
+                                    InOutVec b, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_vector InOutVec, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InMat A, Triangle t, DiagonalStorage d,
+                                    InOutVec b, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_vector InOutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>InMat A, Triangle t, DiagonalStorage d,
+                                    InOutVec b<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_vector InOutVec<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_vector_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InMat A, Triangle t, DiagonalStorage d,
+                                    InOutVec b<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// nonconjugated rank-1 matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2, __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_rank_1_update<span class="br0">(</span>InVec1 x, InVec2 y, InOutMat A<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec1, __in_vector InVec2, __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_rank_1_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                          InVec1 x, InVec2 y, InOutMat A<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// conjugated rank-1 matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2, __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_rank_1_update_c<span class="br0">(</span>InVec1 x, InVec2 y, InOutMat A<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec1, __in_vector InVec2, __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_rank_1_update_c<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                            InVec1 x, InVec2 y, InOutMat A<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// symmetric rank-1 matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec, __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_1_update<span class="br0">(</span>InVec x, InOutMat A, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec, __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_1_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InVec x, InOutMat A, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Scalar, __in_vector InVec,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_1_update<span class="br0">(</span>Scalar alpha, InVec x, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         <span class="kw1">class</span> Scalar, __in_vector InVec,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_1_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    Scalar alpha, InVec x, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Hermitian rank-1 matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec, __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_1_update<span class="br0">(</span>InVec x, InOutMat A, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec, __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_1_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InVec x, InOutMat A, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Scalar, __in_vector InVec,
+         __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_1_update<span class="br0">(</span>Scalar alpha, InVec x, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         <span class="kw1">class</span> Scalar, __in_vector InVec,
+         __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_1_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    Scalar alpha, InVec x, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// symmetric rank-2 matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2,
+         __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_2_update<span class="br0">(</span>InVec1 x, InVec2 y, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec1, __in_vector InVec2,
+         __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_2_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InVec1 x, InVec2 y, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Hermitian rank-2 matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_vector InVec1, __in_vector InVec2,
+         __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_2_update<span class="br0">(</span>InVec1 x, InVec2 y, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_vector InVec1, __in_vector InVec2,
+         __possibly_packed_inout_matrix InOutMat,
+         <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_2_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InVec1 x, InVec2 y, InOutMat A,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// general matrix-matrix product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_product<span class="br0">(</span>InMat1 A, InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec, InMat1 A, InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2, __in_matrix InMat3,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_product<span class="br0">(</span>InMat1 A, InMat2 B, InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2, __in_matrix InMat3,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                    InMat1 A, InMat2 B, InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+
+<span class="co1">// symmetric matrix-matrix product</span>
+<span class="co1">// overwriting symmetric matrix-matrix left product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>InMat1 A, Triangle t,
+                              InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 A, Triangle t,
+                              InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// overwriting symmetric matrix-matrix right product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>InMat1 B, InMat2 A, Triangle t,
+                              OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 B, InMat2 A, Triangle t,
+                              OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// updating symmetric matrix-matrix left product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __in_matrix InMat3,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>InMat1 A, Triangle t,
+                              InMat2 B, InMat3 E,
+                              OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __in_matrix InMat3,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 A, Triangle t,
+                              InMat2 B, InMat3 E,
+                              OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// updating symmetric matrix-matrix right product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>InMat1 B, InMat2 A, Triangle t,
+                              InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 B, InMat2 A, Triangle t,
+                              InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Hermitian matrix-matrix product</span>
+<span class="co1">// overwriting Hermitian matrix-matrix left product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>InMat1 A, Triangle t,
+                              InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 A, Triangle t,
+                              InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// overwriting Hermitian matrix-matrix right product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>InMat1 B, InMat2 A, Triangle t,
+                              OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 B, InMat2 A, Triangle t,
+                              OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// updating Hermitian matrix-matrix left product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>InMat1 A, Triangle t,
+                              InMat2 B, InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat2, __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 A, Triangle t,
+                              InMat2 B, InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// updating Hermitian matrix-matrix right product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>InMat1 B, InMat2 A, Triangle t,
+                              InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2, <span class="kw1">class</span> Triangle,
+         __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                              InMat1 B, InMat2 A, Triangle t,
+                              InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// triangular matrix-matrix product</span>
+<span class="co1">// overwriting triangular matrix-matrix left product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                               InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                               InMat1 A, Triangle t, DiagonalStorage d,
+                               InMat2 B, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_left_product<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                    InOutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_left_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InMat1 A, Triangle t, DiagonalStorage d,
+                                    InOutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// overwriting triangular matrix-matrix right product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>InMat1 B, InMat2 A,
+                               Triangle t, DiagonalStorage d,
+                               OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                               InMat1 B, InMat2 A,
+                               Triangle t, DiagonalStorage d,
+                               OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_right_product<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                     InOutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_right_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                     InMat1 A, Triangle t, DiagonalStorage d,
+                                     InOutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// updating triangular matrix-matrix left product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __in_matrix InMat3,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                               InMat2 B, InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __in_matrix InMat3,
+         __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                               InMat1 A, Triangle t, DiagonalStorage d,
+                               InMat2 B, InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// updating triangular matrix-matrix right product</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>InMat1 B, InMat2 A,
+                               Triangle t, DiagonalStorage d,
+                               InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2,
+         <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat3, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_product<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                               InMat1 B, InMat2 A,
+                               Triangle t, DiagonalStorage d,
+                               InMat3 E, OutMat C<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// rank-k symmetric matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Scalar, __in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_k_update<span class="br0">(</span>Scalar alpha, InMat1 A, InOutMat C,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Scalar,
+         <span class="kw1">class</span> ExecutionPolicy,
+         ___in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_k_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    Scalar alpha, InMat1 A, InOutMat C,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_k_update<span class="br0">(</span>InMat1 A, InOutMat C, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_k_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InMat1 A, InOutMat C, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// rank-k Hermitian matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Scalar, __in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_k_update<span class="br0">(</span>Scalar alpha, InMat1 A, InOutMat C,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         <span class="kw1">class</span> Scalar, __in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle
+<span class="kw4">void</span> hermitian_matrix_rank_k_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    Scalar alpha, InMat1 A, InOutMat C,
+                                    Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_k_update<span class="br0">(</span>InMat1 A, InOutMat C, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_k_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                    InMat1 A, InOutMat C, Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// rank-2k symmetric matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_2k_update<span class="br0">(</span>InMat1 A, InMat2 B, InOutMat C,
+                                     Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> symmetric_matrix_rank_2k_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                     InMat1 A, InMat2 B, InOutMat C,
+                                     Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// rank-2k Hermitian matrix update</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, __in_matrix InMat2,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_2k_update<span class="br0">(</span>InMat1 A, InMat2 B, InOutMat C,
+                                     Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, __in_matrix InMat2,
+         __possibly_packed_inout_matrix InOutMat, <span class="kw1">class</span> Triangle<span class="sy1">&gt;</span>
+<span class="kw4">void</span> hermitian_matrix_rank_2k_update<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                     InMat1 A, InMat2 B, InOutMat C,
+                                     Triangle t<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// solve multiple triangular linear systems</span>
+<span class="co1">// with triangular matrix on the left</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>InMat1 A,
+                                         Triangle t, DiagonalStorage d,
+                                         InMat2 B, OutMat X,
+                                         BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                         InMat1 A,
+                                         Triangle t, DiagonalStorage d,
+                                         InMat2 B, OutMat X,
+                                         BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                         InOutMat B, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                         InMat1 A, Triangle t, DiagonalStorage d,
+                                         InOutMat B, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                         InMat2 B, OutMat X<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                         InMat1 A, Triangle t, DiagonalStorage d,
+                                         InMat2 B, OutMat X<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                         InOutMat B<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_left_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                         InMat1 A, Triangle t, DiagonalStorage d,
+                                         InOutMat B<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// solve multiple triangular linear systems</span>
+<span class="co1">// with triangular matrix on the right</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                          InMat2 B, OutMat X, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                          InMat1 A, Triangle t, DiagonalStorage d,
+                                          InMat2 B, OutMat X, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                          InOutMat B, BinaryDivideOp divide<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat, <span class="kw1">class</span> BinaryDivideOp<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                          InMat1 A, Triangle t, DiagonalStorage d,
+                                          InOutMat B, BinaryDivideOp divide<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                          InMat2 B, OutMat X<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __in_matrix InMat2, __out_matrix OutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                          InMat1 A, Triangle t, DiagonalStorage d,
+                                          InMat2 B, OutMat X<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>__in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>InMat1 A, Triangle t, DiagonalStorage d,
+                                          InOutMat B<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ExecutionPolicy,
+         __in_matrix InMat1, <span class="kw1">class</span> Triangle, <span class="kw1">class</span> DiagonalStorage,
+         __inout_matrix InOutMat<span class="sy1">&gt;</span>
+<span class="kw4">void</span> triangular_matrix_matrix_right_solve<span class="br0">(</span>ExecutionPolicy<span class="sy3">&amp;&amp;</span> exec,
+                                          InMat1 A, Triangle t, DiagonalStorage d,
+                                          InOutMat B<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Tags_2">Tags</span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">linalg</span> <span class="br0">{</span>
+  <span class="kw1">struct</span> column_major_t <span class="br0">{</span>
+    <span class="kw1">explicit</span> column_major_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+  <span class="kw1">inline</span> <span class="kw4">constexpr</span> column_major_t column_major <span class="sy1">=</span> <span class="br0">{</span> <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw1">struct</span> row_major_t <span class="br0">{</span>
+    <span class="kw1">explicit</span> row_major_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+  <span class="kw1">inline</span> <span class="kw4">constexpr</span> row_major_t row_major <span class="sy1">=</span> <span class="br0">{</span> <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw1">struct</span> upper_triangle_t <span class="br0">{</span>
+    <span class="kw1">explicit</span> upper_triangle_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+  <span class="kw1">inline</span> <span class="kw4">constexpr</span> upper_triangle_t upper_triangle <span class="sy1">=</span> <span class="br0">{</span> <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw1">struct</span> lower_triangle_t <span class="br0">{</span>
+    <span class="kw1">explicit</span> lower_triangle_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+  <span class="kw1">inline</span> <span class="kw4">constexpr</span> lower_triangle_t lower_triangle <span class="sy1">=</span> <span class="br0">{</span> <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw1">struct</span> implicit_unit_diagonal_t <span class="br0">{</span>
+    <span class="kw1">explicit</span> implicit_unit_diagonal_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+  <span class="kw1">inline</span> <span class="kw4">constexpr</span> implicit_unit_diagonal_t implicit_unit_diagonal <span class="sy1">=</span> <span class="br0">{</span> <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw1">struct</span> explicit_diagonal_t <span class="br0">{</span>
+    <span class="kw1">explicit</span> explicit_diagonal_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+  <span class="kw1">inline</span> <span class="kw4">constexpr</span> explicit_diagonal_t explicit_diagonal <span class="sy1">=</span> <span class="br0">{</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::linalg::layout_blas_packed">Class template <span class="t-lc">std::linalg::layout_blas_packed</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">linalg</span> <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Triangle, <span class="kw1">class</span> StorageOrder<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> layout_blas_packed <span class="br0">{</span>
+   <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> triangle_type <span class="sy1">=</span> Triangle<span class="sy4">;</span>
+    <span class="kw1">using</span> storage_order_type <span class="sy1">=</span> StorageOrder<span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Extents<span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> mapping <span class="br0">{</span>
+     <span class="kw1">public</span><span class="sy4">:</span>
+      <span class="kw1">using</span> extents_type <span class="sy1">=</span> Extents<span class="sy4">;</span>
+      <span class="kw1">using</span> index_type <span class="sy1">=</span> <span class="kw1">typename</span> extents_type<span class="sy4">::</span><span class="me2">index_type</span><span class="sy4">;</span>
+      <span class="kw1">using</span> size_type <span class="sy1">=</span> <span class="kw1">typename</span> extents_type<span class="sy4">::</span><span class="me2">size_type</span><span class="sy4">;</span>
+      <span class="kw1">using</span> rank_type <span class="sy1">=</span> <span class="kw1">typename</span> extents_type<span class="sy4">::</span><span class="me2">rank_type</span><span class="sy4">;</span>
+      <span class="kw1">using</span> layout_type <span class="sy1">=</span> layout_blas_packed<span class="sy1">&lt;</span>Triangle, StorageOrder<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+     <span class="kw1">private</span><span class="sy4">:</span>
+      Extents __the_extents<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+     <span class="kw1">public</span><span class="sy4">:</span>
+      <span class="kw4">constexpr</span> mapping<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+      <span class="kw4">constexpr</span> mapping<span class="br0">(</span><span class="kw4">const</span> mapping<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+      <span class="kw4">constexpr</span> mapping<span class="br0">(</span><span class="kw4">const</span> extents_type<span class="sy3">&amp;</span> e<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+      <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OtherExtents<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span>is_convertible_v<span class="sy1">&lt;</span>OtherExtents, extents_type<span class="sy1">&gt;</span><span class="br0">)</span>
+      mapping<span class="br0">(</span><span class="kw4">const</span> mapping<span class="sy1">&lt;</span>OtherExtents<span class="sy1">&gt;</span><span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+      <span class="kw4">constexpr</span> mapping<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> mapping<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+
+      <span class="kw4">constexpr</span> extents_type extents<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span> <span class="kw1">return</span> __the_extents<span class="sy4">;</span> <span class="br0">}</span>
+
+      <span class="kw4">constexpr</span> size_type required_span_size<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+      <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Index0, <span class="kw1">class</span> Index1<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> index_type operator<span class="br0">(</span><span class="br0">)</span> <span class="br0">(</span>Index0 ind0, Index1 ind1<span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+      <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_always_unique<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span>extents_type<span class="sy4">::</span><span class="me2">static_extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> dynamic_extent <span class="sy3">&amp;&amp;</span>
+                extents_type<span class="sy4">::</span><span class="me2">static_extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span> <span class="sy1">&lt;</span> <span class="nu0">2</span><span class="br0">)</span> <span class="sy3">||</span>
+               <span class="br0">(</span>extents_type<span class="sy4">::</span><span class="me2">static_extent</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> dynamic_extent <span class="sy3">&amp;&amp;</span>
+                extents_type<span class="sy4">::</span><span class="me2">static_extent</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span> <span class="sy1">&lt;</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+      <span class="br0">}</span>
+      <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_always_exhaustive<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span>
+      <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_always_strided<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">return</span> is_always_unique<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+      <span class="br0">}</span>
+
+      <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_unique<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span>
+        <span class="kw1">return</span> __the_extents.<span class="me1">extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span> <span class="sy1">&lt;</span> <span class="nu0">2</span><span class="sy4">;</span>
+      <span class="br0">}</span>
+      <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_exhaustive<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span>
+      <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_strided<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span>
+        <span class="kw1">return</span> __the_extents.<span class="me1">extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span> <span class="sy1">&lt;</span> <span class="nu0">2</span><span class="sy4">;</span>
+      <span class="br0">}</span>
+
+      <span class="kw4">constexpr</span> index_type stride<span class="br0">(</span>rank_type<span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+      <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OtherExtents<span class="sy1">&gt;</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span>
+      operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> mapping<span class="sy3">&amp;</span>, <span class="kw4">const</span> mapping<span class="sy1">&lt;</span>OtherExtents<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="br0">}</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::linalg::scaled_accessor">Class template <span class="t-lc">std::linalg::scaled_accessor</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">linalg</span> <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ScalingFactor, <span class="kw1">class</span> NestedAccessor<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> scaled_accessor <span class="br0">{</span>
+   <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> element_type <span class="sy1">=</span>
+      add_const_t<span class="sy1">&lt;</span>decltype<span class="br0">(</span>declval<span class="sy1">&lt;</span>ScalingFactor<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">*</span>
+                           declval<span class="sy1">&lt;</span>NestedAccessor<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+    <span class="kw1">using</span> reference <span class="sy1">=</span> remove_const_t<span class="sy1">&lt;</span>element_type<span class="sy1">&gt;</span><span class="sy4">;</span>
+    <span class="kw1">using</span> data_handle_type <span class="sy1">=</span> NestedAccessor<span class="sy4">::</span><span class="me2">data_handle_type</span><span class="sy4">;</span>
+    <span class="kw1">using</span> offset_policy <span class="sy1">=</span> scaled_accessor<span class="sy1">&lt;</span>ScalingFactor, NestedAccessor<span class="sy4">::</span><span class="me2">offset_policy</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> scaled_accessor<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OtherNestedAccessor<span class="sy1">&gt;</span>
+      <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span>is_convertible_v<span class="sy1">&lt;</span>OtherNestedAccessor, NestedAccessor<span class="sy1">&gt;</span><span class="br0">)</span>
+    <span class="kw4">constexpr</span> scaled_accessor<span class="br0">(</span><span class="kw4">const</span> scaled_accessor<span class="sy1">&lt;</span>ScalingFactor, OtherNestedAccessor<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> scaled_accessor<span class="br0">(</span><span class="kw4">const</span> ScalingFactor<span class="sy3">&amp;</span> s, <span class="kw4">const</span> Accessor<span class="sy3">&amp;</span> a<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> reference access<span class="br0">(</span>data_handle_type p, size_t i<span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span>
+      offset_policy<span class="sy4">::</span><span class="me2">data_handle_type</span> offset<span class="br0">(</span>data_handle_type p, size_t i<span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> ScalingFactor<span class="sy3">&amp;</span> scaling_factor<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span>
+      <span class="br0">{</span> <span class="kw1">return</span> __scaling_factor<span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> NestedAccessor<span class="sy3">&amp;</span> nested_accessor<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span>
+      <span class="br0">{</span> <span class="kw1">return</span> __nested_accessor<span class="sy4">;</span> <span class="br0">}</span>
+
+   <span class="kw1">private</span><span class="sy4">:</span>
+    ScalingFactor __scaling_factor<span class="sy4">;</span> <span class="co1">// exposition only</span>
+    NestedAccessor __nested_accessor<span class="sy4">;</span> <span class="co1">// exposition only</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::linalg::conjugated_accessor">Class template <span class="t-lc">std::linalg::conjugated_accessor</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">linalg</span> <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> NestedAccessor<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> conjugated_accessor <span class="br0">{</span>
+   <span class="kw1">private</span><span class="sy4">:</span>
+    NestedAccessor __nested_accessor<span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+   <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> element_type <span class="sy1">=</span>
+      add_const_t<span class="sy1">&lt;</span>decltype<span class="br0">(</span><span class="coMULTI">/*conj-if-needed*/</span><span class="br0">(</span>declval<span class="sy1">&lt;</span>NestedAccessor<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+    <span class="kw1">using</span> reference <span class="sy1">=</span> remove_const_t<span class="sy1">&lt;</span>element_type<span class="sy1">&gt;</span><span class="sy4">;</span>
+    <span class="kw1">using</span> data_handle_type <span class="sy1">=</span> <span class="kw1">typename</span> NestedAccessor<span class="sy4">::</span><span class="me2">data_handle_type</span><span class="sy4">;</span>
+    <span class="kw1">using</span> offset_policy <span class="sy1">=</span> conjugated_accessor<span class="sy1">&lt;</span>NestedAccessor<span class="sy4">::</span><span class="me2">offset_policy</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> conjugated_accessor<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OtherNestedAccessor<span class="sy1">&gt;</span>
+      <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span>is_convertible_v<span class="sy1">&lt;</span>OtherNestedAccessor, NestedAccessor<span class="sy1">&gt;</span><span class="br0">)</span>
+      <span class="kw4">constexpr</span> conjugated_accessor<span class="br0">(</span><span class="kw4">const</span> conjugated_accessor<span class="sy1">&lt;</span>OtherNestedAccessor<span class="sy1">&gt;</span><span class="sy3">&amp;</span> other<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> reference access<span class="br0">(</span>data_handle_type p, size_t i<span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <span class="kw1">typename</span> offset_policy<span class="sy4">::</span><span class="me2">data_handle_type</span>
+      offset<span class="br0">(</span>data_handle_type p, size_t i<span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> NestedAccessor<span class="sy3">&amp;</span> nested_accessor<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span>
+      <span class="br0">{</span> <span class="kw1">return</span> __nested_accessor<span class="sy4">;</span> <span class="br0">}</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::linalg::layout_transpose">Class template <span class="t-lc">std::linalg::layout_transpose</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">linalg</span> <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> InputExtents<span class="sy1">&gt;</span>
+  <span class="kw1">using</span> __transpose_extents_t <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Layout<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> layout_transpose <span class="br0">{</span>
+   <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> nested_layout_type <span class="sy1">=</span> Layout<span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Extents<span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> mapping <span class="br0">{</span>
+     <span class="kw1">private</span><span class="sy4">:</span>
+      <span class="kw1">using</span> __nested_mapping_type <span class="sy1">=</span>
+        <span class="kw1">typename</span> Layout<span class="sy4">::</span><span class="kw1">template</span> mapping<span class="sy1">&lt;</span>
+          __transpose_extents_t<span class="sy1">&lt;</span>Extents<span class="sy1">&gt;&gt;</span><span class="sy4">;</span>    <span class="co1">// exposition only</span>
+
+      __nested_mapping_type __nested_mapping<span class="sy4">;</span> <span class="co1">// exposition only</span>
+        extents_type __extents<span class="sy4">;</span>               <span class="co1">// exposition only</span>
+
+     <span class="kw1">public</span><span class="sy4">:</span>
+      <span class="kw1">using</span> extents_type <span class="sy1">=</span> Extents<span class="sy4">;</span>
+      <span class="kw1">using</span> index_type <span class="sy1">=</span> <span class="kw1">typename</span> extents_type<span class="sy4">::</span><span class="me2">index_type</span><span class="sy4">;</span>
+      <span class="kw1">using</span> size_type <span class="sy1">=</span> <span class="kw1">typename</span> extents_type<span class="sy4">::</span><span class="me2">size_type</span><span class="sy4">;</span>
+      <span class="kw1">using</span> rank_type <span class="sy1">=</span> <span class="kw1">typename</span> extents_type<span class="sy4">::</span><span class="me2">rank_type</span><span class="sy4">;</span>
+      <span class="kw1">using</span> layout_type <span class="sy1">=</span> layout_transpose<span class="sy4">;</span>
+
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> mapping<span class="br0">(</span><span class="kw4">const</span> __nested_mapping_type<span class="sy3">&amp;</span> map<span class="br0">)</span><span class="sy4">;</span>
+
+      <span class="kw4">constexpr</span> <span class="kw4">const</span> extents_type<span class="sy3">&amp;</span> extents<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span> <span class="kw1">return</span> __extents<span class="sy4">;</span> <span class="br0">}</span>
+
+      <span class="kw4">constexpr</span> index_type required_span_size<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping.<span class="me1">required_span_size</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+      <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Index0, <span class="kw1">class</span> Index1<span class="sy1">&gt;</span>
+        <span class="kw4">constexpr</span> index_type operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>Index0 ind0, Index1 ind1<span class="br0">)</span> <span class="kw4">const</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping<span class="br0">(</span>ind1, ind0<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+      <span class="kw4">constexpr</span> <span class="kw4">const</span> __nested_mapping_type<span class="sy3">&amp;</span> nested_mapping<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping<span class="sy4">;</span> <span class="br0">}</span>
+
+      <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_always_unique<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping_type<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+      <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_always_exhaustive<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping_type<span class="sy4">::</span><span class="me2">is_always_exhaustive</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+      <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_always_strided<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping_type<span class="sy4">::</span><span class="me2">is_always_strided</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+      <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_unique<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping.<span class="me1">is_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+      <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_exhaustive<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping.<span class="me1">is_exhaustive</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+      <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_strided<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+        <span class="br0">{</span> <span class="kw1">return</span> __nested_mapping.<span class="me1">is_strided</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+      <span class="kw4">constexpr</span> index_type stride<span class="br0">(</span>size_t r<span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span>
+
+      <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OtherExtents<span class="sy1">&gt;</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span>
+        operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> mapping<span class="sy3">&amp;</span> x, <span class="kw4">const</span> mapping<span class="sy1">&lt;</span>OtherExtents<span class="sy1">&gt;</span><span class="sy3">&amp;</span> y<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Helper_concepts_and_traits">Helper concepts and traits</span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">linalg</span> <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  <span class="kw1">struct</span> __is_mdspan <span class="sy4">:</span> false_type <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ElementType, <span class="kw1">class</span> Extents, <span class="kw1">class</span> Layout, <span class="kw1">class</span> Accessor<span class="sy1">&gt;</span>
+  <span class="kw1">struct</span> __is_mdspan<span class="sy1">&lt;</span>mdspan<span class="sy1">&lt;</span>ElementType, Extents, Layout, Accessor<span class="sy1">&gt;&gt;</span>
+  <span class="sy4">:</span> true_type <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// exposition only</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __in_vector <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __out_vector <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span> <span class="sy3">&amp;&amp;</span>
+    is_assignable_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">reference</span>, <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __inout_vector <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span> <span class="sy3">&amp;&amp;</span>
+    is_assignable_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">reference</span>, <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __in_matrix <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __out_matrix <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span> <span class="sy3">&amp;&amp;</span>
+    is_assignable_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">reference</span>, <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+   T<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __inout_matrix <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span> <span class="sy3">&amp;&amp;</span>
+    is_assignable_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">reference</span>, <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __possibly_packed_inout_matrix <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span> <span class="sy3">&amp;&amp;</span>
+    is_assignable_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">reference</span>, <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+    <span class="br0">(</span>T<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">||</span> is_same_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">layout_type</span>, layout_blas_packed<span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __in_object <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    <span class="br0">(</span>T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span> <span class="sy3">||</span> T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __out_object <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    <span class="br0">(</span>T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span> <span class="sy3">||</span> T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span>
+    is_assignable_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">reference</span>, <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+  concept __inout_object <span class="sy1">=</span> <span class="co1">// exposition only</span>
+    __is_mdspan<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+    <span class="br0">(</span>T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span> <span class="sy3">||</span> T<span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span>
+    is_assignable_v<span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">reference</span>, <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+    T<span class="sy4">::</span><span class="me2">is_always_unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/layout_blas_packed&amp;action=edit&amp;redlink=1</code></li><li id="source-2"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/scaled_accessor&amp;action=edit&amp;redlink=1</code></li><li id="source-3"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/conjugated_accessor&amp;action=edit&amp;redlink=1</code></li><li id="source-4"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/layout_transpose&amp;action=edit&amp;redlink=1</code></li><li id="source-5"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/storage_order_tags&amp;action=edit&amp;redlink=1</code></li><li id="source-6"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/triangle_tags&amp;action=edit&amp;redlink=1</code></li><li id="source-7"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/diagonal_tags&amp;action=edit&amp;redlink=1</code></li><li id="source-8"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/scaled&amp;action=edit&amp;redlink=1</code></li><li id="source-9"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/conjugated&amp;action=edit&amp;redlink=1</code></li><li id="source-10"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/transposed&amp;action=edit&amp;redlink=1</code></li><li id="source-11"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/conjugate_transposed&amp;action=edit&amp;redlink=1</code></li><li id="source-12"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/setup_givens_rotation&amp;action=edit&amp;redlink=1</code></li><li id="source-13"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/apply_givens_rotation&amp;action=edit&amp;redlink=1</code></li><li id="source-14"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/swap_elements&amp;action=edit&amp;redlink=1</code></li><li id="source-15"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/scale&amp;action=edit&amp;redlink=1</code></li><li id="source-16"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/copy&amp;action=edit&amp;redlink=1</code></li><li id="source-17"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/add&amp;action=edit&amp;redlink=1</code></li><li id="source-18"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/dot&amp;action=edit&amp;redlink=1</code></li><li id="source-19"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/dotc&amp;action=edit&amp;redlink=1</code></li><li id="source-20"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/vector_sum_of_squares&amp;action=edit&amp;redlink=1</code></li><li id="source-21"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/vector_two_norm&amp;action=edit&amp;redlink=1</code></li><li id="source-22"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/vector_abs_sum&amp;action=edit&amp;redlink=1</code></li><li id="source-23"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/vector_idx_abs_max&amp;action=edit&amp;redlink=1</code></li><li id="source-24"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/matrix_frob_norm&amp;action=edit&amp;redlink=1</code></li><li id="source-25"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/matrix_one_norm&amp;action=edit&amp;redlink=1</code></li><li id="source-26"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/matrix_inf_norm&amp;action=edit&amp;redlink=1</code></li><li id="source-27"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/matrix_vector_product&amp;action=edit&amp;redlink=1</code></li><li id="source-28"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/symmetric_matrix_vector_product&amp;action=edit&amp;redlink=1</code></li><li id="source-29"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/hermitian_matrix_vector_product&amp;action=edit&amp;redlink=1</code></li><li id="source-30"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/triangular_matrix_vector_product&amp;action=edit&amp;redlink=1</code></li><li id="source-31"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/triangular_matrix_vector_solve&amp;action=edit&amp;redlink=1</code></li><li id="source-32"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/matrix_rank_1_update&amp;action=edit&amp;redlink=1</code></li><li id="source-33"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/matrix_rank_1_update_c&amp;action=edit&amp;redlink=1</code></li><li id="source-34"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/symmetric_matrix_rank_1_update&amp;action=edit&amp;redlink=1</code></li><li id="source-35"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/hermitian_matrix_rank_1_update&amp;action=edit&amp;redlink=1</code></li><li id="source-36"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/hermitian_matrix_rank_2_update&amp;action=edit&amp;redlink=1</code></li><li id="source-37"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/matrix_product&amp;action=edit&amp;redlink=1</code></li><li id="source-38"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/symmetric_matrix_product&amp;action=edit&amp;redlink=1</code></li><li id="source-39"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/hermitian_matrix_product&amp;action=edit&amp;redlink=1</code></li><li id="source-40"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/triangular_matrix_product&amp;action=edit&amp;redlink=1</code></li><li id="source-41"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/symmetric_matrix_rank_k_update&amp;action=edit&amp;redlink=1</code></li><li id="source-42"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/hermitian_matrix_rank_k_update&amp;action=edit&amp;redlink=1</code></li><li id="source-43"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/symmetric_matrix_rank_2k_update&amp;action=edit&amp;redlink=1</code></li><li id="source-44"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/hermitian_matrix_rank_2k_update&amp;action=edit&amp;redlink=1</code></li><li id="source-45"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/triangular_matrix_matrix_solve&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/linalg&amp;oldid=166372</code></footer>
+</main>
+</body>
+</html>

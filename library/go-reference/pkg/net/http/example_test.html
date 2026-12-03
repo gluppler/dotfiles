@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/http · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/http · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package http_test
+
+import (
+	&quot;context&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;net/http&quot;
+	&quot;os&quot;
+	&quot;os/signal&quot;
+	&quot;time&quot;
+)
+
+func ExampleHijacker() {
+	http.HandleFunc(&quot;/hijack&quot;, func(w http.ResponseWriter, r *http.Request) {
+		hj, ok := w.(http.Hijacker)
+		if !ok {
+			http.Error(w, &quot;webserver doesn&#x27;t support hijacking&quot;, http.StatusInternalServerError)
+			return
+		}
+		conn, bufrw, err := hj.Hijack()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		// Don&#x27;t forget to close the connection:
+		defer conn.Close()
+		bufrw.WriteString(&quot;Now we&#x27;re speaking raw TCP. Say hi: &quot;)
+		bufrw.Flush()
+		s, err := bufrw.ReadString(&#x27;\n&#x27;)
+		if err != nil {
+			log.Printf(&quot;error reading string: %v&quot;, err)
+			return
+		}
+		fmt.Fprintf(bufrw, &quot;You said: %q\nBye.\n&quot;, s)
+		bufrw.Flush()
+	})
+}
+
+func ExampleGet() {
+	res, err := http.Get(&quot;http://www.google.com/robots.txt&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	body, err := io.ReadAll(res.Body)
+	res.Body.Close()
+	if res.StatusCode &gt; 299 {
+		log.Fatalf(&quot;Response failed with status code: %d and\nbody: %s\n&quot;, res.StatusCode, body)
+	}
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s&quot;, body)
+}
+
+func ExampleFileServer() {
+	// Simple static webserver:
+	log.Fatal(http.ListenAndServe(&quot;:8080&quot;, http.FileServer(http.Dir(&quot;/usr/share/doc&quot;))))
+}
+
+func ExampleFileServer_stripPrefix() {
+	// To serve a directory on disk (/tmp) under an alternate URL
+	// path (/tmpfiles/), use StripPrefix to modify the request
+	// URL&#x27;s path before the FileServer sees it:
+	http.Handle(&quot;/tmpfiles/&quot;, http.StripPrefix(&quot;/tmpfiles/&quot;, http.FileServer(http.Dir(&quot;/tmp&quot;))))
+}
+
+func ExampleStripPrefix() {
+	// To serve a directory on disk (/tmp) under an alternate URL
+	// path (/tmpfiles/), use StripPrefix to modify the request
+	// URL&#x27;s path before the FileServer sees it:
+	http.Handle(&quot;/tmpfiles/&quot;, http.StripPrefix(&quot;/tmpfiles/&quot;, http.FileServer(http.Dir(&quot;/tmp&quot;))))
+}
+
+type apiHandler struct{}
+
+func (apiHandler) ServeHTTP(http.ResponseWriter, *http.Request) {}
+
+func ExampleServeMux_Handle() {
+	mux := http.NewServeMux()
+	mux.Handle(&quot;/api/&quot;, apiHandler{})
+	mux.HandleFunc(&quot;/&quot;, func(w http.ResponseWriter, req *http.Request) {
+		// The &quot;/&quot; pattern matches everything, so we need to check
+		// that we&#x27;re at the root here.
+		if req.URL.Path != &quot;/&quot; {
+			http.NotFound(w, req)
+			return
+		}
+		fmt.Fprintf(w, &quot;Welcome to the home page!&quot;)
+	})
+}
+
+// HTTP Trailers are a set of key/value pairs like headers that come
+// after the HTTP response, instead of before.
+func ExampleResponseWriter_trailers() {
+	mux := http.NewServeMux()
+	mux.HandleFunc(&quot;/sendstrailers&quot;, func(w http.ResponseWriter, req *http.Request) {
+		// Before any call to WriteHeader or Write, declare
+		// the trailers you will set during the HTTP
+		// response. These three headers are actually sent in
+		// the trailer.
+		w.Header().Set(&quot;Trailer&quot;, &quot;AtEnd1, AtEnd2&quot;)
+		w.Header().Add(&quot;Trailer&quot;, &quot;AtEnd3&quot;)
+
+		w.Header().Set(&quot;Content-Type&quot;, &quot;text/plain; charset=utf-8&quot;) // normal header
+		w.WriteHeader(http.StatusOK)
+
+		w.Header().Set(&quot;AtEnd1&quot;, &quot;value 1&quot;)
+		io.WriteString(w, &quot;This HTTP response has both headers before this text and trailers at the end.\n&quot;)
+		w.Header().Set(&quot;AtEnd2&quot;, &quot;value 2&quot;)
+		w.Header().Set(&quot;AtEnd3&quot;, &quot;value 3&quot;) // These will appear as trailers.
+	})
+}
+
+func ExampleServer_Shutdown() {
+	var srv http.Server
+
+	idleConnsClosed := make(chan struct{})
+	go func() {
+		sigint := make(chan os.Signal, 1)
+		signal.Notify(sigint, os.Interrupt)
+		&lt;-sigint
+
+		// We received an interrupt signal, shut down.
+		if err := srv.Shutdown(context.Background()); err != nil {
+			// Error from closing listeners, or context timeout:
+			log.Printf(&quot;HTTP server Shutdown: %v&quot;, err)
+		}
+		close(idleConnsClosed)
+	}()
+
+	if err := srv.ListenAndServe(); err != http.ErrServerClosed {
+		// Error starting or closing listener:
+		log.Fatalf(&quot;HTTP server ListenAndServe: %v&quot;, err)
+	}
+
+	&lt;-idleConnsClosed
+}
+
+func ExampleListenAndServeTLS() {
+	http.HandleFunc(&quot;/&quot;, func(w http.ResponseWriter, req *http.Request) {
+		io.WriteString(w, &quot;Hello, TLS!\n&quot;)
+	})
+
+	// One can use generate_cert.go in crypto/tls to generate cert.pem and key.pem.
+	log.Printf(&quot;About to listen on 8443. Go to https://127.0.0.1:8443/&quot;)
+	err := http.ListenAndServeTLS(&quot;:8443&quot;, &quot;cert.pem&quot;, &quot;key.pem&quot;, nil)
+	log.Fatal(err)
+}
+
+func ExampleListenAndServe() {
+	// Hello world, the web server
+
+	helloHandler := func(w http.ResponseWriter, req *http.Request) {
+		io.WriteString(w, &quot;Hello, world!\n&quot;)
+	}
+
+	http.HandleFunc(&quot;/hello&quot;, helloHandler)
+	log.Fatal(http.ListenAndServe(&quot;:8080&quot;, nil))
+}
+
+func ExampleHandleFunc() {
+	h1 := func(w http.ResponseWriter, _ *http.Request) {
+		io.WriteString(w, &quot;Hello from a HandleFunc #1!\n&quot;)
+	}
+	h2 := func(w http.ResponseWriter, _ *http.Request) {
+		io.WriteString(w, &quot;Hello from a HandleFunc #2!\n&quot;)
+	}
+
+	http.HandleFunc(&quot;/&quot;, h1)
+	http.HandleFunc(&quot;/endpoint&quot;, h2)
+
+	log.Fatal(http.ListenAndServe(&quot;:8080&quot;, nil))
+}
+
+func newPeopleHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, &quot;This is the people handler.&quot;)
+	})
+}
+
+func ExampleNotFoundHandler() {
+	mux := http.NewServeMux()
+
+	// Create sample handler to returns 404
+	mux.Handle(&quot;/resources&quot;, http.NotFoundHandler())
+
+	// Create sample handler that returns 200
+	mux.Handle(&quot;/resources/people/&quot;, newPeopleHandler())
+
+	log.Fatal(http.ListenAndServe(&quot;:8080&quot;, mux))
+}
+
+func ExampleProtocols_http1() {
+	srv := http.Server{
+		Addr: &quot;:8443&quot;,
+	}
+
+	// Serve only HTTP/1.
+	srv.Protocols = new(http.Protocols)
+	srv.Protocols.SetHTTP1(true)
+
+	log.Fatal(srv.ListenAndServeTLS(&quot;cert.pem&quot;, &quot;key.pem&quot;))
+}
+
+func ExampleProtocols_http1or2() {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+
+	// Use either HTTP/1 and HTTP/2.
+	t.Protocols = new(http.Protocols)
+	t.Protocols.SetHTTP1(true)
+	t.Protocols.SetHTTP2(true)
+
+	cli := &amp;http.Client{Transport: t}
+	res, err := cli.Get(&quot;http://www.google.com/robots.txt&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	res.Body.Close()
+}
+
+func ExampleCrossOriginProtection() {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc(&quot;/hello&quot;, func(w http.ResponseWriter, req *http.Request) {
+		io.WriteString(w, &quot;request allowed\n&quot;)
+	})
+
+	srv := http.Server{
+		Addr:         &quot;:8080&quot;,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		// Use CrossOriginProtection.Handler to block all non-safe cross-origin
+		// browser requests to mux.
+		Handler: http.NewCrossOriginProtection().Handler(mux),
+	}
+
+	log.Fatal(srv.ListenAndServe())
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

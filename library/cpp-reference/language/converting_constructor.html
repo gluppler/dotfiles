@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Converting constructor</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Converting constructor</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A constructor that is not declared with the specifier <a href="explicit.html" title="cpp/language/explicit">explicit</a> <span class="t-rev-inl t-until-cxx11"><span>and which can be called with a single parameter</span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span> is called a <i>converting constructor</i>.
+</p><p>Unlike explicit constructors, which are only considered during <a href="direct_initialization.html" title="cpp/language/direct initialization">direct initialization</a> (which includes <a href="explicit_cast.html" title="cpp/language/explicit cast">explicit conversions</a> such as <a href="static_cast.html" title="cpp/language/static cast">static_cast</a>), converting constructors are also considered during <a href="copy_initialization.html" title="cpp/language/copy initialization">copy initialization</a>, as part of <a href="implicit_cast.html" title="cpp/language/implicit cast" class="mw-redirect">user-defined conversion sequence</a>.
+</p><p>It is said that a converting constructor specifies an implicit conversion from the types of its arguments (if any) to the type of its class. Note that non-explicit <a href="cast_operator.html" title="cpp/language/cast operator">user-defined conversion function</a> also specifies an implicit conversion.
+</p><p>Implicitly-declared and user-defined non-explicit <a href="copy_constructor.html" title="cpp/language/copy constructor">copy constructors</a> and <a href="move_constructor.html" title="cpp/language/move constructor">move constructors</a> are converting constructors.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> A
+<span class="br0">{</span>
+    A<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="br0">}</span>         <span class="co1">// converting constructor (since C++11)  </span>
+    A<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="br0">}</span>      <span class="co1">// converting constructor</span>
+    A<span class="br0">(</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="br0">}</span> <span class="co1">// converting constructor (since C++11)</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> B
+<span class="br0">{</span>
+    <span class="kw1">explicit</span> B<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="br0">}</span>
+    <span class="kw1">explicit</span> B<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="br0">}</span>
+    <span class="kw1">explicit</span> B<span class="br0">(</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    A a1 <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>      <span class="co1">// OK: copy-initialization selects A::A(int)</span>
+    A a2<span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>       <span class="co1">// OK: direct-initialization selects A::A(int)</span>
+    A a3<span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>    <span class="co1">// OK: direct-list-initialization selects A::A(int, int)</span>
+    A a4 <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// OK: copy-list-initialization selects A::A(int, int)</span>
+    A a5 <span class="sy1">=</span> <span class="br0">(</span>A<span class="br0">)</span><span class="nu0">1</span><span class="sy4">;</span>   <span class="co1">// OK: explicit cast performs static_cast, direct-initialization</span>
+
+<span class="co1">//  B b1 = 1;      // error: copy-initialization does not consider B::B(int)</span>
+    B b2<span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>       <span class="co1">// OK: direct-initialization selects B::B(int)</span>
+    B b3<span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>    <span class="co1">// OK: direct-list-initialization selects B::B(int, int)</span>
+<span class="co1">//  B b4 = {4, 5}; // error: copy-list-initialization selected an explicit constructor</span>
+                   <span class="co1">//        B::B(int, int)</span>
+    B b5 <span class="sy1">=</span> <span class="br0">(</span>B<span class="br0">)</span><span class="nu0">1</span><span class="sy4">;</span>   <span class="co1">// OK: explicit cast performs static_cast, direct-initialization</span>
+    B b6<span class="sy4">;</span>          <span class="co1">// OK, default-initialization</span>
+    B b7<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>        <span class="co1">// OK, direct-list-initialization</span>
+<span class="co1">//  B b8 = {};     // error: copy-list-initialization selected an explicit constructor</span>
+                   <span class="co1">//        B::B()</span>
+
+    <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span>...<span class="br0">)</span><span class="br0">{</span><span class="br0">}</span><span class="br0">(</span>a1, a4, a4, a5, b5<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// may suppress "unused variable" warnings</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="as_operator.html" title="cpp/language/copy assignment">copy assignment</a>
+</li><li> <a href="copy_constructor.html" title="cpp/language/copy constructor">copy constructor</a>
+</li><li> <a href="copy_elision.html" title="cpp/language/copy elision">copy elision</a>
+</li><li> <a href="default_constructor.html" title="cpp/language/default constructor">default constructor</a>
+</li><li> <a href="destructor.html" title="cpp/language/destructor">destructor</a>
+</li><li> <a href="explicit.html" title="cpp/language/explicit"><code>explicit</code></a>
+</li><li> <a href="initialization.html" title="cpp/language/initialization">initialization</a>
+<ul><li> <a href="aggregate_initialization.html" title="cpp/language/aggregate initialization">aggregate initialization</a>
+</li><li> <a href="constant_initialization.html" title="cpp/language/constant initialization">constant initialization</a>
+</li><li> <a href="copy_initialization.html" title="cpp/language/copy initialization">copy initialization</a>
+</li><li> <a href="default_initialization.html" title="cpp/language/default initialization">default initialization</a>
+</li><li> <a href="direct_initialization.html" title="cpp/language/direct initialization">direct initialization</a>
+</li><li> <a href="initializer_list.html" title="cpp/language/initializer list" class="mw-redirect">initializer list</a>
+</li><li> <a href="list_initialization.html" title="cpp/language/list initialization">list initialization</a>
+</li><li> <a href="reference_initialization.html" title="cpp/language/reference initialization">reference initialization</a>
+</li><li> <a href="value_initialization.html" title="cpp/language/value initialization">value initialization</a>
+</li><li> <a href="zero_initialization.html" title="cpp/language/zero initialization">zero initialization</a>
+</li></ul>
+</li><li> <a href="move_operator.html" title="cpp/language/move assignment">move assignment</a>
+</li><li> <a href="move_constructor.html" title="cpp/language/move constructor">move constructor</a>
+</li><li> <a href="new.html" title="cpp/language/new">new</a>
+</li></ul>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/converting_constructor&amp;oldid=148489</code></footer>
+</main>
+</body>
+</html>

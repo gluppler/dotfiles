@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::zip_transform_view&lt;F,Views...&gt;::iterator&lt;Const&gt;::operator[]</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::zip_transform_view&lt;F,Views...&gt;::<i>iterator</i>&lt;Const&gt;::</span>operator[]</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> decltype<span class="br0">(</span><span class="kw4">auto</span><span class="br0">)</span> operator<span class="br0">[</span><span class="br0">]</span><span class="br0">(</span> difference_type n <span class="br0">)</span> <span class="kw4">const</span><br>
+    requires <a href="../../random_access_range.html"><span class="kw2924">ranges::<span class="me2">random_access_range</span></span></a><span class="sy1">&lt;</span>Base<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the element at specified relative location, after transformation.
+</p><p>Equivalent to
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">return</span>
+    <a href="../../../utility/apply.html"><span class="kw1111">std::<span class="me2">apply</span></span></a>
+    <span class="br0">(</span>
+        <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Is</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="kw4">const</span> Is<span class="sy3">&amp;</span>... <span class="me1">iters</span><span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> decltype<span class="br0">(</span><span class="kw4">auto</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">return</span> <a href="../../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span><span class="sy2">*</span>parent_<span class="sy2">-</span><span class="sy1">&gt;</span>fun_, iters<span class="br0">[</span><a href="../../../iterator/iter_t.html"><span class="kw2893">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>Is<span class="sy1">&gt;</span><span class="br0">(</span>n<span class="br0">)</span><span class="br0">]</span>...<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>,
+        inner_.<span class="me1">current_</span>
+    <span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>where <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>parent_<span class="sy2">-</span><span class="sy1">&gt;</span>fun_</span></span> is the transformation function of type <span class="t-c"><span class="mw-geshi cpp source-cpp">F</span></span> stored in the parent <span class="t-lc">ranges::zip_transform_view</span>, and <code><i>current_</i></code> is the underlying tuple of iterators into <span class="t-c"><span class="mw-geshi cpp source-cpp">Views...</span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> position relative to current location.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The element which is the result of transformation (mapping).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The behavior is undefined if the <code><i>parent_</i></code> pointer to parent <span class="t-lc">ranges::zip_transform_view</span> is null (e.g. if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is default constructed).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/zip_transform_view/iterator/operator_at&amp;oldid=142004</code></footer>
+</main>
+</body>
+</html>

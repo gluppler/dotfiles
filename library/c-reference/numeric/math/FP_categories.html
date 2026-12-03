@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FP_NORMAL, FP_SUBNORMAL, FP_ZERO, FP_INFINITE, FP_NAN</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>FP_NORMAL, FP_SUBNORMAL, FP_ZERO, FP_INFINITE, FP_NAN</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../math.html" title="c/numeric/math"><tt>&lt;math.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define FP_NORMAL    /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define FP_SUBNORMAL /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define FP_ZERO      /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define FP_INFINITE  /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define FP_NAN       /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>FP_NORMAL</code>, <code>FP_SUBNORMAL</code>, <code>FP_ZERO</code>, <code>FP_INFINITE</code>, <code>FP_NAN</code> macros each represent a distinct category of floating-point numbers. They all expand to an integer constant expression.
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Constant
+</td>
+<td>  Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>FP_NORMAL</code>
+</td>
+<td>  indicates that the value is <i>normal</i>, i.e. not an infinity, subnormal, not-a-number or zero
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>FP_SUBNORMAL</code>
+</td>
+<td>  indicates that the value is <a href="#source-1" class="extiw" title="enwiki:Subnormal number"><i>subnormal</i></a>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>FP_ZERO</code>
+</td>
+<td>  indicates that the value is positive or negative zero
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>FP_INFINITE</code>
+</td>
+<td>  indicates that the value is not representable by the underlying type (positive or negative infinity)
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>FP_NAN</code>
+</td>
+<td>  indicates that the value is not-a-number (NaN)
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+<span class="co2">#include &lt;float.h&gt;</span>
+
+<span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span>show_classification<span class="br0">(</span><span class="kw4">double</span> x<span class="br0">)</span> <span class="br0">{</span>
+    <span class="kw1">switch</span><span class="br0">(</span><a href="fpclassify.html"><span class="kw704">fpclassify</span></a><span class="br0">(</span>x<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">case</span> FP_INFINITE<span class="sy4">:</span>  <span class="kw1">return</span> <span class="st0">"Inf"</span><span class="sy4">;</span>
+        <span class="kw1">case</span> FP_NAN<span class="sy4">:</span>       <span class="kw1">return</span> <span class="st0">"NaN"</span><span class="sy4">;</span>
+        <span class="kw1">case</span> FP_NORMAL<span class="sy4">:</span>    <span class="kw1">return</span> <span class="st0">"normal"</span><span class="sy4">;</span>
+        <span class="kw1">case</span> FP_SUBNORMAL<span class="sy4">:</span> <span class="kw1">return</span> <span class="st0">"subnormal"</span><span class="sy4">;</span>
+        <span class="kw1">case</span> FP_ZERO<span class="sy4">:</span>      <span class="kw1">return</span> <span class="st0">"zero"</span><span class="sy4">;</span>
+        <span class="kw1">default</span><span class="sy4">:</span>           <span class="kw1">return</span> <span class="st0">"unknown"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/fprintf.html"><span class="kw846">printf</span></a><span class="br0">(</span><span class="st0">"1.0/0.0 is %s<span class="es1">\n</span>"</span>, show_classification<span class="br0">(</span><span class="nu0">1</span><span class="sy2">/</span><span class="nu16">0.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw846">printf</span></a><span class="br0">(</span><span class="st0">"0.0/0.0 is %s<span class="es1">\n</span>"</span>, show_classification<span class="br0">(</span><span class="nu16">0.0</span><span class="sy2">/</span><span class="nu16">0.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw846">printf</span></a><span class="br0">(</span><span class="st0">"DBL_MIN/2 is %s<span class="es1">\n</span>"</span>, show_classification<span class="br0">(</span><a href="../../types/limits.html"><span class="kw375">DBL_MIN</span></a><span class="sy2">/</span><span class="nu0">2</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw846">printf</span></a><span class="br0">(</span><span class="st0">"-0.0 is %s<span class="es1">\n</span>"</span>, show_classification<span class="br0">(</span><span class="sy2">-</span><span class="nu16">0.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw846">printf</span></a><span class="br0">(</span><span class="st0">" 1.0 is %s<span class="es1">\n</span>"</span>, show_classification<span class="br0">(</span><span class="nu16">1.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1.0/0.0 is Inf
+0.0/0.0 is NaN
+DBL_MIN/2 is subnormal
+-0.0 is zero
+ 1.0 is normal</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.12/6 FP_NORMAL, ... (p: 169-170)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.12/6 FP_NORMAL, ... (p: 232)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.12/6 FP_NORMAL, ... (p: 213)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fpclassify.html" title="c/numeric/math/fpclassify"> <span class="t-lines"><span>fpclassify</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   classifies the given floating-point value  <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/numeric/math/FP_categories.html" title="cpp/numeric/math/FP categories">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>FP_categories</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Subnormal_number</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/FP_categories&amp;oldid=137150</code></footer>
+</main>
+</body>
+</html>

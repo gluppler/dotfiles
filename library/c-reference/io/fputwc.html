@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>fputwc, putwc</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>fputwc, putwc</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../string/wide.html" title="c/string/wide"><tt>&lt;wchar.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c">wint_t fputwc<span class="br0">(</span> <span class="kw4">wchar_t</span> ch, <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c95">(since C95)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c">wint_t putwc<span class="br0">(</span> <span class="kw4">wchar_t</span> ch, <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c95">(since C95)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Writes a wide character <span class="t-c"><span class="mw-geshi c source-c">ch</span></span> to the given output stream <span class="t-c"><span class="mw-geshi c source-c">stream</span></span>.
+</p>
+<div class="t-li1"><span class="t-li">2)</span> May be implemented as a macro and may evaluate <span class="t-c"><span class="mw-geshi c source-c">stream</span></span> more than once.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ch
+</td>
+<td> -
+</td>
+<td> wide character to be written
+</td></tr>
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> the output stream
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Returns a copy of <span class="t-c"><span class="mw-geshi c source-c">ch</span></span> on success.
+</p><p>On failure, returns <span class="t-lc">WEOF</span> and sets the <i>error</i> indicator (see <span class="t-lc"><a href="ferror.html" title="c/io/ferror">ferror()</a></span>) on <span class="t-c"><span class="mw-geshi c source-c">stream</span></span>.
+</p><p>If an encoding error occurred, additionally sets <span class="t-lc"><a href="../error/errno.html" title="c/error/errno">errno</a></span> to <span class="t-lc"><a href="../error/errno_macros.html" title="c/error/errno macros">EILSEQ</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;errno.h&gt;</span>
+<span class="co2">#include &lt;locale.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+<span class="co2">#include &lt;wchar.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../locale/setlocale.html"><span class="kw900">setlocale</span></a><span class="br0">(</span><a href="../locale/LC_categories.html"><span class="kw903">LC_ALL</span></a>, <span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw2">errno</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>fputwc<span class="br0">(</span>L<span class="st0">'🍌'</span>, <a href="std_streams.html"><span class="kw886">stdout</span></a><span class="br0">)</span> <span class="sy1">==</span> WEOF<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="kw2">errno</span> <span class="sy1">==</span> <a href="../error/errno_macros.html"><span class="kw432">EILSEQ</span></a><span class="br0">)</span>
+            <a href="puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"Encoding error in fputwc."</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">else</span>
+            <a href="puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"I/O error in fputwc."</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../program/EXIT_status.html"><span class="kw494">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">🍌</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.31.3.3 The fputwc function (p: 430)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.31.3.8 The putwc function (p: 431-432)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.29.3.3 The fputwc function (p: 308)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.29.3.8 The putwc function (p: 310)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.29.3.3 The fputwc function (p: 422-423)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.29.3.8 The putwc function (p: 424)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.24.3.3 The fputwc function (p: 368)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.24.3.8 The putwc function (p: 370)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="putc.html" title="c/io/fputc"> <span class="t-lines"><span>fputc</span><span>putc</span></span></a></div></div>
+</td>
+<td>   writes a character to a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fputws.html" title="c/io/fputws"> <span class="t-lines"><span>fputws</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span></span></div></div>
+</td>
+<td>   writes a wide string to a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetwc.html" title="c/io/fgetwc"> <span class="t-lines"><span>fgetwc</span><span>getwc</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span></span></div></div>
+</td>
+<td>   gets a wide character from a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/io/c/fputwc.html" title="cpp/io/c/fputwc">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>fputwc</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/io/fputwc&amp;oldid=158956</code></footer>
+</main>
+</body>
+</html>

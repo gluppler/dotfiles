@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/http/httputil · example_test.go</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/http/httputil · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2015 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package httputil_test
+
+import (
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;net/http&quot;
+	&quot;net/http/httptest&quot;
+	&quot;net/http/httputil&quot;
+	&quot;net/url&quot;
+	&quot;strings&quot;
+)
+
+func ExampleDumpRequest() {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		dump, err := httputil.DumpRequest(r, true)
+		if err != nil {
+			http.Error(w, fmt.Sprint(err), http.StatusInternalServerError)
+			return
+		}
+
+		fmt.Fprintf(w, &quot;%q&quot;, dump)
+	}))
+	defer ts.Close()
+
+	const body = &quot;Go is a general-purpose language designed with systems programming in mind.&quot;
+	req, err := http.NewRequest(&quot;POST&quot;, ts.URL, strings.NewReader(body))
+	if err != nil {
+		log.Fatal(err)
+	}
+	req.Host = &quot;www.example.org&quot;
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf(&quot;%s&quot;, b)
+
+	// Output:
+	// &quot;POST / HTTP/1.1\r\nHost: www.example.org\r\nAccept-Encoding: gzip\r\nContent-Length: 75\r\nUser-Agent: Go-http-client/1.1\r\n\r\nGo is a general-purpose language designed with systems programming in mind.&quot;
+}
+
+func ExampleDumpRequestOut() {
+	const body = &quot;Go is a general-purpose language designed with systems programming in mind.&quot;
+	req, err := http.NewRequest(&quot;PUT&quot;, &quot;http://www.example.org&quot;, strings.NewReader(body))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	dump, err := httputil.DumpRequestOut(req, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf(&quot;%q&quot;, dump)
+
+	// Output:
+	// &quot;PUT / HTTP/1.1\r\nHost: www.example.org\r\nUser-Agent: Go-http-client/1.1\r\nContent-Length: 75\r\nAccept-Encoding: gzip\r\n\r\nGo is a general-purpose language designed with systems programming in mind.&quot;
+}
+
+func ExampleDumpResponse() {
+	const body = &quot;Go is a general-purpose language designed with systems programming in mind.&quot;
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set(&quot;Date&quot;, &quot;Wed, 19 Jul 1972 19:00:00 GMT&quot;)
+		fmt.Fprintln(w, body)
+	}))
+	defer ts.Close()
+
+	resp, err := http.Get(ts.URL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	dump, err := httputil.DumpResponse(resp, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf(&quot;%q&quot;, dump)
+
+	// Output:
+	// &quot;HTTP/1.1 200 OK\r\nContent-Length: 76\r\nContent-Type: text/plain; charset=utf-8\r\nDate: Wed, 19 Jul 1972 19:00:00 GMT\r\n\r\nGo is a general-purpose language designed with systems programming in mind.\n&quot;
+}
+
+func ExampleReverseProxy() {
+	backendServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, &quot;this call was relayed by the reverse proxy&quot;)
+	}))
+	defer backendServer.Close()
+
+	rpURL, err := url.Parse(backendServer.URL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	frontendProxy := httptest.NewServer(&amp;httputil.ReverseProxy{
+		Rewrite: func(r *httputil.ProxyRequest) {
+			r.SetXForwarded()
+			r.SetURL(rpURL)
+		},
+	})
+	defer frontendProxy.Close()
+
+	resp, err := http.Get(frontendProxy.URL)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf(&quot;%s&quot;, b)
+
+	// Output:
+	// this call was relayed by the reverse proxy
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

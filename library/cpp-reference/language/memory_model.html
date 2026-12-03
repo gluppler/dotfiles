@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Memory model</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Memory model</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Defines the semantics of computer memory storage for the purpose of the C++ abstract machine.
+</p><p>The memory available to a C++ program is one or more contiguous sequences of <i>bytes</i>. Each byte in memory has a unique <i>address</i>.
+</p>
+<h3><span class="mw-headline" id="Byte">Byte</span></h3>
+<p>A <i>byte</i> is the smallest addressable unit of memory. It is defined as a contiguous sequence of bits, large enough to hold
+</p>
+<ul><li> the value of any <code>UTF-8</code> code unit (256 distinct values) and of
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx23"><td>
+<ul><li> any member of the <a href="charset.html#Basic_execution_character_set" title="cpp/language/charset">basic execution character set</a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx23">(until C++23)</span></td></tr>
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> the ordinary literal encoding of any element of the <a href="charset.html#Basic_literal_character_set" title="cpp/language/charset">basic literal character set</a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<p>Similar to C, C++ supports bytes of sizes 8 bits and greater.
+</p><p>The <a href="types.html" title="cpp/language/types">types</a> <span class="mw-geshi cpp source-cpp"><span class="kw4">char</span></span>, <span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">char</span></span>, and <span class="mw-geshi cpp source-cpp"><span class="kw4">signed</span> <span class="kw4">char</span></span> use one byte for both storage and <a href="objects.html" title="cpp/language/object">value representation</a>. The number of bits in a byte is accessible as <span class="t-lc"><a href="../types/climits.html" title="cpp/types/climits">CHAR_BIT</a></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/numeric_limits.html"><span class="kw351">std::<span class="me2">numeric_limits</span></span></a><span class="sy1">&lt;</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">digits</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Memory_location">Memory location</span></h3>
+<p>A <i>memory location</i> is the storage occupied by the <a href="objects.html#Object_representation_and_value_representation" title="cpp/language/object">object representation</a> of either an object of <a href="type-id.html#Scalar_type" title="cpp/language/type">scalar type</a> that is not a <a href="bit_field.html" title="cpp/language/bit field">bit-field</a>, or the largest contiguous sequence of bit-fields of non-zero length.
+</p><p>Note: Various features of the language, such as <a href="reference.html" title="cpp/language/reference">references</a> and <a href="virtual.html" title="cpp/language/virtual">virtual functions</a>, might involve additional memory locations that are not accessible to programs but are managed by the implementation.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> S
+<span class="br0">{</span>
+    <span class="kw4">char</span> a<span class="sy4">;</span>     <span class="co1">// memory location #1</span>
+    <span class="kw4">int</span> b <span class="sy4">:</span> <span class="nu0">5</span><span class="sy4">;</span>  <span class="co1">// memory location #2</span>
+    <span class="kw4">int</span> c <span class="sy4">:</span> <span class="nu0">11</span>, <span class="co1">// memory location #2 (continued)</span>
+          <span class="sy4">:</span> <span class="nu0">0</span>,
+        d <span class="sy4">:</span> <span class="nu0">8</span><span class="sy4">;</span>  <span class="co1">// memory location #3</span>
+    <span class="kw1">struct</span>
+    <span class="br0">{</span>
+        <span class="kw4">int</span> ee <span class="sy4">:</span> <span class="nu0">8</span><span class="sy4">;</span> <span class="co1">// memory location #4</span>
+    <span class="br0">}</span> e<span class="sy4">;</span>
+<span class="br0">}</span> obj<span class="sy4">;</span> <span class="co1">// The object “obj” consists of 4 separate memory locations</span></pre></div></div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 1953</a>
+</td>
+<td>C++98
+</td>
+<td>objects occupying the same storage were<br>considered as different memory locations
+</td>
+<td>memory location<br>now refers to storage
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/memory_model.html" title="c/language/memory model">C documentation</a></span> for <span class=""><span>Memory model</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/1953.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/memory_model&amp;oldid=179719</code></footer>
+</main>
+</body>
+</html>

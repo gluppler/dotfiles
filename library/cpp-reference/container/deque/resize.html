@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::deque&lt;T,Allocator&gt;::resize</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::deque&lt;T,Allocator&gt;::</span>resize</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx98">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> resize<span class="br0">(</span> size_type count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td class="t-dcl-nopad"></td>
+</tr>
+<tr class="t-dcl t-since-cxx98">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> resize<span class="br0">(</span> size_type count, <span class="kw4">const</span> value_type<span class="sy3">&amp;</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td class="t-dcl-nopad"></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Resizes the container to contain <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> elements, does nothing if <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">==</span> size<span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>If the current size is greater than <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>, the container is reduced to its first <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> elements.
+</p><p>If the current size is less than <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>, then:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Additional <a href="../../named_req/DefaultInsertable.html" title="cpp/named req/DefaultInsertable">default-inserted</a> elements are appended.</div>
+<div class="t-li1"><span class="t-li">2)</span> Additional copies of <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span> are appended.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> new size of the container
+</td></tr>
+<tr class="t-par">
+<td> value
+</td>
+<td> -
+</td>
+<td> the value to initialize the new elements with
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>T</code> must meet the requirements of <a href="../../named_req/MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a> and <a href="../../named_req/DefaultInsertable.html" title="cpp/named req/DefaultInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultInsertable</span></a> in order to use overload (1).
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>T</code> must meet the requirements of <a href="../../named_req/CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> in order to use overload (2).
+</td></tr></table>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in the difference between the current size and <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>.
+</p>
+<h3> <span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If value-initialization in overload <span class="t-v">(<a href="resize.html#Version_1">1</a>)</span> is undesirable, for example, if the elements are of non-class type and zeroing out is not needed, it can be avoided by providing a <a rel="nofollow" class="external text" href="#source-1">custom <code>Allocator::construct</code></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;deque&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">void</span> print<span class="br0">(</span><span class="kw4">auto</span> rem, <span class="kw4">const</span> <a href="../deque.html"><span class="kw1279">std::<span class="me2">deque</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy3">&amp;</span> c<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> rem<span class="sy4">;</span> <span class="kw4">const</span> <span class="kw4">int</span> el <span class="sy4">:</span> c<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> el <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../deque.html"><span class="kw1279">std::<span class="me2">deque</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> c <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"The deque holds: "</span>, c<span class="br0">)</span><span class="sy4">;</span>
+
+    c.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"After resize up to 5: "</span>, c<span class="br0">)</span><span class="sy4">;</span>
+
+    c.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"After resize down to 2: "</span>, c<span class="br0">)</span><span class="sy4">;</span>
+
+    c.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">6</span>, <span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"After resize up to 6 (initializer = 4): "</span>, c<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">The deque holds: 1 2 3
+After resize up to 5: 1 2 3 0 0
+After resize down to 2: 1 2
+After resize up to 6 (initializer = 4): 1 2 4 4 4 4</pre></div></div>
+</div>
+<h3> <span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 679</a>
+</td>
+<td>C++98
+</td>
+<td><code>resize()</code> passed <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span> by value
+</td>
+<td>passes by const reference
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 1418</a>
+</td>
+<td>C++98
+</td>
+<td>the behavior of <span class="t-c"><span class="mw-geshi cpp source-cpp">resize<span class="br0">(</span>size<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> was not specified
+</td>
+<td>specified
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 2033</a>
+</td>
+<td>C++11
+</td>
+<td>1. elements were removed by using <span class="t-lc"><a href="erase.html" title="cpp/container/deque/erase">erase()</a></span><sup id="cite_ref-1" class="reference"><a href="resize.html#cite_note-1">[1]</a></sup><br>2. <code>T</code> was not required to be <a href="../../named_req/MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a>
+</td>
+<td>1. uses <span class="t-lc"><a href="pop_back.html" title="cpp/container/deque/pop back">pop_back()</a></span><br>2. required
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">LWG 2066</a>
+</td>
+<td>C++11
+</td>
+<td>overload <span class="t-v">(<a href="resize.html#Version_1">1</a>)</span> did not have the exception<br>safety guarantee of overload <span class="t-v">(<a href="resize.html#Version_2">2</a>)</span>
+</td>
+<td>added
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-6">LWG 2160</a>
+</td>
+<td>C++11
+</td>
+<td>elements were removed by using <span class="t-lc"><a href="pop_back.html" title="cpp/container/deque/pop back">pop_back()</a></span><sup id="cite_ref-2" class="reference"><a href="resize.html#cite_note-2">[2]</a></sup><br>due to the resolution of LWG 2033
+</td>
+<td>does not specify the method<br>of removing elements
+</td></tr></table>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="resize.html#cite_ref-1">↑</a></span> <span class="reference-text"><span class="t-lc"><a href="erase.html" title="cpp/container/deque/erase">erase()</a></span> can remove elements in the middle of a <code>deque</code>, so the value type is required to be <a href="../../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a> so that the elements following the removed section can be moved forward to fill the gap. However, <code>resize()</code> can only remove elements at the end of the <code>deque</code>, making the <a href="../../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a> unnecessary.</span>
+</li>
+<li id="cite_note-2"><span class="mw-cite-backlink"><a href="resize.html#cite_ref-2">↑</a></span> <span class="reference-text">Removing elements by using <span class="t-lc"><a href="pop_back.html" title="cpp/container/deque/pop back">pop_back()</a></span> implies that the elements are required to be removed from back to front.</span>
+</li>
+</ol>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="max_size.html" title="cpp/container/deque/max size"> <span class="t-lines"><span>max_size</span></span></a></div></div>
+</td>
+<td>  returns the maximum possible number of elements <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="size.html" title="cpp/container/deque/size"> <span class="t-lines"><span>size</span></span></a></div></div>
+</td>
+<td>  returns the number of elements <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="empty.html" title="cpp/container/deque/empty"> <span class="t-lines"><span>empty</span></span></a></div></div>
+</td>
+<td>  checks whether the container  is empty <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://stackoverflow.com/a/21028912/273767</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue679</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue1418</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue2033</code></li><li id="source-5"><code>https://cplusplus.github.io/LWG/issue2066</code></li><li id="source-6"><code>https://cplusplus.github.io/LWG/issue2160</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/deque/resize&amp;oldid=135186</code></footer>
+</main>
+</body>
+</html>

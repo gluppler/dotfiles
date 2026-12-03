@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::sys_info</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::</span>sys_info</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/chrono.html" title="cpp/header/chrono">&lt;chrono&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">struct</span> sys_info<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class <code>sys_info</code> describes time zone information associated with a time zone at a particular point in time (represented as either a <span class="t-lc">std::chrono::sys_time</span> or a <span class="t-lc">std::chrono::local_time</span>). This is a low-level data structure typically not used directly by user code.
+</p>
+<h3><span class="mw-headline" id="Member_objects">Member objects</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member object
+</td>
+<td> Type
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>begin</code>, <code>end</code>
+</td>
+<td> <span class="t-lc">std::chrono::sys_seconds</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>offset</code>
+</td>
+<td> <span class="t-lc"><a href="duration.html" title="cpp/chrono/duration">std::chrono::seconds</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>save</code>
+</td>
+<td> <span class="t-lc"><a href="duration.html" title="cpp/chrono/duration">std::chrono::minutes</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>abbrev</code>
+</td>
+<td> <span class="t-lc"><a href="../string/basic_string.html" title="cpp/string/basic string">std::string</a></span>
+</td></tr>
+
+</table>
+<p>The <code>begin</code> and <code>end</code> data members indicate the range - <span style="display: inline-block;"><code>[</code><span class="mw-geshi cpp source-cpp">begin</span><code>, </code><span class="mw-geshi cpp source-cpp">end</span><code>)</code></span> - in which the <code>offset</code> and <code>abbrev</code> are in effect for the time zone associated with this <code>sys_info</code>.
+</p><p>The <code>offset</code> and <code>abbrev</code> data member indicate the UTC offset and time zone abbreviation, respectively, in effect for the associated time zone and <span class="t-lc"><a href="time_point.html" title="cpp/chrono/time point">std::chrono::time_point</a></span>. Note that time zone abbreviations are not unique.
+</p><p>The <code>save</code> data member, if nonzero, indicates that the time zone is on daylight saving time at the specified time point. In this case, <span class="t-c"><span class="mw-geshi cpp source-cpp">offset <span class="sy2">-</span> save</span></span> is a suggestion of what offset this time zone might use if it were off daylight saving time. However, this information is not authoritative: the only way to ascertain the actual offset is to query the time zone with a time point that is actually off daylight savings time (i.e. returns a <code>sys_info</code> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">save <span class="sy1">==</span> 0min</span></span>).
+</p>
+<h3><span class="mw-headline" id="Nonmember_functions">Nonmember functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="sys_info/operator_ltlt.html" title="cpp/chrono/sys info/operator ltlt"> <span class="t-lines"><span>operator&lt;&lt;</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  outputs a <code>sys_info</code> into a stream <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Helper_classes">Helper classes</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="sys_info/formatter.html" title="cpp/chrono/sys info/formatter"> <span class="t-lines"><span>std::formatter<span class="t-dsc-small">&lt;std::chrono::sys_info&gt;</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  formatting support for <code>sys_info</code> <br> <span class="t-mark">(class template specialization)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/sys_info&amp;oldid=154385</code></footer>
+</main>
+</body>
+</html>

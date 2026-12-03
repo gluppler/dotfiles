@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::when_all</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::</span>when_all</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="#source-1" class="new" title="cpp/header/experimental/future (page does not exist)">&lt;experimental/future&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-concurrency">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt <span class="sy1">&gt;</span><br>
+<p><span class="kw4">auto</span> when_all<span class="br0">(</span> InputIt first, InputIt last <span class="br0">)</span><br>
+</p>
+    <span class="sy2">-</span><span class="sy1">&gt;</span> future<span class="sy1">&lt;</span><a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>InputIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-concurrency-ts t-mark-ts">(concurrency TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-concurrency">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Futures</span> <span class="sy1">&gt;</span><br>
+<p><span class="kw4">auto</span> when_all<span class="br0">(</span> Futures<span class="sy3">&amp;&amp;</span>... <span class="me1">futures</span> <span class="br0">)</span><br>
+</p>
+    <span class="sy2">-</span><span class="sy1">&gt;</span> future<span class="sy1">&lt;</span><a href="../utility/tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>Futures<span class="sy1">&gt;</span>...<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-concurrency-ts t-mark-ts">(concurrency TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Create a <span class="t-lc">future</span> object that becomes ready when all of the input <code>future</code>s and <span class="t-lc">shared_future</span>s become ready. The behavior is undefined if any input <code>future</code> or <code>shared_future</code> is invalid.
+</p><p>In particular, let <code>Sequence</code> be a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>InputIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;</span></span></span> for <span class="t-v">(1)</span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>Futures<span class="sy1">&gt;</span>...<span class="sy1">&gt;</span></span></span> for <span class="t-v">(2)</span>. This function template creates a shared state containing <code>Sequence</code> and returns a future referring to the shared state. Every input <code>future</code> is moved into the corresponding object in the <code>Sequence</code> in the shared state, and every input <code>shared_future</code> is copied to the corresponding object in the <code>Sequence</code> in the shared state. The order of the objects in the <code>Sequence</code> matches the order of arguments.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> This function does not participate in overload resolution unless <code>InputIt</code>'s value type (i.e., <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>InputIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span></span>) is a <span class="t-lc">std::experimental::future</span> or <span class="t-lc">std::experimental::shared_future</span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> This function does not participate in overload resolution unless every argument is either a (possibly cv-qualified) <span class="t-lc">std::experimental::shared_future</span> or a cv-unqualified <span class="t-lc">std::experimental::future</span>. (Formally, for every type <code>Fn</code> in <code>Futures</code>, either <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>Fn<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="future.html"><span class="kw2771">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">future</span></span></a><span class="sy1">&lt;</span>Rn<span class="sy1">&gt;</span></span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>Fn<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="shared_future.html"><span class="kw2813">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">shared_future</span></span></a><span class="sy1">&lt;</span>Rn<span class="sy1">&gt;</span></span></span>.)</div>
+<p>After this call, every input <code>future</code> is no longer valid; every input <code>shared_future</code> remains valid.
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A <code>future</code> referring to the shared state created by the call. The future is always <span class="t-c"><span class="mw-geshi cpp source-cpp">valid<span class="br0">(</span><span class="br0">)</span></span></span>, and it becomes ready when all of the input <code>future</code>s and <code>shared_future</code>s the call are ready.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> If the range is empty (i.e., <span class="t-c"><span class="mw-geshi cpp source-cpp">first <span class="sy1">==</span> last</span></span>), the returned <code>future</code> contains an empty vector and is ready immediately.</div>
+<div class="t-li1"><span class="t-li">2)</span> If there are no arguments supplied, a <code>future&lt;std::tuple&lt;&gt;&gt;</code> is returned and is immediately ready.</div>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/experimental/future&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/when_all&amp;oldid=156384</code></footer>
+</main>
+</body>
+</html>

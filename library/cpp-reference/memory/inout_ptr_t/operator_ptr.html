@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::inout_ptr_t&lt;Smart,Pointer,Args...&gt;::operator Pointer*, std::inout_ptr_t&lt;Smart,Pointer,Args...&gt;::operator void**</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::inout_ptr_t&lt;Smart,Pointer,Args...&gt;::</span>operator Pointer*, <span style="font-size:0.7em; line-height:130%">std::inout_ptr_t&lt;Smart,Pointer,Args...&gt;::</span>operator void**</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp">operator Pointer<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp">operator <span class="kw4">void</span><span class="sy2">**</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Exposes the address of a <code>Pointer</code> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span> object to a foreign function which will generally release the ownership represented by its value and then re-initialize it.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Converts <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> to the address of stored <code>Pointer</code> object.</div>
+<div class="t-li1"><span class="t-li">2)</span> Converts <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> to the address of a <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span> object. This conversion function participates in overload resolution only if <code>Pointer</code> is not same as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span>, and the program is ill-formed if <code>Pointer</code> is not a pointer type.<br>The initial value of the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span> object is equal the value of the stored <code>Pointer</code> object converted to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span>, and any modification to it affects the <code>Pointer</code> value used in the <a href="~inout_ptr_t.html" title="cpp/memory/inout ptr t/~inout ptr t">destructor</a>. Accessing the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span> object outside the lifetime of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> has undefined behavior.</div>
+<p>Once one of these two conversion functions has been called on an <code>inout_ptr_t</code> object, the other shall not be called on it, otherwise, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> The address of stored <code>Pointer</code> object.</div>
+<div class="t-li1"><span class="t-li">2)</span> The address of the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span> object that satisfies aforementioned requirements.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If the object pointed by the return value has not been rewritten, it is equal to the value held by adapted <code>Smart</code> object before construction.
+</p><p>On common implementations, the object representation of every <code>Pointer</code> that is a pointer type is compatible with that of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span>, and therefore these implementations typically store the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span> object within the storage for the <code>Pointer</code> object, no additional storage needed:
+</p>
+<ul><li> If the implementation enables type-based alias analysis (which relies on the <a href="../../language/reinterpret_cast.html#Type_aliasing" title="cpp/language/reinterpret cast">strict aliasing rule</a>), a properly aligned <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/byte.html"><span class="kw2659">std::<span class="me2">byte</span></span></a><span class="br0">[</span>sizeof<span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">]</span></span></span> member subobject may be used, and both conversion functions return the address of objects <a href="../../language/objects.html#Object_creation" title="cpp/language/object">implicitly created</a> within the array.
+</li><li> Otherwise, a <code>Pointer</code> member subobject may be used for both conversion functions, and <span class="t-v">(2)</span> may directly returns its address <a href="../../language/reinterpret_cast.html" title="cpp/language/reinterpret cast"><tt>reinterpret_cast</tt></a> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">**</span></span></span>.
+</li></ul>
+<p>If <code>Pointer</code> is a pointer type whose object representation is incompatible with that of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span>, an additional <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span> flag may be needed for recording whether <span class="t-v">(1)</span> (or <span class="t-v">(2)</span>) has been called.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/inout_ptr_t/operator_ptr&amp;oldid=130200</code></footer>
+</main>
+</body>
+</html>

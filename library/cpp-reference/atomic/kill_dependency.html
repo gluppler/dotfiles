@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::kill_dependency</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>kill_dependency</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/atomic.html" title="cpp/header/atomic">&lt;atomic&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+T kill_dependency<span class="br0">(</span> T y <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Informs the compiler that the dependency tree started by an <span class="t-lc"><a href="memory_order.html" title="cpp/atomic/memory order">std::memory_order_consume</a></span> atomic load operation does not extend past the return value of <code>std::kill_dependency</code>; that is, the argument does not carry a dependency into the return value.
+</p><p>This may be used to avoid unnecessary <span class="t-lc"><a href="memory_order.html" title="cpp/atomic/memory order">std::memory_order_acquire</a></span> fences when the dependency chain leaves function scope (and the function does not have the <code>[[<a href="../language/attributes/carries_dependency.html" title="cpp/language/attributes/carries dependency">carries_dependency</a>]]</code> attribute).
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> y
+</td>
+<td> -
+</td>
+<td> the expression whose return value is to be removed from a dependency tree
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span>, no longer a part of a dependency tree.
+</p>
+<h3><span class="mw-headline" id="Examples">Examples</span></h3>
+<h5><span class="mw-headline" id="file1.cpp:">file1.cpp:</span></h5>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> Foo
+<span class="br0">{</span>
+    <span class="kw4">int</span><span class="sy2">*</span> a<span class="sy4">;</span>
+    <span class="kw4">int</span><span class="sy2">*</span> b<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<a href="atomic.html"><span class="kw2083">std::<span class="me2">atomic</span></span></a><span class="sy1">&lt;</span>Foo<span class="sy2">*</span><span class="sy1">&gt;</span> foo_head<span class="br0">[</span><span class="nu0">10</span><span class="br0">]</span><span class="sy4">;</span>
+<span class="kw4">int</span> foo_array<span class="br0">[</span><span class="nu0">10</span><span class="br0">]</span><span class="br0">[</span><span class="nu0">10</span><span class="br0">]</span><span class="sy4">;</span>
+
+<span class="co1">// consume operation starts a dependency chain, which escapes this function</span>
+<span class="br0">[</span><span class="br0">[</span>carries_dependency<span class="br0">]</span><span class="br0">]</span> Foo<span class="sy2">*</span> f<span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> foo_head<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">load</span><span class="br0">(</span>memory_order_consume<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// the dependency chain enters this function through the right parameter and is</span>
+<span class="co1">// killed before the function ends (so no extra acquire operation takes place)</span>
+<span class="kw4">int</span> g<span class="br0">(</span><span class="kw4">int</span><span class="sy2">*</span> x, <span class="kw4">int</span><span class="sy2">*</span> y <span class="br0">[</span><span class="br0">[</span>carries_dependency<span class="br0">]</span><span class="br0">]</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">kill_dependency</span><span class="br0">(</span>foo_array<span class="br0">[</span><span class="sy2">*</span>x<span class="br0">]</span><span class="br0">[</span><span class="sy2">*</span>y<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h5><span class="mw-headline" id="file2.cpp:">file2.cpp:</span></h5>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="br0">[</span><span class="br0">[</span>carries_dependency<span class="br0">]</span><span class="br0">]</span> <span class="kw1">struct</span> Foo<span class="sy2">*</span> f<span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw4">int</span> g<span class="br0">(</span><span class="kw4">int</span><span class="sy2">*</span> x, <span class="kw4">int</span><span class="sy2">*</span> y <span class="br0">[</span><span class="br0">[</span>carries_dependency<span class="br0">]</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> c <span class="sy1">=</span> <span class="nu0">3</span><span class="sy4">;</span>
+<span class="kw4">void</span> h<span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span>
+<span class="br0">{</span>
+    Foo<span class="sy2">*</span> p<span class="sy4">;</span>
+    p <span class="sy1">=</span> f<span class="br0">(</span>i<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// dependency chain started inside f continues into p without undue acquire</span>
+    do_something_with<span class="br0">(</span>g<span class="br0">(</span><span class="sy3">&amp;</span>c, p<span class="sy2">-</span><span class="sy1">&gt;</span>a<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// p-&gt;b is not brought in from the cache</span>
+    do_something_with<span class="br0">(</span>g<span class="br0">(</span>p<span class="sy2">-</span><span class="sy1">&gt;</span>a, <span class="sy3">&amp;</span>c<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// left argument does not have the carries_dependency</span>
+                                    <span class="co1">// attribute: memory acquire fence may be issued</span>
+                                    <span class="co1">// p-&gt;b becomes visible before g() is entered</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="memory_order.html" title="cpp/atomic/memory order"> <span class="t-lines"><span>memory_order</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  defines memory ordering constraints for the given atomic operation <br> <span class="t-mark">(enum)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/atomic/kill_dependency.html" title="c/atomic/kill dependency">C documentation</a></span> for <span class="t-dsc-see-tt"><span>kill_dependency</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/atomic/kill_dependency&amp;oldid=155584</code></footer>
+</main>
+</body>
+</html>

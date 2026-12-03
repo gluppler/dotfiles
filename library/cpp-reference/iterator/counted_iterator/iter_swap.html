@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>iter_swap(std::counted_iterator)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>iter_swap<small>(std::counted_iterator)</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../indirectly_swappable.html"><span class="kw3148">std::<span class="me2">indirectly_swappable</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> I2 <span class="sy1">&gt;</span><br>
+<p>    <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">void</span><br>
+        iter_swap<span class="br0">(</span> <span class="kw4">const</span> counted_iterator<span class="sy3">&amp;</span> x, <span class="kw4">const</span> <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span>I2<span class="sy1">&gt;</span><span class="sy3">&amp;</span> y <span class="br0">)</span><br>
+</p>
+            <span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span><a href="../ranges/iter_swap.html"><span class="kw3305">ranges::<span class="me2">iter_swap</span></span></a><span class="br0">(</span>x.<span class="me1">base</span><span class="br0">(</span><span class="br0">)</span>, y.<span class="me1">base</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Swaps the objects pointed to by two underlying iterators. The behavior is undefined if either <span class="t-c"><span class="mw-geshi cpp source-cpp">x.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">y.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span></span></span> is equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>.
+</p><p>The function body is equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../ranges/iter_swap.html"><span class="kw3305">ranges::<span class="me2">iter_swap</span></span></a><span class="br0">(</span>x.<span class="me1">base</span><span class="br0">(</span><span class="br0">)</span>, y.<span class="me1">base</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span>.
+</p><p>This function template  is not visible to ordinary <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">unqualified</a> or <a href="../../language/qualified_lookup.html" title="cpp/language/qualified lookup">qualified lookup</a>, and can only be found by <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> when <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> is an associated class of the arguments.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> x, y
+</td>
+<td> -
+</td>
+<td> iterator adaptors to the elements to swap
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Constant.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;list&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a> p<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span>,
+                q<span class="br0">{</span><span class="nu0">5</span>, <span class="nu0">6</span>, <span class="nu0">7</span>, <span class="nu0">8</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span><a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span> ip<span class="br0">{</span>p.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span><a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span> iq<span class="br0">{</span>q.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>ip <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>iq <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    iter_swap<span class="br0">(</span>ip, iq<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// ADL</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>ip <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>iq <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../container/list.html"><span class="kw1283">std::<span class="me2">list</span></span></a> x<span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">1</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span><a href="../../container/list.html"><span class="kw1283">std::<span class="me2">list</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span> ix<span class="br0">{</span>x.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="co1">//  iter_swap(ip, ix); // error: not indirectly swappable</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1 5
+5 1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../utility/swap.html" title="cpp/algorithm/swap"> <span class="t-lines"><span>swap</span></span></a></div></div>
+</td>
+<td>  swaps the values of two objects <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../algorithm/swap_ranges.html" title="cpp/algorithm/swap ranges"> <span class="t-lines"><span>swap_ranges</span></span></a></div></div>
+</td>
+<td>  swaps two ranges of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../algorithm/iter_swap.html" title="cpp/algorithm/iter swap"> <span class="t-lines"><span>iter_swap</span></span></a></div></div>
+</td>
+<td>  swaps the elements pointed to by two iterators <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../ranges/iter_swap.html" title="cpp/iterator/ranges/iter swap"> <span class="t-lines"><span>iter_swap</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> swaps the values referenced by two dereferenceable objects<br><span class="t-mark">(customization point object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="iter_move.html" title="cpp/iterator/counted iterator/iter move"> <span class="t-lines"><span>iter_move</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  casts the result of dereferencing the underlying iterator to its associated rvalue reference type <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/counted_iterator/iter_swap&amp;oldid=159833</code></footer>
+</main>
+</body>
+</html>

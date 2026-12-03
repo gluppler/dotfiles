@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>thrd_create</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>thrd_create</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../thread.html" title="c/thread"><tt>&lt;threads.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> thrd_create<span class="br0">(</span> <a href="../thread.html"><span class="kw996">thrd_t</span></a> <span class="sy2">*</span>thr, <a href="../thread.html"><span class="kw1009">thrd_start_t</span></a> func, <span class="kw4">void</span> <span class="sy2">*</span>arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Creates a new thread executing the function <code>func</code>. The function is invoked as <span class="t-c"><span class="mw-geshi c source-c">func<span class="br0">(</span>arg<span class="br0">)</span></span></span>.
+</p><p>If successful, the object pointed to by <code>thr</code> is set to the identifier of the new thread.
+</p><p>The completion of this function <i>synchronizes-with</i> the beginning of the thread.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  thr
+</td>
+<td> -
+</td>
+<td>  pointer to memory location to put the identifier of the new thread
+</td></tr>
+<tr class="t-par">
+<td>  func
+</td>
+<td> -
+</td>
+<td>  function to execute
+</td></tr>
+<tr class="t-par">
+<td>  arg
+</td>
+<td> -
+</td>
+<td>  argument to pass to the function
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-lc"><a href="thrd_errors.html" title="c/thread/thrd errors">thrd_success</a></span> if the creation of the new thread was successful. Otherwise returns <span class="t-lc"><a href="thrd_errors.html" title="c/thread/thrd errors">thrd_nomem</a></span> if there was insufficient amount of memory or <span class="t-lc"><a href="thrd_errors.html" title="c/thread/thrd errors">thrd_error</a></span> if another error occurred.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The thread identifiers may be reused for new threads once the thread has finished and joined or detached.
+</p><p>The type <span class="t-lc"><a href="../thread.html" title="c/thread">thrd_start_t</a></span> is a typedef of <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">int</span><span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span></span></span>, which differs from the POSIX equivalent <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">void</span><span class="sy2">*</span><span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span></span></span>
+</p><p>All thread-specific storage values (see <span class="t-lc"><a href="tss_create.html" title="c/thread/tss create">tss_create</a></span>) are initialized to <span class="t-lc"><a href="../types/NULL.html" title="c/types/NULL">NULL</a></span>.
+</p><p>Return from the function <code>func</code> is equivalent to calling <span class="t-lc"><a href="thrd_exit.html" title="c/thread/thrd exit">thrd_exit</a></span> with the argument equal to the return value of <code>func</code>.
+</p>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.26.5.1 The thrd_create function (p: 279)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.26.5.1 The thrd_create function (p: 383)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="thrd_detach.html" title="c/thread/thrd detach"> <span class="t-lines"><span>thrd_detach</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   detaches a thread  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="thrd_join.html" title="c/thread/thrd join"> <span class="t-lines"><span>thrd_join</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   blocks until a thread terminates  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/thread/thread/thread.html" title="cpp/thread/thread/thread">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>thread</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/thread/thrd_create&amp;oldid=146644</code></footer>
+</main>
+</body>
+</html>

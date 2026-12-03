@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::out_ptr_t</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>out_ptr_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Smart, <span class="kw1">class</span> Pointer, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> out_ptr_t<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>out_ptr_t</code> is used to adapt types such as smart pointers for foreign functions that output their results via a <code>Pointer*</code> (usually <code>T**</code> for some object type <code>T</code>) or <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">**</span></span> parameter.
+</p><p><code>out_ptr_t</code> captures additional arguments on construction, provides storage for the result to which such an aforementioned foreign function writes, and finally resets the adapted <code>Smart</code> object with the result and the captured arguments when it is destroyed.
+</p><p><code>out_ptr_t</code> behaves as if it holds following non-static data members:
+</p>
+<ul><li> a <code>Smart&amp;</code> reference, which is bound to the adapted object on construction,
+</li><li> for every <code>T</code> in <code>Args...</code>, a member of type <code>T</code>, which is an argument captured on construction and used for resetting while destruction, and
+</li><li> a member subobject that suitable for storing a <code>Pointer</code> within it and providing a <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span> object, where the <code>Pointer</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span> object is generally exposed to a foreign function for re-initialization.
+</li></ul>
+<p>Users can control whether each argument for resetting is captured by copy or by reference, by specifying an object type or a reference type in <code>Args...</code> respectively.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> Smart
+</td>
+<td> -
+</td>
+<td> the type of the object (typically a smart pointer) to adapt
+</td></tr>
+<tr class="t-par">
+<td> Pointer
+</td>
+<td> -
+</td>
+<td> type of the object (typically a raw pointer) to which a foreign function writes its result
+</td></tr>
+<tr class="t-par">
+<td> Args...
+</td>
+<td> -
+</td>
+<td> type of captured arguments used for resetting the adapted object
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>Pointer</code> must meet the requirements of <a href="../named_req/NullablePointer.html" title="cpp/named req/NullablePointer"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div>The program is ill-formed if <code>Smart</code> is a <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> specialization and <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>Args<span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">0</span></span></span>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Specializations">Specializations</span></h3>
+<p>Unlike most class templates in the standard library, <a href="../language/type-id.html#Program-defined_type" title="cpp/language/type">program-defined specializations</a> of <code>out_ptr_t</code> that depend on at least one <a href="../language/type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a> need not meet the requirements for the primary template.
+</p><p>This license allows a program-defined specialization to expose the raw pointer stored within a non-standard smart pointer to foreign functions.
+</p>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="out_ptr_t/out_ptr_t.html" title="cpp/memory/out ptr t/out ptr t"> <span class="t-lines"><span>(constructor)</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  constructs an <code>out_ptr_t</code> <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>operator=</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[deleted]</span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  <code>out_ptr_t</code> is not assignable <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="out_ptr_t/~out_ptr_t.html" title="cpp/memory/out ptr t/~out ptr t"> <span class="t-lines"><span>(destructor)</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  resets the adapted smart pointer <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="out_ptr_t/operator_ptr.html" title="cpp/memory/out ptr t/operator ptr"> <span class="t-lines"><span>operator Pointer*</span><span>operator void**</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  converts the <code>out_ptr_t</code> to the address of the storage for output <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="out_ptr_t/out_ptr.html" title="cpp/memory/out ptr t/out ptr"> <span class="t-lines"><span>out_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  creates an <code>out_ptr_t</code> with an associated smart pointer and resetting arguments <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>out_ptr_t</code> expects that the foreign functions do not used the value of the pointed-to <code>Pointer</code>, and only re-initialize it. The value of the smart pointer before adaption is not used.
+</p><p>The typical usage of <code>out_ptr_t</code> is creating its temporary objects by <span class="t-lc">std::out_ptr</span>, which resets the adapted smart pointer immediately. E.g. given a setter function and a smart pointer of appropriate type declared with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> foreign_setter<span class="br0">(</span>T<span class="sy2">**</span><span class="br0">)</span><span class="sy4">;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>T, D<span class="sy1">&gt;</span> up<span class="sy4">;</span></span></span> respectively,
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> foreign_setter<span class="br0">(</span>T<span class="sy2">**</span><span class="br0">)</span><span class="sy4">;</span>
+<a href="unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>T, D<span class="sy1">&gt;</span> up<span class="sy4">;</span>
+
+<span class="kw1">if</span> <span class="br0">(</span><span class="kw4">int</span> ec <span class="sy1">=</span> foreign_setter<span class="br0">(</span><a href="out_ptr_t/out_ptr.html"><span class="kw3414">std::<span class="me2">out_ptr</span></span></a><span class="br0">(</span>up<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="kw1">return</span> ec<span class="sy4">;</span></pre></div></div>
+<p>is roughly equivalent to
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> foreign_setter<span class="br0">(</span>T<span class="sy2">**</span><span class="br0">)</span><span class="sy4">;</span>
+<a href="unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>T, D<span class="sy1">&gt;</span> up<span class="sy4">;</span>
+T<span class="sy2">*</span> raw_p<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> ec <span class="sy1">=</span> foreign_setter<span class="br0">(</span><span class="sy3">&amp;</span>raw_p<span class="br0">)</span><span class="sy4">;</span>
+up.<span class="me1">reset</span><span class="br0">(</span>raw_p<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">if</span> <span class="br0">(</span>ec <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="kw1">return</span> ec<span class="sy4">;</span></pre></div></div>
+<p>It is not recommended to create an <code>out_ptr_t</code> object of a <a href="../language/storage_duration.html" title="cpp/language/storage duration">storage duration</a> other than automatic storage duration, because such code is likely to produce dangling references and result in undefined behavior on destruction.
+</p><p><code>out_ptr_t</code> forbids the usage that would reset a <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> without specifying a deleter, because it would call <span class="t-lc"><a href="shared_ptr/reset.html" title="cpp/memory/shared ptr/reset">std::shared_ptr::reset</a></span> and replace a custom deleter later.
+</p><p>Captured arguments are typically packed into a <span class="mw-geshi cpp source-cpp"><a href="../utility/tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span>Args...<span class="sy1">&gt;</span></span>. Implementations may use different mechanism to provide the <code>Pointer</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span> object they need hold.
+</p>
+<table class="wikitable sortable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td rowspan="2"><a href="../feature_test.html#cpp_lib_out_ptr" title="cpp/feature test"><code>__cpp_lib_out_ptr</code></a></td>
+<td><a href="../compiler_support/23.html#cpp_lib_out_ptr_202106L" title="cpp/compiler support/23"><code>202106L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><code>std::out_ptr</code>, <span class="t-lc">std::inout_ptr</span>
+</td></tr>
+<tr>
+<td><a href="../compiler_support/26.html#cpp_lib_out_ptr_202311L" title="cpp/compiler support/26"><code>202311L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td>freestanding <code>std::out_ptr</code> and <span class="t-lc">std::inout_ptr</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="inout_ptr_t.html" title="cpp/memory/inout ptr t"> <span class="t-lines"><span>inout_ptr_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  interoperates with foreign pointer setters, obtains the initial pointer value from a smart pointer, and resets it on destruction <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr.html" title="cpp/memory/unique ptr"> <span class="t-lines"><span>unique_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  smart pointer with unique object ownership semantics <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="shared_ptr.html" title="cpp/memory/shared ptr"> <span class="t-lines"><span>shared_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  smart pointer with shared object ownership semantics <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/out_ptr_t&amp;oldid=170141</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::read_symlink</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>read_symlink</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a> read_symlink<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a> read_symlink<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p,<br>
+                                    <a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If the path <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> refers to a symbolic link, returns a new path object which refers to the target of that symbolic link.
+</p><p>It is an error if <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> does not refer to a symbolic link.
+</p><p>The non-throwing overload returns an empty path on errors.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> path to a symlink
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The target of the symlink (which may not necessarily exist).
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws <span class="t-lc"><a href="filesystem_error.html" title="cpp/filesystem/filesystem error">std::filesystem::filesystem_error</a></span> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> as the first path argument and the OS error code as the error code argument.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span> p <span class="sy4">:</span> <span class="br0">{</span><span class="st0">"/usr/bin/gcc"</span>, <span class="st0">"/bin/cat"</span>, <span class="st0">"/bin/mouse"</span><span class="br0">}</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> p<span class="sy4">;</span>
+        fs<span class="sy4">::</span><span class="me2">exists</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy4">?</span>
+            fs<span class="sy4">::</span><span class="me2">is_symlink</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy4">?</span>
+                <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" -&gt; "</span> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">read_symlink</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span> <span class="sy4">:</span>
+                <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" exists but it is not a symlink<span class="es1">\n</span>"</span> <span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" does not exist<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">"/usr/bin/gcc" -&gt; "gcc-5"
+"/bin/cat" exists but it is not a symlink
+"/bin/mouse" does not exist</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_symlink.html" title="cpp/filesystem/is symlink"> <span class="t-lines"><span>is_symlink</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the argument refers to a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="create_symlink.html" title="cpp/filesystem/create symlink"> <span class="t-lines"><span>create_symlink</span><span>create_directory_symlink</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  creates a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy_symlink.html" title="cpp/filesystem/copy symlink"> <span class="t-lines"><span>copy_symlink</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  copies a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="status.html" title="cpp/filesystem/status"> <span class="t-lines"><span>status</span><span>symlink_status</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  determines file attributes<br>determines file attributes, checking the symlink target <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/read_symlink&amp;oldid=157970</code></footer>
+</main>
+</body>
+</html>

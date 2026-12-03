@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::is_other</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>is_other</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> is_other<span class="br0">(</span> <a href="file_status.html"><span class="kw2226">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">file_status</span></span></a> s <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> is_other<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> is_other<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p, <a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if the given file status or path corresponds to a file of type <i>other</i> type. That is, the file exists, but is neither regular file, nor directory nor a symlink.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">exists<span class="br0">(</span>s<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span>is_regular_file<span class="br0">(</span>s<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span>is_directory<span class="br0">(</span>s<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span>is_symlink<span class="br0">(</span>s<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2,3)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">is_other<span class="br0">(</span>status<span class="br0">(</span>p<span class="br0">)</span><span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">is_other<span class="br0">(</span>status<span class="br0">(</span>p, ec<span class="br0">)</span><span class="br0">)</span></span></span>, respectively.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> file status to check
+</td></tr>
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> path to examine
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> error code to store the error status to
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the file indicated by <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> or if the type indicated <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> refers to a file that is not regular file, directory, or a symlink, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise. The non-throwing overload returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if an error occurs.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">2,3)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="status.html" title="cpp/filesystem/status"> <span class="t-lines"><span>status</span><span>symlink_status</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  determines file attributes<br>determines file attributes, checking the symlink target <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="file_status.html" title="cpp/filesystem/file status"> <span class="t-lines"><span>file_status</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  represents file type and permissions <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="status_known.html" title="cpp/filesystem/status known"> <span class="t-lines"><span>status_known</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether file status is known <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_block_file.html" title="cpp/filesystem/is block file"> <span class="t-lines"><span>is_block_file</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to block device <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_character_file.html" title="cpp/filesystem/is character file"> <span class="t-lines"><span>is_character_file</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to a character device <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_directory.html" title="cpp/filesystem/is directory"> <span class="t-lines"><span>is_directory</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to a directory <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_fifo.html" title="cpp/filesystem/is fifo"> <span class="t-lines"><span>is_fifo</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to a named pipe <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_regular_file.html" title="cpp/filesystem/is regular file"> <span class="t-lines"><span>is_regular_file</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the argument refers to a regular file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_socket.html" title="cpp/filesystem/is socket"> <span class="t-lines"><span>is_socket</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the argument refers to a named IPC socket <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_symlink.html" title="cpp/filesystem/is symlink"> <span class="t-lines"><span>is_symlink</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the argument refers to a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exists.html" title="cpp/filesystem/exists"> <span class="t-lines"><span>exists</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether path refers to existing file system object <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="directory_entry/is_other.html" title="cpp/filesystem/directory entry/is other"> <span class="t-lines"><span>is_other</span></span></a></div></div>
+</td>
+<td>  checks whether the directory entry refers to an <i>other</i> file <br> <span class="t-mark">(public member function of <code>std::filesystem::directory_entry</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/is_other&amp;oldid=158211</code></footer>
+</main>
+</body>
+</html>

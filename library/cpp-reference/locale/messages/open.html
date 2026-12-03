@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::messages&lt;CharT&gt;::open, std::messages&lt;CharT&gt;::do_open</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::messages&lt;CharT&gt;::</span>open, <span style="font-size:0.7em; line-height:130%">std::messages&lt;CharT&gt;::</span>do_open</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/locale.html" title="cpp/header/locale">&lt;locale&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">public</span><span class="sy4">:</span><br>
+catalog open<span class="br0">(</span> <span class="kw4">const</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> name, <span class="kw4">const</span> <a href="../locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="sy3">&amp;</span> loc <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw1">virtual</span> catalog do_open<span class="br0">(</span> <span class="kw4">const</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> name, <span class="kw4">const</span> <a href="../locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="sy3">&amp;</span> loc <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Public member function, calls the protected virtual member function <code>do_open</code> of the most derived class.</div>
+<div class="t-li1"><span class="t-li">2)</span> Obtains a value of type <code>catalog</code> (inherited from <span class="t-lc"><a href="../messages_base.html" title="cpp/locale/messages base">std::messages_base</a></span>), which can be passed to <span class="t-lc"><a href="get.html" title="cpp/locale/messages/get">get()</a></span> to retrieve messages from the message catalog named by <span class="t-c"><span class="mw-geshi cpp source-cpp">name</span></span>. This value is usable until passed to <span class="t-lc"><a href="close.html" title="cpp/locale/messages/close">close()</a></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> name
+</td>
+<td> -
+</td>
+<td> name of the message catalog to open
+</td></tr>
+<tr class="t-par">
+<td> loc
+</td>
+<td> -
+</td>
+<td> a locale object that provides additional facets that may be required to read messages from the catalog, such as <span class="t-lc"><a href="../codecvt.html" title="cpp/locale/codecvt">std::codecvt</a></span> to perform wide/multibyte conversions
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The non-negative value of type <code>catalog</code> that can be used with <span class="t-lc"><a href="get.html" title="cpp/locale/messages/get">get()</a></span> and <span class="t-lc"><a href="close.html" title="cpp/locale/messages/close">close()</a></span>. Returns a negative value if the catalog could not be opened.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On POSIX systems, this function call usually translates to a call to <code><a rel="nofollow" class="external text" href="#source-1">catopen()</a></code>. In GNU libstdc++, it calls <code><a rel="nofollow" class="external text" href="#source-2">textdomain</a></code>.
+</p><p>The actual catalog location is implementation-defined: for the catalog <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"sed"</span></span></span> (message catalogs installed with the Unix utility <code>'sed'</code>) in German locale, for example, the file opened by this function call may be <code>/usr/lib/nls/msg/de_DE/sed.cat</code>, <code>/usr/lib/locale/de_DE/LC_MESSAGES/sed.cat</code>, or <code>/usr/share/locale/de/LC_MESSAGES/sed.mo</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The following example demonstrated retrieval of messages: on a typical GNU/Linux system it reads from <code>/usr/share/locale/de/LC_MESSAGES/sed.mo</code>.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a> loc<span class="br0">(</span><span class="st0">"de_DE.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span>loc<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span><span class="sy3">&amp;</span> facet <span class="sy1">=</span> <a href="../use_facet.html"><span class="kw1914">std::<span class="me2">use_facet</span></span></a><span class="sy1">&lt;</span><a href="../messages.html"><span class="kw1963">std::<span class="me2">messages</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;&gt;</span><span class="br0">(</span>loc<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> cat <span class="sy1">=</span> facet.<span class="me1">open</span><span class="br0">(</span><span class="st0">"sed"</span>, loc<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>cat <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Could not open german <span class="es1">\"</span>sed<span class="es1">\"</span> message catalog<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span>No match<span class="es1">\"</span> in German: "</span>
+                  <span class="sy1">&lt;&lt;</span> facet.<span class="me1">get</span><span class="br0">(</span>cat, <span class="nu0">0</span>, <span class="nu0">0</span>, <span class="st0">"No match"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span>Memory exhausted<span class="es1">\"</span> in German: "</span>
+                  <span class="sy1">&lt;&lt;</span> facet.<span class="me1">get</span><span class="br0">(</span>cat, <span class="nu0">0</span>, <span class="nu0">0</span>, <span class="st0">"Memory exhausted"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    facet.<span class="me1">close</span><span class="br0">(</span>cat<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">"No match" in German: Keine Übereinstimmung
+"Memory exhausted" in German: Speicher erschöpft</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+<tr><td></td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/catopen.html</code></li><li id="source-2"><code>https://gcc.gnu.org/onlinedocs/libstdc++/manual/facets.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/locale/messages/open&amp;oldid=179772</code></footer>
+</main>
+</body>
+</html>

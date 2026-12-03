@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::slice_array</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>slice_array</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/valarray.html" title="cpp/header/valarray">&lt;valarray&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span> <span class="kw1">class</span> slice_array<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::slice_array</code> is a helper template used by the <a href="operator_at.html" title="cpp/numeric/valarray/operator at">valarray subscript operator</a> with <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a></span></span> argument. It has reference semantics to a subset of the array specified by the <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a></span></span> object.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <code>T</code>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="slice_array/slice_array.html" title="cpp/numeric/valarray/slice array/slice array"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a <code>slice_array</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="slice_array/~slice_array.html" title="cpp/numeric/valarray/slice array/~slice array"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys a <code>slice_array</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="slice_array/operator=.html" title="cpp/numeric/valarray/slice array/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>   assigns contents <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="slice_array/operator_arith.html" title="cpp/numeric/valarray/slice array/operator arith"> <span class="t-lines"><span>operator+=</span><span>operator-=</span><span>operator*=</span><span>operator/=</span><span>operator%=</span><span>operator&amp;=</span><span>operator|=</span><span>operator^=</span><span>operator&lt;&lt;=</span><span>operator&gt;&gt;=</span></span></a></div></div>
+</td>
+<td>   performs arithmetic operation on the array referred by slice. <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;valarray&gt;</span>
+
+<span class="kw1">class</span> Matrix
+<span class="br0">{</span>
+    <span class="kw4">int</span> dim<span class="sy4">;</span>
+    <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> data<span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">explicit</span> Matrix<span class="br0">(</span><span class="kw4">int</span> dim, <span class="kw4">int</span> init <span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>
+        <span class="sy4">:</span> dim<span class="br0">{</span>dim<span class="br0">}</span>, data<span class="br0">(</span>init, dim<span class="sy2">*</span>dim<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    <span class="kw4">void</span> clear<span class="br0">(</span><span class="kw4">int</span> value <span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span> <span class="br0">{</span> data <span class="sy1">=</span> value<span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">void</span> identity<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> clear<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> diagonal<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">int</span><span class="sy3">&amp;</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">int</span> x, <span class="kw4">int</span> y<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> data<span class="br0">[</span>dim <span class="sy2">*</span> y <span class="sy2">+</span> x<span class="br0">]</span><span class="sy4">;</span> <span class="br0">}</span>
+
+    std<span class="sy4">::</span><span class="me2">slice_array</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> diagonal<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> data<span class="br0">[</span><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a><span class="br0">(</span><span class="nu0">0</span>, dim, dim <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    std<span class="sy4">::</span><span class="me2">slice_array</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> secondary_diagonal<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> data<span class="br0">[</span><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a><span class="br0">(</span>dim <span class="sy2">-</span> <span class="nu0">1</span>, dim, dim <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    std<span class="sy4">::</span><span class="me2">slice_array</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> row<span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> row<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> data<span class="br0">[</span><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a><span class="br0">(</span>dim <span class="sy2">*</span> row, dim, <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    std<span class="sy4">::</span><span class="me2">slice_array</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> column<span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> col<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> data<span class="br0">[</span><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a><span class="br0">(</span>col, dim, dim<span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span>, <span class="kw4">unsigned</span><span class="sy1">&gt;</span> <span class="kw1">friend</span> <span class="kw1">class</span> MatrixStack<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span> dim <span class="sy1">=</span> <span class="nu0">3</span>, <span class="kw4">unsigned</span> max <span class="sy1">=</span> <span class="nu0">8</span><span class="sy1">&gt;</span> <span class="kw1">class</span> MatrixStack
+<span class="br0">{</span>
+    <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> stack<span class="sy4">;</span>
+    <span class="kw4">unsigned</span> count <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    MatrixStack<span class="br0">(</span><span class="br0">)</span> <span class="sy4">:</span> stack<span class="br0">(</span>dim <span class="sy2">*</span> dim <span class="sy2">*</span> max<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    <span class="kw4">void</span> print_all<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> row<span class="br0">(</span>dim<span class="sy2">*</span>count<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">unsigned</span> r <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> r <span class="sy3">!</span><span class="sy1">=</span> dim<span class="sy4">;</span> <span class="sy2">++</span>r<span class="br0">)</span> <span class="co1">// screen row</span>
+        <span class="br0">{</span>
+            row <span class="sy1">=</span> stack<span class="br0">[</span><a href="gslice.html"><span class="kw1483">std::<span class="me2">gslice</span></span></a><span class="br0">(</span>r <span class="sy2">*</span> dim, <span class="br0">{</span>count, dim<span class="br0">}</span>, <span class="br0">{</span>dim <span class="sy2">*</span> dim, <span class="nu0">1</span><span class="br0">}</span><span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+            <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">unsigned</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> row.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+                <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> row<span class="br0">[</span>i<span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span><span class="br0">(</span>i <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span> <span class="sy2">%</span> dim <span class="sy4">?</span> <span class="st0">" "</span> <span class="sy4">:</span> <span class="st0">" │ "</span><span class="br0">)</span><span class="sy4">;</span>
+            <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+    <span class="kw4">void</span> push_back<span class="br0">(</span>Matrix <span class="kw4">const</span><span class="sy3">&amp;</span> m<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>count <span class="sy1">&lt;</span> max<span class="br0">)</span>
+        <span class="br0">{</span>
+            stack<span class="br0">[</span><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a><span class="br0">(</span>count <span class="sy2">*</span> dim <span class="sy2">*</span> dim, dim <span class="sy2">*</span> dim, <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span>
+                <span class="sy1">=</span> m.<span class="me1">data</span><span class="br0">[</span><a href="slice.html"><span class="kw1482">std::<span class="me2">slice</span></span></a><span class="br0">(</span><span class="nu0">0</span>, dim <span class="sy2">*</span> dim, <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+            <span class="sy2">++</span>count<span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <span class="kw4">int</span> dim <span class="sy1">=</span> <span class="nu0">3</span><span class="sy4">;</span>
+    Matrix m<span class="br0">{</span>dim<span class="br0">}</span><span class="sy4">;</span>
+    MatrixStack<span class="sy1">&lt;</span>dim,<span class="nu0">12</span><span class="sy1">&gt;</span> stack<span class="sy4">;</span>
+
+    m.<span class="me1">identity</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    stack.<span class="me1">push_back</span><span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+
+    m.<span class="me1">clear</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    m.<span class="me1">secondary_diagonal</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="nu0">3</span><span class="sy4">;</span>
+    stack.<span class="me1">push_back</span><span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> dim<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        m.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        m.<span class="me1">row</span><span class="br0">(</span>i<span class="br0">)</span> <span class="sy1">=</span> i <span class="sy2">+</span> <span class="nu0">1</span><span class="sy4">;</span>
+        stack.<span class="me1">push_back</span><span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> dim<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        m.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        m.<span class="me1">column</span><span class="br0">(</span>i<span class="br0">)</span> <span class="sy1">=</span> i <span class="sy2">+</span> <span class="nu0">1</span><span class="sy4">;</span>
+        stack.<span class="me1">push_back</span><span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    m.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    m.<span class="me1">row</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span> <span class="sy1">=</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">6</span><span class="br0">}</span><span class="sy4">;</span>
+    stack.<span class="me1">push_back</span><span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+
+    m.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    m.<span class="me1">column</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span> <span class="sy1">=</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="nu0">7</span>, <span class="nu0">8</span>, <span class="nu0">9</span><span class="br0">}</span><span class="sy4">;</span>
+    stack.<span class="me1">push_back</span><span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+
+    stack.<span class="me1">print_all</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1 0 0 │ 1 1 3 │ 1 1 1 │ 0 0 0 │ 0 0 0 │ 1 0 0 │ 0 2 0 │ 0 0 3 │ 0 0 0 │ 0 7 0 │
+0 1 0 │ 1 3 1 │ 0 0 0 │ 2 2 2 │ 0 0 0 │ 1 0 0 │ 0 2 0 │ 0 0 3 │ 4 5 6 │ 0 8 0 │
+0 0 1 │ 3 1 1 │ 0 0 0 │ 0 0 0 │ 3 3 3 │ 1 0 0 │ 0 2 0 │ 0 0 3 │ 0 0 0 │ 0 9 0 │</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="gslice_array.html" title="cpp/numeric/valarray/gslice array"> <span class="t-lines"><span>gslice_array</span></span></a></div></div>
+</td>
+<td>  proxy to a subset of a valarray after applying a gslice <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/valarray/slice_array&amp;oldid=160829</code></footer>
+</main>
+</body>
+</html>

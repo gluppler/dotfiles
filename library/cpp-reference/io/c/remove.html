@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::remove</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>remove</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> remove<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> pathname <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Deletes the file identified by the character string pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">pathname</span></span>.
+</p><p>If the file is currently open by any process, the behavior of this function is implementation-defined. POSIX systems unlink the file name (directory entry), but the filesystem space used by the file is not reclaimed while it is open in any process and while other hard links to the file exist. Windows does not allow the file to be deleted in such cases.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> pathname
+</td>
+<td> -
+</td>
+<td> pointer to a null-terminated string containing the path identifying the file to delete
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> upon success or non-zero value on error.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a rel="nofollow" class="external text" href="#source-1">POSIX specifies</a> many additional details for the behavior of this function.
+</p><p>The standard library also defines a function template <a href="../../algorithm/remove.html" title="cpp/algorithm/remove"><tt>std::remove</tt></a> taking a pair of iterators and a value, this overload is one of the standard <a href="../../algorithm.html" title="cpp/algorithm">algorithms</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// create a file, check success using operator! of temporary stream object</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span><a href="../basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">(</span><span class="st0">"file1.txt"</span><span class="br0">)</span>.<span class="me1">put</span><span class="br0">(</span><span class="st0">'a'</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw1890">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"Error creating file1.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../basic_ifstream.html"><span class="kw1749">std::<span class="me2">ifstream</span></span></a><span class="br0">(</span><span class="st0">"file1.txt"</span><span class="br0">)</span>.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="co1">// print file</span>
+
+    std<span class="sy4">::</span><span class="me2">remove</span><span class="br0">(</span><span class="st0">"file1.txt"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// delete file</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span><a href="../basic_ifstream.html"><span class="kw1749">std::<span class="me2">ifstream</span></span></a><span class="br0">{</span><span class="st0">"file1.txt"</span><span class="br0">}</span><span class="br0">)</span> <span class="co1">// uses operator! of temporary stream object</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw1890">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"Error opening deleted file"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">a
+Error opening deleted file: No such file or directory</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../filesystem/remove.html" title="cpp/filesystem/remove"> <span class="t-lines"><span>remove</span><span>remove_all</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  removes a file or empty directory<br>removes a file or directory and all its contents, recursively <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="rename.html" title="cpp/io/c/rename"> <span class="t-lines"><span>rename</span></span></a></div></div>
+</td>
+<td>  renames a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/remove.html" title="c/io/remove">C documentation</a></span> for <span class="t-dsc-see-tt"><span>remove</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/remove.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/remove&amp;oldid=168453</code></footer>
+</main>
+</body>
+</html>

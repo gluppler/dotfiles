@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::text_encoding::literal</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::text_encoding::</span>literal</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> consteval text_encoding literal<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a new <code>text_encoding</code> object representing the <a href="../../language/charset.html#Code_unit_and_literal_encoding" title="cpp/language/charset">ordinary character literal encoding</a>. It is used to determine the character encoding applied to ordinary character or string literals (e.g. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"This is literal"</span></span></span>).
+</p><p>This function is deleted unless the <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/climits.html"><span class="kw394">CHAR_BIT</span></a></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">8</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The object holding the representation of the ordinary literal encoding.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function can be implemented by constructing <code>text_encoding</code> with compiler-specific builtin macros such as <a rel="nofollow" class="external text" href="#source-1"><code>__clang_literal_encoding__</code></a> from Clang, or <a rel="nofollow" class="external text" href="#source-2"><code>__GNUC_EXECUTION_CHARSET_NAME</code></a> from GCC. These macros, which are known at compile-time, expand to a narrow string literal containing the name of the narrow execution character set used (ordinary literal encoding).
+</p><p>The value returned by <span class="t-c"><span class="mw-geshi cpp source-cpp">literal<span class="br0">(</span><span class="br0">)</span></span></span> may depend on compiler options such as <code>-fexec-charset=<i>encoding-name</i></code> in GCC or Clang or <code>/execution-charset:<i>encoding-name</i></code> in MSVC.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>This example demonstrates the assertion that the ordinary literal encoding should be UTF-8.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;text_encoding&gt;</span>
+
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">text_encoding</span><span class="sy4">::</span><span class="me2">literal</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">text_encoding</span><span class="sy4">::</span><span class="me2">UTF8</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// if the literal encoding is UTF-8, then this unprefixed string literal is</span>
+    <span class="co1">// encoded as UTF-8</span>
+    <span class="kw4">constexpr</span> <span class="kw4">char</span> green_heart<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"<span class="es1">\N</span>{GREEN HEART}"</span><span class="sy4">;</span>
+
+    <span class="co1">// this prefixed string literal is always encoded as UTF-8 regardless of the</span>
+    <span class="co1">// literal encoding</span>
+    <span class="kw4">constexpr</span> char8_t green_heart_u8<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> u8<span class="st0">"<span class="es1">\N</span>{GREEN HEART}"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://clang.llvm.org/docs/LanguageExtensions.html#builtin-macros</code></li><li id="source-2"><code>https://gcc.gnu.org/onlinedocs/cpp/Common-Predefined-Macros.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/text/text_encoding/literal&amp;oldid=179082</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: SeedSequence (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SeedSequence</span> <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SeedSequence</span></strong> is an object that produces unsigned integer values <span class="texhtml" style="white-space: nowrap;">i</span> in the range <span class="texhtml" style="white-space: nowrap;">0 ≤ i &lt; 2<span class="t-su">32<br></span></span> based on a consumed range of integer data.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<ul><li><code><b>S</b></code> is a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SeedSequence</span> type.
+</li><li><code><b>q</b></code> is an object of <code>S</code> and <code><b>r</b></code> is a potentially constant object of <code>S</code>.
+</li><li><code><b>T</b></code> is the <code>result_type</code>.
+</li><li><code><b>ib</b></code>, <code><b>ie</b></code> are <a href="InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span>s</a> with a <code>value_type</code> of unsigned integer values of at least 32 bits.
+</li><li><code><b>il</b></code> is a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>.
+</li><li><code><b>rb</b></code>, <code><b>re</b></code> are <a href="OutputIterator.html" title="cpp/named req/OutputIterator">mutable</a> <a href="RandomAccessIterator.html" title="cpp/named req/RandomAccessIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span>s</a> with a <code>value_type</code> of unsigned integer values of at least 32 bits.
+</li><li><code><b>ob</b></code> is a <a href="OutputIterator.html" title="cpp/named req/OutputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyOutputIterator</span></a>.
+</li></ul>
+<table class="wikitable">
+<tr>
+<th>Expression</th>
+<th>Type</th>
+<th>Notes</th>
+<th>Complexity
+</th></tr>
+<tr>
+<td><code>S::result_type</code></td>
+<td><code>T</code></td>
+<td>Unsigned integer of at least 32 bits.</td>
+<td>Compile-time
+</td></tr>
+<tr>
+<td><code>S()</code></td>
+<td></td>
+<td>Creates a seed sequence with the same initial state as other default-constructed seed sequences of type <code>S</code>.</td>
+<td>Constant
+</td></tr>
+<tr>
+<td><code>S(ib, ie)</code></td>
+<td></td>
+<td>Creates a seed sequence with internal state depending on some or all supplied input bits by <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">ib</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">ie</span></span><code>)</code></span>.</td>
+<td><span class="texhtml" style="white-space: nowrap;">O(ie - ib)</span>
+</td></tr>
+<tr>
+<td><code>S(il)</code></td>
+<td></td>
+<td>The same as <code>S(il.begin(), il.end())</code>.</td>
+<td>
+</td></tr>
+<tr>
+<td><code>q.generate(rb, re)</code></td>
+<td><code>void</code></td>
+<td>Fills <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">rb</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">re</span></span><code>)</code></span> with 32-bit quantities depending on the initial supplied values and potential previous calls to <code>generate</code>. If <code>rb == re</code>, it does nothing.</td>
+<td><span class="texhtml" style="white-space: nowrap;">O(re - rb)</span>
+</td></tr>
+<tr>
+<td><code>r.size()</code></td>
+<td><code>size_t</code></td>
+<td>The amount of 32-bit integers copied by <code>param</code>.</td>
+<td>Constant
+</td></tr>
+<tr>
+<td><code>r.param(ob)</code></td>
+<td><code>void</code></td>
+<td>Copies 32-bit values to <code>ob</code> that would reproduce the current state of the object if passed to a constructor of <code>S</code>.</td>
+<td><span class="texhtml" style="white-space: nowrap;">O(r.size())</span>
+</td></tr>
+</table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li><span class="t-lc"><a href="../numeric/random/seed_seq.html" title="cpp/numeric/random/seed seq">std::seed_seq</a></span>
+</li></ul>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/SeedSequence&amp;oldid=160693</code></footer>
+</main>
+</body>
+</html>

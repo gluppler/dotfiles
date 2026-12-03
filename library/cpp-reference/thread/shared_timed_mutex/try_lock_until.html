@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::shared_timed_mutex::try_lock_until</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::shared_timed_mutex::</span>try_lock_until</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx14">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration <span class="sy1">&gt;</span><br>
+<span class="kw4">bool</span> try_lock_until<span class="br0">(</span> <span class="kw4">const</span> <a href="../../chrono/time_point.html"><span class="kw995">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">time_point</span></span></a><span class="sy1">&lt;</span>Clock, Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> timeout_time <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx14">(since C++14)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Tries to lock the mutex. Blocks until specified <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> has been reached (timeout) or the lock is acquired (owns the mutex), whichever comes first. On successful lock acquisition returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, otherwise returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> has already passed, this function behaves like <span class="t-lc"><a href="try_lock.html" title="cpp/thread/shared timed mutex/try lock">try_lock()</a></span>.
+</p><p><code>Clock</code> must meet the <a href="../../named_req/Clock.html" title="cpp/named req/Clock"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Clock</span></a> requirements.<span class="t-rev-inl t-since-cxx20"><span> The program is ill-formed if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../chrono/is_clock.html"><span class="kw2569">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">is_clock_v</span></span></a><span class="sy1">&lt;</span>Clock<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.</span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>
+</p><p>The standard recommends that the clock tied to <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> be used, in which case adjustments of the clock may be taken into account. Thus, the duration of the block might be more or less than <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time <span class="sy2">-</span> Clock<span class="sy4">::</span><span class="me2">now</span><span class="br0">(</span><span class="br0">)</span></span></span> at the time of the call, depending on the direction of the adjustment and whether it is honored by the implementation. The function also may block until after <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> has been reached due to process scheduling or resource contention delays.
+</p><p>As with <span class="t-lc"><a href="try_lock.html" title="cpp/thread/shared timed mutex/try lock">try_lock()</a></span>, this function is allowed to fail spuriously and return <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> even if the mutex was not locked by any other thread at some point before <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span>.
+</p><p>Prior <span class="t-lc"><a href="unlock.html" title="cpp/thread/shared timed mutex/unlock">unlock()</a></span> operation on the same mutex <i>synchronizes-with</i> (as defined in <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>) this operation if it returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p><p>If <code>try_lock_until</code> is called by a thread that already owns the mutex in any mode (shared or exclusive), the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> timeout_time
+</td>
+<td> -
+</td>
+<td> maximum time point to block until
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the lock was acquired successfully, otherwise <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any exception thrown by <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> (clocks, time points, and durations provided by the standard library never throw).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="lock.html" title="cpp/thread/shared timed mutex/lock"> <span class="t-lines"><span>lock</span></span></a></div></div>
+</td>
+<td>  locks the mutex, blocks if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="try_lock.html" title="cpp/thread/shared timed mutex/try lock"> <span class="t-lines"><span>try_lock</span></span></a></div></div>
+</td>
+<td>  tries to lock the mutex, returns if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="try_lock_for.html" title="cpp/thread/shared timed mutex/try lock for"> <span class="t-lines"><span>try_lock_for</span></span></a></div></div>
+</td>
+<td>  tries to lock the mutex, returns if the mutex has been<br>unavailable for the specified timeout duration <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unlock.html" title="cpp/thread/shared timed mutex/unlock"> <span class="t-lines"><span>unlock</span></span></a></div></div>
+</td>
+<td>  unlocks the mutex <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/thread/mtx_timedlock.html" title="c/thread/mtx timedlock">C documentation</a></span> for <span class="t-dsc-see-tt"><span>mtx_timedlock</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/shared_timed_mutex/try_lock_until&amp;oldid=131448</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::replace, std::ranges::replace_if</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>replace, <span style="font-size:0.7em; line-height:130%">std::ranges::</span>replace_if</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(1)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20 t-until-cxx26">
+<td><div><span id="1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,<br>
+<p>          <span class="kw1">class</span> T1, <span class="kw1">class</span> T2, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a> <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>I, <span class="kw4">const</span> T2<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+         <a href="../../iterator/indirect_binary_predicate.html"><span class="kw3138">std::<span class="me2">indirect_binary_predicate</span></span></a><br>
+             <span class="sy1">&lt;</span><a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a>, std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span>, <span class="kw4">const</span> T1<span class="sy2">*</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> I replace<span class="br0">(</span> I first, S last, <span class="kw4">const</span> T1<span class="sy3">&amp;</span> old_value,<br>
+</p>
+                     <span class="kw4">const</span> T2<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark-rev t-until-cxx26">(until C++26)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,<br>
+<p>          <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+          <span class="kw1">class</span> T1 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span>, <span class="kw1">class</span> T2 <span class="sy1">=</span> T1 <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>I, <span class="kw4">const</span> T2<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+         <a href="../../iterator/indirect_binary_predicate.html"><span class="kw3138">std::<span class="me2">indirect_binary_predicate</span></span></a><br>
+             <span class="sy1">&lt;</span><a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a>, std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span>, <span class="kw4">const</span> T1<span class="sy2">*</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> I replace<span class="br0">(</span> I first, S last, <span class="kw4">const</span> T1<span class="sy3">&amp;</span> old_value,<br>
+</p>
+                     <span class="kw4">const</span> T2<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+</tbody><tbody>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(2)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20 t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R,<br>
+<p>          <span class="kw1">class</span> T1, <span class="kw1">class</span> T2, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a> <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, <span class="kw4">const</span> T2<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+         <a href="../../iterator/indirect_binary_predicate.html"><span class="kw3138">std::<span class="me2">indirect_binary_predicate</span></span></a><br>
+             <span class="sy1">&lt;</span><a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a>,<br>
+              std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;</span>, <span class="kw4">const</span> T1<span class="sy2">*</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><br>
+    replace<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, <span class="kw4">const</span> T1<span class="sy3">&amp;</span> old_value,<br>
+</p>
+             <span class="kw4">const</span> T2<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark-rev t-until-cxx26">(until C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R,<br>
+<p>          <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+          <span class="kw1">class</span> T1 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;</span>,<br>
+          <span class="kw1">class</span> T2 <span class="sy1">=</span> T1 <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, <span class="kw4">const</span> T2<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+         <a href="../../iterator/indirect_binary_predicate.html"><span class="kw3138">std::<span class="me2">indirect_binary_predicate</span></span></a><br>
+             <span class="sy1">&lt;</span><a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a>,<br>
+              std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;</span>, <span class="kw4">const</span> T1<span class="sy2">*</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><br>
+    replace<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, <span class="kw4">const</span> T1<span class="sy3">&amp;</span> old_value,<br>
+</p>
+             <span class="kw4">const</span> T2<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+</tbody><tbody>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(3)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20 t-until-cxx26">
+<td><div><span id="3"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,<br>
+<p>          <span class="kw1">class</span> T, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+          <a href="../../iterator/indirect_unary_predicate.html"><span class="kw3150">std::<span class="me2">indirect_unary_predicate</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;&gt;</span> Pred <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>I, <span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> I replace_if<span class="br0">(</span> I first, S last, Pred pred,<br>
+</p>
+                        <span class="kw4">const</span> T<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark-rev t-until-cxx26">(until C++26)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,<br>
+<p>          <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+          <span class="kw1">class</span> T <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span>,<br>
+          <a href="../../iterator/indirect_unary_predicate.html"><span class="kw3150">std::<span class="me2">indirect_unary_predicate</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;&gt;</span> Pred <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>I, <span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> I replace_if<span class="br0">(</span> I first, S last, Pred pred,<br>
+</p>
+                        <span class="kw4">const</span> T<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+</tbody><tbody>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(4)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20 t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R, <span class="kw1">class</span> T, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+<p>          <a href="../../iterator/indirect_unary_predicate.html"><span class="kw3150">std::<span class="me2">indirect_unary_predicate</span></span></a><span class="sy1">&lt;</span><br>
+              std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;&gt;</span> Pred <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, <span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><br>
+</p>
+    replace_if<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, Pred pred, <span class="kw4">const</span> T<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark-rev t-until-cxx26">(until C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+<p>          <span class="kw1">class</span> T <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;</span>,<br>
+          <a href="../../iterator/indirect_unary_predicate.html"><span class="kw3150">std::<span class="me2">indirect_unary_predicate</span></span></a><span class="sy1">&lt;</span><br>
+              std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;&gt;</span> Pred <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, <span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><br>
+</p>
+    replace_if<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, Pred pred, <span class="kw4">const</span> T<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Replaces all elements satisfying specific criteria with <span class="t-c"><span class="mw-geshi cpp source-cpp">new_value</span></span> in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Replaces all elements that are equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">old_value</span></span>, using <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>i<span class="br0">)</span> <span class="sy1">==</span> old_value</span></span> to compare.</div>
+<div class="t-li1"><span class="t-li">3)</span> Replaces all elements for which the predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">pred</span></span> evaluates to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, where evaluating expression is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>pred, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>i<span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2,4)</span> Same as <span class="t-v">(1,3)</span>, but uses <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> as the range, as if using <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.</div>
+<p>The function-like entities described on this page are <a href="../ranges.html#Algorithm_function_objects" title="cpp/algorithm/ranges"><i>algorithm function objects</i></a> (informally known as <i>niebloids</i>), that is:
+</p>
+<ul><li> Explicit template argument lists cannot be specified when calling any of them.
+</li><li> None of them are visible to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> When any of them are found by <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">normal unqualified lookup</a> as the name to the left of the function-call operator, <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> is inhibited.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of elements to process
+</td></tr>
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> the range of elements to process
+</td></tr>
+<tr class="t-par">
+<td> old_value
+</td>
+<td> -
+</td>
+<td> the value of elements to replace
+</td></tr>
+<tr class="t-par">
+<td> new_value
+</td>
+<td> -
+</td>
+<td> the value to use as a replacement
+</td></tr>
+<tr class="t-par">
+<td> pred
+</td>
+<td> -
+</td>
+<td> predicate to apply to the projected elements
+</td></tr>
+<tr class="t-par">
+<td> proj
+</td>
+<td> -
+</td>
+<td> projection to apply to the elements
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>An iterator equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Exactly <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../iterator/ranges/distance.html"><span class="kw3158">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span> applications of the corresponding predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span> and any projection <span class="t-c"><span class="mw-geshi cpp source-cpp">proj</span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Because the algorithm takes <span class="t-c"><span class="mw-geshi cpp source-cpp">old_value</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">new_value</span></span> by reference, it may have unexpected behavior if either is a reference to an element of the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_algorithm_default_value_type" title="cpp/feature test"><code>__cpp_lib_algorithm_default_value_type</code></a></td>
+<td><a href="../../compiler_support/26.html" title="cpp/compiler support/26"><code>202403</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><a href="../../language/list_initialization.html" title="cpp/language/list initialization">List-initialization</a> for algorithms <span class="t-v">(<a href="replace.html">1-4</a>)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="replace.html">replace</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> replace_fn
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../iterator/input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,
+             <span class="kw1">class</span> T1 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span>, <span class="kw1">class</span> T2 <span class="sy1">=</span> T1<span class="sy1">&gt;</span>
+    requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>I, <span class="kw4">const</span> T2<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+             <a href="../../iterator/indirect_binary_predicate.html"><span class="kw3138">std::<span class="me2">indirect_binary_predicate</span></span></a>
+                 <span class="sy1">&lt;</span><a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a>, std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span>, <span class="kw4">const</span> T1<span class="sy2">*</span><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> I operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>I first, S last, <span class="kw4">const</span> T1<span class="sy3">&amp;</span> old_value,
+                           <span class="kw4">const</span> T2<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>first<span class="br0">)</span>
+            <span class="kw1">if</span> <span class="br0">(</span>old_value <span class="sy1">==</span> <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>first<span class="br0">)</span><span class="br0">)</span>
+                <span class="sy2">*</span>first <span class="sy1">=</span> new_value<span class="sy4">;</span>
+        <span class="kw1">return</span> first<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>
+             <span class="kw1">class</span> T1 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;</span>,
+             <span class="kw1">class</span> T2 <span class="sy1">=</span> T1<span class="sy1">&gt;</span>
+    requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, <span class="kw4">const</span> T2<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+             <a href="../../iterator/indirect_binary_predicate.html"><span class="kw3138">std::<span class="me2">indirect_binary_predicate</span></span></a><span class="sy1">&lt;</span><a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a>,
+             std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;</span>, <span class="kw4">const</span> T1<span class="sy2">*</span><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>
+        operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r, <span class="kw4">const</span> T1<span class="sy3">&amp;</span> old_value,
+                   <span class="kw4">const</span> T2<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, old_value,
+                       new_value, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>proj<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> replace_fn replace <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="replace.html">replace_if</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> replace_if_fn
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../iterator/input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,
+             <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>, <span class="kw1">class</span> T <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span>,
+             <a href="../../iterator/indirect_unary_predicate.html"><span class="kw3150">std::<span class="me2">indirect_unary_predicate</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;&gt;</span> Pred<span class="sy1">&gt;</span>
+    requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>I, <span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> I operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>I first, S last, Pred pred,
+                           <span class="kw4">const</span> T<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>first<span class="br0">)</span>
+            <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!!</span><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>pred, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>first<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+                <span class="sy2">*</span>first <span class="sy1">=</span> new_value<span class="sy4">;</span>
+        <span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>first<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,
+             <span class="kw1">class</span> T <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">projected_value_t</span><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;</span>
+             <a href="../../iterator/indirect_unary_predicate.html"><span class="kw3150">std::<span class="me2">indirect_unary_predicate</span></span></a>
+                 <span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;&gt;</span> Pred<span class="sy1">&gt;</span>
+    requires <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, <span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>
+        operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r, Pred pred, <span class="kw4">const</span> T<span class="sy3">&amp;</span> new_value, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>pred<span class="br0">)</span>,
+                       new_value, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>proj<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> replace_if_fn replace_if <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;complex&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">void</span> println<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> v<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> e <span class="sy4">:</span> v<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> e <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">namespace</span> ranges <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">;</span>
+
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> p<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">6</span>, <span class="nu0">1</span>, <span class="nu0">6</span>, <span class="nu0">1</span>, <span class="nu0">6</span><span class="br0">}</span><span class="sy4">;</span>
+    println<span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span>
+    ranges<span class="sy4">::</span><span class="me2">replace</span><span class="br0">(</span>p, <span class="nu0">6</span>, <span class="nu0">9</span><span class="br0">)</span><span class="sy4">;</span>
+    println<span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> q<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">6</span>, <span class="nu0">7</span>, <span class="nu0">8</span>, <span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>
+    println<span class="br0">(</span>q<span class="br0">)</span><span class="sy4">;</span>
+    ranges<span class="sy4">::</span><span class="me2">replace_if</span><span class="br0">(</span>q, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="nu0">5</span> <span class="sy1">&lt;</span> x<span class="sy4">;</span> <span class="br0">}</span>, <span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+    println<span class="br0">(</span>q<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><a href="../../numeric/complex.html"><span class="kw1480">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span>, <span class="nu0">2</span><span class="sy1">&gt;</span> nums<span class="br0">{</span><span class="br0">{</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">3</span><span class="br0">}</span>, <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">3</span><span class="br0">}</span><span class="br0">}</span><span class="br0">}</span><span class="sy4">;</span>
+    println<span class="br0">(</span>nums<span class="br0">)</span><span class="sy4">;</span>
+    <span class="co2">#ifdef __cpp_lib_algorithm_default_value_type</span>
+        ranges<span class="sy4">::</span><span class="me2">replace</span><span class="br0">(</span>nums, <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">3</span><span class="br0">}</span>, <span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">2</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co2">#else</span>
+        ranges<span class="sy4">::</span><span class="me2">replace</span><span class="br0">(</span>nums, <a href="../../numeric/complex.html"><span class="kw1480">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">3</span><span class="br0">}</span>, <a href="../../numeric/complex.html"><span class="kw1480">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">2</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co2">#endif</span>
+    println<span class="br0">(</span>nums<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1 6 1 6 1 6
+1 9 1 9 1 9
+1 2 3 6 7 8 4 5
+1 2 3 5 5 5 4 5
+(1,3) (1,3)
+(4,2) (4,2)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="replace_copy.html" title="cpp/algorithm/ranges/replace copy"> <span class="t-lines"><span>ranges::replace_copy</span><span>ranges::replace_copy_if</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> copies a range, replacing elements satisfying specific criteria with another value<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../replace.html" title="cpp/algorithm/replace"> <span class="t-lines"><span>replace</span><span>replace_if</span></span></a></div></div>
+</td>
+<td>  replaces all values satisfying specific criteria with another value <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/w/cpp/functional/ranges/equal_to.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/ranges/replace&amp;oldid=171915</code></footer>
+</main>
+</body>
+</html>

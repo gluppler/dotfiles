@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::pointer_traits</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>pointer_traits</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Ptr <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> pointer_traits<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> pointer_traits<span class="sy1">&lt;</span>T<span class="sy2">*</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>pointer_traits</code> class template provides the standardized way to access certain properties of pointer-like types (<a href="../named_req/Allocator.html#Fancy_pointers" title="cpp/named req/Allocator">fancy pointers</a>, such as <a rel="nofollow" class="external text" href="#source-1"><code>boost::interprocess::offset_ptr</code></a>). The standard template <span class="t-lc"><a href="allocator_traits.html" title="cpp/memory/allocator traits">std::allocator_traits</a></span> relies on <code>pointer_traits</code> to determine the defaults for various typedefs required by <a href="../named_req/Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The non-specialized <code>pointer_traits</code> conditionally declares the following members:
+<div class="t-member">
+<p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*element-type-of*/</span><span class="sy1">&lt;</span>Ptr<span class="sy1">&gt;</span></span></span> be
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">Ptr<span class="sy4">::</span><span class="me2">element_type</span></span></span> if present;
+</li><li> otherwise, <code>T</code> if <code>Ptr</code> is a class template specialization <span class="t-c"><span class="mw-geshi cpp source-cpp">Template<span class="sy1">&lt;</span>T, Args...<span class="sy1">&gt;</span></span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">Args...</span></span> is zero or more type arguments;
+</li><li> otherwise, not defined.
+</li></ul>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*element-type-of*/</span><span class="sy1">&lt;</span>Ptr<span class="sy1">&gt;</span></span></span> is not defined, the primary template has no members specified in this page.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>pointer</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">Ptr</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>element_type</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*element-type-of*/</span><span class="sy1">&lt;</span>Ptr<span class="sy1">&gt;</span></span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>difference_type</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">Ptr<span class="sy4">::</span><span class="me2">difference_type</span></span></span> if present, otherwise <span class="t-lc"><a href="../types/ptrdiff_t.html" title="cpp/types/ptrdiff t">std::ptrdiff_t</a></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_alias_templates">Member alias templates</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Template
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span> <span class="kw1">using</span> rebind</span></span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">Ptr<span class="sy4">::</span><span class="me2">rebind</span><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> if exists, otherwise <span class="t-c"><span class="mw-geshi cpp source-cpp">Template<span class="sy1">&lt;</span>U, Args...<span class="sy1">&gt;</span></span></span> if <code>Ptr</code> is a template specialization <span class="t-c"><span class="mw-geshi cpp source-cpp">Template<span class="sy1">&lt;</span>T, Args...<span class="sy1">&gt;</span></span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="pointer_traits/pointer_to.html" title="cpp/memory/pointer traits/pointer to"> <span class="t-lines"><span>pointer_to</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  obtains a dereferenceable pointer to its argument <br> <span class="t-mark">(public static member function)</span> </td></tr>
+</table>
+</div></div>
+<div class="t-li1"><span class="t-li">2)</span> A specialization is provided for pointer types, <span class="t-c"><span class="mw-geshi cpp source-cpp">T<span class="sy2">*</span></span></span>, which declares the following members:
+<div class="t-member">
+<h3><span class="mw-headline" id="Member_types_2">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>pointer</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">T<span class="sy2">*</span></span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>element_type</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">T</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>difference_type</code>
+</td>
+<td> <span class="t-lc"><a href="../types/ptrdiff_t.html" title="cpp/types/ptrdiff t">std::ptrdiff_t</a></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_alias_templates_2">Member alias templates</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Template
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span> <span class="kw1">using</span> rebind</span></span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">U<span class="sy2">*</span></span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions_2">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="pointer_traits/pointer_to.html" title="cpp/memory/pointer traits/pointer to"> <span class="t-lines"><span>pointer_to</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  obtains a dereferenceable pointer to its argument <br> <span class="t-mark">(public static member function)</span> </td></tr>
+</table>
+</div></div>
+<h3><span class="mw-headline" id="Optional_member_functions_of_program-defined_specializations">Optional member functions of program-defined specializations</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="pointer_traits/to_address.html" title="cpp/memory/pointer traits/to address"> <span class="t-lines"><span>to_address</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span> <span class="t-mark-rev t-since-cxx20">(C++20)</span><span class="t-mark">(optional)</span></span></span></div></div>
+</td>
+<td>  obtains a raw pointer from a fancy pointer (inverse of <code>pointer_to</code>) <br> <span class="t-mark">(public static member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The rebind member template alias makes it possible, given a pointer-like type that points to <code>T</code>, to obtain the same pointer-like type that points to <code>U</code>. For example,
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">using</span> another_pointer <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">pointer_traits</span><span class="sy1">&lt;</span><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">rebind</span><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>another_pointer, <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<p>A specialization for user-defined fancy pointer types may provide an additional static member function <code>to_address</code> to customize the behavior of <span class="t-lc">std::to_address</span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_constexpr_memory" title="cpp/feature test"><code>__cpp_lib_constexpr_memory</code></a></td>
+<td><a href="../compiler_support/20.html#cpp_lib_constexpr_memory_201811L" title="cpp/compiler support/20"><code>201811L</code></a></td>
+<td><span class="t-mark">(C++20)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> in <code>std::pointer_traits</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Ptr<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> BlockList
+<span class="br0">{</span>
+    <span class="co1">// Predefine a memory block</span>
+    <span class="kw1">struct</span> block<span class="sy4">;</span>
+
+    <span class="co1">// Define a pointer to a memory block from the kind of pointer Ptr s</span>
+    <span class="co1">// If Ptr is any kind of T*, block_ptr_t is block*</span>
+    <span class="co1">// If Ptr is smart_ptr&lt;T&gt;, block_ptr_t is smart_ptr&lt;block&gt;</span>
+    <span class="kw1">using</span> block_ptr_t <span class="sy1">=</span> <span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">pointer_traits</span><span class="sy1">&lt;</span>Ptr<span class="sy1">&gt;</span><span class="sy4">::</span><span class="kw1">template</span> rebind<span class="sy1">&lt;</span>block<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="kw1">struct</span> block
+    <span class="br0">{</span>
+        <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> size<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+        block_ptr_t next_block<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    block_ptr_t free_blocks<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">[</span><span class="br0">[</span>maybe_unused<span class="br0">]</span><span class="br0">]</span>
+    BlockList<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy2">*</span><span class="sy1">&gt;</span> bl1<span class="sy4">;</span>
+    <span class="co1">// The type of bl1.free_blocks is BlockList&lt;int*&gt;:: block*</span>
+
+    BlockList<span class="sy1">&lt;</span><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;&gt;</span> bl2<span class="sy4">;</span>
+    <span class="co1">// The type of bl2.free_blocks is</span>
+    <span class="co1">// std::shared_ptr&lt;BlockList&lt;std::shared_ptr&lt;char&gt;&gt;::block&gt;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> bl2.<span class="me1">free_blocks</span>.<span class="me1">use_count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">​0​</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3545</a>
+</td>
+<td>C++11
+</td>
+<td>primary template caused hard error when <code>element_type</code> is invalid
+</td>
+<td>made SFINAE-friendly
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator_traits.html" title="cpp/memory/allocator traits"> <span class="t-lines"><span>allocator_traits</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  provides information about allocator types <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="addressof.html" title="cpp/memory/addressof"> <span class="t-lines"><span>addressof</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  obtains actual address of an object, even if the <code><b>&amp;</b></code> operator is overloaded <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.boost.org/doc/libs/release/doc/html/interprocess/offset_ptr.html</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3545</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/pointer_traits&amp;oldid=160243</code></footer>
+</main>
+</body>
+</html>

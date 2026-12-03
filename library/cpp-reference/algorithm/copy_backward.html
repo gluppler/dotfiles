@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::copy_backward</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>copy_backward</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> BidirIt1, <span class="kw1">class</span> BidirIt2 <span class="sy1">&gt;</span><br>
+BidirIt2 copy_backward<span class="br0">(</span> BidirIt1 first, BidirIt1 last, BidirIt2 d_last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Copies the elements from the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> to another range ending at <span class="t-c"><span class="mw-geshi cpp source-cpp">d_last</span></span>. The elements are copied in reverse order (the last element is copied first), but their relative order is preserved.
+</p><p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">d_last</span></span> is within <span style="display: inline-block;"><code>(</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>]</code></span>. <span class="t-lc"><a href="copy.html" title="cpp/algorithm/copy">std::copy</a></span> must be used instead of <code>std::copy_backward</code> in that case.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of the elements to copy from
+</td></tr>
+<tr class="t-par">
+<td> d_last
+</td>
+<td> -
+</td>
+<td> the end of the destination range
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>BidirIt</code> must meet the requirements of <a href="../named_req/BidirectionalIterator.html" title="cpp/named req/BidirectionalIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Iterator to the last element copied.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Exactly <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span> assignments.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>When copying overlapping ranges, <span class="t-lc"><a href="copy.html" title="cpp/algorithm/copy">std::copy</a></span> is appropriate when copying to the left (beginning of the destination range is outside the source range) while <code>std::copy_backward</code> is appropriate when copying to the right (end of the destination range is outside the source range).
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> BidirIt1, <span class="kw1">class</span> BidirIt2<span class="sy1">&gt;</span>
+BidirIt2 copy_backward<span class="br0">(</span>BidirIt1 first, BidirIt1 last, BidirIt2 d_last<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">while</span> <span class="br0">(</span>first <span class="sy3">!</span><span class="sy1">=</span> last<span class="br0">)</span>
+        <span class="sy2">*</span><span class="br0">(</span><span class="sy2">--</span>d_last<span class="br0">)</span> <span class="sy1">=</span> <span class="sy2">*</span><span class="br0">(</span><span class="sy2">--</span>last<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> d_last<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;numeric&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> source<span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="iota.html"><span class="kw1666">std::<span class="me2">iota</span></span></a><span class="br0">(</span>source.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, source.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// fills with 1, 2, 3, 4</span>
+
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> destination<span class="br0">(</span><span class="nu0">6</span><span class="br0">)</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">copy_backward</span><span class="br0">(</span>source.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, source.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, destination.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"destination contains: "</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> i<span class="sy4">:</span> destination<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">destination contains: 0 0 1 2 3 4</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 1206</a>
+</td>
+<td>C++98
+</td>
+<td>1. the behavior was well-defined if <span class="t-c"><span class="mw-geshi cpp source-cpp">d_last <span class="sy1">==</span> last</span></span><br>2. the behavior was undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">d_last <span class="sy1">==</span> first</span></span>
+</td>
+<td>1. made undefined<br>2. made well-defined
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy.html" title="cpp/algorithm/copy"> <span class="t-lines"><span>copy</span><span>copy_if</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  copies a range of elements to a new location <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/copy_backward.html" title="cpp/algorithm/ranges/copy backward"> <span class="t-lines"><span>ranges::copy_backward</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> copies a range of elements in backwards order<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue1206</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/copy_backward&amp;oldid=170402</code></footer>
+</main>
+</body>
+</html>

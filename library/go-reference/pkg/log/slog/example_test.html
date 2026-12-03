@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>log/slog · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>log/slog · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2022 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package slog_test
+
+import (
+	&quot;context&quot;
+	&quot;log/slog&quot;
+	&quot;net/http&quot;
+	&quot;os&quot;
+	&quot;time&quot;
+)
+
+func ExampleGroup() {
+	r, _ := http.NewRequest(&quot;GET&quot;, &quot;localhost&quot;, nil)
+	// ...
+
+	logger := slog.New(
+		slog.NewTextHandler(os.Stdout, &amp;slog.HandlerOptions{
+			ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
+				if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {
+					return slog.Attr{}
+				}
+				return a
+			},
+		}),
+	)
+	logger.Info(&quot;finished&quot;,
+		slog.Group(&quot;req&quot;,
+			slog.String(&quot;method&quot;, r.Method),
+			slog.String(&quot;url&quot;, r.URL.String())),
+		slog.Int(&quot;status&quot;, http.StatusOK),
+		slog.Duration(&quot;duration&quot;, time.Second))
+
+	// Output:
+	// level=INFO msg=finished req.method=GET req.url=localhost status=200 duration=1s
+}
+
+func ExampleGroupAttrs() {
+	r, _ := http.NewRequest(&quot;POST&quot;, &quot;localhost&quot;, http.NoBody)
+	// ...
+
+	logger := slog.New(
+		slog.NewTextHandler(os.Stdout, &amp;slog.HandlerOptions{
+			Level: slog.LevelDebug,
+			ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
+				if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {
+					return slog.Attr{}
+				}
+				return a
+			},
+		}),
+	)
+
+	// Use []slog.Attr to accumulate attributes.
+	attrs := []slog.Attr{slog.String(&quot;method&quot;, r.Method)}
+	attrs = append(attrs, slog.String(&quot;url&quot;, r.URL.String()))
+
+	if r.Method == &quot;POST&quot; {
+		attrs = append(attrs, slog.Int(&quot;content-length&quot;, int(r.ContentLength)))
+	}
+
+	// Group the attributes under a key.
+	logger.LogAttrs(context.Background(), slog.LevelInfo,
+		&quot;finished&quot;,
+		slog.Int(&quot;status&quot;, http.StatusOK),
+		slog.GroupAttrs(&quot;req&quot;, attrs...),
+	)
+
+	// Groups with empty keys are inlined.
+	logger.LogAttrs(context.Background(), slog.LevelInfo,
+		&quot;finished&quot;,
+		slog.Int(&quot;status&quot;, http.StatusOK),
+		slog.GroupAttrs(&quot;&quot;, attrs...),
+	)
+
+	// Output:
+	// level=INFO msg=finished status=200 req.method=POST req.url=localhost req.content-length=0
+	// level=INFO msg=finished status=200 method=POST url=localhost content-length=0
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

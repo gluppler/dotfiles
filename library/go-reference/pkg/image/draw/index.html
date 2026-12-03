@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>image/draw</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>image/draw</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Draw">Draw</a></li><li><a href="#DrawMask">DrawMask</a></li><li><a href="#Drawer">Drawer</a></li><li><a href="#FloydSteinberg">FloydSteinberg</a></li><li><a href="#Image">Image</a></li><li><a href="#Op">Op</a></li><li><a href="#Op.Draw">Op.Draw</a></li><li><a href="#Quantizer">Quantizer</a></li><li><a href="#RGBA64Image">RGBA64Image</a></li></ul></details><pre>package draw // import &quot;image/draw&quot;
+
+Package draw provides image composition functions.
+
+See &quot;The Go image/draw package&quot; for an introduction to this package:
+https://golang.org/doc/articles/image_draw.html
+
+FUNCTIONS
+
+<span id="Draw">func Draw(dst Image, r image.Rectangle, src image.Image, sp image.Point, op Op)</span>
+    Draw calls DrawMask with a nil mask.
+
+<span id="DrawMask">func DrawMask(dst Image, r image.Rectangle, src image.Image, sp image.Point, mask image.Image, mp image.Point, op Op)</span>
+    DrawMask aligns r.Min in dst with sp in src and mp in mask and then replaces
+    the rectangle r in dst with the result of a Porter-Duff composition.
+    A nil mask is treated as opaque.
+
+
+TYPES
+
+<span id="Drawer">type Drawer interface {</span>
+	// Draw aligns r.Min in dst with sp in src and then replaces the
+	// rectangle r in dst with the result of drawing src on dst.
+	Draw(dst Image, r image.Rectangle, src image.Image, sp image.Point)
+}
+    Drawer contains the Draw method.
+
+<span id="FloydSteinberg">var FloydSteinberg Drawer = floydSteinberg{}</span>
+    FloydSteinberg is a Drawer that is the Src Op with Floyd-Steinberg error
+    diffusion.
+
+<span id="Image">type Image interface {</span>
+	image.Image
+	Set(x, y int, c color.Color)
+}
+    Image is an image.Image with a Set method to change a single pixel.
+
+<span id="Op">type Op int</span>
+    Op is a Porter-Duff compositing operator.
+
+const (
+	// Over specifies ``(src in mask) over dst&#x27;&#x27;.
+	Over Op = iota
+	// Src specifies ``src in mask&#x27;&#x27;.
+	Src
+)
+<span id="Op.Draw">func (op Op) Draw(dst Image, r image.Rectangle, src image.Image, sp image.Point)</span>
+    Draw implements the Drawer interface by calling the Draw function with this
+    Op.
+
+<span id="Quantizer">type Quantizer interface {</span>
+	// Quantize appends up to cap(p) - len(p) colors to p and returns the
+	// updated palette suitable for converting m to a paletted image.
+	Quantize(p color.Palette, m image.Image) color.Palette
+}
+    Quantizer produces a palette for an image.
+
+<span id="RGBA64Image">type RGBA64Image interface {</span>
+	image.RGBA64Image
+	Set(x, y int, c color.Color)
+	SetRGBA64(x, y int, c color.RGBA64)
+}
+    RGBA64Image extends both the Image and image.RGBA64Image interfaces with
+    a SetRGBA64 method to change a single pixel. SetRGBA64 is equivalent to
+    calling Set, but it can avoid allocations from converting concrete color
+    types to the color.Color interface type.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

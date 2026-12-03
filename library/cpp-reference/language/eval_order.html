@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Order of evaluation</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Order of evaluation</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Order of evaluation of any part of any expression, including order of evaluation of function arguments is <i>unspecified</i> (with some exceptions listed below). The compiler can evaluate operands and other subexpressions in any order, and may choose another order when the same expression is evaluated again.
+</p><p>There is no concept of left-to-right or right-to-left evaluation in C++. This is not to be confused with left-to-right and right-to-left associativity of operators: the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">a<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> b<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> c<span class="br0">(</span><span class="br0">)</span></span></span> is parsed as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>a<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> b<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy2">+</span> c<span class="br0">(</span><span class="br0">)</span></span></span> due to left-to-right associativity of operator+, but <span class="t-c"><span class="mw-geshi cpp source-cpp">c<span class="br0">(</span><span class="br0">)</span></span></span> may be evaluated first, last, or between <span class="t-c"><span class="mw-geshi cpp source-cpp">a<span class="br0">(</span><span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">b<span class="br0">(</span><span class="br0">)</span></span></span> at run time:
+</p>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+
+<span class="kw4">int</span> a<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <a href="../io/c/puts.html"><span class="kw1847">std::<span class="me2">puts</span></span></a><span class="br0">(</span><span class="st0">"a"</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="kw4">int</span> b<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <a href="../io/c/puts.html"><span class="kw1847">std::<span class="me2">puts</span></span></a><span class="br0">(</span><span class="st0">"b"</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="kw4">int</span> c<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <a href="../io/c/puts.html"><span class="kw1847">std::<span class="me2">puts</span></span></a><span class="br0">(</span><span class="st0">"c"</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw4">void</span> z<span class="br0">(</span><span class="kw4">int</span>, <span class="kw4">int</span>, <span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    z<span class="br0">(</span>a<span class="br0">(</span><span class="br0">)</span>, b<span class="br0">(</span><span class="br0">)</span>, c<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>       <span class="co1">// all 6 permutations of output are allowed</span>
+    <span class="kw1">return</span> a<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> b<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> c<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// all 6 permutations of output are allowed</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">b
+c
+a
+c
+a
+b</pre></div></div>
+</div>
+<h3><span class="mw-headline" id=".22Sequenced_before.22_rules_.28since_C.2B.2B11.29">"Sequenced before" rules <span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></h3>
+<h4><span class="mw-headline" id="Evaluation_of_Expressions">Evaluation of Expressions</span></h4>
+<p>Evaluation of each expression includes:
+</p>
+<ul><li> <i>Value computations</i>: calculation of the value that is returned by the expression. This may involve determination of the identity of the object (glvalue evaluation, e.g. if the expression returns a reference to some object) or reading the value previously assigned to an object (prvalue evaluation, e.g. if the expression returns a number, or some other value).
+</li><li> Initiation of <i>side effects</i>: access (read or write) to an object designated by a volatile glvalue, modification (writing) to an object, calling a library I/O function, or calling a function that does any of those operations.
+</li></ul>
+<h4><span class="mw-headline" id="Ordering">Ordering</span></h4>
+<p><i>Sequenced before</i> is an asymmetric, transitive, pair-wise relationship between evaluations within the same thread.
+</p>
+<ul><li> If A is sequenced before B (or, equivalently, B is <i>sequenced after</i> A), then evaluation of A will be complete before evaluation of B begins.
+</li><li> If A is not sequenced before B and B is sequenced before A, then evaluation of B will be complete before evaluation of A begins.
+</li><li> If A is not sequenced before B and B is not sequenced before A, then two possibilities exist:
+<ul><li> Evaluations of A and B are <i>unsequenced</i>: they may be performed in any order and may overlap (within a single thread of execution, the compiler may interleave the CPU instructions that comprise A and B).
+</li><li> Evaluations of A and B are <i>indeterminately sequenced</i>: they may be performed in any order but may not overlap: either A will be complete before B, or B will be complete before A. The order may be the opposite the next time the same expression is evaluated.
+</li></ul>
+</li></ul>
+<h4><span class="mw-headline" id="Rules">Rules</span></h4>
+<div class="t-li1"><span class="t-li">1)</span> Each value computation and side effect of a <a href="expressions.html#Full-expressions" title="cpp/language/expressions">full-expression</a> is sequenced before each value computation and side effect of the next full-expression.</div>
+<div class="t-li1"><span class="t-li">2)</span> The value computations (but not the side effects) of the operands to any <a href="expressions.html#Operators" title="cpp/language/expressions">operator</a> are sequenced before the value computation of the result of the operator (but not its side effects).</div>
+<div class="t-li1"><span class="t-li">3)</span> When calling a function (whether or not the function is inline, and whether or not explicit function call syntax is used), every value computation and side effect associated with any argument expression, or with the postfix expression designating the called function, is sequenced before execution of every expression or statement in the body of the called function.</div>
+<div class="t-li1"><span class="t-li">4)</span> The value computation of the built-in <a href="operator_incdec.html#Built-in_postfix_operators" title="cpp/language/operator incdec">post-increment and post-decrement</a> operators is sequenced before its side effect.</div>
+<div class="t-li1"><span class="t-li">5)</span> The side effect of the built-in <a href="operator_incdec.html#Built-in_prefix_operators" title="cpp/language/operator incdec">pre-increment and pre-decrement</a> operators is sequenced before its value computation (implicit rule due to definition as compound assignment).</div>
+<div class="t-li1"><span class="t-li">6)</span> Every value computation and side effect of the first (left) argument of the built-in <a href="operator_logical.html" title="cpp/language/operator logical">logical</a> AND operator <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span></span></span>, the built-in logical OR operator <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">||</span></span></span> and the built-in <a href="operator_other.html#Built-in_comma_operator" title="cpp/language/operator other">comma operator</a> <span class="t-c"><span class="mw-geshi cpp source-cpp">,</span></span> is sequenced before every value computation and side effect of the second (right) argument.</div>
+<div class="t-li1"><span class="t-li">7)</span> Every value computation and side effect associated with the first expression in the <a href="operator_other.html#Conditional_operator" title="cpp/language/operator other">conditional operator</a> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy4">?:</span></span></span> is sequenced before every value computation and side effect associated with the second or third expression.</div>
+<div class="t-li1"><span class="t-li">8)</span> The side effect (modification of the left argument) of the built-in <a href="operator_assignment.html" title="cpp/language/operator assignment">assignment</a> operator and of all built-in <a href="operator_assignment.html" title="cpp/language/operator assignment">compound</a> assignment operators is sequenced after the value computation (but not the side effects) of both left and right arguments, and is sequenced before the value computation of the assignment expression (that is, before returning the reference to the modified object).</div>
+<div class="t-li1"><span class="t-li">9)</span> In <a href="list_initialization.html" title="cpp/language/list initialization">list-initialization</a>, every value computation and side effect of a given initializer clause is sequenced before every value computation and side effect associated with any initializer clause that follows it in the brace-enclosed comma-separated list of initializers.</div>
+<div class="t-li1"><span class="t-li">10)</span> A function call that is not sequenced before or sequenced after another expression evaluation outside of the function (possibly another function call) is indeterminately sequenced with respect to that evaluation (the program must behave <a href="as_if.html" title="cpp/language/as if">as if</a> the CPU instructions that constitute a function call were not interleaved with instructions constituting evaluations of other expressions, including other function calls, even if the function was inlined).
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>The rule 10 has one exception: function calls made by a standard library algorithm executing under <a href="../algorithm/execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t"><tt>std::execution::par_unseq</tt></a> execution policy are unsequenced and may be arbitrarily interleaved with each other.</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table></div>
+<div class="t-li1"><span class="t-li">11)</span> The call to the allocation function (<a href="../memory/new/operator_new.html" title="cpp/memory/new/operator new"><tt>operator new</tt></a>) is <span class="t-rev-inl t-until-cxx17"><span>indeterminately sequenced with respect to</span><span><span class="t-mark-rev t-until-cxx17">(until C++17)</span></span></span><span class="t-rev-inl t-since-cxx17"><span>sequenced before</span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span> the evaluation of the constructor arguments in a <a href="new.html" title="cpp/language/new"><span class="mw-geshi cpp source-cpp">new</span> expression</a>.</div>
+<div class="t-li1"><span class="t-li">12)</span> When returning from a function, copy-initialization of the temporary that is the result of evaluating the function call is sequenced before the destruction of all temporaries at the end of the operand of the <a href="return.html" title="cpp/language/return"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span> statement</a>, which, in turn, is sequenced before the destruction of local variables of the block enclosing the <span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span> statement.</div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<div class="t-li1"><span class="t-li">13)</span> In a function-call expression, the expression that names the function is sequenced before every argument expression and every default argument.</div>
+<div class="t-li1"><span class="t-li">14)</span> In a function call, value computations and side effects of the initialization of every  parameter are indeterminately sequenced with respect to value computations and side effects of any other parameter.</div>
+<div class="t-li1"><span class="t-li">15)</span> Every overloaded operator obeys the sequencing rules of the built-in operator it overloads when called using operator notation.</div>
+<div class="t-li1"><span class="t-li">16)</span> In a subscript expression <span class="t-c"><span class="mw-geshi cpp source-cpp">E1<span class="br0">[</span>E2<span class="br0">]</span></span></span>, every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E1</span></span> is sequenced before every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E2</span></span>.</div>
+<div class="t-li1"><span class="t-li">17)</span> In a pointer-to-member expression <span class="t-c"><span class="mw-geshi cpp source-cpp">E1.<span class="sy2">*</span>E2</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">E1<span class="sy2">-</span><span class="sy1">&gt;</span><span class="sy2">*</span>E2</span></span>, every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E1</span></span> is sequenced before every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E2</span></span> (unless the dynamic type of <span class="t-c"><span class="mw-geshi cpp source-cpp">E1</span></span> does not contain the member to which <span class="t-c"><span class="mw-geshi cpp source-cpp">E2</span></span> refers).</div>
+<div class="t-li1"><span class="t-li">18)</span> In a shift operator expression <span class="t-c"><span class="mw-geshi cpp source-cpp">E1 <span class="sy1">&lt;&lt;</span> E2</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">E1 <span class="sy1">&gt;&gt;</span> E2</span></span>, every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E1</span></span> is sequenced before every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E2</span></span>.</div>
+<div class="t-li1"><span class="t-li">19)</span> In every simple assignment expression <span class="t-c"><span class="mw-geshi cpp source-cpp">E1 <span class="sy1">=</span> E2</span></span> and every compound assignment expression <span class="t-c"><span class="mw-geshi cpp source-cpp">E1 @<span class="sy1">=</span> E2</span></span>, every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E2</span></span> is sequenced before every value computation and side effect of <span class="t-c"><span class="mw-geshi cpp source-cpp">E1</span></span>.</div>
+<div class="t-li1"><span class="t-li">20)</span> Every expression in a comma-separated list of expressions in a parenthesized initializer is evaluated as if for a function call (indeterminately-sequenced).
+</div></td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<h4><span class="mw-headline" id="Undefined_behavior">Undefined behavior</span></h4>
+<p>The behavior is <a href="ub.html" title="cpp/language/ub">undefined</a> in the following cases:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> A side effect on a <a href="memory_model.html#Memory_location" title="cpp/language/memory model">memory location</a> is unsequenced relative to another side effect on the same memory location:
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">i <span class="sy1">=</span> <span class="sy2">++</span>i <span class="sy2">+</span> <span class="nu0">2</span><span class="sy4">;</span>       <span class="co1">// well-defined</span>
+i <span class="sy1">=</span> i<span class="sy2">++</span> <span class="sy2">+</span> <span class="nu0">2</span><span class="sy4">;</span>       <span class="co1">// undefined behavior until C++17</span>
+f<span class="br0">(</span>i <span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">2</span>, i <span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// undefined behavior until C++17</span>
+f<span class="br0">(</span><span class="sy2">++</span>i, <span class="sy2">++</span>i<span class="br0">)</span><span class="sy4">;</span>       <span class="co1">// undefined behavior until C++17, unspecified after C++17</span>
+i <span class="sy1">=</span> <span class="sy2">++</span>i <span class="sy2">+</span> i<span class="sy2">++</span><span class="sy4">;</span>     <span class="co1">// undefined behavior</span></pre></div></div></div>
+<div class="t-li1"><span class="t-li">2)</span> A side effect on a memory location is unsequenced relative to a value computation using the value of any object in the same memory location:
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">cout <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> i<span class="sy2">++</span><span class="sy4">;</span> <span class="co1">// undefined behavior until C++17</span>
+a<span class="br0">[</span>i<span class="br0">]</span> <span class="sy1">=</span> i<span class="sy2">++</span><span class="sy4">;</span>       <span class="co1">// undefined behavior until C++17</span>
+n <span class="sy1">=</span> <span class="sy2">++</span>i <span class="sy2">+</span> i<span class="sy4">;</span>      <span class="co1">// undefined behavior</span></pre></div></div></div>
+<div class="t-li1"><span class="t-li">3)</span> Starting or ending the <a href="lifetime.html" title="cpp/language/lifetime">lifetime</a> of an object in a memory location is unsequenced relative to any of the following operations:
+<ul><li> a side effect on the same memory location
+</li><li> a value computation using the value of any object in the same memory location
+</li><li> starting or ending the lifetime of an object occupying storage that overlaps with the memory location
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">union</span> U <span class="br0">{</span> <span class="kw4">int</span> x, y<span class="sy4">;</span> <span class="br0">}</span> u<span class="sy4">;</span>
+<span class="br0">(</span>u.<span class="me1">x</span> <span class="sy1">=</span> <span class="nu0">1</span>, <span class="nu0">0</span><span class="br0">)</span> <span class="sy2">+</span> <span class="br0">(</span>u.<span class="me1">y</span> <span class="sy1">=</span> <span class="nu0">2</span>, <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// undefined behavior</span></pre></div></div></div>
+<h3><span class="mw-headline" id="Sequence_point_rules_.28until_C.2B.2B11.29">Sequence point rules <span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></h3>
+<h4><span class="mw-headline" id="Pre-C.2B.2B11_Definitions">Pre-C++11 Definitions</span></h4>
+<p>Evaluation of an expression might produce side effects, which are: accessing an object designated by a volatile lvalue, modifying an object, calling a library I/O function, or calling a function that does any of those operations.
+</p><p>A <i>sequence point</i> is a point in the execution sequence where all side effects from the previous evaluations in the sequence are complete, and no side effects of the subsequent evaluations started.
+</p>
+<h4><span class="mw-headline" id="Pre-C.2B.2B11_Rules">Pre-C++11 Rules</span></h4>
+<div class="t-li1"><span class="t-li">1)</span> There is a sequence point at the end of each <a href="expressions.html#Full-expressions" title="cpp/language/expressions">full-expression</a> (typically, at the semicolon).</div>
+<div class="t-li1"><span class="t-li">2)</span> When calling a function (whether or not the function is inline and whether or not function call syntax was used), there is a sequence point after the evaluation of all function arguments (if any) which takes place before execution of any expressions or statements in the function body.</div>
+<div class="t-li1"><span class="t-li">3)</span> When returning from a function, there is a sequence point after the copy-initialization of the result of the function call, and before the destruction of all temporary objects at the end of <span class="t-spar">expression</span> in the <a href="return.html" title="cpp/language/return"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span> statement</a> (if any).</div>
+<div class="t-li1"><span class="t-li">4)</span> There is a sequence point after the copying of a returned value of a function and before the execution of any expressions outside the function.</div>
+<div class="t-li1"><span class="t-li">5)</span> Once the execution of a function begins, no expressions from the calling function are evaluated until execution of the called function has completed (functions cannot be interleaved).</div>
+<div class="t-li1"><span class="t-li">6)</span> In the evaluation of each of the following four expressions, using the built-in (non-overloaded) operators, there is a sequence point after the evaluation of the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>.</div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">a <span class="sy3">&amp;&amp;</span> b
+a <span class="sy3">||</span> b
+a <span class="sy4">?</span> b <span class="sy4">:</span> c
+a , b</pre></div></div>
+<h4><span class="mw-headline" id="Pre-C.2B.2B11_Undefined_behavior">Pre-C++11 Undefined behavior</span></h4>
+<p>The behavior is <a href="ub.html" title="cpp/language/ub">undefined</a> in the following cases:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Between the previous and next sequence point, the value of any object in a memory location is modified more than once by the evaluation of an expression:
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">i <span class="sy1">=</span> <span class="sy2">++</span>i <span class="sy2">+</span> i<span class="sy2">++</span><span class="sy4">;</span>     <span class="co1">// undefined behavior</span>
+i <span class="sy1">=</span> i<span class="sy2">++</span> <span class="sy2">+</span> <span class="nu0">1</span><span class="sy4">;</span>       <span class="co1">// undefined behavior</span>
+i <span class="sy1">=</span> <span class="sy2">++</span>i <span class="sy2">+</span> <span class="nu0">1</span><span class="sy4">;</span>       <span class="co1">// undefined behavior</span>
+<span class="sy2">++</span> <span class="sy2">++</span>i<span class="sy4">;</span>            <span class="co1">// undefined behavior</span>
+f<span class="br0">(</span><span class="sy2">++</span>i, <span class="sy2">++</span>i<span class="br0">)</span><span class="sy4">;</span>       <span class="co1">// undefined behavior</span>
+f<span class="br0">(</span>i <span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1</span>, i <span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// undefined behavior</span></pre></div></div></div>
+<div class="t-li1"><span class="t-li">2)</span> Between the previous and next sequence point, for an object whose value is modified by the evaluation of an expression, its prior value is accessed in a way other than to determine the value to be stored:
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">cout <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> i<span class="sy2">++</span><span class="sy4">;</span> <span class="co1">// undefined behavior</span>
+a<span class="br0">[</span>i<span class="br0">]</span> <span class="sy1">=</span> i<span class="sy2">++</span><span class="sy4">;</span>       <span class="co1">// undefined behavior</span></pre></div></div></div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 1885</a>
+</td>
+<td>C++11
+</td>
+<td>sequencing of the destruction of automatic<br>variables on function return was not explicit
+</td>
+<td>sequencing rules added
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 1949</a>
+</td>
+<td>C++11
+</td>
+<td>“sequenced after” was used but not defined in the C++ standard
+</td>
+<td>defined as the inverse<br>of “sequenced before”
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 1953</a>
+</td>
+<td>C++11
+</td>
+<td>side effects and value computations involving a memory<br>location could be unsequenced relative to starting or ending<br>the lifetime of an object in the same memory location
+</td>
+<td>the behavior is<br>undefined in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">CWG 2146</a>
+</td>
+<td>C++98
+</td>
+<td>the cases involving undefined behaviors did not consider bit-fields
+</td>
+<td>considered
+</td></tr></table>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 6.9.1 Program execution [intro.execution]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.1.6 Increment and decrement [expr.post.incr]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.2.8 New [expr.new]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.14 Logical AND operator [expr.log.and]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.15 Logical OR operator [expr.log.or]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.16 Conditional operator [expr.cond]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.19 Assignment and compound assignment operators [expr.ass]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.20 Comma operator [expr.comma]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 9.4.5 List-initialization [dcl.init.list]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 6.9.1 Program execution [intro.execution]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.1.5 Increment and decrement [expr.post.incr]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.2.7 New [expr.new]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.14 Logical AND operator [expr.log.and]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.15 Logical OR operator [expr.log.or]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.16 Conditional operator [expr.cond]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.19 Assignment and compound assignment operators [expr.ass]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.6.20 Comma operator [expr.comma]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 9.4.4 List-initialization [dcl.init.list]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++17">
+<ul><li> C++17 standard (ISO/IEC 14882:2017):
+</li></ul>
+<dl><dd><ul><li> 4.6 Program execution [intro.execution]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.2.6 Increment and decrement [expr.post.incr]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.3.4 New [expr.new]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.14 Logical AND operator [expr.log.and]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.15 Logical OR operator [expr.log.or]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.16 Conditional operator [expr.cond]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.18 Assignment and compound assignment operators [expr.ass]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.19 Comma operator [expr.comma]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 11.6.4 List-initialization [dcl.init.list]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++14">
+<ul><li> C++14 standard (ISO/IEC 14882:2014):
+</li></ul>
+<dl><dd><ul><li> 1.9 Program execution [intro.execution]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.2.6 Increment and decrement [expr.post.incr]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.3.4 New [expr.new]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.14 Logical AND operator [expr.log.and]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.15 Logical OR operator [expr.log.or]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.16 Conditional operator [expr.cond]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.17 Assignment and compound assignment operators [expr.ass]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.18 Comma operator [expr.comma]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.5.4 List-initialization [dcl.init.list]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++11">
+<ul><li> C++11 standard (ISO/IEC 14882:2011):
+</li></ul>
+<dl><dd><ul><li> 1.9 Program execution [intro.execution]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.2.6 Increment and decrement [expr.post.incr]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.3.4 New [expr.new]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.14 Logical AND operator [expr.log.and]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.15 Logical OR operator [expr.log.or]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.16 Conditional operator [expr.cond]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.17 Assignment and compound assignment operators [expr.ass]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 5.18 Comma operator [expr.comma]
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 8.5.4 List-initialization [dcl.init.list]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="operator_precedence.html" title="cpp/language/operator precedence">Operator precedence</a> which defines how expressions are built from their source code representation.
+</li></ul>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/eval_order.html" title="c/language/eval order">C documentation</a></span> for <span class=""><span>Order of evaluation</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/1885.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/1949.html</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/1953.html</code></li><li id="source-4"><code>https://cplusplus.github.io/CWG/issues/2146.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/eval_order&amp;oldid=179723</code></footer>
+</main>
+</body>
+</html>

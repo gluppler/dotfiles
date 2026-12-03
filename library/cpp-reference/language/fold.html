@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Fold expressions (since C++17)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Fold expressions <span class="t-mark-rev t-since-cxx17">(since C++17)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Reduces (<a href="#source-1" class="extiw" title="enwiki:Fold (higher-order function)">folds</a>) a <a href="parameter_pack.html" title="cpp/language/pack">pack</a> over a binary operator.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>(</b></code> <span class="t-spar">pack op</span> <code><b>... )</b></code>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>( ...</b></code> <span class="t-spar">op pack</span> <code><b>)</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>(</b></code> <span class="t-spar">pack op</span> <code><b>...</b></code> <span class="t-spar">op init</span> <code><b>)</b></code>
+</td>
+<td> (3)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>(</b></code> <span class="t-spar">init op</span> <code><b>...</b></code> <span class="t-spar">op pack</span> <code><b>)</b></code>
+</td>
+<td> (4)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> Unary right fold.</div>
+<div class="t-li1"><span class="t-li">2)</span> Unary left fold.</div>
+<div class="t-li1"><span class="t-li">3)</span> Binary right fold.</div>
+<div class="t-li1"><span class="t-li">4)</span> Binary left fold.</div>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">op</span>
+</td>
+<td> -
+</td>
+<td> any of the following 32 <i>binary</i> operators: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">+</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">/</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">%</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">^</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">|</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&gt;</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;&lt;</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&gt;&gt;</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">+</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">/</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">%</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">^</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">|</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;&lt;=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&gt;&gt;=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="sy1">=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&gt;=</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">||</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp">,</span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp">.<span class="sy2">*</span></span></span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span><span class="sy1">&gt;</span><span class="sy2">*</span></span></span>. In a binary fold, both <span class="t-spar">op</span>s must be the same.
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">pack</span>
+</td>
+<td> -
+</td>
+<td> an expression that contains an unexpanded <a href="parameter_pack.html" title="cpp/language/pack">pack</a> and does not contain an operator with <a href="operator_precedence.html" title="cpp/language/operator precedence">precedence</a> lower than cast at the top level (formally, a <span class="t-spar">cast-expression</span>)
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">init</span>
+</td>
+<td> -
+</td>
+<td> an expression that does not contain an unexpanded <a href="parameter_pack.html" title="cpp/language/pack">pack</a> and does not contain an operator with <a href="operator_precedence.html" title="cpp/language/operator precedence">precedence</a> lower than cast  at the top level (formally, a <span class="t-spar">cast-expression</span>)
+</td></tr></table>
+<p>Note that the opening and closing parentheses are a required part of the fold expression.
+</p>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The instantiation of a <i>fold expression</i> expands the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> as follows:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Unary right fold <span class="t-c"><code>(E</code> <span class="t-spar">op</span> <code>...)</code></span> becomes <span class="t-c"><code>(E<sub>1</sub></code> <span class="t-spar">op</span> <code>(</code>... <span class="t-spar">op</span> <code>(E<sub>N-1</sub></code> <span class="t-spar">op</span> <code>E<sub>N</sub>)))</code></span></div>
+<div class="t-li1"><span class="t-li">2)</span> Unary left fold <span class="t-c"><code>(...</code> <span class="t-spar">op</span> <code>E)</code></span> becomes <span class="t-c"><code>(((E<sub>1</sub></code> <span class="t-spar">op</span> <code>E<sub>2</sub>)</code> <span class="t-spar">op</span> ...<code>)</code> <span class="t-spar">op</span> <code>E<sub>N</sub>)</code></span></div>
+<div class="t-li1"><span class="t-li">3)</span> Binary right fold <span class="t-c"><code>(E</code> <span class="t-spar">op</span> <code>...</code> <span class="t-spar">op</span> <code>I)</code></span> becomes <span class="t-c"><code>(E<sub>1</sub></code> <span class="t-spar">op</span> <code>(</code>... <span class="t-spar">op</span> <code>(E<sub>N−1</sub></code> <span class="t-spar">op</span> <code>(E<sub>N</sub></code> <span class="t-spar">op</span> <code>I))))</code></span></div>
+<div class="t-li1"><span class="t-li">4)</span> Binary left fold <span class="t-c"><code>(I</code> <span class="t-spar">op</span> <code>...</code> <span class="t-spar">op</span> <code>E)</code></span> becomes <span class="t-c"><code>((((I</code> <span class="t-spar">op</span> <code>E<sub>1</sub>)</code> <span class="t-spar">op</span> <code>E<sub>2</sub>)</code> <span class="t-spar">op</span> ...<code>)</code> <span class="t-spar">op</span> <code>E<sub>N</sub>)</code></span></div>
+<p>(where <code>N</code> is the number of elements in the pack expansion)
+</p><p>For example,
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+<span class="kw4">bool</span> all<span class="br0">(</span>Args... <span class="me1">args</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="br0">(</span>... <span class="sy3">&amp;&amp;</span> args<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw4">bool</span> b <span class="sy1">=</span> all<span class="br0">(</span><span class="kw2">true</span>, <span class="kw2">true</span>, <span class="kw2">true</span>, <span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="co1">// within all(), the unary left fold expands as</span>
+<span class="co1">//  return ((true &amp;&amp; true) &amp;&amp; true) &amp;&amp; false;</span>
+<span class="co1">// b is false</span></pre></div></div>
+<p>When a unary fold is used with a pack expansion of length zero, only the following operators are allowed:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Logical AND (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span></span></span>). The value for the empty pack is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Logical OR (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">||</span></span></span>). The value for the empty pack is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> The comma operator (<span class="t-c"><span class="mw-geshi cpp source-cpp">,</span></span>). The value for the empty pack is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="br0">(</span><span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If the expression used as <span class="t-spar">init</span> or as <span class="t-spar">pack</span> has an operator with <a href="operator_precedence.html" title="cpp/language/operator precedence">precedence</a> below cast at the top level, it must be parenthesized:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+<span class="kw4">int</span> sum<span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span>
+<span class="br0">{</span>
+<span class="co1">//  return (args + ... + 1 * 2);   // Error: operator with precedence below cast</span>
+    <span class="kw1">return</span> <span class="br0">(</span>args <span class="sy2">+</span> ... <span class="sy2">+</span> <span class="br0">(</span><span class="nu0">1</span> <span class="sy2">*</span> <span class="nu0">2</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+<span class="br0">}</span></pre></div></div>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th>Feature-test macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_fold_expressions" title="cpp/feature test"><code>__cpp_fold_expressions</code></a></td>
+<td><a href="../compiler_support/17.html#cpp_fold_expressions_201603L" title="cpp/compiler support/17"><code>201603L</code></a></td>
+<td><span class="t-mark">(C++17)</span></td>
+<td><a href="fold.html#top">Fold expressions</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;climits&gt;</span>
+<span class="co2">#include &lt;concepts&gt;</span>
+<span class="co2">#include &lt;cstdint&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;limits&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="co1">// Basic usage, folding variadic arguments over operator&lt;&lt; </span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> printer<span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> ... <span class="sy1">&lt;&lt;</span> args<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// Folding an expression that uses the pack directly over operator,</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> print_limits<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">(</span><span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">+</span><a href="../types/numeric_limits.html"><span class="kw351">std::<span class="me2">numeric_limits</span></span></a><span class="sy1">&lt;</span>Ts<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">max</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="br0">)</span>, ...<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// Both a fold over operator&amp;&amp; using the pack</span>
+<span class="co1">// and over operator, using the variadic arguments</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T, <span class="kw1">typename</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> push_back_vec<span class="br0">(</span><a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> v, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span>
+<span class="br0">{</span>
+    static_assert<span class="br0">(</span><span class="br0">(</span><a href="../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, Args<span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> ...<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">(</span>v.<span class="me1">push_back</span><span class="br0">(</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span><span class="br0">)</span>, ...<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// Using an integer sequence to execute an expression</span>
+<span class="co1">// N times by folding a lambda over operator,</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a>... <span class="me1">dummy_pack</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> T bswap_impl<span class="br0">(</span>T i, <a href="../utility/integer_sequence.html"><span class="kw1116">std::<span class="me2">index_sequence</span></span></a><span class="sy1">&lt;</span>dummy_pack...<span class="sy1">&gt;</span><span class="br0">)</span>
+<span class="br0">{</span>
+    T low_byte_mask <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    T ret<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">(</span><span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span>
+    <span class="br0">{</span>
+        <span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>dummy_pack<span class="sy4">;</span>
+        ret <span class="sy1">&lt;&lt;=</span> <a href="../types/climits.html"><span class="kw394">CHAR_BIT</span></a><span class="sy4">;</span>
+        ret <span class="sy3">|</span><span class="sy1">=</span> i <span class="sy3">&amp;</span> low_byte_mask<span class="sy4">;</span>
+        i <span class="sy1">&gt;&gt;=</span> <a href="../types/climits.html"><span class="kw394">CHAR_BIT</span></a><span class="sy4">;</span>
+    <span class="br0">}</span><span class="br0">(</span><span class="br0">)</span>, ...<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> ret<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> bswap<span class="br0">(</span><a href="../concepts/unsigned_integral.html"><span class="kw2958">std::<span class="me2">unsigned_integral</span></span></a> <span class="kw4">auto</span> i<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> bswap_impl<span class="br0">(</span>i, <a href="../utility/integer_sequence.html"><span class="kw1118">std::<span class="me2">make_index_sequence</span></span></a><span class="sy1">&lt;</span>sizeof<span class="br0">(</span>i<span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    printer<span class="br0">(</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="st0">"abc"</span><span class="br0">)</span><span class="sy4">;</span>
+    print_limits<span class="sy1">&lt;</span>uint8_t, uint16_t, uint32_t<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+    push_back_vec<span class="br0">(</span>v, <span class="nu0">6</span>, <span class="nu0">2</span>, <span class="nu0">45</span>, <span class="nu0">12</span><span class="br0">)</span><span class="sy4">;</span>
+    push_back_vec<span class="br0">(</span>v, <span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">9</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy4">:</span> v<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    static_assert<span class="br0">(</span>bswap<span class="sy1">&lt;</span><a href="../types/integer.html"><span class="kw128">std::<span class="me2">uint16_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>0x1234u<span class="br0">)</span> <span class="sy1">==</span> 0x3412u<span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>bswap<span class="sy1">&lt;</span><a href="../types/integer.html"><span class="kw130">std::<span class="me2">uint64_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>0x0123456789abcdefull<span class="br0">)</span> <span class="sy1">==</span> 0xefcdab8967452301ULL<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">123abc
+255 65535 4294967295
+6 2 45 12 1 2 9</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 7.5.6 Fold expressions [expr.prim.fold]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 7.5.6 Fold expressions [expr.prim.fold]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++17">
+<ul><li> C++17 standard (ISO/IEC 14882:2017):
+</li></ul>
+<dl><dd><ul><li> 8.1.6 Fold expressions [expr.prim.fold]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 2611</a>
+</td>
+<td>C++17
+</td>
+<td>the expansion results of fold expressions were not enclosed with parentheses
+</td>
+<td>enclosed with parentheses
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Fold_(higher-order_function)</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/2611.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/fold&amp;oldid=178139</code></footer>
+</main>
+</body>
+</html>

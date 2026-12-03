@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/importer</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/importer</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Default">Default</a></li><li><a href="#For">For</a></li><li><a href="#ForCompiler">ForCompiler</a></li><li><a href="#Lookup">Lookup</a></li></ul></details><pre>package importer // import &quot;go/importer&quot;
+
+Package importer provides access to export data importers.
+
+These functions, which are mostly deprecated, date from before the introduction
+of modules in release Go 1.11. They should no longer be relied on except for use
+in test cases using small programs that depend only on the standard library.
+For reliable module-aware loading of type information, use the packages.Load
+function from golang.org/x/tools/go/packages.
+
+FUNCTIONS
+
+<span id="Default">func Default() types.Importer</span>
+    Default returns an Importer for the compiler that built the running binary.
+    If available, the result implements types.ImporterFrom.
+
+    Default may be convenient for use in the simplest of cases, but most clients
+    should instead use ForCompiler, which accepts a token.FileSet from the
+    caller; without it, all position information derived from the Importer will
+    be incorrect and misleading. See also the package documentation.
+
+<span id="For">func For(compiler string, lookup Lookup) types.Importer</span>
+    For calls ForCompiler with a new FileSet.
+
+    Deprecated: Use ForCompiler, which populates a FileSet with the positions of
+    objects created by the importer.
+
+<span id="ForCompiler">func ForCompiler(fset *token.FileSet, compiler string, lookup Lookup) types.Importer</span>
+    ForCompiler returns an Importer for importing from installed packages for
+    the compilers &quot;gc&quot; and &quot;gccgo&quot;, or for importing directly from the source
+    if the compiler argument is &quot;source&quot;. In this latter case, importing may
+    fail under circumstances where the exported API is not entirely defined in
+    pure Go source code (if the package API depends on cgo-defined entities,
+    the type checker won&#x27;t have access to those).
+
+    The lookup function is called each time the resulting importer needs to
+    resolve an import path. In this mode the importer can only be invoked with
+    canonical import paths (not relative or absolute ones); it is assumed that
+    the translation to canonical import paths is being done by the client of the
+    importer.
+
+    A lookup function must be provided for correct module-aware
+    operation. Providing a nil value for lookup is deprecated but, for
+    backwards-compatibility, the importer will in this case attempt to resolve
+    imports in the $GOPATH workspace.
+
+
+TYPES
+
+<span id="Lookup">type Lookup func(path string) (io.ReadCloser, error)</span>
+    A Lookup function returns a reader to access package data for a given import
+    path, or an error if no matching package is found.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

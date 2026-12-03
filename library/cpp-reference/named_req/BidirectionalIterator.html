@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: LegacyBidirectionalIterator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></strong> is a <a href="ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a> that can be moved in both directions (i.e. incremented and decremented).
+</p><p>If a <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></strong> <span class="t-c"><span class="mw-geshi cpp source-cpp">it</span></span> originates from a <a href="Container.html" title="cpp/named req/Container"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span></a>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">it</span></span>'s <code>value_type</code> is the same as the container's, so dereferencing (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>it</span></span>) obtains the container's <code>value_type</code>.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type <code>It</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span> if
+</p>
+<ul><li> The type <code>It</code> satisfies <a href="ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>
+</li></ul>
+<p>And, given
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>, lvalues of type <code>It</code>
+</li><li> <code>reference</code>, the type denoted by <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">reference</span></span>
+</li></ul>
+<p>The following expressions must be valid and have their specified effects:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Expression</th>
+<th>Return</th>
+<th>Equivalent expression</th>
+<th>Notes
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span>a</span></span></td>
+<td><code>It&amp;</code></td>
+<td> </td>
+<td>Preconditions:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is decrementable (there exists such <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> that <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> <span class="sy2">++</span>b</span></span>)
+</li></ul>
+<p>Postconditions:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is <a href="../iterator.html#Dereferenceability_and_validity" title="cpp/iterator">dereferenceable</a>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span><span class="br0">(</span><span class="sy2">++</span>a<span class="br0">)</span> <span class="sy1">==</span> a</span></span>
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span>a <span class="sy1">==</span> <span class="sy2">--</span>b</span></span> then <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span>a</span></span> designate the same iterator object
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a<span class="sy2">--</span></span></span></td>
+<td> convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> It<span class="sy3">&amp;</span></span></td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">It temp <span class="sy1">=</span> a<span class="sy4">;</span><br>
+<p><span class="sy2">--</span>a<span class="sy4">;</span><br>
+</p>
+<span class="kw1">return</span> temp<span class="sy4">;</span></span></span> </td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>a<span class="sy2">--</span></span></span></td>
+<td><code>reference</code></td>
+<td> </td>
+<td>
+</td></tr>
+</table>
+<p>A <i>mutable</i> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span> is a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span> that additionally satisfies the <a href="OutputIterator.html" title="cpp/named req/OutputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyOutputIterator</span></a> requirements.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The begin iterator is not decrementable and the behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span>container.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span></span></span> is evaluated.
+</p><p>A bidirectional iterator does not have to be dereferenceable to be decrementable (in particular, the end iterator is not dereferenceable but is decrementable).
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<h3> <span class="mw-headline" id="Concept">Concept</span></h3>
+<p>For the definition of <span class="t-lc"><a href="../iterator/iterator_traits.html" title="cpp/iterator/iterator traits">std::iterator_traits</a></span>, the following exposition-only concept is defined.
+</p>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> I<span class="sy1">&gt;</span><br>
+<p>concept __LegacyBidirectionalIterator <span class="sy1">=</span><br>
+    __LegacyForwardIterator<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> requires<span class="br0">(</span>I i<span class="br0">)</span><br>
+    <span class="br0">{</span><br>
+        <span class="br0">{</span>  <span class="sy2">--</span>i <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>I<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+        <span class="br0">{</span>  i<span class="sy2">--</span> <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/convertible_to.html"><span class="kw2953">std::<span class="me2">convertible_to</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> I<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+        <span class="br0">{</span> <span class="sy2">*</span>i<span class="sy2">--</span> <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../iterator/iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="sy4">;</span><br>
+</p>
+    <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>where the exposition-only concept <code>__LegacyForwardIterator</code> is described in <a href="ForwardIterator.html#Concept" title="cpp/named req/ForwardIterator">LegacyForwardIterator</a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 299</a><br>(<a rel="nofollow" class="external text" href="#source-2">N3066</a>)
+</td>
+<td>C++98
+</td>
+<td>the return type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>a<span class="sy2">--</span></span></span> was<br>required to be convertible to <code>T</code>
+</td>
+<td>changed the return<br>type to <code>reference</code><sup id="cite_ref-1" class="reference"><a href="BidirectionalIterator.html#cite_note-1">[1]</a></sup>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 383</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> was required to be dereferenceable after <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span>a</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is required to be dereferenceable instead
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 1212</a><br>(<a rel="nofollow" class="external text" href="#source-2">N3066</a>)
+</td>
+<td>C++98
+</td>
+<td>the return type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>a<span class="sy2">--</span></span></span> did not match the return<br>type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>a<span class="sy2">++</span></span></span> required by <a href="ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>
+</td>
+<td>changed the return<br>type to <code>reference</code>
+</td></tr></table>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="BidirectionalIterator.html#cite_ref-1">↑</a></span> <span class="reference-text">This issue was initially resolved by <a rel="nofollow" class="external text" href="#source-5">N2758</a> (iterator concepts), which was dropped later from the C++ standard.</span>
+</li>
+</ol>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/bidirectional_iterator.html" title="cpp/iterator/bidirectional iterator"> <span class="t-lines"><span>bidirectional_iterator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a <a href="../iterator/forward_iterator.html" title="cpp/iterator/forward iterator"><code>forward_iterator</code></a> is a bidirectional iterator, supporting movement backwards <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <a href="../iterator.html" title="cpp/iterator"><b>Iterator library</b></a>
+</td>
+<td>  provides definitions for iterators, iterator traits, adaptors, and utility functions
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue299</code></li><li id="source-2"><code>https://wg21.link/N3066</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue383</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue1212</code></li><li id="source-5"><code>https://wg21.link/N2758</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/BidirectionalIterator&amp;oldid=171804</code></footer>
+</main>
+</body>
+</html>

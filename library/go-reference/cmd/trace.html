@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>cmd/trace</title>
+<link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Go reference</a><a href="../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>cmd/trace</h1>
+<details><summary>Declarations</summary><ul class="toc"><li><a href="#GoroutineHandler">GoroutineHandler</a></li><li><a href="#GoroutinesHandlerFunc">GoroutinesHandlerFunc</a></li><li><a href="#JSONTraceHandler">JSONTraceHandler</a></li><li><a href="#UserRegionHandlerFunc">UserRegionHandlerFunc</a></li><li><a href="#UserRegionsHandlerFunc">UserRegionsHandlerFunc</a></li><li><a href="#UserTaskHandlerFunc">UserTaskHandlerFunc</a></li><li><a href="#UserTasksHandlerFunc">UserTasksHandlerFunc</a></li></ul></details><pre>Trace is a tool for viewing trace files.
+
+Trace files can be generated with:
+  - runtime/trace.Start
+  - net/http/pprof package
+  - go test -trace
+
+Example usage: Generate a trace file with &#x27;go test&#x27;:
+
+    go test -trace trace.out pkg
+
+View the trace in a web browser:
+
+    go tool trace trace.out
+
+Generate a pprof-like profile from the trace:
+
+    go tool trace -pprof=TYPE trace.out &gt; TYPE.pprof
+
+Supported profile types are:
+  - net: network blocking profile
+  - sync: synchronization blocking profile
+  - syscall: syscall blocking profile
+  - sched: scheduler latency profile
+
+Then, you can use the pprof tool to analyze the profile:
+
+    go tool pprof TYPE.pprof
+
+Note that while the various profiles available when launching &#x27;go tool trace&#x27;
+work on every browser, the trace viewer itself (the &#x27;view trace&#x27; page) comes
+from the Chrome/Chromium project and is only actively tested on that browser.
+
+FUNCTIONS
+
+<span id="GoroutineHandler">func GoroutineHandler(summaries map[trace.GoID]*trace.GoroutineSummary) http.HandlerFunc</span>
+    GoroutineHandler creates a handler that serves information about goroutines
+    in a particular group.
+
+<span id="GoroutinesHandlerFunc">func GoroutinesHandlerFunc(summaries map[trace.GoID]*trace.GoroutineSummary) http.HandlerFunc</span>
+    GoroutinesHandlerFunc returns a HandlerFunc that serves list of goroutine
+    groups.
+
+<span id="JSONTraceHandler">func JSONTraceHandler(parsed *parsedTrace) http.Handler</span>
+<span id="UserRegionHandlerFunc">func UserRegionHandlerFunc(t *parsedTrace) http.HandlerFunc</span>
+    UserRegionHandlerFunc returns a HandlerFunc that presents the details of the
+    selected regions.
+
+<span id="UserRegionsHandlerFunc">func UserRegionsHandlerFunc(t *parsedTrace) http.HandlerFunc</span>
+    UserRegionsHandlerFunc returns a HandlerFunc that reports all regions found
+    in the trace.
+
+<span id="UserTaskHandlerFunc">func UserTaskHandlerFunc(t *parsedTrace) http.HandlerFunc</span>
+    UserTaskHandlerFunc returns a HandlerFunc that presents the details of the
+    selected tasks.
+
+<span id="UserTasksHandlerFunc">func UserTasksHandlerFunc(t *parsedTrace) http.HandlerFunc</span>
+    UserTasksHandlerFunc returns a HandlerFunc that reports all tasks found in
+    the trace.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

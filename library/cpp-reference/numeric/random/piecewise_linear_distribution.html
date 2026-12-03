@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::piecewise_linear_distribution</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>piecewise_linear_distribution</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/random.html" title="cpp/header/random">&lt;random&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RealType <span class="sy1">=</span> <span class="kw4">double</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> piecewise_linear_distribution<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::piecewise_linear_distribution</code> produces random floating-point numbers, which are distributed according to a linear probability density function within each of the several subintervals <span class="mjax" style="display:none">\(\small{[b_i, b_{i+1})}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">[b<span class="t-su t-su-b">i</span>, b<span class="t-su t-su-b">i+1</span>)</span>. The distribution is such that the probability density at each interval boundary is exactly the predefined value <span class="mjax" style="display:none">\(\small{p_i}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">p<span class="t-su t-su-b">i</span></span>.
+</p>
+The probability density for any <span class="mjax" style="display:none">\(\small{ b_i \le x &lt; b_{i+1} }\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">b<span class="t-su t-su-b">i</span>≤x&lt;b<span class="t-su t-su-b">i+1</span></span> is <span class="mjax" style="display:none">\(\small{p_i\frac{b_{i+1}-x}{b_{i+1}-b_i} + p_{i+1}\frac{x-b_i}{b_{i+1}-b_i} }\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;"><span class="t-mfrac">p<span class="t-su t-su-b">i</span><table><tr><td>b<span class="t-su t-su-b">i+1</span>-x</td></tr><tr><td>b<span class="t-su t-su-b">i+1</span>-b<span class="t-su t-su-b">i</span></td></tr></table></span> + <span class="t-mfrac">p<span class="t-su t-su-b">i+1</span><table><tr><td>x-b<span class="t-su t-su-b">i</span></td></tr><tr><td>b<span class="t-su t-su-b">i+1</span>-b<span class="t-su t-su-b">i</span></td></tr></table></span></span>, where probability densities at interval boundaries <span class="mjax" style="display:none">\(\small{p_k}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">p<span class="t-su t-su-b">k</span></span> are calculated as <span class="mjax" style="display:none">\(\small{w_k/S}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">w<span class="t-su t-su-b">k</span>/S</span> where <span class="mjax" style="display:none">\(\small{S}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">S</span> is the sum of all <span class="mjax" style="display:none">\(\small{\frac{1}{2}(w_k + w_{k+1})(b_{k+1} - b_k)}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;"><span class="t-mfrac"><table><tr><td>1</td></tr><tr><td>2</td></tr></table></span>(w<span class="t-su t-su-b">k</span>+w<span class="t-su t-su-b">k+1</span>)(b<span class="t-su t-su-b">k+1</span>−b<span class="t-su t-su-b">k</span>)</span>.
+<p>The set of interval boundaries <span class="mjax" style="display:none">\(\small{b_i}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">b<span class="t-su t-su-b">i</span></span> and the set of weights at boundaries <span class="mjax" style="display:none">\(\small{w_i}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">w<span class="t-su t-su-b">i</span></span> are the parameters of this distribution.
+</p><p><a href="piecewise_linear_distribution.html#top"><code>std::piecewise_linear_distribution</code></a> satisfies all requirements of <a href="../../named_req/RandomNumberDistribution.html" title="cpp/named req/RandomNumberDistribution"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberDistribution</span></a>.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> RealType
+</td>
+<td> -
+</td>
+<td> The result type generated by the generator. The effect is undefined if this is not one of <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span>, <span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span>, or <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">double</span></span>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>result_type</code> <span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td> <span class="mw-geshi cpp source-cpp">RealType</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>param_type</code> <span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td> the type of the parameter set, see <a href="../../named_req/RandomNumberDistribution.html" title="cpp/named req/RandomNumberDistribution"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberDistribution</span></a>.
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="piecewise_linear_distribution/piecewise_linear_distribution.html" title="cpp/numeric/random/piecewise linear distribution/piecewise linear distribution"> <span class="t-lines"><span>(constructor)</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  constructs new distribution <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/reset.html" title="cpp/numeric/random/piecewise linear distribution/reset"> <span class="t-lines"><span>reset</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  resets the internal state of the distribution <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Generation"> Generation </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/operator().html" title="cpp/numeric/random/piecewise linear distribution/operator()"> <span class="t-lines"><span>operator()</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  generates the next random number in the distribution <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Characteristics"> Characteristics </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/params.html" title="cpp/numeric/random/piecewise linear distribution/params"> <span class="t-lines"><span>intervals</span><span>densities</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  returns the distribution parameters <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/param.html" title="cpp/numeric/random/piecewise linear distribution/param"> <span class="t-lines"><span>param</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  gets or sets the distribution parameter object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/min.html" title="cpp/numeric/random/piecewise linear distribution/min"> <span class="t-lines"><span>min</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  returns the minimum potentially generated value <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/max.html" title="cpp/numeric/random/piecewise linear distribution/max"> <span class="t-lines"><span>max</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  returns the maximum potentially generated value <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/operator_cmp.html" title="cpp/numeric/random/piecewise linear distribution/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator!=</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span></span></div></div>
+</td>
+<td>  compares two distribution objects <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="piecewise_linear_distribution/operator_ltltgtgt.html" title="cpp/numeric/random/piecewise linear distribution/operator ltltgtgt"> <span class="t-lines"><span>operator&lt;&lt;</span><span>operator&gt;&gt;</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  performs stream input and output on pseudo-random number distribution <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;map&gt;</span>
+<span class="co2">#include &lt;random&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="random_device.html"><span class="kw1495">std::<span class="me2">random_device</span></span></a> rd<span class="sy4">;</span>
+    <a href="mersenne_twister_engine.html"><span class="kw1498">std::<span class="me2">mt19937</span></span></a> gen<span class="br0">{</span>rd<span class="br0">(</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="co1">// increase the probability from 0 to 5</span>
+    <span class="co1">// remain flat from 5 to 10</span>
+    <span class="co1">// decrease from 10 to 15 at the same rate</span>
+    <a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span> i<span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">5</span>, <span class="nu0">10</span>, <span class="nu0">15</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span> w<span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">1</span>, <span class="nu0">1</span>, <span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">piecewise_linear_distribution</span><span class="sy1">&lt;&gt;</span> d<span class="br0">{</span>i.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, i.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, w.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../../container/map.html"><span class="kw1289">std::<span class="me2">map</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> hist<span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> n<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> <span class="nu19">1e4</span><span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span>
+        <span class="sy2">++</span>hist<span class="br0">[</span>d<span class="br0">(</span>gen<span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> <span class="br0">[</span>x, y<span class="br0">]</span> <span class="sy4">:</span> hist<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1813">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setfill.html"><span class="kw1811">std::<span class="me2">setfill</span></span></a><span class="br0">(</span><span class="st0">'0'</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> x
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">(</span>y <span class="sy2">/</span> <span class="nu0">100</span>, <span class="st0">'*'</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">00 *
+01 ***
+02 ****
+03 ******
+04 *********
+05 *********
+06 *********
+07 **********
+08 *********
+09 **********
+10 *********
+11 *******
+12 ****
+13 ***
+14 *</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/random/piecewise_linear_distribution&amp;oldid=166819</code></footer>
+</main>
+</body>
+</html>

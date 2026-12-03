@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::constant_range</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>constant_range</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/ranges.html" title="cpp/header/ranges">&lt;ranges&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>concept constant_range <span class="sy1">=</span><br>
+    <a href="input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+</p>
+    <span class="coMULTI">/*constant-iterator*/</span><span class="sy1">&lt;</span><a href="iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Helper concepts</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>concept <span class="coMULTI">/*constant-iterator*/</span> <span class="sy1">=</span><br>
+    <a href="../iterator/input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+</p>
+    <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../iterator/iter_t.html"><span class="kw3408">std::<span class="me2">iter_const_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>, <a href="../iterator/iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The <code>constant_range</code> concept is a refinement of <a href="range.html" title="cpp/ranges/range"><code>range</code></a> for which <code>ranges::begin</code> returns a <a href="../iterator.html#Iterator_categories" title="cpp/iterator">constant iterator</a>.</div>
+<div class="t-li1"><span class="t-li">2)</span> The concept <span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*constant-iterator*/</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> is satisfied when the result of the indirection operation of the input iterator is its const reference type which implies read-only.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;span&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="co1">// mechanisms for ensuring the parameter is a constant range</span>
+<span class="co1">// 1) an overload set where the mutable one defers to the constant one</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span> R<span class="sy1">&gt;</span>
+<span class="kw4">void</span> takes_any_range1<span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// R is definitely a constant range</span>
+<span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="range.html"><span class="kw2916">ranges::<span class="me2">range</span></span></a> R<span class="sy1">&gt;</span>
+<span class="kw4">void</span> takes_any_range1<span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r<span class="br0">)</span>
+<span class="br0">{</span>
+    takes_any_range1<span class="br0">(</span>std<span class="sy4">::</span><a href="as_const_view.html"><span class="kw3681">views::<span class="me2">as_const</span></span></a><span class="br0">(</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// 2) one function template that shadows its parameter</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="range.html"><span class="kw2916">ranges::<span class="me2">range</span></span></a> R<span class="sy1">&gt;</span>
+<span class="kw4">void</span> takes_any_range2<span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> _r<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> r <span class="sy1">=</span> std<span class="sy4">::</span><a href="as_const_view.html"><span class="kw3681">views::<span class="me2">as_const</span></span></a><span class="br0">(</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">(</span>_r<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// r is definitely a constant range</span>
+    <span class="co1">// never use _r again</span>
+<span class="br0">}</span>
+
+<span class="co1">// 3) one function template that recursively invokes itself</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="range.html"><span class="kw2916">ranges::<span class="me2">range</span></span></a> R<span class="sy1">&gt;</span>
+<span class="kw4">void</span> takes_any_range3<span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// R is definitely a constant range</span>
+        <span class="co1">// put implementation here</span>
+    <span class="br0">}</span>
+    <span class="kw1">else</span>
+        takes_any_range3<span class="br0">(</span>std<span class="sy4">::</span><a href="as_const_view.html"><span class="kw3681">views::<span class="me2">as_const</span></span></a><span class="br0">(</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+static_assert
+<span class="br0">(</span>
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span> and
+    not std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span><span class="sy1">&lt;</span><a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span> and
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span><span class="sy1">&lt;</span><a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="sy1">&gt;</span> and
+    not std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span><span class="sy1">&lt;</span><a href="../container/span.html"><span class="kw2648">std::<span class="me2">span</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span> and
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span><span class="sy1">&lt;</span><a href="../container/span.html"><span class="kw2648">std::<span class="me2">span</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> <span class="kw4">int</span><span class="sy1">&gt;&gt;</span> and
+    not std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">constant_range</span><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="../container/span.html"><span class="kw2648">std::<span class="me2">span</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span>
+<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/constant_range&amp;oldid=172809</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::calloc</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>calloc</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span> calloc<span class="br0">(</span> <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> num, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> size <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Allocates memory for an array of <span class="t-c"><span class="mw-geshi cpp source-cpp">num</span></span> objects of size <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span>, initializes it to all bits zero (<a href="../../language/objects.html#Object_creation" title="cpp/language/object">implicitly creating</a> objects in the destination area).
+</p><p>If allocation succeeds, returns a pointer to the lowest (first) byte in the allocated memory block that is suitably aligned for any object type.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span> is zero, the behavior is implementation defined (null pointer may be returned, or some non-null pointer may be returned that may not be used to access storage).
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>The following functions are required to be thread-safe:
+</p>
+<ul><li> The library versions of <a href="../new/operator_new.html" title="cpp/memory/new/operator new"><tt>operator new</tt></a> and <a href="../new/operator_delete.html" title="cpp/memory/new/operator delete"><tt>operator delete</tt></a>
+</li><li> User replacement versions of global <a href="../new/operator_new.html" title="cpp/memory/new/operator new"><tt>operator new</tt></a> and <a href="../new/operator_delete.html" title="cpp/memory/new/operator delete"><tt>operator delete</tt></a>
+</li><li> <span class="t-lc"><strong class="selflink">std::calloc</strong></span>, <span class="t-lc"><a href="malloc.html" title="cpp/memory/c/malloc">std::malloc</a></span>, <span class="t-lc"><a href="realloc.html" title="cpp/memory/c/realloc">std::realloc</a></span><span class="t-rev-inl t-since-cxx17"><span>, <span class="t-lc"><a href="aligned_alloc.html" title="cpp/memory/c/aligned alloc">std::aligned_alloc</a></span></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>, <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free</a></span>
+</li></ul>
+<p>Calls to these functions that allocate or deallocate a particular unit of storage occur in a single total order, and each such deallocation call <a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">happens-before</a> the next allocation (if any) in this order.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> num
+</td>
+<td> -
+</td>
+<td> number of objects
+</td></tr>
+<tr class="t-par">
+<td> size
+</td>
+<td> -
+</td>
+<td> size of each object
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>On success, returns the pointer to the beginning of newly allocated memory. To avoid a memory leak, the returned pointer must be deallocated with <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free()</a></span> or <span class="t-lc"><a href="realloc.html" title="cpp/memory/c/realloc">std::realloc()</a></span>.
+</p><p>On failure, returns a null pointer.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Due to the alignment requirements, the number of allocated bytes is not necessarily equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">num <span class="sy2">*</span> size</span></span>.
+</p><p>Initialization to all bits zero does not guarantee that a floating-point or a pointer would be initialized to 0.0 and the null pointer value, respectively (although that is true on all common platforms).
+</p><p>Originally (in C89), support for zero size was added to accommodate code such as
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">OBJ <span class="sy2">*</span>p <span class="sy1">=</span> calloc<span class="br0">(</span><span class="nu0">0</span>, sizeof<span class="br0">(</span>OBJ<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// "zero-length" placeholder</span>
+...
+<span class="kw1">while</span> <span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span>
+<span class="br0">{</span>
+    p <span class="sy1">=</span> realloc<span class="br0">(</span>p, c <span class="sy2">*</span> sizeof<span class="br0">(</span>OBJ<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// reallocations until size settles</span>
+    ... <span class="co1">// code that may change c or break out of loop</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span><span class="sy2">*</span> p1 <span class="sy1">=</span> <span class="br0">(</span><span class="kw4">int</span><span class="sy2">*</span><span class="br0">)</span>std<span class="sy4">::</span><span class="me2">calloc</span><span class="br0">(</span><span class="nu0">4</span>, sizeof<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// allocate and zero out an array of 4 int</span>
+    <span class="kw4">int</span><span class="sy2">*</span> p2 <span class="sy1">=</span> <span class="br0">(</span><span class="kw4">int</span><span class="sy2">*</span><span class="br0">)</span>std<span class="sy4">::</span><span class="me2">calloc</span><span class="br0">(</span><span class="nu0">1</span>, sizeof<span class="br0">(</span><span class="kw4">int</span><span class="br0">[</span><span class="nu0">4</span><span class="br0">]</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// same, naming the array type directly</span>
+    <span class="kw4">int</span><span class="sy2">*</span> p3 <span class="sy1">=</span> <span class="br0">(</span><span class="kw4">int</span><span class="sy2">*</span><span class="br0">)</span>std<span class="sy4">::</span><span class="me2">calloc</span><span class="br0">(</span><span class="nu0">4</span>, sizeof <span class="sy2">*</span>p3<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// same, without repeating the type name</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>p2<span class="br0">)</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> <span class="nu0">4</span><span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span> <span class="co1">// print the array</span>
+            <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"p2["</span> <span class="sy1">&lt;&lt;</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">"] == "</span> <span class="sy1">&lt;&lt;</span> p2<span class="br0">[</span>n<span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="free.html"><span class="kw766">std::<span class="me2">free</span></span></a><span class="br0">(</span>p1<span class="br0">)</span><span class="sy4">;</span>
+    <a href="free.html"><span class="kw766">std::<span class="me2">free</span></span></a><span class="br0">(</span>p2<span class="br0">)</span><span class="sy4">;</span>
+    <a href="free.html"><span class="kw766">std::<span class="me2">free</span></span></a><span class="br0">(</span>p3<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">p2[0] == 0
+p2[1] == 0
+p2[2] == 0
+p2[3] == 0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/memory/calloc.html" title="c/memory/calloc">C documentation</a></span> for <span class="t-dsc-see-tt"><span>calloc</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/c/calloc&amp;oldid=179181</code></footer>
+</main>
+</body>
+</html>

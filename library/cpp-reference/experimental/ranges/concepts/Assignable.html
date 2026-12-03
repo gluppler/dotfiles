@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::Assignable</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>Assignable</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/concepts.html" title="cpp/header/experimental/ranges/concepts">&lt;experimental/ranges/concepts&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<p>concept <span class="kw4">bool</span> Assignable <span class="sy1">=</span><br>
+    <a href="../../../types/is_lvalue_reference.html"><span class="kw471">std::<span class="me2">is_lvalue_reference</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span><br>
+    CommonReference<span class="sy1">&lt;</span><br>
+        <span class="kw4">const</span> <a href="../../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span>,<br>
+        <span class="kw4">const</span> <a href="../../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    requires<span class="br0">(</span>T t, U<span class="sy3">&amp;&amp;</span> u<span class="br0">)</span> <span class="br0">{</span><br>
+        <span class="br0">{</span> t <span class="sy1">=</span> <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="br0">(</span>u<span class="br0">)</span> <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> Same<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="sy4">;</span><br>
+</p>
+    <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <code>Assignable&lt;T, U&gt;</code> specifies that an expression of the type and value category specified by <code>U</code> can be assigned to an lvalue expression whose type is specified by <code>T</code>.
+</p><p>Given
+</p>
+<ul><li> <code>t</code>, an lvalue of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> that refers to an object <code>o</code>,
+</li><li> <code>u</code>, an expression such that <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="br0">(</span>u<span class="br0">)</span><span class="br0">)</span></span></span> is <code>U</code>,
+</li><li> <code>u2</code>, a distinct object that is equal to <code>u</code>,
+</li></ul>
+<p><code>Assignable&lt;T, U&gt;</code> is satisfied only if
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>t <span class="sy1">=</span> u<span class="br0">)</span> <span class="sy1">==</span> <a href="../../../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>o<span class="br0">)</span></span></span> (i.e., the assignment expression yields an lvalue referring to the left operand);
+</li><li> After evaluating <span class="t-c"><span class="mw-geshi cpp source-cpp">t <span class="sy1">=</span> u</span></span>:
+<ul><li> <code>t</code> is equal to <code>u2</code>, unless <code>u</code> is a non-const xvalue that refers to <code>o</code> (i.e., the assignment is a self-move-assignment),
+</li><li> if <code>u</code> is a glvalue:
+<ul><li> If it is a non-const xvalue, the object to which it refers is in a valid but unspecified state;
+</li><li> Otherwise, the object it refers to is not modified;
+</li></ul>
+</li></ul>
+</li></ul>
+<p>There need not be any subsumption relationship between <code>Assignable&lt;T, U&gt;</code> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/is_lvalue_reference.html"><span class="kw471">std::<span class="me2">is_lvalue_reference</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Equality_preservation"> Equality preservation </span></h3>
+<p>An expression is <i>equality preserving</i> if it results in equal outputs given equal inputs.
+</p>
+<ul><li> The inputs to an expression consist of its operands.
+</li><li> The outputs of an expression consist of its result and all operands modified by the expression (if any).
+</li></ul>
+<p>Every expression required to be equality preserving is further required to be <i>stable</i>: two evaluations of such an expression with the same input objects must have equal outputs absent any explicit intervening modification of those input objects.
+</p><p>Unless noted otherwise, every expression used in a <i>requires-expression</i> is required to be equality preserving and stable, and the evaluation of the expression may only modify its non-constant operands. Operands that are constant must not be modified.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A deduction constraint of the form <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">{</span> expression <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> Same<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span></span></span> effectively requires <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="br0">(</span>expression<span class="br0">)</span><span class="br0">)</span><span class="sy3">&amp;&amp;</span></span></span> to be the exact same type as <code>T&amp;&amp;</code>. This constrains both the expression's type and its value category.
+</p><p>Assignment need not be a total function. In particular, if assigning to some object <code>x</code> can cause some other object <code>y</code> to be modified, then <span class="t-c"><span class="mw-geshi cpp source-cpp">x <span class="sy1">=</span> y</span></span> is likely not in the domain of <code>=</code>. This typically happens if the right operand is owned directly or indirectly by the left operand (e.g., with smart pointers to nodes in a node-based data structure, or with something like <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><a href="../../../utility/any.html"><span class="kw1078">std::<span class="me2">any</span></span></a><span class="sy1">&gt;</span></span></span>).
+</p>
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/concepts/Assignable&amp;oldid=155292</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>_Exit</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>_Exit</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../program.html" title="c/program"><tt>&lt;stdlib.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-since-c99 t-until-c11">
+<td><div><span class="mw-geshi c source-c"><span class="kw4">void</span> _Exit<span class="br0">(</span> <span class="kw4">int</span> exit_code <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-c99">(since C99)</span> <br><span class="t-mark-rev t-until-c11">(until C11)</span></td>
+</tr>
+<tr class="t-dcl t-since-c11 t-until-c23">
+<td> <div><span class="mw-geshi c source-c">_Noreturn <span class="kw4">void</span> _Exit<span class="br0">(</span> <span class="kw4">int</span> exit_code <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> <br><span class="t-mark-rev t-until-c23">(until C23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> _Exit<span class="br0">(</span> <span class="kw4">int</span> exit_code <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Causes normal program termination to occur without completely cleaning the resources.
+</p><p>Functions passed to <span class="t-lc"><a href="at_quick_exit.html" title="c/program/at quick exit">at_quick_exit()</a></span> or <span class="t-lc"><a href="atexit.html" title="c/program/atexit">atexit()</a></span> are not called. Whether open streams with unwritten buffered data are flushed, open streams are closed, or temporary files are removed is implementation-defined.
+</p><p>If <code>exit_code</code> is <span class="t-lc">0</span> or <span class="t-lc"><a href="EXIT_status.html" title="c/program/EXIT status">EXIT_SUCCESS</a></span>, an implementation-defined status indicating successful termination is returned to the host environment. If <code>exit_code</code> is <span class="t-lc"><a href="EXIT_status.html" title="c/program/EXIT status">EXIT_FAILURE</a></span>, an implementation-defined status, indicating <i>unsuccessful</i> termination, is returned. In other cases an implementation-defined status value is returned.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  exit_code
+</td>
+<td> -
+</td>
+<td>  exit status of the program
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdlib.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="coMULTI">/* _Exit does not call functions registered with atexit. */</span>
+<span class="kw4">void</span> f1<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/puts.html"><span class="kw835">puts</span></a><span class="br0">(</span><span class="st0">"pushed first"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> f2<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/puts.html"><span class="kw835">puts</span></a><span class="br0">(</span><span class="st0">"pushed second"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"Enter main()<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="atexit.html"><span class="kw490">atexit</span></a><span class="br0">(</span>f1<span class="br0">)</span><span class="sy4">;</span>
+    <a href="atexit.html"><span class="kw490">atexit</span></a><span class="br0">(</span>f2<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fflush.html"><span class="kw820">fflush</span></a><span class="br0">(</span><a href="../io/std_streams.html"><span class="kw886">stdout</span></a><span class="br0">)</span><span class="sy4">;</span>   <span class="coMULTI">/* _Exit may not flush unwritten buffered data */</span>
+    _Exit<span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Enter main()</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.22.4.5 The _Exit function (p: 256)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.22.4.5 The _Exit function (p: 352)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.20.4.4 The _Exit function (p: 316)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="abort.html" title="c/program/abort"> <span class="t-lines"><span>abort</span></span></a></div></div>
+</td>
+<td>   causes abnormal program termination (without cleaning up) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exit.html" title="c/program/exit"> <span class="t-lines"><span>exit</span></span></a></div></div>
+</td>
+<td>   causes normal program termination with cleaning up <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/utility/program/_Exit.html" title="cpp/utility/program/ Exit">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>_Exit</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/program/_Exit&amp;oldid=154416</code></footer>
+</main>
+</body>
+</html>

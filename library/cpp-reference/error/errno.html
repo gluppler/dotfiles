@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>errno</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>errno</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/cerrno.html" title="cpp/header/cerrno">&lt;cerrno&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define errno /* implementation-defined */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span> is a preprocessor macro used for error indication. It expands to a <span class="t-rev-inl t-until-cxx11"><span>static</span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span>thread-local</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> modifiable lvalue of type <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span>.
+</p><p>Several standard library functions indicate errors by writing positive integers to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span>. Typically, the value of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span> is set to one of the error codes, listed in <a href="../header/cerrno.html" title="cpp/header/cerrno"><tt>&lt;cerrno&gt;</tt></a> as macro constants that begin with the letter <code>E</code>, followed by uppercase letters or digits.
+</p><p>The value of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> at program startup, and although library functions are allowed to write positive integers to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span> whether or not an error occurred, library functions never store <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cerrno&gt;</span>
+<span class="co2">#include &lt;clocale&gt;</span>
+<span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">double</span> not_a_number <span class="sy1">=</span> <a href="../numeric/math/log.html"><span class="kw1331">std::<span class="me2">log</span></span></a><span class="br0">(</span><span class="sy2">-</span><span class="nu16">1.0</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> not_a_number <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><span class="kw2">errno</span> <span class="sy1">==</span> <a href="errno_macros.html"><span class="kw813">EDOM</span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"log(-1) failed: "</span> <span class="sy1">&lt;&lt;</span> <a href="../string/byte/strerror.html"><span class="kw1168">std::<span class="me2">strerror</span></span></a><span class="br0">(</span><span class="kw2">errno</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <a href="../locale/setlocale.html"><span class="kw2006">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span>LC_MESSAGES, <span class="st0">"de_DE.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Or, in German, "</span> <span class="sy1">&lt;&lt;</span> <a href="../string/byte/strerror.html"><span class="kw1168">std::<span class="me2">strerror</span></span></a><span class="br0">(</span><span class="kw2">errno</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">nan
+log(-1) failed: Numerical argument out of domain
+Or, in German, Das numerische Argument ist ausserhalb des Definitionsbereiches</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 310</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span> is a macro<br>or an identifier with external linkage
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">errno</span></span></span> must<br>be a macro
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="errno_macros.html" title="cpp/error/errno macros"> <span class="t-lines"><span>E2BIG, EACCES, ..., EXDEV</span></span></a></div></div>
+</td>
+<td>  macros for standard POSIX-compatible error conditions <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/c/perror.html" title="cpp/io/c/perror"> <span class="t-lines"><span>perror</span></span></a></div></div>
+</td>
+<td>  displays a character string corresponding of the current error to <span class="t-lc"><a href="../io/c/std_streams.html" title="cpp/io/c/std streams">stderr</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../string/byte/strerror.html" title="cpp/string/byte/strerror"> <span class="t-lines"><span>strerror</span></span></a></div></div>
+</td>
+<td>  returns a text version of a given error code <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/error/errno.html" title="c/error/errno">C documentation</a></span> for <span class="t-dsc-see-tt"><span>errno</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue310</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/errno&amp;oldid=173436</code></footer>
+</main>
+</body>
+</html>

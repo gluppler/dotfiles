@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>MATH_ERRNO, MATH_ERREXCEPT, math_errhandling</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>MATH_ERRNO, MATH_ERREXCEPT, math_errhandling</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../math.html" title="c/numeric/math"><tt>&lt;math.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define MATH_ERRNO        1</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define MATH_ERREXCEPT    2</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define math_errhandling  /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The macro constant <code>math_errhandling</code> expands to an expression of type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">int</span></span></span> that is either equal to <code>MATH_ERRNO</code>, or equal to <code>MATH_ERREXCEPT</code>, or equal to their bitwise OR (<span class="t-c"><span class="mw-geshi c source-c">MATH_ERRNO <span class="sy3">|</span> MATH_ERREXCEPT</span></span>).
+</p><p>The value of <code>math_errhandling</code> indicates the type of error handling that is performed by the floating-point operators and <a href="../math.html" title="c/numeric/math">functions</a>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Constant
+</td>
+<td>  Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>MATH_ERREXCEPT</code>
+</td>
+<td>  indicates that floating-point exceptions are used: at least <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_DIVBYZERO</a></span>, <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INVALID</a></span>, and <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_OVERFLOW</a></span> are defined in <code>&lt;fenv.h&gt;</code>.
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>MATH_ERRNO</code>
+</td>
+<td>  indicates that floating-point operations use the variable <span class="t-lc"><a href="../../error/errno.html" title="c/error/errno">errno</a></span> to report errors.
+</td></tr>
+
+</table>
+<p>If the implementation supports IEEE floating-point arithmetic (IEC 60559), <span class="t-c"><span class="mw-geshi c source-c">math_errhandling <span class="sy3">&amp;</span> MATH_ERREXCEPT</span></span> is required to be non-zero.
+</p><p>The following floating-point error conditions are recognized:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Condition</th>
+<th>Explanation</th>
+<th>errno</th>
+<th>floating-point exception</th>
+<th>Example
+</th></tr>
+<tr>
+<td>Domain error
+</td>
+<td>the argument is outside the range in which the operation is mathematically defined (the description of <a href="../math.html" title="c/numeric/math">each function</a> lists the required domain errors)
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="c/error/errno macros">EDOM</a></span>
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INVALID</a></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi c source-c"><a href="acos.html"><span class="kw673">acos</span></a><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td>Pole error
+</td>
+<td>the mathematical result of the function is exactly infinite or undefined
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="c/error/errno macros">ERANGE</a></span>
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_DIVBYZERO</a></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi c source-c"><a href="log.html"><span class="kw660">log</span></a><span class="br0">(</span><span class="nu16">0.0</span><span class="br0">)</span></span></span>, <span class="t-c"><span class="mw-geshi c source-c"><span class="nu16">1.0</span><span class="sy2">/</span><span class="nu16">0.0</span></span></span>
+</td></tr>
+<tr>
+<td>Range error due to overflow
+</td>
+<td>the mathematical result is finite, but becomes infinite after rounding, or becomes the largest representable finite value after rounding down
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="c/error/errno macros">ERANGE</a></span>
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_OVERFLOW</a></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi c source-c"><a href="pow.html"><span class="kw668">pow</span></a><span class="br0">(</span><a href="../../types/limits.html"><span class="kw378">DBL_MAX</span></a>,<span class="nu0">2</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td>Range error due to underflow
+</td>
+<td>the result is non-zero, but becomes zero after rounding, or becomes subnormal with a loss of precision
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="c/error/errno macros">ERANGE</a></span> or unchanged (implementation-defined)
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_UNDERFLOW</a></span> or nothing (implementation-defined)
+</td>
+<td><span class="t-c"><span class="mw-geshi c source-c">DBL_TRUE_MIN<span class="sy2">/</span><span class="nu0">2</span></span></span>
+</td></tr>
+<tr>
+<td>Inexact result
+</td>
+<td>the result has to be rounded to fit in the destination type
+</td>
+<td>unchanged
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INEXACT</a></span> or nothing (unspecified)
+</td>
+<td><span class="t-c"><span class="mw-geshi c source-c"><a href="sqrt.html"><span class="kw665">sqrt</span></a><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span></span></span>, <span class="t-c"><span class="mw-geshi c source-c"><span class="nu16">1.0</span><span class="sy2">/</span><span class="nu16">10.0</span></span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Whether <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INEXACT</a></span> is raised by the mathematical library functions is unspecified in general, but may be explicitly specified in the description of the function (e.g. <span class="t-lc"><a href="rint.html" title="c/numeric/math/rint">rint</a></span> vs <span class="t-lc"><a href="nearbyint.html" title="c/numeric/math/nearbyint">nearbyint</a></span>).
+</p><p>Before C99, floating-point exceptions were not specified, <span class="t-c"><span class="mw-geshi c source-c"><a href="../../error/errno_macros.html"><span class="kw426">EDOM</span></a></span></span> was required for any domain error, <span class="t-c"><span class="mw-geshi c source-c"><a href="../../error/errno_macros.html"><span class="kw478">ERANGE</span></a></span></span> was required for overflows and implementation-defined for underflows.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;fenv.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+<span class="co2">#include &lt;errno.h&gt;</span>
+<span class="co2">#pragma STDC FENV_ACCESS ON</span>
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"MATH_ERRNO is %s<span class="es1">\n</span>"</span>, math_errhandling <span class="sy3">&amp;</span> MATH_ERRNO <span class="sy4">?</span> <span class="st0">"set"</span> <span class="sy4">:</span> <span class="st0">"not set"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"MATH_ERREXCEPT is %s<span class="es1">\n</span>"</span>,
+           math_errhandling <span class="sy3">&amp;</span> MATH_ERREXCEPT <span class="sy4">?</span> <span class="st0">"set"</span> <span class="sy4">:</span> <span class="st0">"not set"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../fenv/feclearexcept.html"><span class="kw718">feclearexcept</span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw729">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw2">errno</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"log(0) = %f<span class="es1">\n</span>"</span>, <a href="log.html"><span class="kw660">log</span></a><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><span class="kw2">errno</span> <span class="sy1">==</span> <a href="../../error/errno_macros.html"><span class="kw478">ERANGE</span></a><span class="br0">)</span>
+        <a href="../../io/perror.html"><span class="kw879">perror</span></a><span class="br0">(</span><span class="st0">"errno == ERANGE"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><a href="../fenv/fetestexcept.html"><span class="kw719">fetestexcept</span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw730">FE_DIVBYZERO</span></a><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"FE_DIVBYZERO (pole error) reported"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">MATH_ERRNO is set
+MATH_ERREXCEPT is set
+log(0) = -inf
+errno = ERANGE: Numerical result out of range
+FE_DIVBYZERO (pole error) reported</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.12/9 MATH_ERRNO, MATH_ERREXCEPT, math_errhandling (p: 170)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10/4 MATH_ERREXCEPT, math_errhandling (p: 377)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.12/9 MATH_ERRNO, MATH_ERREXCEPT, math_errhandling (p: 233)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10/4 MATH_ERREXCEPT, math_errhandling (p: 517)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.12/9 MATH_ERRNO, MATH_ERREXCEPT, math_errhandling (p: 214)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.9/4 MATH_ERREXCEPT, math_errhandling&gt; (p: 454)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions"> <span class="t-lines"><span>FE_ALL_EXCEPT</span><span>FE_DIVBYZERO</span><span>FE_INEXACT</span><span>FE_INVALID</span><span>FE_OVERFLOW</span><span>FE_UNDERFLOW</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   floating-point exceptions  <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../error/errno.html" title="c/error/errno"> <span class="t-lines"><span>errno</span></span></a></div></div>
+</td>
+<td>  macro which expands to POSIX-compatible thread-local error number variable<br><span class="t-mark">(macro variable)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/numeric/math/math_errhandling.html" title="cpp/numeric/math/math errhandling">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>math_errhandling</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/math_errhandling&amp;oldid=140217</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::OutputIterator</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>OutputIterator</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/iterator.html" title="cpp/header/experimental/ranges/iterator">&lt;experimental/ranges/iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> I, <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>concept <span class="kw4">bool</span> OutputIterator <span class="sy1">=</span><br>
+    Iterator<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> Writable<span class="sy1">&lt;</span>I, T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    requires<span class="br0">(</span>I i, T<span class="sy3">&amp;&amp;</span> t<span class="br0">)</span> <span class="br0">{</span><br>
+        <span class="sy2">*</span>i<span class="sy2">++</span> <span class="sy1">=</span> <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// not required to be equality preserving</span><br>
+</p>
+    <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>OutputIterator</code> concept is a refinement of <a href="Iterator.html" title="cpp/experimental/ranges/iterator/Iterator"><code>Iterator</code></a>, adding the requirement that it can be used to write values of values of type and value category encoded by <code>T</code> (via <a href="Writable.html" title="cpp/experimental/ranges/iterator/Writable"><code>Writable</code></a>). <a href="../concepts/EqualityComparable.html" title="cpp/experimental/ranges/concepts/EqualityComparable"><code>EqualityComparable</code></a> is not required.
+</p><p>Let <code>E</code> be an expression such that <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="br0">(</span>E<span class="br0">)</span><span class="br0">)</span></span></span> is <code>T</code>, and <code>i</code> be a dereferenceable object of type <code>I</code>. <code>OutputIterator&lt;I, T&gt;</code> is satisfied only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i<span class="sy2">++</span> <span class="sy1">=</span> E<span class="sy4">;</span></span></span> has effects equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i <span class="sy1">=</span> E<span class="sy4">;</span> <span class="sy2">++</span>i<span class="sy4">;</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Equality_preservation"> Equality preservation </span></h3>
+<p>An expression is <i>equality preserving</i> if it results in equal outputs given equal inputs.
+</p>
+<ul><li> The inputs to an expression consist of its operands.
+</li><li> The outputs of an expression consist of its result and all operands modified by the expression (if any).
+</li></ul>
+<p>Every expression required to be equality preserving is further required to be <i>stable</i>: two evaluations of such an expression with the same input objects must have equal outputs absent any explicit intervening modification of those input objects.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Unlike the output iterator requirements in the C++ standard, <code>OutputIterator</code> in the Ranges TS does not require that the iterator category tag be defined.
+</p><p>Algorithms on output iterators should be single pass.
+</p>
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/iterator/OutputIterator&amp;oldid=155543</code></footer>
+</main>
+</body>
+</html>

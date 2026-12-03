@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::concat_view&lt;Views...&gt;::iterator&lt;Const&gt;::satisfy, prev, advance-fwd, advance-bwd</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::concat_view&lt;Views...&gt;::<i>iterator</i>&lt;Const&gt;::</span><i>satisfy</i>, <i>prev</i>, <i>advance-fwd</i>, <i>advance-bwd</i></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>The following exposition-only member function templates simplify the description.
+</p><p>Each helper function template has a non-type template parameter of type <span class="t-lc"><a href="../../../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>.
+</p>
+<ul><li> If the name of the template parameter is <span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span>, the template argument is always <span class="t-c"><code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp">.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</li><li> If the name of the template parameter is <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span>, the template argument can be any <span class="t-lc"><a href="../../../types/size_t.html" title="cpp/types/size t">std::size_t</a></span> value in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>Views<span class="br0">)</span></span></span><code>)</code></span>.
+</li></ul>
+<p>However, the template argument might not be a compile-time constant, therefore the actual effect of <span class="t-c"><code><i>helper</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>non_const<span class="sy1">&gt;</span><span class="br0">(</span><span class="coMULTI">/* arguments */</span><span class="br0">)</span></span></span> is similar to <span class="t-c">
+<span class="mw-geshi cpp source-cpp"><span class="kw1">if</span> <span class="br0">(</span>non_const <span class="sy1">==</span> <span class="nu0">0</span><span class="br0">)</span></span><br>
+<code>    </code><code><i>helper</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="coMULTI">/* arguments */</span><span class="br0">)</span><span class="sy4">;</span></span><br>
+<span class="mw-geshi cpp source-cpp"><span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span>non_const <span class="sy1">==</span> <span class="nu0">1</span><span class="br0">)</span></span><br>
+<code>    </code><code><i>helper</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="coMULTI">/* arguments */</span><span class="br0">)</span><span class="sy4">;</span></span><br>
+<span class="mw-geshi cpp source-cpp"><span class="coMULTI">/* other indices */</span></span><br>
+<span class="mw-geshi cpp source-cpp"><span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span>non_const <span class="sy1">==</span> <span class="br0">(</span>sizeof...<span class="br0">(</span>Views<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span></span><br>
+<code>    </code><code><i>helper</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>sizeof...<span class="br0">(</span>Views<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="coMULTI">/* arguments */</span><span class="br0">)</span><span class="sy4">;</span></span><br>
+</span>.
+</p>
+<h3><span class="mw-headline" id="Helper_templates">Helper templates</span></h3>
+<div class="t-member">
+<h2> <span class="mw-headline" id="Mini_helper_templates">Mini helper templates</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span id="get-iter"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> <span class="coMULTI">/*get-iter*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="get-view"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> <span class="coMULTI">/*get-view*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="get-begin"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> <span class="coMULTI">/*get-begin*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="get-end"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> <span class="coMULTI">/*get-end*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="to-underlying-diff-type"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> <span class="coMULTI">/*to-underlying-diff-type*/</span><span class="br0">(</span> difference_type value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (5)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The mini helper templates simplify the description of the main helper templates and member functions. They are not included in the C++ standard documents.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Obtains the underlying iterator contained in <code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿.</div>
+<div class="t-li1"><span class="t-li"></span> Returns <span class="t-c"><a href="../../../utility/variant/get.html" title="cpp/utility/variant/get"><tt>std::get</tt></a><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span></span><code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Obtains the <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span>th view in the parent <code>concat_view</code>.</div>
+<div class="t-li1"><span class="t-li"></span> Returns <span class="t-c"><a href="../../../utility/tuple/get.html" title="cpp/utility/tuple/get"><tt>std::get</tt></a><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span></span><code><i><a href="../iterator.html#parent" title="cpp/ranges/concat view/iterator">parent_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy2">-</span><span class="sy1">&gt;</span></span><code><i><a href="../../concat_view.html#views" title="cpp/ranges/concat view">views_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Obtains an iterator to the beginning of the <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span>th view in the parent <code>concat_view</code>.</div>
+<div class="t-li1"><span class="t-li"></span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span></span><code><i>get-view</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">4)</span> Obtains a past-the-end iterator or a sentinel of the <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span>th view in the parent <code>concat_view</code>.</div>
+<div class="t-li1"><span class="t-li"></span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span></span><code><i>get-view</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">5)</span> Converts <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span> to the underlying difference type of the underlying iterator contained in <code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿.</div>
+<div class="t-li1"><span class="t-li"></span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../../../iterator/iter_t.html"><span class="kw2893">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span><a href="../../../utility/variant/variant_alternative.html"><span class="kw1102">std::<span class="me2">variant_alternative_t</span></span></a><span class="sy1">&lt;</span>N,</span><code> </code><code><i><a href="../iterator.html#base-iter" title="cpp/ranges/concat view/iterator">base-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&gt;&gt;&gt;</span><span class="br0">(</span>value<span class="br0">)</span></span></span>.
+</div></div>
+<p><span id="satisfy"></span>
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::ranges::concat_view::iterator::satisfy.3CN.3E"><span style="font-size:0.7em; line-height:130%">std::ranges::concat_view::<i>iterator</i>::</span><i>satisfy</i>&lt;N&gt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">void</span> <span class="coMULTI">/*satisfy*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Adjusts the current (global) position of <code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿.
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>Views<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span></span></span>, does nothing.
+</li><li> Otherwise, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">if</span> <span class="br0">(</span></span><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span></span><code> </code><code><i><a href="helpers.html#get-end">get-end</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">{</span></span><br><code>    </code><code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp">.<span class="kw1">template</span> emplace<span class="sy1">&lt;</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span></span><code><i><a href="helpers.html#get-begin">get-begin</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span><br><code>    </code><code><i>satisfy</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">}</span></span></span>.
+</li></ul>
+</div>
+<p><span id="prev"></span>
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::ranges::concat_view::iterator::prev.3CN.3E"><span style="font-size:0.7em; line-height:130%">std::ranges::concat_view::<i>iterator</i>::</span><i>prev</i>&lt;N&gt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> size_t N <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">void</span> <span class="coMULTI">/*prev*/</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Moves <code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> to the previous (global) position.
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span></span><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>.
+</li><li> Otherwise, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">if</span> <span class="br0">(</span></span><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span></span><code> </code><code><i><a href="helpers.html#get-begin">get-begin</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">{</span></span><br><code>    </code><code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp">.<span class="kw1">template</span> emplace<span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span></span><code><i><a href="helpers.html#get-end">get-end</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span><br><code>    </code><code><i>prev</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">}</span></span><br><span class="mw-geshi cpp source-cpp"><span class="kw1">else</span></span><br><code>    </code><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span></span><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>.
+</li></ul>
+</div>
+<p><span id="advance-fwd"></span>
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::ranges::concat_view::iterator::advance-fwd.3CN.3E"><span style="font-size:0.7em; line-height:130%">std::ranges::concat_view::<i>iterator</i>::</span><i>advance-fwd</i>&lt;N&gt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> size_t N <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw4">void</span> <span class="coMULTI">/*advance-fwd*/</span><span class="br0">(</span> difference_type offset,<br>
+</p>
+                                difference_type steps <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Advances the current (global) position <span class="t-c"><span class="mw-geshi cpp source-cpp">step</span></span> steps forward.
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>Views<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span></span></span>, equivalent to <span class="t-c"><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span><span class="sy1">=</span></span><code> </code><code><i><a href="helpers.html#to-underlying-diff-type">to-underlying-diff-type</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span>steps<span class="br0">)</span><span class="sy4">;</span></span></span>.
+</li><li> Otherwise, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span> n_size <span class="sy1">=</span> <a href="../../../iterator/ranges/distance.html"><span class="kw3160">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span></span><code><i><a href="helpers.html#get-view">get-view</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="kw1">if</span> <span class="br0">(</span>offset <span class="sy2">+</span> steps <span class="sy1">&lt;</span> n_size<span class="br0">)</span></span><br><code>    </code><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span><span class="sy1">=</span></span><code> </code><code><i><a href="helpers.html#to-underlying-diff-type">to-underlying-diff-type</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span>steps<span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="kw1">else</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">{</span></span><br><code>    </code><code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp">.<span class="kw1">template</span> emplace<span class="sy1">&lt;</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span></span><code><i><a href="helpers.html#get-begin">get-begin</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span><br><code>    </code><code><i>advance-fwd</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">+</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">0</span>, offset <span class="sy2">+</span> steps <span class="sy2">-</span> n_size<span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">}</span></span></span>.
+</li></ul>
+<h3> <span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> offset
+</td>
+<td> -
+</td>
+<td> the offset of the current (global) position from the beginning of range <code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> currently refers into
+</td></tr>
+<tr class="t-par">
+<td> steps
+</td>
+<td> -
+</td>
+<td> the number of steps to advance forward
+</td></tr></table>
+</div>
+<p><span id="advance-bwd"></span>
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::ranges::concat_view::iterator::advance-bwd.3CN.3E"><span style="font-size:0.7em; line-height:130%">std::ranges::concat_view::<i>iterator</i>::</span><i>advance-bwd</i>&lt;N&gt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> size_t N <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw4">void</span> <span class="coMULTI">/*advance-bwd*/</span><span class="br0">(</span> difference_type offset,<br>
+</p>
+                                difference_type steps <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Advances the current (global) position <span class="t-c"><span class="mw-geshi cpp source-cpp">steps</span></span> steps backward.
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>, equivalent to <span class="t-c"><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span><span class="sy1">=</span></span><code> </code><code><i><a href="helpers.html#to-underlying-diff-type">to-underlying-diff-type</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span>steps<span class="br0">)</span><span class="sy4">;</span></span></span>.
+</li><li> Otherwise, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">if</span> <span class="br0">(</span>offset <span class="sy1">&gt;=</span> steps<span class="br0">)</span></span><br><code>    </code><code><i><a href="helpers.html#get-iter">get-iter</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span><span class="sy1">=</span></span><code> </code><code><i><a href="helpers.html#to-underlying-diff-type">to-underlying-diff-type</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span>steps<span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="kw1">else</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">{</span></span><br><code>    </code><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span> prev_size <span class="sy1">=</span> <a href="../../../iterator/ranges/distance.html"><span class="kw3160">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span></span><code><i><a href="helpers.html#get-view">get-view</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span><br><code>    </code><code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp">.<span class="kw1">template</span> emplace<span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span></span><code><i><a href="helpers.html#get-end">get-end</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span><br><code>    </code><code><i>advance-bwd</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span>prev_size, steps <span class="sy2">-</span> offset<span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">}</span></span></span>.
+</li></ul>
+<h3> <span class="mw-headline" id="Parameters_2">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> offset
+</td>
+<td> -
+</td>
+<td> the offset of the current (global) position from the beginning of range <code><i><a href="../iterator.html#it" title="cpp/ranges/concat view/iterator">it_</a></i></code> currently refers into
+</td></tr>
+<tr class="t-par">
+<td> steps
+</td>
+<td> -
+</td>
+<td> the number of steps to advance backward
+</td></tr></table>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/concat_view/iterator/helpers&amp;oldid=176986</code></footer>
+</main>
+</body>
+</html>

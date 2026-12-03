@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/printer</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/printer</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Fprint">Fprint</a></li><li><a href="#CommentedNode">CommentedNode</a></li><li><a href="#Config">Config</a></li><li><a href="#Config.Fprint">Config.Fprint</a></li><li><a href="#Mode">Mode</a></li></ul></details><pre>package printer // import &quot;go/printer&quot;
+
+Package printer implements printing of AST nodes.
+
+FUNCTIONS
+
+<span id="Fprint">func Fprint(output io.Writer, fset *token.FileSet, node any) error</span>
+    Fprint &quot;pretty-prints&quot; an AST node to output. It calls Config.Fprint with
+    default settings. Note that gofmt uses tabs for indentation but spaces for
+    alignment; use format.Node (package go/format) for output that matches
+    gofmt.
+
+
+TYPES
+
+<span id="CommentedNode">type CommentedNode struct {</span>
+	Node     any // *ast.File, or ast.Expr, ast.Decl, ast.Spec, or ast.Stmt
+	Comments []*ast.CommentGroup
+}
+    A CommentedNode bundles an AST node and corresponding comments. It may be
+    provided as argument to any of the Fprint functions.
+
+<span id="Config">type Config struct {</span>
+	Mode     Mode // default: 0
+	Tabwidth int  // default: 8
+	Indent   int  // default: 0 (all code is indented at least by this much)
+}
+    A Config node controls the output of Fprint.
+
+<span id="Config.Fprint">func (cfg *Config) Fprint(output io.Writer, fset *token.FileSet, node any) error</span>
+    Fprint &quot;pretty-prints&quot; an AST node to output for a given configuration cfg.
+    Position information is interpreted relative to the file set fset.
+    The node type must be *ast.File, *CommentedNode, []ast.Decl, []ast.Stmt,
+    or assignment-compatible to ast.Expr, ast.Decl, ast.Spec, or ast.Stmt.
+
+<span id="Mode">type Mode uint</span>
+    A Mode value is a set of flags (or 0). They control printing.
+
+const (
+	RawFormat Mode = 1 &lt;&lt; iota // do not use a tabwriter; if set, UseSpaces is ignored
+	TabIndent                  // use tabs for indentation independent of UseSpaces
+	UseSpaces                  // use spaces instead of tabs for alignment
+	SourcePos                  // emit //line directives to preserve original source positions
+)</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

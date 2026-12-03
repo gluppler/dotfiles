@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>image/color</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>image/color</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#CMYKToRGB">CMYKToRGB</a></li><li><a href="#RGBToCMYK">RGBToCMYK</a></li><li><a href="#RGBToYCbCr">RGBToYCbCr</a></li><li><a href="#YCbCrToRGB">YCbCrToRGB</a></li><li><a href="#Alpha">Alpha</a></li><li><a href="#Alpha.RGBA">Alpha.RGBA</a></li><li><a href="#Alpha16">Alpha16</a></li><li><a href="#Alpha16.RGBA">Alpha16.RGBA</a></li><li><a href="#CMYK">CMYK</a></li><li><a href="#CMYK.RGBA">CMYK.RGBA</a></li><li><a href="#Color">Color</a></li><li><a href="#Gray">Gray</a></li><li><a href="#Gray.RGBA">Gray.RGBA</a></li><li><a href="#Gray16">Gray16</a></li><li><a href="#Gray16.RGBA">Gray16.RGBA</a></li><li><a href="#Model">Model</a></li><li><a href="#CMYKModel">CMYKModel</a></li><li><a href="#NYCbCrAModel">NYCbCrAModel</a></li><li><a href="#YCbCrModel">YCbCrModel</a></li><li><a href="#ModelFunc">ModelFunc</a></li><li><a href="#NRGBA">NRGBA</a></li><li><a href="#NRGBA.RGBA">NRGBA.RGBA</a></li><li><a href="#NRGBA64">NRGBA64</a></li><li><a href="#NRGBA64.RGBA">NRGBA64.RGBA</a></li><li><a href="#NYCbCrA">NYCbCrA</a></li><li><a href="#NYCbCrA.RGBA">NYCbCrA.RGBA</a></li><li><a href="#Palette">Palette</a></li><li><a href="#Palette.Convert">Palette.Convert</a></li><li><a href="#Palette.Index">Palette.Index</a></li><li><a href="#RGBA">RGBA</a></li><li><a href="#RGBA.RGBA">RGBA.RGBA</a></li><li><a href="#RGBA64">RGBA64</a></li><li><a href="#RGBA64.RGBA">RGBA64.RGBA</a></li><li><a href="#YCbCr">YCbCr</a></li><li><a href="#YCbCr.RGBA">YCbCr.RGBA</a></li></ul></details><pre>package color // import &quot;image/color&quot;
+
+Package color implements a basic color library.
+
+VARIABLES
+
+var (
+	Black       = Gray16{0}
+	White       = Gray16{0xffff}
+	Transparent = Alpha16{0}
+	Opaque      = Alpha16{0xffff}
+)
+    Standard colors.
+
+
+FUNCTIONS
+
+<span id="CMYKToRGB">func CMYKToRGB(c, m, y, k uint8) (uint8, uint8, uint8)</span>
+    CMYKToRGB converts a CMYK quadruple to an RGB triple.
+
+<span id="RGBToCMYK">func RGBToCMYK(r, g, b uint8) (uint8, uint8, uint8, uint8)</span>
+    RGBToCMYK converts an RGB triple to a CMYK quadruple.
+
+<span id="RGBToYCbCr">func RGBToYCbCr(r, g, b uint8) (uint8, uint8, uint8)</span>
+    RGBToYCbCr converts an RGB triple to a Y&#x27;CbCr triple.
+
+<span id="YCbCrToRGB">func YCbCrToRGB(y, cb, cr uint8) (uint8, uint8, uint8)</span>
+    YCbCrToRGB converts a Y&#x27;CbCr triple to an RGB triple.
+
+
+TYPES
+
+<span id="Alpha">type Alpha struct {</span>
+	A uint8
+}
+    Alpha represents an 8-bit alpha color.
+
+<span id="Alpha.RGBA">func (c Alpha) RGBA() (r, g, b, a uint32)</span>
+
+<span id="Alpha16">type Alpha16 struct {</span>
+	A uint16
+}
+    Alpha16 represents a 16-bit alpha color.
+
+<span id="Alpha16.RGBA">func (c Alpha16) RGBA() (r, g, b, a uint32)</span>
+
+<span id="CMYK">type CMYK struct {</span>
+	C, M, Y, K uint8
+}
+    CMYK represents a fully opaque CMYK color, having 8 bits for each of cyan,
+    magenta, yellow and black.
+
+    It is not associated with any particular color profile.
+
+<span id="CMYK.RGBA">func (c CMYK) RGBA() (uint32, uint32, uint32, uint32)</span>
+
+<span id="Color">type Color interface {</span>
+	// RGBA returns the alpha-premultiplied red, green, blue and alpha values
+	// for the color. Each value ranges within [0, 0xffff], but is represented
+	// by a uint32 so that multiplying by a blend factor up to 0xffff will not
+	// overflow.
+	//
+	// An alpha-premultiplied color component c has been scaled by alpha (a),
+	// so has valid values 0 &lt;= c &lt;= a.
+	RGBA() (r, g, b, a uint32)
+}
+    Color can convert itself to alpha-premultiplied 16-bits per channel RGBA.
+    The conversion may be lossy.
+
+<span id="Gray">type Gray struct {</span>
+	Y uint8
+}
+    Gray represents an 8-bit grayscale color.
+
+<span id="Gray.RGBA">func (c Gray) RGBA() (r, g, b, a uint32)</span>
+
+<span id="Gray16">type Gray16 struct {</span>
+	Y uint16
+}
+    Gray16 represents a 16-bit grayscale color.
+
+<span id="Gray16.RGBA">func (c Gray16) RGBA() (r, g, b, a uint32)</span>
+
+<span id="Model">type Model interface {</span>
+	Convert(c Color) Color
+}
+    Model can convert any Color to one from its own color model. The conversion
+    may be lossy.
+
+var (
+	RGBAModel    Model = ModelFunc(rgbaModel)
+	RGBA64Model  Model = ModelFunc(rgba64Model)
+	NRGBAModel   Model = ModelFunc(nrgbaModel)
+	NRGBA64Model Model = ModelFunc(nrgba64Model)
+	AlphaModel   Model = ModelFunc(alphaModel)
+	Alpha16Model Model = ModelFunc(alpha16Model)
+	GrayModel    Model = ModelFunc(grayModel)
+	Gray16Model  Model = ModelFunc(gray16Model)
+)
+    Models for the standard color types.
+
+<span id="CMYKModel">var CMYKModel Model = ModelFunc(cmykModel)</span>
+    CMYKModel is the Model for CMYK colors.
+
+<span id="NYCbCrAModel">var NYCbCrAModel Model = ModelFunc(nYCbCrAModel)</span>
+    NYCbCrAModel is the Model for non-alpha-premultiplied Y&#x27;CbCr-with-alpha
+    colors.
+
+<span id="YCbCrModel">var YCbCrModel Model = ModelFunc(yCbCrModel)</span>
+    YCbCrModel is the Model for Y&#x27;CbCr colors.
+
+<span id="ModelFunc">func ModelFunc(f func(Color) Color) Model</span>
+    ModelFunc returns a Model that invokes f to implement the conversion.
+
+<span id="NRGBA">type NRGBA struct {</span>
+	R, G, B, A uint8
+}
+    NRGBA represents a non-alpha-premultiplied 32-bit color.
+
+<span id="NRGBA.RGBA">func (c NRGBA) RGBA() (r, g, b, a uint32)</span>
+
+<span id="NRGBA64">type NRGBA64 struct {</span>
+	R, G, B, A uint16
+}
+    NRGBA64 represents a non-alpha-premultiplied 64-bit color, having 16 bits
+    for each of red, green, blue and alpha.
+
+<span id="NRGBA64.RGBA">func (c NRGBA64) RGBA() (r, g, b, a uint32)</span>
+
+<span id="NYCbCrA">type NYCbCrA struct {</span>
+	YCbCr
+	A uint8
+}
+    NYCbCrA represents a non-alpha-premultiplied Y&#x27;CbCr-with-alpha color,
+    having 8 bits each for one luma, two chroma and one alpha component.
+
+<span id="NYCbCrA.RGBA">func (c NYCbCrA) RGBA() (uint32, uint32, uint32, uint32)</span>
+
+<span id="Palette">type Palette []Color</span>
+    Palette is a palette of colors.
+
+<span id="Palette.Convert">func (p Palette) Convert(c Color) Color</span>
+    Convert returns the palette color closest to c in Euclidean R,G,B space.
+
+<span id="Palette.Index">func (p Palette) Index(c Color) int</span>
+    Index returns the index of the palette color closest to c in Euclidean
+    R,G,B,A space.
+
+<span id="RGBA">type RGBA struct {</span>
+	R, G, B, A uint8
+}
+    RGBA represents a traditional 32-bit alpha-premultiplied color, having 8
+    bits for each of red, green, blue and alpha.
+
+    An alpha-premultiplied color component C has been scaled by alpha (A),
+    so has valid values 0 &lt;= C &lt;= A.
+
+<span id="RGBA.RGBA">func (c RGBA) RGBA() (r, g, b, a uint32)</span>
+
+<span id="RGBA64">type RGBA64 struct {</span>
+	R, G, B, A uint16
+}
+    RGBA64 represents a 64-bit alpha-premultiplied color, having 16 bits for
+    each of red, green, blue and alpha.
+
+    An alpha-premultiplied color component C has been scaled by alpha (A),
+    so has valid values 0 &lt;= C &lt;= A.
+
+<span id="RGBA64.RGBA">func (c RGBA64) RGBA() (r, g, b, a uint32)</span>
+
+<span id="YCbCr">type YCbCr struct {</span>
+	Y, Cb, Cr uint8
+}
+    YCbCr represents a fully opaque 24-bit Y&#x27;CbCr color, having 8 bits each for
+    one luma and two chroma components.
+
+    JPEG, VP8, the MPEG family and other codecs use this color model.
+    Such codecs often use the terms YUV and Y&#x27;CbCr interchangeably, but strictly
+    speaking, the term YUV applies only to analog video signals, and Y&#x27; (luma)
+    is Y (luminance) after applying gamma correction.
+
+    Conversion between RGB and Y&#x27;CbCr is lossy and there are multiple, slightly
+    different formulae for converting between the two. This package follows the
+    JFIF specification at https://www.w3.org/Graphics/JPEG/jfif3.pdf.
+
+<span id="YCbCr.RGBA">func (c YCbCr) RGBA() (uint32, uint32, uint32, uint32)</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

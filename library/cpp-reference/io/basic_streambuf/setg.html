@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_streambuf&lt;CharT,Traits&gt;::setg</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_streambuf&lt;CharT,Traits&gt;::</span>setg</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw4">void</span> setg<span class="br0">(</span> char_type<span class="sy2">*</span> gbeg, char_type<span class="sy2">*</span> gcurr, char_type<span class="sy2">*</span> gend <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Sets the values of the pointers defining the get area.
+</p><p>After the call, <span class="t-c"><span class="mw-geshi cpp source-cpp">eback<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> gbeg</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> gcurr</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">egptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> gend</span></span> are all <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p><p>If any of <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">gbeg</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">gend</span></span><code>)</code></span>, <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">gbeg</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">gcurr</span></span><code>)</code></span> and <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">gcurr</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">gend</span></span><code>)</code></span> is not a <a href="../../iterator.html#Ranges" title="cpp/iterator">valid range</a>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> gbeg
+</td>
+<td> -
+</td>
+<td> pointer to the new beginning of the get area
+</td></tr>
+<tr class="t-par">
+<td> gcurr
+</td>
+<td> -
+</td>
+<td> pointer to the new current character (<i>get pointer</i>) in the get area
+</td></tr>
+<tr class="t-par">
+<td> gend
+</td>
+<td> -
+</td>
+<td> pointer to the new end of the get area
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw1">class</span> null_filter_buf <span class="sy4">:</span> <span class="kw1">public</span> <a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a>
+<span class="br0">{</span>
+    <a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a><span class="sy2">*</span> src<span class="sy4">;</span>
+    <span class="kw4">char</span> ch<span class="sy4">;</span> <span class="co1">// single-byte buffer</span>
+<span class="kw1">protected</span><span class="sy4">:</span>
+    <span class="kw4">int</span> underflow<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        traits_type<span class="sy4">::</span><span class="me2">int_type</span> i<span class="sy4">;</span>
+        <span class="kw1">while</span> <span class="br0">(</span><span class="br0">(</span>i <span class="sy1">=</span> src<span class="sy2">-</span><span class="sy1">&gt;</span>sbumpc<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">'<span class="es5">\0</span>'</span><span class="br0">)</span>
+            <span class="sy4">;</span> <span class="co1">// skip zeroes</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>traits_type<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>i, traits_type<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            ch <span class="sy1">=</span> traits_type<span class="sy4">::</span><span class="me2">to_char_type</span><span class="br0">(</span>i<span class="br0">)</span><span class="sy4">;</span>
+            setg<span class="br0">(</span><span class="sy3">&amp;</span>ch, <span class="sy3">&amp;</span>ch, <span class="sy3">&amp;</span>ch<span class="sy2">+</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// make one read position available</span>
+        <span class="br0">}</span>
+        <span class="kw1">return</span> i<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    null_filter_buf<span class="br0">(</span><a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a><span class="sy2">*</span> buf<span class="br0">)</span> <span class="sy4">:</span> src<span class="br0">(</span>buf<span class="br0">)</span>
+    <span class="br0">{</span>
+        setg<span class="br0">(</span><span class="sy3">&amp;</span>ch, <span class="sy3">&amp;</span>ch <span class="sy2">+</span> <span class="nu0">1</span>, <span class="sy3">&amp;</span>ch <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// buffer is initially full</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> filtered_read<span class="br0">(</span><a href="../basic_istream.html"><span class="kw1744">std::<span class="me2">istream</span></span></a><span class="sy3">&amp;</span> in<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a><span class="sy2">*</span> orig <span class="sy1">=</span> in.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    null_filter_buf buf<span class="br0">(</span>orig<span class="br0">)</span><span class="sy4">;</span>
+    in.<span class="me1">rdbuf</span><span class="br0">(</span><span class="sy3">&amp;</span>buf<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> c<span class="sy4">;</span> in.<span class="me1">get</span><span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span><span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span>
+    in.<span class="me1">rdbuf</span><span class="br0">(</span>orig<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> a<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"This i<span class="es5">\0</span>s <span class="es5">\0</span>an e<span class="es5">\0</span><span class="es5">\0</span><span class="es5">\0</span>xample"</span><span class="sy4">;</span>
+    <a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a> in<span class="br0">(</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">(</span><a href="../../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <a href="../../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>a<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    filtered_read<span class="br0">(</span>in<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">This is an example</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 4023</a>
+</td>
+<td>C++98
+</td>
+<td><code>setg</code> did not require the input sequence to be a valid range
+</td>
+<td>requires
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="setp.html" title="cpp/io/basic streambuf/setp"> <span class="t-lines"><span>setp</span></span></a></div></div>
+</td>
+<td>  repositions the beginning, next, and end pointers of the output sequence <br> <span class="t-mark">(protected member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue4023</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_streambuf/setg&amp;oldid=172939</code></footer>
+</main>
+</body>
+</html>

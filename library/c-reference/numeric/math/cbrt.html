@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>cbrt, cbrtf, cbrtl</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>cbrt, cbrtf, cbrtl</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../math.html" title="c/numeric/math"><tt>&lt;math.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">float</span>       cbrtf<span class="br0">(</span> <span class="kw4">float</span> arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">double</span>      cbrt<span class="br0">(</span> <span class="kw4">double</span> arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">long</span> <span class="kw4">double</span> cbrtl<span class="br0">(</span> <span class="kw4">long</span> <span class="kw4">double</span> arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../tgmath.html" title="c/numeric/tgmath"><tt>&lt;tgmath.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define cbrt( arg )</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1-3)</span> Computes the cube root of <code>arg</code>.</div>
+<div class="t-li1"><span class="t-li">4)</span> Type-generic macro: If <code>arg</code> has type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">long</span> <span class="kw4">double</span></span></span>, <code>cbrtl</code> is called. Otherwise, if <code>arg</code> has integer type or the type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">double</span></span></span>, <code>cbrt</code> is called. Otherwise, <code>cbrtf</code> is called.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> arg
+</td>
+<td> -
+</td>
+<td> floating-point value
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>If no errors occur, the cube root of <code>arg</code> (<span class="mjax" style="display:none">\(\small{\sqrt[3]{arg} }\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;"><span class="t-mrad"><span>3</span><span>√</span><span>arg</span></span></span>), is returned.
+</p><p>If a range error occurs due to underflow, the correct result (after rounding) is returned.
+</p>
+<h3><span class="mw-headline" id="Error_handling">Error handling</span></h3>
+<p>Errors are reported as specified in <a href="math_errhandling.html" title="c/numeric/math/math errhandling"><tt>math_errhandling</tt></a>.
+</p><p>If the implementation supports IEEE floating-point arithmetic (IEC 60559),
+</p>
+<ul><li> if the argument is ±0 or ±∞, it is returned, unchanged
+</li><li> if the argument is NaN, NaN is returned.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<span class="t-c"><span class="mw-geshi c source-c">cbrt<span class="br0">(</span>arg<span class="br0">)</span></span></span> is not equivalent to <span class="t-c"><span class="mw-geshi c source-c"><a href="pow.html"><span class="kw667">pow</span></a><span class="br0">(</span>arg, <span class="nu16">1.0</span><span class="sy2">/</span><span class="nu0">3</span><span class="br0">)</span></span></span> because the rational number <span class="mjax" style="display:none">\(\small{\frac1{3} }\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;"><span class="t-mfrac"><table><tr><td>1</td></tr><tr><td>3</td></tr></table></span></span> is typically not equal to <span class="t-c"><span class="mw-geshi c source-c"><span class="nu16">1.0</span><span class="sy2">/</span><span class="nu0">3</span></span></span> and <span class="t-lc">std::pow</span> cannot raise a negative base to a fractional exponent. Moreover, <span class="t-c"><span class="mw-geshi c source-c">cbrt<span class="br0">(</span>arg<span class="br0">)</span></span></span> usually gives more accurate results than <span class="t-c"><span class="mw-geshi c source-c"><a href="pow.html"><span class="kw667">pow</span></a><span class="br0">(</span>arg, <span class="nu16">1.0</span><span class="sy2">/</span><span class="nu0">3</span><span class="br0">)</span></span></span> (see example).
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;float.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"Normal use:<span class="es1">\n</span>"</span>
+           <span class="st0">"cbrt(729)      = %f<span class="es1">\n</span>"</span>, cbrt<span class="br0">(</span><span class="nu0">729</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"cbrt(-0.125)   = %f<span class="es1">\n</span>"</span>, cbrt<span class="br0">(</span><span class="sy2">-</span><span class="nu16">0.125</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"Special values:<span class="es1">\n</span>"</span>
+           <span class="st0">"cbrt(-0)       = %f<span class="es1">\n</span>"</span>, cbrt<span class="br0">(</span><span class="sy2">-</span><span class="nu16">0.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"cbrt(+inf)     = %f<span class="es1">\n</span>"</span>, cbrt<span class="br0">(</span>INFINITY<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"Accuracy:<span class="es1">\n</span>"</span>
+           <span class="st0">"cbrt(343)      = %.*f<span class="es1">\n</span>"</span>, DBL_DECIMAL_DIG, cbrt<span class="br0">(</span><span class="nu0">343</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"pow(343,1.0/3) = %.*f<span class="es1">\n</span>"</span>, DBL_DECIMAL_DIG, <a href="pow.html"><span class="kw667">pow</span></a><span class="br0">(</span><span class="nu0">343</span>, <span class="nu16">1.0</span><span class="sy2">/</span><span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Normal use:
+cbrt(729)      = 9.000000
+cbrt(-0.125)   = -0.500000
+Special values:
+cbrt(-0)       = -0.000000
+cbrt(+inf)     = inf
+Accuracy:
+cbrt(343)      = 7.00000000000000000
+pow(343,1.0/3) = 6.99999999999999911</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.12.7.1 The cbrt functions (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.4.1 The cbrt functions (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.12.7.1 The cbrt functions (p: 180-181)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: 272-273)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.4.1 The cbrt functions (p: 381-)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.12.7.1 The cbrt functions (p: 247)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: 373-375)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.4.1 The cbrt functions (p: 524)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.12.7.1 The cbrt functions (p: 228)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.22 Type-generic math &lt;tgmath.h&gt; (p: 335-337)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.9.4.1 The cbrt functions (p: 460)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="pow.html" title="c/numeric/math/pow"> <span class="t-lines"><span>pow</span><span>powf</span><span>powl</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   computes a number raised to the given power (<span class="mjax" style="display:none">\(\small{x^y}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">x<sup>y</sup></span>)  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="sqrt.html" title="c/numeric/math/sqrt"> <span class="t-lines"><span>sqrt</span><span>sqrtf</span><span>sqrtl</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   computes square root (<span class="mjax" style="display:none">\(\small{\sqrt{x} }\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;"><span class="t-mrad"><span>√</span><span>x</span></span></span>)  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="hypot.html" title="c/numeric/math/hypot"> <span class="t-lines"><span>hypot</span><span>hypotf</span><span>hypotl</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   computes square root of the sum of the squares of two given numbers (<span class="mjax" style="display:none">\(\scriptsize{\sqrt{x^2+y^2} }\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;"><span class="t-mrad"><span>√</span><span>x<span class="t-su">2<br></span>+y<span class="t-su">2<br></span></span></span></span>)  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/numeric/math/cbrt.html" title="cpp/numeric/math/cbrt">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>cbrt</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/cbrt&amp;oldid=172001</code></footer>
+</main>
+</body>
+</html>

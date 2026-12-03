@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::make_exception_ptr</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>make_exception_ptr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/exception.html" title="cpp/header/exception">&lt;exception&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> E <span class="sy1">&gt;</span><br>
+<a href="exception_ptr.html"><span class="kw780">std::<span class="me2">exception_ptr</span></span></a> make_exception_ptr<span class="br0">(</span> E e <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Creates an <span class="t-lc"><a href="exception_ptr.html" title="cpp/error/exception ptr">std::exception_ptr</a></span> that holds a reference to a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>. This is done as if executing the following code:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">try</span>
+<span class="br0">{</span>
+    <span class="kw1">throw</span> e<span class="sy4">;</span>
+<span class="br0">}</span>
+<span class="kw1">catch</span><span class="br0">(</span>...<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <a href="current_exception.html"><span class="kw781">std::<span class="me2">current_exception</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> e
+</td>
+<td> -
+</td>
+<td> exception object to create a reference to the copy of
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>An instance of <span class="t-lc"><a href="exception_ptr.html" title="cpp/error/exception ptr">std::exception_ptr</a></span> holding a reference to the copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>, or to an instance of <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> or to an instance of <span class="t-lc"><a href="bad_exception.html" title="cpp/error/bad exception">std::bad_exception</a></span> (see <span class="t-lc"><a href="current_exception.html" title="cpp/error/current exception">std::current_exception</a></span>).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The parameter is passed by value and is subject to slicing.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_constexpr_exceptions" title="cpp/feature test"><code>__cpp_lib_constexpr_exceptions</code></a></td>
+<td><a href="../compiler_support/26.html#cpp_lib_constexpr_exceptions_202411L" title="cpp/compiler support/26"><code>202411L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> for exception types
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="current_exception.html" title="cpp/error/current exception"> <span class="t-lines"><span>current_exception</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  captures the current exception in a <span class="t-lc"><a href="exception_ptr.html" title="cpp/error/exception ptr">std::exception_ptr</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/make_exception_ptr&amp;oldid=177871</code></footer>
+</main>
+</body>
+</html>

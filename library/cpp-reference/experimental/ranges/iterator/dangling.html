@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::dangling, std::experimental::ranges::safe_iterator_t</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>dangling, <span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>safe_iterator_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/iterator.html" title="cpp/header/experimental/ranges/iterator">&lt;experimental/ranges/iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> CopyConstructible T <span class="sy1">&gt;</span><br>
+<p><span class="kw1">class</span> dangling <span class="br0">{</span><br>
+<span class="kw1">public</span><span class="sy4">:</span><br>
+    dangling<span class="br0">(</span><span class="br0">)</span> requires DefaultConstructible<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span><br>
+    dangling<span class="br0">(</span>T t<span class="br0">)</span><span class="sy4">;</span><br>
+    T get_unsafe<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> Range R <span class="sy1">&gt;</span><br>
+<p><span class="kw1">using</span> safe_iterator_t <span class="sy1">=</span> <a href="../../../types/conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span><a href="../../../types/is_lvalue_reference.html"><span class="kw471">std::<span class="me2">is_lvalue_reference</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span>,<br>
+                                           <a href="../../../ranges/iterator_t.html"><span class="kw2907">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>,<br>
+</p>
+                                           <a href="#source-1"><span class="kw2871">ranges::<span class="me2">dangling</span></span></a><span class="sy1">&lt;</span><a href="../../../ranges/iterator_t.html"><span class="kw2907">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class template <code>dangling</code> is a simple wrapper around an object to indicate that the wrapped object may be <i>dangling</i>, that is, it refers to another object whose lifetime may have ended.
+</p><p>The alias template <code>safe_iterator_t</code> returns the iterator type of <code>R</code>, wrapped in <code>dangling</code> if the range was an rvalue range (as indicated by <code>R</code> not being an lvalue reference type).
+</p><p>They are used by range algorithms that accept rvalue ranges and return iterators into them.
+</p>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::experimental::ranges::dangling::dangling"><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::dangling::</span>dangling</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">dangling<span class="br0">(</span><span class="br0">)</span> requires DefaultConstructible<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">dangling<span class="br0">(</span>T t<span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Default constructor. Value-initializes the wrapped object.</div>
+<div class="t-li1"><span class="t-li">2)</span> Initializes the wrapped object with <code>t</code>. Note that this constructor defines an implicit conversion from <code>T</code> to <code>dangling&lt;T&gt;</code>.
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::experimental::ranges::dangling::get_unsafe"><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::dangling::</span>get_unsafe</span></h2>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">T get_unsafe<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns a copy of the wrapped object.
+</p>
+</div>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/w/cpp/experimental/ranges/dangling/dangling.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/iterator/dangling&amp;oldid=155388</code></footer>
+</main>
+</body>
+</html>

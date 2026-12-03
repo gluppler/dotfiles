@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Main function</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Main function</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A program shall contain a global function named <span class="t-c"><span class="mw-geshi cpp source-cpp">main</span></span>, which is the designated start of the program in hosted environment. It shall have one of the following forms:
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span><code><b> main() {</b></code> <span class="t-spar">body</span> <code><b>}</b></code>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span><code><b> main(</b></code><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span> <span class="t-spar">argc</span><code><b>,</b></code> <span class="mw-geshi cpp source-cpp"><span class="kw4">char</span><span class="sy2">*</span></span> <span class="t-spar">argv</span><code>[]</code><code><b>) {</b></code> <span class="t-spar">body</span> <code><b>}</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span><code><b> main(</b></code><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/* implementation-defined */</span></span><code><b>) {</b></code> <span class="t-spar">body</span> <code><b>}</b></code>
+</td>
+<td> (3)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> A <code>main</code> function running independently of environment-provided arguments.</div>
+<div class="t-li1"><span class="t-li">2)</span> A <code>main</code> function accepting environment-provided arguments.</div>
+<div class="t-li1"><span class="t-li"></span> The names of <span class="t-spar">argc</span> and <span class="t-spar">argv</span> are arbitrary, as well as the representation of the types of the parameters: <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">int</span> ac, <span class="kw4">char</span><span class="sy2">**</span> av<span class="br0">)</span></span> is equally valid.</div>
+<div class="t-li1"><span class="t-li">3)</span> A <code>main</code> function of implement-defined type, returning <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> The C++ standard recommends implementation-defined <code>main</code> functions to place the extra (optional) parameters after <span class="t-spar">argv</span>.</div>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">argc</span>
+</td>
+<td> -
+</td>
+<td> Non-negative value representing the number of arguments passed to the program from the environment in which the program is run.
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">argv</span>
+</td>
+<td> -
+</td>
+<td> Pointer to the first element of an array of <span class="t-c"><span class="mw-geshi cpp source-cpp">argc <span class="sy2">+</span> <span class="nu0">1</span></span></span> pointers, of which the last one is null and the previous ones, if any, point to <a href="../string/multibyte.html" title="cpp/string/multibyte">null-terminated multibyte strings</a> that represent the arguments passed to the program from the execution environment. If <span class="t-c"><span class="mw-geshi cpp source-cpp">argv<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span></span></span> is not a null pointer (or, equivalently, if <span class="t-c"><span class="mw-geshi cpp source-cpp">argc <span class="sy1">&gt;</span> <span class="nu0">0</span></span></span>), it points to a string that represents the name used to invoke the program, or to an empty string.
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">body</span>
+</td>
+<td> -
+</td>
+<td> The body of the <code>main</code> function.
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The <code>main</code> function is called at program startup after <a href="initialization.html" title="cpp/language/initialization">initialization</a> of the non-local objects with static <a href="storage_duration.html" title="cpp/language/storage duration">storage duration</a>. It is the designated entry point to a program that is executed in <i>hosted</i> environment (that is, with an operating system). The entry points to <i>freestanding</i> programs (boot loaders, OS kernels, etc) are implementation-defined.
+</p><p>The parameters of the two-parameter form of the <code>main</code> function allow arbitrary multibyte character strings to be passed from the execution environment (these are typically known as <i>command line arguments</i>), the pointers <span class="t-c"><span class="mw-geshi cpp source-cpp">argv<span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span></span></span> .. <span class="t-c"><span class="mw-geshi cpp source-cpp">argv<span class="br0">[</span>argc <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">]</span></span></span> point at the first characters in each of these strings. <span class="t-c"><span class="mw-geshi cpp source-cpp">argv<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span></span></span> (if non-null) is the pointer to the initial character of a null-terminated multibyte string that represents the name used to invoke the program itself (or an empty string <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">""</span></span></span> if this is not supported by the execution environment). The strings are modifiable, although these modifications do not propagate back to the execution environment: they can be used, for example, with <span class="t-lc"><a href="../string/byte/strtok.html" title="cpp/string/byte/strtok">std::strtok</a></span>. The size of the array pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">argv</span></span> is at least <span class="t-c"><span class="mw-geshi cpp source-cpp">argc <span class="sy2">+</span> <span class="nu0">1</span></span></span>, and the last element, <span class="t-c"><span class="mw-geshi cpp source-cpp">argv<span class="br0">[</span>argc<span class="br0">]</span></span></span>, is guaranteed to be a null pointer.
+</p><p>The <code>main</code> function has the following several special properties:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The body of the <code>main</code> function does not need to contain the <a href="return.html" title="cpp/language/return"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span> statement</a>: if control reaches the end of <code>main</code> without encountering a return statement, the effect is that of executing <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Execution of the return (or the implicit return upon reaching the end of <code>main</code>) is equivalent to first leaving the function normally (which destroys the objects with automatic storage duration) and then calling <span class="t-lc"><a href="../utility/program/exit.html" title="cpp/utility/program/exit">std::exit</a></span> with the same argument as the argument of the <a href="return.html" title="cpp/language/return">return</a> (<span class="t-lc"><a href="../utility/program/exit.html" title="cpp/utility/program/exit">std::exit</a></span> then destroys static objects and terminates the program).</div>
+<p>The <code>main</code> function has several restrictions (violation of which renders the program ill-formed):
+</p>
+<div class="t-li1"><span class="t-li">1)</span> It cannot be <a href="definition.html" title="cpp/language/definition">named</a> anywhere in the program</div>
+<div class="t-li2"><span class="t-li">a)</span> in particular, it cannot be called recursively</div>
+<div class="t-li2"><span class="t-li">b)</span> its address cannot be taken</div>
+<div class="t-li2"><span class="t-li">c)</span> it cannot be used in a <a href="typeid.html" title="cpp/language/typeid"><code>typeid</code></a> expression <span class="t-rev-inl t-since-cxx11"><span>or a <a href="decltype.html" title="cpp/language/decltype"><code>decltype</code></a>-specifier</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span></div>
+<div class="t-li1"><span class="t-li">2)</span> It cannot be predefined and cannot be overloaded: effectively, the name <code>main</code> in the global namespace is reserved for functions (although it can be used to name classes, namespaces, enumerations, and any entity in a non-global namespace, except that an entity named <code>main</code> cannot be declared with C <a href="language_linkage.html" title="cpp/language/language linkage">language linkage</a> in any namespace.</div>
+<div class="t-li1"><span class="t-li">3)</span> It cannot be <span class="t-rev-inl t-since-cxx11"><span>defined as deleted or</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> declared with any language linkage<span class="t-rev-inl t-since-cxx11"><span>, <a href="constexpr.html" title="cpp/language/constexpr"><code>constexpr</code></a></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span><span class="t-rev-inl t-since-cxx20"><span>, <a href="consteval.html" title="cpp/language/consteval"><code>consteval</code></a></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>, <a href="inline.html" title="cpp/language/inline"><code>inline</code></a>, or <a href="static.html" title="cpp/language/static"><code>static</code></a>.</div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx14"><td>
+<div class="t-li1"><span class="t-li">4)</span> The return type of the <code>main</code> function cannot be deduced (<span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span>...<span class="br0">}</span></span> is not allowed).</div>
+</td>
+<td><span class="t-mark-rev t-since-cxx14">(since C++14)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<div class="t-li1"><span class="t-li">5)</span> The <code>main</code> function cannot be a <a href="coroutines.html" title="cpp/language/coroutines">coroutine</a>.</div>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<div class="t-li1"><span class="t-li">6)</span> The <code>main</code> function cannot attach to a named <a href="modules.html" title="cpp/language/modules">module</a>.</div>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If the <code>main</code> function is defined with a <a href="try.html#Function_try_block" title="cpp/language/try">function <span class="mw-geshi cpp source-cpp"><span class="kw1">try</span></span> block</a>, the exceptions thrown by the destructors of static objects (which are destroyed by the implied <span class="t-lc"><a href="../utility/program/exit.html" title="cpp/utility/program/exit">std::exit</a></span>) are not <a href="catch.html" title="cpp/language/catch">caught</a> by it.
+</p><p>The manner in which the arguments given at the OS command line are converted into the multibyte character arrays referenced by <span class="t-c"><span class="mw-geshi cpp source-cpp">argv</span></span> may involve implementation-defined processing:
+</p>
+<ul><li> <a rel="nofollow" class="external text" href="#source-1">Parsing C++ Command-Line Arguments</a> MSDN
+</li><li> <a rel="nofollow" class="external text" href="#source-2">Shell Introduction</a> POSIX
+</li></ul>
+<p>A very common implementation-defined form of <span class="mw-geshi cpp source-cpp">main<span class="br0">(</span><span class="br0">)</span></span> has a third argument (in addition to <code>argc</code> and <code>argv</code>), of type <span class="mw-geshi cpp source-cpp"><span class="kw4">char</span><span class="sy2">**</span></span>, pointing at <a rel="nofollow" class="external text" href="#source-3">an array of pointers to the execution environment variables</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrates how to inform a program about where to find its input and where to write its results.<br>
+A possible invocation: <span class="t-c"><span class="mw-geshi cpp source-cpp">.<span class="sy2">/</span>convert table_in.<span class="me1">dat</span> table_out.<span class="me1">dat</span></span></span></p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">int</span> argc, <span class="kw4">char</span> <span class="sy2">*</span>argv<span class="br0">[</span><span class="br0">]</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"argc == "</span> <span class="sy1">&lt;&lt;</span> argc <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> ndx<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> ndx <span class="sy3">!</span><span class="sy1">=</span> argc<span class="sy4">;</span> <span class="sy2">++</span>ndx<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"argv["</span> <span class="sy1">&lt;&lt;</span> ndx <span class="sy1">&lt;&lt;</span> <span class="st0">"] == "</span> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>argv<span class="br0">[</span>ndx<span class="br0">]</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"argv["</span> <span class="sy1">&lt;&lt;</span> argc <span class="sy1">&lt;&lt;</span> <span class="st0">"] == "</span>
+              <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>argv<span class="br0">[</span>argc<span class="br0">]</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="coMULTI">/* ... */</span>
+
+    <span class="kw1">return</span> argc <span class="sy1">==</span> <span class="nu0">3</span> <span class="sy4">?</span> <a href="../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a> <span class="sy4">:</span> <a href="../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span> <span class="co1">// optional return value</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">argc == 3
+argv[0] == "./convert"
+argv[1] == "table_in.dat"
+argv[2] == "table_out.dat"
+argv[3] == 0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div style="margin-left:0px">
+<table class="mw-collapsible mw-collapsed" style="background: transparent; text-align: left; border: 1px solid silver; margin: 0.2em auto auto; width:100%; clear: both; padding: 1px;">
+
+<tr>
+<th style="background: #F0F2F5; font-size:87%; padding:0.2em 0.3em; text-align:center;"><span style="font-size:115%">Extended content</span>
+</th></tr>
+<tr>
+<td style="border: solid 1px silver; padding: 8px; background: white;">
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 6.9.3.1 main function [basic.start.main]
+</li></ul>
+</dd></dl>
+</div>
+</td></tr></table></div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">CWG 1003</a>
+</td>
+<td>C++98
+</td>
+<td>supported parameter names of <code>main</code> were overly restricted
+</td>
+<td>all valid parameter<br>names are supported
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">CWG 1886</a>
+</td>
+<td>C++98
+</td>
+<td>the <code>main</code> function could be declared with a language linkage
+</td>
+<td>prohibited
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-6">CWG 2479</a>
+</td>
+<td>C++20
+</td>
+<td>the <code>main</code> function could be declared <span class="mw-geshi cpp source-cpp">consteval</span>
+</td>
+<td>prohibited
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-7">CWG 2811</a>
+</td>
+<td>C++98
+</td>
+<td>whether the <code>main</code> function is used after <a rel="nofollow" class="external text" href="#source-8">N3214</a> was unclear
+</td>
+<td>it is considered used when named
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/main_function.html" title="c/language/main function">C documentation</a></span> for <span class=""><span><code>main</code> function</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://docs.microsoft.com/en-us/cpp/cpp/main-function-command-line-args</code></li><li id="source-2"><code>https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html#tag_18_01</code></li><li id="source-3"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/exec.html</code></li><li id="source-4"><code>https://cplusplus.github.io/CWG/issues/1003.html</code></li><li id="source-5"><code>https://cplusplus.github.io/CWG/issues/1886.html</code></li><li id="source-6"><code>https://cplusplus.github.io/CWG/issues/2479.html</code></li><li id="source-7"><code>https://cplusplus.github.io/CWG/issues/2811.html</code></li><li id="source-8"><code>https://wg21.link/N3214</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/main_function&amp;oldid=172278</code></footer>
+</main>
+</body>
+</html>

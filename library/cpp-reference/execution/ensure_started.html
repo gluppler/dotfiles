@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::execution::ensure_started</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::execution::</span>ensure_started</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/execution.html" title="cpp/header/execution">&lt;execution&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp">execution<span class="sy4">::</span><span class="me2">sender</span> <span class="kw4">auto</span> ensure_started<span class="br0">(</span> execution<span class="sy4">::</span><span class="me2">sender</span> <span class="kw4">auto</span> sender <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> sender
+</td>
+<td> -
+</td>
+<td> input sender of which the stopped channel is mapped into <code>err</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Returns a sender which completes when the provided <span class="t-c"><span class="mw-geshi cpp source-cpp">sender</span></span> completes and sends values equivalent to those of the provided <span class="t-c"><span class="mw-geshi cpp source-cpp">sender</span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<ul><li> Once <code>ensure_started</code> returns, it is known that the provided <span class="t-c"><span class="mw-geshi cpp source-cpp">sender</span></span> has been connected and start has been called on the resulting operation state. In other words, the work described by the provided <span class="t-c"><span class="mw-geshi cpp source-cpp">sender</span></span> has been submitted for execution on the appropriate execution resources.
+</li></ul>
+<ul><li> If the returned sender is destroyed before <span class="t-lc">execution::connect()</span> is called, or if <span class="t-lc">execution::connect()</span> is called but the returned operation-state is destroyed before <span class="t-lc">execution::start()</span> is called, then a stop-request is sent to the eagerly launched operation and the operation is detached and will run to completion in the background.
+</li></ul>
+<ul><li> In such a case, the operation's result will be discarded when it is eventually complete.
+</li></ul>
+<ul><li> Note that the application will need to make sure that resources are kept alive in the case that the operation detaches (e.g. by holding a <span class="t-lc"><a href="../memory/shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> to those resources).
+</li></ul>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/execution/ensure_started&amp;oldid=176774</code></footer>
+</main>
+</body>
+</html>

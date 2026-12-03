@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::atomic&lt;std::shared_ptr&gt;</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>atomic<small>&lt;std::shared_ptr&gt;</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> <a href="../../atomic/atomic.html"><span class="kw2083">std::<span class="me2">atomic</span></span></a><span class="sy1">&lt;</span><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The partial template specialization of <span class="t-lc"><a href="../../atomic/atomic.html" title="cpp/atomic/atomic">std::atomic</a></span> for <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> allows users to manipulate <code>shared_ptr</code> objects atomically.
+</p><p>If multiple threads of execution access the same <span class="t-lc"><a href="../shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> object without synchronization and any of those accesses uses a non-const member function of <span class="t-lc">shared_ptr</span> then a data race will occur unless all such access is performed through an instance of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../atomic/atomic.html"><span class="kw2083">std::<span class="me2">atomic</span></span></a><span class="sy1">&lt;</span><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&gt;</span></span></span> (or, deprecated as of C++20, through the <a href="atomic.html" title="cpp/memory/shared ptr/atomic">standalone functions</a> for atomic access to <span class="t-lc"><a href="../shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span>).
+</p><p>Associated <code>use_count</code> increments are guaranteed to be part of the atomic operation. Associated <code>use_count</code> decrements are sequenced after the atomic operation, but are not required to be part of it, except for the <code>use_count</code> change when overriding <span class="t-c"><span class="mw-geshi cpp source-cpp">expected</span></span> in a failed CAS. Any associated deletion and deallocation are sequenced after the atomic update step and are not part of the atomic operation.
+</p><p>Note that the control block of a <code>shared_ptr</code> is thread-safe: different non-atomic <span class="t-lc"><a href="../shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> objects can be accessed using mutable operations, such as <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy1">=</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">reset</span></span>, simultaneously by multiple threads, even when these instances are copies, and share the same control block internally.
+</p><p>The type T may be an incomplete type.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<p>All non-specialized <span class="t-lc"><a href="../../atomic/atomic.html" title="cpp/atomic/atomic">std::atomic</a></span> functions are also provided by this specialization, and no additional member functions.
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::atomic"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>atomic</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> atomic<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> atomic<span class="br0">(</span> <a href="../../types/nullptr_t.html"><span class="kw109">std::<span class="me2">nullptr_t</span></span></a> <span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy4">:</span> atomic<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">atomic<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">atomic<span class="br0">(</span> <span class="kw4">const</span> atomic<span class="sy3">&amp;</span> <span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1,2)</span> Initializes the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> to the null value.</div>
+<div class="t-li1"><span class="t-li">3)</span> Initializes the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> to a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">desired</span></span>. As with any <span class="t-lc"><a href="../../atomic/atomic.html" title="cpp/atomic/atomic">std::atomic</a></span> type, initialization is not an atomic operation.</div>
+<div class="t-li1"><span class="t-li">4)</span> Atomic types are not copy/move constructible.
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::operator.3D"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>operator=</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> atomic<span class="sy3">&amp;</span> <span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> operator<span class="sy1">=</span><span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> operator<span class="sy1">=</span><span class="br0">(</span> <a href="../../types/nullptr_t.html"><span class="kw109">std::<span class="me2">nullptr_t</span></span></a> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Atomic types are not copy/move assignable.</div>
+<div class="t-li1"><span class="t-li">2)</span> Value assignment, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">store<span class="br0">(</span>desired<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Resets the atomic shared pointer to null pointer value. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">store<span class="br0">(</span>nullptr<span class="br0">)</span><span class="sy4">;</span></span></span>.
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::is_lock_free"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>is_lock_free</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> is_lock_free<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the atomic operations on all objects of this type are lock-free, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::store"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>store</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> store<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired,<br>
+            <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="sy1">=</span> <a href="../../atomic/memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Atomically replaces the value of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> with the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">desired</span></span> as if by <span class="t-c"><span class="mw-geshi cpp source-cpp">p.<span class="me1">swap</span><span class="br0">(</span>desired<span class="br0">)</span></span></span> where <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>. Memory is ordered according to <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span>. The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span> is <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_consume</a></span>, <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acquire</a></span>, or <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acq_rel</a></span>.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::load"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>load</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> load<span class="br0">(</span> <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="sy1">=</span> <a href="../../atomic/memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a> <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Atomically returns a copy of the underlying shared pointer. Memory is ordered according to <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span>. The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span> is <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_release</a></span> or <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acq_rel</a></span>.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::operator_std::shared_ptr.3CT.3E"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>operator std::shared_ptr&lt;T&gt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">operator <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> load<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::exchange"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>exchange</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> exchange<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired,<br>
+                             <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="sy1">=</span> <a href="../../atomic/memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Atomically replaces the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> with <span class="t-c"><span class="mw-geshi cpp source-cpp">desired</span></span> as if by <span class="t-c"><span class="mw-geshi cpp source-cpp">p.<span class="me1">swap</span><span class="br0">(</span>desired<span class="br0">)</span></span></span> where <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and returns a copy of the value that <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> had immediately before the swap. Memory is ordered according to <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span>. This is an atomic read-modify-write operation.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::compare_exchange_weak.2C_compare_exchange_strong"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>compare_exchange_weak, compare_exchange_strong</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> compare_exchange_strong<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> expected, <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired,<br>
+                              <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> success, <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> failure <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> compare_exchange_weak<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> expected, <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired,<br>
+                            <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> success, <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> failure <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> compare_exchange_strong<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> expected, <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired,<br>
+                              <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="sy1">=</span> <a href="../../atomic/memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> compare_exchange_weak<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> expected, <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> desired,<br>
+                            <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="sy1">=</span> <a href="../../atomic/memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> If the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> stores the same <span class="t-c"><span class="mw-geshi cpp source-cpp">T<span class="sy2">*</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">expected</span></span> and shares ownership with it, or if both underlying and <span class="t-c"><span class="mw-geshi cpp source-cpp">expected</span></span> are empty, assigns from <span class="t-c"><span class="mw-geshi cpp source-cpp">desired</span></span> to the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>, returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, and orders memory according to <span class="t-c"><span class="mw-geshi cpp source-cpp">success</span></span>, otherwise assigns from the underlying <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp">expected</span></span>, returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, and orders memory according to <span class="t-c"><span class="mw-geshi cpp source-cpp">failure</span></span>. The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">failure</span></span> is <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_release</a></span> or <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acq_rel</a></span>. On success, the operation is an atomic read-modify-write operation on <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">expected</span></span> is not accessed after the atomic update. On failure, the operation is an atomic load operation on <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">expected</span></span> is updated with the existing value read from the atomic object. This update to <span class="t-c"><span class="mw-geshi cpp source-cpp">expected</span></span>'s <code>use_count</code> is part of this atomic operation, although the write itself (and any subsequent deallocation/destruction) is not required to be.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but may also fail spuriously.</div>
+<div class="t-li1"><span class="t-li">3)</span> Equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> compare_exchange_strong<span class="br0">(</span>expected, desired, order, fail_order<span class="br0">)</span><span class="sy4">;</span></span></span>, where <code>fail_order</code> is the same as <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span> except that <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acq_rel</a></span> is replaced by <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acquire</a></span> and <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_release</a></span> is replaced by <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_relaxed</a></span>.</div>
+<div class="t-li1"><span class="t-li">4)</span> Equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> compare_exchange_weak<span class="br0">(</span>expected, desired, order, fail_order<span class="br0">)</span><span class="sy4">;</span></span></span>, where <code>fail_order</code> is the same as <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span> except that <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acq_rel</a></span> is replaced by <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acquire</a></span> and <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_release</a></span> is replaced by <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_relaxed</a></span>.
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::wait"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>wait</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> wait<span class="br0">(</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> old,<br>
+           <a href="../../atomic/memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="sy1">=</span> <a href="../../atomic/memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a> <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Performs an atomic waiting operation.
+</p><p>Compares <span class="t-c"><span class="mw-geshi cpp source-cpp">load<span class="br0">(</span>order<span class="br0">)</span></span></span> with <span class="t-c"><span class="mw-geshi cpp source-cpp">old</span></span> and if they are equivalent then blocks until <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is notified by <code>notify_one()</code> or <code>notify_all()</code>. This is repeated until <span class="t-c"><span class="mw-geshi cpp source-cpp">load<span class="br0">(</span>order<span class="br0">)</span></span></span> changes. This function is guaranteed to return only if value has changed, even if underlying implementation unblocks spuriously.
+</p><p>Memory is ordered according to <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span>. The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span> is <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_release</a></span> or <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order_acq_rel</a></span>.
+</p><p>Notes: two <code>shared_ptr</code>s are equivalent if they store the same pointer and either share ownership or are both empty.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::notify_one"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>notify_one</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> notify_one<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Performs an atomic notifying operation.
+</p><p>If there is a thread blocked in atomic waiting operations (i.e. <code>wait()</code>) on <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, then unblocks at least one such thread; otherwise does nothing.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::notify_all"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>notify_all</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> notify_all<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Performs an atomic notifying operation.
+</p><p>Unblocks all threads blocked in atomic waiting operations (i.e. <code>wait()</code>) on <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, if there are any; otherwise does nothing.
+</p>
+</div>
+<h3><span class="mw-headline" id="Member_constants">Member constants</span></h3>
+<p>The only standard <span class="t-lc"><a href="../../atomic/atomic.html" title="cpp/atomic/atomic">std::atomic</a></span> member constant <code>is_always_lock_free</code> is also provided by this specialization.
+</p>
+<div class="t-member">
+<h2> <span class="mw-headline" id="atomic.3Cshared_ptr.3CT.3E.3E::is_always_lock_free"><span style="font-size:0.7em; line-height:130%">atomic&lt;shared_ptr&lt;T&gt;&gt;::</span>is_always_lock_free</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_always_lock_free <span class="sy1">=</span> <span class="coMULTI">/*implementation-defined*/</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_atomic_shared_ptr" title="cpp/feature test"><code>__cpp_lib_atomic_shared_ptr</code></a></td>
+<td><a href="../../compiler_support/20.html#cpp_lib_atomic_shared_ptr_201711L" title="cpp/compiler support/20"><code>201711L</code></a></td>
+<td><span class="t-mark">(C++20)</span></td>
+<td><a href="atomic2.html#top"><code>std::atomic&lt;std::shared_ptr&gt;</code></a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3661</a>
+</td>
+<td>C++20
+</td>
+<td><code>atomic&lt;shared_ptr&lt;T&gt;&gt;</code> was not constant-initializable from <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span>
+</td>
+<td>made constant-initializable
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3893</a>
+</td>
+<td>C++20
+</td>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG3661</a> made <code>atomic&lt;shared_ptr&lt;T&gt;&gt;</code> not assignable from <code>nullptr_t</code>
+</td>
+<td>assignability restored
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../atomic/atomic.html" title="cpp/atomic/atomic"> <span class="t-lines"><span>atomic</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  atomic class template and specializations for bool, integral,<span class="t-rev-inl t-since-cxx20"><span> floating-point,</span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span> and pointer types <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3661</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3893</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/shared_ptr/atomic2&amp;oldid=155417</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: LegacyInputIterator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></strong> is a <a href="Iterator.html" title="cpp/named req/Iterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyIterator</span></a> that can read from the pointed-to element.  <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span>s only guarantee validity for single pass algorithms: once a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> has been incremented, all copies of its previous value may be invalidated.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>X</code>
+</td>
+<td> An input iterator type
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>T</code>
+</td>
+<td> The <a href="../iterator.html#Types_and_writability" title="cpp/iterator">value type</a> of <code>X</code> (i.e. <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span>)
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>R</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">reference</span></span>
+</td></tr>
+
+
+<tr class="t-dsc-hitem">
+<td> Value
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span>
+</td>
+<td> Values of type <code>X</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> X</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>
+</td>
+<td> A value of type <code>X&amp;</code>
+</td></tr>
+
+
+<tr class="t-dsc-hitem">
+<td> Other
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>m</code>
+</td>
+<td> An identifier which possibly denotes a data member or member function
+</td></tr>
+
+</table>
+<p><br>
+<code>X</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span> if all following conditions are satisfied:
+</p>
+<ul><li> <code>X</code> satisfies <a href="Iterator.html" title="cpp/named req/Iterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyIterator</span></a>.
+</li><li> <code>X</code> satisfies <a href="EqualityComparable.html" title="cpp/named req/EqualityComparable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EqualityComparable</span></a>.
+</li><li> The following expressions are well-formed and have the specified semantics:
+</li></ul>
+<table class="wikitable">
+
+<tr>
+<th> Expression
+</th>
+<th>Type
+</th>
+<th colspan="2">Semantics
+</th></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy3">!</span><span class="sy1">=</span> j</span></span>
+</td>
+<td rowspan="2"><table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>a type satisfying <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a></td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>a type modeling <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a></td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+</td>
+<td>Precondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> are in the <a href="InputIterator.html#Equality_domain">domain</a> of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span>.
+</td></tr>
+<tr>
+<td>Effect
+</td>
+<td>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>i <span class="sy1">==</span> j<span class="br0">)</span></span></span>.
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i</span></span>
+</td>
+<td rowspan="2"><code>R</code>, convertible to <code>T</code>
+</td>
+<td>Precondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> is <a href="../iterator.html#Dereferenceability_and_validity" title="cpp/iterator">dereferenceable</a>.
+</td></tr>
+<tr>
+<td>Effect
+</td>
+<td>
+<ul><li> The expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span><span class="sy2">*</span>i, <span class="sy2">*</span>i</span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i</span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> are in the domain of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">==</span> j</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i</span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>j</span></span>.
+</li></ul>
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">i<span class="sy2">-</span><span class="sy1">&gt;</span>m</span></span>
+</td>
+<td rowspan="2">
+</td>
+<td>Precondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> is dereferenceable.
+</td></tr>
+<tr>
+<td>Effect
+</td>
+<td>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="sy2">*</span>i<span class="br0">)</span>.<span class="me1">m</span></span></span>.
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>r</span></span>
+</td>
+<td rowspan="2"><code>X&amp;</code>
+</td>
+<td>Precondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is dereferenceable.
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is dereferenceable or <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is past-the-end.
+</li><li> Any copies of the previous value of <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> are no longer required to be either dereferenceable or to be in the domain of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span>.
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>r<span class="sy2">++</span></span></span>
+</td>
+<td>
+</td>
+<td>Effect
+</td>
+<td>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span><span class="sy2">++</span>r</span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>r<span class="sy2">++</span></span></span>
+</td>
+<td>convertible to <code>T</code>
+</td>
+<td>Effect
+</td>
+<td>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">T x <span class="sy1">=</span> <span class="sy2">*</span>r<span class="sy4">;</span> <span class="sy2">++</span>r<span class="sy4">;</span> <span class="kw1">return</span> x<span class="sy4">;</span></span></span>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Equality_domain">Equality domain</span></h3>
+<p>The term <i>the domain of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span></i> is used in the ordinary mathematical sense to denote the set of values which can be compared using <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span>. This set can change over time.
+</p><p>Each algorithm places additional requirements on the equality domain for the iterator values it uses. These requirements can be inferred from the uses that algorithm makes of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="sy1">=</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>For an input iterator <code>X</code> that is not a <a href="ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>, <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">reference</span></span> does not have to be a reference type: dereferencing an input iterator may return a proxy object or <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span> itself by value (as in the case of <a href="../iterator/istreambuf_iterator.html" title="cpp/iterator/istreambuf iterator"><tt>std::istreambuf_iterator</tt></a>).
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<h3> <span class="mw-headline" id="Concept">Concept</span></h3>
+<p>For the definition of <span class="t-lc"><a href="../iterator/iterator_traits.html" title="cpp/iterator/iterator traits">std::iterator_traits</a></span>, the following exposition-only concept is defined.
+</p>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> I<span class="sy1">&gt;</span><br>
+<p>concept __LegacyInputIterator <span class="sy1">=</span><br>
+__LegacyIterator<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <a href="../concepts/equality_comparable.html"><span class="kw2968">std::<span class="me2">equality_comparable</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> requires<span class="br0">(</span>I i<span class="br0">)</span><br>
+<span class="br0">{</span><br>
+    <span class="kw1">typename</span> <a href="../iterator/incrementable_traits.html"><span class="kw2888">std::<span class="me2">incrementable_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span><span class="sy4">;</span><br>
+    <span class="kw1">typename</span> <a href="../iterator/indirectly_readable_traits.html"><span class="kw2889">std::<span class="me2">indirectly_readable_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span><span class="sy4">;</span><br>
+    <span class="kw1">typename</span> <a href="../types/common_reference.html"><span class="kw2728">std::<span class="me2">common_reference_t</span></span></a><span class="sy1">&lt;</span><a href="../iterator/iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span>,<br>
+                                     <span class="kw1">typename</span> <a href="../iterator/indirectly_readable_traits.html"><span class="kw2889">std::<span class="me2">indirectly_readable_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+    <span class="sy2">*</span>i<span class="sy2">++</span><span class="sy4">;</span><br>
+    <span class="kw1">typename</span> <a href="../types/common_reference.html"><span class="kw2728">std::<span class="me2">common_reference_t</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span><span class="sy2">*</span>i<span class="sy2">++</span><span class="br0">)</span><span class="sy3">&amp;&amp;</span>,<br>
+                                     <span class="kw1">typename</span> <a href="../iterator/indirectly_readable_traits.html"><span class="kw2889">std::<span class="me2">indirectly_readable_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+    requires <a href="../concepts/signed_integral.html"><span class="kw2957">std::<span class="me2">signed_integral</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> <a href="../iterator/incrementable_traits.html"><span class="kw2888">std::<span class="me2">incrementable_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>where the exposition-only concept <code>__LegacyIterator</code> is described in <a href="Iterator.html#Concept" title="cpp/named req/Iterator">LegacyIterator</a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 98</a>
+</td>
+<td>C++98
+</td>
+<td>the return type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i<span class="sy2">++</span></span></span> was required to be <code>T</code>
+</td>
+<td>it can be any type convertible to <code>T</code>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2114</a><br>(<a rel="nofollow" class="external text" href="#source-3">P2167R3</a>)
+</td>
+<td>C++98
+</td>
+<td>convertibility to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> was too weak to<br>reflect the expectation of implementations
+</td>
+<td>requirements strengthened
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/input_iterator.html" title="cpp/iterator/input iterator"> <span class="t-lines"><span>input_iterator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a type is an input iterator, that is, its referenced values can be read and it can be both pre- and post-incremented <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <a href="../iterator.html" title="cpp/iterator"><b>Iterator library</b></a>
+</td>
+<td>  provides definitions for iterators, iterator traits, adaptors, and utility functions
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue98</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2114</code></li><li id="source-3"><code>https://wg21.link/P2167R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/InputIterator&amp;oldid=177457</code></footer>
+</main>
+</body>
+</html>

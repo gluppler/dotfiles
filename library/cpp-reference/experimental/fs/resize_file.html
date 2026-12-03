@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::filesystem::resize_file</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::filesystem::</span>resize_file</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/experimental/filesystem.html" title="cpp/header/experimental/filesystem">&lt;experimental/filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-fs_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> resize_file<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> p, <a href="../../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a> new_size <span class="br0">)</span><span class="sy4">;</span><br>
+<span class="kw4">void</span> resize_file<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> p, <a href="../../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a> new_size, error_code<span class="sy3">&amp;</span> ec <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-fs-ts t-mark-ts">(filesystem TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Changes the size of the regular file named by <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> as if by POSIX <a rel="nofollow" class="external text" href="#source-1">truncate</a>: if the file size was previously larger than <span class="t-c"><span class="mw-geshi cpp source-cpp">new_size</span></span>, the remainder of the file is discarded. If the file was previously smaller than <span class="t-c"><span class="mw-geshi cpp source-cpp">new_size</span></span>, the file size is increased and the new area appears as if zero-filled.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> path to resize
+</td></tr>
+<tr class="t-par">
+<td> new_size
+</td>
+<td> -
+</td>
+<td> size that the file will now have
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+The overload that does not take an <span class="t-c"><span class="mw-geshi cpp source-cpp">error_code<span class="sy3">&amp;</span></span></span> parameter throws <a href="filesystem_error.html" title="cpp/experimental/fs/filesystem error">filesystem_error</a> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> as the first argument and the OS error code as the error code argument. <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../memory/new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a></span></span> may be thrown if memory allocation fails. The overload taking an <span class="t-c"><span class="mw-geshi cpp source-cpp">error_code<span class="sy3">&amp;</span></span></span> parameter sets it to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur. This overload has <div class="t-noexcept-inline"><a href="../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:  <div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span></span></div>  </div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On systems that support sparse files, increasing the file size does not increase the space it occupies on the file system: space allocation takes place only when non-zero bytes are written to the file.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrates the effect of creating a sparse file on the free space.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;experimental/filesystem&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    fs<span class="sy4">::</span><span class="me2">path</span> p <span class="sy1">=</span> fs<span class="sy4">::</span><span class="me2">temp_directory_path</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> <span class="st0">"example.bin"</span><span class="sy4">;</span>
+    <a href="../../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">(</span>p<span class="br0">)</span>.<span class="me1">put</span><span class="br0">(</span><span class="st0">'a'</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"File size:  "</span> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">file_size</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"Free space: "</span> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">space</span><span class="br0">(</span>p<span class="br0">)</span>.<span class="me1">free</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">resize_file</span><span class="br0">(</span>p, <span class="nu0">64</span><span class="sy2">*</span><span class="nu0">1024</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// resize to 64 KB</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"File size:  "</span> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">file_size</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"Free space: "</span> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">space</span><span class="br0">(</span>p<span class="br0">)</span>.<span class="me1">free</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">remove</span><span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">File size:  1
+Free space: 31805444096
+File size:  65536
+Free space: 31805444096</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="file_size.html" title="cpp/experimental/fs/file size"> <span class="t-lines"><span>file_size</span></span></a></div></div>
+</td>
+<td>  returns the size of a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="space.html" title="cpp/experimental/fs/space"> <span class="t-lines"><span>space</span></span></a></div></div>
+</td>
+<td>  determines available free space on the file system <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/truncate.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/fs/resize_file&amp;oldid=158948</code></footer>
+</main>
+</body>
+</html>

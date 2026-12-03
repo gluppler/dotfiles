@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::lexicographical_compare_three_way</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>lexicographical_compare_three_way</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt1, <span class="kw1">class</span> InputIt2, <span class="kw1">class</span> Cmp <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw4">auto</span> lexicographical_compare_three_way<br>
+    <span class="br0">(</span> InputIt1 first1, InputIt1 last1, InputIt2 first2, InputIt2 last2,<br>
+</p>
+      Cmp comp <span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> decltype<span class="br0">(</span>comp<span class="br0">(</span><span class="sy2">*</span>first1, <span class="sy2">*</span>first2<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt1, <span class="kw1">class</span> InputIt2 <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw4">auto</span> lexicographical_compare_three_way<br>
+</p>
+    <span class="br0">(</span> InputIt1 first1, InputIt1 last1, InputIt2 first2, InputIt2 last2 <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Lexicographically compares two ranges <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span><code>)</code></span> and <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first2</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last2</span></span><code>)</code></span> using three-way comparison and produces a result of the strongest applicable comparison category type.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Returns the order between the first non-equivalent pair of elements according to <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span> in both ranges if any, otherwise (if one ranges is equivalent to the prefix of another according to <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span>), returns the order between the length of both ranges.</div>
+<div class="t-li1"><span class="t-li">2)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">lexicographical_compare_three_way</span><span class="br0">(</span></span><br><span class="mw-geshi cpp source-cpp">    first1, last1, first2, last2, <a href="../utility/compare/compare_three_way.html"><span class="kw3194">std::<span class="me2">compare_three_way</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span></div>
+<p>If the return type is not one of the three comparison category types, the program is ill-formed:
+</p>
+<ul><li> <a href="../utility/compare/strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>
+</li><li> <a href="../utility/compare/weak_ordering.html" title="cpp/utility/compare/weak ordering"><tt>std::weak_ordering</tt></a>
+</li><li> <a href="../utility/compare/partial_ordering.html" title="cpp/utility/compare/partial ordering"><tt>std::partial_ordering</tt></a>
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first1, last1
+</td>
+<td> -
+</td>
+<td> the first range of elements to examine
+</td></tr>
+<tr class="t-par">
+<td> first2, last2
+</td>
+<td> -
+</td>
+<td> the second range of elements to examine
+</td></tr>
+<tr class="t-par">
+<td> comp
+</td>
+<td> -
+</td>
+<td> a function object
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>InputIt1, InputIt2</code> must meet the requirements of <a href="../named_req/InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The value of a comparison category type specified above.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Given <span class="mjax" style="display:none">\(\scriptsize N_1\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N<span class="t-su t-su-b">1</span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span></span></span> and <span class="mjax" style="display:none">\(\scriptsize N_2\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N<span class="t-su t-su-b">2</span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first2, last2<span class="br0">)</span></span></span>:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> At most <span class="mjax" style="display:none">\(\scriptsize \min(N_1,N_2)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">min(<span class="t-su t-su-b">1</span>,N<span class="t-su t-su-b">2</span>)</span> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> At most <span class="mjax" style="display:none">\(\scriptsize \min(N_1,N_2)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">min(N<span class="t-su t-su-b">1</span>,N<span class="t-su t-su-b">2</span>)</span> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/compare/compare_three_way.html"><span class="kw3194">std::<span class="me2">compare_three_way</span></span></a><span class="br0">(</span><span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> I1, <span class="kw1">class</span> I2, <span class="kw1">class</span> Cmp<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> lexicographical_compare_three_way<span class="br0">(</span>I1 f1, I1 l1, I2 f2, I2 l2, Cmp comp<span class="br0">)</span>
+    <span class="sy2">-</span><span class="sy1">&gt;</span> decltype<span class="br0">(</span>comp<span class="br0">(</span><span class="sy2">*</span>f1, <span class="sy2">*</span>f2<span class="br0">)</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> ret_t <span class="sy1">=</span> decltype<span class="br0">(</span>comp<span class="br0">(</span><span class="sy2">*</span>f1, <span class="sy2">*</span>f2<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../types/disjunction.html"><span class="kw649">std::<span class="me2">disjunction_v</span></span></a><span class="sy1">&lt;</span>
+                      <a href="../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>ret_t, <a href="../utility/compare/strong_ordering.html"><span class="kw2678">std::<span class="me2">strong_ordering</span></span></a><span class="sy1">&gt;</span>,
+                      <a href="../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>ret_t, <a href="../utility/compare/weak_ordering.html"><span class="kw2680">std::<span class="me2">weak_ordering</span></span></a><span class="sy1">&gt;</span>,
+                      <a href="../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>ret_t, <a href="../utility/compare/partial_ordering.html"><span class="kw2676">std::<span class="me2">partial_ordering</span></span></a><span class="sy1">&gt;&gt;</span>,
+                  <span class="st0">"The return type must be a comparison category type."</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">bool</span> exhaust1 <span class="sy1">=</span> <span class="br0">(</span>f1 <span class="sy1">==</span> l1<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">bool</span> exhaust2 <span class="sy1">=</span> <span class="br0">(</span>f2 <span class="sy1">==</span> l2<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> <span class="sy3">!</span>exhaust1 <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span>exhaust2<span class="sy4">;</span> exhaust1 <span class="sy1">=</span> <span class="br0">(</span><span class="sy2">++</span>f1 <span class="sy1">==</span> l1<span class="br0">)</span>, exhaust2 <span class="sy1">=</span> <span class="br0">(</span><span class="sy2">++</span>f2 <span class="sy1">==</span> l2<span class="br0">)</span><span class="br0">)</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">auto</span> c <span class="sy1">=</span> comp<span class="br0">(</span><span class="sy2">*</span>f1, <span class="sy2">*</span>f2<span class="br0">)</span><span class="sy4">;</span> c <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>
+            <span class="kw1">return</span> c<span class="sy4">;</span>
+
+    <span class="kw1">return</span> <span class="sy3">!</span>exhaust1 <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">strong_ordering</span><span class="sy4">::</span><span class="me2">greater</span><span class="sy4">:</span>
+           <span class="sy3">!</span>exhaust2 <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">strong_ordering</span><span class="sy4">::</span><span class="me2">less</span><span class="sy4">:</span>
+                       std<span class="sy4">::</span><span class="me2">strong_ordering</span><span class="sy4">::</span><span class="me2">equal</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;cctype&gt;</span>
+<span class="co2">#include &lt;compare&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> show_result<span class="br0">(</span><a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> s1, <a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> s2, <a href="../utility/compare/strong_ordering.html"><span class="kw2678">std::<span class="me2">strong_ordering</span></span></a> o<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>s1<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" is "</span><span class="sy4">;</span>
+    <a href="../utility/compare/named_comparison_functions.html"><span class="kw2672">std::<span class="me2">is_lt</span></span></a><span class="br0">(</span>o<span class="br0">)</span> <span class="sy4">?</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"less than "</span><span class="sy4">:</span>
+    <a href="../utility/compare/named_comparison_functions.html"><span class="kw2670">std::<span class="me2">is_gt</span></span></a><span class="br0">(</span>o<span class="br0">)</span> <span class="sy4">?</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"greater than "</span><span class="sy4">:</span>
+                    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"equal to "</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>s2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<a href="../utility/compare/strong_ordering.html"><span class="kw2678">std::<span class="me2">strong_ordering</span></span></a> cmp_icase<span class="br0">(</span><span class="kw4">unsigned</span> <span class="kw4">char</span> x, <span class="kw4">unsigned</span> <span class="kw4">char</span> y<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <a href="../string/byte/toupper.html"><span class="kw3616">std::<span class="me2">toupper</span></span></a><span class="br0">(</span>x<span class="br0">)</span> <span class="sy1">&lt;=&gt;</span> <a href="../string/byte/toupper.html"><span class="kw3616">std::<span class="me2">toupper</span></span></a><span class="br0">(</span>y<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> <span class="br0">[</span>s1, s2<span class="br0">]</span> <span class="sy4">:</span>
+    <span class="br0">{</span>
+        <a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="br0">{</span><span class="st0">"one"</span>sv, <span class="st0">"ONE"</span>sv<span class="br0">}</span>, <span class="br0">{</span><span class="st0">"two"</span>sv, <span class="st0">"four"</span>sv<span class="br0">}</span>, <span class="br0">{</span><span class="st0">"three"</span>sv, <span class="st0">"two"</span>sv<span class="br0">}</span>
+    <span class="br0">}</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">const</span> <span class="kw4">auto</span> res <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">lexicographical_compare_three_way</span><span class="br0">(</span>
+            s1.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, s1.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, s2.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, s2.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, cmp_icase<span class="br0">)</span><span class="sy4">;</span>
+        show_result<span class="br0">(</span>s1, s2, res<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">"one" is equal to "ONE"
+"two" is greater than "four"
+"three" is less than "two"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3410</a>
+</td>
+<td>C++20
+</td>
+<td>extraneous comparisons between iterators were required
+</td>
+<td>such requirement removed
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="lexicographical_compare.html" title="cpp/algorithm/lexicographical compare"> <span class="t-lines"><span>lexicographical_compare</span></span></a></div></div>
+</td>
+<td>  returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if one range is lexicographically less than another <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/compare/compare_three_way.html" title="cpp/utility/compare/compare three way"> <span class="t-lines"><span>compare_three_way</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  constrained function object implementing <span class="t-c"><span class="mw-geshi cpp source-cpp">x <span class="sy1">&lt;=&gt;</span> y</span></span> <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/lexicographical_compare.html" title="cpp/algorithm/ranges/lexicographical compare"> <span class="t-lines"><span>ranges::lexicographical_compare</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if one range is lexicographically less than another<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3410</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/lexicographical_compare_three_way&amp;oldid=170752</code></footer>
+</main>
+</body>
+</html>

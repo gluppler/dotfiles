@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>debug/plan9obj</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>debug/plan9obj</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#ErrNoSymbols">ErrNoSymbols</a></li><li><a href="#File">File</a></li><li><a href="#NewFile">NewFile</a></li><li><a href="#Open">Open</a></li><li><a href="#File.Close">File.Close</a></li><li><a href="#File.Section">File.Section</a></li><li><a href="#File.Symbols">File.Symbols</a></li><li><a href="#FileHeader">FileHeader</a></li><li><a href="#Section">Section</a></li><li><a href="#Section.Data">Section.Data</a></li><li><a href="#Section.Open">Section.Open</a></li><li><a href="#SectionHeader">SectionHeader</a></li><li><a href="#Sym">Sym</a></li></ul></details><pre>package plan9obj // import &quot;debug/plan9obj&quot;
+
+Package plan9obj implements access to Plan 9 a.out object files.
+
+# Security
+
+This package is not designed to be hardened against adversarial inputs,
+and is outside the scope of https://go.dev/security/policy. In particular,
+only basic validation is done when parsing object files. As such, care should
+be taken when parsing untrusted inputs, as parsing malformed files may consume
+significant resources, or cause panics.
+
+CONSTANTS
+
+const (
+	Magic64 = 0x8000 // 64-bit expanded header
+
+	Magic386   = (4*11+0)*11 + 7
+	MagicAMD64 = (4*26+0)*26 + 7 + Magic64
+	MagicARM   = (4*20+0)*20 + 7
+)
+
+VARIABLES
+
+<span id="ErrNoSymbols">var ErrNoSymbols = errors.New(&quot;no symbol section&quot;)</span>
+    ErrNoSymbols is returned by File.Symbols if there is no such section in the
+    File.
+
+
+TYPES
+
+<span id="File">type File struct {</span>
+	FileHeader
+	Sections []*Section
+	// Has unexported fields.
+}
+    A File represents an open Plan 9 a.out file.
+
+<span id="NewFile">func NewFile(r io.ReaderAt) (*File, error)</span>
+    NewFile creates a new File for accessing a Plan 9 binary in an underlying
+    reader. The Plan 9 binary is expected to start at position 0 in the
+    ReaderAt.
+
+<span id="Open">func Open(name string) (*File, error)</span>
+    Open opens the named file using os.Open and prepares it for use as a Plan 9
+    a.out binary.
+
+<span id="File.Close">func (f *File) Close() error</span>
+    Close closes the File. If the File was created using NewFile directly
+    instead of Open, Close has no effect.
+
+<span id="File.Section">func (f *File) Section(name string) *Section</span>
+    Section returns a section with the given name, or nil if no such section
+    exists.
+
+<span id="File.Symbols">func (f *File) Symbols() ([]Sym, error)</span>
+    Symbols returns the symbol table for f.
+
+<span id="FileHeader">type FileHeader struct {</span>
+	Magic       uint32
+	Bss         uint32
+	Entry       uint64
+	PtrSize     int
+	LoadAddress uint64
+	HdrSize     uint64
+}
+    A FileHeader represents a Plan 9 a.out file header.
+
+<span id="Section">type Section struct {</span>
+	SectionHeader
+
+	// Embed ReaderAt for ReadAt method.
+	// Do not embed SectionReader directly
+	// to avoid having Read and Seek.
+	// If a client wants Read and Seek it must use
+	// Open() to avoid fighting over the seek offset
+	// with other clients.
+	io.ReaderAt
+	// Has unexported fields.
+}
+    A Section represents a single section in a Plan 9 a.out file.
+
+<span id="Section.Data">func (s *Section) Data() ([]byte, error)</span>
+    Data reads and returns the contents of the Plan 9 a.out section.
+
+<span id="Section.Open">func (s *Section) Open() io.ReadSeeker</span>
+    Open returns a new ReadSeeker reading the Plan 9 a.out section.
+
+<span id="SectionHeader">type SectionHeader struct {</span>
+	Name   string
+	Size   uint32
+	Offset uint32
+}
+    A SectionHeader represents a single Plan 9 a.out section header. This
+    structure doesn&#x27;t exist on-disk, but eases navigation through the object
+    file.
+
+<span id="Sym">type Sym struct {</span>
+	Value uint64
+	Type  rune
+	Name  string
+}
+    A Symbol represents an entry in a Plan 9 a.out symbol table section.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

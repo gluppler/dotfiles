@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::barrier</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>barrier</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/barrier.html" title="cpp/header/barrier">&lt;barrier&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CompletionFunction <span class="sy1">=</span> <span class="coMULTI">/* see below */</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> barrier<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class template <code>std::barrier</code> provides a thread-coordination mechanism that blocks a group of threads of known size until all threads in that group have reached the barrier. Unlike <span class="t-lc"><a href="latch.html" title="cpp/thread/latch">std::latch</a></span>, barriers are reusable: once a group of arriving threads are unblocked, the barrier can be reused. Unlike <span class="t-lc"><a href="latch.html" title="cpp/thread/latch">std::latch</a></span>, barriers execute a possibly empty callable before unblocking threads.
+</p><p>A barrier object's lifetime consists of one or more phases. Each phase defines a <i>phase synchronization point</i> where waiting threads block. Threads can arrive at the barrier, but defer waiting on the <i>phase synchronization point</i> by calling <a href="barrier/arrive.html" title="cpp/thread/barrier/arrive"><code>arrive</code></a>. Such threads can later block on the <i>phase synchronization point</i> by calling <a href="barrier/wait.html" title="cpp/thread/barrier/wait"><code>wait</code></a>.
+</p><p>A barrier <i>phase</i> consists of the following steps:
+</p>
+<ol><li> The <i>expected count</i> is decremented by each call to <a href="barrier/arrive.html" title="cpp/thread/barrier/arrive"><code>arrive</code></a> or <a href="barrier/arrive_and_drop.html" title="cpp/thread/barrier/arrive and drop"><code>arrive_and_drop</code></a>.
+</li><li> When the expected count reaches zero, the <i>phase completion step</i> is run, meaning that the <a href="barrier.html#Data_members"><code><i>completion</i></code></a> is invoked, and all threads blocked on the phase synchronization point are unblocked. The end of the completion step <a href="../atomic/memory_order.html#Strongly_happens-before" title="cpp/atomic/memory order">strongly happens-before</a> all calls that were unblocked by the completion step return.<br>Exactly once after the expected count reaches zero, a thread executes the completion step during its call to <a href="barrier/arrive.html" title="cpp/thread/barrier/arrive"><code>arrive</code></a>, <a href="barrier/arrive_and_drop.html" title="cpp/thread/barrier/arrive and drop"><code>arrive_and_drop</code></a>, or <a href="barrier/wait.html" title="cpp/thread/barrier/wait"><code>wait</code></a>, except that it is implementation-defined whether the step executes if no thread calls <a href="barrier/wait.html" title="cpp/thread/barrier/wait"><code>wait</code></a>.
+</li><li> When the completion step finishes, the expected count is reset to the value specified at construction less the number of calls to <a href="barrier/arrive_and_drop.html" title="cpp/thread/barrier/arrive and drop"><code>arrive_and_drop</code></a> since, and the next <i>barrier phase</i> begins.
+</li></ol>
+<p>Concurrent invocations of the member functions of <code>barrier</code>, except for the destructor, do not introduce data races.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> CompletionFunction
+</td>
+<td> -
+</td>
+<td> a function object type
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>CompletionFunction</code> must meet the requirements of <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a> and <a href="../named_req/Destructible.html" title="cpp/named req/Destructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Destructible</span></a>. <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_invocable.html"><span class="kw3250">std::<span class="me2">is_nothrow_invocable_v</span></span></a><span class="sy1">&lt;</span>CompletionFunction<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> must be <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</td></tr></table>
+<p>The default template argument of <code>CompletionFunction</code> is an unspecified function object type that additionally meets the requirements of <a href="../named_req/DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a>. Calling an lvalue of it with no arguments has no effects.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Name
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>arrival_token</code>
+</td>
+<td> an unspecified object type meeting requirements of <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>, <a href="../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a> and <a href="../named_req/Destructible.html" title="cpp/named req/Destructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Destructible</span></a>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Data_members">Data members</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-dsc-small"><code>CompletionFunction</code></span> <code><i>completion</i></code>
+</td>
+<td> a completion function object which is called on every phase completion step<br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member object*</span>)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="barrier/barrier.html" title="cpp/thread/barrier/barrier"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a <code>barrier</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="barrier/~barrier.html" title="cpp/thread/barrier/~barrier"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys the <code>barrier</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>operator=</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[deleted]</span></span></span></div></div>
+</td>
+<td>  <code>barrier</code> is not assignable <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="barrier/arrive.html" title="cpp/thread/barrier/arrive"> <span class="t-lines"><span>arrive</span></span></a></div></div>
+</td>
+<td>  arrives at barrier and decrements the expected count <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="barrier/wait.html" title="cpp/thread/barrier/wait"> <span class="t-lines"><span>wait</span></span></a></div></div>
+</td>
+<td>  blocks at the phase synchronization point until its phase completion step is run <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="barrier/arrive_and_wait.html" title="cpp/thread/barrier/arrive and wait"> <span class="t-lines"><span>arrive_and_wait</span></span></a></div></div>
+</td>
+<td>  arrives at barrier and decrements the expected count by one, then blocks until current phase completes <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="barrier/arrive_and_drop.html" title="cpp/thread/barrier/arrive and drop"> <span class="t-lines"><span>arrive_and_drop</span></span></a></div></div>
+</td>
+<td>  decrements both the initial expected count for subsequent phases and the expected count for current phase by one <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Constants"> Constants </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="barrier/max.html" title="cpp/thread/barrier/max"> <span class="t-lines"><span>max</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  the maximum value of expected count supported by the implementation <br> <span class="t-mark">(public static member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable sortable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td rowspan="2"><a href="../feature_test.html#cpp_lib_barrier" title="cpp/feature test"><code>__cpp_lib_barrier</code></a></td>
+<td><a href="../compiler_support/20.html#cpp_lib_barrier_201907L" title="cpp/compiler support/20"><code>201907L</code></a></td>
+<td><span class="t-mark">(C++20)</span></td>
+<td><a href="barrier.html#top"><code>std::barrier</code></a>
+</td></tr>
+<tr>
+<td><a href="../compiler_support/20.html" title="cpp/compiler support/20"><code>202302L</code></a></td>
+<td><span class="t-mark">(C++20)</span><br><span class="t-mark">(DR)</span></td>
+<td>Relaxed guarantees for phase completion
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;barrier&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;syncstream&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> workers <span class="sy1">=</span> <span class="br0">{</span><span class="st0">"Anil"</span>, <span class="st0">"Busara"</span>, <span class="st0">"Carl"</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> on_completion <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="co1">// locking not needed here</span>
+        <span class="kw4">static</span> <span class="kw4">auto</span> phase <span class="sy1">=</span>
+            <span class="st0">"... done<span class="es1">\n</span>"</span>
+            <span class="st0">"Cleaning up...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> phase<span class="sy4">;</span>
+        phase <span class="sy1">=</span> <span class="st0">"... done<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">barrier</span> sync_point<span class="br0">(</span><a href="../iterator/size.html"><span class="kw3163">std::<span class="me2">ssize</span></span></a><span class="br0">(</span>workers<span class="br0">)</span>, on_completion<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> work <span class="sy1">=</span> <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> name<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> product <span class="sy1">=</span> <span class="st0">"  "</span> <span class="sy2">+</span> name <span class="sy2">+</span> <span class="st0">" worked<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <a href="../io/basic_osyncstream.html"><span class="kw2667">std::<span class="me2">osyncstream</span></span></a><span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> product<span class="sy4">;</span>  <span class="co1">// ok, op&lt;&lt; call is atomic</span>
+        sync_point.<span class="me1">arrive_and_wait</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+        product <span class="sy1">=</span> <span class="st0">"  "</span> <span class="sy2">+</span> name <span class="sy2">+</span> <span class="st0">" cleaned<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <a href="../io/basic_osyncstream.html"><span class="kw2667">std::<span class="me2">osyncstream</span></span></a><span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> product<span class="sy4">;</span>
+        sync_point.<span class="me1">arrive_and_wait</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Starting...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><a href="jthread.html"><span class="kw3257">std::<span class="me2">jthread</span></span></a><span class="sy1">&gt;</span> threads<span class="sy4">;</span>
+    threads.<span class="me1">reserve</span><span class="br0">(</span><a href="../iterator/size.html"><span class="kw689">std::<span class="me2">size</span></span></a><span class="br0">(</span>workers<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> <span class="kw4">const</span><span class="sy3">&amp;</span> worker <span class="sy4">:</span> workers<span class="br0">)</span>
+        threads.<span class="me1">emplace_back</span><span class="br0">(</span>work, worker<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Starting...
+  Anil worked
+  Carl worked
+  Busara worked
+... done
+Cleaning up...
+  Busara cleaned
+  Carl cleaned
+  Anil cleaned
+... done</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">P2588R3</a>
+</td>
+<td>C++20
+</td>
+<td>old phase completion guarantees might prevent hardware acceleration
+</td>
+<td>relaxed
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="latch.html" title="cpp/thread/latch"> <span class="t-lines"><span>latch</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  single-use thread barrier <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P2588R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/barrier&amp;oldid=176542</code></footer>
+</main>
+</body>
+</html>

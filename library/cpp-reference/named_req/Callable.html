@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: Callable</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></strong> type is a type for which the <a href="../utility/functional.html" title="cpp/utility/functional"><tt><i>INVOKE</i></tt></a> and <a href="../utility/functional.html" title="cpp/utility/functional"><tt><i>INVOKE&lt;R&gt;</i></tt></a> operations (used by, e.g., <span class="t-lc"><a href="../utility/functional/function.html" title="cpp/utility/functional/function">std::function</a></span>, <span class="t-lc"><a href="../utility/functional/bind.html" title="cpp/utility/functional/bind">std::bind</a></span>, and <span class="t-lc"><a href="../thread/thread/thread.html" title="cpp/thread/thread/thread">std::thread::thread</a></span>) are applicable.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<p><code><i>INVOKE</i></code> can be performed explicitly using the library function <span class="t-lc"><a href="../utility/functional/invoke.html" title="cpp/utility/functional/invoke">std::invoke</a></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+<tr class="t-rev t-since-cxx23"><td>
+<p><code><i>INVOKE&lt;R&gt;</i></code> can be performed explicitly using the library function <a href="../utility/functional/invoke.html" title="cpp/utility/functional/invoke"><tt>std::invoke_r</tt></a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type <code>T</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span> if
+</p><p>Given
+</p>
+<ul><li> <code>f</code>, an object of type <code>T</code>,
+</li><li> <code>ArgTypes</code>, suitable list of argument types,
+</li><li> <code>R</code>, suitable return type.
+</li></ul>
+<p>The following expressions must be valid:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Expression</th>
+<th>Requirements
+</th></tr>
+<tr>
+<td><span class="t-c"><a href="../utility/functional.html" title="cpp/utility/functional"><tt><i>INVOKE&lt;R&gt;</i></tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>f, <a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>ArgTypes<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>...<span class="br0">)</span></span></span>
+</td>
+<td>The expression is well-formed in unevaluated context.
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a href="../language/pointer.html#Pointers_to_data_members" title="cpp/language/pointer">Pointers to data members</a> are <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span>, even though no function calls take place.
+</p>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>In addition, the following standard library facilities accept any <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span> type (not just <a href="FunctionObject.html" title="cpp/named req/FunctionObject"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span></a>):
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/function.html" title="cpp/utility/functional/function"> <span class="t-lines"><span>function</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  copyable wrapper of any copy constructible callable object <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/move_only_function.html" title="cpp/utility/functional/move only function"> <span class="t-lines"><span>move_only_function</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  move-only wrapper of any callable object that supports qualifiers in a given call signature <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/copyable_function.html" title="cpp/utility/functional/copyable function"> <span class="t-lines"><span>copyable_function</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  copyable wrapper of any copy constructible callable object that supports qualifiers in a given call signature <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/function_ref.html" title="cpp/utility/functional/function ref"> <span class="t-lines"><span>function_ref</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  non-owning wrapper of any callable object <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/bind.html" title="cpp/utility/functional/bind"> <span class="t-lines"><span>bind</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  binds one or more arguments to a function object <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/bind_front.html" title="cpp/utility/functional/bind front"> <span class="t-lines"><span>bind_front</span><span>bind_back</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  bind a variable number of arguments, in order, to a function object <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/reference_wrapper.html" title="cpp/utility/functional/reference wrapper"> <span class="t-lines"><span>reference_wrapper</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  <a href="CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a> and <a href="CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a> reference wrapper <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/result_of.html" title="cpp/types/result of"> <span class="t-lines"><span>result_of</span><span></span><span>invoke_result</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  deduces the result type of invoking a callable object with a set of arguments <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/thread.html" title="cpp/thread/thread"> <span class="t-lines"><span>thread</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  manages a separate thread <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/jthread.html" title="cpp/thread/jthread"> <span class="t-lines"><span>jthread</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  <span class="t-lc"><a href="../thread/thread.html" title="cpp/thread/thread">std::thread</a></span> with support for auto-joining and cancellation <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/call_once.html" title="cpp/thread/call once"> <span class="t-lines"><span>call_once</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  invokes a function only once even if called from multiple threads <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/async.html" title="cpp/thread/async"> <span class="t-lines"><span>async</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  runs a function asynchronously (potentially in a new thread) and returns a <span class="t-lc"><a href="../thread/future.html" title="cpp/thread/future">std::future</a></span> that will hold the result <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/packaged_task.html" title="cpp/thread/packaged task"> <span class="t-lines"><span>packaged_task</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  packages a function to store its return value for asynchronous retrieval <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/is_invocable.html" title="cpp/types/is invocable"> <span class="t-lines"><span>is_invocable</span><span>is_invocable_r</span><span>is_nothrow_invocable</span><span>is_nothrow_invocable_r</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>   checks if a type can be invoked (as if by <span class="t-lc"><a href="../utility/functional/invoke.html" title="cpp/utility/functional/invoke">std::invoke</a></span>) with the given argument types  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../concepts/invocable.html" title="cpp/concepts/invocable"> <span class="t-lines"><span>invocable</span><span>regular_invocable</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a callable type can be invoked with a given set of argument types <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/invoke.html" title="cpp/utility/functional/invoke"> <span class="t-lines"><span>invoke</span><span>invoke_r</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  invokes any <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></strong> object with given arguments <span class="t-rev-inl t-since-cxx23"><span>and possibility to specify return type</span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span> <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/Callable&amp;oldid=173956</code></footer>
+</main>
+</body>
+</html>

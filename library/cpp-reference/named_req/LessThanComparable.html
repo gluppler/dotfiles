@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: LessThanComparable</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LessThanComparable</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>The type must work with <code><b>&lt;</b></code> operator and the result should have standard semantics.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type <code>T</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LessThanComparable</span> if given expressions <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> of type <code>T</code><span class="t-rev-inl t-since-cxx11"><span> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, the following expression is valid and has its specified effects:
+</p>
+<table class="wikitable">
+
+<tr>
+<th> Expression
+</th>
+<th>Type
+</th>
+<th>Effects
+</th></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span>
+</td>
+<td>meets <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a><br><span class="t-mark-rev t-until-cxx20">(until C++20)</span>
+</td>
+<td rowspan="2">Establishes <a href="#source-1" class="extiw" title="enwiki:strict weak ordering">strict weak ordering</a> relation with the following properties:
+<ul><li> For all <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>a <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span> yields <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>b <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">&lt;</span> c</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> c</span></span>.
+</li><li> Defining <span class="t-c"><span class="mw-geshi cpp source-cpp">equiv<span class="br0">(</span>a, b<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>a <span class="sy1">&lt;</span> b<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span><span class="br0">(</span>b <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span>, if <span class="t-c"><span class="mw-geshi cpp source-cpp">equiv<span class="br0">(</span>a, b<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">equiv<span class="br0">(</span>b, c<span class="br0">)</span></span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">equiv<span class="br0">(</span>a, c<span class="br0">)</span></span></span>.
+</li></ul>
+</td></tr>
+<tr>
+<td>models <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a><br><span class="t-mark-rev t-since-cxx20">(since C++20)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>To satisfy this requirement, types that do not have built-in <a href="../language/operator_comparison.html" title="cpp/language/operator comparison">comparison operators</a> have to provide a <a href="../language/operators.html#Comparison_operators" title="cpp/language/operators">user-defined <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;</span></span></a>.
+</p><p>For the types that are both <a href="EqualityComparable.html" title="cpp/named req/EqualityComparable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EqualityComparable</span></a> and <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LessThanComparable</span>, the C++ standard library makes a distinction between
+</p>
+<ul><li> <i>Equality</i>, which is the value of the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span> and
+</li><li> <i>Equivalence</i>, which is the value of the expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>a <span class="sy1">&lt;</span> b<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span><span class="br0">(</span>b <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2114</a><br>(<a rel="nofollow" class="external text" href="#source-3">P2167R3</a>)
+</td>
+<td>C++98
+</td>
+<td>convertibility to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> was too weak to reflect the expectation of implementations
+</td>
+<td>requirements strengthened
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-named-req-div"><div><a href="Compare.html" title="cpp/named req/Compare"><span class="t-lines"><span>Compare</span></span></a></div></div>
+</td>
+<td> a <a href="BinaryPredicate.html" title="cpp/named req/BinaryPredicate"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BinaryPredicate</span></a> that establishes an ordering relation<br><span class="t-mark">(named requirement)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../concepts/strict_weak_order.html" title="cpp/concepts/strict weak order"> <span class="t-lines"><span>strict_weak_order</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a <a href="../concepts/relation.html" title="cpp/concepts/relation"><code>relation</code></a> imposes a strict weak ordering <br> <span class="t-mark">(concept)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/strict_weak_ordering</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2114</code></li><li id="source-3"><code>https://wg21.link/P2167R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/LessThanComparable&amp;oldid=175929</code></footer>
+</main>
+</body>
+</html>

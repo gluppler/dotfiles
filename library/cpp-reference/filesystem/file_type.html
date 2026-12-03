@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::file_type</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>file_type</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw2">enum</span> <span class="kw1">class</span> file_type <span class="br0">{</span><br>
+<p>    none <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    not_found <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    regular <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    directory <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    symlink <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    block <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    character <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    fifo <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    socket <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    unknown <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    <span class="coMULTI">/* implementation-defined */</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>file_type</code> defines constants that indicate a type of a file or directory a path refers to. The value of the enumerators are distinct.
+</p>
+<h3><span class="mw-headline" id="Constants">Constants</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Constant
+</td>
+<td>  Meaning
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>none</code>
+</td>
+<td>  indicates that the file status has not been evaluated yet, or an error occurred when evaluating it
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>not_found</code>
+</td>
+<td>  indicates that the file was not found (this is not considered an error)
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>regular</code>
+</td>
+<td>  a regular file
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>directory</code>
+</td>
+<td>  a directory
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>symlink</code>
+</td>
+<td>  a symbolic link
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>block</code>
+</td>
+<td>  a block special file
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>character</code>
+</td>
+<td>  a character special file
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>fifo</code>
+</td>
+<td>  a FIFO (also known as pipe) file
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>socket</code>
+</td>
+<td>  a socket file
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  implementation-defined
+</td>
+<td>  an additional implementation-defined constant for each additional file type supported by the implementation  (e.g. MSVC STL defines <span class="t-c"><span class="mw-geshi cpp source-cpp">junction</span></span> for <a rel="nofollow" class="external text" href="#source-1">NTFS junctions</a>)
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>unknown</code>
+</td>
+<td>  the file exists but its type could not be determined
+</td></tr>
+
+
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sys/socket.h&gt;</span>
+<span class="co2">#include &lt;sys/stat.h&gt;</span>
+<span class="co2">#include &lt;sys/un.h&gt;</span>
+<span class="co2">#include &lt;unistd.h&gt;</span>
+
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> demo_status<span class="br0">(</span><span class="kw4">const</span> fs<span class="sy4">::</span><span class="me2">path</span><span class="sy3">&amp;</span> p, fs<span class="sy4">::</span><span class="me2">file_status</span> s<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> p<span class="sy4">;</span>
+    <span class="kw1">switch</span> <span class="br0">(</span>s.<span class="me1">type</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">none</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" has `not-evaluated-yet` type"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">not_found</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" does not exist"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">regular</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is a regular file"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">directory</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is a directory"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">symlink</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is a symlink"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">block</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is a block device"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">character</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is a character device"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">fifo</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is a named IPC pipe"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">socket</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is a named IPC socket"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">case</span> fs<span class="sy4">::</span><span class="me2">file_type</span><span class="sy4">::</span><span class="me2">unknown</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" has `unknown` type"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="kw1">default</span><span class="sy4">:</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" has `implementation-defined` type"</span><span class="sy4">;</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// create files of different kinds</span>
+    fs<span class="sy4">::</span><span class="me2">create_directory</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">create_directory</span><span class="br0">(</span><span class="st0">"sandbox/dir"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">{</span><span class="st0">"sandbox/file"</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// create regular file</span>
+    fs<span class="sy4">::</span><span class="me2">create_symlink</span><span class="br0">(</span><span class="st0">"file"</span>, <span class="st0">"sandbox/symlink"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    mkfifo<span class="br0">(</span><span class="st0">"sandbox/pipe"</span>, <span class="nu8">0644</span><span class="br0">)</span><span class="sy4">;</span>
+    sockaddr_un addr<span class="sy4">;</span>
+    addr.<span class="me1">sun_family</span> <span class="sy1">=</span> AF_UNIX<span class="sy4">;</span>
+    <a href="../string/byte/strcpy.html"><span class="kw1148">std::<span class="me2">strcpy</span></span></a><span class="br0">(</span>addr.<span class="me1">sun_path</span>, <span class="st0">"sandbox/sock"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">int</span> fd <span class="sy1">=</span> socket<span class="br0">(</span>PF_UNIX, SOCK_STREAM, <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    bind<span class="br0">(</span>fd, <span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span>sockaddr<span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>addr<span class="br0">)</span>, sizeof addr<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// demo different status accessors</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> it<span class="br0">{</span>fs<span class="sy4">::</span><span class="me2">directory_iterator</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span> it <span class="sy3">!</span><span class="sy1">=</span> fs<span class="sy4">::</span><span class="me2">directory_iterator</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>it<span class="br0">)</span>
+        demo_status<span class="br0">(</span><span class="sy2">*</span>it, it<span class="sy2">-</span><span class="sy1">&gt;</span>symlink_status<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// use cached status from directory entry</span>
+    demo_status<span class="br0">(</span><span class="st0">"/dev/null"</span>, fs<span class="sy4">::</span><span class="me2">status</span><span class="br0">(</span><span class="st0">"/dev/null"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// direct calls to status</span>
+    demo_status<span class="br0">(</span><span class="st0">"/dev/sda"</span>, fs<span class="sy4">::</span><span class="me2">status</span><span class="br0">(</span><span class="st0">"/dev/sda"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    demo_status<span class="br0">(</span><span class="st0">"sandbox/no"</span>, fs<span class="sy4">::</span><span class="me2">status</span><span class="br0">(</span><span class="st0">"/sandbox/no"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// cleanup (prefer std::unique_ptr-based custom deleters)</span>
+    close<span class="br0">(</span>fd<span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">remove_all</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">"sandbox/file" is a regular file
+"sandbox/dir" is a directory
+"sandbox/pipe" is a named IPC pipe
+"sandbox/sock" is a named IPC socket
+"sandbox/symlink" is a symlink
+"/dev/null" is a character device
+"/dev/sda" is a block device
+"sandbox/no" does not exist</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="file_status.html" title="cpp/filesystem/file status"> <span class="t-lines"><span>file_status</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  represents file type and permissions <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_block_file.html" title="cpp/filesystem/is block file"> <span class="t-lines"><span>is_block_file</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to block device <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_character_file.html" title="cpp/filesystem/is character file"> <span class="t-lines"><span>is_character_file</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to a character device <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_directory.html" title="cpp/filesystem/is directory"> <span class="t-lines"><span>is_directory</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to a directory <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_fifo.html" title="cpp/filesystem/is fifo"> <span class="t-lines"><span>is_fifo</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to a named pipe <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_other.html" title="cpp/filesystem/is other"> <span class="t-lines"><span>is_other</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the argument refers to an <i>other</i> file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_socket.html" title="cpp/filesystem/is socket"> <span class="t-lines"><span>is_socket</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the argument refers to a named IPC socket <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_symlink.html" title="cpp/filesystem/is symlink"> <span class="t-lines"><span>is_symlink</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the argument refers to a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="directory_entry/is_regular_file.html" title="cpp/filesystem/directory entry/is regular file"> <span class="t-lines"><span>is_regular_file</span></span></a></div></div>
+</td>
+<td>  checks whether the directory entry refers to a regular file <br> <span class="t-mark">(public member function of <code>std::filesystem::directory_entry</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://docs.microsoft.com/en-us/sysinternals/downloads/junction</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/file_type&amp;oldid=136185</code></footer>
+</main>
+</body>
+</html>

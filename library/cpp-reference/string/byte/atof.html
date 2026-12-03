@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::atof</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>atof</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">double</span> atof<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Interprets a floating point value in a byte string pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>.
+</p><p>Function discards any whitespace characters (as determined by <span class="t-lc">std::isspace</span>) until first non-whitespace character is found. Then it takes as many characters as possible to form a valid floating-point representation and converts them to a floating-point value. The valid floating-point value can be one of the following:
+</p>
+<ul><li>decimal floating-point expression. It consists of the following parts:
+</li></ul>
+<dl><dd><ul><li> <span class="t-mark">(optional)</span> plus or minus sign
+</li><li> nonempty sequence of decimal digits optionally containing decimal-point character (as determined by the current C <a href="../../locale/setlocale.html" title="cpp/locale/setlocale">locale</a>) (defines significand)
+</li><li> <span class="t-mark">(optional)</span> <code><b>e</b></code> or <code><b>E</b></code> followed with optional minus or plus sign and nonempty sequence of decimal digits (defines exponent to base 10)
+</li></ul>
+</dd></dl>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li>hexadecimal floating-point expression. It consists of the following parts:
+</li></ul>
+<dl><dd><ul><li> <span class="t-mark">(optional)</span> plus or minus sign
+</li><li> <code><b>0x</b></code> or <code><b>0X</b></code>
+</li><li> nonempty sequence of hexadecimal digits optionally containing a decimal-point character (as determined by the current C <a href="../../locale/setlocale.html" title="cpp/locale/setlocale">locale</a>) (defines significand)
+</li><li> <span class="t-mark">(optional)</span> <code><b>p</b></code> or <code><b>P</b></code> followed with optional minus or plus sign and nonempty sequence of decimal digits (defines exponent to base 2)
+</li></ul>
+</dd></dl>
+<ul><li> infinity expression. It consists of the following parts:
+</li></ul>
+<dl><dd><ul><li> <span class="t-mark">(optional)</span> plus or minus sign
+</li><li> <code><b>INF</b></code> or <code><b>INFINITY</b></code> ignoring case
+</li></ul>
+</dd></dl>
+<ul><li> not-a-number expression. It consists of the following parts:
+</li></ul>
+<dl><dd><ul><li> <span class="t-mark">(optional)</span> plus or minus sign
+</li><li> <code><b>NAN</b></code> or <code><b>NAN(</b></code><i>char_sequence</i><code><b>)</b></code> ignoring case of the <code><b>NAN</b></code> part. <i>char_sequence</i> can only contain digits, Latin letters, and underscores. The result is a quiet NaN floating-point value.
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<ul><li> any other expression that may be accepted by the currently installed C <a href="../../locale/setlocale.html" title="cpp/locale/setlocale">locale</a>
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated byte string to be interpreted
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span></span> value corresponding to the contents of <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> on success. If the converted value falls out of range of the return type, the return value is undefined. If no conversion can be performed, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu16">0.0</span></span></span> is returned.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">atof</span><span class="br0">(</span><span class="st0">"0.0000000123"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">atof</span><span class="br0">(</span><span class="st0">"0.012"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">atof</span><span class="br0">(</span><span class="st0">"15e16"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">atof</span><span class="br0">(</span><span class="st0">"-0x1afp-2"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">atof</span><span class="br0">(</span><span class="st0">"inF"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">atof</span><span class="br0">(</span><span class="st0">"Nan"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">atof</span><span class="br0">(</span><span class="st0">"invalid"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1.23e-08
+0.012
+1.5e+17
+-107.75
+inf
+nan
+0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/stof.html" title="cpp/string/basic string/stof"> <span class="t-lines"><span>stof</span><span>stod</span><span>stold</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a string to a floating point value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strtof.html" title="cpp/string/byte/strtof"> <span class="t-lines"><span>strtof</span><span>strtod</span><span>strtold</span></span></a></div></div>
+</td>
+<td>  converts a byte string to a floating-point value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../utility/from_chars.html" title="cpp/utility/from chars"> <span class="t-lines"><span>from_chars</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  converts a character sequence to an integer or floating-point value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="atoi.html" title="cpp/string/byte/atoi"> <span class="t-lines"><span>atoi</span><span>atol</span><span>atoll</span></span></a></div><div><span class="t-lines"><span></span><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a byte string to an integer value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/byte/atof.html" title="c/string/byte/atof">C documentation</a></span> for <span class="t-dsc-see-tt"><span>atof</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/byte/atof&amp;oldid=152809</code></footer>
+</main>
+</body>
+</html>

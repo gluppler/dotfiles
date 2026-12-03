@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::common_type&lt;tuple-like&gt;</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>common_type<small>&lt;<i>tuple-like</i>&gt;</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/tuple.html" title="cpp/header/tuple">&lt;tuple&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> tuple<span class="sy2">-</span>like TTuple, tuple<span class="sy2">-</span>like UTuple <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* see below */</span><br>
+</p>
+<span class="kw1">struct</span> common_type<span class="sy1">&lt;</span>TTuple, UTuple<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The common type of two <a href="tuple-like.html" title="cpp/utility/tuple/tuple-like"><code><i>tuple-like</i></code></a> types is a <span class="t-lc"><a href="../tuple.html" title="cpp/utility/tuple">std::tuple</a></span> consists of the common types of all corresponding element type pairs of both types.
+</p><p>Given
+</p>
+<ul><li> <code>TTypes</code> as the pack formed by the sequence of <span class="mw-geshi cpp source-cpp"><a href="../tuple_element.html"><span class="kw1108">std::<span class="me2">tuple_element_t</span></span></a><span class="sy1">&lt;</span>i, TTuple<span class="sy1">&gt;</span></span> for every integer <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../tuple_size.html"><span class="kw1110">std::<span class="me2">tuple_size_v</span></span></a><span class="sy1">&lt;</span>TTuple<span class="sy1">&gt;</span></span></span><code>)</code></span>, and
+</li><li> <code>UTypes</code> as the pack formed by the sequence of <span class="mw-geshi cpp source-cpp"><a href="../tuple_element.html"><span class="kw1108">std::<span class="me2">tuple_element_t</span></span></a><span class="sy1">&lt;</span>i, UTuple<span class="sy1">&gt;</span></span> for every integer <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../tuple_size.html"><span class="kw1110">std::<span class="me2">tuple_size_v</span></span></a><span class="sy1">&lt;</span>UTuple<span class="sy1">&gt;</span></span></span><code>)</code></span>,
+</li></ul>
+<p>the following constraints need to be satisfied:
+</p>
+<ul><li> <code>TTuple</code> or <code>UTuple</code> is a <span class="t-lc"><a href="../tuple.html" title="cpp/utility/tuple">std::tuple</a></span> specialization.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>TTuple, <a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>TTuple<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>UTuple, <a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>UTuple<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../tuple_size.html"><span class="kw1110">std::<span class="me2">tuple_size_v</span></span></a><span class="sy1">&lt;</span>TTuple<span class="sy1">&gt;</span></span></span> equals <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../tuple_size.html"><span class="kw1110">std::<span class="me2">tuple_size_v</span></span></a><span class="sy1">&lt;</span>UTuple<span class="sy1">&gt;</span></span></span> (<code>TTuple</code> and <code>UTuple</code> have the same number of elements).
+</li><li> <span class="mw-geshi cpp source-cpp"><a href="../tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span><a href="../../types/common_type.html"><span class="kw641">std::<span class="me2">common_type_t</span></span></a><span class="sy1">&lt;</span>TTypes, UTypes<span class="sy1">&gt;</span>...<span class="sy1">&gt;</span></span> denotes a type.
+</li></ul>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>type</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span><a href="../../types/common_type.html"><span class="kw641">std::<span class="me2">common_type_t</span></span></a><span class="sy1">&lt;</span>TTypes, UTypes<span class="sy1">&gt;</span>...<span class="sy1">&gt;</span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../types/common_type.html" title="cpp/types/common type"> <span class="t-lines"><span>common_type</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   determines the common type of a group of types  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../pair/common_type.html" title="cpp/utility/pair/common type"> <span class="t-lines"><span>std::common_type<span class="t-dsc-small">&lt;std::pair&gt;</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  determines the common type of two <code>pair</code>s <br> <span class="t-mark">(class template specialization)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/tuple/common_type&amp;oldid=151996</code></footer>
+</main>
+</body>
+</html>

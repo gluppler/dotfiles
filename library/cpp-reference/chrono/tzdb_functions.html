@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::get_tzdb_list, std::chrono::get_tzdb, std::chrono::remote_version, std::chrono::reload_tzdb</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::</span>get_tzdb_list, <span style="font-size:0.7em; line-height:130%">std::chrono::</span>get_tzdb, <span style="font-size:0.7em; line-height:130%">std::chrono::</span>remote_version, <span style="font-size:0.7em; line-height:130%">std::chrono::</span>reload_tzdb</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="tzdb_list.html"><span class="kw2591">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">tzdb_list</span></span></a><span class="sy3">&amp;</span> get_tzdb_list<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="tzdb.html"><span class="kw2590">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">tzdb</span></span></a><span class="sy3">&amp;</span> get_tzdb<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> remote_version<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="tzdb.html"><span class="kw2590">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">tzdb</span></span></a><span class="sy3">&amp;</span> reload_tzdb<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>These functions provide access to the program-wide time zone database.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Returns a reference to the global <span class="t-lc">std::chrono::tzdb_list</span> singleton. If this is the first access to the database, initialize the database. After the initialization, the database will hold a single initialized <span class="t-lc">std::chrono::tzdb</span> object. This function is thread-safe: concurrent calls to this function from multiple threads do not introduce a data race.</div>
+<div class="t-li1"><span class="t-li">2)</span> Returns a reference to the first <span class="t-lc">std::chrono::tzdb</span> object held by the <code>tzdb_list</code> singleton. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">get_tzdb_list</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">front</span><span class="br0">(</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Returns a string containing the latest remote database version.</div>
+<div class="t-li1"><span class="t-li">4)</span> If <span class="t-c"><span class="mw-geshi cpp source-cpp">remote_version<span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> get_tzdb<span class="br0">(</span><span class="br0">)</span>.<span class="me1">version</span></span></span>, pushes a new <code>tzdb</code> object representing the remote database to the front of the <code>tzdb_list</code> singleton referenced by <code>get_tzdb_list()</code>. Otherwise there are no effects. No references, pointers or iterators are invalidated. Calling this function concurrently with <span class="t-c"><span class="mw-geshi cpp source-cpp">get_tzdb_list<span class="br0">(</span><span class="br0">)</span>.<span class="me1">front</span><span class="br0">(</span><span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">get_tzdb_list<span class="br0">(</span><span class="br0">)</span>.<span class="me1">erase_after</span><span class="br0">(</span><span class="br0">)</span></span></span>  does not introduce a data race.</div>
+<h3><span class="mw-headline" id="Exceptions"> Exceptions </span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-lc"><a href="../error/runtime_error.html" title="cpp/error/runtime error">std::runtime_error</a></span> if for any reason a reference to a <code>tzdb_list</code> containing one or more valid <code>tzdb</code> cannot be returned.</div>
+<h3><span class="mw-headline" id="Return_value"> Return value </span></h3>
+<div class="t-li1"><span class="t-li">1)</span> A reference to the global <span class="t-lc">std::chrono::tzdb_list</span> singleton.</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">get_tzdb_list</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">front</span><span class="br0">(</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> A string containing the latest remote database version.</div>
+<div class="t-li1"><span class="t-li">4)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">get_tzdb_list</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">front</span><span class="br0">(</span><span class="br0">)</span></span></span> (after any update made by this function).</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/tzdb_functions&amp;oldid=146347</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::erase, std::erase_if(std::inplace_vector)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>erase, <span style="font-size:0.7em; line-height:130%">std::</span>erase_if<span style="font-size:0.7em; line-height:130%">(std::inplace_vector)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/inplace_vector.html" title="cpp/header/inplace vector">&lt;inplace_vector&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N, <span class="kw1">class</span> U <span class="sy1">=</span> T <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">typename</span> <a href="../inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a><span class="sy1">&lt;</span>T, N<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">size_type</span><br>
+</p>
+    erase<span class="br0">(</span> <a href="../inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a><span class="sy1">&lt;</span>T, N<span class="sy1">&gt;</span><span class="sy3">&amp;</span> c, <span class="kw4">const</span> U<span class="sy3">&amp;</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N, <span class="kw1">class</span> Pred <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">typename</span> <a href="../inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a><span class="sy1">&lt;</span>T, N<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">size_type</span><br>
+</p>
+    erase_if<span class="br0">(</span> <a href="../inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a><span class="sy1">&lt;</span>T, N<span class="sy1">&gt;</span><span class="sy3">&amp;</span> c, Pred pred <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Erases all elements that compare equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span> from the container. Equivalent to
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">auto</span> it <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">remove</span><span class="br0">(</span>c.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, c.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, value<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw4">auto</span> r <span class="sy1">=</span> <a href="../../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>it, c.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+c.<span class="me1">erase</span><span class="br0">(</span>it, c.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">return</span> r<span class="sy4">;</span></pre></div></div></div>
+<div class="t-li1"><span class="t-li">2)</span> Erases all elements that satisfy the predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">pred</span></span> from the container. Equivalent to
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">auto</span> it <span class="sy1">=</span> <a href="../../algorithm/remove.html"><span class="kw1604">std::<span class="me2">remove_if</span></span></a><span class="br0">(</span>c.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, c.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, pred<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw4">auto</span> r <span class="sy1">=</span> <a href="../../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>it, c.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+c.<span class="me1">erase</span><span class="br0">(</span>it, c.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">return</span> r<span class="sy4">;</span></pre></div></div></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> c
+</td>
+<td> -
+</td>
+<td> container from which to erase
+</td></tr>
+<tr class="t-par">
+<td> value
+</td>
+<td> -
+</td>
+<td> value to be removed
+</td></tr>
+<tr class="t-par">
+<td>  pred
+</td>
+<td> -
+</td>
+<td>  unary predicate which returns ​<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the element should be erased. <br>
+<p>The expression <span class="t-c"><span class="mw-geshi cpp source-cpp">pred<span class="br0">(</span>v<span class="br0">)</span></span></span> must be convertible to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span> for every argument <code>v</code> of type (possibly const) <code>T</code>, regardless of <a href="../../language/value_category.html" title="cpp/language/value category">value category</a>, and must not modify <code>v</code>. Thus, a parameter type of <span class="t-c"><span class="mw-geshi cpp source-cpp">T<span class="sy3">&amp;</span></span></span>is not allowed<span class="t-rev-inl t-since-cxx11"><span>, nor is <span class="t-c"><span class="mw-geshi cpp source-cpp">T</span></span> unless for <code>T</code> a move is equivalent to a copy</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.
+​
+</p>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The number of erased elements.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;complex&gt;</span>
+<span class="co2">#include &lt;inplace_vector&gt;</span>
+<span class="co2">#include &lt;numeric&gt;</span>
+<span class="co2">#include &lt;print&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="nu0">10</span><span class="sy1">&gt;</span> v<span class="br0">(</span><span class="nu0">10</span>, <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><a href="../../algorithm/ranges/iota.html"><span class="kw3667">ranges::<span class="me2">iota</span></span></a><span class="br0">(</span>v, <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"Initially, v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> erased <span class="sy1">=</span> <a href="../vector/erase2.html"><span class="kw3236">std::<span class="me2">erase</span></span></a><span class="br0">(</span>v, <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"After erase(v, 3), v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>erased <span class="sy1">==</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+
+    erased <span class="sy1">=</span> <a href="../vector/erase2.html"><span class="kw3237">std::<span class="me2">erase_if</span></span></a><span class="br0">(</span>v, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> x <span class="sy2">%</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"After erasing all even numbers, v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"Erased even numbers: {}"</span>, erased<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a><span class="sy1">&lt;</span><a href="../../numeric/complex.html"><span class="kw1480">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;&gt;</span> nums<span class="br0">{</span><span class="br0">{</span><span class="nu0">2</span>, <span class="nu0">2</span><span class="br0">}</span>, <span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">2</span><span class="br0">}</span>, <span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">8</span><span class="br0">}</span>, <span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">2</span><span class="br0">}</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../vector/erase2.html"><span class="kw3236">std::<span class="me2">erase</span></span></a><span class="br0">(</span>nums, <span class="br0">{</span><span class="nu0">4</span>, <span class="nu0">2</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// since U = T, the value type can be ommited</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"After erase {4, 2}, nums = {}"</span>, nums<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Initially, v = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+After erase(v, 3), v = [0, 1, 2, 4, 5, 6, 7, 8, 9]
+After erasing all even numbers, v = [1, 5, 7, 9]
+Erased even numbers: 5
+After erase {4, 2}, nums = [(2,2), (4,8)]</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../algorithm/remove.html" title="cpp/algorithm/remove"> <span class="t-lines"><span>remove</span><span>remove_if</span></span></a></div></div>
+</td>
+<td>  removes elements satisfying specific criteria <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../../algorithm/ranges/remove.html" title="cpp/algorithm/ranges/remove"> <span class="t-lines"><span>ranges::remove</span><span>ranges::remove_if</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> removes elements satisfying specific criteria<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/inplace_vector/erase2&amp;oldid=175548</code></footer>
+</main>
+</body>
+</html>

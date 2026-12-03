@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>reflect</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>reflect</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#interface">interface</a></li><li><a href="#Ptr">Ptr</a></li><li><a href="#Copy">Copy</a></li><li><a href="#DeepEqual">DeepEqual</a></li><li><a href="#Select">Select</a></li><li><a href="#Swapper">Swapper</a></li><li><a href="#TypeAssert">TypeAssert</a></li><li><a href="#ChanDir">ChanDir</a></li><li><a href="#ChanDir.String">ChanDir.String</a></li><li><a href="#Kind">Kind</a></li><li><a href="#Kind.String">Kind.String</a></li><li><a href="#MapIter">MapIter</a></li><li><a href="#MapIter.Key">MapIter.Key</a></li><li><a href="#MapIter.Next">MapIter.Next</a></li><li><a href="#MapIter.Reset">MapIter.Reset</a></li><li><a href="#MapIter.Value">MapIter.Value</a></li><li><a href="#Method">Method</a></li><li><a href="#Method.IsExported">Method.IsExported</a></li><li><a href="#SelectCase">SelectCase</a></li><li><a href="#SelectDir">SelectDir</a></li><li><a href="#SliceHeader">SliceHeader</a></li><li><a href="#StringHeader">StringHeader</a></li><li><a href="#StructField">StructField</a></li><li><a href="#VisibleFields">VisibleFields</a></li><li><a href="#StructField.IsExported">StructField.IsExported</a></li><li><a href="#StructTag">StructTag</a></li><li><a href="#StructTag.Get">StructTag.Get</a></li><li><a href="#StructTag.Lookup">StructTag.Lookup</a></li><li><a href="#Type">Type</a></li><li><a href="#ArrayOf">ArrayOf</a></li><li><a href="#ChanOf">ChanOf</a></li><li><a href="#FuncOf">FuncOf</a></li><li><a href="#MapOf">MapOf</a></li><li><a href="#PointerTo">PointerTo</a></li><li><a href="#PtrTo">PtrTo</a></li><li><a href="#SliceOf">SliceOf</a></li><li><a href="#StructOf">StructOf</a></li><li><a href="#TypeFor">TypeFor</a></li><li><a href="#TypeOf">TypeOf</a></li><li><a href="#Value">Value</a></li><li><a href="#Append">Append</a></li><li><a href="#AppendSlice">AppendSlice</a></li><li><a href="#Indirect">Indirect</a></li><li><a href="#MakeChan">MakeChan</a></li><li><a href="#MakeFunc">MakeFunc</a></li><li><a href="#MakeMap">MakeMap</a></li><li><a href="#MakeMapWithSize">MakeMapWithSize</a></li><li><a href="#MakeSlice">MakeSlice</a></li><li><a href="#New">New</a></li><li><a href="#NewAt">NewAt</a></li><li><a href="#SliceAt">SliceAt</a></li><li><a href="#ValueOf">ValueOf</a></li><li><a href="#Zero">Zero</a></li><li><a href="#Value.Addr">Value.Addr</a></li><li><a href="#Value.Bool">Value.Bool</a></li><li><a href="#Value.Bytes">Value.Bytes</a></li><li><a href="#Value.Call">Value.Call</a></li><li><a href="#Value.CallSlice">Value.CallSlice</a></li><li><a href="#Value.CanAddr">Value.CanAddr</a></li><li><a href="#Value.CanComplex">Value.CanComplex</a></li><li><a href="#Value.CanConvert">Value.CanConvert</a></li><li><a href="#Value.CanFloat">Value.CanFloat</a></li><li><a href="#Value.CanInt">Value.CanInt</a></li><li><a href="#Value.CanInterface">Value.CanInterface</a></li><li><a href="#Value.CanSet">Value.CanSet</a></li><li><a href="#Value.CanUint">Value.CanUint</a></li><li><a href="#Value.Cap">Value.Cap</a></li><li><a href="#Value.Clear">Value.Clear</a></li><li><a href="#Value.Close">Value.Close</a></li><li><a href="#Value.Comparable">Value.Comparable</a></li><li><a href="#Value.Complex">Value.Complex</a></li><li><a href="#Value.Convert">Value.Convert</a></li><li><a href="#Value.Elem">Value.Elem</a></li><li><a href="#Value.Equal">Value.Equal</a></li><li><a href="#Value.Field">Value.Field</a></li><li><a href="#Value.FieldByIndex">Value.FieldByIndex</a></li><li><a href="#Value.FieldByIndexErr">Value.FieldByIndexErr</a></li><li><a href="#Value.FieldByName">Value.FieldByName</a></li><li><a href="#Value.FieldByNameFunc">Value.FieldByNameFunc</a></li><li><a href="#Value.Fields">Value.Fields</a></li><li><a href="#Value.Float">Value.Float</a></li><li><a href="#Value.Grow">Value.Grow</a></li><li><a href="#Value.Index">Value.Index</a></li><li><a href="#Value.Int">Value.Int</a></li><li><a href="#Value.Interface">Value.Interface</a></li><li><a href="#Value.InterfaceData">Value.InterfaceData</a></li><li><a href="#Value.IsNil">Value.IsNil</a></li><li><a href="#Value.IsValid">Value.IsValid</a></li><li><a href="#Value.IsZero">Value.IsZero</a></li><li><a href="#Value.Kind">Value.Kind</a></li><li><a href="#Value.Len">Value.Len</a></li><li><a href="#Value.MapIndex">Value.MapIndex</a></li><li><a href="#Value.MapKeys">Value.MapKeys</a></li><li><a href="#Value.MapRange">Value.MapRange</a></li><li><a href="#Value.Method">Value.Method</a></li><li><a href="#Value.MethodByName">Value.MethodByName</a></li><li><a href="#Value.Methods">Value.Methods</a></li><li><a href="#Value.NumField">Value.NumField</a></li><li><a href="#Value.NumMethod">Value.NumMethod</a></li><li><a href="#Value.OverflowComplex">Value.OverflowComplex</a></li><li><a href="#Value.OverflowFloat">Value.OverflowFloat</a></li><li><a href="#Value.OverflowInt">Value.OverflowInt</a></li><li><a href="#Value.OverflowUint">Value.OverflowUint</a></li><li><a href="#Value.Pointer">Value.Pointer</a></li><li><a href="#Value.Recv">Value.Recv</a></li><li><a href="#Value.Send">Value.Send</a></li><li><a href="#Value.Seq">Value.Seq</a></li><li><a href="#Value.Seq2">Value.Seq2</a></li><li><a href="#Value.Set">Value.Set</a></li><li><a href="#Value.SetBool">Value.SetBool</a></li><li><a href="#Value.SetBytes">Value.SetBytes</a></li><li><a href="#Value.SetCap">Value.SetCap</a></li><li><a href="#Value.SetComplex">Value.SetComplex</a></li><li><a href="#Value.SetFloat">Value.SetFloat</a></li><li><a href="#Value.SetInt">Value.SetInt</a></li><li><a href="#Value.SetIterKey">Value.SetIterKey</a></li><li><a href="#Value.SetIterValue">Value.SetIterValue</a></li><li><a href="#Value.SetLen">Value.SetLen</a></li><li><a href="#Value.SetMapIndex">Value.SetMapIndex</a></li><li><a href="#Value.SetPointer">Value.SetPointer</a></li><li><a href="#Value.SetString">Value.SetString</a></li><li><a href="#Value.SetUint">Value.SetUint</a></li><li><a href="#Value.SetZero">Value.SetZero</a></li><li><a href="#Value.Slice">Value.Slice</a></li><li><a href="#Value.Slice3">Value.Slice3</a></li><li><a href="#Value.String">Value.String</a></li><li><a href="#Value.TryRecv">Value.TryRecv</a></li><li><a href="#Value.TrySend">Value.TrySend</a></li><li><a href="#Value.Type">Value.Type</a></li><li><a href="#Value.Uint">Value.Uint</a></li><li><a href="#Value.UnsafeAddr">Value.UnsafeAddr</a></li><li><a href="#Value.UnsafePointer">Value.UnsafePointer</a></li><li><a href="#ValueError">ValueError</a></li><li><a href="#ValueError.Error">ValueError.Error</a></li></ul></details><pre>package reflect // import &quot;reflect&quot;
+
+Package reflect implements run-time reflection, allowing a program to manipulate
+objects with arbitrary types. The typical use is to take a value with static
+<span id="interface">type interface{} and extract its dynamic type information by calling TypeOf,</span>
+which returns a Type.
+
+A call to ValueOf returns a Value representing the run-time data. Zero takes a
+Type and returns a Value representing a zero value for that type.
+
+See &quot;The Laws of Reflection&quot; for an introduction to reflection in Go:
+https://golang.org/doc/articles/laws_of_reflection.html
+
+CONSTANTS
+
+<span id="Ptr">const Ptr = Pointer</span>
+    Ptr is the old name for the Pointer kind.
+
+
+FUNCTIONS
+
+<span id="Copy">func Copy(dst, src Value) int</span>
+    Copy copies the contents of src into dst until either dst has been filled
+    or src has been exhausted. It returns the number of elements copied. Dst and
+    src each must have kind Slice or Array, and dst and src must have the same
+    element type. It dst is an Array, it panics if Value.CanSet returns false.
+
+    As a special case, src can have kind String if the element type of dst is
+    kind Uint8.
+
+<span id="DeepEqual">func DeepEqual(x, y any) bool</span>
+    DeepEqual reports whether x and y are “deeply equal,” defined as follows.
+    Two values of identical type are deeply equal if one of the following cases
+    applies. Values of distinct types are never deeply equal.
+
+    Array values are deeply equal when their corresponding elements are deeply
+    equal.
+
+    Struct values are deeply equal if their corresponding fields, both exported
+    and unexported, are deeply equal.
+
+    Func values are deeply equal if both are nil; otherwise they are not deeply
+    equal.
+
+    Interface values are deeply equal if they hold deeply equal concrete values.
+
+    Map values are deeply equal when all of the following are true: they are
+    both nil or both non-nil, they have the same length, and either they are the
+    same map object or their corresponding keys (matched using Go equality) map
+    to deeply equal values.
+
+    Pointer values are deeply equal if they are equal using Go&#x27;s == operator or
+    if they point to deeply equal values.
+
+    Slice values are deeply equal when all of the following are true: they are
+    both nil or both non-nil, they have the same length, and either they point
+    to the same initial entry of the same underlying array (that is, &amp;x[0] ==
+    &amp;y[0]) or their corresponding elements (up to length) are deeply equal.
+    Note that a non-nil empty slice and a nil slice (for example, []byte{} and
+    []byte(nil)) are not deeply equal.
+
+    Other values - numbers, bools, strings, and channels - are deeply equal if
+    they are equal using Go&#x27;s == operator.
+
+    In general DeepEqual is a recursive relaxation of Go&#x27;s == operator.
+    However, this idea is impossible to implement without some inconsistency.
+    Specifically, it is possible for a value to be unequal to itself, either
+    because it is of func type (uncomparable in general) or because it is a
+    floating-point NaN value (not equal to itself in floating-point comparison),
+    or because it is an array, struct, or interface containing such a value.
+    On the other hand, pointer values are always equal to themselves, even if
+    they point at or contain such problematic values, because they compare equal
+    using Go&#x27;s == operator, and that is a sufficient condition to be deeply
+    equal, regardless of content. DeepEqual has been defined so that the same
+    short-cut applies to slices and maps: if x and y are the same slice or the
+    same map, they are deeply equal regardless of content.
+
+    As DeepEqual traverses the data values it may find a cycle. The second and
+    subsequent times that DeepEqual compares two pointer values that have been
+    compared before, it treats the values as equal rather than examining the
+    values to which they point. This ensures that DeepEqual terminates.
+
+<span id="Select">func Select(cases []SelectCase) (chosen int, recv Value, recvOK bool)</span>
+    Select executes a select operation described by the list of cases. Like the
+    Go select statement, it blocks until at least one of the cases can proceed,
+    makes a uniform pseudo-random choice, and then executes that case.
+    It returns the index of the chosen case and, if that case was a receive
+    operation, the value received and a boolean indicating whether the value
+    corresponds to a send on the channel (as opposed to a zero value received
+    because the channel is closed). Select supports a maximum of 65536 cases.
+
+<span id="Swapper">func Swapper(slice any) func(i, j int)</span>
+    Swapper returns a function that swaps the elements in the provided slice.
+
+    Swapper panics if the provided interface is not a slice.
+
+<span id="TypeAssert">func TypeAssert[T any](v Value) (T, bool)</span>
+    TypeAssert is semantically equivalent to:
+
+        v2, ok := v.Interface().(T)
+
+    Note that this function, just as the type assertion above, might return:
+
+      - ok == false when v.Type() == reflect.TypeFor[T]() For example,
+        when both T and v are interface types and v.IsNil() == true. In that
+        case v.Interface() returns a nil interface value, and the assertion .(T)
+        fails with ok == false.
+
+      - ok == true when v.Type() != reflect.TypeFor[T](). For example, when T is
+        an interface type and v holds a value whose concrete type implements T.
+
+
+TYPES
+
+<span id="ChanDir">type ChanDir int</span>
+    ChanDir represents a channel type&#x27;s direction.
+
+const (
+	RecvDir ChanDir             = 1 &lt;&lt; iota // &lt;-chan
+	SendDir                                 // chan&lt;-
+	BothDir = RecvDir | SendDir             // chan
+)
+<span id="ChanDir.String">func (d ChanDir) String() string</span>
+
+<span id="Kind">type Kind uint</span>
+    A Kind represents the specific kind of type that a Type represents. The zero
+    Kind is not a valid kind.
+
+const (
+	Invalid Kind = iota
+	Bool
+	Int
+	Int8
+	Int16
+	Int32
+	Int64
+	Uint
+	Uint8
+	Uint16
+	Uint32
+	Uint64
+	Uintptr
+	Float32
+	Float64
+	Complex64
+	Complex128
+	Array
+	Chan
+	Func
+	Interface
+	Map
+	Pointer
+	Slice
+	String
+	Struct
+	UnsafePointer
+)
+<span id="Kind.String">func (k Kind) String() string</span>
+    String returns the name of k.
+
+<span id="MapIter">type MapIter struct {</span>
+	// Has unexported fields.
+}
+    A MapIter is an iterator for ranging over a map. See Value.MapRange.
+
+<span id="MapIter.Key">func (iter *MapIter) Key() Value</span>
+    Key returns the key of iter&#x27;s current map entry.
+
+<span id="MapIter.Next">func (iter *MapIter) Next() bool</span>
+    Next advances the map iterator and reports whether there is another entry.
+    It returns false when iter is exhausted; subsequent calls to MapIter.Key,
+    MapIter.Value, or MapIter.Next will panic.
+
+<span id="MapIter.Reset">func (iter *MapIter) Reset(v Value)</span>
+    Reset modifies iter to iterate over v. It panics if v&#x27;s Kind is not Map
+    and v is not the zero Value. Reset(Value{}) causes iter to not to refer to
+    any map, which may allow the previously iterated-over map to be garbage
+    collected.
+
+<span id="MapIter.Value">func (iter *MapIter) Value() Value</span>
+    Value returns the value of iter&#x27;s current map entry.
+
+<span id="Method">type Method struct {</span>
+	// Name is the method name.
+	Name string
+
+	// PkgPath is the package path that qualifies a lower case (unexported)
+	// method name. It is empty for upper case (exported) method names.
+	// The combination of PkgPath and Name uniquely identifies a method
+	// in a method set.
+	// See https://golang.org/ref/spec#Uniqueness_of_identifiers
+	PkgPath string
+
+	Type  Type  // method type
+	Func  Value // func with receiver as first argument
+	Index int   // index for Type.Method
+}
+    Method represents a single method.
+
+<span id="Method.IsExported">func (m Method) IsExported() bool</span>
+    IsExported reports whether the method is exported.
+
+<span id="SelectCase">type SelectCase struct {</span>
+	Dir  SelectDir // direction of case
+	Chan Value     // channel to use (for send or receive)
+	Send Value     // value to send (for send)
+}
+    A SelectCase describes a single case in a select operation. The kind of case
+    depends on Dir, the communication direction.
+
+    If Dir is SelectDefault, the case represents a default case. Chan and Send
+    must be zero Values.
+
+    If Dir is SelectSend, the case represents a send operation. Normally Chan&#x27;s
+    underlying value must be a channel, and Send&#x27;s underlying value must be
+    assignable to the channel&#x27;s element type. As a special case, if Chan is
+    a zero Value, then the case is ignored, and the field Send will also be
+    ignored and may be either zero or non-zero.
+
+    If Dir is SelectRecv, the case represents a receive operation. Normally
+    Chan&#x27;s underlying value must be a channel and Send must be a zero Value.
+    If Chan is a zero Value, then the case is ignored, but Send must still be
+    a zero Value. When a receive operation is selected, the received Value is
+    returned by Select.
+
+<span id="SelectDir">type SelectDir int</span>
+    A SelectDir describes the communication direction of a select case.
+
+const (
+	SelectSend    SelectDir // case Chan &lt;- Send
+	SelectRecv              // case &lt;-Chan:
+	SelectDefault           // default
+)
+<span id="SliceHeader">type SliceHeader struct {</span>
+	Data uintptr
+	Len  int
+	Cap  int
+}
+    SliceHeader is the runtime representation of a slice. It cannot be used
+    safely or portably and its representation may change in a later release.
+    Moreover, the Data field is not sufficient to guarantee the data it
+    references will not be garbage collected, so programs must keep a separate,
+    correctly typed pointer to the underlying data.
+
+    Deprecated: Use unsafe.Slice or unsafe.SliceData instead.
+
+<span id="StringHeader">type StringHeader struct {</span>
+	Data uintptr
+	Len  int
+}
+    StringHeader is the runtime representation of a string. It cannot be used
+    safely or portably and its representation may change in a later release.
+    Moreover, the Data field is not sufficient to guarantee the data it
+    references will not be garbage collected, so programs must keep a separate,
+    correctly typed pointer to the underlying data.
+
+    Deprecated: Use unsafe.String or unsafe.StringData instead.
+
+<span id="StructField">type StructField struct {</span>
+	// Name is the field name.
+	Name string
+
+	// PkgPath is the package path that qualifies a lower case (unexported)
+	// field name. It is empty for upper case (exported) field names.
+	// See https://golang.org/ref/spec#Uniqueness_of_identifiers
+	PkgPath string
+
+	Type      Type      // field type
+	Tag       StructTag // field tag string
+	Offset    uintptr   // offset within struct, in bytes
+	Index     []int     // index sequence for Type.FieldByIndex
+	Anonymous bool      // is an embedded field
+}
+    A StructField describes a single field in a struct.
+
+<span id="VisibleFields">func VisibleFields(t Type) []StructField</span>
+    VisibleFields returns all the visible fields in t, which must be a struct
+    type. A field is defined as visible if it&#x27;s accessible directly with a
+    FieldByName call. The returned fields include fields inside anonymous struct
+    members and unexported fields. They follow the same order found in the
+    struct, with anonymous fields followed immediately by their promoted fields.
+
+    For each element e of the returned slice, the corresponding field can be
+    retrieved from a value v of type t by calling v.FieldByIndex(e.Index).
+
+<span id="StructField.IsExported">func (f StructField) IsExported() bool</span>
+    IsExported reports whether the field is exported.
+
+<span id="StructTag">type StructTag string</span>
+    A StructTag is the tag string in a struct field.
+
+    By convention, tag strings are a concatenation of optionally space-separated
+    key:&quot;value&quot; pairs. Each key is a non-empty string consisting of non-control
+    characters other than space (U+0020 &#x27; &#x27;), quote (U+0022 &#x27;&quot;&#x27;), and colon
+    (U+003A &#x27;:&#x27;). Each value is quoted using U+0022 &#x27;&quot;&#x27; characters and Go string
+    literal syntax.
+
+<span id="StructTag.Get">func (tag StructTag) Get(key string) string</span>
+    Get returns the value associated with key in the tag string. If there is
+    no such key in the tag, Get returns the empty string. If the tag does not
+    have the conventional format, the value returned by Get is unspecified.
+    To determine whether a tag is explicitly set to the empty string, use
+    StructTag.Lookup.
+
+<span id="StructTag.Lookup">func (tag StructTag) Lookup(key string) (value string, ok bool)</span>
+    Lookup returns the value associated with key in the tag string. If the key
+    is present in the tag the value (which may be empty) is returned. Otherwise
+    the returned value will be the empty string. The ok return value reports
+    whether the value was explicitly set in the tag string. If the tag does not
+    have the conventional format, the value returned by Lookup is unspecified.
+
+<span id="Type">type Type interface {</span>
+
+	// Align returns the alignment in bytes of a value of
+	// this type when allocated in memory.
+	Align() int
+
+	// FieldAlign returns the alignment in bytes of a value of
+	// this type when used as a field in a struct.
+	FieldAlign() int
+
+	// Method returns the i&#x27;th method in the type&#x27;s method set.
+	// It panics if i is not in the range [0, NumMethod()).
+	//
+	// For a non-interface type T or *T, the returned Method&#x27;s Type and Func
+	// fields describe a function whose first argument is the receiver,
+	// and only exported methods are accessible.
+	//
+	// For an interface type, the returned Method&#x27;s Type field gives the
+	// method signature, without a receiver, and the Func field is nil.
+	//
+	// Methods are sorted in lexicographic order.
+	//
+	// Calling this method will force the linker to retain all exported methods in all packages.
+	// This may make the executable binary larger but will not affect execution time.
+	Method(int) Method
+
+	// Methods returns an iterator over each method in the type&#x27;s method set. The sequence is
+	// equivalent to calling Method successively for each index i in the range [0, NumMethod()).
+	Methods() iter.Seq[Method]
+
+	// MethodByName returns the method with that name in the type&#x27;s
+	// method set and a boolean indicating if the method was found.
+	//
+	// For a non-interface type T or *T, the returned Method&#x27;s Type and Func
+	// fields describe a function whose first argument is the receiver.
+	//
+	// For an interface type, the returned Method&#x27;s Type field gives the
+	// method signature, without a receiver, and the Func field is nil.
+	//
+	// Calling this method will cause the linker to retain all methods with this name in all packages.
+	// If the linker can&#x27;t determine the name, it will retain all exported methods.
+	// This may make the executable binary larger but will not affect execution time.
+	MethodByName(string) (Method, bool)
+
+	// NumMethod returns the number of methods accessible using Method.
+	//
+	// For a non-interface type, it returns the number of exported methods.
+	//
+	// For an interface type, it returns the number of exported and unexported methods.
+	NumMethod() int
+
+	// Name returns the type&#x27;s name within its package for a defined type.
+	// For other (non-defined) types it returns the empty string.
+	Name() string
+
+	// PkgPath returns a defined type&#x27;s package path, that is, the import path
+	// that uniquely identifies the package, such as &quot;encoding/base64&quot;.
+	// If the type was predeclared (string, error) or not defined (*T, struct{},
+	// []int, or A where A is an alias for a non-defined type), the package path
+	// will be the empty string.
+	PkgPath() string
+
+	// Size returns the number of bytes needed to store
+	// a value of the given type; it is analogous to unsafe.Sizeof.
+	Size() uintptr
+
+	// String returns a string representation of the type.
+	// The string representation may use shortened package names
+	// (e.g., base64 instead of &quot;encoding/base64&quot;) and is not
+	// guaranteed to be unique among types. To test for type identity,
+	// compare the Types directly.
+	String() string
+
+	// Kind returns the specific kind of this type.
+	Kind() Kind
+
+	// Implements reports whether the type implements the interface type u.
+	Implements(u Type) bool
+
+	// AssignableTo reports whether a value of the type is assignable to type u.
+	AssignableTo(u Type) bool
+
+	// ConvertibleTo reports whether a value of the type is convertible to type u.
+	// Even if ConvertibleTo returns true, the conversion may still panic.
+	// For example, a slice of type []T is convertible to *[N]T,
+	// but the conversion will panic if its length is less than N.
+	ConvertibleTo(u Type) bool
+
+	// Comparable reports whether values of this type are comparable.
+	// Even if Comparable returns true, the comparison may still panic.
+	// For example, values of interface type are comparable,
+	// but the comparison will panic if their dynamic type is not comparable.
+	Comparable() bool
+
+	// Bits returns the size of the type in bits.
+	// It panics if the type&#x27;s Kind is not one of the
+	// sized or unsized Int, Uint, Float, or Complex kinds.
+	Bits() int
+
+	// ChanDir returns a channel type&#x27;s direction.
+	// It panics if the type&#x27;s Kind is not Chan.
+	ChanDir() ChanDir
+
+	// IsVariadic reports whether a function type&#x27;s final input parameter
+	// is a &quot;...&quot; parameter. If so, t.In(t.NumIn() - 1) returns the parameter&#x27;s
+	// implicit actual type []T.
+	//
+	// For concreteness, if t represents func(x int, y ... float64), then
+	//
+	//	t.NumIn() == 2
+	//	t.In(0) is the reflect.Type for &quot;int&quot;
+	//	t.In(1) is the reflect.Type for &quot;[]float64&quot;
+	//	t.IsVariadic() == true
+	//
+	// IsVariadic panics if the type&#x27;s Kind is not Func.
+	IsVariadic() bool
+
+	// Elem returns a type&#x27;s element type.
+	// It panics if the type&#x27;s Kind is not Array, Chan, Map, Pointer, or Slice.
+	Elem() Type
+
+	// Field returns a struct type&#x27;s i&#x27;th field.
+	// It panics if the type&#x27;s Kind is not Struct.
+	// It panics if i is not in the range [0, NumField()).
+	Field(i int) StructField
+
+	// Fields returns an iterator over each struct field for struct type t. The sequence is
+	// equivalent to calling Field successively for each index i in the range [0, NumField()).
+	// It panics if the type&#x27;s Kind is not Struct.
+	Fields() iter.Seq[StructField]
+
+	// FieldByIndex returns the nested field corresponding
+	// to the index sequence. It is equivalent to calling Field
+	// successively for each index i.
+	// It panics if the type&#x27;s Kind is not Struct.
+	FieldByIndex(index []int) StructField
+
+	// FieldByName returns the struct field with the given name
+	// and a boolean indicating if the field was found.
+	// If the returned field is promoted from an embedded struct,
+	// then Offset in the returned StructField is the offset in
+	// the embedded struct.
+	FieldByName(name string) (StructField, bool)
+
+	// FieldByNameFunc returns the struct field with a name
+	// that satisfies the match function and a boolean indicating if
+	// the field was found.
+	//
+	// FieldByNameFunc considers the fields in the struct itself
+	// and then the fields in any embedded structs, in breadth first order,
+	// stopping at the shallowest nesting depth containing one or more
+	// fields satisfying the match function. If multiple fields at that depth
+	// satisfy the match function, they cancel each other
+	// and FieldByNameFunc returns no match.
+	// This behavior mirrors Go&#x27;s handling of name lookup in
+	// structs containing embedded fields.
+	//
+	// If the returned field is promoted from an embedded struct,
+	// then Offset in the returned StructField is the offset in
+	// the embedded struct.
+	FieldByNameFunc(match func(string) bool) (StructField, bool)
+
+	// In returns the type of a function type&#x27;s i&#x27;th input parameter.
+	// It panics if the type&#x27;s Kind is not Func.
+	// It panics if i is not in the range [0, NumIn()).
+	In(i int) Type
+
+	// Ins returns an iterator over each input parameter of function type t. The sequence
+	// is equivalent to calling In successively for each index i in the range [0, NumIn()).
+	// It panics if the type&#x27;s Kind is not Func.
+	Ins() iter.Seq[Type]
+
+	// Key returns a map type&#x27;s key type.
+	// It panics if the type&#x27;s Kind is not Map.
+	Key() Type
+
+	// Len returns an array type&#x27;s length.
+	// It panics if the type&#x27;s Kind is not Array.
+	Len() int
+
+	// NumField returns a struct type&#x27;s field count.
+	// It panics if the type&#x27;s Kind is not Struct.
+	NumField() int
+
+	// NumIn returns a function type&#x27;s input parameter count.
+	// It panics if the type&#x27;s Kind is not Func.
+	NumIn() int
+
+	// NumOut returns a function type&#x27;s output parameter count.
+	// It panics if the type&#x27;s Kind is not Func.
+	NumOut() int
+
+	// Out returns the type of a function type&#x27;s i&#x27;th output parameter.
+	// It panics if the type&#x27;s Kind is not Func.
+	// It panics if i is not in the range [0, NumOut()).
+	Out(i int) Type
+
+	// Outs returns an iterator over each output parameter of function type t. The sequence
+	// is equivalent to calling Out successively for each index i in the range [0, NumOut()).
+	// It panics if the type&#x27;s Kind is not Func.
+	Outs() iter.Seq[Type]
+
+	// OverflowComplex reports whether the complex128 x cannot be represented by type t.
+	// It panics if t&#x27;s Kind is not Complex64 or Complex128.
+	OverflowComplex(x complex128) bool
+
+	// OverflowFloat reports whether the float64 x cannot be represented by type t.
+	// It panics if t&#x27;s Kind is not Float32 or Float64.
+	OverflowFloat(x float64) bool
+
+	// OverflowInt reports whether the int64 x cannot be represented by type t.
+	// It panics if t&#x27;s Kind is not Int, Int8, Int16, Int32, or Int64.
+	OverflowInt(x int64) bool
+
+	// OverflowUint reports whether the uint64 x cannot be represented by type t.
+	// It panics if t&#x27;s Kind is not Uint, Uintptr, Uint8, Uint16, Uint32, or Uint64.
+	OverflowUint(x uint64) bool
+
+	// CanSeq reports whether a [Value] with this type can be iterated over using [Value.Seq].
+	CanSeq() bool
+
+	// CanSeq2 reports whether a [Value] with this type can be iterated over using [Value.Seq2].
+	CanSeq2() bool
+
+	// Has unexported methods.
+}
+    Type is the representation of a Go type.
+
+    Not all methods apply to all kinds of types. Restrictions, if any,
+    are noted in the documentation for each method. Use the Kind method to find
+    out the kind of type before calling kind-specific methods. Calling a method
+    inappropriate to the kind of type causes a run-time panic.
+
+    Type values are comparable, such as with the == operator, so they can be
+    used as map keys. Two Type values are equal if they represent identical
+    types.
+
+<span id="ArrayOf">func ArrayOf(length int, elem Type) Type</span>
+    ArrayOf returns the array type with the given length and element type.
+    For example, if t represents int, ArrayOf(5, t) represents [5]int.
+
+    If the resulting type would be larger than the available address space,
+    ArrayOf panics.
+
+<span id="ChanOf">func ChanOf(dir ChanDir, t Type) Type</span>
+    ChanOf returns the channel type with the given direction and element type.
+    For example, if t represents int, ChanOf(RecvDir, t) represents &lt;-chan int.
+
+    The gc runtime imposes a limit of 64 kB on channel element types. If t&#x27;s
+    size is equal to or exceeds this limit, ChanOf panics.
+
+<span id="FuncOf">func FuncOf(in, out []Type, variadic bool) Type</span>
+    FuncOf returns the function type with the given argument and result types.
+    For example if k represents int and e represents string, FuncOf([]Type{k},
+    []Type{e}, false) represents func(int) string.
+
+    The variadic argument controls whether the function is variadic. FuncOf
+    panics if the in[len(in)-1] does not represent a slice and variadic is true.
+
+<span id="MapOf">func MapOf(key, elem Type) Type</span>
+    MapOf returns the map type with the given key and element types. For
+    example, if k represents int and e represents string, MapOf(k, e) represents
+    map[int]string.
+
+    If the key type is not a valid map key type (that is, if it does not
+    implement Go&#x27;s == operator), MapOf panics.
+
+<span id="PointerTo">func PointerTo(t Type) Type</span>
+    PointerTo returns the pointer type with element t. For example, if t
+    represents type Foo, PointerTo(t) represents *Foo.
+
+<span id="PtrTo">func PtrTo(t Type) Type</span>
+    PtrTo returns the pointer type with element t. For example, if t represents
+    type Foo, PtrTo(t) represents *Foo.
+
+    PtrTo is the old spelling of PointerTo. The two functions behave
+    identically.
+
+    Deprecated: Superseded by PointerTo.
+
+<span id="SliceOf">func SliceOf(t Type) Type</span>
+    SliceOf returns the slice type with element type t. For example, if t
+    represents int, SliceOf(t) represents []int.
+
+<span id="StructOf">func StructOf(fields []StructField) Type</span>
+    StructOf returns the struct type containing fields. The Offset and Index
+    fields are ignored and computed as they would be by the compiler.
+
+    StructOf currently does not support promoted methods of embedded fields and
+    panics if passed unexported StructFields.
+
+<span id="TypeFor">func TypeFor[T any]() Type</span>
+    TypeFor returns the Type that represents the type argument T.
+
+<span id="TypeOf">func TypeOf(i any) Type</span>
+    TypeOf returns the reflection Type that represents the dynamic type of i.
+    If i is a nil interface value, TypeOf returns nil.
+
+<span id="Value">type Value struct {</span>
+	// Has unexported fields.
+}
+    Value is the reflection interface to a Go value.
+
+    Not all methods apply to all kinds of values. Restrictions, if any,
+    are noted in the documentation for each method. Use the Kind method to find
+    out the kind of value before calling kind-specific methods. Calling a method
+    inappropriate to the kind of type causes a run time panic.
+
+    The zero Value represents no value. Its Value.IsValid method returns false,
+    its Kind method returns Invalid, its String method returns &quot;&lt;invalid
+    Value&gt;&quot;, and all other methods panic. Most functions and methods never
+    return an invalid value. If one does, its documentation states the
+    conditions explicitly.
+
+    A Value can be used concurrently by multiple goroutines provided that the
+    underlying Go value can be used concurrently for the equivalent direct
+    operations.
+
+    To compare two Values, compare the results of the Interface method. Using ==
+    on two Values does not compare the underlying values they represent.
+
+<span id="Append">func Append(s Value, x ...Value) Value</span>
+    Append appends the values x to a slice s and returns the resulting slice.
+    As in Go, each x&#x27;s value must be assignable to the slice&#x27;s element type.
+
+<span id="AppendSlice">func AppendSlice(s, t Value) Value</span>
+    AppendSlice appends a slice t to a slice s and returns the resulting slice.
+    The slices s and t must have the same element type.
+
+<span id="Indirect">func Indirect(v Value) Value</span>
+    Indirect returns the value that v points to. If v is a nil pointer, Indirect
+    returns a zero Value. If v is not a pointer, Indirect returns v.
+
+<span id="MakeChan">func MakeChan(typ Type, buffer int) Value</span>
+    MakeChan creates a new channel with the specified type and buffer size.
+
+<span id="MakeFunc">func MakeFunc(typ Type, fn func(args []Value) (results []Value)) Value</span>
+    MakeFunc returns a new function of the given Type that wraps the function
+    fn. When called, that new function does the following:
+
+      - converts its arguments to a slice of Values.
+      - runs results := fn(args).
+      - returns the results as a slice of Values, one per formal result.
+
+    The implementation fn can assume that the argument Value slice has the
+    number and type of arguments given by typ. If typ describes a variadic
+    function, the final Value is itself a slice representing the variadic
+    arguments, as in the body of a variadic function. The result Value slice
+    returned by fn must have the number and type of results given by typ.
+
+    The Value.Call method allows the caller to invoke a typed function in terms
+    of Values; in contrast, MakeFunc allows the caller to implement a typed
+    function in terms of Values.
+
+    The Examples section of the documentation includes an illustration of how to
+    use MakeFunc to build a swap function for different types.
+
+<span id="MakeMap">func MakeMap(typ Type) Value</span>
+    MakeMap creates a new map with the specified type.
+
+<span id="MakeMapWithSize">func MakeMapWithSize(typ Type, n int) Value</span>
+    MakeMapWithSize creates a new map with the specified type and initial space
+    for approximately n elements.
+
+<span id="MakeSlice">func MakeSlice(typ Type, len, cap int) Value</span>
+    MakeSlice creates a new zero-initialized slice value for the specified slice
+    type, length, and capacity.
+
+<span id="New">func New(typ Type) Value</span>
+    New returns a Value representing a pointer to a new zero value for the
+    specified type. That is, the returned Value&#x27;s Type is PointerTo(typ).
+
+<span id="NewAt">func NewAt(typ Type, p unsafe.Pointer) Value</span>
+    NewAt returns a Value representing a pointer to a value of the specified
+    type, using p as that pointer.
+
+<span id="SliceAt">func SliceAt(typ Type, p unsafe.Pointer, n int) Value</span>
+    SliceAt returns a Value representing a slice whose underlying data starts at
+    p, with length and capacity equal to n.
+
+    This is like unsafe.Slice.
+
+<span id="ValueOf">func ValueOf(i any) Value</span>
+    ValueOf returns a new Value initialized to the concrete value stored in the
+    interface i. ValueOf(nil) returns the zero Value.
+
+<span id="Zero">func Zero(typ Type) Value</span>
+    Zero returns a Value representing the zero value for the specified type.
+    The result is different from the zero value of the Value struct, which
+    represents no value at all. For example, Zero(TypeOf(42)) returns a Value
+    with Kind Int and value 0. The returned value is neither addressable nor
+    settable.
+
+<span id="Value.Addr">func (v Value) Addr() Value</span>
+    Addr returns a pointer value representing the address of v. It panics if
+    Value.CanAddr returns false. Addr is typically used to obtain a pointer to
+    a struct field or slice element in order to call a method that requires a
+    pointer receiver.
+
+<span id="Value.Bool">func (v Value) Bool() bool</span>
+    Bool returns v&#x27;s underlying value. It panics if v&#x27;s kind is not Bool.
+
+<span id="Value.Bytes">func (v Value) Bytes() []byte</span>
+    Bytes returns v&#x27;s underlying value. It panics if v&#x27;s underlying value is not
+    a slice of bytes or an addressable array of bytes.
+
+<span id="Value.Call">func (v Value) Call(in []Value) []Value</span>
+    Call calls the function v with the input arguments in. For example, if
+    len(in) == 3, v.Call(in) represents the Go call v(in[0], in[1], in[2]). Call
+    panics if v&#x27;s Kind is not Func. It returns the output results as Values. As
+    in Go, each input argument must be assignable to the type of the function&#x27;s
+    corresponding input parameter. If v is a variadic function, Call creates
+    the variadic slice parameter itself, copying in the corresponding values.
+    It panics if the Value was obtained by accessing unexported struct fields.
+
+<span id="Value.CallSlice">func (v Value) CallSlice(in []Value) []Value</span>
+    CallSlice calls the variadic function v with the input arguments in,
+    assigning the slice in[len(in)-1] to v&#x27;s final variadic argument. For
+    example, if len(in) == 3, v.CallSlice(in) represents the Go call v(in[0],
+    in[1], in[2]...). CallSlice panics if v&#x27;s Kind is not Func or if v is not
+    variadic. It returns the output results as Values. As in Go, each input
+    argument must be assignable to the type of the function&#x27;s corresponding
+    input parameter. It panics if the Value was obtained by accessing unexported
+    struct fields.
+
+<span id="Value.CanAddr">func (v Value) CanAddr() bool</span>
+    CanAddr reports whether the value&#x27;s address can be obtained with Value.Addr.
+    Such values are called addressable. A value is addressable if it is an
+    element of a slice, an element of an addressable array, a field of an
+    addressable struct, or the result of dereferencing a pointer. If CanAddr
+    returns false, calling Value.Addr will panic.
+
+<span id="Value.CanComplex">func (v Value) CanComplex() bool</span>
+    CanComplex reports whether Value.Complex can be used without panicking.
+
+<span id="Value.CanConvert">func (v Value) CanConvert(t Type) bool</span>
+    CanConvert reports whether the value v can be converted to type t.
+    If v.CanConvert(t) returns true then v.Convert(t) will not panic.
+
+<span id="Value.CanFloat">func (v Value) CanFloat() bool</span>
+    CanFloat reports whether Value.Float can be used without panicking.
+
+<span id="Value.CanInt">func (v Value) CanInt() bool</span>
+    CanInt reports whether Int can be used without panicking.
+
+<span id="Value.CanInterface">func (v Value) CanInterface() bool</span>
+    CanInterface reports whether Value.Interface can be used without panicking.
+
+<span id="Value.CanSet">func (v Value) CanSet() bool</span>
+    CanSet reports whether the value of v can be changed. A Value can be
+    changed only if it is addressable and was not obtained by the use of
+    unexported struct fields. If CanSet returns false, calling Value.Set or any
+    type-specific setter (e.g., Value.SetBool, Value.SetInt) will panic.
+
+<span id="Value.CanUint">func (v Value) CanUint() bool</span>
+    CanUint reports whether Value.Uint can be used without panicking.
+
+<span id="Value.Cap">func (v Value) Cap() int</span>
+    Cap returns v&#x27;s capacity. It panics if v&#x27;s Kind is not Array, Chan, Slice or
+    pointer to Array.
+
+<span id="Value.Clear">func (v Value) Clear()</span>
+    Clear clears the contents of a map or zeros the contents of a slice.
+
+    It panics if v&#x27;s Kind is not Map or Slice.
+
+<span id="Value.Close">func (v Value) Close()</span>
+    Close closes the channel v. It panics if v&#x27;s Kind is not Chan or v is a
+    receive-only channel.
+
+<span id="Value.Comparable">func (v Value) Comparable() bool</span>
+    Comparable reports whether the value v is comparable. If the type of v
+    is an interface, this checks the dynamic type. If this reports true then
+    v.Interface() == x will not panic for any x, nor will v.Equal(u) for any
+    Value u.
+
+<span id="Value.Complex">func (v Value) Complex() complex128</span>
+    Complex returns v&#x27;s underlying value, as a complex128. It panics if v&#x27;s Kind
+    is not Complex64 or Complex128
+
+<span id="Value.Convert">func (v Value) Convert(t Type) Value</span>
+    Convert returns the value v converted to type t. If the usual Go conversion
+    rules do not allow conversion of the value v to type t, or if converting v
+    to type t panics, Convert panics.
+
+<span id="Value.Elem">func (v Value) Elem() Value</span>
+    Elem returns the value that the interface v contains or that the pointer v
+    points to. It panics if v&#x27;s Kind is not Interface or Pointer. It returns the
+    zero Value if v is nil.
+
+<span id="Value.Equal">func (v Value) Equal(u Value) bool</span>
+    Equal reports true if v is equal to u. For two invalid values, Equal will
+    report true. For an interface value, Equal will compare the value within the
+    interface. Otherwise, If the values have different types, Equal will report
+    false. Otherwise, for arrays and structs Equal will compare each element
+    in order, and report false if it finds non-equal elements. During all
+    comparisons, if values of the same type are compared, and the type is not
+    comparable, Equal will panic.
+
+<span id="Value.Field">func (v Value) Field(i int) Value</span>
+    Field returns the i&#x27;th field of the struct v. It panics if v&#x27;s Kind is not
+    Struct or i is out of range.
+
+<span id="Value.FieldByIndex">func (v Value) FieldByIndex(index []int) Value</span>
+    FieldByIndex returns the nested field corresponding to index. It panics if
+    evaluation requires stepping through a nil pointer or a field that is not a
+    struct.
+
+<span id="Value.FieldByIndexErr">func (v Value) FieldByIndexErr(index []int) (Value, error)</span>
+    FieldByIndexErr returns the nested field corresponding to index. It returns
+    an error if evaluation requires stepping through a nil pointer, but panics
+    if it must step through a field that is not a struct.
+
+<span id="Value.FieldByName">func (v Value) FieldByName(name string) Value</span>
+    FieldByName returns the struct field with the given name. It returns the
+    zero Value if no field was found. It panics if v&#x27;s Kind is not Struct.
+
+<span id="Value.FieldByNameFunc">func (v Value) FieldByNameFunc(match func(string) bool) Value</span>
+    FieldByNameFunc returns the struct field with a name that satisfies the
+    match function. It panics if v&#x27;s Kind is not Struct. It returns the zero
+    Value if no field was found.
+
+<span id="Value.Fields">func (v Value) Fields() iter.Seq2[StructField, Value]</span>
+    Fields returns an iterator over each StructField of v along with its Value.
+
+    The sequence is equivalent to calling Value.Field successively for each
+    index i in the range [0, NumField()).
+
+    It panics if v&#x27;s Kind is not Struct.
+
+<span id="Value.Float">func (v Value) Float() float64</span>
+    Float returns v&#x27;s underlying value, as a float64. It panics if v&#x27;s Kind is
+    not Float32 or Float64
+
+<span id="Value.Grow">func (v Value) Grow(n int)</span>
+    Grow increases the slice&#x27;s capacity, if necessary, to guarantee space for
+    another n elements. After Grow(n), at least n elements can be appended to
+    the slice without another allocation.
+
+    It panics if v&#x27;s Kind is not a Slice, or if n is negative or too large to
+    allocate the memory, or if Value.CanSet returns false.
+
+<span id="Value.Index">func (v Value) Index(i int) Value</span>
+    Index returns v&#x27;s i&#x27;th element. It panics if v&#x27;s Kind is not Array, Slice,
+    or String or i is out of range.
+
+<span id="Value.Int">func (v Value) Int() int64</span>
+    Int returns v&#x27;s underlying value, as an int64. It panics if v&#x27;s Kind is not
+    Int, Int8, Int16, Int32, or Int64.
+
+<span id="Value.Interface">func (v Value) Interface() (i any)</span>
+    Interface returns v&#x27;s current value as an interface{}. It is equivalent to:
+
+        var i interface{} = (v&#x27;s underlying value)
+
+    It panics if the Value was obtained by accessing unexported struct fields.
+
+<span id="Value.InterfaceData">func (v Value) InterfaceData() [2]uintptr</span>
+    InterfaceData returns a pair of unspecified uintptr values. It panics if v&#x27;s
+    Kind is not Interface.
+
+    In earlier versions of Go, this function returned the interface&#x27;s value as a
+    uintptr pair. As of Go 1.4, the implementation of interface values precludes
+    any defined use of InterfaceData.
+
+    Deprecated: The memory representation of interface values is not compatible
+    with InterfaceData.
+
+<span id="Value.IsNil">func (v Value) IsNil() bool</span>
+    IsNil reports whether its argument v is nil. The argument must be a chan,
+    func, interface, map, pointer, or slice value; if it is not, IsNil panics.
+    Note that IsNil is not always equivalent to a regular comparison with nil in
+    Go. For example, if v was created by calling ValueOf with an uninitialized
+    interface variable i, i==nil will be true but v.IsNil will panic as v will
+    be the zero Value.
+
+<span id="Value.IsValid">func (v Value) IsValid() bool</span>
+    IsValid reports whether v represents a value. It returns false if v is
+    the zero Value. If Value.IsValid returns false, all other methods except
+    String panic. Most functions and methods never return an invalid Value.
+    If one does, its documentation states the conditions explicitly.
+
+<span id="Value.IsZero">func (v Value) IsZero() bool</span>
+    IsZero reports whether v is the zero value for its type. It panics if the
+    argument is invalid.
+
+<span id="Value.Kind">func (v Value) Kind() Kind</span>
+    Kind returns v&#x27;s Kind. If v is the zero Value (Value.IsValid returns false),
+    Kind returns Invalid.
+
+<span id="Value.Len">func (v Value) Len() int</span>
+    Len returns v&#x27;s length. It panics if v&#x27;s Kind is not Array, Chan, Map,
+    Slice, String, or pointer to Array.
+
+<span id="Value.MapIndex">func (v Value) MapIndex(key Value) Value</span>
+    MapIndex returns the value associated with key in the map v. It panics
+    if v&#x27;s Kind is not Map. It returns the zero Value if key is not found in
+    the map or if v represents a nil map. As in Go, the key&#x27;s value must be
+    assignable to the map&#x27;s key type.
+
+<span id="Value.MapKeys">func (v Value) MapKeys() []Value</span>
+    MapKeys returns a slice containing all the keys present in the map,
+    in unspecified order. It panics if v&#x27;s Kind is not Map. It returns an empty
+    slice if v represents a nil map.
+
+<span id="Value.MapRange">func (v Value) MapRange() *MapIter</span>
+    MapRange returns a range iterator for a map. It panics if v&#x27;s Kind is not
+    Map.
+
+    Call MapIter.Next to advance the iterator, and MapIter.Key/MapIter.Value
+    to access each entry. MapIter.Next returns false when the iterator is
+    exhausted. MapRange follows the same iteration semantics as a range
+    statement.
+
+    Example:
+
+        iter := reflect.ValueOf(m).MapRange()
+        for iter.Next() {
+        	k := iter.Key()
+        	v := iter.Value()
+        	...
+        }
+
+<span id="Value.Method">func (v Value) Method(i int) Value</span>
+    Method returns a function value corresponding to v&#x27;s i&#x27;th method. The
+    arguments to a Call on the returned function should not include a receiver;
+    the returned function will always use v as the receiver. Method panics if i
+    is out of range or if v is a nil interface value.
+
+    Calling this method will force the linker to retain all exported methods in
+    all packages. This may make the executable binary larger but will not affect
+    execution time.
+
+<span id="Value.MethodByName">func (v Value) MethodByName(name string) Value</span>
+    MethodByName returns a function value corresponding to the method of v with
+    the given name. The arguments to a Call on the returned function should not
+    include a receiver; the returned function will always use v as the receiver.
+    It returns the zero Value if no method was found.
+
+    Calling this method will cause the linker to retain all methods with this
+    name in all packages. If the linker can&#x27;t determine the name, it will retain
+    all exported methods. This may make the executable binary larger but will
+    not affect execution time.
+
+<span id="Value.Methods">func (v Value) Methods() iter.Seq2[Method, Value]</span>
+    Methods returns an iterator over each Method of v along with the
+    corresponding method Value; this is a function with v bound as the receiver.
+    As such, the receiver shouldn&#x27;t be included in the arguments to Value.Call.
+
+    The sequence is equivalent to calling Value.Method successively for each
+    index i in the range [0, NumMethod()).
+
+    Methods panics if v is a nil interface value.
+
+    Calling this method will force the linker to retain all exported methods in
+    all packages. This may make the executable binary larger but will not affect
+    execution time.
+
+<span id="Value.NumField">func (v Value) NumField() int</span>
+    NumField returns the number of fields in the struct v. It panics if v&#x27;s Kind
+    is not Struct.
+
+<span id="Value.NumMethod">func (v Value) NumMethod() int</span>
+    NumMethod returns the number of methods in the value&#x27;s method set.
+
+    For a non-interface type, it returns the number of exported methods.
+
+    For an interface type, it returns the number of exported and unexported
+    methods.
+
+<span id="Value.OverflowComplex">func (v Value) OverflowComplex(x complex128) bool</span>
+    OverflowComplex reports whether the complex128 x cannot be represented by
+    v&#x27;s type. It panics if v&#x27;s Kind is not Complex64 or Complex128.
+
+<span id="Value.OverflowFloat">func (v Value) OverflowFloat(x float64) bool</span>
+    OverflowFloat reports whether the float64 x cannot be represented by v&#x27;s
+    type. It panics if v&#x27;s Kind is not Float32 or Float64.
+
+<span id="Value.OverflowInt">func (v Value) OverflowInt(x int64) bool</span>
+    OverflowInt reports whether the int64 x cannot be represented by v&#x27;s type.
+    It panics if v&#x27;s Kind is not Int, Int8, Int16, Int32, or Int64.
+
+<span id="Value.OverflowUint">func (v Value) OverflowUint(x uint64) bool</span>
+    OverflowUint reports whether the uint64 x cannot be represented by v&#x27;s type.
+    It panics if v&#x27;s Kind is not Uint, Uintptr, Uint8, Uint16, Uint32,
+    or Uint64.
+
+<span id="Value.Pointer">func (v Value) Pointer() uintptr</span>
+    Pointer returns v&#x27;s value as a uintptr. It panics if v&#x27;s Kind is not Chan,
+    Func, Map, Pointer, Slice, String, or UnsafePointer.
+
+    If v&#x27;s Kind is Func, the returned pointer is an underlying code pointer,
+    but not necessarily enough to identify a single function uniquely.
+    In particular, functions with equal code pointers may not have identical
+    behaviors when called. The only guarantee is that the result is zero if and
+    only if v is a nil func Value.
+
+    If v&#x27;s Kind is Slice, the returned pointer is to the first element of the
+    slice. If the slice is nil the returned value is 0. If the slice is empty
+    but non-nil the return value is non-zero.
+
+    If v&#x27;s Kind is String, the returned pointer is to the first element of the
+    underlying bytes of string.
+
+    It&#x27;s preferred to use uintptr(Value.UnsafePointer()) to get the equivalent
+    result.
+
+<span id="Value.Recv">func (v Value) Recv() (x Value, ok bool)</span>
+    Recv receives and returns a value from the channel v. It panics if v&#x27;s Kind
+    is not Chan. The receive blocks until a value is ready. The boolean value ok
+    is true if the value x corresponds to a send on the channel, false if it is
+    a zero value received because the channel is closed.
+
+<span id="Value.Send">func (v Value) Send(x Value)</span>
+    Send sends x on the channel v. It panics if v&#x27;s kind is not Chan or if x&#x27;s
+    type is not the same type as v&#x27;s element type. As in Go, x&#x27;s value must be
+    assignable to the channel&#x27;s element type.
+
+<span id="Value.Seq">func (v Value) Seq() iter.Seq[Value]</span>
+    Seq returns an iter.Seq[Value] that loops over the elements of v.
+    If v&#x27;s kind is Func, it must be a function that has no results and that
+    takes a single argument of type func(T) bool for some type T. If v&#x27;s kind is
+    Pointer, the pointer element type must have kind Array. Otherwise v&#x27;s kind
+    must be Int, Int8, Int16, Int32, Int64, Uint, Uint8, Uint16, Uint32, Uint64,
+    Uintptr, Array, Chan, Map, Slice, or String.
+
+<span id="Value.Seq2">func (v Value) Seq2() iter.Seq2[Value, Value]</span>
+    Seq2 returns an iter.Seq2[Value, Value] that loops over the elements of v.
+    If v&#x27;s kind is Func, it must be a function that has no results and that
+    takes a single argument of type func(K, V) bool for some type K, V.
+    If v&#x27;s kind is Pointer, the pointer element type must have kind Array.
+    Otherwise v&#x27;s kind must be Array, Map, Slice, or String.
+
+<span id="Value.Set">func (v Value) Set(x Value)</span>
+    Set assigns x to the value v. It panics if Value.CanSet returns false.
+    As in Go, x&#x27;s value must be assignable to v&#x27;s type and must not be derived
+    from an unexported field.
+
+<span id="Value.SetBool">func (v Value) SetBool(x bool)</span>
+    SetBool sets v&#x27;s underlying value. It panics if v&#x27;s Kind is not Bool or if
+    Value.CanSet returns false.
+
+<span id="Value.SetBytes">func (v Value) SetBytes(x []byte)</span>
+    SetBytes sets v&#x27;s underlying value. It panics if v&#x27;s underlying value is not
+    a slice of bytes or if Value.CanSet returns false.
+
+<span id="Value.SetCap">func (v Value) SetCap(n int)</span>
+    SetCap sets v&#x27;s capacity to n. It panics if v&#x27;s Kind is not Slice, or if
+    n is smaller than the length or greater than the capacity of the slice,
+    or if Value.CanSet returns false.
+
+<span id="Value.SetComplex">func (v Value) SetComplex(x complex128)</span>
+    SetComplex sets v&#x27;s underlying value to x. It panics if v&#x27;s Kind is not
+    Complex64 or Complex128, or if Value.CanSet returns false.
+
+<span id="Value.SetFloat">func (v Value) SetFloat(x float64)</span>
+    SetFloat sets v&#x27;s underlying value to x. It panics if v&#x27;s Kind is not
+    Float32 or Float64, or if Value.CanSet returns false.
+
+<span id="Value.SetInt">func (v Value) SetInt(x int64)</span>
+    SetInt sets v&#x27;s underlying value to x. It panics if v&#x27;s Kind is not Int,
+    Int8, Int16, Int32, or Int64, or if Value.CanSet returns false.
+
+<span id="Value.SetIterKey">func (v Value) SetIterKey(iter *MapIter)</span>
+    SetIterKey assigns to v the key of iter&#x27;s current map entry. It is
+    equivalent to v.Set(iter.Key()), but it avoids allocating a new Value.
+    As in Go, the key must be assignable to v&#x27;s type and must not be derived
+    from an unexported field. It panics if Value.CanSet returns false.
+
+<span id="Value.SetIterValue">func (v Value) SetIterValue(iter *MapIter)</span>
+    SetIterValue assigns to v the value of iter&#x27;s current map entry. It is
+    equivalent to v.Set(iter.Value()), but it avoids allocating a new Value.
+    As in Go, the value must be assignable to v&#x27;s type and must not be derived
+    from an unexported field. It panics if Value.CanSet returns false.
+
+<span id="Value.SetLen">func (v Value) SetLen(n int)</span>
+    SetLen sets v&#x27;s length to n. It panics if v&#x27;s Kind is not Slice, or if n
+    is negative or greater than the capacity of the slice, or if Value.CanSet
+    returns false.
+
+<span id="Value.SetMapIndex">func (v Value) SetMapIndex(key, elem Value)</span>
+    SetMapIndex sets the element associated with key in the map v to elem.
+    It panics if v&#x27;s Kind is not Map. If elem is the zero Value, SetMapIndex
+    deletes the key from the map. Otherwise if v holds a nil map, SetMapIndex
+    will panic. As in Go, key&#x27;s elem must be assignable to the map&#x27;s key type,
+    and elem&#x27;s value must be assignable to the map&#x27;s elem type.
+
+<span id="Value.SetPointer">func (v Value) SetPointer(x unsafe.Pointer)</span>
+    SetPointer sets the unsafe.Pointer value v to x. It panics if v&#x27;s Kind is
+    not UnsafePointer or if Value.CanSet returns false.
+
+<span id="Value.SetString">func (v Value) SetString(x string)</span>
+    SetString sets v&#x27;s underlying value to x. It panics if v&#x27;s Kind is not
+    String or if Value.CanSet returns false.
+
+<span id="Value.SetUint">func (v Value) SetUint(x uint64)</span>
+    SetUint sets v&#x27;s underlying value to x. It panics if v&#x27;s Kind is not Uint,
+    Uintptr, Uint8, Uint16, Uint32, or Uint64, or if Value.CanSet returns false.
+
+<span id="Value.SetZero">func (v Value) SetZero()</span>
+    SetZero sets v to be the zero value of v&#x27;s type. It panics if Value.CanSet
+    returns false.
+
+<span id="Value.Slice">func (v Value) Slice(i, j int) Value</span>
+    Slice returns v[i:j]. It panics if v&#x27;s Kind is not Array, Slice or String,
+    or if v is an unaddressable array, or if the indexes are out of bounds.
+
+<span id="Value.Slice3">func (v Value) Slice3(i, j, k int) Value</span>
+    Slice3 is the 3-index form of the slice operation: it returns v[i:j:k]. It
+    panics if v&#x27;s Kind is not Array or Slice, or if v is an unaddressable array,
+    or if the indexes are out of bounds.
+
+<span id="Value.String">func (v Value) String() string</span>
+    String returns the string v&#x27;s underlying value, as a string. String is a
+    special case because of Go&#x27;s String method convention. Unlike the other
+    getters, it does not panic if v&#x27;s Kind is not String. Instead, it returns a
+    string of the form &quot;&lt;T value&gt;&quot; where T is v&#x27;s type. The fmt package treats
+    Values specially. It does not call their String method implicitly but
+    instead prints the concrete values they hold.
+
+<span id="Value.TryRecv">func (v Value) TryRecv() (x Value, ok bool)</span>
+    TryRecv attempts to receive a value from the channel v but will not block.
+    It panics if v&#x27;s Kind is not Chan. If the receive delivers a value, x is
+    the transferred value and ok is true. If the receive cannot finish without
+    blocking, x is the zero Value and ok is false. If the channel is closed,
+    x is the zero value for the channel&#x27;s element type and ok is false.
+
+<span id="Value.TrySend">func (v Value) TrySend(x Value) bool</span>
+    TrySend attempts to send x on the channel v but will not block. It panics
+    if v&#x27;s Kind is not Chan. It reports whether the value was sent. As in Go,
+    x&#x27;s value must be assignable to the channel&#x27;s element type.
+
+<span id="Value.Type">func (v Value) Type() Type</span>
+    Type returns v&#x27;s type.
+
+<span id="Value.Uint">func (v Value) Uint() uint64</span>
+    Uint returns v&#x27;s underlying value, as a uint64. It panics if v&#x27;s Kind is not
+    Uint, Uintptr, Uint8, Uint16, Uint32, or Uint64.
+
+<span id="Value.UnsafeAddr">func (v Value) UnsafeAddr() uintptr</span>
+    UnsafeAddr returns a pointer to v&#x27;s data, as a uintptr. It panics if v is
+    not addressable.
+
+    It&#x27;s preferred to use uintptr(Value.Addr().UnsafePointer()) to get the
+    equivalent result.
+
+<span id="Value.UnsafePointer">func (v Value) UnsafePointer() unsafe.Pointer</span>
+    UnsafePointer returns v&#x27;s value as a unsafe.Pointer. It panics if v&#x27;s Kind
+    is not Chan, Func, Map, Pointer, Slice, String or UnsafePointer.
+
+    If v&#x27;s Kind is Func, the returned pointer is an underlying code pointer,
+    but not necessarily enough to identify a single function uniquely. The only
+    guarantee is that the result is zero if and only if v is a nil func Value.
+
+    If v&#x27;s Kind is Slice, the returned pointer is to the first element of the
+    slice. If the slice is nil the returned value is nil. If the slice is empty
+    but non-nil the return value is non-nil.
+
+    If v&#x27;s Kind is String, the returned pointer is to the first element of the
+    underlying bytes of string.
+
+<span id="ValueError">type ValueError struct {</span>
+	Method string
+	Kind   Kind
+}
+    A ValueError occurs when a Value method is invoked on a Value that does not
+    support it. Such cases are documented in the description of each method.
+
+<span id="ValueError.Error">func (e *ValueError) Error() string</span>
+
+
+BUG: FieldByName and related functions consider struct field names to be equal
+if the names are equal, even if they are unexported names originating
+in different packages. The practical effect of this is that the result of
+t.FieldByName(&quot;x&quot;) is not well defined if the struct type t contains
+multiple fields named x (embedded from different packages).
+FieldByName may return one of the fields named x or may report that there are none.
+See https://golang.org/issue/4876 for more details.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_spanbuf&lt;CharT,Traits&gt;::seekoff</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_spanbuf&lt;CharT,Traits&gt;::</span>seekoff</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<p>pos_type seekoff<span class="br0">(</span> off_type off, <a href="../ios_base/seekdir.html"><span class="kw1719">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">seekdir</span></span></a> dir,<br>
+                  <a href="../ios_base/openmode.html"><span class="kw1688">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">openmode</span></span></a> which <span class="sy1">=</span> <br>
+</p>
+                      <a href="../ios_base/openmode.html"><span class="kw1691">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">in</span></span></a> <span class="sy3">|</span> <a href="../ios_base/openmode.html"><span class="kw1692">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">out</span></span></a> <span class="br0">)</span> override<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Repositions the next pointer to get and/or put area, if possible, to the position that corresponds to exactly <code>off</code> characters from beginning, end, or current position of the get and/or put area of the buffer.
+</p><p>Let <code><i>n</i></code> be the number of <code>CharT</code> elements in underlying buffer, or <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> when there is no underlying buffer, this function fails if
+</p>
+<ul><li> the next pointer to the get and/or put area to reposition is null and the computed <code><i>newoff</i></code> (see below) is not zero, which may occur if there is no underlying buffer, or the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is not opened in the mode required by <code>which</code>, or
+</li><li> <code>dir</code> is <span class="t-lc"><a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir">std::ios_base::cur</a></span> and both <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::in</a></span> and <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::out</a></span> are set in <code>which</code>, or
+</li><li> the computed <code><i>newoff</i></code> is not representable in <code>off_type</code>, less than zero, or greater than <code><i>n</i></code>.
+</li></ul>
+<p><code><i>newoff</i></code> is computed as below:
+</p>
+<ul><li> If <code>dir</code> is <span class="t-lc"><a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir">std::ios_base::beg</a></span>, <code><i>newoff</i></code> is <code>off</code>.
+</li><li> If <code>dir</code> is <span class="t-lc"><a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir">std::ios_base::cur</a></span>, <code><i>newoff</i></code> is
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">pptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> pbase<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> off</span></span> if <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::out</a></span> is set in <code>which</code>, or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> eback<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> off</span></span> if <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::in</a></span> is set in <code>which</code>.
+</li></ul>
+</li><li> If <code>dir</code> is <span class="t-lc"><a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir">std::ios_base::end</a></span>, <code><i>newoff</i></code> is
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">pptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> pbase<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> off</span></span> if <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::out</a></span> but not <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::in</a></span> is set in the open mode of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>,
+</li><li> otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp">off <span class="sy2">+</span> n</span></span>.
+</li></ul>
+</li></ul>
+<p>This function repositions the next pointer to get and/or put area to <span class="t-c"><span class="mw-geshi cpp source-cpp">pbuf <span class="sy2">+</span> newoff</span></span> on success if <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::in</a></span> and/or <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::out</a></span> is correspondingly set in <code>which</code>, where <code><i>pbuf</i></code> is the pointer to the beginning of the underlying buffer, or the null pointer value if there is no underlying buffer.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  off
+</td>
+<td> -
+</td>
+<td>  relative position to set the next pointer(s) to
+</td></tr>
+<tr class="t-par">
+<td>  dir
+</td>
+<td> -
+</td>
+<td>  defines base position to apply the relative offset to. It can be one of the following constants:
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Constant
+</td>
+<td> Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir"><tt>beg</tt></a>
+</td>
+<td> the beginning of a stream
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir"><tt>end</tt></a>
+</td>
+<td> the ending of a stream
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir"><tt>cur</tt></a>
+</td>
+<td> the current position of stream position indicator
+</td></tr>
+
+</table>
+</td></tr>
+<tr class="t-par">
+<td>  which
+</td>
+<td> -
+</td>
+<td>  defines whether the input sequences, the output sequence, or both are affected. It can be one or a combination of the following constants:
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Constant
+</td>
+<td>  Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode"><tt>in</tt></a>
+</td>
+<td>  affect the input sequence
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode"><tt>out</tt></a>
+</td>
+<td>  affect the output sequence
+</td></tr>
+
+</table>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">pos_type<span class="br0">(</span>newoff<span class="br0">)</span></span></span> on success, <span class="t-c"><span class="mw-geshi cpp source-cpp">pos_type<span class="br0">(</span>off_type<span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span></span></span> on failure.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_stringbuf/seekoff.html" title="cpp/io/basic stringbuf/seekoff"> <span class="t-lines"><span>seekoff</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  repositions the next pointer in the input sequence, output sequence, or both, using relative addressing <br> <span class="t-mark">(virtual protected member function of <code>std::basic_stringbuf&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../strstreambuf/seekoff.html" title="cpp/io/strstreambuf/seekoff"> <span class="t-lines"><span>seekoff</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  repositions the next pointer in the input sequence, output sequence, or both, using relative addressing <br> <span class="t-mark">(virtual protected member function of <code>std::strstreambuf</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_spanbuf/seekoff&amp;oldid=130785</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::view_interface&lt;D&gt;::empty</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::view_interface&lt;D&gt;::</span>empty</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> empty<span class="br0">(</span><span class="br0">)</span><br>
+    requires <a href="../sized_range.html"><span class="kw2918">ranges::<span class="me2">sized_range</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span> <span class="sy3">||</span> <a href="../forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> empty<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><br>
+    requires <a href="../sized_range.html"><span class="kw2918">ranges::<span class="me2">sized_range</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> D<span class="sy1">&gt;</span> <span class="sy3">||</span> <a href="../forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> D<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The default implementation of <code>empty()</code> member function checks whether the object of the derived type's size is <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> (if valid), or whether the beginning iterator and the sentinel compare equal.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Let <span class="t-c"><span class="mw-geshi cpp source-cpp">derived</span></span> be a reference bound to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>D<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <a href="../size.html"><span class="kw3118">ranges::<span class="me2">size</span></span></a><span class="br0">(</span>derived<span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="sy4">;</span></span></span> if <code>D</code> satisfies <a href="../sized_range.html" title="cpp/ranges/sized range"><code>sized_range</code></a>. Otherwise, equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <a href="../begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>derived<span class="br0">)</span> <span class="sy1">==</span> <a href="../end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>derived<span class="br0">)</span><span class="sy4">;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, except that <span class="t-c"><span class="mw-geshi cpp source-cpp">derived</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> D<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the size of the object of the derived type is <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> (if <code>D</code> satisfies <span class="t-lc"><a href="../sized_range.html" title="cpp/ranges/sized range">std::ranges::sized_range</a></span>), or its beginning iterator and the sentinel compare equal, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Following derived types may use the default implementation of <code>empty</code>:
+</p>
+<ul><li> <a href="../common_view.html" title="cpp/ranges/common view"><tt>std::ranges::common_view</tt></a>
+</li><li> <a href="../drop_view.html" title="cpp/ranges/drop view"><tt>std::ranges::drop_view</tt></a>
+</li><li> <a href="../drop_while_view.html" title="cpp/ranges/drop while view"><tt>std::ranges::drop_while_view</tt></a>
+</li><li> <a href="../elements_view.html" title="cpp/ranges/elements view"><tt>std::ranges::elements_view</tt></a>
+</li><li> <a href="../filter_view.html" title="cpp/ranges/filter view"><tt>std::ranges::filter_view</tt></a>
+</li><li> <a href="../join_view.html" title="cpp/ranges/join view"><tt>std::ranges::join_view</tt></a>
+</li><li> <a href="../lazy_split_view.html" title="cpp/ranges/lazy split view"><tt>std::ranges::lazy_split_view</tt></a>
+</li><li> <a href="../reverse_view.html" title="cpp/ranges/reverse view"><tt>std::ranges::reverse_view</tt></a>
+</li><li> <a href="../single_view.html" title="cpp/ranges/single view"><tt>std::ranges::single_view</tt></a>
+</li><li> <a href="../split_view.html" title="cpp/ranges/split view"><tt>std::ranges::split_view</tt></a>
+</li><li> <a href="../take_view.html" title="cpp/ranges/take view"><tt>std::ranges::take_view</tt></a>
+</li><li> <a href="../take_while_view.html" title="cpp/ranges/take while view"><tt>std::ranges::take_while_view</tt></a>
+</li><li> <a href="../transform_view.html" title="cpp/ranges/transform view"><tt>std::ranges::transform_view</tt></a>
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> <a href="../adjacent_transform_view.html" title="cpp/ranges/adjacent transform view"><tt>std::ranges::adjacent_transform_view</tt></a>
+</li><li> <a href="../adjacent_view.html" title="cpp/ranges/adjacent view"><tt>std::ranges::adjacent_view</tt></a>
+</li><li> <a href="../as_const_view.html" title="cpp/ranges/as const view"><tt>std::ranges::as_const_view</tt></a>
+</li><li> <a href="../as_rvalue_view.html" title="cpp/ranges/as rvalue view"><tt>std::ranges::as_rvalue_view</tt></a>
+</li><li> <a href="../cartesian_product_view.html" title="cpp/ranges/cartesian product view"><tt>std::ranges::cartesian_product_view</tt></a>
+</li><li> <a href="../chunk_view.html" title="cpp/ranges/chunk view"><tt>std::ranges::chunk_view</tt></a>
+</li><li> <a href="../chunk_by_view.html" title="cpp/ranges/chunk by view"><tt>std::ranges::chunk_by_view</tt></a>
+</li><li> <a href="../join_with_view.html" title="cpp/ranges/join with view"><tt>std::ranges::join_with_view</tt></a>
+</li><li> <a href="../repeat_view.html" title="cpp/ranges/repeat view"><tt>std::ranges::repeat_view</tt></a>
+</li><li> <a href="../slide_view.html" title="cpp/ranges/slide view"><tt>std::ranges::slide_view</tt></a>
+</li><li> <a href="../stride_view.html" title="cpp/ranges/stride view"><tt>std::ranges::stride_view</tt></a>
+</li><li> <a href="../zip_view.html" title="cpp/ranges/zip view"><tt>std::ranges::zip_view</tt></a>
+</li><li> <a href="../zip_transform_view.html" title="cpp/ranges/zip transform view"><tt>std::ranges::zip_transform_view</tt></a>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<p>Although <span class="t-lc"><a href="../basic_istream_view.html" title="cpp/ranges/basic istream view">std::ranges::basic_istream_view</a></span> inherits from <span class="t-lc"><a href="../view_interface.html" title="cpp/ranges/view interface">std::ranges::view_interface</a></span> and does not declare the <code>empty()</code> member function, it cannot use the default implementation, because it never satisfies neither <span class="t-lc"><a href="../sized_range.html" title="cpp/ranges/sized range">std::ranges::sized_range</a></span> nor <span class="t-lc"><a href="../forward_range.html" title="cpp/ranges/forward range">std::ranges::forward_range</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> a<span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><span class="sy3">!</span>std<span class="sy4">::</span><a href="../single_view.html"><span class="kw3122">ranges::<span class="me2">single_view</span></span></a><span class="br0">(</span>a<span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><span class="br0">(</span>a <span class="sy3">|</span> std<span class="sy4">::</span><a href="../take_view.html"><span class="kw2942">views::<span class="me2">take</span></span></a><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><span class="sy3">!</span><span class="br0">(</span>a <span class="sy3">|</span> std<span class="sy4">::</span><a href="../take_view.html"><span class="kw2942">views::<span class="me2">take</span></span></a><span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span><span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><span class="br0">(</span>a <span class="sy3">|</span> std<span class="sy4">::</span><a href="../drop_view.html"><span class="kw2946">views::<span class="me2">drop</span></span></a><span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span><span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><span class="sy3">!</span><span class="br0">(</span>a <span class="sy3">|</span> std<span class="sy4">::</span><a href="../drop_view.html"><span class="kw2946">views::<span class="me2">drop</span></span></a><span class="br0">(</span><span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>std<span class="sy4">::</span><a href="../iota_view.html"><span class="kw2932">views::<span class="me2">iota</span></span></a><span class="br0">(</span><span class="nu0">0</span>,<span class="nu0">0</span><span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><span class="sy3">!</span>std<span class="sy4">::</span><a href="../iota_view.html"><span class="kw2932">views::<span class="me2">iota</span></span></a><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3715</a>
+</td>
+<td>C++20
+</td>
+<td><code>empty()</code> only supported <a href="../forward_range.html" title="cpp/ranges/forward range"><code>forward_range</code></a> types
+</td>
+<td><a href="../sized_range.html" title="cpp/ranges/sized range"><code>sized_range</code></a>-only types are also supported
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../iterator/empty.html" title="cpp/iterator/empty"> <span class="t-lines"><span>empty</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the container is empty <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../empty.html" title="cpp/ranges/empty"> <span class="t-lines"><span>ranges::empty</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> checks whether a range is empty<br><span class="t-mark">(customization point object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3715</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/view_interface/empty&amp;oldid=162841</code></footer>
+</main>
+</body>
+</html>

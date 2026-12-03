@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>strconv</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>strconv</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#IntSize">IntSize</a></li><li><a href="#ErrRange">ErrRange</a></li><li><a href="#ErrSyntax">ErrSyntax</a></li><li><a href="#AppendBool">AppendBool</a></li><li><a href="#AppendFloat">AppendFloat</a></li><li><a href="#AppendInt">AppendInt</a></li><li><a href="#AppendQuote">AppendQuote</a></li><li><a href="#AppendQuoteRune">AppendQuoteRune</a></li><li><a href="#AppendQuoteRuneToASCII">AppendQuoteRuneToASCII</a></li><li><a href="#AppendQuoteRuneToGraphic">AppendQuoteRuneToGraphic</a></li><li><a href="#AppendQuoteToASCII">AppendQuoteToASCII</a></li><li><a href="#AppendQuoteToGraphic">AppendQuoteToGraphic</a></li><li><a href="#AppendUint">AppendUint</a></li><li><a href="#Atoi">Atoi</a></li><li><a href="#CanBackquote">CanBackquote</a></li><li><a href="#FormatBool">FormatBool</a></li><li><a href="#FormatComplex">FormatComplex</a></li><li><a href="#FormatFloat">FormatFloat</a></li><li><a href="#FormatInt">FormatInt</a></li><li><a href="#FormatUint">FormatUint</a></li><li><a href="#IsGraphic">IsGraphic</a></li><li><a href="#IsPrint">IsPrint</a></li><li><a href="#Itoa">Itoa</a></li><li><a href="#ParseBool">ParseBool</a></li><li><a href="#ParseComplex">ParseComplex</a></li><li><a href="#ParseFloat">ParseFloat</a></li><li><a href="#ParseInt">ParseInt</a></li><li><a href="#ParseUint">ParseUint</a></li><li><a href="#Quote">Quote</a></li><li><a href="#QuoteRune">QuoteRune</a></li><li><a href="#QuoteRuneToASCII">QuoteRuneToASCII</a></li><li><a href="#QuoteRuneToGraphic">QuoteRuneToGraphic</a></li><li><a href="#QuoteToASCII">QuoteToASCII</a></li><li><a href="#QuoteToGraphic">QuoteToGraphic</a></li><li><a href="#QuotedPrefix">QuotedPrefix</a></li><li><a href="#Unquote">Unquote</a></li><li><a href="#UnquoteChar">UnquoteChar</a></li><li><a href="#NumError">NumError</a></li><li><a href="#NumError.Error">NumError.Error</a></li><li><a href="#NumError.Unwrap">NumError.Unwrap</a></li></ul></details><pre>package strconv // import &quot;strconv&quot;
+
+Package strconv implements conversions to and from string representations of
+basic data types.
+
+# Numeric Conversions
+
+The most common numeric conversions are Atoi (string to int) and Itoa (int to
+string).
+
+    i, err := strconv.Atoi(&quot;-42&quot;)
+    s := strconv.Itoa(-42)
+
+These assume decimal and the Go int type.
+
+ParseBool, ParseFloat, ParseInt, and ParseUint convert strings to values:
+
+    b, err := strconv.ParseBool(&quot;true&quot;)
+    f, err := strconv.ParseFloat(&quot;3.1415&quot;, 64)
+    i, err := strconv.ParseInt(&quot;-42&quot;, 10, 64)
+    u, err := strconv.ParseUint(&quot;42&quot;, 10, 64)
+
+The parse functions return the widest type (float64, int64, and uint64), but if
+the size argument specifies a narrower width the result can be converted to that
+narrower type without data loss:
+
+    s := &quot;2147483647&quot; // biggest int32
+    i64, err := strconv.ParseInt(s, 10, 32)
+    ...
+    i := int32(i64)
+
+FormatBool, FormatFloat, FormatInt, and FormatUint convert values to strings:
+
+    s := strconv.FormatBool(true)
+    s := strconv.FormatFloat(3.1415, &#x27;E&#x27;, -1, 64)
+    s := strconv.FormatInt(-42, 16)
+    s := strconv.FormatUint(42, 16)
+
+AppendBool, AppendFloat, AppendInt, and AppendUint are similar but append the
+formatted value to a destination slice.
+
+# String Conversions
+
+Quote and QuoteToASCII convert strings to quoted Go string literals. The latter
+guarantees that the result is an ASCII string, by escaping any non-ASCII Unicode
+with \u:
+
+    q := strconv.Quote(&quot;Hello, 世界&quot;)
+    q := strconv.QuoteToASCII(&quot;Hello, 世界&quot;)
+
+QuoteRune and QuoteRuneToASCII are similar but accept runes and return quoted Go
+rune literals.
+
+Unquote and UnquoteChar unquote Go string and rune literals.
+
+CONSTANTS
+
+<span id="IntSize">const IntSize = strconv.IntSize</span>
+    IntSize is the size in bits of an int or uint value.
+
+
+VARIABLES
+
+<span id="ErrRange">var ErrRange = errors.New(&quot;value out of range&quot;)</span>
+    ErrRange indicates that a value is out of range for the target type.
+
+<span id="ErrSyntax">var ErrSyntax = errors.New(&quot;invalid syntax&quot;)</span>
+    ErrSyntax indicates that a value does not have the right syntax for the
+    target type.
+
+
+FUNCTIONS
+
+<span id="AppendBool">func AppendBool(dst []byte, b bool) []byte</span>
+    AppendBool appends &quot;true&quot; or &quot;false&quot;, according to the value of b, to dst
+    and returns the extended buffer.
+
+<span id="AppendFloat">func AppendFloat(dst []byte, f float64, fmt byte, prec, bitSize int) []byte</span>
+    AppendFloat appends the string form of the floating-point number f,
+    as generated by FormatFloat, to dst and returns the extended buffer.
+
+<span id="AppendInt">func AppendInt(dst []byte, i int64, base int) []byte</span>
+    AppendInt appends the string form of the integer i, as generated by
+    FormatInt, to dst and returns the extended buffer.
+
+<span id="AppendQuote">func AppendQuote(dst []byte, s string) []byte</span>
+    AppendQuote appends a double-quoted Go string literal representing s,
+    as generated by Quote, to dst and returns the extended buffer.
+
+<span id="AppendQuoteRune">func AppendQuoteRune(dst []byte, r rune) []byte</span>
+    AppendQuoteRune appends a single-quoted Go character literal representing
+    the rune, as generated by QuoteRune, to dst and returns the extended buffer.
+
+<span id="AppendQuoteRuneToASCII">func AppendQuoteRuneToASCII(dst []byte, r rune) []byte</span>
+    AppendQuoteRuneToASCII appends a single-quoted Go character literal
+    representing the rune, as generated by QuoteRuneToASCII, to dst and returns
+    the extended buffer.
+
+<span id="AppendQuoteRuneToGraphic">func AppendQuoteRuneToGraphic(dst []byte, r rune) []byte</span>
+    AppendQuoteRuneToGraphic appends a single-quoted Go character literal
+    representing the rune, as generated by QuoteRuneToGraphic, to dst and
+    returns the extended buffer.
+
+<span id="AppendQuoteToASCII">func AppendQuoteToASCII(dst []byte, s string) []byte</span>
+    AppendQuoteToASCII appends a double-quoted Go string literal representing s,
+    as generated by QuoteToASCII, to dst and returns the extended buffer.
+
+<span id="AppendQuoteToGraphic">func AppendQuoteToGraphic(dst []byte, s string) []byte</span>
+    AppendQuoteToGraphic appends a double-quoted Go string literal representing
+    s, as generated by QuoteToGraphic, to dst and returns the extended buffer.
+
+<span id="AppendUint">func AppendUint(dst []byte, i uint64, base int) []byte</span>
+    AppendUint appends the string form of the unsigned integer i, as generated
+    by FormatUint, to dst and returns the extended buffer.
+
+<span id="Atoi">func Atoi(s string) (int, error)</span>
+    Atoi is equivalent to ParseInt(s, 10, 0), converted to type int.
+
+<span id="CanBackquote">func CanBackquote(s string) bool</span>
+    CanBackquote reports whether the string s can be represented unchanged as a
+    single-line backquoted string without control characters other than tab.
+
+<span id="FormatBool">func FormatBool(b bool) string</span>
+    FormatBool returns &quot;true&quot; or &quot;false&quot; according to the value of b.
+
+<span id="FormatComplex">func FormatComplex(c complex128, fmt byte, prec, bitSize int) string</span>
+    FormatComplex converts the complex number c to a string of the form (a+bi)
+    where a and b are the real and imaginary parts, formatted according to the
+    format fmt and precision prec.
+
+    The format fmt and precision prec have the same meaning as in FormatFloat.
+    It rounds the result assuming that the original was obtained from a
+    complex value of bitSize bits, which must be 64 for complex64 and 128 for
+    complex128.
+
+<span id="FormatFloat">func FormatFloat(f float64, fmt byte, prec, bitSize int) string</span>
+    FormatFloat converts the floating-point number f to a string, according to
+    the format fmt and precision prec. It rounds the result assuming that the
+    original was obtained from a floating-point value of bitSize bits (32 for
+    float32, 64 for float64).
+
+    The format fmt is one of
+      - &#x27;b&#x27; (-ddddp±ddd, a binary exponent),
+      - &#x27;e&#x27; (-d.dddde±dd, a decimal exponent),
+      - &#x27;E&#x27; (-d.ddddE±dd, a decimal exponent),
+      - &#x27;f&#x27; (-ddd.dddd, no exponent),
+      - &#x27;g&#x27; (&#x27;e&#x27; for large exponents, &#x27;f&#x27; otherwise),
+      - &#x27;G&#x27; (&#x27;E&#x27; for large exponents, &#x27;f&#x27; otherwise),
+      - &#x27;x&#x27; (-0xd.ddddp±ddd, a hexadecimal fraction and binary exponent), or
+      - &#x27;X&#x27; (-0Xd.ddddP±ddd, a hexadecimal fraction and binary exponent).
+
+    The precision prec controls the number of digits (excluding the exponent)
+    printed by the &#x27;e&#x27;, &#x27;E&#x27;, &#x27;f&#x27;, &#x27;g&#x27;, &#x27;G&#x27;, &#x27;x&#x27;, and &#x27;X&#x27; formats. For &#x27;e&#x27;, &#x27;E&#x27;,
+    &#x27;f&#x27;, &#x27;x&#x27;, and &#x27;X&#x27;, it is the number of digits after the decimal point.
+    For &#x27;g&#x27; and &#x27;G&#x27; it is the maximum number of significant digits (trailing
+    zeros are removed). The special precision -1 uses the smallest number of
+    digits necessary such that ParseFloat will return f exactly. The exponent is
+    written as a decimal integer; for all formats other than &#x27;b&#x27;, it will be at
+    least two digits.
+
+<span id="FormatInt">func FormatInt(i int64, base int) string</span>
+    FormatInt returns the string representation of i in the given base, for 2
+    &lt;= base &lt;= 36. The result uses the lower-case letters &#x27;a&#x27; to &#x27;z&#x27; for digit
+    values &gt;= 10.
+
+<span id="FormatUint">func FormatUint(i uint64, base int) string</span>
+    FormatUint returns the string representation of i in the given base,
+    for 2 &lt;= base &lt;= 36. The result uses the lower-case letters &#x27;a&#x27; to &#x27;z&#x27; for
+    digit values &gt;= 10.
+
+<span id="IsGraphic">func IsGraphic(r rune) bool</span>
+    IsGraphic reports whether the rune is defined as a Graphic by Unicode.
+    Such characters include letters, marks, numbers, punctuation, symbols,
+    and spaces, from categories L, M, N, P, S, and Zs.
+
+<span id="IsPrint">func IsPrint(r rune) bool</span>
+    IsPrint reports whether the rune is defined as printable by Go, with the
+    same definition as unicode.IsPrint: letters, numbers, punctuation, symbols
+    and ASCII space.
+
+<span id="Itoa">func Itoa(i int) string</span>
+    Itoa is equivalent to FormatInt(int64(i), 10).
+
+<span id="ParseBool">func ParseBool(str string) (bool, error)</span>
+    ParseBool returns the boolean value represented by the string. It accepts 1,
+    t, T, TRUE, true, True, 0, f, F, FALSE, false, False. Any other value
+    returns an error.
+
+<span id="ParseComplex">func ParseComplex(s string, bitSize int) (complex128, error)</span>
+    ParseComplex converts the string s to a complex number with the precision
+    specified by bitSize: 64 for complex64, or 128 for complex128. When
+    bitSize=64, the result still has type complex128, but it will be convertible
+    to complex64 without changing its value.
+
+    The number represented by s must be of the form N, Ni, or N±Ni, where N
+    stands for a floating-point number as recognized by ParseFloat, and i is
+    the imaginary component. If the second N is unsigned, a + sign is required
+    between the two components as indicated by the ±. If the second N is NaN,
+    only a + sign is accepted. The form may be parenthesized and cannot contain
+    any spaces. The resulting complex number consists of the two components
+    converted by ParseFloat.
+
+    The errors that ParseComplex returns have concrete type *NumError and
+    include err.Num = s.
+
+    If s is not syntactically well-formed, ParseComplex returns err.Err =
+    ErrSyntax.
+
+    If s is syntactically well-formed but either component is more than 1/2 ULP
+    away from the largest floating point number of the given component&#x27;s size,
+    ParseComplex returns err.Err = ErrRange and c = ±Inf for the respective
+    component.
+
+<span id="ParseFloat">func ParseFloat(s string, bitSize int) (float64, error)</span>
+    ParseFloat converts the string s to a floating-point number with the
+    precision specified by bitSize: 32 for float32, or 64 for float64. When
+    bitSize=32, the result still has type float64, but it will be convertible to
+    float32 without changing its value.
+
+    ParseFloat accepts decimal and hexadecimal floating-point numbers as defined
+    by the Go syntax for floating-point literals. If s is well-formed and near a
+    valid floating-point number, ParseFloat returns the nearest floating-point
+    number rounded using IEEE754 unbiased rounding. (Parsing a hexadecimal
+    floating-point value only rounds when there are more bits in the hexadecimal
+    representation than will fit in the mantissa.)
+
+    The errors that ParseFloat returns have concrete type *NumError and include
+    err.Num = s.
+
+    If s is not syntactically well-formed, ParseFloat returns err.Err =
+    ErrSyntax.
+
+    If s is syntactically well-formed but is more than 1/2 ULP away from the
+    largest floating point number of the given size, ParseFloat returns f =
+    ±Inf, err.Err = ErrRange.
+
+    ParseFloat recognizes the string &quot;NaN&quot;, and the (possibly signed) strings
+    &quot;Inf&quot; and &quot;Infinity&quot; as their respective special floating point values.
+    It ignores case when matching.
+
+[floating-point literals]: https://go.dev/ref/spec#Floating-point_literals
+
+<span id="ParseInt">func ParseInt(s string, base int, bitSize int) (i int64, err error)</span>
+    ParseInt interprets a string s in the given base (0, 2 to 36) and bit size
+    (0 to 64) and returns the corresponding value i.
+
+    The string may begin with a leading sign: &quot;+&quot; or &quot;-&quot;.
+
+    If the base argument is 0, the true base is implied by the string&#x27;s prefix
+    following the sign (if present): 2 for &quot;0b&quot;, 8 for &quot;0&quot; or &quot;0o&quot;, 16 for &quot;0x&quot;,
+    and 10 otherwise. Also, for argument base 0 only, underscore characters are
+    permitted as defined by the Go syntax for integer literals.
+
+    The bitSize argument specifies the integer type that the result must fit
+    into. Bit sizes 0, 8, 16, 32, and 64 correspond to int, int8, int16, int32,
+    and int64. If bitSize is below 0 or above 64, an error is returned.
+
+    The errors that ParseInt returns have concrete type *NumError and include
+    err.Num = s. If s is empty or contains invalid digits, err.Err = ErrSyntax
+    and the returned value is 0; if the value corresponding to s cannot be
+    represented by a signed integer of the given size, err.Err = ErrRange and
+    the returned value is the maximum magnitude integer of the appropriate
+    bitSize and sign.
+
+[integer literals]: https://go.dev/ref/spec#Integer_literals
+
+<span id="ParseUint">func ParseUint(s string, base int, bitSize int) (uint64, error)</span>
+    ParseUint is like ParseInt but for unsigned numbers.
+
+    A sign prefix is not permitted.
+
+<span id="Quote">func Quote(s string) string</span>
+    Quote returns a double-quoted Go string literal representing s. The
+    returned string uses Go escape sequences (\t, \n, \xFF, \u0100) for control
+    characters and non-printable characters as defined by IsPrint.
+
+<span id="QuoteRune">func QuoteRune(r rune) string</span>
+    QuoteRune returns a single-quoted Go character literal representing the
+    rune. The returned string uses Go escape sequences (\t, \n, \xFF, \u0100)
+    for control characters and non-printable characters as defined by IsPrint.
+    If r is not a valid Unicode code point, it is interpreted as the Unicode
+    replacement character U+FFFD.
+
+<span id="QuoteRuneToASCII">func QuoteRuneToASCII(r rune) string</span>
+    QuoteRuneToASCII returns a single-quoted Go character literal representing
+    the rune. The returned string uses Go escape sequences (\t, \n, \xFF,
+    \u0100) for non-ASCII characters and non-printable characters as defined by
+    IsPrint. If r is not a valid Unicode code point, it is interpreted as the
+    Unicode replacement character U+FFFD.
+
+<span id="QuoteRuneToGraphic">func QuoteRuneToGraphic(r rune) string</span>
+    QuoteRuneToGraphic returns a single-quoted Go character literal representing
+    the rune. If the rune is not a Unicode graphic character, as defined by
+    IsGraphic, the returned string will use a Go escape sequence (\t, \n, \xFF,
+    \u0100). If r is not a valid Unicode code point, it is interpreted as the
+    Unicode replacement character U+FFFD.
+
+<span id="QuoteToASCII">func QuoteToASCII(s string) string</span>
+    QuoteToASCII returns a double-quoted Go string literal representing s.
+    The returned string uses Go escape sequences (\t, \n, \xFF, \u0100) for
+    non-ASCII characters and non-printable characters as defined by IsPrint.
+
+<span id="QuoteToGraphic">func QuoteToGraphic(s string) string</span>
+    QuoteToGraphic returns a double-quoted Go string literal representing s.
+    The returned string leaves Unicode graphic characters, as defined by
+    IsGraphic, unchanged and uses Go escape sequences (\t, \n, \xFF, \u0100) for
+    non-graphic characters.
+
+<span id="QuotedPrefix">func QuotedPrefix(s string) (string, error)</span>
+    QuotedPrefix returns the quoted string (as understood by Unquote) at the
+    prefix of s. If s does not start with a valid quoted string, QuotedPrefix
+    returns an error.
+
+<span id="Unquote">func Unquote(s string) (string, error)</span>
+    Unquote interprets s as a single-quoted, double-quoted, or backquoted
+    Go string literal, returning the string value that s quotes. (If s is
+    single-quoted, it would be a Go character literal; Unquote returns the
+    corresponding one-character string. For an empty character literal Unquote
+    returns the empty string.)
+
+<span id="UnquoteChar">func UnquoteChar(s string, quote byte) (value rune, multibyte bool, tail string, err error)</span>
+    UnquoteChar decodes the first character or byte in the escaped string or
+    character literal represented by the string s. It returns four values:
+
+     1. value, the decoded Unicode code point or byte value;
+     2. multibyte, a boolean indicating whether the decoded character requires a
+        multibyte UTF-8 representation;
+     3. tail, the remainder of the string after the character; and
+     4. an error that will be nil if the character is syntactically valid.
+
+    The second argument, quote, specifies the type of literal being parsed and
+    therefore which escaped quote character is permitted. If set to a single
+    quote, it permits the sequence \&#x27; and disallows unescaped &#x27;. If set to a
+    double quote, it permits \&quot; and disallows unescaped &quot;. If set to zero,
+    it does not permit either escape and allows both quote characters to appear
+    unescaped.
+
+
+TYPES
+
+<span id="NumError">type NumError struct {</span>
+	Func string // the failing function (ParseBool, ParseInt, ParseUint, ParseFloat, ParseComplex)
+	Num  string // the input
+	Err  error  // the reason the conversion failed (e.g. ErrRange, ErrSyntax, etc.)
+}
+    A NumError records a failed conversion.
+
+<span id="NumError.Error">func (e *NumError) Error() string</span>
+
+<span id="NumError.Unwrap">func (e *NumError) Unwrap() error</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

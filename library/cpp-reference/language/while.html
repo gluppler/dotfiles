@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>while loop</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>while</code> loop</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Conditionally executes a statement repeatedly.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>while (</b></code> <span class="t-spar">condition</span> <code><b>)</b></code> <span class="t-spar">statement</span>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">attr</span>
+</td>
+<td> -
+</td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> any number of <a href="attributes.html" title="cpp/language/attributes">attributes</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">condition</span>
+</td>
+<td> -
+</td>
+<td> a <a href="while.html#Condition">condition</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">statement</span>
+</td>
+<td> -
+</td>
+<td> a <a href="statements.html" title="cpp/language/statements">statement</a> (typically a compound statement)
+</td></tr></table>
+<h3><span class="mw-headline" id="Condition">Condition</span></h3>
+<p>A <span class="t-spar">condition</span> can either be an <a href="expressions.html" title="cpp/language/expressions">expression</a> or a <a href="declarations.html#Simple_declaration" title="cpp/language/declarations">simple declaration</a>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx26"><td>
+<ul><li> If it can be syntactically resolved as a <a href="structured_binding.html" title="cpp/language/structured binding">structured binding</a> declaration, it is interpreted as a structured binding declaration.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<ul><li> If it can be syntactically resolved as an expression, it is treated as an expression. Otherwise, it is treated as a declaration<span class="t-rev-inl t-since-cxx26"><span> that is not a structured binding declaration</span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span>.
+</li></ul>
+<p>When control reaches condition, the condition will yield a value, which is used to determine whether <span class="t-spar">statement</span> will be executed.
+</p>
+<h4><span class="mw-headline" id="Expression">Expression</span></h4>
+<p>If <span class="t-spar">condition</span> is an expression, the value it yields is the the value of the expression contextually converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>. If that conversion is ill-formed, the program is ill-formed.
+</p>
+<h4><span class="mw-headline" id="Declaration">Declaration</span></h4>
+<p>If <span class="t-spar">condition</span> is a simple declaration, the value it yields is the value of the decision variable (see below) contextually converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>. If that conversion is ill-formed, the program is ill-formed.
+</p>
+<h5><span class="mw-headline" id="Non-structured_binding_declaration">Non-structured binding declaration</span></h5>
+<p>The declaration has the following restrictions:
+</p>
+<ul><li> Syntactically conforms to the following form:
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx11"><td>
+<dl><dd><ul><li> <span class="t-spar">type-specifier-seq</span> <span class="t-spar">declarator</span> <code><b>=</b></code> <span class="t-spar">assignment-expression</span>
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<dl><dd><ul><li> <span class="t-spar">attribute-specifier-seq</span><span class="t-mark">(optional)</span> <span class="t-spar">decl-specifier-seq</span> <span class="t-spar">declarator</span> <span class="t-spar">brace-or-equal-initializer</span>
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<ul><li> The declarator cannot specify a <a href="function.html" title="cpp/language/function">function</a> or an <a href="array.html" title="cpp/language/array">array</a>.
+</li><li> The <span class="t-rev-inl t-until-cxx11"><span><a href="declarations.html#Specifiers" title="cpp/language/declarations">type specifier sequence</a></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><a href="declarations.html#Specifiers" title="cpp/language/declarations">declaration specifier sequence</a> can only contain type specifiers and <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span>, and it</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> cannot define a <a href="class.html" title="cpp/language/class">class</a> or <a href="enum.html" title="cpp/language/enum">enumeration</a>.
+</li></ul>
+<p>The decision variable of the declaration is the declared variable.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx26"><td>
+<h5> <span class="mw-headline" id="Structured_binding_declaration">Structured binding declaration</span></h5>
+<p>The declaration has the following restrictions:
+</p>
+<ul><li> The <span class="t-spar">expression</span> in its <a href="initialization.html" title="cpp/language/initialization">initializer</a> cannot be of an array type.
+</li><li> The <a href="declarations.html#Specifiers" title="cpp/language/declarations">declaration specifier sequence</a> can only contain type specifiers and <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span>.
+</li></ul>
+<p>The decision variable of the declaration is the invented variable <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> <a href="structured_binding.html" title="cpp/language/structured binding">introduced by the declaration</a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>A <span class="mw-geshi cpp source-cpp"><span class="kw1">while</span></span> statement is equivalent to
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="mw-geshi cpp source-cpp"><span class="coMULTI">/* label */</span></span> <code><b>:</b></code><br>
+<p><code><b>{</b></code><br>
+</p>
+<dl><dd><code><b>if (</b></code> <span class="t-spar">condition</span> <code><b>)</b></code><br>
+</dd><dd><code><b>{</b></code><br>
+<dl><dd><span class="t-spar">statement</span><br>
+</dd><dd><code><b>goto</b></code> <span class="mw-geshi cpp source-cpp"><span class="coMULTI">/* label */</span></span> <code><b>;</b></code><br>
+</dd></dl>
+</dd><dd><code><b>}</b></code><br>
+</dd></dl>
+<p><code><b>}</b></code>
+</p>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>If <span class="t-spar">condition</span> is a declaration, the variable it declares is destroyed and created with each iteration of the loop.
+</p><p>If the loop needs to be terminated within <span class="t-spar">statement</span>, a <a href="break.html" title="cpp/language/break"><span class="mw-geshi cpp source-cpp"><span class="kw1">break</span></span> statement</a> can be used as terminating statement.
+</p><p>If the current iteration needs to be terminated within <span class="t-spar">statement</span>, a <a href="continue.html" title="cpp/language/continue"><span class="mw-geshi cpp source-cpp"><span class="kw1">continue</span></span> statement</a> can be used as shortcut.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Regardless of whether <span class="t-spar">statement</span> is a compound statement, it always introduces a <a href="scope.html" title="cpp/language/scope">block scope</a>. Variables declared in it are only visible in the loop body, in other words,
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">while</span> <span class="br0">(</span><span class="sy2">--</span>x <span class="sy1">&gt;=</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="kw4">int</span> i<span class="sy4">;</span>
+<span class="co1">// i goes out of scope</span></pre></div></div>
+<p>is the same as
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">while</span> <span class="br0">(</span><span class="sy2">--</span>x <span class="sy1">&gt;=</span> <span class="nu0">0</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> i<span class="sy4">;</span>
+<span class="br0">}</span> <span class="co1">// i goes out of scope</span></pre></div></div>
+<p>As part of the C++ <a href="multithread.html#Progress_guarantee" title="cpp/language/multithread">forward progress guarantee</a>, the behavior is <a href="ub.html" title="cpp/language/ub">undefined</a> if a loop<span class="t-rev-inl t-since-cxx26"><span> that is not a <a href="multithread.html#Trivial_infinite_loops" title="cpp/language/multithread">trivial infinite loop</a></span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span> without <a href="as_if.html" title="cpp/language/as if">observable behavior</a> does not terminate. Compilers are permitted to remove such loops.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/while.html" title="cpp/keyword/while"><tt>while</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// while loop with a single statement</span>
+    <span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span>i <span class="sy1">&lt;</span> <span class="nu0">10</span><span class="br0">)</span>
+         i<span class="sy2">++</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// while loop with a compound statement</span>
+    <span class="kw4">int</span> j <span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span>j <span class="sy1">&lt;</span> <span class="nu0">9</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> j <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+        j <span class="sy2">+</span><span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// while loop with a declaration condition</span>
+    <span class="kw4">char</span> cstr<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"Hello"</span><span class="sy4">;</span>
+    <span class="kw4">int</span> k <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span><span class="kw4">char</span> c <span class="sy1">=</span> cstr<span class="br0">[</span>k<span class="sy2">++</span><span class="br0">]</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">10
+2 4 6 8
+Hello</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/while.html" title="c/language/while">C documentation</a></span> for <span class="t-dsc-see-tt"><span>while</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/while&amp;oldid=173813</code></footer>
+</main>
+</body>
+</html>

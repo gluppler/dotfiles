@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/doc · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/doc · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2013 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package doc_test
+
+import (
+	&quot;bytes&quot;
+	&quot;fmt&quot;
+	&quot;go/ast&quot;
+	&quot;go/doc&quot;
+	&quot;go/format&quot;
+	&quot;go/parser&quot;
+	&quot;go/token&quot;
+	&quot;internal/diff&quot;
+	&quot;internal/txtar&quot;
+	&quot;path/filepath&quot;
+	&quot;reflect&quot;
+	&quot;strings&quot;
+	&quot;testing&quot;
+)
+
+func TestExamples(t *testing.T) {
+	dir := filepath.Join(&quot;testdata&quot;, &quot;examples&quot;)
+	filenames, err := filepath.Glob(filepath.Join(dir, &quot;*.go&quot;))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, filename := range filenames {
+		t.Run(strings.TrimSuffix(filepath.Base(filename), &quot;.go&quot;), func(t *testing.T) {
+			fset := token.NewFileSet()
+			astFile, err := parser.ParseFile(fset, filename, nil, parser.ParseComments) // requires object resolution
+			if err != nil {
+				t.Fatal(err)
+			}
+			goldenFilename := strings.TrimSuffix(filename, &quot;.go&quot;) + &quot;.golden&quot;
+			archive, err := txtar.ParseFile(goldenFilename)
+			if err != nil {
+				t.Fatal(err)
+			}
+			golden := map[string]string{}
+			for _, f := range archive.Files {
+				golden[f.Name] = strings.TrimSpace(string(f.Data))
+			}
+
+			// Collect the results of doc.Examples in a map keyed by example name.
+			examples := map[string]*doc.Example{}
+			for _, e := range doc.Examples(astFile) {
+				examples[e.Name] = e
+				// Treat missing sections in the golden as empty.
+				for _, kind := range []string{&quot;Play&quot;, &quot;Output&quot;} {
+					key := e.Name + &quot;.&quot; + kind
+					if _, ok := golden[key]; !ok {
+						golden[key] = &quot;&quot;
+					}
+				}
+			}
+
+			// Each section in the golden file corresponds to an example we expect
+			// to see.
+			for sectionName, want := range golden {
+				name, kind, found := strings.Cut(sectionName, &quot;.&quot;)
+				if !found {
+					t.Fatalf(&quot;bad section name %q, want EXAMPLE_NAME.KIND&quot;, sectionName)
+				}
+				ex := examples[name]
+				if ex == nil {
+					t.Fatalf(&quot;no example named %q&quot;, name)
+				}
+
+				var got string
+				switch kind {
+				case &quot;Play&quot;:
+					got = strings.TrimSpace(formatFile(t, fset, ex.Play))
+
+				case &quot;Output&quot;:
+					got = strings.TrimSpace(ex.Output)
+				default:
+					t.Fatalf(&quot;bad section kind %q&quot;, kind)
+				}
+
+				if got != want {
+					t.Errorf(&quot;%s mismatch:\n%s&quot;, sectionName,
+						diff.Diff(&quot;want&quot;, []byte(want), &quot;got&quot;, []byte(got)))
+				}
+			}
+		})
+	}
+}
+
+func formatFile(t *testing.T, fset *token.FileSet, n *ast.File) string {
+	t.Helper()
+	if n == nil {
+		return &quot;&lt;nil&gt;&quot;
+	}
+	var buf bytes.Buffer
+	if err := format.Node(&amp;buf, fset, n); err != nil {
+		t.Fatal(err)
+	}
+	return buf.String()
+}
+
+// This example illustrates how to use NewFromFiles
+// to compute package documentation with examples.
+func ExampleNewFromFiles() {
+	// src and test are two source files that make up
+	// a package whose documentation will be computed.
+	const src = `
+// This is the package comment.
+package p
+
+import &quot;fmt&quot;
+
+// This comment is associated with the Greet function.
+func Greet(who string) {
+	fmt.Printf(&quot;Hello, %s!\n&quot;, who)
+}
+`
+	const test = `
+package p_test
+
+// This comment is associated with the ExampleGreet_world example.
+func ExampleGreet_world() {
+	Greet(&quot;world&quot;)
+}
+`
+
+	// Create the AST by parsing src and test.
+	fset := token.NewFileSet()
+	files := []*ast.File{
+		mustParse(fset, &quot;src.go&quot;, src),
+		mustParse(fset, &quot;src_test.go&quot;, test),
+	}
+
+	// Compute package documentation with examples.
+	p, err := doc.NewFromFiles(fset, files, &quot;example.com/p&quot;)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf(&quot;package %s - %s&quot;, p.Name, p.Doc)
+	fmt.Printf(&quot;func %s - %s&quot;, p.Funcs[0].Name, p.Funcs[0].Doc)
+	fmt.Printf(&quot; ⤷ example with suffix %q - %s&quot;, p.Funcs[0].Examples[0].Suffix, p.Funcs[0].Examples[0].Doc)
+
+	// Output:
+	// package p - This is the package comment.
+	// func Greet - This comment is associated with the Greet function.
+	//  ⤷ example with suffix &quot;world&quot; - This comment is associated with the ExampleGreet_world example.
+}
+
+func TestClassifyExamples(t *testing.T) {
+	const src = `
+package p
+
+const Const1 = 0
+var   Var1   = 0
+
+type (
+	Type1     int
+	Type1_Foo int
+	Type1_foo int
+	type2     int
+
+	Embed struct { Type1 }
+	Uembed struct { type2 }
+)
+
+func Func1()     {}
+func Func1_Foo() {}
+func Func1_foo() {}
+func func2()     {}
+
+func (Type1) Func1() {}
+func (Type1) Func1_Foo() {}
+func (Type1) Func1_foo() {}
+func (Type1) func2() {}
+
+func (type2) Func1() {}
+
+type (
+	Conflict          int
+	Conflict_Conflict int
+	Conflict_conflict int
+)
+
+func (Conflict) Conflict() {}
+
+func GFunc[T any]() {}
+
+type GType[T any] int
+
+func (GType[T]) M() {}
+`
+	const test = `
+package p_test
+
+func ExampleConst1() {} // invalid - no support for consts and vars
+func ExampleVar1()   {} // invalid - no support for consts and vars
+
+func Example()               {}
+func Example_()              {} // invalid - suffix must start with a lower-case letter
+func Example_suffix()        {}
+func Example_suffix_xX_X_x() {}
+func Example_世界()           {} // invalid - suffix must start with a lower-case letter
+func Example_123()           {} // invalid - suffix must start with a lower-case letter
+func Example_BadSuffix()     {} // invalid - suffix must start with a lower-case letter
+
+func ExampleType1()               {}
+func ExampleType1_()              {} // invalid - suffix must start with a lower-case letter
+func ExampleType1_suffix()        {}
+func ExampleType1_BadSuffix()     {} // invalid - suffix must start with a lower-case letter
+func ExampleType1_Foo()           {}
+func ExampleType1_Foo_suffix()    {}
+func ExampleType1_Foo_BadSuffix() {} // invalid - suffix must start with a lower-case letter
+func ExampleType1_foo()           {}
+func ExampleType1_foo_suffix()    {}
+func ExampleType1_foo_Suffix()    {} // matches Type1, instead of Type1_foo
+func Exampletype2()               {} // invalid - cannot match unexported
+
+func ExampleFunc1()               {}
+func ExampleFunc1_()              {} // invalid - suffix must start with a lower-case letter
+func ExampleFunc1_suffix()        {}
+func ExampleFunc1_BadSuffix()     {} // invalid - suffix must start with a lower-case letter
+func ExampleFunc1_Foo()           {}
+func ExampleFunc1_Foo_suffix()    {}
+func ExampleFunc1_Foo_BadSuffix() {} // invalid - suffix must start with a lower-case letter
+func ExampleFunc1_foo()           {}
+func ExampleFunc1_foo_suffix()    {}
+func ExampleFunc1_foo_Suffix()    {} // matches Func1, instead of Func1_foo
+func Examplefunc1()               {} // invalid - cannot match unexported
+func ExampleFunc1_params(a int)   {} // invalid - has parameter
+func ExampleFunc1_results() int   {} // invalid - has results
+
+func ExampleType1_Func1()               {}
+func ExampleType1_Func1_()              {} // invalid - suffix must start with a lower-case letter
+func ExampleType1_Func1_suffix()        {}
+func ExampleType1_Func1_BadSuffix()     {} // invalid - suffix must start with a lower-case letter
+func ExampleType1_Func1_Foo()           {}
+func ExampleType1_Func1_Foo_suffix()    {}
+func ExampleType1_Func1_Foo_BadSuffix() {} // invalid - suffix must start with a lower-case letter
+func ExampleType1_Func1_foo()           {}
+func ExampleType1_Func1_foo_suffix()    {}
+func ExampleType1_Func1_foo_Suffix()    {} // matches Type1.Func1, instead of Type1.Func1_foo
+func ExampleType1_func2()               {} // matches Type1, instead of Type1.func2
+
+func ExampleEmbed_Func1()         {} // invalid - no support for forwarded methods from embedding exported type
+func ExampleUembed_Func1()        {} // methods from embedding unexported types are OK
+func ExampleUembed_Func1_suffix() {}
+
+func ExampleConflict_Conflict()        {} // ambiguous with either Conflict or Conflict_Conflict type
+func ExampleConflict_conflict()        {} // ambiguous with either Conflict or Conflict_conflict type
+func ExampleConflict_Conflict_suffix() {} // ambiguous with either Conflict or Conflict_Conflict type
+func ExampleConflict_conflict_suffix() {} // ambiguous with either Conflict or Conflict_conflict type
+
+func ExampleGFunc() {}
+func ExampleGFunc_suffix() {}
+
+func ExampleGType_M() {}
+func ExampleGType_M_suffix() {}
+`
+
+	// Parse literal source code as a *doc.Package.
+	fset := token.NewFileSet()
+	files := []*ast.File{
+		mustParse(fset, &quot;src.go&quot;, src),
+		mustParse(fset, &quot;src_test.go&quot;, test),
+	}
+	p, err := doc.NewFromFiles(fset, files, &quot;example.com/p&quot;)
+	if err != nil {
+		t.Fatalf(&quot;doc.NewFromFiles: %v&quot;, err)
+	}
+
+	// Collect the association of examples to top-level identifiers.
+	got := map[string][]string{}
+	got[&quot;&quot;] = exampleNames(p.Examples)
+	for _, f := range p.Funcs {
+		got[f.Name] = exampleNames(f.Examples)
+	}
+	for _, t := range p.Types {
+		got[t.Name] = exampleNames(t.Examples)
+		for _, f := range t.Funcs {
+			got[f.Name] = exampleNames(f.Examples)
+		}
+		for _, m := range t.Methods {
+			got[t.Name+&quot;.&quot;+m.Name] = exampleNames(m.Examples)
+		}
+	}
+
+	want := map[string][]string{
+		&quot;&quot;: {&quot;&quot;, &quot;suffix&quot;, &quot;suffix_xX_X_x&quot;}, // Package-level examples.
+
+		&quot;Type1&quot;:     {&quot;&quot;, &quot;foo_Suffix&quot;, &quot;func2&quot;, &quot;suffix&quot;},
+		&quot;Type1_Foo&quot;: {&quot;&quot;, &quot;suffix&quot;},
+		&quot;Type1_foo&quot;: {&quot;&quot;, &quot;suffix&quot;},
+
+		&quot;Func1&quot;:     {&quot;&quot;, &quot;foo_Suffix&quot;, &quot;suffix&quot;},
+		&quot;Func1_Foo&quot;: {&quot;&quot;, &quot;suffix&quot;},
+		&quot;Func1_foo&quot;: {&quot;&quot;, &quot;suffix&quot;},
+
+		&quot;Type1.Func1&quot;:     {&quot;&quot;, &quot;foo_Suffix&quot;, &quot;suffix&quot;},
+		&quot;Type1.Func1_Foo&quot;: {&quot;&quot;, &quot;suffix&quot;},
+		&quot;Type1.Func1_foo&quot;: {&quot;&quot;, &quot;suffix&quot;},
+
+		&quot;Uembed.Func1&quot;: {&quot;&quot;, &quot;suffix&quot;},
+
+		// These are implementation dependent due to the ambiguous parsing.
+		&quot;Conflict_Conflict&quot;: {&quot;&quot;, &quot;suffix&quot;},
+		&quot;Conflict_conflict&quot;: {&quot;&quot;, &quot;suffix&quot;},
+
+		&quot;GFunc&quot;:   {&quot;&quot;, &quot;suffix&quot;},
+		&quot;GType.M&quot;: {&quot;&quot;, &quot;suffix&quot;},
+	}
+
+	for id := range got {
+		if !reflect.DeepEqual(got[id], want[id]) {
+			t.Errorf(&quot;classification mismatch for %q:\ngot  %q\nwant %q&quot;, id, got[id], want[id])
+		}
+		delete(want, id)
+	}
+	if len(want) &gt; 0 {
+		t.Errorf(&quot;did not find:\n%q&quot;, want)
+	}
+}
+
+func exampleNames(exs []*doc.Example) (out []string) {
+	for _, ex := range exs {
+		out = append(out, ex.Suffix)
+	}
+	return out
+}
+
+func mustParse(fset *token.FileSet, filename, src string) *ast.File {
+	f, err := parser.ParseFile(fset, filename, src, parser.ParseComments|parser.SkipObjectResolution)
+	if err != nil {
+		panic(err)
+	}
+	return f
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

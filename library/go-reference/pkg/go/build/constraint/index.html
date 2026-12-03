@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/build/constraint</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/build/constraint</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#GoVersion">GoVersion</a></li><li><a href="#IsGoBuild">IsGoBuild</a></li><li><a href="#IsPlusBuild">IsPlusBuild</a></li><li><a href="#PlusBuildLines">PlusBuildLines</a></li><li><a href="#AndExpr">AndExpr</a></li><li><a href="#AndExpr.Eval">AndExpr.Eval</a></li><li><a href="#AndExpr.String">AndExpr.String</a></li><li><a href="#Expr">Expr</a></li><li><a href="#Parse">Parse</a></li><li><a href="#NotExpr">NotExpr</a></li><li><a href="#NotExpr.Eval">NotExpr.Eval</a></li><li><a href="#NotExpr.String">NotExpr.String</a></li><li><a href="#OrExpr">OrExpr</a></li><li><a href="#OrExpr.Eval">OrExpr.Eval</a></li><li><a href="#OrExpr.String">OrExpr.String</a></li><li><a href="#SyntaxError">SyntaxError</a></li><li><a href="#SyntaxError.Error">SyntaxError.Error</a></li><li><a href="#TagExpr">TagExpr</a></li><li><a href="#TagExpr.Eval">TagExpr.Eval</a></li><li><a href="#TagExpr.String">TagExpr.String</a></li></ul></details><pre>package constraint // import &quot;go/build/constraint&quot;
+
+Package constraint implements parsing and evaluation of build constraint lines.
+See https://golang.org/cmd/go/#hdr-Build_constraints for documentation about
+build constraints themselves.
+
+This package parses both the original “// +build” syntax and the “//go:build”
+syntax that was added in Go 1.17. See https://golang.org/design/draft-gobuild
+for details about the “//go:build” syntax.
+
+FUNCTIONS
+
+<span id="GoVersion">func GoVersion(x Expr) string</span>
+    GoVersion returns the minimum Go version implied by a given build
+    expression. If the expression can be satisfied without any Go version tags,
+    GoVersion returns an empty string.
+
+    For example:
+
+        GoVersion(linux &amp;&amp; go1.22) = &quot;go1.22&quot;
+        GoVersion((linux &amp;&amp; go1.22) || (windows &amp;&amp; go1.20)) = &quot;go1.20&quot; =&gt; go1.20
+        GoVersion(linux) = &quot;&quot;
+        GoVersion(linux || (windows &amp;&amp; go1.22)) = &quot;&quot;
+        GoVersion(!go1.22) = &quot;&quot;
+
+    GoVersion assumes that any tag or negated tag may independently be true,
+    so that its analysis can be purely structural, without SAT solving.
+    “Impossible” subexpressions may therefore affect the result.
+
+    For example:
+
+        GoVersion((linux &amp;&amp; !linux &amp;&amp; go1.20) || go1.21) = &quot;go1.20&quot;
+
+<span id="IsGoBuild">func IsGoBuild(line string) bool</span>
+    IsGoBuild reports whether the line of text is a “//go:build” constraint. It
+    only checks the prefix of the text, not that the expression itself parses.
+
+<span id="IsPlusBuild">func IsPlusBuild(line string) bool</span>
+    IsPlusBuild reports whether the line of text is a “// +build” constraint. It
+    only checks the prefix of the text, not that the expression itself parses.
+
+<span id="PlusBuildLines">func PlusBuildLines(x Expr) ([]string, error)</span>
+    PlusBuildLines returns a sequence of “// +build” lines that evaluate to the
+    build expression x. If the expression is too complex to convert directly to
+    “// +build” lines, PlusBuildLines returns an error.
+
+
+TYPES
+
+<span id="AndExpr">type AndExpr struct {</span>
+	X, Y Expr
+}
+    An AndExpr represents the expression X &amp;&amp; Y.
+
+<span id="AndExpr.Eval">func (x *AndExpr) Eval(ok func(tag string) bool) bool</span>
+
+<span id="AndExpr.String">func (x *AndExpr) String() string</span>
+
+<span id="Expr">type Expr interface {</span>
+	// String returns the string form of the expression,
+	// using the boolean syntax used in //go:build lines.
+	String() string
+
+	// Eval reports whether the expression evaluates to true.
+	// It calls ok(tag) as needed to find out whether a given build tag
+	// is satisfied by the current build configuration.
+	Eval(ok func(tag string) bool) bool
+
+	// Has unexported methods.
+}
+    An Expr is a build tag constraint expression. The underlying concrete type
+    is *AndExpr, *OrExpr, *NotExpr, or *TagExpr.
+
+<span id="Parse">func Parse(line string) (Expr, error)</span>
+    Parse parses a single build constraint line of the form “//go:build ...” or
+    “// +build ...” and returns the corresponding boolean expression.
+
+<span id="NotExpr">type NotExpr struct {</span>
+	X Expr
+}
+    A NotExpr represents the expression !X (the negation of X).
+
+<span id="NotExpr.Eval">func (x *NotExpr) Eval(ok func(tag string) bool) bool</span>
+
+<span id="NotExpr.String">func (x *NotExpr) String() string</span>
+
+<span id="OrExpr">type OrExpr struct {</span>
+	X, Y Expr
+}
+    An OrExpr represents the expression X || Y.
+
+<span id="OrExpr.Eval">func (x *OrExpr) Eval(ok func(tag string) bool) bool</span>
+
+<span id="OrExpr.String">func (x *OrExpr) String() string</span>
+
+<span id="SyntaxError">type SyntaxError struct {</span>
+	Offset int    // byte offset in input where error was detected
+	Err    string // description of error
+}
+    A SyntaxError reports a syntax error in a parsed build expression.
+
+<span id="SyntaxError.Error">func (e *SyntaxError) Error() string</span>
+
+<span id="TagExpr">type TagExpr struct {</span>
+	Tag string // for example, “linux” or “cgo”
+}
+    A TagExpr is an Expr for the single tag Tag.
+
+<span id="TagExpr.Eval">func (x *TagExpr) Eval(ok func(tag string) bool) bool</span>
+
+<span id="TagExpr.String">func (x *TagExpr) String() string</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

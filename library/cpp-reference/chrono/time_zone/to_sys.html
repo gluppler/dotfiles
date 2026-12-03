@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::time_zone::to_sys</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::time_zone::</span>to_sys</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Duration <span class="sy1">&gt;</span><br>
+<p><span class="kw4">auto</span> to_sys<span class="br0">(</span> <span class="kw4">const</span> <a href="../local_t.html"><span class="kw2638">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">local_time</span></span></a><span class="sy1">&lt;</span>Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> tp <span class="br0">)</span> <span class="kw4">const</span><br>
+</p>
+    <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../system_clock.html"><span class="kw2641">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">sys_time</span></span></a><span class="sy1">&lt;</span><a href="../../types/common_type.html"><span class="kw641">std::<span class="me2">common_type_t</span></span></a><span class="sy1">&lt;</span>Duration, <a href="../duration.html"><span class="kw1001">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">seconds</span></span></a><span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Duration <span class="sy1">&gt;</span><br>
+<p><span class="kw4">auto</span> to_sys<span class="br0">(</span> <span class="kw4">const</span> <a href="../local_t.html"><span class="kw2638">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">local_time</span></span></a><span class="sy1">&lt;</span>Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> tp, <a href="../choose.html"><span class="kw2551">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">choose</span></span></a> z <span class="br0">)</span> <span class="kw4">const</span><br>
+</p>
+    <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../system_clock.html"><span class="kw2641">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">sys_time</span></span></a><span class="sy1">&lt;</span><a href="../../types/common_type.html"><span class="kw641">std::<span class="me2">common_type_t</span></span></a><span class="sy1">&lt;</span>Duration, <a href="../duration.html"><span class="kw1001">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">seconds</span></span></a><span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Converts the <span class="t-lc">local_time</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">tp</span></span> in this time zone to the corresponding <span class="t-lc">sys_time</span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws an exception if the conversion is ambiguous or if <span class="t-c"><span class="mw-geshi cpp source-cpp">tp</span></span> represents a nonexistent time.</div>
+<div class="t-li1"><span class="t-li">2)</span> Resolves ambiguity according to the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">z</span></span>:
+<ul><li>If <span class="t-c"><span class="mw-geshi cpp source-cpp">z <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">choose</span><span class="sy4">::</span><span class="me2">earliest</span></span></span>, returns the earlier <code>sys_time</code>.
+</li><li>If <span class="t-c"><span class="mw-geshi cpp source-cpp">z <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">choose</span><span class="sy4">::</span><span class="me2">latest</span></span></span>, returns the later <code>sys_time</code>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li"></span> If <span class="t-c"><span class="mw-geshi cpp source-cpp">tp</span></span> represents a nonexistent time between two UTC <code>time_point</code>s, those two <code>time_point</code>s will be the same, and that <code>time_point</code> will be returned.</div>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The UTC equivalent of <span class="t-c"><span class="mw-geshi cpp source-cpp">tp</span></span> according to the rules of this time zone.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> Throws:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../ambiguous_local_time.html"><span class="kw2548">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">ambiguous_local_time</span></span></a></span></span> if the conversion is ambiguous,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../nonexistent_local_time.html"><span class="kw2549">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">nonexistent_local_time</span></span></a></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">tp</span></span> represents a nonexistent time.</li></ul></div>
+
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The precision of the result is at least <span class="t-lc"><a href="../duration.html" title="cpp/chrono/duration">std::chrono::seconds</a></span>, and will be finer if the argument has finer precision.
+</p><p>Ambiguous and nonexistent local times can occur as a result of time zone transitions (such as daylight saving time). For example, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"2016-03-13 02:30:00"</span></span></span> does not exist in the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"America/New_York"</span></span></span> time zone, while <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"2016-11-06 01:30:00"</span></span></span> in that time zone can correspond to two UTC time points: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">2016</span><span class="sy2">-</span><span class="nu0">11</span><span class="sy2">-</span><span class="nu8">06</span> <span class="nu8">05</span><span class="sy4">:</span><span class="nu0">30</span><span class="sy4">:</span><span class="nu8">00</span> UTC</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">2016</span><span class="sy2">-</span><span class="nu0">11</span><span class="sy2">-</span><span class="nu8">06</span> <span class="nu8">06</span><span class="sy4">:</span><span class="nu0">30</span><span class="sy4">:</span><span class="nu8">00</span> UTC</span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/time_zone/to_sys&amp;oldid=169726</code></footer>
+</main>
+</body>
+</html>

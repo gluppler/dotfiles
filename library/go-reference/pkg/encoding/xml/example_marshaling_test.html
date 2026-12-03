@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/xml · example_marshaling_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/xml · example_marshaling_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package xml_test
+
+import (
+	&quot;encoding/xml&quot;
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;strings&quot;
+)
+
+type Animal int
+
+const (
+	Unknown Animal = iota
+	Gopher
+	Zebra
+)
+
+func (a *Animal) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+	var s string
+	if err := d.DecodeElement(&amp;s, &amp;start); err != nil {
+		return err
+	}
+	switch strings.ToLower(s) {
+	default:
+		*a = Unknown
+	case &quot;gopher&quot;:
+		*a = Gopher
+	case &quot;zebra&quot;:
+		*a = Zebra
+	}
+
+	return nil
+}
+
+func (a Animal) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	var s string
+	switch a {
+	default:
+		s = &quot;unknown&quot;
+	case Gopher:
+		s = &quot;gopher&quot;
+	case Zebra:
+		s = &quot;zebra&quot;
+	}
+	return e.EncodeElement(s, start)
+}
+
+func Example_customMarshalXML() {
+	blob := `
+	&lt;animals&gt;
+		&lt;animal&gt;gopher&lt;/animal&gt;
+		&lt;animal&gt;armadillo&lt;/animal&gt;
+		&lt;animal&gt;zebra&lt;/animal&gt;
+		&lt;animal&gt;unknown&lt;/animal&gt;
+		&lt;animal&gt;gopher&lt;/animal&gt;
+		&lt;animal&gt;bee&lt;/animal&gt;
+		&lt;animal&gt;gopher&lt;/animal&gt;
+		&lt;animal&gt;zebra&lt;/animal&gt;
+	&lt;/animals&gt;`
+	var zoo struct {
+		Animals []Animal `xml:&quot;animal&quot;`
+	}
+	if err := xml.Unmarshal([]byte(blob), &amp;zoo); err != nil {
+		log.Fatal(err)
+	}
+
+	census := make(map[Animal]int)
+	for _, animal := range zoo.Animals {
+		census[animal] += 1
+	}
+
+	fmt.Printf(&quot;Zoo Census:\n* Gophers: %d\n* Zebras:  %d\n* Unknown: %d\n&quot;,
+		census[Gopher], census[Zebra], census[Unknown])
+
+	// Output:
+	// Zoo Census:
+	// * Gophers: 3
+	// * Zebras:  2
+	// * Unknown: 3
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::shared_future&lt;T&gt;::wait_until</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::shared_future&lt;T&gt;::</span>wait_until</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration <span class="sy1">&gt;</span><br>
+<a href="../future_status.html"><span class="kw2208">std::<span class="me2">future_status</span></span></a> wait_until<span class="br0">(</span> <span class="kw4">const</span> <a href="../../chrono/time_point.html"><span class="kw995">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">time_point</span></span></a><span class="sy1">&lt;</span>Clock,Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> timeout_time <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>wait_until</code> waits for a result to become available. It blocks until specified <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> has been reached or the result becomes available, whichever comes first. The return value indicates why <code>wait_until</code> returned.
+</p><p>If the future is the result of a call to <a href="../async.html" title="cpp/thread/async"><span class="t-c"><span class="mw-geshi cpp source-cpp">async</span></span></a> that used lazy evaluation, this function returns immediately without waiting.
+</p><p>The behavior is undefined if <span class="t-lc"><a href="valid.html" title="cpp/thread/shared future/valid">valid()</a></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> before the call to this function, or <code>Clock</code> does not meet the <a href="../../named_req/Clock.html" title="cpp/named req/Clock"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Clock</span></a> requirements. <span class="t-rev-inl t-since-cxx20"><span>The programs is ill-formed if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../chrono/is_clock.html"><span class="kw2569">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">is_clock_v</span></span></a><span class="sy1">&lt;</span>Clock<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.</span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> timeout_time
+</td>
+<td> -
+</td>
+<td> maximum time point to block until
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Constant
+</td>
+<td>  Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <a href="../future_status.html" title="cpp/thread/future status"><tt>future_status::deferred</tt></a>
+</td>
+<td>  The shared state contains a deferred function using lazy evaluation, so the result will be computed only when explicitly requested
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <a href="../future_status.html" title="cpp/thread/future status"><tt>future_status::ready</tt></a>
+</td>
+<td>  The result is ready
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <a href="../future_status.html" title="cpp/thread/future status"><tt>future_status::timeout</tt></a>
+</td>
+<td>  The timeout has expired
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any exception thrown by clock, time_point, or duration during the execution (clocks, time points, and durations provided by the standard library never throw).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The implementations are encouraged to detect the case when <span class="t-c"><span class="mw-geshi cpp source-cpp">valid<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span></span></span> before the call and throw a <span class="t-lc"><a href="../future_error.html" title="cpp/thread/future error">std::future_error</a></span> with an error condition of <a href="../future_errc.html" title="cpp/thread/future errc"><tt>future_errc::no_state</tt></a>.
+</p><p>The standard recommends that the clock tied to <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> be used to measure time; that clock is not required to be a monotonic clock. There are no guarantees regarding the behavior of this function if the clock is adjusted discontinuously, but the existing implementations convert <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> from <code>Clock</code> to <span class="t-lc"><a href="../../chrono/system_clock.html" title="cpp/chrono/system clock">std::chrono::system_clock</a></span> and delegate to POSIX <a rel="nofollow" class="external text" href="#source-1"><code>pthread_cond_timedwait</code></a> so that the wait honors adjustments to the system clock, but not to the user-provided <code>Clock</code>. In any case, the function also may wait for longer than until after <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_time</span></span> has been reached due to scheduling or resource contention delays.
+</p><p><br>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="wait.html" title="cpp/thread/shared future/wait"> <span class="t-lines"><span>wait</span></span></a></div></div>
+</td>
+<td>  waits for the result to become available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="wait_for.html" title="cpp/thread/shared future/wait for"> <span class="t-lines"><span>wait_for</span></span></a></div></div>
+</td>
+<td>  waits for the result, returns if it is not available for the specified timeout duration <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/pthread_cond_timedwait.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/shared_future/wait_until&amp;oldid=132985</code></footer>
+</main>
+</body>
+</html>

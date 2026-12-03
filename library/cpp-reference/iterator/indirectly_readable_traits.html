@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::indirectly_readable_traits</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>indirectly_readable_traits</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> I <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> indirectly_readable_traits <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p><span class="kw1">struct</span> indirectly_readable_traits<span class="sy1">&lt;</span>T<span class="sy2">*</span><span class="sy1">&gt;</span> <span class="sy4">:</span><br>
+</p>
+    <span class="coMULTI">/* cond-value-type */</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> I <span class="sy1">&gt;</span><br>
+<p>    requires <a href="../types/is_array.html"><span class="kw468">std::<span class="me2">is_array_v</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> indirectly_readable_traits<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">{</span> <span class="kw1">using</span> value_type <span class="sy1">=</span> <a href="../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_extent.html"><span class="kw626">std::<span class="me2">remove_extent_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="sy4">;</span> <span class="br0">}</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p><span class="kw1">struct</span> indirectly_readable_traits<span class="sy1">&lt;</span><span class="kw4">const</span> T<span class="sy1">&gt;</span> <span class="sy4">:</span><br>
+</p>
+    indirectly_readable_traits<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/* has-member-value-type */</span> T <span class="sy1">&gt;</span><br>
+<p><span class="kw1">struct</span> indirectly_readable_traits<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy4">:</span><br>
+</p>
+    <span class="coMULTI">/* cond-value-type */</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (5) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/* has-member-element-type */</span> T <span class="sy1">&gt;</span><br>
+<p><span class="kw1">struct</span> indirectly_readable_traits<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy4">:</span><br>
+</p>
+    <span class="coMULTI">/* cond-value-type */</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (6) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/* has-member-value-type */</span> T <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* has-member-element-type */</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><br>
+</p>
+<span class="kw1">struct</span> indirectly_readable_traits<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (7) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/* has-member-value-type */</span> T <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* has-member-element-type */</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+             <a href="../concepts/same_as.html"><span class="kw2950">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy1">&gt;</span>,<br>
+                          <a href="../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;&gt;</span><br>
+<span class="kw1">struct</span> indirectly_readable_traits<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy4">:</span><br>
+</p>
+    <span class="coMULTI">/* cond-value-type */</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (8) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Helper classes and concepts</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> <span class="coMULTI">/* cond-value-type */</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>    requires <a href="../types/is_object.html"><span class="kw494">std::<span class="me2">is_object_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> <span class="coMULTI">/* cond-value-type */</span> <span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><br>
+</p>
+<span class="br0">{</span> <span class="kw1">using</span> value_type <span class="sy1">=</span> <a href="../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>concept <span class="coMULTI">/* has-member-value-type */</span> <span class="sy1">=</span><br>
+</p>
+    requires <span class="br0">{</span> <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">value_type</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>concept <span class="coMULTI">/* has-member-element-type */</span> <span class="sy1">=</span><br>
+</p>
+    requires <span class="br0">{</span> <span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">element_type</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Computes the associated value type of the template argument. If the associated value type exists, it is represented by the nested type <code>value_type</code>, otherwise <code>value_type</code> is not defined. A program may specialize <code>indirectly_readable_traits</code> for a <a href="../language/type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a>.
+</p>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The specializations above can be informally described as below.
+</p><p>Given a type <code>T</code>, its associated value type <code>V</code> is determined as follows:
+</p>
+<ul><li> If <code>T</code> is const-qualified, <code>V</code> is the associated value type of const-unqualified <code>T</code>.
+</li><li> Otherwise, if <code>T</code> is an array type, <code>V</code> is the cv-unqualified array element type.
+</li><li> Otherwise, a conditional value type <code>C</code> is determined first:
+</li></ul>
+<dl><dd><ul><li> If <code>T</code> is a pointer type, <code>C</code> is the pointed-to type.
+</li><li> Otherwise, if <code>T</code> has nested types <code>value_type</code> and <code>element_type</code>:
+</li></ul>
+<dl><dd><ul><li> If these types are the same (not considering cv-qualification), <code>C</code> is <code>typename T::value_type</code>.
+</li><li> Otherwise, <code>C</code> is undefined.
+</li></ul>
+</dd></dl>
+<ul><li> Otherwise, if <code>T</code> has the nested type <code>value_type</code> but not <code>element_type</code>, <code>C</code> is <code>typename T::value_type</code>.
+</li><li> Otherwise, if <code>T</code> has the nested type <code>element_type</code> but not <code>value_type</code>, <code>C</code> is <code>typename T::element_type</code>.
+</li><li> Otherwise, <code>C</code> is undefined.
+</li></ul>
+</dd><dd> Then <code>V</code> is determined from <code>C</code> as follows:
+<ul><li> If <code>C</code> is undefined, or <code>C</code> is not an <a href="../language/type-id.html#Object_type" title="cpp/language/type">object type</a>, <code>V</code> is undefined.
+</li><li> Otherwise, <code>V</code> is cv-unqualified <code>C</code>.
+</li></ul>
+</dd></dl>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>value_type</code> is intended for use with <a href="indirectly_readable.html" title="cpp/iterator/indirectly readable"><code>indirectly_readable</code></a> types such as iterators. It is not intended for use with ranges.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3446</a>
+</td>
+<td>C++20
+</td>
+<td>specializations <span class="t-v">(5,6)</span> were ambiguous for types having<br>both <code>value_type</code> and <code>element_type</code> nested types
+</td>
+<td>added specialization <span class="t-v">(8)</span>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3541</a>
+</td>
+<td>C++20
+</td>
+<td>LWG 3446 introduced hard error for ambiguous cases<br>that <code>value_type</code> and <code>element_type</code> are different
+</td>
+<td>added specialization <span class="t-v">(7)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="indirectly_readable.html" title="cpp/iterator/indirectly readable"> <span class="t-lines"><span>indirectly_readable</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a type is indirectly readable by applying operator <code>*</code> <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="iter_t.html" title="cpp/iterator/iter t"> <span class="t-lines"><span>iter_value_t</span><span>iter_reference_t</span><span>iter_const_reference_t</span><span>iter_difference_t</span><span>iter_rvalue_reference_t</span><span>iter_common_reference_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> computes the associated types of an iterator<br><span class="t-mark">(alias template)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="iterator_traits.html" title="cpp/iterator/iterator traits"> <span class="t-lines"><span>iterator_traits</span></span></a></div></div>
+</td>
+<td>  provides uniform interface to the properties of an iterator <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3446</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3541</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/indirectly_readable_traits&amp;oldid=170152</code></footer>
+</main>
+</body>
+</html>

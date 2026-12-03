@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>path/filepath · example_unix_walk_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>path/filepath · example_unix_walk_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build !windows &amp;&amp; !plan9
+
+package filepath_test
+
+import (
+	&quot;fmt&quot;
+	&quot;io/fs&quot;
+	&quot;os&quot;
+	&quot;path/filepath&quot;
+)
+
+func prepareTestDirTree(tree string) (string, error) {
+	tmpDir, err := os.MkdirTemp(&quot;&quot;, &quot;&quot;)
+	if err != nil {
+		return &quot;&quot;, fmt.Errorf(&quot;error creating temp directory: %v\n&quot;, err)
+	}
+
+	err = os.MkdirAll(filepath.Join(tmpDir, tree), 0755)
+	if err != nil {
+		os.RemoveAll(tmpDir)
+		return &quot;&quot;, err
+	}
+
+	return tmpDir, nil
+}
+
+func ExampleWalk() {
+	tmpDir, err := prepareTestDirTree(&quot;dir/to/walk/skip&quot;)
+	if err != nil {
+		fmt.Printf(&quot;unable to create test dir tree: %v\n&quot;, err)
+		return
+	}
+	defer os.RemoveAll(tmpDir)
+	os.Chdir(tmpDir)
+
+	subDirToSkip := &quot;skip&quot;
+
+	fmt.Println(&quot;On Unix:&quot;)
+	err = filepath.Walk(&quot;.&quot;, func(path string, info fs.FileInfo, err error) error {
+		if err != nil {
+			fmt.Printf(&quot;prevent panic by handling failure accessing a path %q: %v\n&quot;, path, err)
+			return err
+		}
+		if info.IsDir() &amp;&amp; info.Name() == subDirToSkip {
+			fmt.Printf(&quot;skipping a dir without errors: %+v \n&quot;, info.Name())
+			return filepath.SkipDir
+		}
+		fmt.Printf(&quot;visited file or dir: %q\n&quot;, path)
+		return nil
+	})
+	if err != nil {
+		fmt.Printf(&quot;error walking the path %q: %v\n&quot;, tmpDir, err)
+		return
+	}
+	// Output:
+	// On Unix:
+	// visited file or dir: &quot;.&quot;
+	// visited file or dir: &quot;dir&quot;
+	// visited file or dir: &quot;dir/to&quot;
+	// visited file or dir: &quot;dir/to/walk&quot;
+	// skipping a dir without errors: skip
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

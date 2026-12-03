@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::execution::sequenced_policy, std::execution::parallel_policy, std::execution::parallel_unsequenced_policy, std::execution::unsequenced_policy</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::execution::</span>sequenced_policy, <span style="font-size:0.7em; line-height:130%">std::execution::</span>parallel_policy, <span style="font-size:0.7em; line-height:130%">std::execution::</span>parallel_unsequenced_policy, <span style="font-size:0.7em; line-height:130%">std::execution::</span>unsequenced_policy</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/execution.html" title="cpp/header/execution">&lt;execution&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> sequenced_policy <span class="br0">{</span> <span class="coMULTI">/* unspecified */</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> parallel_policy <span class="br0">{</span> <span class="coMULTI">/* unspecified */</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> parallel_unsequenced_policy <span class="br0">{</span> <span class="coMULTI">/* unspecified */</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> unsequenced_policy <span class="br0">{</span> <span class="coMULTI">/* unspecified */</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The execution policy type used as a unique type to disambiguate parallel algorithm overloading and require that a parallel algorithm's execution may not be parallelized. The invocations of element access functions in parallel algorithms invoked with this policy (usually specified as <span class="t-lc"><a href="execution_policy_tag.html" title="cpp/algorithm/execution policy tag">std::execution::seq</a></span>) are indeterminately sequenced in the calling thread.</div>
+<div class="t-li1"><span class="t-li">2)</span> The execution policy type used as a unique type to disambiguate parallel algorithm overloading and indicate that a parallel algorithm's execution may be parallelized. The invocations of element access functions in parallel algorithms invoked with this policy (usually specified as <span class="t-lc"><a href="execution_policy_tag.html" title="cpp/algorithm/execution policy tag">std::execution::par</a></span>) are permitted to execute in either the invoking thread or in a thread implicitly created by the library to support parallel algorithm execution. Any such invocations executing in the same thread are indeterminately sequenced with respect to each other. If the threads of execution created by <span class="t-lc"><a href="../thread/thread.html" title="cpp/thread/thread">std::thread</a></span> or <span class="t-lc"><a href="../thread/jthread.html" title="cpp/thread/jthread">std::jthread</a></span> provide concurrent forward progress guarantees, then the threads of execution created by the library provide parallel forward progress guarantees. Otherwise, the provided forward progress guarantee is implementation-defined. Note: parallel forward progress guarantees that if a thread of execution makes a step, it will eventually make another step, enabling threads to enter critical sections and take locks, because the thread that has the lock will be eventually scheduled again and be able to release it.</div>
+<div class="t-li1"><span class="t-li">3)</span> The execution policy type used as a unique type to disambiguate parallel algorithm overloading and indicate that a parallel algorithm's execution may be parallelized, vectorized, or migrated across threads (such as by a parent-stealing scheduler). The invocations of element access functions in parallel algorithms invoked with this policy are permitted to execute in an unordered fashion in unspecified threads, and unsequenced with respect to one another within each thread. The invocation of element access functions in parallel algorithms invoked with this policy are not permitted to invoke vectorization-unsafe operations, like those specified by the standard library to synchronize, including those of <span class="t-lc"><a href="../atomic/atomic.html" title="cpp/atomic/atomic">std::atomic</a></span> and other concurrency primitives. If the threads of execution created by <span class="t-lc"><a href="../thread/thread.html" title="cpp/thread/thread">std::thread</a></span> or <span class="t-lc"><a href="../thread/jthread.html" title="cpp/thread/jthread">std::jthread</a></span> provide concurrent forward progress guarantees, then the threads of execution created by the library provide weakly parallel forward progress guarantees. Otherwise, the provided forward progress guarantee is that of the thread invoking the parallel algorithm. Note: weakly parallel forward progress guarantees that one of the threads of execution that have made a step will eventually make another step, which does not allow threads to enter critical sections or take locks, because the thread that has the lock may not be scheduled again until a thread that is attempting to take the lock has exited.</div>
+<div class="t-li1"><span class="t-li">4)</span> The execution policy type used as a unique type to disambiguate parallel algorithm overloading and indicate that a parallel algorithm's execution may be vectorized, e.g., executed on a single thread using instructions that operate on multiple data items.</div>
+<p>During the execution of a parallel algorithm with any of these execution policies, if the invocation of an element access function exits via an uncaught exception, <span class="t-lc"><a href="../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called, but the implementations may define additional execution policies that handle exceptions differently.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>When using parallel execution policy, it is the programmer's responsibility to avoid data races and deadlocks:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> a<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span>
+<a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+<a href="for_each.html"><span class="kw1577">std::<span class="me2">for_each</span></span></a><span class="br0">(</span><a href="execution_policy_tag.html"><span class="kw1570">std::<span class="me2">execution</span><span class="sy4">::</span><span class="me2">par</span></span></a>, <a href="../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <a href="../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span>
+<span class="br0">{</span>
+    v.<span class="me1">push_back</span><span class="br0">(</span>i <span class="sy2">*</span> <span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Error: data race</span>
+<span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><a href="../atomic/atomic.html"><span class="kw2080">std::<span class="me2">atomic</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> x <span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="kw4">int</span> a<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+<a href="for_each.html"><span class="kw1577">std::<span class="me2">for_each</span></span></a><span class="br0">(</span><a href="execution_policy_tag.html"><span class="kw1570">std::<span class="me2">execution</span><span class="sy4">::</span><span class="me2">par</span></span></a>, <a href="../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <a href="../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span>
+<span class="br0">{</span>
+    x.<span class="me1">fetch_add</span><span class="br0">(</span><span class="nu0">1</span>, <a href="../atomic/memory_order.html"><span class="kw2111">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span>x.<span class="me1">load</span><span class="br0">(</span><a href="../atomic/memory_order.html"><span class="kw2111">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span><span class="br0">)</span> <span class="br0">{</span> <span class="br0">}</span> <span class="co1">// Error: assumes execution order</span>
+<span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> x <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+<a href="../thread/mutex.html"><span class="kw2172">std::<span class="me2">mutex</span></span></a> m<span class="sy4">;</span>
+<span class="kw4">int</span> a<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+<a href="for_each.html"><span class="kw1577">std::<span class="me2">for_each</span></span></a><span class="br0">(</span><a href="execution_policy_tag.html"><span class="kw1570">std::<span class="me2">execution</span><span class="sy4">::</span><span class="me2">par</span></span></a>, <a href="../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <a href="../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../thread/lock_guard.html"><span class="kw2184">std::<span class="me2">lock_guard</span></span></a><span class="sy1">&lt;</span><a href="../thread/mutex.html"><span class="kw2172">std::<span class="me2">mutex</span></span></a><span class="sy1">&gt;</span> guard<span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+    <span class="sy2">++</span>x<span class="sy4">;</span> <span class="co1">// correct</span>
+<span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>Unsequenced execution policies are the only case where function calls are <i>unsequenced</i> with respect to each other, meaning they can be interleaved. In all other situations in C++, they are <a href="../language/eval_order.html" title="cpp/language/eval order">indeterminately-sequenced</a> (cannot interleave). Because of that, users are not allowed to allocate or deallocate memory, acquire mutexes, use non-lockfree <span class="t-lc"><a href="../atomic/atomic.html" title="cpp/atomic/atomic">std::atomic</a></span> specializations, or, in general, perform any <i>vectorization-unsafe</i> operations when using these policies (vectorization-unsafe functions are the ones that synchronize-with another function, e.g. <span class="t-lc"><a href="../thread/mutex/unlock.html" title="cpp/thread/mutex/unlock">std::mutex::unlock</a></span> synchronizes-with the next <span class="t-lc"><a href="../thread/mutex/lock.html" title="cpp/thread/mutex/lock">std::mutex::lock</a></span>).
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> x <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+<a href="../thread/mutex.html"><span class="kw2172">std::<span class="me2">mutex</span></span></a> m<span class="sy4">;</span>
+<span class="kw4">int</span> a<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+<a href="for_each.html"><span class="kw1577">std::<span class="me2">for_each</span></span></a><span class="br0">(</span><a href="execution_policy_tag.html"><span class="kw1571">std::<span class="me2">execution</span><span class="sy4">::</span><span class="me2">par_unseq</span></span></a>, <a href="../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <a href="../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../thread/lock_guard.html"><span class="kw2184">std::<span class="me2">lock_guard</span></span></a><span class="sy1">&lt;</span><a href="../thread/mutex.html"><span class="kw2172">std::<span class="me2">mutex</span></span></a><span class="sy1">&gt;</span> guard<span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Error: lock_guard constructor calls m.lock()</span>
+    <span class="sy2">++</span>x<span class="sy4">;</span>
+<span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>If the implementation cannot parallelize or vectorize (e.g. due to lack of resources), all standard execution policies can fall back to sequential execution.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="execution_policy_tag.html" title="cpp/algorithm/execution policy tag"> <span class="t-lines"><span>seq</span><span>par</span><span>par_unseq</span><span>unseq</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  global execution policy objects <br> <span class="t-mark">(constant)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/execution_policy_tag_t&amp;oldid=174658</code></footer>
+</main>
+</body>
+</html>

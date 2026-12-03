@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>hash · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>hash · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2017 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package hash_test
+
+import (
+	&quot;bytes&quot;
+	&quot;crypto/sha256&quot;
+	&quot;encoding&quot;
+	&quot;fmt&quot;
+	&quot;log&quot;
+)
+
+func Example_binaryMarshaler() {
+	const (
+		input1 = &quot;The tunneling gopher digs downwards, &quot;
+		input2 = &quot;unaware of what he will find.&quot;
+	)
+
+	first := sha256.New()
+	first.Write([]byte(input1))
+
+	marshaler, ok := first.(encoding.BinaryMarshaler)
+	if !ok {
+		log.Fatal(&quot;first does not implement encoding.BinaryMarshaler&quot;)
+	}
+	state, err := marshaler.MarshalBinary()
+	if err != nil {
+		log.Fatal(&quot;unable to marshal hash:&quot;, err)
+	}
+
+	second := sha256.New()
+
+	unmarshaler, ok := second.(encoding.BinaryUnmarshaler)
+	if !ok {
+		log.Fatal(&quot;second does not implement encoding.BinaryUnmarshaler&quot;)
+	}
+	if err := unmarshaler.UnmarshalBinary(state); err != nil {
+		log.Fatal(&quot;unable to unmarshal hash:&quot;, err)
+	}
+
+	first.Write([]byte(input2))
+	second.Write([]byte(input2))
+
+	fmt.Printf(&quot;%x\n&quot;, first.Sum(nil))
+	fmt.Println(bytes.Equal(first.Sum(nil), second.Sum(nil)))
+	// Output:
+	// 57d51a066f3a39942649cd9a76c77e97ceab246756ff3888659e6aa5a07f4a52
+	// true
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

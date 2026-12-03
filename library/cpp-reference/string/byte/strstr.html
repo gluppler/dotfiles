@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strstr</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>strstr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstring.html" title="cpp/header/cstring">&lt;cstring&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> strstr<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> haystack, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> needle <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">      <span class="kw4">char</span><span class="sy2">*</span> strstr<span class="br0">(</span>       <span class="kw4">char</span><span class="sy2">*</span> haystack, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> needle <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Finds the first occurrence of the byte string <span class="t-c"><span class="mw-geshi cpp source-cpp">needle</span></span> in the byte string pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">haystack</span></span>. The terminating null characters are not compared.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> haystack
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated byte string to examine
+</td></tr>
+<tr class="t-par">
+<td> needle
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated byte string to search for
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Pointer to the first character of the found substring in <span class="t-c"><span class="mw-geshi cpp source-cpp">haystack</span></span>, or a null pointer if no such character is found. If <span class="t-c"><span class="mw-geshi cpp source-cpp">needle</span></span> points to an empty string, <span class="t-c"><span class="mw-geshi cpp source-cpp">haystack</span></span> is returned.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str <span class="sy1">=</span> <span class="st0">"Try not. Do, or do not. There is no try."</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> target <span class="sy1">=</span> <span class="st0">"not"</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> result <span class="sy1">=</span> str<span class="sy4">;</span> <span class="br0">(</span>result <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">strstr</span><span class="br0">(</span>result, target<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>result<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Found "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>target<span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">" starting at ("</span> <span class="sy1">&lt;&lt;</span> result <span class="sy2">-</span> str <span class="sy1">&lt;&lt;</span> <span class="st0">"): "</span>
+                  <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>result<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Found "not" starting at (4): "not. Do, or do not. There is no try."
+Found "not" starting at (19): "not. There is no try."</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/find.html" title="cpp/string/basic string/find"> <span class="t-lines"><span>find</span></span></a></div></div>
+</td>
+<td>  finds the first occurrence of the given substring <br> <span class="t-mark">(public member function of <code>std::basic_string&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/wcsstr.html" title="cpp/string/wide/wcsstr"> <span class="t-lines"><span>wcsstr</span></span></a></div></div>
+</td>
+<td>  finds the first occurrence of a wide string within another wide string <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strchr.html" title="cpp/string/byte/strchr"> <span class="t-lines"><span>strchr</span></span></a></div></div>
+</td>
+<td>  finds the first occurrence of a character <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strrchr.html" title="cpp/string/byte/strrchr"> <span class="t-lines"><span>strrchr</span></span></a></div></div>
+</td>
+<td>  finds the last occurrence of a character <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/byte/strstr.html" title="c/string/byte/strstr">C documentation</a></span> for <span class="t-dsc-see-tt"><span>strstr</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/byte/strstr&amp;oldid=176825</code></footer>
+</main>
+</body>
+</html>

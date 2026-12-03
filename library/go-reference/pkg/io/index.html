@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>io</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>io</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#EOF">EOF</a></li><li><a href="#ErrClosedPipe">ErrClosedPipe</a></li><li><a href="#ErrNoProgress">ErrNoProgress</a></li><li><a href="#ErrShortBuffer">ErrShortBuffer</a></li><li><a href="#ErrShortWrite">ErrShortWrite</a></li><li><a href="#ErrUnexpectedEOF">ErrUnexpectedEOF</a></li><li><a href="#Copy">Copy</a></li><li><a href="#CopyBuffer">CopyBuffer</a></li><li><a href="#CopyN">CopyN</a></li><li><a href="#Pipe">Pipe</a></li><li><a href="#ReadAll">ReadAll</a></li><li><a href="#ReadAtLeast">ReadAtLeast</a></li><li><a href="#ReadFull">ReadFull</a></li><li><a href="#WriteString">WriteString</a></li><li><a href="#ByteReader">ByteReader</a></li><li><a href="#ByteScanner">ByteScanner</a></li><li><a href="#ByteWriter">ByteWriter</a></li><li><a href="#Closer">Closer</a></li><li><a href="#LimitedReader">LimitedReader</a></li><li><a href="#LimitedReader.Read">LimitedReader.Read</a></li><li><a href="#OffsetWriter">OffsetWriter</a></li><li><a href="#NewOffsetWriter">NewOffsetWriter</a></li><li><a href="#OffsetWriter.Seek">OffsetWriter.Seek</a></li><li><a href="#OffsetWriter.Write">OffsetWriter.Write</a></li><li><a href="#OffsetWriter.WriteAt">OffsetWriter.WriteAt</a></li><li><a href="#PipeReader">PipeReader</a></li><li><a href="#PipeReader.Close">PipeReader.Close</a></li><li><a href="#PipeReader.CloseWithError">PipeReader.CloseWithError</a></li><li><a href="#PipeReader.Read">PipeReader.Read</a></li><li><a href="#PipeWriter">PipeWriter</a></li><li><a href="#PipeWriter.Close">PipeWriter.Close</a></li><li><a href="#PipeWriter.CloseWithError">PipeWriter.CloseWithError</a></li><li><a href="#PipeWriter.Write">PipeWriter.Write</a></li><li><a href="#ReadCloser">ReadCloser</a></li><li><a href="#NopCloser">NopCloser</a></li><li><a href="#ReadSeekCloser">ReadSeekCloser</a></li><li><a href="#ReadSeeker">ReadSeeker</a></li><li><a href="#ReadWriteCloser">ReadWriteCloser</a></li><li><a href="#ReadWriteSeeker">ReadWriteSeeker</a></li><li><a href="#ReadWriter">ReadWriter</a></li><li><a href="#Reader">Reader</a></li><li><a href="#LimitReader">LimitReader</a></li><li><a href="#MultiReader">MultiReader</a></li><li><a href="#TeeReader">TeeReader</a></li><li><a href="#ReaderAt">ReaderAt</a></li><li><a href="#ReaderFrom">ReaderFrom</a></li><li><a href="#RuneReader">RuneReader</a></li><li><a href="#RuneScanner">RuneScanner</a></li><li><a href="#SectionReader">SectionReader</a></li><li><a href="#NewSectionReader">NewSectionReader</a></li><li><a href="#SectionReader.Outer">SectionReader.Outer</a></li><li><a href="#SectionReader.Read">SectionReader.Read</a></li><li><a href="#SectionReader.ReadAt">SectionReader.ReadAt</a></li><li><a href="#SectionReader.Seek">SectionReader.Seek</a></li><li><a href="#SectionReader.Size">SectionReader.Size</a></li><li><a href="#Seeker">Seeker</a></li><li><a href="#StringWriter">StringWriter</a></li><li><a href="#WriteCloser">WriteCloser</a></li><li><a href="#WriteSeeker">WriteSeeker</a></li><li><a href="#Writer">Writer</a></li><li><a href="#Discard">Discard</a></li><li><a href="#MultiWriter">MultiWriter</a></li><li><a href="#WriterAt">WriterAt</a></li><li><a href="#WriterTo">WriterTo</a></li></ul></details><pre>package io // import &quot;io&quot;
+
+Package io provides basic interfaces to I/O primitives. Its primary job is to
+wrap existing implementations of such primitives, such as those in package os,
+into shared public interfaces that abstract the functionality, plus some other
+related primitives.
+
+Because these interfaces and primitives wrap lower-level operations with various
+implementations, unless otherwise informed clients should not assume they are
+safe for parallel execution.
+
+CONSTANTS
+
+const (
+	SeekStart   = 0 // seek relative to the origin of the file
+	SeekCurrent = 1 // seek relative to the current offset
+	SeekEnd     = 2 // seek relative to the end
+)
+    Seek whence values.
+
+
+VARIABLES
+
+<span id="EOF">var EOF = errors.New(&quot;EOF&quot;)</span>
+    EOF is the error returned by Read when no more input is available. (Read
+    must return EOF itself, not an error wrapping EOF, because callers will test
+    for EOF using ==.) Functions should return EOF only to signal a graceful
+    end of input. If the EOF occurs unexpectedly in a structured data stream,
+    the appropriate error is either ErrUnexpectedEOF or some other error giving
+    more detail.
+
+<span id="ErrClosedPipe">var ErrClosedPipe = errors.New(&quot;io: read/write on closed pipe&quot;)</span>
+    ErrClosedPipe is the error used for read or write operations on a closed
+    pipe.
+
+<span id="ErrNoProgress">var ErrNoProgress = errors.New(&quot;multiple Read calls return no data or error&quot;)</span>
+    ErrNoProgress is returned by some clients of a Reader when many calls to
+    Read have failed to return any data or error, usually the sign of a broken
+    Reader implementation.
+
+<span id="ErrShortBuffer">var ErrShortBuffer = errors.New(&quot;short buffer&quot;)</span>
+    ErrShortBuffer means that a read required a longer buffer than was provided.
+
+<span id="ErrShortWrite">var ErrShortWrite = errors.New(&quot;short write&quot;)</span>
+    ErrShortWrite means that a write accepted fewer bytes than requested but
+    failed to return an explicit error.
+
+<span id="ErrUnexpectedEOF">var ErrUnexpectedEOF = errors.New(&quot;unexpected EOF&quot;)</span>
+    ErrUnexpectedEOF means that EOF was encountered in the middle of reading a
+    fixed-size block or data structure.
+
+
+FUNCTIONS
+
+<span id="Copy">func Copy(dst Writer, src Reader) (written int64, err error)</span>
+    Copy copies from src to dst until either EOF is reached on src or an
+    error occurs. It returns the number of bytes copied and the first error
+    encountered while copying, if any.
+
+    A successful Copy returns err == nil, not err == EOF. Because Copy is
+    defined to read from src until EOF, it does not treat an EOF from Read as an
+    error to be reported.
+
+    If src implements WriterTo, the copy is implemented by calling
+    src.WriteTo(dst). Otherwise, if dst implements ReaderFrom, the copy is
+    implemented by calling dst.ReadFrom(src).
+
+<span id="CopyBuffer">func CopyBuffer(dst Writer, src Reader, buf []byte) (written int64, err error)</span>
+    CopyBuffer is identical to Copy except that it stages through the provided
+    buffer (if one is required) rather than allocating a temporary one.
+    If buf is nil, one is allocated; otherwise if it has zero length, CopyBuffer
+    panics.
+
+    If either src implements WriterTo or dst implements ReaderFrom, buf will not
+    be used to perform the copy.
+
+<span id="CopyN">func CopyN(dst Writer, src Reader, n int64) (written int64, err error)</span>
+    CopyN copies n bytes (or until an error) from src to dst. It returns the
+    number of bytes copied and the earliest error encountered while copying.
+    On return, written == n if and only if err == nil.
+
+    If dst implements ReaderFrom, the copy is implemented using it.
+
+<span id="Pipe">func Pipe() (*PipeReader, *PipeWriter)</span>
+    Pipe creates a synchronous in-memory pipe. It can be used to connect code
+    expecting an io.Reader with code expecting an io.Writer.
+
+    Reads and Writes on the pipe are matched one to one except when multiple
+    Reads are needed to consume a single Write. That is, each Write to the
+    PipeWriter blocks until it has satisfied one or more Reads from the
+    PipeReader that fully consume the written data. The data is copied directly
+    from the Write to the corresponding Read (or Reads); there is no internal
+    buffering.
+
+    It is safe to call Read and Write in parallel with each other or with Close.
+    Parallel calls to Read and parallel calls to Write are also safe: the
+    individual calls will be gated sequentially.
+
+<span id="ReadAll">func ReadAll(r Reader) ([]byte, error)</span>
+    ReadAll reads from r until an error or EOF and returns the data it read.
+    A successful call returns err == nil, not err == EOF. Because ReadAll is
+    defined to read from src until EOF, it does not treat an EOF from Read as an
+    error to be reported.
+
+<span id="ReadAtLeast">func ReadAtLeast(r Reader, buf []byte, min int) (n int, err error)</span>
+    ReadAtLeast reads from r into buf until it has read at least min bytes.
+    It returns the number of bytes copied and an error if fewer bytes were read.
+    The error is EOF only if no bytes were read. If an EOF happens after
+    reading fewer than min bytes, ReadAtLeast returns ErrUnexpectedEOF. If min
+    is greater than the length of buf, ReadAtLeast returns ErrShortBuffer.
+    On return, n &gt;= min if and only if err == nil. If r returns an error having
+    read at least min bytes, the error is dropped.
+
+<span id="ReadFull">func ReadFull(r Reader, buf []byte) (n int, err error)</span>
+    ReadFull reads exactly len(buf) bytes from r into buf. It returns the number
+    of bytes copied and an error if fewer bytes were read. The error is EOF only
+    if no bytes were read. If an EOF happens after reading some but not all the
+    bytes, ReadFull returns ErrUnexpectedEOF. On return, n == len(buf) if and
+    only if err == nil. If r returns an error having read at least len(buf)
+    bytes, the error is dropped.
+
+<span id="WriteString">func WriteString(w Writer, s string) (n int, err error)</span>
+    WriteString writes the contents of the string s to w, which accepts a slice
+    of bytes. If w implements StringWriter, StringWriter.WriteString is invoked
+    directly. Otherwise, Writer.Write is called exactly once.
+
+
+TYPES
+
+<span id="ByteReader">type ByteReader interface {</span>
+	ReadByte() (byte, error)
+}
+    ByteReader is the interface that wraps the ReadByte method.
+
+    ReadByte reads and returns the next byte from the input or any error
+    encountered. If ReadByte returns an error, no input byte was consumed,
+    and the returned byte value is undefined.
+
+    ReadByte provides an efficient interface for byte-at-time processing.
+    A Reader that does not implement ByteReader can be wrapped using
+    bufio.NewReader to add this method.
+
+<span id="ByteScanner">type ByteScanner interface {</span>
+	ByteReader
+	UnreadByte() error
+}
+    ByteScanner is the interface that adds the UnreadByte method to the basic
+    ReadByte method.
+
+    UnreadByte causes the next call to ReadByte to return the last byte read.
+    If the last operation was not a successful call to ReadByte, UnreadByte
+    may return an error, unread the last byte read (or the byte prior to the
+    last-unread byte), or (in implementations that support the Seeker interface)
+    seek to one byte before the current offset.
+
+<span id="ByteWriter">type ByteWriter interface {</span>
+	WriteByte(c byte) error
+}
+    ByteWriter is the interface that wraps the WriteByte method.
+
+<span id="Closer">type Closer interface {</span>
+	Close() error
+}
+    Closer is the interface that wraps the basic Close method.
+
+    The behavior of Close after the first call is undefined. Specific
+    implementations may document their own behavior.
+
+<span id="LimitedReader">type LimitedReader struct {</span>
+	R Reader // underlying reader
+	N int64  // max bytes remaining
+}
+    A LimitedReader reads from R but limits the amount of data returned to just
+    N bytes. Each call to Read updates N to reflect the new amount remaining.
+    Read returns EOF when N &lt;= 0 or when the underlying R returns EOF.
+
+<span id="LimitedReader.Read">func (l *LimitedReader) Read(p []byte) (n int, err error)</span>
+
+<span id="OffsetWriter">type OffsetWriter struct {</span>
+	// Has unexported fields.
+}
+    An OffsetWriter maps writes at offset base to offset base+off in the
+    underlying writer.
+
+<span id="NewOffsetWriter">func NewOffsetWriter(w WriterAt, off int64) *OffsetWriter</span>
+    NewOffsetWriter returns an OffsetWriter that writes to w starting at offset
+    off.
+
+<span id="OffsetWriter.Seek">func (o *OffsetWriter) Seek(offset int64, whence int) (int64, error)</span>
+
+<span id="OffsetWriter.Write">func (o *OffsetWriter) Write(p []byte) (n int, err error)</span>
+
+<span id="OffsetWriter.WriteAt">func (o *OffsetWriter) WriteAt(p []byte, off int64) (n int, err error)</span>
+
+<span id="PipeReader">type PipeReader struct {</span>
+	// Has unexported fields.
+}
+    A PipeReader is the read half of a pipe.
+
+<span id="PipeReader.Close">func (r *PipeReader) Close() error</span>
+    Close closes the reader; subsequent writes to the write half of the pipe
+    will return the error ErrClosedPipe.
+
+<span id="PipeReader.CloseWithError">func (r *PipeReader) CloseWithError(err error) error</span>
+    CloseWithError closes the reader; subsequent writes to the write half of the
+    pipe will return the error err.
+
+    CloseWithError never overwrites the previous error if it exists and always
+    returns nil.
+
+<span id="PipeReader.Read">func (r *PipeReader) Read(data []byte) (n int, err error)</span>
+    Read implements the standard Read interface: it reads data from the pipe,
+    blocking until a writer arrives or the write end is closed. If the write
+    end is closed with an error, that error is returned as err; otherwise err is
+    EOF.
+
+<span id="PipeWriter">type PipeWriter struct {</span>
+	// Has unexported fields.
+}
+    A PipeWriter is the write half of a pipe.
+
+<span id="PipeWriter.Close">func (w *PipeWriter) Close() error</span>
+    Close closes the writer; subsequent reads from the read half of the pipe
+    will return no bytes and EOF.
+
+<span id="PipeWriter.CloseWithError">func (w *PipeWriter) CloseWithError(err error) error</span>
+    CloseWithError closes the writer; subsequent reads from the read half of the
+    pipe will return no bytes and the error err, or EOF if err is nil.
+
+    CloseWithError never overwrites the previous error if it exists and always
+    returns nil.
+
+<span id="PipeWriter.Write">func (w *PipeWriter) Write(data []byte) (n int, err error)</span>
+    Write implements the standard Write interface: it writes data to the pipe,
+    blocking until one or more readers have consumed all the data or the read
+    end is closed. If the read end is closed with an error, that err is returned
+    as err; otherwise err is ErrClosedPipe.
+
+<span id="ReadCloser">type ReadCloser interface {</span>
+	Reader
+	Closer
+}
+    ReadCloser is the interface that groups the basic Read and Close methods.
+
+<span id="NopCloser">func NopCloser(r Reader) ReadCloser</span>
+    NopCloser returns a ReadCloser with a no-op Close method wrapping the
+    provided Reader r. If r implements WriterTo, the returned ReadCloser will
+    implement WriterTo by forwarding calls to r.
+
+<span id="ReadSeekCloser">type ReadSeekCloser interface {</span>
+	Reader
+	Seeker
+	Closer
+}
+    ReadSeekCloser is the interface that groups the basic Read, Seek and Close
+    methods.
+
+<span id="ReadSeeker">type ReadSeeker interface {</span>
+	Reader
+	Seeker
+}
+    ReadSeeker is the interface that groups the basic Read and Seek methods.
+
+<span id="ReadWriteCloser">type ReadWriteCloser interface {</span>
+	Reader
+	Writer
+	Closer
+}
+    ReadWriteCloser is the interface that groups the basic Read, Write and Close
+    methods.
+
+<span id="ReadWriteSeeker">type ReadWriteSeeker interface {</span>
+	Reader
+	Writer
+	Seeker
+}
+    ReadWriteSeeker is the interface that groups the basic Read, Write and Seek
+    methods.
+
+<span id="ReadWriter">type ReadWriter interface {</span>
+	Reader
+	Writer
+}
+    ReadWriter is the interface that groups the basic Read and Write methods.
+
+<span id="Reader">type Reader interface {</span>
+	Read(p []byte) (n int, err error)
+}
+    Reader is the interface that wraps the basic Read method.
+
+    Read reads up to len(p) bytes into p. It returns the number of bytes read (0
+    &lt;= n &lt;= len(p)) and any error encountered. Even if Read returns n &lt; len(p),
+    it may use all of p as scratch space during the call. If some data is
+    available but not len(p) bytes, Read conventionally returns what is
+    available instead of waiting for more.
+
+    When Read encounters an error or end-of-file condition after successfully
+    reading n &gt; 0 bytes, it returns the number of bytes read. It may return the
+    (non-nil) error from the same call or return the error (and n == 0) from a
+    subsequent call. An instance of this general case is that a Reader returning
+    a non-zero number of bytes at the end of the input stream may return either
+    err == EOF or err == nil. The next Read should return 0, EOF.
+
+    Callers should always process the n &gt; 0 bytes returned before considering
+    the error err. Doing so correctly handles I/O errors that happen after
+    reading some bytes and also both of the allowed EOF behaviors.
+
+    If len(p) == 0, Read should always return n == 0. It may return a non-nil
+    error if some error condition is known, such as EOF.
+
+    Implementations of Read are discouraged from returning a zero byte count
+    with a nil error, except when len(p) == 0. Callers should treat a return
+    of 0 and nil as indicating that nothing happened; in particular it does not
+    indicate EOF.
+
+    Implementations must not retain p.
+
+<span id="LimitReader">func LimitReader(r Reader, n int64) Reader</span>
+    LimitReader returns a Reader that reads from r but stops with EOF after n
+    bytes. The underlying implementation is a *LimitedReader.
+
+<span id="MultiReader">func MultiReader(readers ...Reader) Reader</span>
+    MultiReader returns a Reader that&#x27;s the logical concatenation of the
+    provided input readers. They&#x27;re read sequentially. Once all inputs have
+    returned EOF, Read will return EOF. If any of the readers return a non-nil,
+    non-EOF error, Read will return that error.
+
+<span id="TeeReader">func TeeReader(r Reader, w Writer) Reader</span>
+    TeeReader returns a Reader that writes to w what it reads from r. All reads
+    from r performed through it are matched with corresponding writes to w.
+    There is no internal buffering - the write must complete before the read
+    completes. Any error encountered while writing is reported as a read error.
+
+<span id="ReaderAt">type ReaderAt interface {</span>
+	ReadAt(p []byte, off int64) (n int, err error)
+}
+    ReaderAt is the interface that wraps the basic ReadAt method.
+
+    ReadAt reads len(p) bytes into p starting at offset off in the underlying
+    input source. It returns the number of bytes read (0 &lt;= n &lt;= len(p)) and any
+    error encountered.
+
+    When ReadAt returns n &lt; len(p), it returns a non-nil error explaining why
+    more bytes were not returned. In this respect, ReadAt is stricter than Read.
+
+    Even if ReadAt returns n &lt; len(p), it may use all of p as scratch
+    space during the call. If some data is available but not len(p) bytes,
+    ReadAt blocks until either all the data is available or an error occurs.
+    In this respect ReadAt is different from Read.
+
+    If the n = len(p) bytes returned by ReadAt are at the end of the input
+    source, ReadAt may return either err == EOF or err == nil.
+
+    If ReadAt is reading from an input source with a seek offset, ReadAt should
+    not affect nor be affected by the underlying seek offset.
+
+    Clients of ReadAt can execute parallel ReadAt calls on the same input
+    source.
+
+    Implementations must not retain p.
+
+<span id="ReaderFrom">type ReaderFrom interface {</span>
+	ReadFrom(r Reader) (n int64, err error)
+}
+    ReaderFrom is the interface that wraps the ReadFrom method.
+
+    ReadFrom reads data from r until EOF or error. The return value n is the
+    number of bytes read. Any error except EOF encountered during the read is
+    also returned.
+
+    The Copy function uses ReaderFrom if available.
+
+<span id="RuneReader">type RuneReader interface {</span>
+	ReadRune() (r rune, size int, err error)
+}
+    RuneReader is the interface that wraps the ReadRune method.
+
+    ReadRune reads a single encoded Unicode character and returns the rune and
+    its size in bytes. If no character is available, err will be set.
+
+<span id="RuneScanner">type RuneScanner interface {</span>
+	RuneReader
+	UnreadRune() error
+}
+    RuneScanner is the interface that adds the UnreadRune method to the basic
+    ReadRune method.
+
+    UnreadRune causes the next call to ReadRune to return the last rune read.
+    If the last operation was not a successful call to ReadRune, UnreadRune
+    may return an error, unread the last rune read (or the rune prior to the
+    last-unread rune), or (in implementations that support the Seeker interface)
+    seek to the start of the rune before the current offset.
+
+<span id="SectionReader">type SectionReader struct {</span>
+	// Has unexported fields.
+}
+    SectionReader implements Read, Seek, and ReadAt on a section of an
+    underlying ReaderAt.
+
+<span id="NewSectionReader">func NewSectionReader(r ReaderAt, off int64, n int64) *SectionReader</span>
+    NewSectionReader returns a SectionReader that reads from r starting at
+    offset off and stops with EOF after n bytes.
+
+<span id="SectionReader.Outer">func (s *SectionReader) Outer() (r ReaderAt, off int64, n int64)</span>
+    Outer returns the underlying ReaderAt and offsets for the section.
+
+    The returned values are the same that were passed to NewSectionReader when
+    the SectionReader was created.
+
+<span id="SectionReader.Read">func (s *SectionReader) Read(p []byte) (n int, err error)</span>
+
+<span id="SectionReader.ReadAt">func (s *SectionReader) ReadAt(p []byte, off int64) (n int, err error)</span>
+
+<span id="SectionReader.Seek">func (s *SectionReader) Seek(offset int64, whence int) (int64, error)</span>
+
+<span id="SectionReader.Size">func (s *SectionReader) Size() int64</span>
+    Size returns the size of the section in bytes.
+
+<span id="Seeker">type Seeker interface {</span>
+	Seek(offset int64, whence int) (int64, error)
+}
+    Seeker is the interface that wraps the basic Seek method.
+
+    Seek sets the offset for the next Read or Write to offset, interpreted
+    according to whence: SeekStart means relative to the start of the file,
+    SeekCurrent means relative to the current offset, and SeekEnd means relative
+    to the end (for example, offset = -2 specifies the penultimate byte of the
+    file). Seek returns the new offset relative to the start of the file or an
+    error, if any.
+
+    Seeking to an offset before the start of the file is an error. Seeking
+    to any positive offset may be allowed, but if the new offset exceeds the
+    size of the underlying object the behavior of subsequent I/O operations is
+    implementation-dependent.
+
+<span id="StringWriter">type StringWriter interface {</span>
+	WriteString(s string) (n int, err error)
+}
+    StringWriter is the interface that wraps the WriteString method.
+
+<span id="WriteCloser">type WriteCloser interface {</span>
+	Writer
+	Closer
+}
+    WriteCloser is the interface that groups the basic Write and Close methods.
+
+<span id="WriteSeeker">type WriteSeeker interface {</span>
+	Writer
+	Seeker
+}
+    WriteSeeker is the interface that groups the basic Write and Seek methods.
+
+<span id="Writer">type Writer interface {</span>
+	Write(p []byte) (n int, err error)
+}
+    Writer is the interface that wraps the basic Write method.
+
+    Write writes len(p) bytes from p to the underlying data stream. It returns
+    the number of bytes written from p (0 &lt;= n &lt;= len(p)) and any error
+    encountered that caused the write to stop early. Write must return a non-nil
+    error if it returns n &lt; len(p). Write must not modify the slice data,
+    even temporarily.
+
+    Implementations must not retain p.
+
+<span id="Discard">var Discard Writer = discard{}</span>
+    Discard is a Writer on which all Write calls succeed without doing anything.
+
+<span id="MultiWriter">func MultiWriter(writers ...Writer) Writer</span>
+    MultiWriter creates a writer that duplicates its writes to all the provided
+    writers, similar to the Unix tee(1) command.
+
+    Each write is written to each listed writer, one at a time. If a listed
+    writer returns an error, that overall write operation stops and returns the
+    error; it does not continue down the list.
+
+<span id="WriterAt">type WriterAt interface {</span>
+	WriteAt(p []byte, off int64) (n int, err error)
+}
+    WriterAt is the interface that wraps the basic WriteAt method.
+
+    WriteAt writes len(p) bytes from p to the underlying data stream at offset
+    off. It returns the number of bytes written from p (0 &lt;= n &lt;= len(p)) and
+    any error encountered that caused the write to stop early. WriteAt must
+    return a non-nil error if it returns n &lt; len(p).
+
+    If WriteAt is writing to a destination with a seek offset, WriteAt should
+    not affect nor be affected by the underlying seek offset.
+
+    Clients of WriteAt can execute parallel WriteAt calls on the same
+    destination if the ranges do not overlap.
+
+    Implementations must not retain p.
+
+<span id="WriterTo">type WriterTo interface {</span>
+	WriteTo(w Writer) (n int64, err error)
+}
+    WriterTo is the interface that wraps the WriteTo method.
+
+    WriteTo writes data to w until there&#x27;s no more data to write or when an
+    error occurs. The return value n is the number of bytes written. Any error
+    encountered during the write is also returned.
+
+    The Copy function uses WriterTo if available.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

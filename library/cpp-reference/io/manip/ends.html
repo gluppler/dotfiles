@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ends</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>ends</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/ostream.html" title="cpp/header/ostream">&lt;ostream&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CharT, <span class="kw1">class</span> Traits <span class="sy1">&gt;</span><br>
+<a href="../basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> ends<span class="br0">(</span> <a href="../basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> os <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Inserts a null character into the output sequence <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> as if by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">put</span><span class="br0">(</span>CharT<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>.
+</p><p>This is an output-only I/O manipulator, it may be called with an expression such as <span class="t-c"><span class="mw-geshi cpp source-cpp">out <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">ends</span></span></span> for any <code>out</code> of type <span class="t-lc"><a href="../basic_ostream.html" title="cpp/io/basic ostream">std::basic_ostream</a></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This manipulator is typically used with <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../ostrstream.html"><span class="kw1771">std::<span class="me2">ostrstream</span></span></a></span></span>, when the associated output buffer needs to be null-terminated to be processed as a C string.
+</p><p>Unlike <span class="t-lc"><a href="endl.html" title="cpp/io/manip/endl">std::endl</a></span>, this manipulator does not flush the stream.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> os
+</td>
+<td> -
+</td>
+<td> reference to output stream
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> (reference to the stream after insertion of the null character).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;strstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../ostrstream.html"><span class="kw1771">std::<span class="me2">ostrstream</span></span></a> oss<span class="sy4">;</span>
+    oss <span class="sy1">&lt;&lt;</span> <span class="st0">"Sample text: "</span> <span class="sy1">&lt;&lt;</span> <span class="nu0">42</span> <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">ends</span><span class="sy4">;</span>
+    <a href="../c/fprintf.html"><span class="kw1861">std::<span class="me2">printf</span></span></a><span class="br0">(</span><span class="st0">"%s<span class="es1">\n</span>"</span>, oss.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    oss.<span class="me1">freeze</span><span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// enable memory deallocation</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Sample text: 42</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ostrstream.html" title="cpp/io/ostrstream"> <span class="t-lines"><span>ostrstream</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-deprecated-cxx98">(deprecated in C++98)</span></span><span><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span></span></span></div></div>
+</td>
+<td>  implements character array output operations <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/manip/ends&amp;oldid=159172</code></footer>
+</main>
+</body>
+</html>

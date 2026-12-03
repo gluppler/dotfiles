@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>do-while loop</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>do</code>-<code>while</code> loop</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Conditionally executes a statement repeatedly (at least once).
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>do</b></code> <span class="t-spar">statement</span> <code><b>while (</b></code> <span class="t-spar">expression</span> <code><b>);</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">attr</span>
+</td>
+<td> -
+</td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> any number of <a href="attributes.html" title="cpp/language/attributes">attributes</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">expression</span>
+</td>
+<td> -
+</td>
+<td> an <a href="expressions.html" title="cpp/language/expressions">expression</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">statement</span>
+</td>
+<td> -
+</td>
+<td> a <a href="statements.html" title="cpp/language/statements">statement</a> (typically a compound statement)
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>When control reaches a <span class="mw-geshi cpp source-cpp"><span class="kw1">do</span></span> statement, its <span class="t-spar">statement</span> will be executed unconditionally.
+</p><p>Every time <span class="t-spar">statement</span> finishes its execution, <span class="t-spar">expression</span> will be evaluated and contextually converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>. If the result is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, <span class="t-spar">statement</span> will be executed again.
+</p><p>If the loop needs to be terminated within <span class="t-spar">statement</span>, a <a href="break.html" title="cpp/language/break"><span class="mw-geshi cpp source-cpp"><span class="kw1">break</span></span> statement</a> can be used as terminating statement.
+</p><p>If the current iteration needs to be terminated within <span class="t-spar">statement</span>, a <a href="continue.html" title="cpp/language/continue"><span class="mw-geshi cpp source-cpp"><span class="kw1">continue</span></span> statement</a> can be used as shortcut.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>As part of the C++ <a href="multithread.html#Progress_guarantee" title="cpp/language/multithread">forward progress guarantee</a>, the behavior is <a href="ub.html" title="cpp/language/ub">undefined</a> if a loop<span class="t-rev-inl t-since-cxx26"><span> that is not a <a href="multithread.html#Trivial_infinite_loops" title="cpp/language/multithread">trivial infinite loop</a></span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span> without <a href="as_if.html" title="cpp/language/as if">observable behavior</a> does not terminate. Compilers are permitted to remove such loops.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/do.html" title="cpp/keyword/do"><tt>do</tt></a>,
+<a href="../keyword/while.html" title="cpp/keyword/while"><tt>while</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> j <span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+    <span class="kw1">do</span> <span class="co1">// compound statement is the loop body</span>
+    <span class="br0">{</span>
+        j <span class="sy2">+</span><span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> j <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">while</span> <span class="br0">(</span>j <span class="sy1">&lt;</span> <span class="nu0">9</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// common situation where do-while loop is used</span>
+    <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s <span class="sy1">=</span> <span class="st0">"aba"</span><span class="sy4">;</span>
+    <a href="../algorithm/sort.html"><span class="kw1630">std::<span class="me2">sort</span></span></a><span class="br0">(</span>s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">do</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="co1">// expression statement is the loop body</span>
+    <span class="kw1">while</span> <span class="br0">(</span><a href="../algorithm/next_permutation.html"><span class="kw1661">std::<span class="me2">next_permutation</span></span></a><span class="br0">(</span>s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">4 6 8 10
+aab
+aba
+baa</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/do.html" title="c/language/do">C documentation</a></span> for <span class="t-dsc-see-tt"><span>do-while</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/do&amp;oldid=172484</code></footer>
+</main>
+</body>
+</html>

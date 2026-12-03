@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>mime/multipart · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>mime/multipart · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2014 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package multipart_test
+
+import (
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;mime&quot;
+	&quot;mime/multipart&quot;
+	&quot;net/mail&quot;
+	&quot;strings&quot;
+)
+
+func ExampleNewReader() {
+	msg := &amp;mail.Message{
+		Header: map[string][]string{
+			&quot;Content-Type&quot;: {&quot;multipart/mixed; boundary=foo&quot;},
+		},
+		Body: strings.NewReader(
+			&quot;--foo\r\nFoo: one\r\n\r\nA section\r\n&quot; +
+				&quot;--foo\r\nFoo: two\r\n\r\nAnd another\r\n&quot; +
+				&quot;--foo--\r\n&quot;),
+	}
+	mediaType, params, err := mime.ParseMediaType(msg.Header.Get(&quot;Content-Type&quot;))
+	if err != nil {
+		log.Fatal(err)
+	}
+	if strings.HasPrefix(mediaType, &quot;multipart/&quot;) {
+		mr := multipart.NewReader(msg.Body, params[&quot;boundary&quot;])
+		for {
+			p, err := mr.NextPart()
+			if err == io.EOF {
+				return
+			}
+			if err != nil {
+				log.Fatal(err)
+			}
+			slurp, err := io.ReadAll(p)
+			if err != nil {
+				log.Fatal(err)
+			}
+			fmt.Printf(&quot;Part %q: %q\n&quot;, p.Header.Get(&quot;Foo&quot;), slurp)
+		}
+	}
+
+	// Output:
+	// Part &quot;one&quot;: &quot;A section&quot;
+	// Part &quot;two&quot;: &quot;And another&quot;
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

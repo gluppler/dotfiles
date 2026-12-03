@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_string&lt;CharT,Traits,Allocator&gt;::replace_with_range</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_string&lt;CharT,Traits,Allocator&gt;::</span>replace_with_range</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/to.html"><span class="kw100">container-compatible-range</span></a><span class="sy1">&lt;</span>CharT<span class="sy1">&gt;</span> R <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <a href="../basic_string.html"><span class="kw1236">std::<span class="me2">basic_string</span></span></a><span class="sy3">&amp;</span> replace_with_range<span class="br0">(</span> const_iterator first,<br>
+                                                 const_iterator last,<br>
+</p>
+                                                 R<span class="sy3">&amp;&amp;</span> rg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Replaces the characters in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> with the characters from the range <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span>.
+</p><p>Equivalent to
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">return</span> replace<span class="br0">(</span>first,
+               last,
+               <a href="../basic_string.html"><span class="kw1236">std::<span class="me2">basic_string</span></span></a><span class="br0">(</span>
+                   <a href="../../ranges/from_range.html"><span class="kw3602">std::<span class="me2">from_range</span></span></a>,
+                   <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">(</span>rg<span class="br0">)</span>,
+                   get_allocator<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+<span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> range of characters that is going to be replaced
+</td></tr>
+<tr class="t-par">
+<td> rg
+</td>
+<td> -
+</td>
+<td> a <a href="../../ranges/to.html#container_compatible_range" title="cpp/ranges/to">container compatible range</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in size of <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>If the operation would cause <span class="t-c"><a href="size.html" title="cpp/string/basic string/size"><code>size()</code></a></span> to exceed <span class="t-c"><a href="max_size.html" title="cpp/string/basic string/max size"><code>max_size()</code></a></span>, throws <span class="t-lc"><a href="../../error/length_error.html" title="cpp/error/length error">std::length_error</a></span>.
+</p><p>If an exception is thrown for any reason, this function has no effect (<a href="../../language/exceptions.html#Exception_safety" title="cpp/language/exceptions">strong exception safety guarantee</a>).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_containers_ranges" title="cpp/feature test"><code>__cpp_lib_containers_ranges</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_containers_ranges_202202L" title="cpp/compiler support/23"><code>202202L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td>member functions that accept <a href="../../ranges/to.html#container_compatible_range" title="cpp/ranges/to">container compatible range</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;forward_list&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> s<span class="br0">{</span><span class="st0">"Today is today!"</span>s<span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> today<span class="br0">{</span><span class="st0">"today"</span>sv<span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> tomorrow<span class="br0">{</span><span class="st0">"tomorrow's yesterday"</span>sv<span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../container/forward_list.html"><span class="kw1281">std::<span class="me2">forward_list</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span> rg<span class="sy4">;</span>
+    std<span class="sy4">::</span><a href="../../algorithm/ranges/reverse_copy.html"><span class="kw3066">ranges::<span class="me2">reverse_copy</span></span></a><span class="br0">(</span>tomorrow, <a href="../../iterator/front_inserter.html"><span class="kw671">std::<span class="me2">front_inserter</span></span></a><span class="br0">(</span>rg<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">auto</span> pos<span class="br0">{</span>s.<span class="me1">rfind</span><span class="br0">(</span>today<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>pos <span class="sy3">!</span><span class="sy1">=</span> s.<span class="me1">npos</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> first<span class="br0">{</span><a href="../../iterator/next.html"><span class="kw679">std::<span class="me2">next</span></span></a><span class="br0">(</span>s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, pos<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> last<span class="br0">{</span><a href="../../iterator/next.html"><span class="kw679">std::<span class="me2">next</span></span></a><span class="br0">(</span>first, today.<span class="me1">length</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co2">#ifdef __cpp_lib_containers_ranges</span>
+    s.<span class="me1">replace_range</span><span class="br0">(</span>first, last, rg<span class="br0">)</span><span class="sy4">;</span>
+<span class="co2">#else</span>
+    s.<span class="me1">replace</span><span class="br0">(</span>first, last, rg.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, rg.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="co2">#endif</span>
+
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span><span class="st0">"Today is tomorrow's yesterday!"</span> <span class="sy1">==</span> s<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="replace.html" title="cpp/string/basic string/replace"> <span class="t-lines"><span>replace</span></span></a></div></div>
+</td>
+<td>  replaces specified portion of a string <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/basic_string/replace_with_range&amp;oldid=161502</code></footer>
+</main>
+</body>
+</html>

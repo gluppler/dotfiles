@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::for_each</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>for_each</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/algorithm.html" title="cpp/header/experimental/ranges/algorithm">&lt;experimental/ranges/algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> InputIterator I, Sentinel<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../functional/identity.html"><span class="kw2857">ranges::<span class="me2">identity</span></span></a>,<br>
+<p>          IndirectUnaryInvocable<span class="sy1">&lt;</span><a href="../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;&gt;</span> Fun <span class="sy1">&gt;</span><br>
+<a href="../utility/tagged_pair.html"><span class="kw2853">ranges::<span class="me2">tagged_pair</span></span></a><span class="sy1">&lt;</span><a href="tags.html"><span class="kw2825">tag::<span class="me2">in</span></span></a><span class="br0">(</span>I<span class="br0">)</span>, <a href="tags.html"><span class="kw2831">tag::<span class="me2">fun</span></span></a><span class="br0">(</span>Fun<span class="br0">)</span><span class="sy1">&gt;</span><br>
+</p>
+    for_each<span class="br0">(</span> I first, S last, Fun f, Proj proj <span class="sy1">=</span> Proj<span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> InputRange R, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../functional/identity.html"><span class="kw2857">ranges::<span class="me2">identity</span></span></a>,<br>
+<p>          IndirectUnaryInvocable<span class="sy1">&lt;</span><a href="../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;&gt;</span> Fun <span class="sy1">&gt;</span><br>
+<a href="../utility/tagged_pair.html"><span class="kw2853">ranges::<span class="me2">tagged_pair</span></span></a><span class="sy1">&lt;</span><a href="tags.html"><span class="kw2825">tag::<span class="me2">in</span></span></a><span class="br0">(</span><a href="../iterator/dangling.html"><span class="kw2872">ranges::<span class="me2">safe_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">)</span>, <a href="tags.html"><span class="kw2831">tag::<span class="me2">fun</span></span></a><span class="br0">(</span>Fun<span class="br0">)</span><span class="sy1">&gt;</span><br>
+</p>
+    for_each<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, Fun f, Proj proj <span class="sy1">=</span> Proj<span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Invokes the given function object <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> to the result of invoking the projection <span class="t-c"><span class="mw-geshi cpp source-cpp">proj</span></span> on dereferencing every iterator in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> (i.e.,<span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../functional/invoke.html"><span class="kw2858">ranges::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../functional/invoke.html"><span class="kw2858">ranges::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>i<span class="br0">)</span><span class="br0">)</span></span></span>), in order. </div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but uses <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> as the source range, as if using <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.</div>
+<p>For both overloads, if the iterator type is mutable, <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> may modify the elements of the range through the dereferenced iterator. If <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> returns a result, the result is ignored.
+</p><p>Unlike the rest of the algorithms, for_each is not allowed to make copies of the elements in the sequence even if they are trivially copyable.
+</p><p>Unlike <span class="t-lc"><a href="../../../algorithm/for_each.html" title="cpp/algorithm/for each">std::for_each</a></span> (which requires only <a href="../../../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>), these functions require <code>Fun</code> to model <a href="../concepts/CopyConstructible.html" title="cpp/experimental/ranges/concepts/CopyConstructible"><code>CopyConstructible</code></a>.
+</p><p>Notwithstanding the declarations depicted above, the actual number and order of template parameters for algorithm declarations is unspecified. Thus, if explicit template arguments are used when calling an algorithm, the program is probably non-portable.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range to apply the function to
+</td></tr>
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> the range to apply the function to
+</td></tr>
+<tr class="t-par">
+<td> f
+</td>
+<td> -
+</td>
+<td> callable object to be applied to each projected element in the range
+</td></tr>
+<tr class="t-par">
+<td> proj
+</td>
+<td> -
+</td>
+<td> projection to apply to the elements
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A <code>tagged_pair</code> object containing the following two members:
+</p>
+<ul><li> The first member, with the tag <code>tag::in</code>, is the past-the-end iterator of the source range (that is, an iterator of type <code>I</code> that compares equal to the sentinel <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>).
+</li><li> The second member, with the tag <code>tag::fun</code>, is initialized from <code>std::move(f)</code> (after all applications of the function object).
+</li></ul>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Exactly <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span> - <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">proj</span></span>.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span>InputIterator I, Sentinel<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../functional/identity.html"><span class="kw2857">ranges::<span class="me2">identity</span></span></a>,
+         IndirectUnaryInvocable<span class="sy1">&lt;</span>ranges<span class="sy4">::</span><a href="../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;&gt;</span> Fun<span class="sy1">&gt;</span>
+<span class="kw4">auto</span> for_each<span class="br0">(</span>I first, S last, Fun f, Proj proj <span class="sy1">=</span> Proj<span class="br0">{</span><span class="br0">}</span><span class="br0">)</span>
+    <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../utility/tagged_pair.html"><span class="kw2853">ranges::<span class="me2">tagged_pair</span></span></a><span class="sy1">&lt;</span><a href="tags.html"><span class="kw2825">tag::<span class="me2">in</span></span></a><span class="br0">(</span>I<span class="br0">)</span>, <a href="tags.html"><span class="kw2831">tag::<span class="me2">fun</span></span></a><span class="br0">(</span>Fun<span class="br0">)</span><span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>first<span class="br0">)</span>
+        <a href="../functional/invoke.html"><span class="kw2858">ranges::<span class="me2">invoke</span></span></a><span class="br0">(</span>f, <a href="../functional/invoke.html"><span class="kw2858">ranges::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>first<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> <span class="br0">{</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>first<span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>f<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-1" class="new" title="cpp/experimental/ranges/algorithm/transform (page does not exist)"> <span class="t-lines"><span>transform</span></span></a></div></div>
+</td>
+<td>  applies a function to a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <a href="../../../language/range-for.html" title="cpp/language/range-for"> range-<code>for</code> loop</a><span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td>  executes loop over range</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../../algorithm/for_each.html" title="cpp/algorithm/for each"> <span class="t-lines"><span>for_each</span></span></a></div></div>
+</td>
+<td>  applies a function to a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../../algorithm/for_each_n.html" title="cpp/algorithm/for each n"> <span class="t-lines"><span>for_each_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  applies a function object to the first N elements of a sequence <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/algorithm/transform&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/algorithm/for_each&amp;oldid=155249</code></footer>
+</main>
+</body>
+</html>

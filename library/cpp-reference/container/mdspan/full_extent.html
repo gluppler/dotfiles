@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::full_extent, std::full_extent_t</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>full_extent, <span style="font-size:0.7em; line-height:130%">std::</span>full_extent_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/mdspan.html" title="cpp/header/mdspan">&lt;mdspan&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">struct</span> full_extent_t <span class="br0">{</span> <span class="kw1">explicit</span> full_extent_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw4">constexpr</span> std<span class="sy4">::</span><span class="me2">full_extent_t</span> full_extent <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The class <code>std::full_extent_t</code> is a slice specifier type that can be used in <span class="t-lc">std::submdspan</span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> The corresponding <code>std::full_extent</code> instance of <span class="t-v">(1)</span> is a slice specifier to indicate full range of indices in the specified extent in <span class="t-lc">std::submdspan</span>.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;mdspan&gt;</span>
+<span class="co2">#include &lt;print&gt;</span>
+
+<span class="kw4">void</span> print<span class="br0">(</span><span class="kw4">auto</span> view<span class="br0">)</span>
+<span class="br0">{</span>
+    static_assert<span class="br0">(</span>view.<span class="me1">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;=</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>view.<span class="me1">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> view.<span class="me1">extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">for</span> <span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> j <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> j <span class="sy3">!</span><span class="sy1">=</span> view.<span class="me1">extent</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>j<span class="br0">)</span>
+                <a href="../../io/print.html"><span class="kw3401">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">"{} "</span>, view<span class="br0">[</span>i, j<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+            <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+    <span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>view.<span class="me1">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> view.<span class="me1">extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+            <a href="../../io/print.html"><span class="kw3401">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">"{} "</span>, view<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">else</span>
+        <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"{}"</span>, view<span class="br0">[</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> letters <span class="br0">[</span><span class="br0">]</span><span class="br0">{</span><span class="st0">'A'</span>, <span class="st0">'B'</span>, <span class="st0">'C'</span>, <span class="st0">'D'</span>, <span class="st0">'E'</span>, <span class="st0">'F'</span>, <span class="st0">'G'</span>, <span class="st0">'H'</span>, <span class="st0">'I'</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <a href="../mdspan.html"><span class="kw3364">std::<span class="me2">mdspan</span></span></a> view<span class="br0">(</span>letters, <span class="nu0">3</span>, <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+
+    print<span class="br0">(</span>view<span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><a href="#source-1"><span class="kw3373">std::<span class="me2">submdspan</span></span></a><span class="br0">(</span>view, std<span class="sy4">::</span><span class="me2">full_extent</span>, std<span class="sy4">::</span><span class="me2">full_extent</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><a href="#source-1"><span class="kw3373">std::<span class="me2">submdspan</span></span></a><span class="br0">(</span>view, std<span class="sy4">::</span><span class="me2">full_extent</span>, <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><a href="#source-1"><span class="kw3373">std::<span class="me2">submdspan</span></span></a><span class="br0">(</span>view, <span class="nu0">1</span>, std<span class="sy4">::</span><span class="me2">full_extent</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><a href="#source-1"><span class="kw3373">std::<span class="me2">submdspan</span></span></a><span class="br0">(</span>view, <span class="nu0">2</span>, <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">A B C
+D E F
+G H I
+
+A B C
+D E F
+G H I
+
+B E H
+
+D E F
+
+H</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-2" class="new" title="cpp/container/mdspan/submdspan (page does not exist)"> <span class="t-lines"><span>submdspan</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns a view of a subset of an existing <code>mdspan</code> <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>http://en.cppreference.com/w/cpp/container/mdspan/submdspan</code></li><li id="source-2"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/mdspan/submdspan&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/mdspan/full_extent&amp;oldid=172793</code></footer>
+</main>
+</body>
+</html>

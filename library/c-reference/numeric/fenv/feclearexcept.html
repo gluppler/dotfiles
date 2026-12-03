@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>feclearexcept</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>feclearexcept</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../fenv.html" title="c/numeric/fenv"><tt>&lt;fenv.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> feclearexcept<span class="br0">(</span> <span class="kw4">int</span> excepts <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Attempts to clear the floating-point exceptions that are listed in the bitmask argument <code>excepts</code>, which is a bitwise OR of the <a href="FE_exceptions.html" title="c/numeric/fenv/FE exceptions">floating-point exception macros</a>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  excepts
+</td>
+<td> -
+</td>
+<td>  bitmask listing the exception flags to clear
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span> if all indicated exceptions were successfully cleared or if <code>excepts</code> is zero. Returns a non-zero value on error.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;fenv.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+<span class="co2">#include &lt;float.h&gt;</span>
+
+<span class="coMULTI">/*
+ * A possible implementation of hypot which makes use of many advanced
+ * floating-point features.
+ */</span>
+<span class="kw4">double</span> hypot_demo<span class="br0">(</span><span class="kw4">double</span> a, <span class="kw4">double</span> b<span class="br0">)</span> <span class="br0">{</span>
+  <span class="kw4">const</span> <span class="kw4">int</span> range_problem <span class="sy1">=</span> <a href="FE_exceptions.html"><span class="kw732">FE_OVERFLOW</span></a> <span class="sy3">|</span> <a href="FE_exceptions.html"><span class="kw733">FE_UNDERFLOW</span></a><span class="sy4">;</span>
+  feclearexcept<span class="br0">(</span>range_problem<span class="br0">)</span><span class="sy4">;</span>
+  <span class="co1">// try a fast algorithm</span>
+  <span class="kw4">double</span> result <span class="sy1">=</span> <a href="../math/sqrt.html"><span class="kw665">sqrt</span></a><span class="br0">(</span>a <span class="sy2">*</span> a <span class="sy2">+</span> b <span class="sy2">*</span> b<span class="br0">)</span><span class="sy4">;</span>
+  <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span><a href="fetestexcept.html"><span class="kw718">fetestexcept</span></a><span class="br0">(</span>range_problem<span class="br0">)</span><span class="br0">)</span>  <span class="co1">// no overflow or underflow</span>
+    <span class="kw1">return</span> result<span class="sy4">;</span>                   <span class="co1">// return the fast result</span>
+  <span class="co1">// do a more complicated calculation to avoid overflow or underflow</span>
+  <span class="kw4">int</span> a_exponent,b_exponent<span class="sy4">;</span>
+  <a href="../math/frexp.html"><span class="kw696">frexp</span></a><span class="br0">(</span>a, <span class="sy3">&amp;</span>a_exponent<span class="br0">)</span><span class="sy4">;</span>
+  <a href="../math/frexp.html"><span class="kw696">frexp</span></a><span class="br0">(</span>b, <span class="sy3">&amp;</span>b_exponent<span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">if</span> <span class="br0">(</span>a_exponent <span class="sy2">-</span> b_exponent <span class="sy1">&gt;</span> <a href="../../types/limits.html"><span class="kw396">DBL_MAX_EXP</span></a><span class="br0">)</span>
+    <span class="kw1">return</span> <a href="../math/fabs.html"><span class="kw644">fabs</span></a><span class="br0">(</span>a<span class="br0">)</span> <span class="sy2">+</span> <a href="../math/fabs.html"><span class="kw644">fabs</span></a><span class="br0">(</span>b<span class="br0">)</span><span class="sy4">;</span>        <span class="co1">// we can ignore the smaller value</span>
+  <span class="co1">// scale so that fabs(a) is near 1</span>
+  <span class="kw4">double</span> a_scaled <span class="sy1">=</span> <a href="../math/scalbn.html"><span class="kw699">scalbn</span></a><span class="br0">(</span>a, <span class="sy2">-</span>a_exponent<span class="br0">)</span><span class="sy4">;</span>
+  <span class="kw4">double</span> b_scaled <span class="sy1">=</span> <a href="../math/scalbn.html"><span class="kw699">scalbn</span></a><span class="br0">(</span>b, <span class="sy2">-</span>a_exponent<span class="br0">)</span><span class="sy4">;</span>
+  <span class="co1">// overflow and underflow is now impossible </span>
+  result <span class="sy1">=</span> <a href="../math/sqrt.html"><span class="kw665">sqrt</span></a><span class="br0">(</span>a_scaled <span class="sy2">*</span> a_scaled <span class="sy2">+</span> b_scaled <span class="sy2">*</span> b_scaled<span class="br0">)</span><span class="sy4">;</span>
+  <span class="co1">// undo scaling</span>
+  <span class="kw1">return</span> <a href="../math/scalbn.html"><span class="kw699">scalbn</span></a><span class="br0">(</span>result, a_exponent<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+  <span class="co1">// Normal case takes the fast route</span>
+  <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"hypot(%f, %f) = %f<span class="es1">\n</span>"</span>, <span class="nu16">3.0</span>, <span class="nu16">4.0</span>, hypot_demo<span class="br0">(</span><span class="nu16">3.0</span>, <span class="nu16">4.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+  <span class="co1">// Extreme case takes the slow but more accurate route</span>
+  <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"hypot(%e, %e) = %e<span class="es1">\n</span>"</span>, <a href="../../types/limits.html"><span class="kw378">DBL_MAX</span></a> <span class="sy2">/</span> <span class="nu16">2.0</span>,
+                                <a href="../../types/limits.html"><span class="kw378">DBL_MAX</span></a> <span class="sy2">/</span> <span class="nu16">2.0</span>,
+                                hypot_demo<span class="br0">(</span><a href="../../types/limits.html"><span class="kw378">DBL_MAX</span></a> <span class="sy2">/</span> <span class="nu16">2.0</span>, <a href="../../types/limits.html"><span class="kw378">DBL_MAX</span></a> <span class="sy2">/</span> <span class="nu16">2.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">hypot(3.000000, 4.000000) = 5.000000
+hypot(8.988466e+307, 8.988466e+307) = 1.271161e+308</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.6.2.1 The feclearexcept function (p: 209)
+</li></ul>
+</dd></dl>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.6.2.1 The feclearexcept function (p: 190)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fetestexcept.html" title="c/numeric/fenv/fetestexcept"> <span class="t-lines"><span>fetestexcept</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   determines which of the specified floating-point status flags are set <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/numeric/fenv/feclearexcept.html" title="cpp/numeric/fenv/feclearexcept">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>feclearexcept</span></span></div>
+</td></tr>
+
+</table></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/fenv/feclearexcept&amp;oldid=133793</code></footer>
+</main>
+</body>
+</html>

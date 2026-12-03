@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::move_only_function::operator()</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::move_only_function::</span>operator()</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp">R operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> Args... <span class="me1">args</span> <span class="br0">)</span> <span class="coMULTI">/*cv*/</span> <span class="coMULTI">/*ref*/</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/*noex*/</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Invokes the stored callable target with the parameters <code>args</code>. The <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*cv*/</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ref*/</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*noex*/</span></span></span> parts of <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="br0">(</span><span class="br0">)</span></span></span> are identical to those of the template parameter of <code>std::move_only_function</code>.
+</p><p>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <a href="../invoke.html"><span class="kw3649">std::<span class="me2">invoke_r</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">(</span><span class="coMULTI">/*cv-ref-cast*/</span><span class="br0">(</span>f<span class="br0">)</span>, <a href="../../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span></span></span>, where <code>f</code> is a cv-unqualified lvalue that denotes the target object of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*cv-ref-cast*/</span><span class="br0">(</span>f<span class="br0">)</span></span></span> is equivalent to:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> if <span class="t-spar">cv</span> <span class="t-spar">ref</span> is either empty or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span></span></span>, or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../as_const.html"><span class="kw1129">std::<span class="me2">as_const</span></span></a><span class="br0">(</span>f<span class="br0">)</span></span></span> if <span class="t-spar">cv</span> <span class="t-spar">ref</span> is either <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>, or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>f<span class="br0">)</span></span></span> if <span class="t-spar">cv</span> <span class="t-spar">ref</span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span></span></span>, or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><a href="../../as_const.html"><span class="kw1129">std::<span class="me2">as_const</span></span></a><span class="br0">(</span>f<span class="br0">)</span><span class="br0">)</span></span></span> if <span class="t-spar">cv</span> <span class="t-spar">ref</span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;&amp;</span></span></span>.
+</li></ul>
+<p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is empty.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  args
+</td>
+<td> -
+</td>
+<td>  parameters to pass to the stored callable target
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../invoke.html"><span class="kw3649">std::<span class="me2">invoke_r</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">(</span><span class="coMULTI">/*cv-ref-cast*/</span><span class="br0">(</span>f<span class="br0">)</span>, <a href="../../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Propagates the exception thrown by the underlying function call.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The following example shows how <span class="t-lc">std::move_only_function</span> can passed to other functions by value. Also, it shows how <span class="t-lc">std::move_only_function</span> can store lambdas.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;functional&gt;</span>
+
+<span class="kw4">void</span> call<span class="br0">(</span><a href="../move_only_function.html"><span class="kw1068">std::<span class="me2">move_only_function</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy1">&gt;</span> f<span class="br0">)</span>  <span class="co1">// can be passed by value</span>
+<span class="br0">{</span>
+    <a href="../../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> f<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> normal_function<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <span class="nu0">42</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> lambda <span class="sy1">=</span> <span class="br0">[</span><span class="sy3">&amp;</span>n<span class="br0">]</span><span class="br0">(</span><span class="br0">)</span><span class="br0">{</span> <span class="kw1">return</span> n<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+    <a href="../move_only_function.html"><span class="kw1068">std::<span class="me2">move_only_function</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy1">&gt;</span> f <span class="sy1">=</span> lambda<span class="sy4">;</span>
+    call<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>f<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    n <span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+    call<span class="br0">(</span>lambda<span class="br0">)</span><span class="sy4">;</span>
+
+    f <span class="sy1">=</span> normal_function<span class="sy4">;</span>
+    call<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>f<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1
+2
+42</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../function/operator().html" title="cpp/utility/functional/function/operator()"> <span class="t-lines"><span>operator()</span></span></a></div></div>
+</td>
+<td>  invokes the target <br> <span class="t-mark">(public member function of <code>std::function&lt;R(Args...)&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../reference_wrapper/operator().html" title="cpp/utility/functional/reference wrapper/operator()"> <span class="t-lines"><span>operator()</span></span></a></div></div>
+</td>
+<td>  calls the stored function <br> <span class="t-mark">(public member function of <code>std::reference_wrapper&lt;T&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../invoke.html" title="cpp/utility/functional/invoke"> <span class="t-lines"><span>invoke</span><span>invoke_r</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  invokes any <a href="../../../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> object with given arguments <span class="t-rev-inl t-since-cxx23"><span>and possibility to specify return type</span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span> <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/functional/move_only_function/operator()&amp;oldid=134372</code></footer>
+</main>
+</body>
+</html>

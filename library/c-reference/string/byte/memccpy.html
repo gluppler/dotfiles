@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>memccpy</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>memccpy</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../byte.html" title="c/string/byte"><tt>&lt;string.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">void</span><span class="sy2">*</span> memccpy<span class="br0">(</span> <span class="kw4">void</span><span class="sy2">*</span> <span class="kw4">restrict</span> dest, <span class="kw4">const</span> <span class="kw4">void</span><span class="sy2">*</span> <span class="kw4">restrict</span> src, <span class="kw4">int</span> c, <a href="../../types/size_t.html"><span class="kw100">size_t</span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Copies bytes from the object pointed to by <span class="t-c"><span class="mw-geshi c source-c">src</span></span> to the object pointed to by <span class="t-c"><span class="mw-geshi c source-c">dest</span></span>, stopping after <i>any</i> of the next two conditions are satisfied:
+</p>
+<dl><dd><ul><li> <span class="t-c"><span class="mw-geshi c source-c">count</span></span> bytes are copied
+</li><li> the byte <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="br0">)</span>c</span></span> is found (and copied).
+</li></ul>
+</dd></dl>
+<p>The <span class="t-c"><span class="mw-geshi c source-c">src</span></span> and <span class="t-c"><span class="mw-geshi c source-c">dest</span></span> objects are interpreted as arrays of <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">unsigned</span> <span class="kw4">char</span></span></span>.
+</p><p>The behavior is undefined if <i>any</i> condition is met:
+</p>
+<dl><dd><ul><li> access occurs beyond the end of the <span class="t-c"><span class="mw-geshi c source-c">dest</span></span> array;
+</li><li> the objects overlap (which is a violation of the <a href="../../language/restrict.html" title="c/language/restrict"><tt>restrict</tt></a> contract)
+</li><li> either <span class="t-c"><span class="mw-geshi c source-c">dest</span></span> or <span class="t-c"><span class="mw-geshi c source-c">src</span></span> is an invalid or null pointer
+</li></ul>
+</dd></dl>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> dest
+</td>
+<td> -
+</td>
+<td> pointer to the object to copy to
+</td></tr>
+<tr class="t-par">
+<td> src
+</td>
+<td> -
+</td>
+<td> pointer to the object to copy from
+</td></tr>
+<tr class="t-par">
+<td> c
+</td>
+<td> -
+</td>
+<td> terminating byte, converted to <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">unsigned</span> <span class="kw4">char</span></span></span> at first
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> number of bytes to copy
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>If the byte <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="br0">)</span>c</span></span> was found, <code>memccpy</code> returns a pointer to the next byte in <span class="t-c"><span class="mw-geshi c source-c">dest</span></span> after <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="br0">)</span>c</span></span>. Otherwise it returns a null pointer.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The function is identical to the <a rel="nofollow" class="external text" href="#source-1">POSIX <code>memccpy</code></a>.
+</p><p><span class="t-c"><span class="mw-geshi c source-c">memccpy<span class="br0">(</span>dest, src, <span class="nu0">0</span>, count<span class="br0">)</span></span></span> behaves similar to <span class="t-c"><span class="mw-geshi c source-c"><a href="strncpy.html"><span class="kw554">strncpy</span></a><span class="br0">(</span>dest, src, count<span class="br0">)</span></span></span>, except that the former returns a pointer to the <i>end</i> of the buffer written, and does not zero-pad the destination array. Thus, <code>memccpy</code> is useful for efficiently concatenating multiple strings.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">char</span> bigString<span class="br0">[</span><span class="nu0">1000</span><span class="br0">]</span><span class="sy4">;</span>
+<span class="kw4">char</span><span class="sy2">*</span> end <span class="sy1">=</span> bigString <span class="sy2">+</span> <span class="kw4">sizeof</span> bigString<span class="sy4">;</span>
+
+<span class="kw4">char</span><span class="sy2">*</span> p <span class="sy1">=</span> memccpy<span class="br0">(</span>bigString, <span class="st0">"John, "</span>, <span class="st0">'<span class="es5">\0</span>'</span>, <span class="kw4">sizeof</span> bigString <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">if</span> <span class="br0">(</span>p<span class="br0">)</span>
+    p <span class="sy1">=</span> memccpy<span class="br0">(</span>p <span class="sy2">-</span> <span class="nu0">1</span>, <span class="st0">"Paul, "</span>, <span class="st0">'<span class="es5">\0</span>'</span>, end <span class="sy2">-</span> p<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">if</span> <span class="br0">(</span>p<span class="br0">)</span>
+    p <span class="sy1">=</span> memccpy<span class="br0">(</span>p <span class="sy2">-</span> <span class="nu0">1</span>, <span class="st0">"George, "</span>, <span class="st0">'<span class="es5">\0</span>'</span>, end <span class="sy2">-</span> p<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">if</span> <span class="br0">(</span>p<span class="br0">)</span>
+    p <span class="sy1">=</span> memccpy<span class="br0">(</span>p <span class="sy2">-</span> <span class="nu0">1</span>, <span class="st0">"Joel "</span>, <span class="st0">'<span class="es5">\0</span>'</span>, end <span class="sy2">-</span> p<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>p<span class="br0">)</span>
+    end<span class="br0">[</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">'<span class="es5">\0</span>'</span><span class="sy4">;</span>
+
+<a href="../../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span>bigString<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// John, Paul, George, Joel</span></pre></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;ctype.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;string.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> src<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"Stars: Altair, Sun, Vega."</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> terminal<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="st0">':'</span>, <span class="st0">' '</span>, <span class="st0">','</span>, <span class="st0">'.'</span>, <span class="st0">'!'</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">char</span> dest<span class="br0">[</span><span class="kw4">sizeof</span> src<span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> alt <span class="sy1">=</span> <span class="st0">'@'</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../../types/size_t.html"><span class="kw100">size_t</span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> <span class="kw4">sizeof</span> terminal<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">void</span><span class="sy2">*</span> to <span class="sy1">=</span> memccpy<span class="br0">(</span>dest, src, terminal<span class="br0">[</span>i<span class="br0">]</span>, <span class="kw4">sizeof</span> dest<span class="br0">)</span><span class="sy4">;</span>
+
+        <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"Terminal '%c' (%s):<span class="es1">\t</span><span class="es1">\"</span>"</span>, terminal<span class="br0">[</span>i<span class="br0">]</span>, to <span class="sy4">?</span> <span class="st0">"found"</span> <span class="sy4">:</span> <span class="st0">"absent"</span><span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="co1">// if `terminal` character was not found - print the whole `dest`</span>
+        to <span class="sy1">=</span> to <span class="sy4">?</span> to <span class="sy4">:</span> dest <span class="sy2">+</span> <span class="kw4">sizeof</span> dest<span class="sy4">;</span>
+
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span><span class="sy2">*</span> from <span class="sy1">=</span> dest<span class="sy4">;</span> from <span class="sy3">!</span><span class="sy1">=</span> to<span class="sy4">;</span> <span class="sy2">++</span>from<span class="br0">)</span>
+            <a href="../../io/putchar.html"><span class="kw835">putchar</span></a><span class="br0">(</span><a href="isprint.html"><span class="kw536">isprint</span></a><span class="br0">(</span><span class="sy2">*</span>from<span class="br0">)</span> <span class="sy4">?</span> <span class="sy2">*</span>from <span class="sy4">:</span> alt<span class="br0">)</span><span class="sy4">;</span>
+
+        <a href="../../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+
+    <a href="../../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"Separate star names from distances (ly):"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span>star_distance<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span>
+        <span class="st0">"Arcturus : 37"</span>, <span class="st0">"Vega : 25"</span>, <span class="st0">"Capella : 43"</span>, <span class="st0">"Rigel : 860"</span>, <span class="st0">"Procyon : 11"</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">char</span> names_only<span class="br0">[</span><span class="nu0">64</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw4">char</span> <span class="sy2">*</span>first <span class="sy1">=</span> names_only<span class="sy4">;</span>
+    <span class="kw4">char</span> <span class="sy2">*</span>last <span class="sy1">=</span> names_only <span class="sy2">+</span> <span class="kw4">sizeof</span> names_only<span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../../types/size_t.html"><span class="kw100">size_t</span></a> t <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> t <span class="sy3">!</span><span class="sy1">=</span> <span class="br0">(</span><span class="kw4">sizeof</span> star_distance<span class="br0">)</span> <span class="sy2">/</span> <span class="br0">(</span><span class="kw4">sizeof</span> star_distance<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>t<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>first<span class="br0">)</span>
+            first <span class="sy1">=</span> memccpy<span class="br0">(</span>first, star_distance<span class="br0">[</span>t<span class="br0">]</span>, <span class="st0">' '</span>, last <span class="sy2">-</span> first<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">else</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>first<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="sy2">*</span>first <span class="sy1">=</span> <span class="st0">'<span class="es5">\0</span>'</span><span class="sy4">;</span>
+        <a href="../../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span>names_only<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">else</span>
+        <a href="../../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"Buffer is too small."</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Terminal ':' (found):   "Stars:"
+Terminal ' ' (found):   "Stars: "
+Terminal ',' (found):   "Stars: Altair,"
+Terminal '.' (found):   "Stars: Altair, Sun, Vega."
+Terminal '!' (absent):  "Stars: Altair, Sun, Vega.@"
+
+Separate star names from distances (ly):
+Arcturus Vega Capella Rigel Procyon</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="memcpy.html" title="c/string/byte/memcpy"> <span class="t-lines"><span>memcpy</span><span>memcpy_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   copies one buffer to another <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/wmemcpy.html" title="c/string/wide/wmemcpy"> <span class="t-lines"><span>wmemcpy</span><span>wmemcpy_s</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   copies a certain amount of wide characters between two non-overlapping arrays <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="memmove.html" title="c/string/byte/memmove"> <span class="t-lines"><span>memmove</span><span>memmove_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   moves one buffer to another <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strcpy.html" title="c/string/byte/strcpy"> <span class="t-lines"><span>strcpy</span><span>strcpy_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   copies one string to another <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strcat.html" title="c/string/byte/strcat"> <span class="t-lines"><span>strcat</span><span>strcat_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   concatenates two strings <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/memccpy.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/string/byte/memccpy&amp;oldid=159915</code></footer>
+</main>
+</body>
+</html>

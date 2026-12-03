@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>override specifier (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>override</code> specifier <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Specifies that a <a href="virtual.html" title="cpp/language/virtual">virtual function</a> overrides another virtual function.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<p>The identifier <code>override</code>, if used, appears immediately after the <a href="function.html" title="cpp/language/function">declarator</a> in the syntax of a member function declaration or a member function definition inside a class definition.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">declarator</span> <span class="t-spar">virt-specifier-seq</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">pure-specifier</span> ﻿<span class="t-mark">(optional)</span>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">declarator</span> <span class="t-spar">virt-specifier-seq</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">function-body</span>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> In a member function declaration, <code>override</code> may appear in <span class="t-spar">virt-specifier-seq</span> immediately after the declarator, and before the <a href="abstract_class.html" title="cpp/language/abstract class"><span class="t-spar">pure-specifier</span></a>, if used.</div>
+<div class="t-li1"><span class="t-li">2)</span> In a member function definition inside a class definition, <code>override</code> may appear in <span class="t-spar">virt-specifier-seq</span> immediately after the declarator and just before <span class="t-spar">function-body</span>.</div>
+<p>In both cases, <span class="t-spar">virt-specifier-seq</span>, if used, is either <code>override</code> or <a href="final.html" title="cpp/language/final"><code>final</code></a>, or <span class="mw-geshi cpp source-cpp">final override</span> or <span class="mw-geshi cpp source-cpp">override final</span>.
+</p>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>In a member function declaration or definition, <span class="mw-geshi cpp source-cpp">override</span> specifier ensures that the function is virtual and is overriding a virtual function from a base class. The program is ill-formed (a compile-time error is generated) if this is not true.
+</p><p><code>override</code> is an <i>identifier with a special meaning</i> when used after member function declarators; it is not a reserved <a href="../keywords.html" title="cpp/keyword">keyword</a> otherwise.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../identifier_with_special_meaning/override.html" title="cpp/identifier with special meaning/override"><tt>override</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> A
+<span class="br0">{</span>
+    <span class="kw1">virtual</span> <span class="kw4">void</span> foo<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> bar<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">virtual</span> ~A<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// member functions definitions of struct A:</span>
+<span class="kw4">void</span> A<span class="sy4">::</span><span class="me2">foo</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"A::foo();<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+A<span class="sy4">::</span>~A<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"A::~A();<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw1">struct</span> B <span class="sy4">:</span> A
+<span class="br0">{</span>
+<span class="co1">//  void foo() const override; // Error: B::foo does not override A::foo</span>
+                               <span class="co1">// (signature mismatch)</span>
+    <span class="kw4">void</span> foo<span class="br0">(</span><span class="br0">)</span> override<span class="sy4">;</span> <span class="co1">// OK: B::foo overrides A::foo</span>
+<span class="co1">//  void bar() override; // Error: A::bar is not virtual</span>
+    ~B<span class="br0">(</span><span class="br0">)</span> override<span class="sy4">;</span> <span class="co1">// OK: `override` can also be applied to virtual</span>
+                   <span class="co1">// special member functions, e.g. destructors</span>
+    <span class="kw4">void</span> override<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK, member function name, not a reserved keyword</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// member functions definitions of struct B:</span>
+<span class="kw4">void</span> B<span class="sy4">::</span><span class="me2">foo</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"B::foo();<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+B<span class="sy4">::</span>~B<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"B::~B();<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="kw4">void</span> B<span class="sy4">::</span><span class="me2">override</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"B::override();<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    B b<span class="sy4">;</span>
+    b.<span class="me1">foo</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    b.<span class="me1">override</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK, invokes the member function `override()`</span>
+    <span class="kw4">int</span> override<span class="br0">{</span><span class="nu0">42</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// OK, defines an integer variable</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"override: "</span> <span class="sy1">&lt;&lt;</span> override <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">B::foo();
+B::override();
+override: 42
+B::~B();
+A::~A();</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <a href="final.html" title="cpp/language/final"> <code>final</code> specifier</a><span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td>  declares that a method cannot be overridden </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/override&amp;oldid=176068</code></footer>
+</main>
+</body>
+</html>

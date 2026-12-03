@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::move_iterator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>move_iterator</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Iter <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> move_iterator<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::move_iterator</code> is an iterator adaptor which behaves exactly like the underlying iterator (which must be at least a <a href="../named_req/InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></a><span class="t-rev-inl t-since-cxx20"><span> or model <a href="input_iterator.html" title="cpp/iterator/input iterator"><code>input_iterator</code></a></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span><span class="t-rev-inl t-since-cxx23"><span>, or stronger iterator concept</span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span>), except that dereferencing converts the value returned by the underlying iterator into an rvalue. If this iterator is used as an input iterator, the effect is that the values are moved from, rather than copied from.
+</p>
+<h3><span class="mw-headline" id="Nested_types">Nested types</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>iterator_type</code>
+</td>
+<td> <code>Iter</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>iterator_category</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>difference_type</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>pointer</code>
+</td>
+<td> <code>Iter</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>reference</code>
+</td>
+<td>
+<ul><li> the rvalue reference version of <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">reference</span></span> if <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">reference</span></span> is a reference type
+</li><li> <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">reference</span></span> otherwise
+</li></ul>
+</td></tr>
+
+</table>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>iterator_type</code>
+</td>
+<td> <code>Iter</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>iterator_category</code><br><span class="t-mark">(conditionally present)</span>
+</td>
+<td>
+<ul><li> undefined if <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span></span> is invalid or does not denote a type
+</li><li> <span class="t-lc"><a href="iterator_tags.html" title="cpp/iterator/iterator tags">std::random_access_iterator_tag</a></span> if <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span></span> models <span class="mw-geshi cpp source-cpp"><a href="../concepts/derived_from.html"><span class="kw2951">std::<span class="me2">derived_from</span></span></a><span class="sy1">&lt;</span><a href="iterator_tags.html"><span class="kw661">std::<span class="me2">random_access_iterator_tag</span></span></a><span class="sy1">&gt;</span></span>
+</li><li> <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span></span> otherwise
+</li></ul>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>iterator_concept</code>
+</td>
+<td> <table class="t-rev-begin">
+<tr class="t-rev t-until-cxx23"><td>
+<p><span class="t-lc"><a href="iterator_tags.html" title="cpp/iterator/iterator tags">std::input_iterator_tag</a></span>
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx23">(until C++23)</span></td></tr>
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> <span class="t-lc"><a href="iterator_tags.html" title="cpp/iterator/iterator tags">std::random_access_iterator_tag</a></span> if <code>Iter</code> models <span class="t-lc"><a href="random_access_iterator.html" title="cpp/iterator/random access iterator">std::random_access_iterator</a></span>
+</li><li> <span class="t-lc"><a href="iterator_tags.html" title="cpp/iterator/iterator tags">std::bidirectional_iterator_tag</a></span> if <code>Iter</code> only models <span class="t-lc"><a href="bidirectional_iterator.html" title="cpp/iterator/bidirectional iterator">std::bidirectional_iterator</a></span>
+</li><li> <span class="t-lc"><a href="iterator_tags.html" title="cpp/iterator/iterator tags">std::forward_iterator_tag</a></span> if <code>Iter</code> only models <span class="t-lc"><a href="forward_iterator.html" title="cpp/iterator/forward iterator">std::forward_iterator</a></span>
+</li><li> <span class="t-lc"><a href="iterator_tags.html" title="cpp/iterator/iterator tags">std::input_iterator_tag</a></span> otherwise
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2889">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>difference_type</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2892">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>pointer</code>
+</td>
+<td> <code>Iter</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>reference</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2891">std::<span class="me2">iter_rvalue_reference_t</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span></span>
+</td></tr>
+
+</table>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Data_members">Data members</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member
+</td>
+<td> Description
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span id="current"></span><span class="t-dsc-small"><code>Iter</code></span> <code><i>current</i></code>
+</td>
+<td> the underlying iterator<br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member object*</span>)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="move_iterator/move_iterator.html" title="cpp/iterator/move iterator/move iterator"> <span class="t-lines"><span>(constructor)</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  constructs a new iterator adaptor <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator=.html" title="cpp/iterator/move iterator/operator="> <span class="t-lines"><span>operator=</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  assigns another iterator adaptor <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/base.html" title="cpp/iterator/move iterator/base"> <span class="t-lines"><span>base</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  accesses the underlying iterator <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator_star_.html" title="cpp/iterator/move iterator/operator*"> <span class="t-lines"><span>operator*</span><span>operator-&gt;</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span><span class="t-mark-rev t-deprecated-cxx20">(deprecated in C++20)</span></span></span></div></div>
+</td>
+<td>  accesses the pointed-to element <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator_at.html" title="cpp/iterator/move iterator/operator at"> <span class="t-lines"><span>operator[]</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  accesses an element by index <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator_arith.html" title="cpp/iterator/move iterator/operator arith"> <span class="t-lines"><span>operator++</span><span>operator++<span class="t-dsc-small">(int)</span></span><span>operator+=</span><span>operator+</span><span>operator--</span><span>operator--<span class="t-dsc-small">(int)</span></span><span>operator-=</span><span>operator-</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  advances or decrements the iterator <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator_cmp.html" title="cpp/iterator/move iterator/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator!=</span><span>operator&lt;</span><span>operator&lt;=</span><span>operator&gt;</span><span>operator&gt;=</span><span>operator&lt;=&gt;</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  compares the underlying iterators <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator_cmp2.html" title="cpp/iterator/move iterator/operator cmp2"> <span class="t-lines"><span>operator==<span class="t-dsc-small">(std::move_sentinel)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  compares the underlying iterator and the underlying sentinel <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator+.html" title="cpp/iterator/move iterator/operator+"> <span class="t-lines"><span>operator+</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  advances the iterator <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator-.html" title="cpp/iterator/move iterator/operator-"> <span class="t-lines"><span>operator-</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  computes the distance between two iterator adaptors <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/operator-2.html" title="cpp/iterator/move iterator/operator-2"> <span class="t-lines"><span>operator-<span class="t-dsc-small">(std::move_sentinel)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  computes the distance between the underlying iterator and the underlying sentinel <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/iter_move.html" title="cpp/iterator/move iterator/iter move"> <span class="t-lines"><span>iter_move</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  casts the result of dereferencing the underlying iterator to its associated rvalue reference type <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_iterator/iter_swap.html" title="cpp/iterator/move iterator/iter swap"> <span class="t-lines"><span>iter_swap</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  swaps the objects pointed to by two underlying iterators <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="make_move_iterator.html" title="cpp/iterator/make move iterator"> <span class="t-lines"><span>make_move_iterator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  creates a <span class="t-lc"><strong class="selflink">std::move_iterator</strong></span> of type inferred from the argument <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Helper_templates">Helper templates</span></h3>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Iterator1, <span class="kw1">class</span> Iterator2 <span class="sy1">&gt;</span><br>
+<p>    requires <span class="br0">(</span><span class="sy3">!</span><a href="sized_sentinel_for.html"><span class="kw2880">std::<span class="me2">sized_sentinel_for</span></span></a><span class="sy1">&lt;</span>Iterator1, Iterator2<span class="sy1">&gt;</span><span class="br0">)</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span> disable_sized_sentinel_for<br>
+</p>
+    <span class="sy1">&lt;</span>std<span class="sy4">::</span><span class="me2">move_iterator</span><span class="sy1">&lt;</span>Iterator1<span class="sy1">&gt;</span>, std<span class="sy4">::</span><span class="me2">move_iterator</span><span class="sy1">&lt;</span>Iterator2<span class="sy1">&gt;&gt;</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>This partial specialization of <code>std::disable_sized_sentinel_for</code> prevents specializations of <code>move_iterator</code> from satisfying <a href="sized_sentinel_for.html" title="cpp/iterator/sized sentinel for"><code>sized_sentinel_for</code></a> if their underlying iterators do not satisfy the concept.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_move_iterator_concept" title="cpp/feature test"><code>__cpp_lib_move_iterator_concept</code></a></td>
+<td><a href="../compiler_support/23.html#cpp_lib_move_iterator_concept_202207L" title="cpp/compiler support/23"><code>202207L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td>Make <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move_iterator</span><span class="sy1">&lt;</span>T<span class="sy2">*</span><span class="sy1">&gt;</span></span> a random access iterator
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">void</span> print<span class="br0">(</span><span class="kw4">const</span> <a href="../string/basic_string_view.html"><span class="kw1255">std::<span class="me2">string_view</span></span></a> rem, <span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> v<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> rem<span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> s <span class="sy4">:</span> v<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>s<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> v<span class="br0">{</span><span class="st0">"this"</span>, <span class="st0">"_"</span>, <span class="st0">"is"</span>, <span class="st0">"_"</span>, <span class="st0">"an"</span>, <span class="st0">"_"</span>, <span class="st0">"example"</span><span class="br0">}</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"Old contents of the vector: "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a> concat<span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> begin <span class="sy1">=</span> <a href="make_move_iterator.html"><span class="kw668">std::<span class="me2">make_move_iterator</span></span></a><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>,
+              end <span class="sy1">=</span> <a href="make_move_iterator.html"><span class="kw668">std::<span class="me2">make_move_iterator</span></span></a><span class="br0">(</span>v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+         begin <span class="sy3">!</span><span class="sy1">=</span> end<span class="sy4">;</span> <span class="sy2">++</span>begin<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a> temp<span class="br0">{</span><span class="sy2">*</span>begin<span class="br0">}</span><span class="sy4">;</span> <span class="co1">// moves the contents of *begin to temp</span>
+        concat <span class="sy2">+</span><span class="sy1">=</span> temp<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="co1">// Starting from C++17, which introduced class template argument deduction,</span>
+    <span class="co1">// the constructor of std::move_iterator can be used directly:</span>
+    <span class="co1">// std::string concat = std::accumulate(std::move_iterator(v.begin()),</span>
+    <span class="co1">//                                      std::move_iterator(v.end()),</span>
+    <span class="co1">//                                      std::string());</span>
+
+    print<span class="br0">(</span><span class="st0">"New contents of the vector: "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"Concatenated as string: "</span>, std<span class="sy4">::</span><a href="../ranges/single_view.html"><span class="kw3121">ranges::<span class="me2">single_view</span></span></a><span class="br0">(</span>concat<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Old contents of the vector: "this" "_" "is" "_" "an" "_" "example"
+New contents of the vector: "" "" "" "" "" "" ""
+Concatenated as string: "this_is_an_example"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2106</a>
+</td>
+<td>C++11
+</td>
+<td>dereferencing a <code>move_iterator</code> could return a dangling reference<br>if the dereferencing the underlying iterator returns a prvalue
+</td>
+<td>returns the<br>object instead
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3736</a>
+</td>
+<td>C++20
+</td>
+<td><code>move_iterator</code> was missing <code>disable_sized_sentinel_for</code> specialization
+</td>
+<td>added
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">P2259R1</a>
+</td>
+<td>C++20
+</td>
+<td>member <code>iterator_category</code> was defined even if<br><span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>Iter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span></span> is not defined
+</td>
+<td><code>iterator_category</code> is<br>not defined in this case
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="make_move_iterator.html" title="cpp/iterator/make move iterator"> <span class="t-lines"><span>make_move_iterator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  creates a <span class="t-lc"><strong class="selflink">std::move_iterator</strong></span> of type inferred from the argument <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="move_sentinel.html" title="cpp/iterator/move sentinel"> <span class="t-lines"><span>move_sentinel</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  sentinel adaptor for <span class="t-lc"><strong class="selflink">std::move_iterator</strong></span> <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2106</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3736</code></li><li id="source-3"><code>https://wg21.link/P2259R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/move_iterator&amp;oldid=177327</code></footer>
+</main>
+</body>
+</html>

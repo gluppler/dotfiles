@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>remove</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>remove</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../io.html" title="c/io"><tt>&lt;stdio.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> remove<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> pathname <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Deletes the file identified by the character string pointed to by <span class="t-c"><span class="mw-geshi c source-c">pathname</span></span>.
+</p><p>If the file is currently open by any process, the behavior of this function is implementation-defined. POSIX systems unlink the file name (directory entry), but the filesystem space used by the file is not reclaimed while it is open in any process and while other hard links to the file exist. Windows does not allow the file to be deleted in such cases.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> pathname
+</td>
+<td> -
+</td>
+<td> pointer to a null-terminated string containing the path identifying the file to delete
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span> upon success or non-zero value on error.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a rel="nofollow" class="external text" href="#source-1">POSIX specifies</a> many additional details for the behavior of this function.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> fp <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span><span class="st0">"file1.txt"</span>, <span class="st0">"w"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// create file</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>fp<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw879">perror</span></a><span class="br0">(</span><span class="st0">"file1.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../program/EXIT_status.html"><span class="kw494">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"Created file1.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fclose.html"><span class="kw822">fclose</span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">int</span> rc <span class="sy1">=</span> remove<span class="br0">(</span><span class="st0">"file1.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>rc<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw879">perror</span></a><span class="br0">(</span><span class="st0">"remove"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../program/EXIT_status.html"><span class="kw494">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"Removed file1.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    fp <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span><span class="st0">"file1.txt"</span>, <span class="st0">"r"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Failure: file does not exist</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>fp<span class="br0">)</span>
+        <a href="perror.html"><span class="kw879">perror</span></a><span class="br0">(</span><span class="st0">"Opening removed file failed"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    rc <span class="sy1">=</span> remove<span class="br0">(</span><span class="st0">"file1.txt"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Failure: file does not exist</span>
+    <span class="kw1">if</span> <span class="br0">(</span>rc<span class="br0">)</span>
+        <a href="perror.html"><span class="kw879">perror</span></a><span class="br0">(</span><span class="st0">"Double-remove failed"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> <a href="../program/EXIT_status.html"><span class="kw493">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Created file1.txt
+Removed file1.txt
+Opening removed file failed: No such file or directory
+Double-remove failed: No such file or directory</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.21.4.1 The remove function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.21.4.1 The remove function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.21.4.1 The remove function (p: 302)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.19.4.1 The remove function (p: 268)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.9.4.1 The remove function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="rename.html" title="c/io/rename"> <span class="t-lines"><span>rename</span></span></a></div></div>
+</td>
+<td>   renames a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/io/c/remove.html" title="cpp/io/c/remove">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>remove</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/remove.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/io/remove&amp;oldid=168454</code></footer>
+</main>
+</body>
+</html>

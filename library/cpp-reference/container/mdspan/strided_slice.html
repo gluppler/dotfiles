@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strided_slice</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>strided_slice</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/mdspan.html" title="cpp/header/mdspan">&lt;mdspan&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> OffsetType, <span class="kw1">class</span> ExtentType, <span class="kw1">class</span> StrideType <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> strided_slice<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>An instance of every specialization of <code>strided_slice</code> is a slice specifier used in <span class="t-lc">std::submdspan</span> to select a subset of elements using a set of regularly spaced indices at a specified dimension in <a href="../mdspan.html" title="cpp/container/mdspan"><code>std::mdspan</code></a>.
+</p><p>Each <code>strided_slice</code> object <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> is characterized by three data members: the offset index <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">offset</span></span></span>, the extent <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">extent</span></span></span>, and the stride <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">stride</span></span></span>.
+</p><p>Given that <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">stride</span></span></span> is greater than zero, the number of selected indices denoted by <span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span> is determined by <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span> <span class="sy2">+</span> <span class="br0">(</span>s.<span class="me1">extent</span> <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span> <span class="sy2">/</span> s.<span class="me1">stride</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">extent</span></span></span> is nonzero, otherwise <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>. The half-open interval from which indices will be selected is given by <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">offset</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">offset</span> <span class="sy2">+</span> s.<span class="me1">extent</span></span></span><code>)</code></span>. The sequence of selected indices is produced as follows: <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">offset</span>, ..., s.<span class="me1">offset</span> <span class="sy2">+</span> <span class="br0">(</span>N <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span> <span class="sy2">*</span> s.<span class="me1">stride</span></span></span>.
+</p><p>This class template has no base classes or declared members other than those shown below.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> OffsetType
+</td>
+<td> -
+</td>
+<td> the type of offset
+</td></tr>
+<tr class="t-par">
+<td> ExtentType
+</td>
+<td> -
+</td>
+<td> the type of extent
+</td></tr>
+<tr class="t-par">
+<td> StrideType
+</td>
+<td> -
+</td>
+<td> the type of stride
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div>All template parameters must be unsigned or signed integer types or must satisfy <a href="../../header/span.html" title="cpp/header/span"><tt><i>integral-constant-like</i></tt></a>
+</td></tr></table>
+<p>The program is ill-formed if the type requirement is not satisfied.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>offset_type</code>
+</td>
+<td> <code>OffsetType</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>extent_type</code>
+</td>
+<td> <code>ExtentType</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>stride_type</code>
+</td>
+<td> <code>StrideType</code>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Data_members">Data members</span></h3>
+<table class="t-dsc-begin">
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member name
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>offset</span></span></div></div>
+</td>
+<td>  a starting index of type <code>offset_type</code> <br> <span class="t-mark">(public member object)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>extent</span></span></div></div>
+</td>
+<td>  a value of type <code>extent_type</code> added to offset used to define the upper bound of indices <br> <span class="t-mark">(public member object)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>stride</span></span></div></div>
+</td>
+<td>  an increment value of type <code>stride_type</code> which is equivalent to the distance between two indices <br> <span class="t-mark">(public member object)</span>
+</td></tr>
+
+</table>
+<p>All these members are declared with <code>[[<a href="../../language/attributes/no_unique_address.html" title="cpp/language/attributes/no unique address">no_unique_address</a>]]</code> attribute and have default member initializers where each data member is value initialized.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Every specialization of <code>strided_slice</code> is an aggregate class which allows <a href="../../language/aggregate_initialization.html" title="cpp/language/aggregate initialization">aggregate initialization</a> (including designated initialization) of data members (for instance, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">strided_slice</span><span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">2</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">10</span>, .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">3</span><span class="br0">}</span></span></span>).
+</p><p>The slice specification of <code>strided_slice</code> takes advantage of the data member <span class="t-c"><span class="mw-geshi cpp source-cpp">extent</span></span>, as opposed to other slice specifications that use <span class="t-c"><span class="mw-geshi cpp source-cpp">end</span></span> to indicate the upper bound value. This is because it can directly generate a static extent for subview of <span class="t-lc">std::mdspan</span> if both <span class="t-c"><span class="mw-geshi cpp source-cpp">extent</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">stride</span></span> are of types that satisfy <a href="../../header/span.html" title="cpp/header/span"><tt><i>integral-constant-like</i></tt></a>. This enables efficient extraction of subviews with static extents by mixing compile time values with a runtime value of <code>offset</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;mdspan&gt;</span>
+<span class="co2">#include &lt;print&gt;</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span> View, <span class="kw1">typename</span> O <span class="sy1">=</span> <span class="kw4">int</span>, <span class="kw1">typename</span> E <span class="sy1">=</span> <span class="kw4">int</span>, <span class="kw1">typename</span> S <span class="sy1">=</span> <span class="kw4">int</span><span class="sy1">&gt;</span>
+    requires <span class="br0">(</span>View<span class="sy4">::</span><span class="me2">extents_type</span><span class="sy4">::</span><span class="me2">rank</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span><span class="br0">)</span>
+<span class="kw4">void</span> print_sliced_view<span class="br0">(</span>View v, std<span class="sy4">::</span><span class="me2">strided_slice</span><span class="sy1">&lt;</span>O, E, S<span class="sy1">&gt;</span> s<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> index_type <span class="sy1">=</span> View<span class="sy4">::</span><span class="me2">index_type</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> subview <span class="sy1">=</span> <a href="#source-1"><span class="kw3373">std::<span class="me2">submdspan</span></span></a><span class="br0">(</span>v, s<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> submap <span class="sy1">=</span> subview.<span class="me1">mapping</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/print.html"><span class="kw3400">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">"["</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">bool</span> uses_comma <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span>index_type i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> subview.<span class="me1">extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>uses_comma<span class="br0">)</span>
+            <a href="../../io/print.html"><span class="kw3400">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">", "</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../io/print.html"><span class="kw3400">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">"{}"</span>, subview<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+        uses_comma <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    uses_comma <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+    <a href="../../io/print.html"><span class="kw3400">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">"] extracted from indices ["</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span>index_type i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> subview.<span class="me1">extent</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>uses_comma<span class="br0">)</span>
+            <a href="../../io/print.html"><span class="kw3400">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">", "</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../io/print.html"><span class="kw3400">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">"{}"</span>, submap<span class="br0">(</span>i<span class="br0">)</span> <span class="sy2">+</span> s.<span class="me1">offset</span><span class="br0">)</span><span class="sy4">;</span>
+        uses_comma <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../../io/println.html"><span class="kw3401">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"]"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">char</span> letters<span class="br0">[</span><span class="br0">]</span>
+    <span class="br0">{</span>
+        <span class="st0">'A'</span>, <span class="st0">'B'</span>, <span class="st0">'C'</span>, <span class="st0">'D'</span>, <span class="st0">'E'</span>, <span class="st0">'F'</span>, <span class="st0">'G'</span>, <span class="st0">'H'</span>, <span class="st0">'I'</span>, <span class="st0">'J'</span>,
+        <span class="st0">'K'</span>, <span class="st0">'L'</span>, <span class="st0">'M'</span>, <span class="st0">'N'</span>, <span class="st0">'O'</span>, <span class="st0">'P'</span>, <span class="st0">'Q'</span>, <span class="st0">'R'</span>, <span class="st0">'S'</span>, <span class="st0">'T'</span>,
+        <span class="st0">'U'</span>, <span class="st0">'V'</span>, <span class="st0">'W'</span>, <span class="st0">'X'</span>, <span class="st0">'Y'</span>, <span class="st0">'Z'</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <a href="../mdspan.html"><span class="kw3364">std::<span class="me2">mdspan</span></span></a> md<span class="br0">(</span>letters, <span class="nu0">26</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">0</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">10</span>, .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">1</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">2</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">10</span>, .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">1</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">0</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">5</span>,  .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">1</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">2</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">5</span>,  .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">1</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">0</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">10</span>, .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">2</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">2</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">10</span>, .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">3</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">0</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">15</span>, .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">5</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print_sliced_view<span class="br0">(</span>md, <span class="br0">{</span>.<span class="me1">offset</span> <span class="sy1">=</span> <span class="nu0">6</span>, .<span class="me1">extent</span> <span class="sy1">=</span> <span class="nu0">15</span>, .<span class="me1">stride</span> <span class="sy1">=</span> <span class="nu0">5</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">[A, B, C, D, E, F, G, H, I, J] extracted from indices [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[C, D, E, F, G, H, I, J, K, L] extracted from indices [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+[A, B, C, D, E] extracted from indices [0, 1, 2, 3, 4]
+[C, D, E, F, G] extracted from indices [2, 3, 4, 5, 6]
+[A, C, E, G, I] extracted from indices [0, 2, 4, 6, 8]
+[C, F, I, L] extracted from indices [2, 5, 8, 11]
+[A, F, K] extracted from indices [0, 5, 10]
+[G, L, Q] extracted from indices [6, 11, 16]</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../numeric/valarray/slice.html" title="cpp/numeric/valarray/slice"> <span class="t-lines"><span>slice</span></span></a></div></div>
+</td>
+<td>  BLAS-like slice of a valarray: starting index, length, stride <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-2" class="new" title="cpp/container/mdspan/submdspan (page does not exist)"> <span class="t-lines"><span>submdspan</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns a view of a subset of an existing <code>mdspan</code> <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<tr><td></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>http://en.cppreference.com/w/cpp/container/mdspan/submdspan</code></li><li id="source-2"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/mdspan/submdspan&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/mdspan/strided_slice&amp;oldid=173448</code></footer>
+</main>
+</body>
+</html>

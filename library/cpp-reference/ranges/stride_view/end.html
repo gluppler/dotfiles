@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::stride_view&lt;V&gt;::end</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::stride_view&lt;V&gt;::</span>end</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">auto</span> end<span class="br0">(</span><span class="br0">)</span> requires <span class="br0">(</span><span class="sy3">!</span><span class="coMULTI">/*simple-view*/</span><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">auto</span> end<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> requires <a href="../range.html"><span class="kw2916">ranges::<span class="me2">range</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> V<span class="sy1">&gt;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns an <a href="iterator.html" title="cpp/ranges/stride view/iterator">iterator</a> or a <a href="#source-1" class="new" title="cpp/ranges/stride view/sentinel (page does not exist)">sentinel</a> representing the end of the <a href="../stride_view.html" title="cpp/ranges/stride view"><code>stride_view</code></a>.
+</p><p>Let <a href="../stride_view.html#Data_members" title="cpp/ranges/stride view"><code><i>base_</i></code></a> and <a href="../stride_view.html#Data_members" title="cpp/ranges/stride view"><code><i>stride_</i></code></a> be the underlying data members.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Let <span class="t-c"><span class="mw-geshi cpp source-cpp">Const</span></span> be defined as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">using</span> Const <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">Base</span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">using</span> Base <span class="sy1">=</span> V<span class="sy4">;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Let <span class="t-c"><span class="mw-geshi cpp source-cpp">Const</span></span> be defined as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">using</span> Const <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">Base</span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">using</span> Base <span class="sy1">=</span> <span class="kw4">const</span> V<span class="sy4">;</span></span></span>.</div>
+<p>Equivalent to:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../common_range.html"><span class="kw2926">ranges::<span class="me2">common_range</span></span></a><span class="sy1">&lt;</span>Base<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+              <a href="../sized_range.html"><span class="kw2918">ranges::<span class="me2">sized_range</span></span></a><span class="sy1">&lt;</span>Base<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+              <a href="../forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a><span class="sy1">&lt;</span>Base<span class="sy1">&gt;</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> missing <span class="sy1">=</span> <span class="br0">(</span>stride_ <span class="sy2">-</span> <a href="../../iterator/ranges/distance.html"><span class="kw3160">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>base_<span class="br0">)</span> <span class="sy2">%</span> stride_<span class="br0">)</span> <span class="sy2">%</span> stride_<span class="sy4">;</span>
+    <span class="kw1">return</span> iterator<span class="sy1">&lt;</span>Const<span class="sy1">&gt;</span><span class="br0">(</span>this, <a href="../end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>base_<span class="br0">)</span>, missing<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+<span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../common_range.html"><span class="kw2926">ranges::<span class="me2">common_range</span></span></a><span class="sy1">&lt;</span>Base<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span>
+                   <span class="sy3">!</span><a href="../bidirectional_range.html"><span class="kw2923">ranges::<span class="me2">bidirectional_range</span></span></a><span class="sy1">&lt;</span>Base<span class="sy1">&gt;</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> iterator<span class="sy1">&lt;</span>Const<span class="sy1">&gt;</span><span class="br0">(</span>this, <a href="../end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>base_<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+<span class="kw1">else</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <a href="../../iterator/default_sentinel.html"><span class="kw2897">std::<span class="me2">default_sentinel</span></span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>An <a href="iterator.html" title="cpp/ranges/stride view/iterator">iterator</a> to the element following the last element, if the underlying view <span class="t-c"><span class="mw-geshi cpp source-cpp">V</span></span> models <a href="../common_range.html" title="cpp/ranges/common range"><code>common_range</code></a>. Otherwise, the <span class="t-lc"><a href="../../iterator/default_sentinel.html" title="cpp/iterator/default sentinel" class="mw-redirect">std::default_sentinel</a></span> which compares equal to the end iterator.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">stride_view<span class="sy1">&lt;</span>V<span class="sy1">&gt;</span></span></span> models <a href="../common_range.html" title="cpp/ranges/common range"><code>common_range</code></a> whenever the underlying view <span class="t-c"><span class="mw-geshi cpp source-cpp">V</span></span> does.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="begin.html" title="cpp/ranges/stride view/begin"> <span class="t-lines"><span>begin</span></span></a></div></div>
+</td>
+<td>  returns an iterator to the beginning <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../end.html" title="cpp/ranges/end"> <span class="t-lines"><span>ranges::end</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns a sentinel indicating the end of a range<br><span class="t-mark">(customization point object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/stride_view/sentinel&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/stride_view/end&amp;oldid=172650</code></footer>
+</main>
+</body>
+</html>

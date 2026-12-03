@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>debug/macho</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>debug/macho</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#ErrNotFat">ErrNotFat</a></li><li><a href="#Cpu">Cpu</a></li><li><a href="#Cpu.GoString">Cpu.GoString</a></li><li><a href="#Cpu.String">Cpu.String</a></li><li><a href="#Dylib">Dylib</a></li><li><a href="#DylibCmd">DylibCmd</a></li><li><a href="#Dysymtab">Dysymtab</a></li><li><a href="#DysymtabCmd">DysymtabCmd</a></li><li><a href="#FatArch">FatArch</a></li><li><a href="#FatArchHeader">FatArchHeader</a></li><li><a href="#FatFile">FatFile</a></li><li><a href="#NewFatFile">NewFatFile</a></li><li><a href="#OpenFat">OpenFat</a></li><li><a href="#FatFile.Close">FatFile.Close</a></li><li><a href="#File">File</a></li><li><a href="#NewFile">NewFile</a></li><li><a href="#Open">Open</a></li><li><a href="#File.Close">File.Close</a></li><li><a href="#File.DWARF">File.DWARF</a></li><li><a href="#File.ImportedLibraries">File.ImportedLibraries</a></li><li><a href="#File.ImportedSymbols">File.ImportedSymbols</a></li><li><a href="#File.Section">File.Section</a></li><li><a href="#File.Segment">File.Segment</a></li><li><a href="#FileHeader">FileHeader</a></li><li><a href="#FormatError">FormatError</a></li><li><a href="#FormatError.Error">FormatError.Error</a></li><li><a href="#Load">Load</a></li><li><a href="#LoadBytes">LoadBytes</a></li><li><a href="#LoadBytes.Raw">LoadBytes.Raw</a></li><li><a href="#LoadCmd">LoadCmd</a></li><li><a href="#LoadCmd.GoString">LoadCmd.GoString</a></li><li><a href="#LoadCmd.String">LoadCmd.String</a></li><li><a href="#Nlist32">Nlist32</a></li><li><a href="#Nlist64">Nlist64</a></li><li><a href="#Regs386">Regs386</a></li><li><a href="#RegsAMD64">RegsAMD64</a></li><li><a href="#Reloc">Reloc</a></li><li><a href="#RelocTypeARM">RelocTypeARM</a></li><li><a href="#RelocTypeARM.GoString">RelocTypeARM.GoString</a></li><li><a href="#RelocTypeARM.String">RelocTypeARM.String</a></li><li><a href="#RelocTypeARM64">RelocTypeARM64</a></li><li><a href="#RelocTypeARM64.GoString">RelocTypeARM64.GoString</a></li><li><a href="#RelocTypeARM64.String">RelocTypeARM64.String</a></li><li><a href="#RelocTypeGeneric">RelocTypeGeneric</a></li><li><a href="#RelocTypeGeneric.GoString">RelocTypeGeneric.GoString</a></li><li><a href="#RelocTypeGeneric.String">RelocTypeGeneric.String</a></li><li><a href="#RelocTypeX86_64">RelocTypeX86_64</a></li><li><a href="#RelocTypeX86_64.GoString">RelocTypeX86_64.GoString</a></li><li><a href="#RelocTypeX86_64.String">RelocTypeX86_64.String</a></li><li><a href="#Rpath">Rpath</a></li><li><a href="#RpathCmd">RpathCmd</a></li><li><a href="#Section">Section</a></li><li><a href="#Section.Data">Section.Data</a></li><li><a href="#Section.Open">Section.Open</a></li><li><a href="#Section32">Section32</a></li><li><a href="#Section64">Section64</a></li><li><a href="#SectionHeader">SectionHeader</a></li><li><a href="#Segment">Segment</a></li><li><a href="#Segment.Data">Segment.Data</a></li><li><a href="#Segment.Open">Segment.Open</a></li><li><a href="#Segment32">Segment32</a></li><li><a href="#Segment64">Segment64</a></li><li><a href="#SegmentHeader">SegmentHeader</a></li><li><a href="#Symbol">Symbol</a></li><li><a href="#Symtab">Symtab</a></li><li><a href="#SymtabCmd">SymtabCmd</a></li><li><a href="#Thread">Thread</a></li><li><a href="#Type">Type</a></li><li><a href="#Type.GoString">Type.GoString</a></li><li><a href="#Type.String">Type.String</a></li></ul></details><pre>package macho // import &quot;debug/macho&quot;
+
+Package macho implements access to Mach-O object files.
+
+# Security
+
+This package is not designed to be hardened against adversarial inputs,
+and is outside the scope of https://go.dev/security/policy. In particular,
+only basic validation is done when parsing object files. As such, care should
+be taken when parsing untrusted inputs, as parsing malformed files may consume
+significant resources, or cause panics.
+
+CONSTANTS
+
+const (
+	Magic32  uint32 = 0xfeedface
+	Magic64  uint32 = 0xfeedfacf
+	MagicFat uint32 = 0xcafebabe
+)
+const (
+	FlagNoUndefs              uint32 = 0x1
+	FlagIncrLink              uint32 = 0x2
+	FlagDyldLink              uint32 = 0x4
+	FlagBindAtLoad            uint32 = 0x8
+	FlagPrebound              uint32 = 0x10
+	FlagSplitSegs             uint32 = 0x20
+	FlagLazyInit              uint32 = 0x40
+	FlagTwoLevel              uint32 = 0x80
+	FlagForceFlat             uint32 = 0x100
+	FlagNoMultiDefs           uint32 = 0x200
+	FlagNoFixPrebinding       uint32 = 0x400
+	FlagPrebindable           uint32 = 0x800
+	FlagAllModsBound          uint32 = 0x1000
+	FlagSubsectionsViaSymbols uint32 = 0x2000
+	FlagCanonical             uint32 = 0x4000
+	FlagWeakDefines           uint32 = 0x8000
+	FlagBindsToWeak           uint32 = 0x10000
+	FlagAllowStackExecution   uint32 = 0x20000
+	FlagRootSafe              uint32 = 0x40000
+	FlagSetuidSafe            uint32 = 0x80000
+	FlagNoReexportedDylibs    uint32 = 0x100000
+	FlagPIE                   uint32 = 0x200000
+	FlagDeadStrippableDylib   uint32 = 0x400000
+	FlagHasTLVDescriptors     uint32 = 0x800000
+	FlagNoHeapExecution       uint32 = 0x1000000
+	FlagAppExtensionSafe      uint32 = 0x2000000
+)
+
+VARIABLES
+
+<span id="ErrNotFat">var ErrNotFat = &amp;FormatError{0, &quot;not a fat Mach-O file&quot;, nil}</span>
+    ErrNotFat is returned from NewFatFile or OpenFat when the file is not a
+    universal binary but may be a thin binary, based on its magic number.
+
+
+TYPES
+
+<span id="Cpu">type Cpu uint32</span>
+    A Cpu is a Mach-O cpu type.
+
+const (
+	Cpu386   Cpu = 7
+	CpuAmd64 Cpu = Cpu386 | cpuArch64
+	CpuArm   Cpu = 12
+	CpuArm64 Cpu = CpuArm | cpuArch64
+	CpuPpc   Cpu = 18
+	CpuPpc64 Cpu = CpuPpc | cpuArch64
+)
+<span id="Cpu.GoString">func (i Cpu) GoString() string</span>
+
+<span id="Cpu.String">func (i Cpu) String() string</span>
+
+<span id="Dylib">type Dylib struct {</span>
+	LoadBytes
+	Name           string
+	Time           uint32
+	CurrentVersion uint32
+	CompatVersion  uint32
+}
+    A Dylib represents a Mach-O load dynamic library command.
+
+<span id="DylibCmd">type DylibCmd struct {</span>
+	Cmd            LoadCmd
+	Len            uint32
+	Name           uint32
+	Time           uint32
+	CurrentVersion uint32
+	CompatVersion  uint32
+}
+    A DylibCmd is a Mach-O load dynamic library command.
+
+<span id="Dysymtab">type Dysymtab struct {</span>
+	LoadBytes
+	DysymtabCmd
+	IndirectSyms []uint32 // indices into Symtab.Syms
+}
+    A Dysymtab represents a Mach-O dynamic symbol table command.
+
+<span id="DysymtabCmd">type DysymtabCmd struct {</span>
+	Cmd            LoadCmd
+	Len            uint32
+	Ilocalsym      uint32
+	Nlocalsym      uint32
+	Iextdefsym     uint32
+	Nextdefsym     uint32
+	Iundefsym      uint32
+	Nundefsym      uint32
+	Tocoffset      uint32
+	Ntoc           uint32
+	Modtaboff      uint32
+	Nmodtab        uint32
+	Extrefsymoff   uint32
+	Nextrefsyms    uint32
+	Indirectsymoff uint32
+	Nindirectsyms  uint32
+	Extreloff      uint32
+	Nextrel        uint32
+	Locreloff      uint32
+	Nlocrel        uint32
+}
+    A DysymtabCmd is a Mach-O dynamic symbol table command.
+
+<span id="FatArch">type FatArch struct {</span>
+	FatArchHeader
+	*File
+}
+    A FatArch is a Mach-O File inside a FatFile.
+
+<span id="FatArchHeader">type FatArchHeader struct {</span>
+	Cpu    Cpu
+	SubCpu uint32
+	Offset uint32
+	Size   uint32
+	Align  uint32
+}
+    A FatArchHeader represents a fat header for a specific image architecture.
+
+<span id="FatFile">type FatFile struct {</span>
+	Magic  uint32
+	Arches []FatArch
+	// Has unexported fields.
+}
+    A FatFile is a Mach-O universal binary that contains at least one
+    architecture.
+
+<span id="NewFatFile">func NewFatFile(r io.ReaderAt) (*FatFile, error)</span>
+    NewFatFile creates a new FatFile for accessing all the Mach-O images in a
+    universal binary. The Mach-O binary is expected to start at position 0 in
+    the ReaderAt.
+
+<span id="OpenFat">func OpenFat(name string) (*FatFile, error)</span>
+    OpenFat opens the named file using os.Open and prepares it for use as a
+    Mach-O universal binary.
+
+<span id="FatFile.Close">func (ff *FatFile) Close() error</span>
+
+<span id="File">type File struct {</span>
+	FileHeader
+	ByteOrder binary.ByteOrder
+	Loads     []Load
+	Sections  []*Section
+
+	Symtab   *Symtab
+	Dysymtab *Dysymtab
+
+	// Has unexported fields.
+}
+    A File represents an open Mach-O file.
+
+<span id="NewFile">func NewFile(r io.ReaderAt) (*File, error)</span>
+    NewFile creates a new File for accessing a Mach-O binary in an underlying
+    reader. The Mach-O binary is expected to start at position 0 in the
+    ReaderAt.
+
+<span id="Open">func Open(name string) (*File, error)</span>
+    Open opens the named file using os.Open and prepares it for use as a Mach-O
+    binary.
+
+<span id="File.Close">func (f *File) Close() error</span>
+    Close closes the File. If the File was created using NewFile directly
+    instead of Open, Close has no effect.
+
+<span id="File.DWARF">func (f *File) DWARF() (*dwarf.Data, error)</span>
+    DWARF returns the DWARF debug information for the Mach-O file.
+
+<span id="File.ImportedLibraries">func (f *File) ImportedLibraries() ([]string, error)</span>
+    ImportedLibraries returns the paths of all libraries referred to by the
+    binary f that are expected to be linked with the binary at dynamic link
+    time.
+
+<span id="File.ImportedSymbols">func (f *File) ImportedSymbols() ([]string, error)</span>
+    ImportedSymbols returns the names of all symbols referred to by the binary f
+    that are expected to be satisfied by other libraries at dynamic load time.
+
+<span id="File.Section">func (f *File) Section(name string) *Section</span>
+    Section returns the first section with the given name, or nil if no such
+    section exists.
+
+<span id="File.Segment">func (f *File) Segment(name string) *Segment</span>
+    Segment returns the first Segment with the given name, or nil if no such
+    segment exists.
+
+<span id="FileHeader">type FileHeader struct {</span>
+	Magic  uint32
+	Cpu    Cpu
+	SubCpu uint32
+	Type   Type
+	Ncmd   uint32
+	Cmdsz  uint32
+	Flags  uint32
+}
+    A FileHeader represents a Mach-O file header.
+
+<span id="FormatError">type FormatError struct {</span>
+	// Has unexported fields.
+}
+    FormatError is returned by some operations if the data does not have the
+    correct format for an object file.
+
+<span id="FormatError.Error">func (e *FormatError) Error() string</span>
+
+<span id="Load">type Load interface {</span>
+	Raw() []byte
+}
+    A Load represents any Mach-O load command.
+
+<span id="LoadBytes">type LoadBytes []byte</span>
+    A LoadBytes is the uninterpreted bytes of a Mach-O load command.
+
+<span id="LoadBytes.Raw">func (b LoadBytes) Raw() []byte</span>
+
+<span id="LoadCmd">type LoadCmd uint32</span>
+    A LoadCmd is a Mach-O load command.
+
+const (
+	LoadCmdSegment    LoadCmd = 0x1
+	LoadCmdSymtab     LoadCmd = 0x2
+	LoadCmdThread     LoadCmd = 0x4
+	LoadCmdUnixThread LoadCmd = 0x5 // thread+stack
+	LoadCmdDysymtab   LoadCmd = 0xb
+	LoadCmdDylib      LoadCmd = 0xc // load dylib command
+	LoadCmdDylinker   LoadCmd = 0xf // id dylinker command (not load dylinker command)
+	LoadCmdSegment64  LoadCmd = 0x19
+	LoadCmdRpath      LoadCmd = 0x8000001c
+)
+<span id="LoadCmd.GoString">func (i LoadCmd) GoString() string</span>
+
+<span id="LoadCmd.String">func (i LoadCmd) String() string</span>
+
+<span id="Nlist32">type Nlist32 struct {</span>
+	Name  uint32
+	Type  uint8
+	Sect  uint8
+	Desc  uint16
+	Value uint32
+}
+    An Nlist32 is a Mach-O 32-bit symbol table entry.
+
+<span id="Nlist64">type Nlist64 struct {</span>
+	Name  uint32
+	Type  uint8
+	Sect  uint8
+	Desc  uint16
+	Value uint64
+}
+    An Nlist64 is a Mach-O 64-bit symbol table entry.
+
+<span id="Regs386">type Regs386 struct {</span>
+	AX    uint32
+	BX    uint32
+	CX    uint32
+	DX    uint32
+	DI    uint32
+	SI    uint32
+	BP    uint32
+	SP    uint32
+	SS    uint32
+	FLAGS uint32
+	IP    uint32
+	CS    uint32
+	DS    uint32
+	ES    uint32
+	FS    uint32
+	GS    uint32
+}
+    Regs386 is the Mach-O 386 register structure.
+
+<span id="RegsAMD64">type RegsAMD64 struct {</span>
+	AX    uint64
+	BX    uint64
+	CX    uint64
+	DX    uint64
+	DI    uint64
+	SI    uint64
+	BP    uint64
+	SP    uint64
+	R8    uint64
+	R9    uint64
+	R10   uint64
+	R11   uint64
+	R12   uint64
+	R13   uint64
+	R14   uint64
+	R15   uint64
+	IP    uint64
+	FLAGS uint64
+	CS    uint64
+	FS    uint64
+	GS    uint64
+}
+    RegsAMD64 is the Mach-O AMD64 register structure.
+
+<span id="Reloc">type Reloc struct {</span>
+	Addr  uint32
+	Value uint32
+	// when Scattered == false &amp;&amp; Extern == true, Value is the symbol number.
+	// when Scattered == false &amp;&amp; Extern == false, Value is the section number.
+	// when Scattered == true, Value is the value that this reloc refers to.
+	Type      uint8
+	Len       uint8 // 0=byte, 1=word, 2=long, 3=quad
+	Pcrel     bool
+	Extern    bool // valid if Scattered == false
+	Scattered bool
+}
+    A Reloc represents a Mach-O relocation.
+
+<span id="RelocTypeARM">type RelocTypeARM int</span>
+
+const (
+	ARM_RELOC_VANILLA        RelocTypeARM = 0
+	ARM_RELOC_PAIR           RelocTypeARM = 1
+	ARM_RELOC_SECTDIFF       RelocTypeARM = 2
+	ARM_RELOC_LOCAL_SECTDIFF RelocTypeARM = 3
+	ARM_RELOC_PB_LA_PTR      RelocTypeARM = 4
+	ARM_RELOC_BR24           RelocTypeARM = 5
+	ARM_THUMB_RELOC_BR22     RelocTypeARM = 6
+	ARM_THUMB_32BIT_BRANCH   RelocTypeARM = 7
+	ARM_RELOC_HALF           RelocTypeARM = 8
+	ARM_RELOC_HALF_SECTDIFF  RelocTypeARM = 9
+)
+<span id="RelocTypeARM.GoString">func (r RelocTypeARM) GoString() string</span>
+
+<span id="RelocTypeARM.String">func (i RelocTypeARM) String() string</span>
+
+<span id="RelocTypeARM64">type RelocTypeARM64 int</span>
+
+const (
+	ARM64_RELOC_UNSIGNED            RelocTypeARM64 = 0
+	ARM64_RELOC_SUBTRACTOR          RelocTypeARM64 = 1
+	ARM64_RELOC_BRANCH26            RelocTypeARM64 = 2
+	ARM64_RELOC_PAGE21              RelocTypeARM64 = 3
+	ARM64_RELOC_PAGEOFF12           RelocTypeARM64 = 4
+	ARM64_RELOC_GOT_LOAD_PAGE21     RelocTypeARM64 = 5
+	ARM64_RELOC_GOT_LOAD_PAGEOFF12  RelocTypeARM64 = 6
+	ARM64_RELOC_POINTER_TO_GOT      RelocTypeARM64 = 7
+	ARM64_RELOC_TLVP_LOAD_PAGE21    RelocTypeARM64 = 8
+	ARM64_RELOC_TLVP_LOAD_PAGEOFF12 RelocTypeARM64 = 9
+	ARM64_RELOC_ADDEND              RelocTypeARM64 = 10
+)
+<span id="RelocTypeARM64.GoString">func (r RelocTypeARM64) GoString() string</span>
+
+<span id="RelocTypeARM64.String">func (i RelocTypeARM64) String() string</span>
+
+<span id="RelocTypeGeneric">type RelocTypeGeneric int</span>
+
+const (
+	GENERIC_RELOC_VANILLA        RelocTypeGeneric = 0
+	GENERIC_RELOC_PAIR           RelocTypeGeneric = 1
+	GENERIC_RELOC_SECTDIFF       RelocTypeGeneric = 2
+	GENERIC_RELOC_PB_LA_PTR      RelocTypeGeneric = 3
+	GENERIC_RELOC_LOCAL_SECTDIFF RelocTypeGeneric = 4
+	GENERIC_RELOC_TLV            RelocTypeGeneric = 5
+)
+<span id="RelocTypeGeneric.GoString">func (r RelocTypeGeneric) GoString() string</span>
+
+<span id="RelocTypeGeneric.String">func (i RelocTypeGeneric) String() string</span>
+
+<span id="RelocTypeX86_64">type RelocTypeX86_64 int</span>
+
+const (
+	X86_64_RELOC_UNSIGNED   RelocTypeX86_64 = 0
+	X86_64_RELOC_SIGNED     RelocTypeX86_64 = 1
+	X86_64_RELOC_BRANCH     RelocTypeX86_64 = 2
+	X86_64_RELOC_GOT_LOAD   RelocTypeX86_64 = 3
+	X86_64_RELOC_GOT        RelocTypeX86_64 = 4
+	X86_64_RELOC_SUBTRACTOR RelocTypeX86_64 = 5
+	X86_64_RELOC_SIGNED_1   RelocTypeX86_64 = 6
+	X86_64_RELOC_SIGNED_2   RelocTypeX86_64 = 7
+	X86_64_RELOC_SIGNED_4   RelocTypeX86_64 = 8
+	X86_64_RELOC_TLV        RelocTypeX86_64 = 9
+)
+<span id="RelocTypeX86_64.GoString">func (r RelocTypeX86_64) GoString() string</span>
+
+<span id="RelocTypeX86_64.String">func (i RelocTypeX86_64) String() string</span>
+
+<span id="Rpath">type Rpath struct {</span>
+	LoadBytes
+	Path string
+}
+    A Rpath represents a Mach-O rpath command.
+
+<span id="RpathCmd">type RpathCmd struct {</span>
+	Cmd  LoadCmd
+	Len  uint32
+	Path uint32
+}
+    A RpathCmd is a Mach-O rpath command.
+
+<span id="Section">type Section struct {</span>
+	SectionHeader
+	Relocs []Reloc
+
+	// Embed ReaderAt for ReadAt method.
+	// Do not embed SectionReader directly
+	// to avoid having Read and Seek.
+	// If a client wants Read and Seek it must use
+	// Open() to avoid fighting over the seek offset
+	// with other clients.
+	io.ReaderAt
+	// Has unexported fields.
+}
+
+<span id="Section.Data">func (s *Section) Data() ([]byte, error)</span>
+    Data reads and returns the contents of the Mach-O section.
+
+<span id="Section.Open">func (s *Section) Open() io.ReadSeeker</span>
+    Open returns a new ReadSeeker reading the Mach-O section.
+
+<span id="Section32">type Section32 struct {</span>
+	Name     [16]byte
+	Seg      [16]byte
+	Addr     uint32
+	Size     uint32
+	Offset   uint32
+	Align    uint32
+	Reloff   uint32
+	Nreloc   uint32
+	Flags    uint32
+	Reserve1 uint32
+	Reserve2 uint32
+}
+    A Section32 is a 32-bit Mach-O section header.
+
+<span id="Section64">type Section64 struct {</span>
+	Name     [16]byte
+	Seg      [16]byte
+	Addr     uint64
+	Size     uint64
+	Offset   uint32
+	Align    uint32
+	Reloff   uint32
+	Nreloc   uint32
+	Flags    uint32
+	Reserve1 uint32
+	Reserve2 uint32
+	Reserve3 uint32
+}
+    A Section64 is a 64-bit Mach-O section header.
+
+<span id="SectionHeader">type SectionHeader struct {</span>
+	Name   string
+	Seg    string
+	Addr   uint64
+	Size   uint64
+	Offset uint32
+	Align  uint32
+	Reloff uint32
+	Nreloc uint32
+	Flags  uint32
+}
+
+<span id="Segment">type Segment struct {</span>
+	LoadBytes
+	SegmentHeader
+
+	// Embed ReaderAt for ReadAt method.
+	// Do not embed SectionReader directly
+	// to avoid having Read and Seek.
+	// If a client wants Read and Seek it must use
+	// Open() to avoid fighting over the seek offset
+	// with other clients.
+	io.ReaderAt
+	// Has unexported fields.
+}
+    A Segment represents a Mach-O 32-bit or 64-bit load segment command.
+
+<span id="Segment.Data">func (s *Segment) Data() ([]byte, error)</span>
+    Data reads and returns the contents of the segment.
+
+<span id="Segment.Open">func (s *Segment) Open() io.ReadSeeker</span>
+    Open returns a new ReadSeeker reading the segment.
+
+<span id="Segment32">type Segment32 struct {</span>
+	Cmd     LoadCmd
+	Len     uint32
+	Name    [16]byte
+	Addr    uint32
+	Memsz   uint32
+	Offset  uint32
+	Filesz  uint32
+	Maxprot uint32
+	Prot    uint32
+	Nsect   uint32
+	Flag    uint32
+}
+    A Segment32 is a 32-bit Mach-O segment load command.
+
+<span id="Segment64">type Segment64 struct {</span>
+	Cmd     LoadCmd
+	Len     uint32
+	Name    [16]byte
+	Addr    uint64
+	Memsz   uint64
+	Offset  uint64
+	Filesz  uint64
+	Maxprot uint32
+	Prot    uint32
+	Nsect   uint32
+	Flag    uint32
+}
+    A Segment64 is a 64-bit Mach-O segment load command.
+
+<span id="SegmentHeader">type SegmentHeader struct {</span>
+	Cmd     LoadCmd
+	Len     uint32
+	Name    string
+	Addr    uint64
+	Memsz   uint64
+	Offset  uint64
+	Filesz  uint64
+	Maxprot uint32
+	Prot    uint32
+	Nsect   uint32
+	Flag    uint32
+}
+    A SegmentHeader is the header for a Mach-O 32-bit or 64-bit load segment
+    command.
+
+<span id="Symbol">type Symbol struct {</span>
+	Name  string
+	Type  uint8
+	Sect  uint8
+	Desc  uint16
+	Value uint64
+}
+    A Symbol is a Mach-O 32-bit or 64-bit symbol table entry.
+
+<span id="Symtab">type Symtab struct {</span>
+	LoadBytes
+	SymtabCmd
+	Syms []Symbol
+}
+    A Symtab represents a Mach-O symbol table command.
+
+<span id="SymtabCmd">type SymtabCmd struct {</span>
+	Cmd     LoadCmd
+	Len     uint32
+	Symoff  uint32
+	Nsyms   uint32
+	Stroff  uint32
+	Strsize uint32
+}
+    A SymtabCmd is a Mach-O symbol table command.
+
+<span id="Thread">type Thread struct {</span>
+	Cmd  LoadCmd
+	Len  uint32
+	Type uint32
+	Data []uint32
+}
+    A Thread is a Mach-O thread state command.
+
+<span id="Type">type Type uint32</span>
+    A Type is the Mach-O file type, e.g. an object file, executable, or dynamic
+    library.
+
+const (
+	TypeObj    Type = 1
+	TypeExec   Type = 2
+	TypeDylib  Type = 6
+	TypeBundle Type = 8
+)
+<span id="Type.GoString">func (t Type) GoString() string</span>
+
+<span id="Type.String">func (t Type) String() string</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

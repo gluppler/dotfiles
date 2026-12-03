@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: UnformattedOutputFunction</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UnformattedOutputFunction</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>A <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UnformattedOutputFunction</span> is a stream output function that performs the following:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Constructs an object of type <a href="../io/basic_ostream/sentry.html" title="cpp/io/basic ostream/sentry"><tt>basic_ostream::sentry</tt></a> with automatic storage duration, which performs the following:
+<ul><li> If <a href="../io/ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>eofbit</tt></a> or <a href="../io/ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>badbit</tt></a> are set on the output stream, sets the <a href="../io/ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>failbit</tt></a> as well, and if exceptions on <code>failbit</code> are enabled in this output stream's <a href="../io/basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions">exception mask</a> (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>exceptions<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> failbit<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>), throws <a href="../io/ios_base/failure.html" title="cpp/io/ios base/failure"><tt>ios_base::failure</tt></a>.
+</li><li> Flushes the tie()'d output stream, if applicable.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">2)</span> Checks the status of the sentry by calling <code>sentry::operator bool()</code>, which is equivalent to <a href="../io/basic_ios/good.html" title="cpp/io/basic ios/good"><tt>basic_ios::good</tt></a>.
+<ul><li> If the operator returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> or sentry's constructor throws an exception, no output takes place.
+</li><li> If the operator returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, attempts to perform the desired output by inserting the characters into the output stream as if by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sputc<span class="br0">(</span><span class="br0">)</span></span></span>. Other public members of <span class="t-lc"><a href="../io/basic_ostream.html" title="cpp/io/basic ostream">std::basic_ostream</a></span> may also be used, but virtual members of <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span></span></span> except <a href="../io/basic_streambuf/overflow.html" title="cpp/io/basic streambuf/overflow"><tt>overflow()</tt></a>, <a href="../io/basic_streambuf/sputn.html" title="cpp/io/basic streambuf/sputn"><tt>xsputn()</tt></a> and <a href="../io/basic_streambuf/pubsync.html" title="cpp/io/basic streambuf/pubsync"><tt>sync()</tt></a> will never be called.
+</li></ul>
+<dl><dd><ul><li> If an exception is thrown during output, sets <code>badbit</code> in the output stream. If exceptions on <code>badbit</code> are enabled in this stream's <a href="../io/basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions">exception mask</a> (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>exceptions<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> badbit<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>), the exception is also rethrown.
+</li><li> If no exception was thrown, returns the value specified by the function.</li></ul></dd></dl></div>
+
+
+<div class="t-li1"><span class="t-li">3)</span> In any event, whether terminating by exception or returning, the sentry's destructor is called before leaving this function.</div>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library functions are <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UnformattedOutputFunction</span>s</strong>.
+</p>
+<ul><li> <a href="../io/basic_ostream/operator_ltlt.html" title="cpp/io/basic ostream/operator ltlt"><tt>basic_ostream::operator&lt;&lt;<span class="t-dsc-small">(basic_streambuf*)</span></tt></a>
+</li><li> <a href="../io/basic_ostream/put.html" title="cpp/io/basic ostream/put"><tt>basic_ostream::put</tt></a>
+</li><li> <a href="../io/basic_ostream/write.html" title="cpp/io/basic ostream/write"><tt>basic_ostream::write</tt></a>
+</li><li> <a href="../io/basic_ostream/flush.html" title="cpp/io/basic ostream/flush"><tt>basic_ostream::flush</tt></a>
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <a href="../io/basic_ostream/tellp.html" title="cpp/io/basic ostream/tellp"><tt>basic_ostream::tellp</tt></a> (except calls pubseekoff instead of output)
+</li><li> <a href="../io/basic_ostream/seekp.html" title="cpp/io/basic ostream/seekp"><tt>basic_ostream::seekp</tt></a> (except calls pubseekoff or pubseekpos instead of output)
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 63</a>
+</td>
+<td>C++98
+</td>
+<td>the exception-handling policy was missing
+</td>
+<td>added
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 160</a>
+</td>
+<td>C++98
+</td>
+<td>the process of determining whether the exception caught<br>is rethrown mentioned a non-existing function <code>exception()</code>
+</td>
+<td>corrected to <a href="../io/basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions"><tt>exceptions()</tt></a>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 165</a>
+</td>
+<td>C++98
+</td>
+<td>the only virtual member allowed to be<br>called on <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span></span></span> was <code>overflow()</code>
+</td>
+<td>also allowed<br><code>xsputn()</code> and <code>sync()</code>
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue63</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue160</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue165</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/UnformattedOutputFunction&amp;oldid=179589</code></footer>
+</main>
+</body>
+</html>

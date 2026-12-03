@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/scanner</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/scanner</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#PrintError">PrintError</a></li><li><a href="#Error">Error</a></li><li><a href="#Error.Error">Error.Error</a></li><li><a href="#ErrorHandler">ErrorHandler</a></li><li><a href="#ErrorList">ErrorList</a></li><li><a href="#ErrorList.Add">ErrorList.Add</a></li><li><a href="#ErrorList.Err">ErrorList.Err</a></li><li><a href="#ErrorList.Error">ErrorList.Error</a></li><li><a href="#ErrorList.Len">ErrorList.Len</a></li><li><a href="#ErrorList.Less">ErrorList.Less</a></li><li><a href="#ErrorList.RemoveMultiples">ErrorList.RemoveMultiples</a></li><li><a href="#ErrorList.Reset">ErrorList.Reset</a></li><li><a href="#ErrorList.Sort">ErrorList.Sort</a></li><li><a href="#ErrorList.Swap">ErrorList.Swap</a></li><li><a href="#Mode">Mode</a></li><li><a href="#Scanner">Scanner</a></li><li><a href="#Scanner.End">Scanner.End</a></li><li><a href="#Scanner.Init">Scanner.Init</a></li><li><a href="#Scanner.Scan">Scanner.Scan</a></li></ul></details><pre>package scanner // import &quot;go/scanner&quot;
+
+Package scanner implements a scanner for Go source text. It takes a []byte as
+source which can then be tokenized through repeated calls to the Scan method.
+
+FUNCTIONS
+
+<span id="PrintError">func PrintError(w io.Writer, err error)</span>
+    PrintError is a utility function that prints a list of errors to w, one
+    error per line, if the err parameter is an ErrorList. Otherwise it prints
+    the err string.
+
+
+TYPES
+
+<span id="Error">type Error struct {</span>
+	Pos token.Position
+	Msg string
+}
+    In an ErrorList, an error is represented by an *Error. The position Pos,
+    if valid, points to the beginning of the offending token, and the error
+    condition is described by Msg.
+
+<span id="Error.Error">func (e Error) Error() string</span>
+    Error implements the error interface.
+
+<span id="ErrorHandler">type ErrorHandler func(pos token.Position, msg string)</span>
+    An ErrorHandler may be provided to Scanner.Init. If a syntax error is
+    encountered and a handler was installed, the handler is called with a
+    position and an error message. The position points to the beginning of the
+    offending token.
+
+<span id="ErrorList">type ErrorList []*Error</span>
+    ErrorList is a list of *Errors. The zero value for an ErrorList is an empty
+    ErrorList ready to use.
+
+<span id="ErrorList.Add">func (p *ErrorList) Add(pos token.Position, msg string)</span>
+    Add adds an Error with given position and error message to an ErrorList.
+
+<span id="ErrorList.Err">func (p ErrorList) Err() error</span>
+    Err returns an error equivalent to this error list. If the list is empty,
+    Err returns nil.
+
+<span id="ErrorList.Error">func (p ErrorList) Error() string</span>
+    An ErrorList implements the error interface.
+
+<span id="ErrorList.Len">func (p ErrorList) Len() int</span>
+    ErrorList implements the sort Interface.
+
+<span id="ErrorList.Less">func (p ErrorList) Less(i, j int) bool</span>
+
+<span id="ErrorList.RemoveMultiples">func (p *ErrorList) RemoveMultiples()</span>
+    RemoveMultiples sorts an ErrorList and removes all but the first error per
+    line.
+
+<span id="ErrorList.Reset">func (p *ErrorList) Reset()</span>
+    Reset resets an ErrorList to no errors.
+
+<span id="ErrorList.Sort">func (p ErrorList) Sort()</span>
+    Sort sorts an ErrorList. *Error entries are sorted by position, other errors
+    are sorted by error message, and before any *Error entry.
+
+<span id="ErrorList.Swap">func (p ErrorList) Swap(i, j int)</span>
+
+<span id="Mode">type Mode uint</span>
+    A Mode value is a set of flags (or 0). They control scanner behavior.
+
+const (
+	ScanComments Mode = 1 &lt;&lt; iota // return comments as COMMENT tokens
+
+)
+<span id="Scanner">type Scanner struct {</span>
+
+	// public state - ok to modify
+	ErrorCount int // number of errors encountered
+	// Has unexported fields.
+}
+    A Scanner holds the scanner&#x27;s internal state while processing a given text.
+    It can be allocated as part of another data structure but must be
+    initialized via Scanner.Init before use.
+
+<span id="Scanner.End">func (s *Scanner) End() token.Pos</span>
+    End returns the position immediately after the last scanned token.
+    If Scanner.Scan has not been called yet, End returns token.NoPos.
+
+<span id="Scanner.Init">func (s *Scanner) Init(file *token.File, src []byte, err ErrorHandler, mode Mode)</span>
+    Init prepares the scanner s to tokenize the text src by setting the scanner
+    at the beginning of src. The scanner uses the file set file for position
+    information and it adds line information for each line. It is ok to re-use
+    the same file when re-scanning the same file as line information which is
+    already present is ignored. Init causes a panic if the file size does not
+    match the src size.
+
+    Calls to Scanner.Scan will invoke the error handler err if they encounter
+    a syntax error and err is not nil. Also, for each error encountered,
+    the Scanner field ErrorCount is incremented by one. The mode parameter
+    determines how comments are handled.
+
+    Note that Init may call err if there is an error in the first character of
+    the file.
+
+<span id="Scanner.Scan">func (s *Scanner) Scan() (pos token.Pos, tok token.Token, lit string)</span>
+    Scan scans the next token and returns the token position, the token, and its
+    literal string if applicable. The source end is indicated by token.EOF.
+
+    If the returned token is a literal (token.IDENT, token.INT, token.FLOAT,
+    token.IMAG, token.CHAR, token.STRING) or token.COMMENT, the literal string
+    has the corresponding value.
+
+    If the returned token is a keyword, the literal string is the keyword.
+
+    If the returned token is token.SEMICOLON, the corresponding literal string
+    is &quot;;&quot; if the semicolon was present in the source, and &quot;\n&quot; if the semicolon
+    was inserted because of a newline or at EOF. If the newline is within a
+    /*...*/ comment, the SEMICOLON token is synthesized immediately after
+    the COMMENT token; its position is that of the actual newline within the
+    comment.
+
+    If the returned token is token.ILLEGAL, the literal string is the offending
+    character.
+
+    In all other cases, Scan returns an empty literal string.
+
+    For more tolerant parsing, Scan will return a valid token if possible
+    even if a syntax error was encountered. Thus, even if the resulting token
+    sequence contains no illegal tokens, a client may not assume that no error
+    occurred. Instead it must check the scanner&#x27;s ErrorCount or the number of
+    calls of the error handler, if there was one installed.
+
+    Scan adds line information to the file added to the file set with Init.
+    Token positions are relative to that file and thus relative to the file set.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_streambuf&lt;CharT,Traits&gt;::sgetn, std::basic_streambuf&lt;CharT,Traits&gt;::xsgetn</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_streambuf&lt;CharT,Traits&gt;::</span>sgetn, <span style="font-size:0.7em; line-height:130%">std::basic_streambuf&lt;CharT,Traits&gt;::</span>xsgetn</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../streamsize.html"><span class="kw1821">std::<span class="me2">streamsize</span></span></a> sgetn<span class="br0">(</span> char_type<span class="sy2">*</span> s, <a href="../streamsize.html"><span class="kw1821">std::<span class="me2">streamsize</span></span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw1">virtual</span> <a href="../streamsize.html"><span class="kw1821">std::<span class="me2">streamsize</span></span></a> xsgetn<span class="br0">(</span> char_type<span class="sy2">*</span> s, <a href="../streamsize.html"><span class="kw1821">std::<span class="me2">streamsize</span></span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Calls <code>xsgetn(s, count)</code> of the most derived class.</div>
+<div class="t-li1"><span class="t-li">2)</span> Reads <code>count</code> characters from the input sequence and stores them into a character array pointed to by <code>s</code>. The characters are read as if by repeated calls to <span class="t-lc"><a href="sbumpc.html" title="cpp/io/basic streambuf/sbumpc">sbumpc()</a></span>. That is, if less than <code>count</code> characters are immediately available, the function calls <span class="t-lc"><a href="uflow.html" title="cpp/io/basic streambuf/uflow">uflow()</a></span> to provide more until <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> is returned.</div>
+<div class="t-li1"><span class="t-li"></span> Classes derived from <code>std::basic_streambuf</code> are permitted to provide more efficient implementations of this function.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  s
+</td>
+<td> -
+</td>
+<td>  pointer to the beginning of a char_type array
+</td></tr>
+<tr class="t-par">
+<td>  count
+</td>
+<td> -
+</td>
+<td>  maximum number of characters to read.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The number of characters successfully read. If it is less than <code>count</code> the input sequence has reached the end.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The rule about "more efficient implementations" permits bulk I/O without intermediate buffering: that's how <span class="t-lc"><a href="../basic_istream/read.html" title="cpp/io/basic istream/read">std::ifstream::read</a></span> simply passes the pointer to the POSIX <code>read()</code> system call in some implementations of iostreams
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="sputn.html" title="cpp/io/basic streambuf/sputn"> <span class="t-lines"><span>sputn</span></span></a></div></div>
+</td>
+<td>  invokes <span class="t-c"><span class="mw-geshi cpp source-cpp">xsputn<span class="br0">(</span><span class="br0">)</span></span></span> <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_streambuf/sgetn&amp;oldid=128058</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>os · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>os · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package os_test
+
+import (
+	&quot;bytes&quot;
+	&quot;errors&quot;
+	&quot;fmt&quot;
+	&quot;io/fs&quot;
+	&quot;log&quot;
+	&quot;os&quot;
+	&quot;path/filepath&quot;
+	&quot;sync&quot;
+	&quot;time&quot;
+)
+
+func ExampleOpenFile() {
+	f, err := os.OpenFile(&quot;notes.txt&quot;, os.O_RDWR|os.O_CREATE, 0644)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleOpenFile_append() {
+	// If the file doesn&#x27;t exist, create it, or append to the file
+	f, err := os.OpenFile(&quot;access.log&quot;, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if _, err := f.Write([]byte(&quot;appended some data\n&quot;)); err != nil {
+		f.Close() // ignore error; Write error takes precedence
+		log.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleChmod() {
+	if err := os.Chmod(&quot;some-filename&quot;, 0644); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleChtimes() {
+	mtime := time.Date(2006, time.February, 1, 3, 4, 5, 0, time.UTC)
+	atime := time.Date(2007, time.March, 2, 4, 5, 6, 0, time.UTC)
+	if err := os.Chtimes(&quot;some-filename&quot;, atime, mtime); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleFileMode() {
+	fi, err := os.Lstat(&quot;some-filename&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf(&quot;permissions: %#o\n&quot;, fi.Mode().Perm()) // 0o400, 0o777, etc.
+	switch mode := fi.Mode(); {
+	case mode.IsRegular():
+		fmt.Println(&quot;regular file&quot;)
+	case mode.IsDir():
+		fmt.Println(&quot;directory&quot;)
+	case mode&amp;fs.ModeSymlink != 0:
+		fmt.Println(&quot;symbolic link&quot;)
+	case mode&amp;fs.ModeNamedPipe != 0:
+		fmt.Println(&quot;named pipe&quot;)
+	}
+}
+
+func ExampleErrNotExist() {
+	filename := &quot;a-nonexistent-file&quot;
+	if _, err := os.Stat(filename); errors.Is(err, fs.ErrNotExist) {
+		fmt.Println(&quot;file does not exist&quot;)
+	}
+	// Output:
+	// file does not exist
+}
+
+func ExampleExpand() {
+	mapper := func(placeholderName string) string {
+		switch placeholderName {
+		case &quot;DAY_PART&quot;:
+			return &quot;morning&quot;
+		case &quot;NAME&quot;:
+			return &quot;Gopher&quot;
+		}
+
+		return &quot;&quot;
+	}
+
+	fmt.Println(os.Expand(&quot;Good ${DAY_PART}, $NAME!&quot;, mapper))
+
+	// Output:
+	// Good morning, Gopher!
+}
+
+func ExampleExpandEnv() {
+	os.Setenv(&quot;NAME&quot;, &quot;gopher&quot;)
+	os.Setenv(&quot;BURROW&quot;, &quot;/usr/gopher&quot;)
+
+	fmt.Println(os.ExpandEnv(&quot;$NAME lives in ${BURROW}.&quot;))
+
+	// Output:
+	// gopher lives in /usr/gopher.
+}
+
+func ExampleLookupEnv() {
+	show := func(key string) {
+		val, ok := os.LookupEnv(key)
+		if !ok {
+			fmt.Printf(&quot;%s not set\n&quot;, key)
+		} else {
+			fmt.Printf(&quot;%s=%s\n&quot;, key, val)
+		}
+	}
+
+	os.Setenv(&quot;SOME_KEY&quot;, &quot;value&quot;)
+	os.Setenv(&quot;EMPTY_KEY&quot;, &quot;&quot;)
+
+	show(&quot;SOME_KEY&quot;)
+	show(&quot;EMPTY_KEY&quot;)
+	show(&quot;MISSING_KEY&quot;)
+
+	// Output:
+	// SOME_KEY=value
+	// EMPTY_KEY=
+	// MISSING_KEY not set
+}
+
+func ExampleGetenv() {
+	os.Setenv(&quot;NAME&quot;, &quot;gopher&quot;)
+	os.Setenv(&quot;BURROW&quot;, &quot;/usr/gopher&quot;)
+
+	fmt.Printf(&quot;%s lives in %s.\n&quot;, os.Getenv(&quot;NAME&quot;), os.Getenv(&quot;BURROW&quot;))
+
+	// Output:
+	// gopher lives in /usr/gopher.
+}
+
+func ExampleUnsetenv() {
+	os.Setenv(&quot;TMPDIR&quot;, &quot;/my/tmp&quot;)
+	defer os.Unsetenv(&quot;TMPDIR&quot;)
+}
+
+func ExampleReadDir() {
+	files, err := os.ReadDir(&quot;.&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, file := range files {
+		fmt.Println(file.Name())
+	}
+}
+
+func ExampleMkdirTemp() {
+	dir, err := os.MkdirTemp(&quot;&quot;, &quot;example&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer os.RemoveAll(dir) // clean up
+
+	file := filepath.Join(dir, &quot;tmpfile&quot;)
+	if err := os.WriteFile(file, []byte(&quot;content&quot;), 0666); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleMkdirTemp_suffix() {
+	logsDir, err := os.MkdirTemp(&quot;&quot;, &quot;*-logs&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer os.RemoveAll(logsDir) // clean up
+
+	// Logs can be cleaned out earlier if needed by searching
+	// for all directories whose suffix ends in *-logs.
+	globPattern := filepath.Join(os.TempDir(), &quot;*-logs&quot;)
+	matches, err := filepath.Glob(globPattern)
+	if err != nil {
+		log.Fatalf(&quot;Failed to match %q: %v&quot;, globPattern, err)
+	}
+
+	for _, match := range matches {
+		if err := os.RemoveAll(match); err != nil {
+			log.Printf(&quot;Failed to remove %q: %v&quot;, match, err)
+		}
+	}
+}
+
+func ExampleCreateTemp() {
+	f, err := os.CreateTemp(&quot;&quot;, &quot;example&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer os.Remove(f.Name()) // clean up
+
+	if _, err := f.Write([]byte(&quot;content&quot;)); err != nil {
+		log.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleCreateTemp_suffix() {
+	f, err := os.CreateTemp(&quot;&quot;, &quot;example.*.txt&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer os.Remove(f.Name()) // clean up
+
+	if _, err := f.Write([]byte(&quot;content&quot;)); err != nil {
+		f.Close()
+		log.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleReadFile() {
+	data, err := os.ReadFile(&quot;testdata/hello&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	os.Stdout.Write(data)
+
+	// Output:
+	// Hello, Gophers!
+}
+
+func ExampleWriteFile() {
+	err := os.WriteFile(&quot;testdata/hello&quot;, []byte(&quot;Hello, Gophers!&quot;), 0666)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleMkdir() {
+	err := os.Mkdir(&quot;testdir&quot;, 0750)
+	if err != nil &amp;&amp; !os.IsExist(err) {
+		log.Fatal(err)
+	}
+	err = os.WriteFile(&quot;testdir/testfile.txt&quot;, []byte(&quot;Hello, Gophers!&quot;), 0660)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleMkdirAll() {
+	err := os.MkdirAll(&quot;test/subdir&quot;, 0750)
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = os.WriteFile(&quot;test/subdir/testfile.txt&quot;, []byte(&quot;Hello, Gophers!&quot;), 0660)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleReadlink() {
+	// First, we create a relative symlink to a file.
+	d, err := os.MkdirTemp(&quot;&quot;, &quot;&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer os.RemoveAll(d)
+	targetPath := filepath.Join(d, &quot;hello.txt&quot;)
+	if err := os.WriteFile(targetPath, []byte(&quot;Hello, Gophers!&quot;), 0644); err != nil {
+		log.Fatal(err)
+	}
+	linkPath := filepath.Join(d, &quot;hello.link&quot;)
+	if err := os.Symlink(&quot;hello.txt&quot;, filepath.Join(d, &quot;hello.link&quot;)); err != nil {
+		if isOSSymlinkUnsupportedError(err) {
+			// Allow the example to run on platforms that do not support symbolic links.
+			fmt.Printf(&quot;%s links to %s\n&quot;, filepath.Base(linkPath), &quot;hello.txt&quot;)
+			return
+		}
+		log.Fatal(err)
+	}
+
+	// Readlink returns the relative path as passed to os.Symlink.
+	dst, err := os.Readlink(linkPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s links to %s\n&quot;, filepath.Base(linkPath), dst)
+
+	var dstAbs string
+	if filepath.IsAbs(dst) {
+		dstAbs = dst
+	} else {
+		// Symlink targets are relative to the directory containing the link.
+		dstAbs = filepath.Join(filepath.Dir(linkPath), dst)
+	}
+
+	// Check that the target is correct by comparing it with os.Stat
+	// on the original target path.
+	dstInfo, err := os.Stat(dstAbs)
+	if err != nil {
+		log.Fatal(err)
+	}
+	targetInfo, err := os.Stat(targetPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if !os.SameFile(dstInfo, targetInfo) {
+		log.Fatalf(&quot;link destination (%s) is not the same file as %s&quot;, dstAbs, targetPath)
+	}
+
+	// Output:
+	// hello.link links to hello.txt
+}
+
+func ExampleUserCacheDir() {
+	dir, dirErr := os.UserCacheDir()
+	if dirErr == nil {
+		dir = filepath.Join(dir, &quot;ExampleUserCacheDir&quot;)
+	}
+
+	getCache := func(name string) ([]byte, error) {
+		if dirErr != nil {
+			return nil, &amp;os.PathError{Op: &quot;getCache&quot;, Path: name, Err: os.ErrNotExist}
+		}
+		return os.ReadFile(filepath.Join(dir, name))
+	}
+
+	var mkdirOnce sync.Once
+	putCache := func(name string, b []byte) error {
+		if dirErr != nil {
+			return &amp;os.PathError{Op: &quot;putCache&quot;, Path: name, Err: dirErr}
+		}
+		mkdirOnce.Do(func() {
+			if err := os.MkdirAll(dir, 0700); err != nil {
+				log.Printf(&quot;can&#x27;t create user cache dir: %v&quot;, err)
+			}
+		})
+		return os.WriteFile(filepath.Join(dir, name), b, 0600)
+	}
+
+	// Read and store cached data.
+	// …
+	_ = getCache
+	_ = putCache
+
+	// Output:
+}
+
+func ExampleUserConfigDir() {
+	dir, dirErr := os.UserConfigDir()
+
+	var (
+		configPath string
+		origConfig []byte
+	)
+	if dirErr == nil {
+		configPath = filepath.Join(dir, &quot;ExampleUserConfigDir&quot;, &quot;example.conf&quot;)
+		var err error
+		origConfig, err = os.ReadFile(configPath)
+		if err != nil &amp;&amp; !os.IsNotExist(err) {
+			// The user has a config file but we couldn&#x27;t read it.
+			// Report the error instead of ignoring their configuration.
+			log.Fatal(err)
+		}
+	}
+
+	// Use and perhaps make changes to the config.
+	config := bytes.Clone(origConfig)
+	// …
+
+	// Save changes.
+	if !bytes.Equal(config, origConfig) {
+		if configPath == &quot;&quot; {
+			log.Printf(&quot;not saving config changes: %v&quot;, dirErr)
+		} else {
+			err := os.MkdirAll(filepath.Dir(configPath), 0700)
+			if err == nil {
+				err = os.WriteFile(configPath, config, 0600)
+			}
+			if err != nil {
+				log.Printf(&quot;error saving config changes: %v&quot;, err)
+			}
+		}
+	}
+
+	// Output:
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

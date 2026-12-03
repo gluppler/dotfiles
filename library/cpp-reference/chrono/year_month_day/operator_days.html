@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::year_month_day::operator sys_days, std::chrono::year_month_day::operator local_days</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::year_month_day::</span>operator sys_days, <span style="font-size:0.7em; line-height:130%">std::chrono::year_month_day::</span>operator local_days</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> operator <a href="../system_clock.html"><span class="kw2643">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">sys_days</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw1">explicit</span> operator <a href="../local_t.html"><span class="kw2640">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">local_days</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Converts <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> to a <span class="t-lc"><a href="../time_point.html" title="cpp/chrono/time point">std::chrono::time_point</a></span> representing the same date as this <a href="../year_month_day.html" title="cpp/chrono/year month day"><code>year_month_day</code></a>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> If <span class="t-lc">ok()</span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, the return value holds a count of days from the <span class="t-lc"><a href="../system_clock.html" title="cpp/chrono/system clock">std::chrono::system_clock</a></span> epoch (1970-01-01) to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>. The result is negative if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> represent a date prior to it.</div>
+<div class="t-li1"><span class="t-li"></span> Otherwise, if the stored year and month are valid (<span class="t-c"><span class="mw-geshi cpp source-cpp">year<span class="br0">(</span><span class="br0">)</span>.<span class="me1">ok</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> month<span class="br0">(</span><span class="br0">)</span>.<span class="me1">ok</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>), then the returned value is <span class="t-c"><span class="mw-geshi cpp source-cpp">sys_days<span class="br0">(</span>year<span class="br0">(</span><span class="br0">)</span><span class="sy2">/</span>month<span class="br0">(</span><span class="br0">)</span><span class="sy2">/</span>1d<span class="br0">)</span> <span class="sy2">+</span> <span class="br0">(</span>day<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> 1d<span class="br0">)</span></span></span>. </div>
+<div class="t-li1"><span class="t-li"></span> Otherwise (if <span class="t-c"><span class="mw-geshi cpp source-cpp">year<span class="br0">(</span><span class="br0">)</span>.<span class="me1">ok</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> month<span class="br0">(</span><span class="br0">)</span>.<span class="me1">ok</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>), the return value is unspecified.</div>
+<div class="t-li1"><span class="t-li"></span> A <span class="t-lc">std::chrono::sys_days</span> in the range <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><a href="../duration.html"><span class="kw1004">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">days</span></span></a><span class="br0">{</span><span class="sy2">-</span><span class="nu0">12687428</span><span class="br0">}</span>, <a href="../duration.html"><span class="kw1004">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">days</span></span></a><span class="br0">{</span><span class="nu0">11248737</span><span class="br0">}</span><span class="br0">]</span></span></span>, when converted to <a href="../year_month_day.html" title="cpp/chrono/year month day"><code>year_month_day</code></a> and back, yields the same value.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span> but returns <span class="t-lc">local_days</span> instead. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> local_days<span class="br0">(</span>sys_days<span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span>.<span class="me1">time_since_epoch</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span>.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Converting to <span class="t-lc">std::chrono::sys_days</span> and back can be used to normalize a <a href="../year_month_day.html" title="cpp/chrono/year month day"><code>year_month_day</code></a> that contains an invalid day but a valid year and month:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">;</span>
+<span class="kw4">auto</span> ymd <span class="sy1">=</span> 2017y<span class="sy2">/</span>January<span class="sy2">/</span><span class="nu0">0</span><span class="sy4">;</span>
+ymd <span class="sy1">=</span> sys_days<span class="br0">{</span>ymd<span class="br0">}</span><span class="sy4">;</span>
+<span class="co1">// ymd is now 2016y/December/31</span></pre></div></div>
+<p>Normalizing the year and month can be done by adding (or subtracting) zero <span class="t-lc">std::chrono::months</span>:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">;</span>
+<span class="kw4">constexpr</span> year_month_day normalize<span class="br0">(</span>year_month_day ymd<span class="br0">)</span>
+<span class="br0">{</span>
+    ymd <span class="sy2">+</span><span class="sy1">=</span> months<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// normalizes year and month</span>
+    <span class="kw1">return</span> sys_days<span class="br0">{</span>ymd<span class="br0">}</span><span class="sy4">;</span> <span class="co1">// normalizes day</span>
+<span class="br0">}</span>
+static_assert<span class="br0">(</span>normalize<span class="br0">(</span>2017y<span class="sy2">/</span><span class="nu0">33</span><span class="sy2">/</span><span class="nu0">59</span><span class="br0">)</span> <span class="sy1">==</span> 2019y<span class="sy2">/</span><span class="nu0">10</span><span class="sy2">/</span><span class="nu0">29</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> today <span class="sy1">=</span> sys_days<span class="br0">{</span><a href="../duration/floor.html"><span class="kw3310">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">floor</span></span></a><span class="sy1">&lt;</span>days<span class="sy1">&gt;</span><span class="br0">(</span>system_clock<span class="sy4">::</span><span class="me2">now</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> year_month_day ymd <span class="sy4">:</span> <span class="br0">{</span><span class="br0">{</span>November<span class="sy2">/</span><span class="nu0">15</span><span class="sy2">/</span><span class="nu0">2020</span><span class="br0">}</span>, <span class="br0">{</span>November<span class="sy2">/</span><span class="nu0">15</span><span class="sy2">/</span><span class="nu0">2120</span><span class="br0">}</span>, today<span class="br0">}</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> ymd<span class="sy4">;</span>
+        <span class="kw4">const</span> <span class="kw4">auto</span> delta <span class="sy1">=</span> <span class="br0">(</span>sys_days<span class="br0">{</span>ymd<span class="br0">}</span> <span class="sy2">-</span> today<span class="br0">)</span>.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">(</span>delta <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span> <span class="sy4">?</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" was "</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">-</span>delta <span class="sy1">&lt;&lt;</span> <span class="st0">" day(s) ago<span class="es1">\n</span>"</span> <span class="sy4">:</span>
+        <span class="br0">(</span>delta <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span> <span class="sy4">?</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is "</span> <span class="sy1">&lt;&lt;</span> delta <span class="sy1">&lt;&lt;</span> <span class="st0">" day(s) from now<span class="es1">\n</span>"</span>
+                    <span class="sy4">:</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is today!<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">2020-11-15 was 1014 day(s) ago
+2120-11-15 is 35510 day(s) from now
+2023-08-26 is today!</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/year_month_day/operator_days&amp;oldid=157368</code></footer>
+</main>
+</body>
+</html>

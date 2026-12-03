@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/elliptic</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/elliptic</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#GenerateKey">GenerateKey</a></li><li><a href="#Marshal">Marshal</a></li><li><a href="#MarshalCompressed">MarshalCompressed</a></li><li><a href="#Unmarshal">Unmarshal</a></li><li><a href="#UnmarshalCompressed">UnmarshalCompressed</a></li><li><a href="#Curve">Curve</a></li><li><a href="#P224">P224</a></li><li><a href="#P256">P256</a></li><li><a href="#P384">P384</a></li><li><a href="#P521">P521</a></li><li><a href="#CurveParams">CurveParams</a></li><li><a href="#CurveParams.Add">CurveParams.Add</a></li><li><a href="#CurveParams.Double">CurveParams.Double</a></li><li><a href="#CurveParams.IsOnCurve">CurveParams.IsOnCurve</a></li><li><a href="#CurveParams.Params">CurveParams.Params</a></li><li><a href="#CurveParams.ScalarBaseMult">CurveParams.ScalarBaseMult</a></li><li><a href="#CurveParams.ScalarMult">CurveParams.ScalarMult</a></li></ul></details><pre>package elliptic // import &quot;crypto/elliptic&quot;
+
+Package elliptic implements the standard NIST P-224, P-256, P-384, and P-521
+elliptic curves over prime fields.
+
+Direct use of this package is deprecated, beyond the P224, P256, P384, and P521
+values necessary to use crypto/ecdsa. Most other uses should migrate to the
+more efficient and safer crypto/ecdh, or to third-party modules for lower-level
+functionality.
+
+FUNCTIONS
+
+<span id="GenerateKey">func GenerateKey(curve Curve, rand io.Reader) (priv []byte, x, y *big.Int, err error)</span>
+    GenerateKey returns a public/private key pair. The private key is generated
+    using the given reader, which must return random data.
+
+    Deprecated: for ECDH, use the GenerateKey methods of the crypto/ecdh
+    package; for ECDSA, use the GenerateKey function of the crypto/ecdsa
+    package.
+
+<span id="Marshal">func Marshal(curve Curve, x, y *big.Int) []byte</span>
+    Marshal converts a point on the curve into the uncompressed form specified
+    in SEC 1, Version 2.0, Section 2.3.3. If the point is not on the curve (or
+    is the conventional point at infinity), the behavior is undefined.
+
+    Deprecated: for ECDH, use the crypto/ecdh package. This function returns an
+    encoding equivalent to that of PublicKey.Bytes in crypto/ecdh.
+
+<span id="MarshalCompressed">func MarshalCompressed(curve Curve, x, y *big.Int) []byte</span>
+    MarshalCompressed converts a point on the curve into the compressed form
+    specified in SEC 1, Version 2.0, Section 2.3.3. If the point is not on the
+    curve (or is the conventional point at infinity), the behavior is undefined.
+
+<span id="Unmarshal">func Unmarshal(curve Curve, data []byte) (x, y *big.Int)</span>
+    Unmarshal converts a point, serialized by Marshal, into an x, y pair. It
+    is an error if the point is not in uncompressed form, is not on the curve,
+    or is the point at infinity. On error, x = nil.
+
+    Deprecated: for ECDH, use the crypto/ecdh package. This function accepts an
+    encoding equivalent to that of the NewPublicKey methods in crypto/ecdh.
+
+<span id="UnmarshalCompressed">func UnmarshalCompressed(curve Curve, data []byte) (x, y *big.Int)</span>
+    UnmarshalCompressed converts a point, serialized by MarshalCompressed,
+    into an x, y pair. It is an error if the point is not in compressed form,
+    is not on the curve, or is the point at infinity. On error, x = nil.
+
+
+TYPES
+
+<span id="Curve">type Curve interface {</span>
+	// Params returns the parameters for the curve.
+	Params() *CurveParams
+
+	// IsOnCurve reports whether the given (x,y) lies on the curve.
+	//
+	// Deprecated: this is a low-level unsafe API. For ECDH, use the crypto/ecdh
+	// package. The NewPublicKey methods of NIST curves in crypto/ecdh accept
+	// the same encoding as the Unmarshal function, and perform on-curve checks.
+	IsOnCurve(x, y *big.Int) bool
+
+	// Add returns the sum of (x1,y1) and (x2,y2).
+	//
+	// Deprecated: this is a low-level unsafe API.
+	Add(x1, y1, x2, y2 *big.Int) (x, y *big.Int)
+
+	// Double returns 2*(x,y).
+	//
+	// Deprecated: this is a low-level unsafe API.
+	Double(x1, y1 *big.Int) (x, y *big.Int)
+
+	// ScalarMult returns k*(x,y) where k is an integer in big-endian form.
+	//
+	// Deprecated: this is a low-level unsafe API. For ECDH, use the crypto/ecdh
+	// package. Most uses of ScalarMult can be replaced by a call to the ECDH
+	// methods of NIST curves in crypto/ecdh.
+	ScalarMult(x1, y1 *big.Int, k []byte) (x, y *big.Int)
+
+	// ScalarBaseMult returns k*G, where G is the base point of the group
+	// and k is an integer in big-endian form.
+	//
+	// Deprecated: this is a low-level unsafe API. For ECDH, use the crypto/ecdh
+	// package. Most uses of ScalarBaseMult can be replaced by a call to the
+	// PrivateKey.PublicKey method in crypto/ecdh.
+	ScalarBaseMult(k []byte) (x, y *big.Int)
+}
+    A Curve represents a short-form Weierstrass curve with a=-3.
+
+    The behavior of Add, Double, and ScalarMult when the input is not a point on
+    the curve is undefined.
+
+    Note that the conventional point at infinity (0, 0) is not considered
+    on the curve, although it can be returned by Add, Double, ScalarMult,
+    or ScalarBaseMult (but not the Unmarshal or UnmarshalCompressed functions).
+
+    Using Curve implementations besides those returned by P224, P256, P384,
+    and P521 is deprecated.
+
+<span id="P224">func P224() Curve</span>
+    P224 returns a Curve which implements NIST P-224 (FIPS 186-3, section
+    D.2.2), also known as secp224r1. The CurveParams.Name of this Curve is
+    &quot;P-224&quot;.
+
+    Multiple invocations of this function will return the same value, so it can
+    be used for equality checks and switch statements.
+
+    The cryptographic operations are implemented using constant-time algorithms.
+
+<span id="P256">func P256() Curve</span>
+    P256 returns a Curve which implements NIST P-256 (FIPS 186-3, section
+    D.2.3), also known as secp256r1 or prime256v1. The CurveParams.Name of this
+    Curve is &quot;P-256&quot;.
+
+    Multiple invocations of this function will return the same value, so it can
+    be used for equality checks and switch statements.
+
+    The cryptographic operations are implemented using constant-time algorithms.
+
+<span id="P384">func P384() Curve</span>
+    P384 returns a Curve which implements NIST P-384 (FIPS 186-3, section
+    D.2.4), also known as secp384r1. The CurveParams.Name of this Curve is
+    &quot;P-384&quot;.
+
+    Multiple invocations of this function will return the same value, so it can
+    be used for equality checks and switch statements.
+
+    The cryptographic operations are implemented using constant-time algorithms.
+
+<span id="P521">func P521() Curve</span>
+    P521 returns a Curve which implements NIST P-521 (FIPS 186-3, section
+    D.2.5), also known as secp521r1. The CurveParams.Name of this Curve is
+    &quot;P-521&quot;.
+
+    Multiple invocations of this function will return the same value, so it can
+    be used for equality checks and switch statements.
+
+    The cryptographic operations are implemented using constant-time algorithms.
+
+<span id="CurveParams">type CurveParams struct {</span>
+	P       *big.Int // the order of the underlying field
+	N       *big.Int // the order of the base point
+	B       *big.Int // the constant of the curve equation
+	Gx, Gy  *big.Int // (x,y) of the base point
+	BitSize int      // the size of the underlying field
+	Name    string   // the canonical name of the curve
+}
+    CurveParams contains the parameters of an elliptic curve and also provides a
+    generic, non-constant time implementation of Curve.
+
+    The generic Curve implementation is deprecated, and using custom curves
+    (those not returned by P224, P256, P384, and P521) is not guaranteed to
+    provide any security property.
+
+<span id="CurveParams.Add">func (curve *CurveParams) Add(x1, y1, x2, y2 *big.Int) (*big.Int, *big.Int)</span>
+    Add implements Curve.Add.
+
+    Deprecated: the CurveParams methods are deprecated and are not guaranteed
+    to provide any security property. For ECDH, use the crypto/ecdh package.
+    For ECDSA, use the crypto/ecdsa package with a Curve value returned directly
+    from P224, P256, P384, or P521.
+
+<span id="CurveParams.Double">func (curve *CurveParams) Double(x1, y1 *big.Int) (*big.Int, *big.Int)</span>
+    Double implements Curve.Double.
+
+    Deprecated: the CurveParams methods are deprecated and are not guaranteed
+    to provide any security property. For ECDH, use the crypto/ecdh package.
+    For ECDSA, use the crypto/ecdsa package with a Curve value returned directly
+    from P224, P256, P384, or P521.
+
+<span id="CurveParams.IsOnCurve">func (curve *CurveParams) IsOnCurve(x, y *big.Int) bool</span>
+    IsOnCurve implements Curve.IsOnCurve.
+
+    Deprecated: the CurveParams methods are deprecated and are not guaranteed
+    to provide any security property. For ECDH, use the crypto/ecdh package.
+    For ECDSA, use the crypto/ecdsa package with a Curve value returned directly
+    from P224, P256, P384, or P521.
+
+<span id="CurveParams.Params">func (curve *CurveParams) Params() *CurveParams</span>
+
+<span id="CurveParams.ScalarBaseMult">func (curve *CurveParams) ScalarBaseMult(k []byte) (*big.Int, *big.Int)</span>
+    ScalarBaseMult implements Curve.ScalarBaseMult.
+
+    Deprecated: the CurveParams methods are deprecated and are not guaranteed
+    to provide any security property. For ECDH, use the crypto/ecdh package.
+    For ECDSA, use the crypto/ecdsa package with a Curve value returned directly
+    from P224, P256, P384, or P521.
+
+<span id="CurveParams.ScalarMult">func (curve *CurveParams) ScalarMult(Bx, By *big.Int, k []byte) (*big.Int, *big.Int)</span>
+    ScalarMult implements Curve.ScalarMult.
+
+    Deprecated: the CurveParams methods are deprecated and are not guaranteed
+    to provide any security property. For ECDH, use the crypto/ecdh package.
+    For ECDSA, use the crypto/ecdsa package with a Curve value returned directly
+    from P224, P256, P384, or P521.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

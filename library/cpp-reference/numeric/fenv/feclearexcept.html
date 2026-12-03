@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::feclearexcept</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>feclearexcept</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cfenv.html" title="cpp/header/cfenv">&lt;cfenv&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> feclearexcept<span class="br0">(</span> <span class="kw4">int</span> excepts <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Attempts to clear the floating-point exceptions that are listed in the bitmask argument <code>excepts</code>, which is a bitwise OR of the <a href="FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">floating point exception macros</a>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  excepts
+</td>
+<td> -
+</td>
+<td>  bitmask listing the exception flags to clear
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> if all indicated exceptions were successfully cleared or if <code>excepts</code> is zero. Returns a non-zero value on error.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cfenv&gt;</span>
+<span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="co1">// #pragma STDC FENV_ACCESS ON</span>
+
+<span class="kw4">volatile</span> <span class="kw4">double</span> zero <span class="sy1">=</span> <span class="nu16">0.0</span><span class="sy4">;</span> <span class="co1">// volatile not needed where FENV_ACCESS is supported</span>
+<span class="kw4">volatile</span> <span class="kw4">double</span> one <span class="sy1">=</span> <span class="nu16">1.0</span><span class="sy4">;</span>  <span class="co1">// volatile not needed where FENV_ACCESS is supported</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">feclearexcept</span><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw1468">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span>  <span class="st0">"1.0/0.0 = "</span> <span class="sy1">&lt;&lt;</span> <span class="nu16">1.0</span> <span class="sy2">/</span> zero <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="fetestexcept.html"><span class="kw1458">std::<span class="me2">fetestexcept</span></span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw1469">FE_DIVBYZERO</span></a><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"division by zero reported<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"division by zero not reported<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">feclearexcept</span><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw1468">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"1.0/10 = "</span> <span class="sy1">&lt;&lt;</span> one <span class="sy2">/</span> <span class="nu0">10</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="fetestexcept.html"><span class="kw1458">std::<span class="me2">fetestexcept</span></span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw1470">FE_INEXACT</span></a><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"inexact result reported<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"inexact result not reported<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">feclearexcept</span><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw1468">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"sqrt(-1) = "</span> <span class="sy1">&lt;&lt;</span> <a href="../math/sqrt.html"><span class="kw1337">std::<span class="me2">sqrt</span></span></a><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="fetestexcept.html"><span class="kw1458">std::<span class="me2">fetestexcept</span></span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw1471">FE_INVALID</span></a><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"invalid result reported<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"invalid result not reported<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1.0/0.0 = inf
+division by zero reported
+1.0/10 = 0.1
+inexact result reported
+sqrt(-1) = -nan
+invalid result reported</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fetestexcept.html" title="cpp/numeric/fenv/fetestexcept"> <span class="t-lines"><span>fetestexcept</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  determines which of the specified floating-point status flags are set <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/numeric/fenv/feclearexcept.html" title="c/numeric/fenv/feclearexcept">C documentation</a></span> for <span class="t-dsc-see-tt"><span>feclearexcept</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/fenv/feclearexcept&amp;oldid=95618</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::transform</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>transform</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt, <span class="kw1">class</span> OutputIt, <span class="kw1">class</span> UnaryOp <span class="sy1">&gt;</span><br>
+<p>OutputIt transform<span class="br0">(</span> InputIt first1, InputIt last1,<br>
+</p>
+                    OutputIt d_first, UnaryOp unary_op <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy,<br>
+<p>          <span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2, <span class="kw1">class</span> UnaryOp <span class="sy1">&gt;</span><br>
+ForwardIt2 transform<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+                      ForwardIt1 first1, ForwardIt1 last1,<br>
+</p>
+                      ForwardIt2 d_first, UnaryOp unary_op <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_3"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt1, <span class="kw1">class</span> InputIt2,<br>
+<p>          <span class="kw1">class</span> OutputIt, <span class="kw1">class</span> BinaryOp <span class="sy1">&gt;</span><br>
+OutputIt transform<span class="br0">(</span> InputIt1 first1, InputIt1 last1, InputIt2 first2,<br>
+</p>
+                    OutputIt d_first, BinaryOp binary_op <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy,<br>
+<p>          <span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2,<br>
+          <span class="kw1">class</span> ForwardIt3, <span class="kw1">class</span> BinaryOp <span class="sy1">&gt;</span><br>
+ForwardIt3 transform<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+                      ForwardIt1 first1, ForwardIt1 last1,<br>
+                      ForwardIt2 first2,<br>
+</p>
+                      ForwardIt3 d_first, BinaryOp binary_op <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::transform</code> applies the given function to the elements of the given input range(s), and stores the result in an output range starting from <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The unary operation <span class="t-c"><span class="mw-geshi cpp source-cpp">unary_op</span></span> is applied to the elements of <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span><code>)</code></span>.</div>
+<div class="t-li1"><span class="t-li"></span> If <span class="t-c"><span class="mw-geshi cpp source-cpp">unary_op</span></span> invalidates an iterator or modifies an element in any of the following ranges, the behavior is undefined:
+<ul><li> <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span><code>]</code></span>.
+</li><li> The range of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">1</span></span></span> elements starting from <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">3)</span> The binary operation <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span> is applied to pairs of elements from two ranges: <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span><code>)</code></span> and another range of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span></span></span> elements starting from <span class="t-c"><span class="mw-geshi cpp source-cpp">first2</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> If <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span> invalidates an iterator or modifies an element in any of the following ranges, the behavior is undefined:
+<ul><li> <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span><code>]</code></span>.
+</li><li> The range of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">1</span></span></span> elements starting from <span class="t-c"><span class="mw-geshi cpp source-cpp">first2</span></span>.
+</li><li> The range of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">1</span></span></span> elements starting from <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">2,4)</span> Same as <span class="t-v">(1,3)</span>, but executed according to <span class="t-c"><span class="mw-geshi cpp source-cpp">policy</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> These overloads participate in overload resolution only if all following conditions are satisfied:
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2660">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first1, last1
+</td>
+<td> -
+</td>
+<td> the first range of elements to transform
+</td></tr>
+<tr class="t-par">
+<td> first2
+</td>
+<td> -
+</td>
+<td> the beginning of the second range of elements to transform
+</td></tr>
+<tr class="t-par">
+<td> d_first
+</td>
+<td> -
+</td>
+<td> the beginning of the destination range, may be equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">first2</span></span>
+</td></tr>
+<tr class="t-par">
+<td> policy
+</td>
+<td> -
+</td>
+<td> the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">execution policy</a> to use
+</td></tr>
+<tr class="t-par">
+<td>  unary_op
+</td>
+<td> -
+</td>
+<td>  unary operation function object that will be applied. <br>
+<p>The signature of the function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"> Ret fun<span class="br0">(</span><span class="kw4">const</span> Type <span class="sy3">&amp;</span>a<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>The signature does not need to have <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>. <br>The type <span class="mw-geshi cpp source-cpp"> Type</span> must be such that an object of type <span class="mw-geshi cpp source-cpp">InputIt</span> can be dereferenced and then implicitly converted to <span class="mw-geshi cpp source-cpp"> Type</span>. The type <span class="t-c"><span class="mw-geshi cpp source-cpp">Ret</span></span> must be such that an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp">OutputIt</span></span> can be dereferenced and assigned a value of type <span class="t-c"><span class="mw-geshi cpp source-cpp">Ret</span></span>.
+​
+</p>
+</td></tr>
+<tr class="t-par">
+<td>  binary_op
+</td>
+<td> -
+</td>
+<td>  binary operation function object that will be applied. <br>
+<p>The signature of the function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"> Ret fun<span class="br0">(</span><span class="kw4">const</span> Type1 <span class="sy3">&amp;</span>a, <span class="kw4">const</span> Type2 <span class="sy3">&amp;</span>b<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>The signature does not need to have <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>. <br>The types <span class="mw-geshi cpp source-cpp"> Type1</span> and <span class="mw-geshi cpp source-cpp"> Type2</span> must be such that objects of types <span class="mw-geshi cpp source-cpp">InputIt1</span> and <span class="mw-geshi cpp source-cpp">InputIt2</span> can be dereferenced and then implicitly converted to <span class="mw-geshi cpp source-cpp"> Type1</span> and <span class="mw-geshi cpp source-cpp"> Type2</span> respectively. The type <span class="t-c"><span class="mw-geshi cpp source-cpp">Ret</span></span> must be such that an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp">OutputIt</span></span> can be dereferenced and assigned a value of type <span class="t-c"><span class="mw-geshi cpp source-cpp">Ret</span></span>.
+​
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>InputIt, InputIt1, InputIt2</code> must meet the requirements of <a href="../named_req/InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>OutputIt</code> must meet the requirements of <a href="../named_req/OutputIterator.html" title="cpp/named req/OutputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyOutputIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>ForwardIt1, ForwardIt2, ForwardIt3</code> must meet the requirements of <a href="../named_req/ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Output iterator to the element that follows the last element transformed.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Given <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span></span></span>:
+</p>
+<div class="t-li1"><span class="t-li">1,2)</span> Exactly <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp">unary_op</span></span>.</div>
+<div class="t-li1"><span class="t-li">3,4)</span> Exactly <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span>.</div>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>The overloads with a template parameter named <code>ExecutionPolicy</code> report errors as follows:
+</p>
+<ul><li> If execution of a function invoked as part of the algorithm throws an exception and <code>ExecutionPolicy</code> is one of the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">standard policies</a>, <span class="t-lc"><a href="../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called. For any other <code>ExecutionPolicy</code>, the behavior is implementation-defined.
+</li><li> If the algorithm fails to allocate memory, <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> is thrown.
+</li></ul>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="transform.html#Version_1">transform (1)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> InputIt, <span class="kw1">class</span> OutputIt, <span class="kw1">class</span> UnaryOp<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+OutputIt transform<span class="br0">(</span>InputIt first1, InputIt last1,
+                   OutputIt d_first, UnaryOp unary_op<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first1 <span class="sy3">!</span><span class="sy1">=</span> last1<span class="sy4">;</span> <span class="sy2">++</span>d_first, <span class="sy2">++</span>first1<span class="br0">)</span>
+        <span class="sy2">*</span>d_first <span class="sy1">=</span> unary_op<span class="br0">(</span><span class="sy2">*</span>first1<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> d_first<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="transform.html#Version_3">transform (3)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> InputIt1, <span class="kw1">class</span> InputIt2,
+         <span class="kw1">class</span> OutputIt, <span class="kw1">class</span> BinaryOp<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+OutputIt transform<span class="br0">(</span>InputIt1 first1, InputIt1 last1, InputIt2 first2,
+                   OutputIt d_first, BinaryOp binary_op<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first1 <span class="sy3">!</span><span class="sy1">=</span> last1<span class="sy4">;</span> <span class="sy2">++</span>d_first, <span class="sy2">++</span>first1, <span class="sy2">++</span>first2<span class="br0">)</span>
+        <span class="sy2">*</span>d_first <span class="sy1">=</span> binary_op<span class="br0">(</span><span class="sy2">*</span>first1, <span class="sy2">*</span>first2<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> d_first<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>std::transform</code> does not guarantee in-order application of <span class="t-c"><span class="mw-geshi cpp source-cpp">unary_op</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span>. To apply a function to a sequence in-order or to apply a function that modifies the elements of a sequence, use <span class="t-lc"><a href="for_each.html" title="cpp/algorithm/for each">std::for_each</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;cctype&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">void</span> print_ordinals<span class="br0">(</span><span class="kw4">const</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">unsigned</span><span class="sy1">&gt;</span><span class="sy3">&amp;</span> ordinals<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"ordinals: "</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">unsigned</span> ord <span class="sy4">:</span> ordinals<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/setw.html"><span class="kw1813">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">3</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> ord <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">char</span> to_uppercase<span class="br0">(</span><span class="kw4">unsigned</span> <span class="kw4">char</span> c<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <a href="../string/byte/toupper.html"><span class="kw3616">std::<span class="me2">toupper</span></span></a><span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> to_uppercase_inplace<span class="br0">(</span><span class="kw4">char</span><span class="sy3">&amp;</span> c<span class="br0">)</span>
+<span class="br0">{</span>
+    c <span class="sy1">=</span> to_uppercase<span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> unary_transform_example<span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> hello, <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> world<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Transform string to uppercase in-place</span>
+
+    std<span class="sy4">::</span><span class="me2">transform</span><span class="br0">(</span>hello.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, hello.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, hello.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, to_uppercase<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"hello = "</span> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>hello<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// for_each version (see Notes above)</span>
+    <a href="for_each.html"><span class="kw1580">std::<span class="me2">for_each</span></span></a><span class="br0">(</span>world.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, world.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, to_uppercase_inplace<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"world = "</span> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>world<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> binary_transform_example<span class="br0">(</span><a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">unsigned</span><span class="sy1">&gt;</span> ordinals<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Transform numbers to doubled values</span>
+
+    print_ordinals<span class="br0">(</span>ordinals<span class="br0">)</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">transform</span><span class="br0">(</span>ordinals.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, ordinals.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, ordinals.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>,
+                   ordinals.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <a href="../utility/functional/plus.html"><span class="kw1036">std::<span class="me2">plus</span></span></a><span class="sy1">&lt;&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    print_ordinals<span class="br0">(</span>ordinals<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> hello<span class="br0">(</span><span class="st0">"hello"</span><span class="br0">)</span><span class="sy4">;</span>
+    unary_transform_example<span class="br0">(</span>hello, <span class="st0">"world"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">unsigned</span><span class="sy1">&gt;</span> ordinals<span class="sy4">;</span>
+    <a href="copy.html"><span class="kw1594">std::<span class="me2">copy</span></span></a><span class="br0">(</span>hello.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, hello.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, <a href="../iterator/back_inserter.html"><span class="kw670">std::<span class="me2">back_inserter</span></span></a><span class="br0">(</span>ordinals<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    binary_transform_example<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>ordinals<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">hello = "HELLO"
+world = "WORLD"
+ordinals:  72  69  76  76  79
+ordinals: 144 138 152 152 158</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 242</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">unary_op</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span> could not have side effects
+</td>
+<td>they cannot modify the ranges involved
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="for_each.html" title="cpp/algorithm/for each"> <span class="t-lines"><span>for_each</span></span></a></div></div>
+</td>
+<td>  applies a function to a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/transform.html" title="cpp/algorithm/ranges/transform"> <span class="t-lines"><span>ranges::transform</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> applies a function to a range of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue242</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/transform&amp;oldid=171264</code></footer>
+</main>
+</body>
+</html>

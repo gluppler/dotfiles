@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>compress/zlib</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>compress/zlib</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#NewReader">NewReader</a></li><li><a href="#NewReaderDict">NewReaderDict</a></li><li><a href="#Resetter">Resetter</a></li><li><a href="#Writer">Writer</a></li><li><a href="#NewWriter">NewWriter</a></li><li><a href="#NewWriterLevel">NewWriterLevel</a></li><li><a href="#NewWriterLevelDict">NewWriterLevelDict</a></li><li><a href="#Writer.Close">Writer.Close</a></li><li><a href="#Writer.Flush">Writer.Flush</a></li><li><a href="#Writer.Reset">Writer.Reset</a></li><li><a href="#Writer.Write">Writer.Write</a></li></ul></details><pre>package zlib // import &quot;compress/zlib&quot;
+
+Package zlib implements reading and writing of zlib format compressed data,
+as specified in RFC 1950.
+
+The implementation provides filters that uncompress during reading and compress
+during writing. For example, to write compressed data to a buffer:
+
+    var b bytes.Buffer
+    w := zlib.NewWriter(&amp;b)
+    w.Write([]byte(&quot;hello, world\n&quot;))
+    w.Close()
+
+and to read that data back:
+
+    r, err := zlib.NewReader(&amp;b)
+    io.Copy(os.Stdout, r)
+    r.Close()
+
+CONSTANTS
+
+const (
+	NoCompression      = flate.NoCompression
+	BestSpeed          = flate.BestSpeed
+	BestCompression    = flate.BestCompression
+	DefaultCompression = flate.DefaultCompression
+	HuffmanOnly        = flate.HuffmanOnly
+)
+    These constants are copied from the flate package, so that code that imports
+    compress/zlib does not also have to import compress/flate.
+
+
+VARIABLES
+
+var (
+	// ErrChecksum is returned when reading ZLIB data that has an invalid checksum.
+	ErrChecksum = errors.New(&quot;zlib: invalid checksum&quot;)
+	// ErrDictionary is returned when reading ZLIB data that has an invalid dictionary.
+	ErrDictionary = errors.New(&quot;zlib: invalid dictionary&quot;)
+	// ErrHeader is returned when reading ZLIB data that has an invalid header.
+	ErrHeader = errors.New(&quot;zlib: invalid header&quot;)
+)
+
+FUNCTIONS
+
+<span id="NewReader">func NewReader(r io.Reader) (io.ReadCloser, error)</span>
+    NewReader creates a new ReadCloser. Reads from the returned ReadCloser
+    read and decompress data from r. If r does not implement io.ByteReader, the
+    decompressor may read more data than necessary from r. It is the caller&#x27;s
+    responsibility to call Close on the ReadCloser when done.
+
+    The io.ReadCloser returned by NewReader also implements Resetter.
+
+<span id="NewReaderDict">func NewReaderDict(r io.Reader, dict []byte) (io.ReadCloser, error)</span>
+    NewReaderDict is like NewReader but uses a preset dictionary. NewReaderDict
+    ignores the dictionary if the compressed data does not refer to it. If the
+    compressed data refers to a different dictionary, NewReaderDict returns
+    ErrDictionary.
+
+    The ReadCloser returned by NewReaderDict also implements Resetter.
+
+
+TYPES
+
+<span id="Resetter">type Resetter interface {</span>
+	// Reset discards any buffered data and resets the Resetter as if it was
+	// newly initialized with the given reader.
+	Reset(r io.Reader, dict []byte) error
+}
+    Resetter resets a ReadCloser returned by NewReader or NewReaderDict to
+    switch to a new underlying Reader. This permits reusing a ReadCloser instead
+    of allocating a new one.
+
+<span id="Writer">type Writer struct {</span>
+	// Has unexported fields.
+}
+    A Writer takes data written to it and writes the compressed form of that
+    data to an underlying writer (see NewWriter).
+
+<span id="NewWriter">func NewWriter(w io.Writer) *Writer</span>
+    NewWriter creates a new Writer. Writes to the returned Writer are compressed
+    and written to w.
+
+    It is the caller&#x27;s responsibility to call Close on the Writer when done.
+    Writes may be buffered and not flushed until Close.
+
+    Note that the exact bytes written to w are not covered by the Go 1
+    compatibility promise. Callers, including tests, should not depend on the
+    exact written bytes.
+
+<span id="NewWriterLevel">func NewWriterLevel(w io.Writer, level int) (*Writer, error)</span>
+    NewWriterLevel is like NewWriter but specifies the compression level instead
+    of assuming DefaultCompression.
+
+    The compression level can be DefaultCompression, NoCompression, HuffmanOnly
+    or any integer value between BestSpeed and BestCompression inclusive.
+    The error returned will be nil if the level is valid.
+
+    Note that the exact bytes written to w are not covered by the Go 1
+    compatibility promise. Callers, including tests, should not depend on the
+    exact written bytes.
+
+<span id="NewWriterLevelDict">func NewWriterLevelDict(w io.Writer, level int, dict []byte) (*Writer, error)</span>
+    NewWriterLevelDict is like NewWriterLevel but specifies a dictionary to
+    compress with.
+
+    The dictionary may be nil. If not, its contents should not be modified until
+    the Writer is closed.
+
+    Note that the exact bytes written to w are not covered by the Go 1
+    compatibility promise. Callers, including tests, should not depend on the
+    exact written bytes.
+
+<span id="Writer.Close">func (z *Writer) Close() error</span>
+    Close closes the Writer, flushing any unwritten data to the underlying
+    io.Writer, but does not close the underlying io.Writer.
+
+<span id="Writer.Flush">func (z *Writer) Flush() error</span>
+    Flush flushes the Writer to its underlying io.Writer.
+
+<span id="Writer.Reset">func (z *Writer) Reset(w io.Writer)</span>
+    Reset clears the state of the Writer z such that it is equivalent to its
+    initial state from NewWriterLevel or NewWriterLevelDict, but instead writing
+    to w.
+
+<span id="Writer.Write">func (z *Writer) Write(p []byte) (n int, err error)</span>
+    Write writes a compressed form of p to the underlying io.Writer. The
+    compressed bytes are not necessarily flushed until the Writer is closed or
+    explicitly flushed.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

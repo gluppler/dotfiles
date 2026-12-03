@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/url · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/url · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package url_test
+
+import (
+	&quot;encoding/json&quot;
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;net/url&quot;
+	&quot;strings&quot;
+)
+
+func ExamplePathEscape() {
+	path := url.PathEscape(&quot;my/cool+blog&amp;about,stuff&quot;)
+	fmt.Println(path)
+
+	// Output:
+	// my%2Fcool+blog&amp;about%2Cstuff
+}
+
+func ExamplePathUnescape() {
+	escapedPath := &quot;my%2Fcool+blog&amp;about%2Cstuff&quot;
+	path, err := url.PathUnescape(escapedPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(path)
+
+	// Output:
+	// my/cool+blog&amp;about,stuff
+}
+
+func ExampleQueryEscape() {
+	query := url.QueryEscape(&quot;my/cool+blog&amp;about,stuff&quot;)
+	fmt.Println(query)
+
+	// Output:
+	// my%2Fcool%2Bblog%26about%2Cstuff
+}
+
+func ExampleQueryUnescape() {
+	escapedQuery := &quot;my%2Fcool%2Bblog%26about%2Cstuff&quot;
+	query, err := url.QueryUnescape(escapedQuery)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(query)
+
+	// Output:
+	// my/cool+blog&amp;about,stuff
+}
+
+func ExampleValues() {
+	v := url.Values{}
+	v.Set(&quot;name&quot;, &quot;Ava&quot;)
+	v.Add(&quot;friend&quot;, &quot;Jess&quot;)
+	v.Add(&quot;friend&quot;, &quot;Sarah&quot;)
+	v.Add(&quot;friend&quot;, &quot;Zoe&quot;)
+	fmt.Println(v.Encode())
+	fmt.Println(v.Get(&quot;name&quot;))
+	fmt.Println(v.Get(&quot;friend&quot;))
+	fmt.Println(v[&quot;friend&quot;])
+	// Output:
+	// friend=Jess&amp;friend=Sarah&amp;friend=Zoe&amp;name=Ava
+	// Ava
+	// Jess
+	// [Jess Sarah Zoe]
+}
+
+func ExampleValues_Add() {
+	v := url.Values{}
+	v.Add(&quot;cat sounds&quot;, &quot;meow&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mew&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mau&quot;)
+	fmt.Println(v[&quot;cat sounds&quot;])
+
+	// Output:
+	// [meow mew mau]
+}
+
+func ExampleValues_Del() {
+	v := url.Values{}
+	v.Add(&quot;cat sounds&quot;, &quot;meow&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mew&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mau&quot;)
+	fmt.Println(v[&quot;cat sounds&quot;])
+
+	v.Del(&quot;cat sounds&quot;)
+	fmt.Println(v[&quot;cat sounds&quot;])
+
+	// Output:
+	// [meow mew mau]
+	// []
+}
+
+func ExampleValues_Encode() {
+	v := url.Values{}
+	v.Add(&quot;cat sounds&quot;, &quot;meow&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mew/&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mau$&quot;)
+	fmt.Println(v.Encode())
+
+	// Output:
+	// cat+sounds=meow&amp;cat+sounds=mew%2F&amp;cat+sounds=mau%24
+}
+
+func ExampleValues_Get() {
+	v := url.Values{}
+	v.Add(&quot;cat sounds&quot;, &quot;meow&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mew&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mau&quot;)
+	fmt.Printf(&quot;%q\n&quot;, v.Get(&quot;cat sounds&quot;))
+	fmt.Printf(&quot;%q\n&quot;, v.Get(&quot;dog sounds&quot;))
+
+	// Output:
+	// &quot;meow&quot;
+	// &quot;&quot;
+}
+
+func ExampleValues_Has() {
+	v := url.Values{}
+	v.Add(&quot;cat sounds&quot;, &quot;meow&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mew&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mau&quot;)
+	fmt.Println(v.Has(&quot;cat sounds&quot;))
+	fmt.Println(v.Has(&quot;dog sounds&quot;))
+
+	// Output:
+	// true
+	// false
+}
+
+func ExampleValues_Set() {
+	v := url.Values{}
+	v.Add(&quot;cat sounds&quot;, &quot;meow&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mew&quot;)
+	v.Add(&quot;cat sounds&quot;, &quot;mau&quot;)
+	fmt.Println(v[&quot;cat sounds&quot;])
+
+	v.Set(&quot;cat sounds&quot;, &quot;meow&quot;)
+	fmt.Println(v[&quot;cat sounds&quot;])
+
+	// Output:
+	// [meow mew mau]
+	// [meow]
+}
+
+func ExampleURL() {
+	u, err := url.Parse(&quot;http://bing.com/search?q=dotnet&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	u.Scheme = &quot;https&quot;
+	u.Host = &quot;google.com&quot;
+	q := u.Query()
+	q.Set(&quot;q&quot;, &quot;golang&quot;)
+	u.RawQuery = q.Encode()
+	fmt.Println(u)
+	// Output: https://google.com/search?q=golang
+}
+
+func ExampleURL_roundtrip() {
+	// Parse + String preserve the original encoding.
+	u, err := url.Parse(&quot;https://example.com/foo%2fbar&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(u.Path)
+	fmt.Println(u.RawPath)
+	fmt.Println(u.String())
+	// Output:
+	// /foo/bar
+	// /foo%2fbar
+	// https://example.com/foo%2fbar
+}
+
+func ExampleURL_ResolveReference() {
+	u, err := url.Parse(&quot;../../..//search?q=dotnet&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	base, err := url.Parse(&quot;http://example.com/directory/&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(base.ResolveReference(u))
+	// Output:
+	// http://example.com/search?q=dotnet
+}
+
+func ExampleParseQuery() {
+	m, err := url.ParseQuery(`x=1&amp;y=2&amp;y=3`)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(toJSON(m))
+	// Output:
+	// {&quot;x&quot;:[&quot;1&quot;], &quot;y&quot;:[&quot;2&quot;, &quot;3&quot;]}
+}
+
+func ExampleURL_EscapedPath() {
+	u, err := url.Parse(&quot;http://example.com/x/y%2Fz&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(&quot;Path:&quot;, u.Path)
+	fmt.Println(&quot;RawPath:&quot;, u.RawPath)
+	fmt.Println(&quot;EscapedPath:&quot;, u.EscapedPath())
+	// Output:
+	// Path: /x/y/z
+	// RawPath: /x/y%2Fz
+	// EscapedPath: /x/y%2Fz
+}
+
+func ExampleURL_EscapedFragment() {
+	u, err := url.Parse(&quot;http://example.com/#x/y%2Fz&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(&quot;Fragment:&quot;, u.Fragment)
+	fmt.Println(&quot;RawFragment:&quot;, u.RawFragment)
+	fmt.Println(&quot;EscapedFragment:&quot;, u.EscapedFragment())
+	// Output:
+	// Fragment: x/y/z
+	// RawFragment: x/y%2Fz
+	// EscapedFragment: x/y%2Fz
+}
+
+func ExampleURL_Hostname() {
+	u, err := url.Parse(&quot;https://example.org:8000/path&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(u.Hostname())
+	u, err = url.Parse(&quot;https://[2001:0db8:85a3:0000:0000:8a2e:0370:7334]:17000&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(u.Hostname())
+	// Output:
+	// example.org
+	// 2001:0db8:85a3:0000:0000:8a2e:0370:7334
+}
+
+func ExampleURL_IsAbs() {
+	u := url.URL{Host: &quot;example.com&quot;, Path: &quot;foo&quot;}
+	fmt.Println(u.IsAbs())
+	u.Scheme = &quot;http&quot;
+	fmt.Println(u.IsAbs())
+	// Output:
+	// false
+	// true
+}
+
+func ExampleURL_JoinPath() {
+	u, err := url.Parse(&quot;https://example.com/foo/bar&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(u.JoinPath(&quot;baz&quot;, &quot;qux&quot;))
+
+	// Output:
+	// https://example.com/foo/bar/baz/qux
+}
+
+func ExampleURL_MarshalBinary() {
+	u, _ := url.Parse(&quot;https://example.org&quot;)
+	b, err := u.MarshalBinary()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s\n&quot;, b)
+	// Output:
+	// https://example.org
+}
+
+func ExampleURL_Parse() {
+	u, err := url.Parse(&quot;https://example.org&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	rel, err := u.Parse(&quot;/foo&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(rel)
+	_, err = u.Parse(&quot;:foo&quot;)
+	if _, ok := err.(*url.Error); !ok {
+		log.Fatal(err)
+	}
+	// Output:
+	// https://example.org/foo
+}
+
+func ExampleURL_Port() {
+	u, err := url.Parse(&quot;https://example.org&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(u.Port())
+	u, err = url.Parse(&quot;https://example.org:8080&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(u.Port())
+	// Output:
+	//
+	// 8080
+}
+
+func ExampleURL_Query() {
+	u, err := url.Parse(&quot;https://example.org/?a=1&amp;a=2&amp;b=&amp;=3&amp;&amp;&amp;&amp;&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	q := u.Query()
+	fmt.Println(q[&quot;a&quot;])
+	fmt.Println(q.Get(&quot;b&quot;))
+	fmt.Println(q.Get(&quot;&quot;))
+	// Output:
+	// [1 2]
+	//
+	// 3
+}
+
+func ExampleURL_String() {
+	u := &amp;url.URL{
+		Scheme:   &quot;https&quot;,
+		User:     url.UserPassword(&quot;me&quot;, &quot;pass&quot;),
+		Host:     &quot;example.com&quot;,
+		Path:     &quot;foo/bar&quot;,
+		RawQuery: &quot;x=1&amp;y=2&quot;,
+		Fragment: &quot;anchor&quot;,
+	}
+	fmt.Println(u.String())
+	u.Opaque = &quot;opaque&quot;
+	fmt.Println(u.String())
+	// Output:
+	// https://me:pass@example.com/foo/bar?x=1&amp;y=2#anchor
+	// https:opaque?x=1&amp;y=2#anchor
+}
+
+func ExampleURL_UnmarshalBinary() {
+	u := &amp;url.URL{}
+	err := u.UnmarshalBinary([]byte(&quot;https://example.org/foo&quot;))
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s\n&quot;, u)
+	// Output:
+	// https://example.org/foo
+}
+
+func ExampleURL_Redacted() {
+	u := &amp;url.URL{
+		Scheme: &quot;https&quot;,
+		User:   url.UserPassword(&quot;user&quot;, &quot;password&quot;),
+		Host:   &quot;example.com&quot;,
+		Path:   &quot;foo/bar&quot;,
+	}
+	fmt.Println(u.Redacted())
+	u.User = url.UserPassword(&quot;me&quot;, &quot;newerPassword&quot;)
+	fmt.Println(u.Redacted())
+	// Output:
+	// https://user:xxxxx@example.com/foo/bar
+	// https://me:xxxxx@example.com/foo/bar
+}
+
+func ExampleURL_RequestURI() {
+	u, err := url.Parse(&quot;https://example.org/path?foo=bar&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(u.RequestURI())
+	// Output: /path?foo=bar
+}
+
+func toJSON(m any) string {
+	js, err := json.Marshal(m)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return strings.ReplaceAll(string(js), &quot;,&quot;, &quot;, &quot;)
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

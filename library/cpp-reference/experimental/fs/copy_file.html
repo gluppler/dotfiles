@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::filesystem::copy_file</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::filesystem::</span>copy_file</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/experimental/filesystem.html" title="cpp/header/experimental/filesystem">&lt;experimental/filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-fs_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> copy_file<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> from, <span class="kw4">const</span> path<span class="sy3">&amp;</span> to <span class="br0">)</span><span class="sy4">;</span><br>
+<span class="kw4">bool</span> copy_file<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> from, <span class="kw4">const</span> path<span class="sy3">&amp;</span> to, error_code<span class="sy3">&amp;</span> ec <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-fs-ts t-mark-ts">(filesystem TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-fs_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> copy_file<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> from, <span class="kw4">const</span> path<span class="sy3">&amp;</span> to, copy_options options <span class="br0">)</span><span class="sy4">;</span><br>
+<span class="kw4">bool</span> copy_file<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> from, <span class="kw4">const</span> path<span class="sy3">&amp;</span> to, copy_options options, error_code<span class="sy3">&amp;</span> ec <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-fs-ts t-mark-ts">(filesystem TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The default, equivalent to <span class="t-v">(2)</span> with <code>copy_options::none</code> used as <span class="t-c"><span class="mw-geshi cpp source-cpp">options</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Copies a single file from <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span>, using the copy options indicated by <span class="t-c"><span class="mw-geshi cpp source-cpp">options</span></span>. The behavior is undefined if there is more than one option in any of the <a href="copy_options.html" title="cpp/experimental/fs/copy options">copy_options</a> option group present in <span class="t-c"><span class="mw-geshi cpp source-cpp">options</span></span> (even in the groups not relevant to <code>copy_file</code>).</div>
+<ul><li> If the destination file does not exist,
+</li></ul>
+<dl><dd><ul><li> copies the contents and the attributes of the file to which <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> resolves to the file to which <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span> resolves (symlinks are followed).
+</li></ul>
+</dd></dl>
+<ul><li> Otherwise, if the destination file already exists:
+</li></ul>
+<dl><dd><ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> are the same as determined by <a href="equivalent.html" title="cpp/experimental/fs/equivalent"><tt>equivalent(from, to)</tt></a>, report an error.
+</li><li> Otherwise, if none of the copy_file control options are set in <span class="t-c"><span class="mw-geshi cpp source-cpp">options</span></span>, report an error.
+</li><li> Otherwise, if <code>copy_options::skip_existing</code> is set in <span class="t-c"><span class="mw-geshi cpp source-cpp">options</span></span>, do nothing.
+</li><li> Otherwise, if <code>copy_options::overwrite_existing</code> is set in <span class="t-c"><span class="mw-geshi cpp source-cpp">options</span></span>, copy the contents and the attributes of the file to which <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> resolves to the file to which <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span> resolves.
+</li><li> Otherwise, if <code>copy_options::update_existing</code> is set in <span class="t-c"><span class="mw-geshi cpp source-cpp">options</span></span>, only copy the file if <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> is newer than <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span>, as defined by <a href="last_write_time.html" title="cpp/experimental/fs/last write time"><tt>last_write_time()</tt></a>.
+</li></ul>
+</dd></dl>
+<p>The non-throwing overloads return <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if an error occurs.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> from
+</td>
+<td> -
+</td>
+<td> path to the source file
+</td></tr>
+<tr class="t-par">
+<td> to
+</td>
+<td> -
+</td>
+<td> path to the target file
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the file was copied, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+The overload that does not take an <span class="t-c"><span class="mw-geshi cpp source-cpp">error_code<span class="sy3">&amp;</span></span></span> parameter throws <a href="filesystem_error.html" title="cpp/experimental/fs/filesystem error">filesystem_error</a> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> as the first argument, <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span> as the second argument, and the OS error code as the error code argument. <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../memory/new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a></span></span> may be thrown if memory allocation fails. The overload taking an <span class="t-c"><span class="mw-geshi cpp source-cpp">error_code<span class="sy3">&amp;</span></span></span> parameter sets it to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur. This overload has <div class="t-noexcept-inline"><a href="../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:  <div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span></span></div>  </div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The functions involve at most one direct or indirect call to <a href="status.html" title="cpp/experimental/fs/status"><tt>status(to)</tt></a> (used both to determine if the file exists, and, for <code>copy_options::update_existing</code> option, its last write time).
+</p><p>Error is reported when <code>copy_file</code> is used to copy a directory: use <a href="copy.html" title="cpp/experimental/fs/copy"><tt>copy</tt></a> for that.
+</p><p><code>copy_file</code> follows symlinks: use <a href="copy_symlink.html" title="cpp/experimental/fs/copy symlink"><tt>copy_symlink</tt></a> or <a href="copy.html" title="cpp/experimental/fs/copy"><tt>copy</tt></a> with <code>copy_options::copy_symlinks</code> for that.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;experimental/filesystem&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    fs<span class="sy4">::</span><span class="me2">create_directory</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">(</span><span class="st0">"sandbox/file1.txt"</span><span class="br0">)</span>.<span class="me1">put</span><span class="br0">(</span><span class="st0">'a'</span><span class="br0">)</span><span class="sy4">;</span>
+
+    fs<span class="sy4">::</span><span class="me2">copy_file</span><span class="br0">(</span><span class="st0">"sandbox/file1.txt"</span>, <span class="st0">"sandbox/file2.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// now there are two files in sandbox:</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"file1.txt holds : "</span>
+              <span class="sy1">&lt;&lt;</span> <a href="../../io/basic_ifstream.html"><span class="kw1749">std::<span class="me2">ifstream</span></span></a><span class="br0">(</span><span class="st0">"sandbox/file1.txt"</span><span class="br0">)</span>.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"file2.txt holds : "</span>
+              <span class="sy1">&lt;&lt;</span> <a href="../../io/basic_ifstream.html"><span class="kw1749">std::<span class="me2">ifstream</span></span></a><span class="br0">(</span><span class="st0">"sandbox/file2.txt"</span><span class="br0">)</span>.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// fail to copy directory</span>
+    fs<span class="sy4">::</span><span class="me2">create_directory</span><span class="br0">(</span><span class="st0">"sandbox/abc"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        fs<span class="sy4">::</span><span class="me2">copy_file</span><span class="br0">(</span><span class="st0">"sandbox/abc"</span>, <span class="st0">"sandbox/def"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">filesystem_error</span><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Could not copy sandbox/abc: "</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    fs<span class="sy4">::</span><span class="me2">remove_all</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">file1.txt holds : a
+file2.txt holds : a
+Could not copy sandbox/abc: copy_file: Is a directory: "sandbox/abc", "sandbox/def"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy_options.html" title="cpp/experimental/fs/copy options"> <span class="t-lines"><span>copy_options</span></span></a></div></div>
+</td>
+<td>  specifies semantics of copy operations <br> <span class="t-mark">(enum)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy_symlink.html" title="cpp/experimental/fs/copy symlink"> <span class="t-lines"><span>copy_symlink</span></span></a></div></div>
+</td>
+<td>  copies a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy.html" title="cpp/experimental/fs/copy"> <span class="t-lines"><span>copy</span></span></a></div></div>
+</td>
+<td>  copies files or directories <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/fs/copy_file&amp;oldid=159075</code></footer>
+</main>
+</body>
+</html>

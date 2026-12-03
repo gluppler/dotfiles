@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::random_shuffle, std::shuffle</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>random_shuffle, <span style="font-size:0.7em; line-height:130%">std::</span>shuffle</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx17">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RandomIt <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> random_shuffle<span class="br0">(</span> RandomIt first, RandomIt last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-deprecated-cxx14">(deprecated in C++14)</span> <br><span class="t-mark-rev t-until-cxx17">(removed in C++17)</span></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(2)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx11">
+<td><div><span id="2"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RandomIt, <span class="kw1">class</span> RandomFunc <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> random_shuffle<span class="br0">(</span> RandomIt first, RandomIt last, RandomFunc<span class="sy3">&amp;</span> r <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx11 t-until-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RandomIt, <span class="kw1">class</span> RandomFunc <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> random_shuffle<span class="br0">(</span> RandomIt first, RandomIt last, RandomFunc<span class="sy3">&amp;&amp;</span> r <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark">(deprecated in C++14)</span> <br><span class="t-mark-rev t-until-cxx17">(removed in C++17)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td><div><span id="Version_3"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RandomIt, <span class="kw1">class</span> URBG <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> shuffle<span class="br0">(</span> RandomIt first, RandomIt last, URBG<span class="sy3">&amp;&amp;</span> g <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reorders the elements in the given range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> such that each possible permutation of those elements has equal probability of appearance.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The source of randomness is implementation-defined, but the function <span class="t-lc"><a href="../numeric/random/rand.html" title="cpp/numeric/random/rand">std::rand</a></span> is often used.</div>
+<div class="t-li1"><span class="t-li">2)</span> The source of randomness is the function object <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> If any of the following conditions is satisfied, the behavior is undefined:
+<ul><li> The return type of <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is not convertible to <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>RandomIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span></span>.
+</li><li> Given a positive value <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> of type <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>RandomIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span></span>, the result of <span class="t-c"><span class="mw-geshi cpp source-cpp">r<span class="br0">(</span>n<span class="br0">)</span></span></span> is not a randomly chosen value in the interval <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span><code>)</code></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">3)</span> The source of randomness is the object <span class="t-c"><span class="mw-geshi cpp source-cpp">g</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> Given the type <code>T</code> as <span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>URBG<span class="sy1">&gt;</span></span>, if any of the following conditions is satisfied, the behavior is undefined:
+<ul><li> <code>T</code> is not a <a href="../named_req/UniformRandomBitGenerator.html" title="cpp/named req/UniformRandomBitGenerator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UniformRandomBitGenerator</span></a>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<ul><li> <code>T::result_type</code> is not convertible to <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>RandomIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span></span>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+</table></div>
+<p>If <span class="t-rev-inl t-until-cxx11"><span>the type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>first</span></span> is not <a href="../named_req/Swappable.html" title="cpp/named req/Swappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Swappable</span></a></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><code>RandomIt</code> is not <a href="../named_req/ValueSwappable.html" title="cpp/named req/ValueSwappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">ValueSwappable</span></a></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of elements to shuffle randomly
+</td></tr>
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> function object returning a randomly chosen value
+</td></tr>
+<tr class="t-par">
+<td> g
+</td>
+<td> -
+</td>
+<td> generator object returning a randomly chosen value
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>RandomIt</code> must meet the requirements of <a href="../named_req/RandomAccessIterator.html" title="cpp/named req/RandomAccessIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Exactly <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span></span></span> swaps.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<p>See also the implementations in <a rel="nofollow" class="external text" href="#source-1">libstdc++</a> and <a rel="nofollow" class="external text" href="#source-2">libc++</a>.
+</p>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="random_shuffle.html#Version_1">random_shuffle (1)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> RandomIt<span class="sy1">&gt;</span>
+<span class="kw4">void</span> random_shuffle<span class="br0">(</span>RandomIt first, RandomIt last<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">typedef</span> <span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>RandomIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span> diff_t<span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span>diff_t i <span class="sy1">=</span> last <span class="sy2">-</span> first <span class="sy2">-</span> <span class="nu0">1</span><span class="sy4">;</span> i <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="sy2">--</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> <a href="swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="sy4">;</span>
+        swap<span class="br0">(</span>first<span class="br0">[</span>i<span class="br0">]</span>, first<span class="br0">[</span><a href="../numeric/random/rand.html"><span class="kw1509">std::<span class="me2">rand</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy2">%</span> <span class="br0">(</span>i <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="co1">// rand() % (i + 1) is not actually correct, because the generated number is</span>
+        <span class="co1">// not uniformly distributed for most values of i. The correct code would be</span>
+        <span class="co1">// a variation of the C++11 std::uniform_int_distribution implementation.</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="random_shuffle.html">random_shuffle (2)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> RandomIt, <span class="kw1">class</span> RandomFunc<span class="sy1">&gt;</span>
+<span class="kw4">void</span> random_shuffle<span class="br0">(</span>RandomIt first, RandomIt last, RandomFunc<span class="sy3">&amp;&amp;</span> r<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">typedef</span> <span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>RandomIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span> diff_t<span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span>diff_t i <span class="sy1">=</span> last <span class="sy2">-</span> first <span class="sy2">-</span> <span class="nu0">1</span><span class="sy4">;</span> i <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="sy2">--</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> <a href="swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="sy4">;</span>
+        swap<span class="br0">(</span>first<span class="br0">[</span>i<span class="br0">]</span>, first<span class="br0">[</span>r<span class="br0">(</span>i <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="random_shuffle.html#Version_3">shuffle (3)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> RandomIt, <span class="kw1">class</span> URBG<span class="sy1">&gt;</span>
+<span class="kw4">void</span> shuffle<span class="br0">(</span>RandomIt first, RandomIt last, URBG<span class="sy3">&amp;&amp;</span> g<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">typedef</span> <span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>RandomIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span> diff_t<span class="sy4">;</span>
+    <span class="kw1">typedef</span> <a href="../numeric/random/uniform_int_distribution.html"><span class="kw1513">std::<span class="me2">uniform_int_distribution</span></span></a><span class="sy1">&lt;</span>diff_t<span class="sy1">&gt;</span> distr_t<span class="sy4">;</span>
+    <span class="kw1">typedef</span> <span class="kw1">typename</span> distr_t<span class="sy4">::</span><span class="me2">param_type</span> param_t<span class="sy4">;</span>
+
+    distr_t D<span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span>diff_t i <span class="sy1">=</span> last <span class="sy2">-</span> first <span class="sy2">-</span> <span class="nu0">1</span><span class="sy4">;</span> i <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="sy2">--</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> <a href="swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="sy4">;</span>
+        swap<span class="br0">(</span>first<span class="br0">[</span>i<span class="br0">]</span>, first<span class="br0">[</span>D<span class="br0">(</span>g, param_t<span class="br0">(</span><span class="nu0">0</span>, i<span class="br0">)</span><span class="br0">)</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Note that the implementation is not dictated by the standard, so even if you use exactly the same <code>RandomFunc</code> or <code>URBG</code> (Uniform Random Number Generator) you may get different results with different standard library implementations.
+</p><p>The reason for removing <code>std::random_shuffle</code> in C++17 is that the iterator-only version usually depends on <span class="t-lc"><a href="../numeric/random/rand.html" title="cpp/numeric/random/rand">std::rand</a></span>, which is now also discussed for deprecation. (<span class="t-lc"><a href="../numeric/random/rand.html" title="cpp/numeric/random/rand">std::rand</a></span> should be replaced with the classes of the <a href="../header/random.html" title="cpp/header/random"><tt>&lt;random&gt;</tt></a> header, as <span class="t-lc"><a href="../numeric/random/rand.html" title="cpp/numeric/random/rand">std::rand</a></span> is <i>considered harmful</i>.) In addition, the iterator-only <code>std::random_shuffle</code> version usually depends on a global state. The <code>std::shuffle</code>'s shuffle algorithm is the preferred replacement, as it uses a <code>URBG</code> as its 3rd parameter.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Randomly shuffles the sequence <span style="display: inline-block;"><code>[</code><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span><code>, </code><span class="mw-geshi cpp source-cpp"><span class="nu0">10</span></span><code>]</code></span> of integers:</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;random&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">6</span>, <span class="nu0">7</span>, <span class="nu0">8</span>, <span class="nu0">9</span>, <span class="nu0">10</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../numeric/random/random_device.html"><span class="kw1495">std::<span class="me2">random_device</span></span></a> rd<span class="sy4">;</span>
+    <a href="../numeric/random/mersenne_twister_engine.html"><span class="kw1498">std::<span class="me2">mt19937</span></span></a> g<span class="br0">(</span>rd<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">shuffle</span><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, g<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="copy.html"><span class="kw1594">std::<span class="me2">copy</span></span></a><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, <a href="../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../io/cout.html"><span class="kw1773">std::<span class="me2">cout</span></span></a>, <span class="st0">" "</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1773">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">8 6 10 4 2 3 7 1 9 5</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 395</a>
+</td>
+<td>C++98
+</td>
+<td>the source of randomness of overload <span class="t-v">(1)</span> was not specified, and<br><span class="t-lc"><a href="../numeric/random/rand.html" title="cpp/numeric/random/rand">std::rand</a></span> could not be the source due to the C library requirement
+</td>
+<td>it is implementation-defined,<br>and using <span class="t-lc"><a href="../numeric/random/rand.html" title="cpp/numeric/random/rand">std::rand</a></span> is allowed
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 552</a><br>(<a rel="nofollow" class="external text" href="#source-5">N2423</a>)
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> was not required to be the source<br>of randomness of overload <span class="t-v">(2)</span><sup id="cite_ref-1" class="reference"><a href="random_shuffle.html#cite_note-1">[1]</a></sup>
+</td>
+<td>required
+</td></tr></table>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="random_shuffle.html#cite_ref-1">↑</a></span> <span class="reference-text">Overload <span class="t-v">(3)</span> has the same defect, but that part of the resolution is not applicable to C++98.</span>
+</li>
+</ol>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="next_permutation.html" title="cpp/algorithm/next permutation"> <span class="t-lines"><span>next_permutation</span></span></a></div></div>
+</td>
+<td>  generates the next greater lexicographic permutation of a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="prev_permutation.html" title="cpp/algorithm/prev permutation"> <span class="t-lines"><span>prev_permutation</span></span></a></div></div>
+</td>
+<td>  generates the next smaller lexicographic permutation of a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/shuffle.html" title="cpp/algorithm/ranges/shuffle"> <span class="t-lines"><span>ranges::shuffle</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> randomly re-orders elements in a range<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/gcc-mirror/gcc/blob/d9375e490072d1aae73a93949aa158fcd2a27018/libstdc%2B%2B-v3/include/bits/stl_algo.h#L4551</code></li><li id="source-2"><code>https://github.com/llvm-mirror/libcxx/blob/a12cb9d211019d99b5875b6d8034617cbc24c2cc/include/algorithm#L3066</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue395</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue552</code></li><li id="source-5"><code>https://wg21.link/N2423</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/random_shuffle&amp;oldid=170519</code></footer>
+</main>
+</body>
+</html>

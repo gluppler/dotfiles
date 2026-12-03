@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_streambuf&lt;CharT,Traits&gt;::sungetc</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_streambuf&lt;CharT,Traits&gt;::</span>sungetc</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">int_type sungetc<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If a putback position is available in the get area (<span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&gt;</span> eback<span class="br0">(</span><span class="br0">)</span></span></span>), then decrements the next pointer (<span class="t-lc"><a href="gptr.html" title="cpp/io/basic streambuf/gptr">gptr()</a></span>) and returns the character it now points to.
+</p><p>If a putback position is not available, then calls <span class="t-lc"><a href="pbackfail.html" title="cpp/io/basic streambuf/pbackfail">pbackfail()</a></span> to back up the input sequence if possible.
+</p><p>The I/O stream function <a href="../basic_istream/unget.html" title="cpp/io/basic istream/unget"><tt>basic_istream::unget</tt></a> is implemented in terms of this function.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>If putback position was available, returns the character that the next pointer is now pointing at, converted to <code>int_type</code> with <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span><span class="sy2">*</span>gptr<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>. The next single-character input from this streambuf will return this character.
+</p><p>If putback position was not available, returns what <span class="t-lc"><a href="pbackfail.html" title="cpp/io/basic streambuf/pbackfail">pbackfail()</a></span> returns, which is  <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> on failure.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_stringstream.html"><span class="kw1754">std::<span class="me2">stringstream</span></span></a> s<span class="br0">(</span><span class="st0">"abcdef"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// gptr() points to 'a'</span>
+    <span class="kw4">char</span> c1 <span class="sy1">=</span> s.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// c = 'a', gptr() now points to 'b' </span>
+    <span class="kw4">char</span> c2 <span class="sy1">=</span> s.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sungetc<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// same as s.unget(): gptr() points to 'a' again </span>
+    <span class="kw4">char</span> c3 <span class="sy1">=</span> s.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// c3 = 'a', gptr() now points to 'b'</span>
+    <span class="kw4">char</span> c4 <span class="sy1">=</span> s.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// c4 = 'b', gptr() now points to 'c'</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c1 <span class="sy1">&lt;&lt;</span> c2 <span class="sy1">&lt;&lt;</span> c3 <span class="sy1">&lt;&lt;</span> c4 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    s.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sungetc<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// back to 'b'</span>
+    s.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sungetc<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// back to 'a'</span>
+    <span class="kw4">int</span> eof <span class="sy1">=</span> s.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sungetc<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// nothing to unget: pbackfail() fails</span>
+    <span class="kw1">if</span> <span class="br0">(</span>eof <span class="sy1">==</span> <a href="../c.html"><span class="kw1899">EOF</span></a><span class="br0">)</span>
+            <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Nothing to unget after 'a'<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">aaab
+Nothing to unget after 'a'</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="sputbackc.html" title="cpp/io/basic streambuf/sputbackc"> <span class="t-lines"><span>sputbackc</span></span></a></div></div>
+</td>
+<td>  puts one character back in the input sequence <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_istream/unget.html" title="cpp/io/basic istream/unget"> <span class="t-lines"><span>unget</span></span></a></div></div>
+</td>
+<td>  unextracts a character <br> <span class="t-mark">(public member function of <code>std::basic_istream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_streambuf/sungetc&amp;oldid=116865</code></footer>
+</main>
+</body>
+</html>

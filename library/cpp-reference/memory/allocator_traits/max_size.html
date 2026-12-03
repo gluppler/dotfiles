@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::allocator_traits&lt;Alloc&gt;::max_size</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::allocator_traits&lt;Alloc&gt;::</span>max_size</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> size_type max_size<span class="br0">(</span> <span class="kw4">const</span> Alloc<span class="sy3">&amp;</span> a <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If possible, obtains the maximum theoretically possible allocation size from the allocator <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">max_size</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>If the above is not possible (e.g., <code>Alloc</code> does not have the member function <code>max_size()</code>), then returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/numeric_limits.html"><span class="kw351">std::<span class="me2">numeric_limits</span></span></a><span class="sy1">&lt;</span>size_type<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">max</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> sizeof<span class="br0">(</span>value_type<span class="br0">)</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> a
+</td>
+<td> -
+</td>
+<td> allocator to detect
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Theoretical maximum allocation size.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2162</a>
+</td>
+<td>C++11
+</td>
+<td><code>max_size</code> was not required to be noexcept
+</td>
+<td>required
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2466</a>
+</td>
+<td>C++11
+</td>
+<td>theoretical maximum allocation size in bytes was returned as fallback
+</td>
+<td>size in elements is returned
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../allocator.html"><span class="kw704">std::<span class="me2">allocator</span></span></a><span class="sy1">&lt;</span><span class="kw4">short</span><span class="sy1">&gt;</span> b<span class="sy4">;</span>
+    <a href="../allocator.html"><span class="kw704">std::<span class="me2">allocator</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> d<span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">auto</span> p <span class="sy1">=</span> <a href="../allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>b<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">max_size</span><span class="br0">(</span>b<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> q <span class="sy1">=</span> <a href="../allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>d<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">max_size</span><span class="br0">(</span>d<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span><a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span><span class="st0">"en_US.UTF-8"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/uppercase.html"><span class="kw1791">std::<span class="me2">uppercase</span></span></a>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"p = "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/hex.html"><span class="kw1798">std::<span class="me2">dec</span></span></a> <span class="sy1">&lt;&lt;</span> p <span class="sy1">&lt;&lt;</span> <span class="st0">" = 0x"</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/hex.html"><span class="kw1799">std::<span class="me2">hex</span></span></a> <span class="sy1">&lt;&lt;</span> p <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"q = "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/hex.html"><span class="kw1798">std::<span class="me2">dec</span></span></a> <span class="sy1">&lt;&lt;</span> q <span class="sy1">&lt;&lt;</span> <span class="st0">" = 0x"</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/hex.html"><span class="kw1799">std::<span class="me2">hex</span></span></a> <span class="sy1">&lt;&lt;</span> q <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">p = 9,223,372,036,854,775,807 = 0x7,FFF,FFF,FFF,FFF,FFF
+q = 4,611,686,018,427,387,903 = 0x3,FFF,FFF,FFF,FFF,FFF</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../allocator/max_size.html" title="cpp/memory/allocator/max size"> <span class="t-lines"><span>max_size</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span></div></div>
+</td>
+<td>  returns the largest supported allocation size <br> <span class="t-mark">(public member function of <code>std::allocator&lt;T&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2162</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2466</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/allocator_traits/max_size&amp;oldid=180255</code></footer>
+</main>
+</body>
+</html>

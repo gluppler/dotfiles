@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::packaged_task&lt;R(Args...)&gt;::operator()</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::packaged_task&lt;R(Args...)&gt;::</span>operator()</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> ArgTypes... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Calls the stored task as if by <span class="t-c"><a href="../../utility/functional.html" title="cpp/utility/functional"><tt><i>INVOKE&lt;R&gt;</i></tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>f, args...<span class="br0">)</span></span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is the stored task. The return value of the task or any exceptions thrown are stored in the shared state. The shared state is made ready and any threads waiting for this are unblocked.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> args
+</td>
+<td> -
+</td>
+<td> the parameters to pass on invocation of the stored task
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p><span class="t-lc"><a href="../future_error.html" title="cpp/thread/future error">std::future_error</a></span> on the following error conditions:
+</p>
+<ul><li> The stored task has already been invoked. The error category is set to <a href="../future_errc.html" title="cpp/thread/future errc"><tt>promise_already_satisfied</tt></a>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> has no shared state. The error category is set to <a href="../future_errc.html" title="cpp/thread/future errc"><tt>no_state</tt></a>.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2142</a>
+</td>
+<td>C++11
+</td>
+<td>a successful call to <span class="mw-geshi cpp source-cpp">operator<span class="br0">(</span><span class="br0">)</span></span> synchronized with<br>a call to any member function of a <span class="t-lc"><a href="../future.html" title="cpp/thread/future">std::future</a></span> or<br><span class="t-lc"><a href="../shared_future.html" title="cpp/thread/shared future">std::shared_future</a></span> that share their shared state with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</td>
+<td>no additional synchronization<br>guarantees other than what is<br>already provided by shared state
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="make_ready_at_thread_exit.html" title="cpp/thread/packaged task/make ready at thread exit"> <span class="t-lines"><span>make_ready_at_thread_exit</span></span></a></div></div>
+</td>
+<td>  executes the function ensuring that the result is ready only once the current thread exits <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2142</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/packaged_task/operator()&amp;oldid=150516</code></footer>
+</main>
+</body>
+</html>

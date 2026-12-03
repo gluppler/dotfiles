@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>call_once, once_flag, ONCE_FLAG_INIT</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>call_once, once_flag, ONCE_FLAG_INIT</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../thread.html" title="c/thread"><tt>&lt;threads.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">void</span> call_once<span class="br0">(</span> <a href="../thread.html"><span class="kw1022">once_flag</span></a><span class="sy2">*</span> flag, <span class="kw4">void</span> <span class="br0">(</span><span class="sy2">*</span>func<span class="br0">)</span><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="kw1">typedef</span> <span class="coMULTI">/* unspecified */</span> <a href="../thread.html"><span class="kw1022">once_flag</span></a></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define ONCE_FLAG_INIT /* unspecified */</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Calls function <code>func</code> exactly once, even if invoked from several threads. The completion of the function <code>func</code> synchronizes with all previous or subsequent calls to <code>call_once</code> with the same <code>flag</code> variable.</div>
+<div class="t-li1"><span class="t-li">2)</span> Complete object type capable of holding a flag used by <code>call_once</code>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Expands to a value that can be used to initialize an object of type <code>once_flag</code>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  flag
+</td>
+<td> -
+</td>
+<td>  pointer to an object of type <code>call_once</code> that is used to ensure <code>func</code> is called only once
+</td></tr>
+<tr class="t-par">
+<td>  func
+</td>
+<td> -
+</td>
+<td>  the function to execute only once
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The POSIX equivalent of this function is <a rel="nofollow" class="external text" href="#source-1"><code>pthread_once</code></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;threads.h&gt;</span>
+
+<span class="kw4">void</span> do_once<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span> <span class="br0">{</span>
+    <a href="../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"called once"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">static</span> <a href="../thread.html"><span class="kw1022">once_flag</span></a> flag <span class="sy1">=</span> <a href="ONCE_FLAG_INIT.html"><span class="kw1023">ONCE_FLAG_INIT</span></a><span class="sy4">;</span>
+<span class="kw4">int</span> func<span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span> data<span class="br0">)</span>
+<span class="br0">{</span>
+    call_once<span class="br0">(</span><span class="sy3">&amp;</span>flag, do_once<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../thread.html"><span class="kw996">thrd_t</span></a> t1, t2, t3, t4<span class="sy4">;</span>
+    <a href="thrd_create.html"><span class="kw997">thrd_create</span></a><span class="br0">(</span><span class="sy3">&amp;</span>t1, func, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thrd_create.html"><span class="kw997">thrd_create</span></a><span class="br0">(</span><span class="sy3">&amp;</span>t2, func, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thrd_create.html"><span class="kw997">thrd_create</span></a><span class="br0">(</span><span class="sy3">&amp;</span>t3, func, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thrd_create.html"><span class="kw997">thrd_create</span></a><span class="br0">(</span><span class="sy3">&amp;</span>t4, func, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="thrd_join.html"><span class="kw1004">thrd_join</span></a><span class="br0">(</span>t1, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thrd_join.html"><span class="kw1004">thrd_join</span></a><span class="br0">(</span>t2, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thrd_join.html"><span class="kw1004">thrd_join</span></a><span class="br0">(</span>t3, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="thrd_join.html"><span class="kw1004">thrd_join</span></a><span class="br0">(</span>t4, <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">called once</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.26.2.1 The call_once function (p: 275)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.26.1/3 ONCE_FLAG_INIT (p: 274)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.26.2.1 The call_once function (p: 378)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.26.1/3 ONCE_FLAG_INIT (p: 376)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/thread/call_once.html" title="cpp/thread/call once">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>call_once</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>http://pubs.opengroup.org/onlinepubs/9699919799/functions/pthread_once.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/thread/call_once&amp;oldid=136991</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::jthread::request_stop</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::jthread::</span>request_stop</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> request_stop<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Issues a stop request to the internal stop-state, if it has not yet already had stop requested.
+</p><p>The determination is made atomically, and if stop was requested, the stop-state is atomically updated to avoid race conditions, such that:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">stop_requested<span class="br0">(</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">stop_possible<span class="br0">(</span><span class="br0">)</span></span></span> can be concurrently invoked on other <span class="t-lc"><a href="../stop_token.html" title="cpp/thread/stop token">std::stop_token</a></span>s and <span class="t-lc"><a href="../stop_source.html" title="cpp/thread/stop source">std::stop_source</a></span>s of the same shared stop-state.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">request_stop<span class="br0">(</span><span class="br0">)</span></span></span> can be concurrently invoked from multiple threads on the same <code>jthread</code> object or on other <span class="t-lc"><a href="../stop_source.html" title="cpp/thread/stop source">std::stop_source</a></span> objects associated with the same stop-state, and only one will actually perform the stop request.
+</li></ul>
+<p>However, see the Notes section.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if this invocation made a stop request, otherwise <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Postconditions">Postconditions</span></h3>
+<p>For a <span class="t-lc"><a href="../stop_token.html" title="cpp/thread/stop token">std::stop_token</a></span> retrieved by <span class="t-c"><span class="mw-geshi cpp source-cpp">get_stop_token<span class="br0">(</span><span class="br0">)</span></span></span> or a <span class="t-lc"><a href="../stop_source.html" title="cpp/thread/stop source">std::stop_source</a></span> retrieved by <span class="t-c"><span class="mw-geshi cpp source-cpp">get_stop_source<span class="br0">(</span><span class="br0">)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">stop_requested<span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If the <span class="t-c"><span class="mw-geshi cpp source-cpp">request_stop<span class="br0">(</span><span class="br0">)</span></span></span> does issue a stop request (i.e., returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>), then any <span class="t-lc">std::stop_callbacks</span> registered for the same associated stop-state will be invoked synchronously, on the same thread <span class="t-c"><span class="mw-geshi cpp source-cpp">request_stop<span class="br0">(</span><span class="br0">)</span></span></span> is issued on. If an invocation of a callback exits via an exception, <span class="t-lc"><a href="../../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called.
+</p><p>If a stop request has already been made, this function returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>. However there is no guarantee that another thread or <span class="t-lc"><a href="../stop_source.html" title="cpp/thread/stop source">std::stop_source</a></span> object which has just (successfully) requested stop for the same stop-state is not still in the middle of invoking a <span class="t-lc"><a href="../stop_callback.html" title="cpp/thread/stop callback">std::stop_callback</a></span> function.
+</p><p>If the <span class="t-c"><span class="mw-geshi cpp source-cpp">request_stop<span class="br0">(</span><span class="br0">)</span></span></span> does issue a stop request (i.e., returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>), then all condition variables of base type <span class="t-lc"><a href="../condition_variable_any.html" title="cpp/thread/condition variable any">std::condition_variable_any</a></span> registered with an interruptible wait for <span class="t-lc"><a href="../stop_token.html" title="cpp/thread/stop token">std::stop_token</a></span>s associated with the <code>jthread</code>'s internal stop-state will be awoken.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;condition_variable&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;mutex&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono_literals</span><span class="sy4">;</span>
+
+<span class="co1">// Helper function to quickly show which thread printed what</span>
+<span class="kw4">void</span> print<span class="br0">(</span><span class="kw4">auto</span> txt<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../get_id.html"><span class="kw2169">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">get_id</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> txt<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// A sleepy worker thread</span>
+    <a href="../jthread.html"><span class="kw3258">std::<span class="me2">jthread</span></span></a> sleepy_worker<span class="br0">(</span>
+        <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../stop_token.html"><span class="kw3278">std::<span class="me2">stop_token</span></span></a> stoken<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">10</span><span class="sy4">;</span> i<span class="sy4">;</span> <span class="sy2">--</span>i<span class="br0">)</span>
+            <span class="br0">{</span>
+                <a href="../sleep_for.html"><span class="kw2170">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>300ms<span class="br0">)</span><span class="sy4">;</span>
+                <span class="kw1">if</span> <span class="br0">(</span>stoken.<span class="me1">stop_requested</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+                <span class="br0">{</span>
+                    print<span class="br0">(</span><span class="st0">"Sleepy worker is requested to stop<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+                    <span class="kw1">return</span><span class="sy4">;</span>
+                <span class="br0">}</span>
+                print<span class="br0">(</span><span class="st0">"Sleepy worker goes back to sleep<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="br0">}</span>
+        <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// A waiting worker thread</span>
+    <span class="co1">// The condition variable will be awoken by the stop request.</span>
+    <a href="../jthread.html"><span class="kw3258">std::<span class="me2">jthread</span></span></a> waiting_worker<span class="br0">(</span>
+        <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../stop_token.html"><span class="kw3278">std::<span class="me2">stop_token</span></span></a> stoken<span class="br0">)</span>
+        <span class="br0">{</span>
+            <a href="../mutex.html"><span class="kw2175">std::<span class="me2">mutex</span></span></a> mutex<span class="sy4">;</span>
+            <a href="../unique_lock.html"><span class="kw2188">std::<span class="me2">unique_lock</span></span></a> lock<span class="br0">(</span>mutex<span class="br0">)</span><span class="sy4">;</span>
+            <a href="../condition_variable_any.html"><span class="kw2193">std::<span class="me2">condition_variable_any</span></span></a><span class="br0">(</span><span class="br0">)</span>.<span class="me1">wait</span><span class="br0">(</span>lock, stoken, <span class="br0">[</span><span class="br0">]</span><span class="br0">{</span> <span class="kw1">return</span> <span class="kw2">false</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+            print<span class="br0">(</span><span class="st0">"Waiting worker is requested to stop<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw1">return</span><span class="sy4">;</span>
+        <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Sleep this thread to give threads time to spin</span>
+    <a href="../sleep_for.html"><span class="kw2170">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>400ms<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// std::jthread::request_stop() can be called explicitly:</span>
+    print<span class="br0">(</span><span class="st0">"Requesting stop of sleepy worker<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    sleepy_worker.<span class="me1">request_stop</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    sleepy_worker.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"Sleepy worker joined<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Or automatically using RAII:</span>
+    <span class="co1">// waiting_worker's destructor will call request_stop()</span>
+    <span class="co1">// and join the thread automatically.</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">140287602706176 Sleepy worker goes back to sleep
+140287623300928 Requesting stop of sleepy worker
+140287602706176 Sleepy worker is requested to stop
+140287623300928 Sleepy worker joined
+140287594313472 Waiting worker is requested to stop</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/jthread/request_stop&amp;oldid=176995</code></footer>
+</main>
+</body>
+</html>

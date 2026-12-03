@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::codecvt&lt;InternT,ExternT,StateT&gt;::unshift, do_unshift</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::codecvt&lt;InternT,ExternT,StateT&gt;::</span>unshift, do_unshift</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/locale.html" title="cpp/header/locale">&lt;locale&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">public</span><span class="sy4">:</span><br>
+<p>result unshift<span class="br0">(</span> StateT<span class="sy3">&amp;</span> state, ExternT<span class="sy2">*</span> to, ExternT<span class="sy2">*</span> to_end,<br>
+</p>
+                ExternT<span class="sy2">*</span><span class="sy3">&amp;</span> to_next <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<p><span class="kw1">virtual</span> result do_unshift<span class="br0">(</span> StateT<span class="sy3">&amp;</span> state, ExternT<span class="sy2">*</span> to, ExternT<span class="sy2">*</span> to_end,<br>
+</p>
+                           ExternT<span class="sy2">*</span><span class="sy3">&amp;</span> to_next <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Public member function, calls the member function <code>do_unshift</code> of the most derived class.</div>
+<div class="t-li1"><span class="t-li">2)</span> If the encoding represented by this <code>codecvt</code> facet is state-dependent, and <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> represents a conversion state that is not the initial shift state, writes the characters necessary to return to the initial shift state. The characters are written to a character array whose first element is pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span>. No more than <span class="t-c"><span class="mw-geshi cpp source-cpp">to_end <span class="sy2">-</span> to</span></span> characters are written. The parameter <span class="t-c"><span class="mw-geshi cpp source-cpp">to_next</span></span> is updated to point one past the last character written.</div>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A value of type <span class="t-lc"><a href="../codecvt_base.html" title="cpp/locale/codecvt base">std::codecvt_base::result</a></span>, indicating the success status as follows:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <code>ok</code>
+</td>
+<td> all necessary characters were written. <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> now represents initial shift state
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>partial</code>
+</td>
+<td> not enough space in the output buffer. <span class="t-c"><span class="mw-geshi cpp source-cpp">to_next <span class="sy1">==</span> to_end</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>error</code>
+</td>
+<td> an unspecified error has occurred
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>noconv</code>
+</td>
+<td> the encoding is not state-dependent, no termination sequence necessary
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function is called by <span class="t-lc"><a href="../../io/basic_filebuf/close.html" title="cpp/io/basic filebuf/close">std::basic_filebuf::close()</a></span> and in other situations when finalizing a state-dependent multibyte character sequence.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 305</a>
+</td>
+<td>C++98
+</td>
+<td><span class="mw-geshi cpp source-cpp"><a href="../codecvt.html"><span class="kw1956">std::<span class="me2">codecvt</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span>, <span class="kw4">char</span>, <a href="../../string/multibyte/mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">do_unshift</span></span><br>was required not to write any character
+</td>
+<td>not required
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 380</a>
+</td>
+<td>C++98
+</td>
+<td>the meaning of returning <span class="t-c"><span class="mw-geshi cpp source-cpp">partial</span></span> was 'more characters need to<br>be supplied to complete termination', but no character is supplied
+</td>
+<td>corrected to indicating<br>insufficient buffer space
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 381</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> was not required to be valid, and<br><span class="t-c"><span class="mw-geshi cpp source-cpp">error</span></span> is returned if <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> is invalid
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> is required to be valid, and<br>returning <span class="t-c"><span class="mw-geshi cpp source-cpp">error</span></span> indicates an error
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 664</a>
+</td>
+<td>C++98
+</td>
+<td><span class="mw-geshi cpp source-cpp"><a href="../codecvt.html"><span class="kw1956">std::<span class="me2">codecvt</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="kw4">char</span>, <a href="../../string/multibyte/mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">do_unshift</span></span><br>was required not to write any character
+</td>
+<td>not required
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">LWG 665</a>
+</td>
+<td>C++98
+</td>
+<td><span class="mw-geshi cpp source-cpp"><a href="../codecvt.html"><span class="kw1956">std::<span class="me2">codecvt</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="kw4">char</span>, <a href="../../string/multibyte/mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">do_unshift</span></span><br>was required to return <span class="t-c"><span class="mw-geshi cpp source-cpp">noconv</span></span>
+</td>
+<td>not required
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../string/multibyte/wcrtomb.html" title="cpp/string/multibyte/wcrtomb"> <span class="t-lines"><span>wcrtomb</span></span></a></div></div>
+</td>
+<td>  converts a wide character to its multibyte representation, given state <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="out.html" title="cpp/locale/codecvt/out"> <span class="t-lines"><span>do_out</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  converts a string from <code>InternT</code> to <code>ExternT</code>, such as when writing to file <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue305</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue380</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue381</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue664</code></li><li id="source-5"><code>https://cplusplus.github.io/LWG/issue665</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/locale/codecvt/unshift&amp;oldid=147380</code></footer>
+</main>
+</body>
+</html>

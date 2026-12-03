@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>runtime/debug</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>runtime/debug</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_monitor_test.html">example_monitor_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#FreeOSMemory">FreeOSMemory</a></li><li><a href="#PrintStack">PrintStack</a></li><li><a href="#ReadGCStats">ReadGCStats</a></li><li><a href="#SetCrashOutput">SetCrashOutput</a></li><li><a href="#SetGCPercent">SetGCPercent</a></li><li><a href="#SetMaxStack">SetMaxStack</a></li><li><a href="#SetMaxThreads">SetMaxThreads</a></li><li><a href="#SetMemoryLimit">SetMemoryLimit</a></li><li><a href="#SetPanicOnFault">SetPanicOnFault</a></li><li><a href="#SetTraceback">SetTraceback</a></li><li><a href="#Stack">Stack</a></li><li><a href="#WriteHeapDump">WriteHeapDump</a></li><li><a href="#BuildInfo">BuildInfo</a></li><li><a href="#ParseBuildInfo">ParseBuildInfo</a></li><li><a href="#ReadBuildInfo">ReadBuildInfo</a></li><li><a href="#BuildInfo.String">BuildInfo.String</a></li><li><a href="#BuildSetting">BuildSetting</a></li><li><a href="#CrashOptions">CrashOptions</a></li><li><a href="#GCStats">GCStats</a></li><li><a href="#Module">Module</a></li></ul></details><pre>package debug // import &quot;runtime/debug&quot;
+
+Package debug contains facilities for programs to debug themselves while they
+are running.
+
+FUNCTIONS
+
+<span id="FreeOSMemory">func FreeOSMemory()</span>
+    FreeOSMemory forces a garbage collection followed by an attempt to return
+    as much memory to the operating system as possible. (Even if this is not
+    called, the runtime gradually returns memory to the operating system in a
+    background task.)
+
+<span id="PrintStack">func PrintStack()</span>
+    PrintStack prints to standard error the stack trace returned by
+    runtime.Stack.
+
+<span id="ReadGCStats">func ReadGCStats(stats *GCStats)</span>
+    ReadGCStats reads statistics about garbage collection into stats.
+    The number of entries in the pause history is system-dependent; stats.Pause
+    slice will be reused if large enough, reallocated otherwise. ReadGCStats may
+    use the full capacity of the stats.Pause slice. If stats.PauseQuantiles is
+    non-empty, ReadGCStats fills it with quantiles summarizing the distribution
+    of pause time. For example, if len(stats.PauseQuantiles) is 5, it will be
+    filled with the minimum, 25%, 50%, 75%, and maximum pause times.
+
+<span id="SetCrashOutput">func SetCrashOutput(f *os.File, opts CrashOptions) error</span>
+    SetCrashOutput configures a single additional file where unhandled panics
+    and other fatal errors are printed, in addition to standard error. There is
+    only one additional file: calling SetCrashOutput again overrides any earlier
+    call. SetCrashOutput duplicates f&#x27;s file descriptor, so the caller may
+    safely close f as soon as SetCrashOutput returns. To disable this additional
+    crash output, call SetCrashOutput(nil). If called concurrently with a crash,
+    some in-progress output may be written to the old file even after an
+    overriding SetCrashOutput returns.
+
+<span id="SetGCPercent">func SetGCPercent(percent int) int</span>
+    SetGCPercent sets the garbage collection target percentage: a collection is
+    triggered when the ratio of freshly allocated data to live data remaining
+    after the previous collection reaches this percentage. SetGCPercent
+    returns the previous setting. The initial setting is the value of the
+    GOGC environment variable at startup, or 100 if the variable is not set.
+    This setting may be effectively reduced in order to maintain a memory limit.
+    A negative percentage effectively disables garbage collection, unless the
+    memory limit is reached. See SetMemoryLimit for more details.
+
+<span id="SetMaxStack">func SetMaxStack(bytes int) int</span>
+    SetMaxStack sets the maximum amount of memory that can be used by a single
+    goroutine stack. If any goroutine exceeds this limit while growing its
+    stack, the program crashes. SetMaxStack returns the previous setting.
+    The initial setting is 1 GB on 64-bit systems, 250 MB on 32-bit systems.
+    There may be a system-imposed maximum stack limit regardless of the value
+    provided to SetMaxStack.
+
+    SetMaxStack is useful mainly for limiting the damage done by goroutines that
+    enter an infinite recursion. It only limits future stack growth.
+
+<span id="SetMaxThreads">func SetMaxThreads(threads int) int</span>
+    SetMaxThreads sets the maximum number of operating system threads that the
+    Go program can use. If it attempts to use more than this many, the program
+    crashes. SetMaxThreads returns the previous setting. The initial setting is
+    10,000 threads.
+
+    The limit controls the number of operating system threads, not the number of
+    goroutines. A Go program creates a new thread only when a goroutine is ready
+    to run but all the existing threads are blocked in system calls, cgo calls,
+    or are locked to other goroutines due to use of runtime.LockOSThread.
+
+    SetMaxThreads is useful mainly for limiting the damage done by programs that
+    create an unbounded number of threads. The idea is to take down the program
+    before it takes down the operating system.
+
+<span id="SetMemoryLimit">func SetMemoryLimit(limit int64) int64</span>
+    SetMemoryLimit provides the runtime with a soft memory limit.
+
+    The runtime undertakes several processes to try to respect this memory
+    limit, including adjustments to the frequency of garbage collections and
+    returning memory to the underlying system more aggressively. This limit will
+    be respected even if GOGC=off (or, if SetGCPercent(-1) is executed).
+
+    The input limit is provided as bytes, and includes all memory mapped,
+    managed, and not released by the Go runtime. Notably, it does not account
+    for space used by the Go binary and memory external to Go, such as memory
+    managed by the underlying system on behalf of the process, or memory managed
+    by non-Go code inside the same process. Examples of excluded memory sources
+    include: OS kernel memory held on behalf of the process, memory allocated by
+    C code, and memory mapped by syscall.Mmap (because it is not managed by the
+    Go runtime).
+
+    More specifically, the following expression accurately reflects the value
+    the runtime attempts to maintain as the limit:
+
+        runtime.MemStats.Sys - runtime.MemStats.HeapReleased
+
+    or in terms of the runtime/metrics package:
+
+        /memory/classes/total:bytes - /memory/classes/heap/released:bytes
+
+    A zero limit or a limit that&#x27;s lower than the amount of memory used by the
+    Go runtime may cause the garbage collector to run nearly continuously.
+    However, the application may still make progress.
+
+    The memory limit is always respected by the Go runtime, so to effectively
+    disable this behavior, set the limit very high. math.MaxInt64 is the
+    canonical value for disabling the limit, but values much greater than the
+    available memory on the underlying system work just as well.
+
+    See https://go.dev/doc/gc-guide for a detailed guide explaining the soft
+    memory limit in more detail, as well as a variety of common use-cases and
+    scenarios.
+
+    The initial setting is math.MaxInt64 unless the GOMEMLIMIT environment
+    variable is set, in which case it provides the initial setting. GOMEMLIMIT
+    is a numeric value in bytes with an optional unit suffix. The supported
+    suffixes include B, KiB, MiB, GiB, and TiB. These suffixes represent
+    quantities of bytes as defined by the IEC 80000-13 standard. That is,
+    they are based on powers of two: KiB means 2^10 bytes, MiB means 2^20 bytes,
+    and so on.
+
+    SetMemoryLimit returns the previously set memory limit. A negative input
+    does not adjust the limit, and allows for retrieval of the currently set
+    memory limit.
+
+<span id="SetPanicOnFault">func SetPanicOnFault(enabled bool) bool</span>
+    SetPanicOnFault controls the runtime&#x27;s behavior when a program faults at
+    an unexpected (non-nil) address. Such faults are typically caused by bugs
+    such as runtime memory corruption, so the default response is to crash the
+    program. Programs working with memory-mapped files or unsafe manipulation
+    of memory may cause faults at non-nil addresses in less dramatic situations;
+    SetPanicOnFault allows such programs to request that the runtime trigger
+    only a panic, not a crash. The runtime.Error that the runtime panics with
+    may have an additional method:
+
+        Addr() uintptr
+
+    If that method exists, it returns the memory address which triggered the
+    fault. The results of Addr are best-effort and the veracity of the result
+    may depend on the platform. SetPanicOnFault applies only to the current
+    goroutine. It returns the previous setting.
+
+<span id="SetTraceback">func SetTraceback(level string)</span>
+    SetTraceback sets the amount of detail printed by the runtime in the
+    traceback it prints before exiting due to an unrecovered panic or an
+    internal runtime error. The level argument takes the same values as the
+    GOTRACEBACK environment variable. For example, SetTraceback(&quot;all&quot;) ensure
+    that the program prints all goroutines when it crashes. See the package
+    runtime documentation for details. If SetTraceback is called with a level
+    lower than that of the environment variable, the call is ignored.
+
+<span id="Stack">func Stack() []byte</span>
+    Stack returns a formatted stack trace of the goroutine that calls it. It
+    calls runtime.Stack with a large enough buffer to capture the entire trace.
+
+<span id="WriteHeapDump">func WriteHeapDump(fd uintptr)</span>
+    WriteHeapDump writes a description of the heap and the objects in it to the
+    given file descriptor.
+
+    WriteHeapDump suspends the execution of all goroutines until the heap dump
+    is completely written. Thus, the file descriptor must not be connected
+    to a pipe or socket whose other end is in the same Go process; instead,
+    use a temporary file or network socket.
+
+    The heap dump format is defined at https://golang.org/s/go15heapdump.
+
+
+TYPES
+
+<span id="BuildInfo">type BuildInfo struct {</span>
+	// GoVersion is the version of the Go toolchain that built the binary
+	// (for example, &quot;go1.19.2&quot;).
+	GoVersion string `json:&quot;,omitempty&quot;`
+
+	// Path is the package path of the main package for the binary
+	// (for example, &quot;golang.org/x/tools/cmd/stringer&quot;).
+	Path string `json:&quot;,omitempty&quot;`
+
+	// Main describes the module that contains the main package for the binary.
+	Main Module `json:&quot;&quot;`
+
+	// Deps describes all the dependency modules, both direct and indirect,
+	// that contributed packages to the build of this binary.
+	Deps []*Module `json:&quot;,omitempty&quot;`
+
+	// Settings describes the build settings used to build the binary.
+	Settings []BuildSetting `json:&quot;,omitempty&quot;`
+}
+    BuildInfo represents the build information read from a Go binary.
+
+<span id="ParseBuildInfo">func ParseBuildInfo(data string) (bi *BuildInfo, err error)</span>
+    ParseBuildInfo parses the string returned by *BuildInfo.String, restoring
+    the original BuildInfo, except that the GoVersion field is not set. Programs
+    should normally not call this function, but instead call ReadBuildInfo,
+    debug/buildinfo.ReadFile, or debug/buildinfo.Read.
+
+<span id="ReadBuildInfo">func ReadBuildInfo() (info *BuildInfo, ok bool)</span>
+    ReadBuildInfo returns the build information embedded in the running binary.
+    The information is available only in binaries built with module support.
+
+<span id="BuildInfo.String">func (bi *BuildInfo) String() string</span>
+    String returns a string representation of a BuildInfo.
+
+<span id="BuildSetting">type BuildSetting struct {</span>
+	// Key and Value describe the build setting.
+	// Key must not contain an equals sign, space, tab, or newline.
+	Key string `json:&quot;,omitempty&quot;`
+	// Value must not contain newlines (&#x27;\n&#x27;).
+	Value string `json:&quot;,omitempty&quot;`
+}
+    A BuildSetting is a key-value pair describing one setting that influenced a
+    build.
+
+    Defined keys include:
+
+      - -buildmode: the buildmode flag used (typically &quot;exe&quot;)
+      - -compiler: the compiler toolchain flag used (typically &quot;gc&quot;)
+      - CGO_ENABLED: the effective CGO_ENABLED environment variable
+      - CGO_CFLAGS: the effective CGO_CFLAGS environment variable
+      - CGO_CPPFLAGS: the effective CGO_CPPFLAGS environment variable
+      - CGO_CXXFLAGS: the effective CGO_CXXFLAGS environment variable
+      - CGO_LDFLAGS: the effective CGO_LDFLAGS environment variable
+      - DefaultGODEBUG: the effective GODEBUG settings
+      - GOARCH: the architecture target
+      - GOAMD64/GOARM/GO386/etc: the architecture feature level for GOARCH
+      - GOOS: the operating system target
+      - GOFIPS140: the frozen FIPS 140-3 module version, if any
+      - vcs: the version control system for the source tree where the build ran
+      - vcs.revision: the revision identifier for the current commit or checkout
+      - vcs.time: the modification time associated with vcs.revision, in RFC3339
+        format
+      - vcs.modified: true or false indicating whether the source tree had local
+        modifications
+
+<span id="CrashOptions">type CrashOptions struct {</span>
+}
+    CrashOptions provides options that control the formatting of the fatal crash
+    message.
+
+<span id="GCStats">type GCStats struct {</span>
+	LastGC         time.Time       // time of last collection
+	NumGC          int64           // number of garbage collections
+	PauseTotal     time.Duration   // total pause for all collections
+	Pause          []time.Duration // pause history, most recent first
+	PauseEnd       []time.Time     // pause end times history, most recent first
+	PauseQuantiles []time.Duration
+}
+    GCStats collect information about recent garbage collections.
+
+<span id="Module">type Module struct {</span>
+	Path    string  `json:&quot;,omitempty&quot;` // module path
+	Version string  `json:&quot;,omitempty&quot;` // module version
+	Sum     string  `json:&quot;,omitempty&quot;` // checksum
+	Replace *Module `json:&quot;,omitempty&quot;` // replaced by this module
+}
+    A Module describes a single module included in a build.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

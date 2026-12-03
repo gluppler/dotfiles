@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Variadic arguments</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Variadic arguments</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Allows a function to accept any number of extra arguments.
+</p><p>A function is a variadic if the last parameter of its <a href="function.html#Parameter_list" title="cpp/language/function">parameter list</a> is an ellipsis (<span class="t-c"><span class="mw-geshi cpp source-cpp">...</span></span>).
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev">
+<td>The comma preceding the ellipsis can be omitted.</td>
+<td><span class="t-mark-rev t-deprecated-cxx26">(deprecated in C++26)</span></td>
+</tr>
+</table>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// the function declared as follows</span>
+<span class="kw4">int</span> printx<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> fmt, ...<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw4">int</span> printx<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> fmt...<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// same as above, but deprecated since C++26</span>
+
+<span class="co1">// may be called with one or more arguments:</span>
+printx<span class="br0">(</span><span class="st0">"hello world"</span><span class="br0">)</span><span class="sy4">;</span>
+printx<span class="br0">(</span><span class="st0">"a=%d b=%d"</span>, a, b<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> printy<span class="br0">(</span>..., <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> fmt<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// error: ... can only be the last parameter</span>
+<span class="kw4">int</span> printz<span class="br0">(</span>...<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// valid, but the arguments cannot be accessed portably</span></pre></div></div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>This is different from a function <a href="parameter_pack.html" title="cpp/language/parameter pack" class="mw-redirect">parameter pack</a> expansion, which is indicated by an ellipsis that is a part of a parameter declarator, rather than an ellipsis being a parameter alone. Both parameter pack expansion and the “variadic” ellipsis may appear in the declaration of a function template, as in the case of <span class="t-lc"><a href="../types/is_function.html" title="cpp/types/is function">std::is_function</a></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Default_argument_promotions">Default argument promotions</span></h3>
+<p>When a variadic function is called, after lvalue-to-rvalue, array-to-pointer, and function-to-pointer <a href="implicit_cast.html#Value_transformations" title="cpp/language/implicit conversion">conversions</a>, each argument that is a part of the variable argument list undergoes additional conversions known as <i>default argument promotions</i>:
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <span class="t-lc"><a href="../types/nullptr_t.html" title="cpp/types/nullptr t">std::nullptr_t</a></span> is converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<ul><li> <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> arguments are converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span> as in <a href="implicit_cast.html#Floating-point_promotion" title="cpp/language/implicit conversion">floating-point promotion</a>.
+</li><li> <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, <span class="mw-geshi cpp source-cpp"><span class="kw4">char</span></span>, <span class="mw-geshi cpp source-cpp"><span class="kw4">short</span></span>, and unscoped enumerations are converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span> or wider integer types as in <a href="implicit_cast.html#Integral_promotion" title="cpp/language/implicit conversion">integral promotion</a>.
+</li></ul>
+<p><span class="t-rev-inl t-until-cxx11"><span>Non-POD class types</span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span>Scoped enumerations and class types with an eligible non-trivial copy constructor, an eligible non-trivial move constructor, or a non-trivial destructor</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> are conditionally-supported in potentially-evaluated calls with implementation-defined semantics (these types are always supported in <a href="expressions.html#Potentially-evaluated_expressions" title="cpp/language/expressions">unevaluated calls</a>).
+</p><p>Because variadic parameters have the lowest rank for the purpose of <a href="overload_resolution.html" title="cpp/language/overload resolution">overload resolution</a>, they are commonly used as the catch-all fallbacks in <a href="sfinae.html" title="cpp/language/sfinae">SFINAE</a>.
+</p><p>Within the body of a function that uses variadic arguments, the values of these arguments may be accessed using the <a href="../utility/variadic.html" title="cpp/utility/variadic"><code>&lt;cstdarg&gt;</code> library facilities</a>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in header <code><a href="../header/cstdarg.html" title="cpp/header/cstdarg">&lt;cstdarg&gt;</a></code> </div>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/variadic/va_start.html" title="cpp/utility/variadic/va start"> <span class="t-lines"><span>va_start</span></span></a></div></div>
+</td>
+<td>  enables access to variadic function arguments <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/variadic/va_arg.html" title="cpp/utility/variadic/va arg"> <span class="t-lines"><span>va_arg</span></span></a></div></div>
+</td>
+<td>  accesses the next variadic function argument <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/variadic/va_copy.html" title="cpp/utility/variadic/va copy"> <span class="t-lines"><span>va_copy</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  makes a copy of the variadic function arguments <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/variadic/va_end.html" title="cpp/utility/variadic/va end"> <span class="t-lines"><span>va_end</span></span></a></div></div>
+</td>
+<td>  ends traversal of the variadic function arguments <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/variadic/va_list.html" title="cpp/utility/variadic/va list"> <span class="t-lines"><span>va_list</span></span></a></div></div>
+</td>
+<td>  holds the information needed by <span class="t-lc"><a href="../utility/variadic/va_start.html" title="cpp/utility/variadic/va start">va_start</a></span>, <span class="t-lc"><a href="../utility/variadic/va_arg.html" title="cpp/utility/variadic/va arg">va_arg</a></span>, <span class="t-lc"><a href="../utility/variadic/va_end.html" title="cpp/utility/variadic/va end">va_end</a></span>, and <span class="t-lc"><a href="../utility/variadic/va_copy.html" title="cpp/utility/variadic/va copy">va_copy</a></span> <br> <span class="t-mark">(typedef)</span> </td></tr>
+</table>
+<p>The behavior of the <span class="t-lc"><a href="../utility/variadic/va_start.html" title="cpp/utility/variadic/va start">va_start</a></span> macro is undefined if the last parameter before the ellipsis has reference type, or has type that is not <a href="../../c-reference/language/compatible_type.html#Compatible_types" title="c/language/type">compatible</a> with the type that results from default argument promotions.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>If the a <a href="parameter_pack.html#Pack_expansion" title="cpp/language/parameter pack" class="mw-redirect">pack expansion</a> or an entity resulting from a <a href="lambda.html#Lambda_capture" title="cpp/language/lambda">lambda capture</a> is used as the last parameter in <span class="t-lc"><a href="../utility/variadic/va_start.html" title="cpp/utility/variadic/va start">va_start</a></span>, the program is ill-formed, no diagnostic required.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Alternatives">Alternatives</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <a href="parameter_pack.html" title="cpp/language/parameter pack" class="mw-redirect">Variadic templates</a> can also be used to create functions that take variable number of arguments.  They are often the better choice because they do not impose restrictions on the types of the arguments, do not perform integral and floating-point promotions, and are type safe.
+</li><li> If all variable arguments share a common type, a <span class="t-lc"><a href="../utility/initializer_list.html" title="cpp/utility/initializer list">std::initializer_list</a></span> provides a convenient mechanism (albeit with a different syntax) for accessing variable arguments. In this case however the arguments cannot be modified since <span class="t-lc"><a href="../utility/initializer_list.html" title="cpp/utility/initializer list">std::initializer_list</a></span> can only provide a const pointer to its elements.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>In the C programming language until C23, at least one named parameter must appear before the ellipsis parameter, so <span class="t-c"><span class="mw-geshi cpp source-cpp">R printz<span class="br0">(</span>...<span class="br0">)</span><span class="sy4">;</span></span></span> is not valid until C23. In C++, this form is allowed even though the arguments passed to such function are not accessible, and is commonly used as the fallback overload in <a href="sfinae.html" title="cpp/language/sfinae">SFINAE</a>, exploiting the lowest priority of the ellipsis conversion in <a href="overload_resolution.html" title="cpp/language/overload resolution">overload resolution</a>.
+</p><p>This syntax for variadic arguments was introduced in 1983 C++ without the comma before the ellipsis. When C89 adopted function prototypes from C++, it replaced the syntax with one requiring the comma. For compatibility, C++98 accepts both C++-style <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span><span class="kw4">int</span> n...<span class="br0">)</span></span></span> and C-style <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span><span class="kw4">int</span> n, ...<span class="br0">)</span></span></span>. The original C++-style grammar is deprecated since C++26.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<p>The comma can be used in abbreviated function templates to make the ellipsis signify a variadic function instead of a variadic template:
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> f1<span class="br0">(</span><span class="kw4">auto</span>...<span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// same as template&lt;class... Ts&gt; void f3(Ts...)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> f2<span class="br0">(</span><span class="kw4">auto</span>, ...<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// same as template&lt;class T&gt; void f3(T, ...)</span></span></span>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 506</a>
+</td>
+<td>C++98
+</td>
+<td>passing non-POD class arguments to an<br>ellipsis resulted in undefined behavior
+</td>
+<td>passing such arguments is<br>conditionally-supported with<br>implementation-defined semantics
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 634</a>
+</td>
+<td>C++98
+</td>
+<td>conditionally-supported class types<br>made some SFINAE idioms not work
+</td>
+<td>always supported if unevaluated
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 2247</a>
+</td>
+<td>C++11
+</td>
+<td>no restriction on passing parameter<br>pack or lambda capture to <code>va_start</code>
+</td>
+<td>made ill-formed,<br>no diagnostic required
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">CWG 2347</a>
+</td>
+<td>C++11
+</td>
+<td>it was unclear whether scoped enumerations passed to<br>an ellipsis are subject to default argument promotions
+</td>
+<td>passing scoped enumerations<br>is conditionally-supported with<br>implementation-defined semantics
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/variadic.html" title="c/language/variadic">C documentation</a></span> for <span class=""><span>Variadic arguments</span></span></div>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/conversion.html" title="c/language/conversion">C documentation</a></span> for <span class=""><span>Implicit conversions</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/506.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/634.html</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/2247.html</code></li><li id="source-4"><code>https://cplusplus.github.io/CWG/issues/2347.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/variadic_arguments&amp;oldid=179642</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_osyncstream&lt;CharT,Traits,Allocator&gt;::operator=</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_osyncstream&lt;CharT,Traits,Allocator&gt;::</span>operator=</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp">basic_osyncstream<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <a href="../basic_osyncstream.html"><span class="kw2665">std::<span class="me2">basic_osyncstream</span></span></a><span class="sy3">&amp;&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Move-assigns a synchronized output stream:
+</p><p>Move-assigns the wrapped <span class="t-lc">std::basic_syncbuf</span> from the corresponding member of <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> (after this move-assignment, <span class="t-c"><span class="mw-geshi cpp source-cpp">other.<span class="me1">get_wrapped</span><span class="br0">(</span><span class="br0">)</span></span></span> returns a null pointer and destruction of <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> produces no output; any pending buffered output will be emitted) and <a href="../basic_ostream/operator=.html" title="cpp/io/basic ostream/operator=">move-assigns</a> the base <span class="t-lc"><a href="../basic_ostream.html" title="cpp/io/basic ostream">std::basic_ostream</a></span> (this swaps all stream state variables except for <code>rdbuf</code> between <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span>)
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> other
+</td>
+<td> -
+</td>
+<td> another synchronized output stream to move from
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+<span class="co2">#include &lt;syncstream&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_osyncstream.html"><span class="kw2667">std::<span class="me2">osyncstream</span></span></a> out<span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    out <span class="sy1">&lt;&lt;</span> <span class="st0">"test<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../basic_ostringstream.html"><span class="kw1753">std::<span class="me2">ostringstream</span></span></a> str_out<span class="sy4">;</span>
+    <a href="../basic_osyncstream.html"><span class="kw2667">std::<span class="me2">osyncstream</span></span></a><span class="br0">{</span>str_out<span class="br0">}</span> <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>out<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Note that out is emitted here</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"str_out = "</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>str_out.<span class="me1">view</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">test
+str_out = ""</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3867</a>
+</td>
+<td>C++20
+</td>
+<td>the move assignment operator was <span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span>, but<br><a href="../basic_syncbuf.html" title="cpp/io/basic syncbuf"><tt>std::basic_syncbuf</tt></a>'s move assignment operator is not
+</td>
+<td>removed <span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="basic_osyncstream.html" title="cpp/io/basic osyncstream/basic osyncstream"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a <code>basic_osyncstream</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="~basic_osyncstream.html" title="cpp/io/basic osyncstream/~basic osyncstream"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys the <code>basic_osyncstream</code> and emits its internal buffer <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="emit.html" title="cpp/io/basic osyncstream/emit"> <span class="t-lines"><span>emit</span></span></a></div></div>
+</td>
+<td>  calls <a href="../basic_syncbuf/emit.html" title="cpp/io/basic syncbuf/emit"><tt>emit()</tt></a> on the underlying <code>basic_syncbuf</code> to transmit its internal data to the final destination <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3867</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_osyncstream/operator%3D&amp;oldid=157268</code></footer>
+</main>
+</body>
+</html>

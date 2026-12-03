@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::weekday_indexed::weekday_indexed</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::weekday_indexed::</span>weekday_indexed</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp">weekday_indexed<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> weekday_indexed<span class="br0">(</span> <span class="kw4">const</span> <a href="../weekday.html"><span class="kw2576">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">weekday</span></span></a><span class="sy3">&amp;</span> wd, <span class="kw4">unsigned</span> index <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a <code>weekday_indexed</code>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Default constructor leaves both the <span class="t-lc">std::chrono::weekday</span> and the index value uninitialized.</div>
+<div class="t-li1"><span class="t-li">2)</span> Constructs a <span class="t-lc">weekday_indexed</span> storing the weekday <span class="t-c"><span class="mw-geshi cpp source-cpp">wd</span></span> and the index <span class="t-c"><span class="mw-geshi cpp source-cpp">index</span></span>. The values held are unspecified if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>wd.<span class="me1">ok</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">||</span> index <span class="sy1">&gt;</span> <span class="nu0">7</span></span></span>.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A more convenient way to construct a <span class="t-lc">weekday_indexed</span> is with <span class="t-lc">weekday</span>'s <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="br0">[</span><span class="br0">]</span></span></span>, i.e., <span class="t-c"><span class="mw-geshi cpp source-cpp">wd<span class="br0">[</span>index<span class="br0">]</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> third_friday <span class="sy1">=</span> weekday_indexed<span class="br0">(</span>Friday, <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// uses constructor (2)</span>
+    static_assert<span class="br0">(</span>third_friday <span class="sy1">==</span> Friday<span class="br0">[</span><span class="nu0">3</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+
+    weekday_indexed wdi <span class="sy1">=</span> Tuesday<span class="br0">[</span><span class="nu0">2</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// represents the 2nd Tuesday</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> year_month_day<span class="br0">{</span> wdi <span class="sy2">/</span> October <span class="sy2">/</span> 2019y <span class="br0">}</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">2019-10-08</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../weekday/operator_at.html" title="cpp/chrono/weekday/operator at"> <span class="t-lines"><span>operator[]</span></span></a></div></div>
+</td>
+<td>  convenience syntax for constructing a <a href="../weekday_indexed.html" title="cpp/chrono/weekday indexed"><tt>weekday_indexed</tt></a> or <a href="../weekday_last.html" title="cpp/chrono/weekday last"><tt>weekday_last</tt></a> from this <code>weekday</code> <br> <span class="t-mark">(public member function of <code>std::chrono::weekday</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/weekday_indexed/weekday_indexed&amp;oldid=161678</code></footer>
+</main>
+</body>
+</html>

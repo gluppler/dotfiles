@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: FormattedOutputFunction</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FormattedOutputFunction</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>A <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FormattedOutputFunction</span> is a stream output function that performs the following:
+</p>
+<ul><li> Constructs an object of type <a href="../io/basic_ostream/sentry.html" title="cpp/io/basic ostream/sentry"><tt>basic_ostream::sentry</tt></a> with automatic storage duration, which performs the following:
+</li></ul>
+<dl><dd><ul><li> if <a href="../io/ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>eofbit</tt></a> or <a href="../io/ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>badbit</tt></a> are set on the output stream, sets the <code>failbit</code> as well, and if exceptions on <code>failbit</code> are enabled in this output stream's <a href="../io/basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions">exception mask</a> (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>exceptions<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> failbit<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>), throws <a href="../io/ios_base/failure.html" title="cpp/io/ios base/failure"><tt>ios_base::failure</tt></a>.
+</li><li> flushes the tie()'d output stream, if applicable.
+</li></ul>
+</dd></dl>
+<ul><li> Checks the status of the sentry by calling <code>sentry::operator bool()</code>, which is equivalent to <a href="../io/basic_ios/good.html" title="cpp/io/basic ios/good"><tt>basic_ios::good</tt></a>.
+</li><li> If the sentry returned <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> or sentry's constructor threw an exception, no output takes place.
+</li><li> If the sentry returned <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, attempts to perform the desired output by inserting the characters into the output stream as if by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sputc<span class="br0">(</span><span class="br0">)</span></span></span>. Other public members of <span class="t-lc"><a href="../io/basic_ostream.html" title="cpp/io/basic ostream">std::basic_ostream</a></span> may also be used, but virtual members of <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span></span></span> except <a href="../io/basic_streambuf/overflow.html" title="cpp/io/basic streambuf/overflow"><tt>overflow()</tt></a>, <a href="../io/basic_streambuf/sputn.html" title="cpp/io/basic streambuf/sputn"><tt>xsputn()</tt></a> and <a href="../io/basic_streambuf/pubsync.html" title="cpp/io/basic streambuf/pubsync"><tt>sync()</tt></a> will never be called.
+</li></ul>
+<dl><dd><ul><li> If the output could not be generated, sets <code>failbit</code>. If exceptions on <code>failbit</code> are enabled in this stream's <a href="../io/basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions">exception mask</a> (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>exceptions<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> failbit<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>), throws <a href="../io/ios_base/failure.html" title="cpp/io/ios base/failure"><tt>ios_base::failure</tt></a>.
+</li><li> if an exception is thrown during output, sets <code>badbit</code> in the output stream. If exceptions on <code>badbit</code> are enabled in this stream's <a href="../io/basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions">exception mask</a> (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>exceptions<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> badbit<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>), the exception is also rethrown.
+</li><li> If no exception was thrown, returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>.
+</li></ul>
+</dd></dl>
+<ul><li> In any event, whether terminating by exception or returning, the sentry's destructor is called before leaving this function.
+</li></ul>
+<h3><span class="mw-headline" id="Padding">Padding</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx14"><td>
+<p>Formatted output functions determine padding according to <a href="../locale/num_put/put.html" title="cpp/locale/num put/put"><tt>std::num_put::do_put()</tt></a> stage 3.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx14">(until C++14)</span></td></tr>
+<tr class="t-rev t-since-cxx14"><td>
+<p>If a formatted output function of a stream <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> determines padding, it does so as follows.
+</p><p>Given a <code>CharT</code> character sequence <span class="t-c"><span class="mw-geshi cpp source-cpp">seq</span></span> where <code>CharT</code> is the <a href="../string.html" title="cpp/string">character container type</a> of <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>, if the length of <span class="t-c"><span class="mw-geshi cpp source-cpp">seq</span></span> is less than <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">width</span><span class="br0">(</span><span class="br0">)</span></span></span>, then enough copies of <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">fill</span><span class="br0">(</span><span class="br0">)</span></span></span> are added to this sequence as necessary to pad to a width of <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">width</span><span class="br0">(</span><span class="br0">)</span></span></span> characters.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>os.<span class="me1">flags</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> <a href="../io/ios_base/fmtflags.html"><span class="kw1703">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">adjustfield</span></span></a><span class="br0">)</span> <span class="sy1">==</span> <a href="../io/ios_base/fmtflags.html"><span class="kw1700">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">left</span></span></a></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, the fill characters are placed after the character sequence; otherwise, they are placed before the character sequence.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx14">(since C++14)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library functions are <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FormattedOutputFunction</span>s</strong>.
+</p>
+<ul><li> <a href="../io/basic_ostream/operator_ltlt.html" title="cpp/io/basic ostream/operator ltlt"><tt>basic_ostream::operator&lt;&lt;<span class="t-dsc-small">(std::basic_ostream&amp;, int / long / double / void* / bool)</span></tt></a>
+</li><li> <a href="../io/basic_ostream/operator_ltlt2.html" title="cpp/io/basic ostream/operator ltlt2"><tt>operator&lt;&lt;<span class="t-dsc-small">(std::basic_ostream&amp;, char)</span></tt></a>
+</li><li> <a href="../io/basic_ostream/operator_ltlt2.html" title="cpp/io/basic ostream/operator ltlt2"><tt>operator&lt;&lt;<span class="t-dsc-small">(std::basic_ostream&amp;, char*)</span></tt></a>
+</li><li> <a href="../utility/bitset/operator_ltltgtgt2.html" title="cpp/utility/bitset/operator ltltgtgt2"><tt>operator&lt;&lt;<span class="t-dsc-small">(std::basic_ostream&amp;, const std::bitset&amp;)</span></tt></a>
+</li><li> <a href="../string/basic_string/operator_ltltgtgt.html" title="cpp/string/basic string/operator ltltgtgt"><tt>operator&lt;&lt;<span class="t-dsc-small">(std::basic_ostream&amp;, const std::basic_string&amp;)</span></tt></a>
+</li><li> <code>operator&lt;&lt; </code>, when called on the return value of <span class="t-lc"><a href="../io/manip/put_money.html" title="cpp/io/manip/put money">std::put_money</a></span>
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> <a href="../string/basic_string_view/operator_ltlt.html" title="cpp/string/basic string view/operator ltlt"><tt>operator&lt;&lt;<span class="t-dsc-small">(std::basic_ostream&amp;, std::basic_string_view)</span></tt></a>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> <a href="../io/basic_ostream/print.html" title="cpp/io/basic ostream/print"><tt>print<span class="t-dsc-small">(std::ostream&amp;, std::format_string&lt;Args...&gt;, Args&amp;&amp;...)</span></tt></a>,
+</li><li> <a href="../io/basic_ostream/println.html" title="cpp/io/basic ostream/println"><tt>println<span class="t-dsc-small">(std::ostream&amp;, std::format_string&lt;Args...&gt;, Args&amp;&amp;...)</span></tt></a>,
+</li><li> <a href="../io/basic_ostream/vprint_unicode.html" title="cpp/io/basic ostream/vprint unicode"><tt>vprint_unicode<span class="t-dsc-small">(std::ostream&amp;, std::string_view, std::format_args)</span></tt></a>,
+</li><li> <a href="../io/basic_ostream/vprint_nonunicode.html" title="cpp/io/basic ostream/vprint nonunicode"><tt>vprint_nonunicode<span class="t-dsc-small">(std::ostream&amp;, std::string_view, std::format_args)</span></tt></a>,
+</li></ul>
+<dl><dd> except that (given <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> is an output stream object):
+<ul><li> any exception thrown by the call to <span class="t-lc"><a href="../utility/format/vformat.html" title="cpp/utility/format/vformat">std::vformat</a></span> is propagated without regard to the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">exceptions</span><span class="br0">(</span><span class="br0">)</span></span></span> and without turning on <span class="t-lc"><a href="../io/ios_base/iostate.html" title="cpp/io/ios base/iostate">ios_base::badbit</a></span> in the error state of <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>;
+</li><li> if inserting into <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> fails, calls <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">setstate</span><span class="br0">(</span>ios_base<span class="sy4">::</span><span class="me2">badbit</span><span class="br0">)</span></span></span> (which may throw <span class="t-lc"><a href="../io/ios_base/failure.html" title="cpp/io/ios base/failure">ios_base::failure</a></span>).
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 160</a>
+</td>
+<td>C++98
+</td>
+<td>the process of determining whether the exception caught<br>is rethrown mentioned a non-existing function <code>exception()</code>
+</td>
+<td>corrected to <a href="../io/basic_ios/exceptions.html" title="cpp/io/basic ios/exceptions"><tt>exceptions()</tt></a>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 165</a>
+</td>
+<td>C++98
+</td>
+<td>the only virtual member allowed to be<br>called on <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span></span></span> was <code>overflow()</code>
+</td>
+<td>also allowed<br><code>xsputn()</code> and <code>sync()</code>
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue160</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue165</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/FormattedOutputFunction&amp;oldid=169502</code></footer>
+</main>
+</body>
+</html>

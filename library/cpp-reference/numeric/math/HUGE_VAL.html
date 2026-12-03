@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>HUGE_VALF, HUGE_VAL, HUGE_VALL</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>HUGE_VALF, HUGE_VAL, HUGE_VALL</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cmath.html" title="cpp/header/cmath">&lt;cmath&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define HUGE_VALF /* implementation defined */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define HUGE_VAL  /* implementation defined */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define HUGE_VALL /* implementation defined */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The macros <span class="t-c"><span class="mw-geshi cpp source-cpp">HUGE_VALF</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">HUGE_VAL</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">HUGE_VALL</span></span> macros expand to positive floating point constant expressions which compare equal to the values returned by floating-point functions and operators in case of overflow (see <span class="t-lc"><a href="math_errhandling.html" title="cpp/numeric/math/math errhandling">math_errhandling</a></span>).
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Constant
+</td>
+<td> Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>HUGE_VALF</code>
+</td>
+<td> Expands to positive <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> expression that indicates overflow
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>HUGE_VAL</code>
+</td>
+<td> Expands to positive <span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span> expression that indicates overflow, not necessarily representable as a <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>HUGE_VALL</code>
+</td>
+<td> Expands to positive <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">double</span></span> expression that indicates overflow, not necessarily representable as a <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> or <span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span>
+</td></tr>
+
+</table>
+<p>On implementations that support floating-point infinities, these macros always expand to the positive infinities of <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span>, <span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span>, and <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">double</span></span>, respectively.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On implementations that do not support floating-point infinities, these macros expand to the maximum finite number of their respective types.
+</p><p>C++98 added <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> and <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">double</span></span> overloads of mathematical functions. There is a problem that the <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> overloads cannot return <span class="t-c"><span class="mw-geshi cpp source-cpp">HUGE_VAL</span></span> to indicate overflow because this macro is not guaranteed to be representable as a <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span>.
+</p><p><a rel="nofollow" class="external text" href="#source-1">LWG issue 357</a> was raised to target this problem. LWG found that C99 has the same problem (<span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> and <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">double</span></span> overloads were also added in C99), and C99 introduced new macros <span class="t-c"><span class="mw-geshi cpp source-cpp">HUGE_VALF</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">HUGE_VALL</span></span> to solve the problem. Therefore the issue was closed and the C99 resolution was adopted in C++11.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="INFINITY.html" title="cpp/numeric/math/INFINITY"> <span class="t-lines"><span>INFINITY</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  evaluates to positive infinity or the value guaranteed to overflow a <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/numeric/math/HUGE_VAL.html" title="c/numeric/math/HUGE VAL">C documentation</a></span> for <span class="t-dsc-see-tt"><span>HUGE_VAL</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue357</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/math/HUGE_VAL&amp;oldid=147795</code></footer>
+</main>
+</body>
+</html>

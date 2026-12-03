@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::Writable</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>Writable</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/iterator.html" title="cpp/header/experimental/ranges/iterator">&lt;experimental/ranges/iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Out, <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>concept <span class="kw4">bool</span> Writable <span class="sy1">=</span><br>
+    requires<span class="br0">(</span>Out<span class="sy3">&amp;&amp;</span> o, T<span class="sy3">&amp;&amp;</span> t<span class="br0">)</span> <span class="br0">{</span><br>
+        <span class="sy2">*</span>o <span class="sy1">=</span> <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span><br>
+        <span class="sy2">*</span><a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="br0">(</span>o<span class="br0">)</span> <span class="sy1">=</span> <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span><br>
+        <span class="kw1">const_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> ranges<span class="sy4">::</span><span class="me2">reference_t</span><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>o<span class="br0">)</span> <span class="sy1">=</span><br>
+            <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span> <br>
+        <span class="kw1">const_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> ranges<span class="sy4">::</span><span class="me2">reference_t</span><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span><a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="br0">(</span>o<span class="br0">)</span><span class="br0">)</span> <span class="sy1">=</span><br>
+            <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span><br>
+    <span class="br0">}</span><span class="sy4">;</span><br>
+</p>
+    <span class="coMULTI">/* none of the four expressions above are required to be equality-preserving */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <code>Writable&lt;Out, T&gt;</code> specifies the requirements for writing a value whose type and value category are encoded by <code>T</code> into an iterator <code>Out</code>'s referenced object.
+</p><p>Let <code>E</code> be an expression such that <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="br0">(</span>E<span class="br0">)</span><span class="br0">)</span></span></span> is <code>T</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">o</span></span> be a dereferenceable object of type <code>Out</code>, then <code>Writable&lt;Out, T&gt;</code> is satisfied only if:
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">Readable<span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> Same<span class="sy1">&lt;</span>ranges<span class="sy4">::</span><span class="me2">value_type_t</span><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span>, <a href="../../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span></span></span> is satisfied, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>o</span></span> after any above assignment is equal to the value of <code>E</code> before the assignment.
+</li></ul>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">o</span></span> is not required to be dereferenceable after evaluating any of the assignment expressions above. If <code>E</code> is an xvalue, the resulting state of the object it denotes is valid but unspecified.
+</p>
+<h3><span class="mw-headline" id="Equality_preservation"> Equality preservation </span></h3>
+<p>An expression is <i>equality preserving</i> if it results in equal outputs given equal inputs.
+</p>
+<ul><li> The inputs to an expression consist of its operands.
+</li><li> The outputs of an expression consist of its result and all operands modified by the expression (if any).
+</li></ul>
+<p>Every expression required to be equality preserving is further required to be <i>stable</i>: two evaluations of such an expression with the same input objects must have equal outputs absent any explicit intervening modification of those input objects.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The only valid use of <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy2">*</span></span></span> is on the left side of an assignment expression. Assignment through the same value of a writable type may happen only once.
+</p><p>The required expressions with <span class="mw-geshi cpp source-cpp"><span class="kw1">const_cast</span></span> prevent <a href="Readable.html" title="cpp/experimental/ranges/iterator/Readable"><code>Readable</code></a> objects with prvalue <code>reference</code> types from satisfying the syntactic requirements of <code>Writable</code> by accident, while permitting proxy references to continue to work as long as their constness is shallow. See <a rel="nofollow" class="external text" href="#source-1">Ranges TS issue 381</a>.
+</p>
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/ericniebler/stl2/issues/381</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/iterator/Writable&amp;oldid=155653</code></footer>
+</main>
+</body>
+</html>

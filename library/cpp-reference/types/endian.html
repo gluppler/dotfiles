@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::endian</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>endian</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/bit.html" title="cpp/header/bit">&lt;bit&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw2">enum</span> <span class="kw1">class</span> endian<br>
+<p><span class="br0">{</span><br>
+    little <span class="sy1">=</span> <span class="coMULTI">/* implementation-defined */</span>,<br>
+    big    <span class="sy1">=</span> <span class="coMULTI">/* implementation-defined */</span>,<br>
+    native <span class="sy1">=</span> <span class="coMULTI">/* implementation-defined */</span>,<br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Indicates the <a href="#source-1" class="extiw" title="enwiki:Endianness">endianness</a> of all <a href="../language/type-id.html" title="cpp/language/type">scalar types</a>:
+</p>
+<ul><li> If all scalar types are little-endian, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">native</span></span></span> equals <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">little</span></span></span>.
+</li><li> If all scalar types are big-endian, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">native</span></span></span> equals <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">big</span></span></span>.
+</li></ul>
+<p>Corner case platforms are also supported:
+</p>
+<ul><li> If all scalar types have <code>sizeof</code> equal to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span></span>, endianness does not matter and all three values, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">little</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">big</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">native</span></span></span> are the same.
+</li><li> If the platform uses mixed endian, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">native</span></span></span> equals neither <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">big</span></span></span> nor <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">little</span></span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw2">enum</span> <span class="kw1">class</span> endian
+<span class="br0">{</span>
+<span class="co2">#if defined(_MSC_VER) &amp;&amp; !defined(__clang__)</span>
+    little <span class="sy1">=</span> <span class="nu0">0</span>,
+    big    <span class="sy1">=</span> <span class="nu0">1</span>,
+    native <span class="sy1">=</span> little
+<span class="co2">#else</span>
+    little <span class="sy1">=</span> __ORDER_LITTLE_ENDIAN__,
+    big    <span class="sy1">=</span> __ORDER_BIG_ENDIAN__,
+    native <span class="sy1">=</span> __BYTE_ORDER__
+<span class="co2">#endif</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_endian" title="cpp/feature test"><code>__cpp_lib_endian</code></a></td>
+<td><a href="../compiler_support/20.html#cpp_lib_endian_201907L" title="cpp/compiler support/20"><code>201907L</code></a></td>
+<td><span class="t-mark">(C++20)</span></td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">endian</span></span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;bit&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">native</span> <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">big</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"big-endian<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">native</span> <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">endian</span><span class="sy4">::</span><span class="me2">little</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"little-endian<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"mixed-endian<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">mixed-endian</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/byteswap.html" title="cpp/numeric/byteswap"> <span class="t-lines"><span>byteswap</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  reverses the bytes in the given integer value <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/numeric/endian.html" title="c/numeric/endian" class="mw-redirect">C documentation</a></span> for <span class="t-dsc-see-tt"><span>endian</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Endianness#Overview</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/types/endian&amp;oldid=178978</code></footer>
+</main>
+</body>
+</html>

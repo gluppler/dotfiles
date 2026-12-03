@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>runtime/debug · example_monitor_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>runtime/debug · example_monitor_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2023 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package debug_test
+
+import (
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;os&quot;
+	&quot;os/exec&quot;
+	&quot;runtime/debug&quot;
+)
+
+// ExampleSetCrashOutput_monitor shows an example of using
+// [debug.SetCrashOutput] to direct crashes to a &quot;monitor&quot; process,
+// for automated crash reporting. The monitor is the same executable,
+// invoked in a special mode indicated by an environment variable.
+func ExampleSetCrashOutput_monitor() {
+	appmain()
+
+	// This Example doesn&#x27;t actually run as a test because its
+	// purpose is to crash, so it has no &quot;Output:&quot; comment
+	// within the function body.
+	//
+	// To observe the monitor in action, replace the entire text
+	// of this comment with &quot;Output:&quot; and run this command:
+	//
+	//    $ go test -run=ExampleSetCrashOutput_monitor runtime/debug
+	//    panic: oops
+	//    ...stack...
+	//    monitor: saved crash report at /tmp/10804884239807998216.crash
+}
+
+// appmain represents the &#x27;main&#x27; function of your application.
+func appmain() {
+	monitor()
+
+	// Run the application.
+	println(&quot;hello&quot;)
+	panic(&quot;oops&quot;)
+}
+
+// monitor starts the monitor process, which performs automated
+// crash reporting. Call this function immediately within main.
+//
+// This function re-executes the same executable as a child process,
+// in a special mode. In that mode, the call to monitor will never
+// return.
+func monitor() {
+	const monitorVar = &quot;RUNTIME_DEBUG_MONITOR&quot;
+	if os.Getenv(monitorVar) != &quot;&quot; {
+		// This is the monitor (child) process.
+		log.SetFlags(0)
+		log.SetPrefix(&quot;monitor: &quot;)
+
+		crash, err := io.ReadAll(os.Stdin)
+		if err != nil {
+			log.Fatalf(&quot;failed to read from input pipe: %v&quot;, err)
+		}
+		if len(crash) == 0 {
+			// Parent process terminated without reporting a crash.
+			os.Exit(0)
+		}
+
+		// Save the crash report securely in the file system.
+		f, err := os.CreateTemp(&quot;&quot;, &quot;*.crash&quot;)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if _, err := f.Write(crash); err != nil {
+			log.Fatal(err)
+		}
+		if err := f.Close(); err != nil {
+			log.Fatal(err)
+		}
+		log.Fatalf(&quot;saved crash report at %s&quot;, f.Name())
+	}
+
+	// This is the application process.
+	// Fork+exec the same executable in monitor mode.
+	exe, err := os.Executable()
+	if err != nil {
+		log.Fatal(err)
+	}
+	cmd := exec.Command(exe, &quot;-test.run=^ExampleSetCrashOutput_monitor$&quot;)
+	// Be selective in which variables we allow the child to inherit.
+	// Depending on the application, some may be necessary,
+	// while others (e.g. GOGC, GOMEMLIMIT) may be harmful; see #73490.
+	cmd.Env = []string{monitorVar + &quot;=1&quot;}
+	cmd.Stderr = os.Stderr
+	cmd.Stdout = os.Stderr
+	pipe, err := cmd.StdinPipe()
+	if err != nil {
+		log.Fatalf(&quot;StdinPipe: %v&quot;, err)
+	}
+	debug.SetCrashOutput(pipe.(*os.File), debug.CrashOptions{}) // (this conversion is safe)
+	if err := cmd.Start(); err != nil {
+		log.Fatalf(&quot;can&#x27;t start monitor: %v&quot;, err)
+	}
+	// Now return and start the application proper...
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: CharTraits</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CharTraits</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p><strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CharTraits</span></strong> is a traits class that abstracts basic character and string operations for a given character type. Most standard library string and input/output classes require a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CharTraits</span> template type parameter alongside a corresponding character template type parameter.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>No operation listed below on <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CharTraits</span> may throw an exception.
+</p><p>Given
+</p>
+<ul><li> <code>CharT</code>, a character type
+</li><li> <code>X</code>, a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CharTraits</span> type for type <code>CharT</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">d</span></span>, values of type <code>CharT</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span>, values of type <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> CharT<span class="sy2">*</span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>, a value of type <code>CharT*</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span>, values of type <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>, values of type <code>X::int_type</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span>, a value of type <code>X::pos_type</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span>, a value of type <code>X::state_type</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>, an lvalue of type <code>CharT</code>
+</li></ul>
+<h3><span class="mw-headline" id="Types">Types</span></h3>
+<table class="wikitable">
+<tr>
+<th>Type</th>
+<th>Semantics
+</th></tr>
+<tr>
+<td><code>X::char_type</code> </td>
+<td> <code>CharT</code>
+</td></tr>
+<tr>
+<td><code>X::int_type</code> </td>
+<td> A type that can hold all valid values of <code>X::char_type</code> plus <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><code>X::off_type</code> </td>
+<td> Invokes implementation-defined behavior if not <span class="t-lc"><a href="../io/streamoff.html" title="cpp/io/streamoff">std::streamoff</a></span> when <code>X</code> is used as the traits template parameter in input/output classes.
+</td></tr>
+<tr>
+<td><code>X::pos_type</code> </td>
+<td>
+<ul><li> Functions in input/output classes returning this type use <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">pos_type</span><span class="br0">(</span>X<span class="sy4">::</span><span class="me2">off_type</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span></span></span> as an invalid value to signal an error
+</li><li> Use of this invalid value as an argument to any <span class="t-lc"><a href="../io/basic_istream.html" title="cpp/io/basic istream">std::istream</a></span>, <span class="t-lc"><a href="../io/basic_ostream.html" title="cpp/io/basic ostream">std::ostream</a></span> or <span class="t-lc"><a href="../io/basic_streambuf.html" title="cpp/io/basic streambuf">std::streambuf</a></span> member taking a value of this type is undefined behavior
+</li><li> Invokes implementation-defined behavior if this type is not <span class="t-lc"><a href="../io/fpos.html" title="cpp/io/fpos">std::streampos</a></span> when <code>X</code> is used as the traits template parameter in input/output classes
+</li></ul>
+</td></tr>
+<tr>
+<td><code>X::state_type</code>  </td>
+<td> <a href="Destructible.html" title="cpp/named req/Destructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Destructible</span></a>, <a href="CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>, <a href="CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>, <a href="DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Expressions">Expressions</span></h3>
+<table class="wikitable">
+<tr>
+<th>Expression</th>
+<th>Return type</th>
+<th>Semantics</th>
+<th> Complexity
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span>c, d<span class="br0">)</span></span></span> </td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> </td>
+<td> Returns: whether <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> is to be treated as equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">d</span></span> </td>
+<td> Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">lt</span><span class="br0">(</span>c, d<span class="br0">)</span></span></span> </td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> </td>
+<td> Returns: whether <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> is to be treated as less than <span class="t-c"><span class="mw-geshi cpp source-cpp">d</span></span> </td>
+<td> Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">compare</span><span class="br0">(</span>p, q, n<span class="br0">)</span></span></span> </td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span> </td>
+<td> Returns:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> if for each <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span><code>)</code></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span>p<span class="br0">[</span>i<span class="br0">]</span>, q<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</li><li> Else, a negative value if
+<ul><li> For some <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span><code>)</code></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">lt</span><span class="br0">(</span>p<span class="br0">[</span>j<span class="br0">]</span>, q<span class="br0">[</span>j<span class="br0">]</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> and
+</li><li> For each <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span><code>)</code></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span>p<span class="br0">[</span>i<span class="br0">]</span>, q<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</li></ul>
+</li><li> Else a positive value
+</li></ul>
+</td>
+<td> Linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">length</span><span class="br0">(</span>p<span class="br0">)</span></span></span> </td>
+<td> <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span> </td>
+<td> Returns: the smallest <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span>p<span class="br0">[</span>i<span class="br0">]</span>, CharT<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> </td>
+<td> Linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">find</span><span class="br0">(</span>p, n, c<span class="br0">)</span></span></span> </td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> X<span class="sy4">::</span><span class="me2">char_type</span><span class="sy2">*</span></span> </td>
+<td> Returns:
+<ul><li> The smallest <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy2">+</span> n</span></span><code>)</code></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span><span class="sy2">*</span>q, c<span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> otherwise
+</li></ul>
+</td>
+<td> Linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>s, p, n<span class="br0">)</span></span></span> </td>
+<td> <code>X::char_type*</code> </td>
+<td>
+<ul><li> For each <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span><code>)</code></span>, performs <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">assign</span><span class="br0">(</span>s<span class="br0">[</span>i<span class="br0">]</span>, p<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span></span></span>
+</li><li> Copies correctly even where the ranges <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy2">+</span> n</span></span><code>)</code></span> and <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s <span class="sy2">+</span> n</span></span><code>)</code></span> overlap
+</li><li> Returns: <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>
+</li></ul>
+</td>
+<td> Linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">copy</span><span class="br0">(</span>s, p, n<span class="br0">)</span></span></span> </td>
+<td> <code>X::char_type*</code> </td>
+<td>
+<ul><li> Requires: <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy2">+</span> n</span></span><code>)</code></span> and <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s <span class="sy2">+</span> n</span></span><code>)</code></span> do not overlap
+</li><li> Returns: <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>
+</li><li> For each <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span><code>)</code></span>, performs <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">assign</span><span class="br0">(</span>s<span class="br0">[</span>i<span class="br0">]</span>, p<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span></span></span>
+</li></ul>
+</td>
+<td> Linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">assign</span><span class="br0">(</span>r, d<span class="br0">)</span></span></span> </td>
+<td> (Not used) </td>
+<td> Assigns <span class="t-c"><span class="mw-geshi cpp source-cpp">r <span class="sy1">=</span> d</span></span> </td>
+<td> Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">assign</span><span class="br0">(</span>s, n, c<span class="br0">)</span></span></span> </td>
+<td> <code>X::char_type*</code> </td>
+<td>
+<ul><li> For each <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span><code>)</code></span>, performs <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">assign</span><span class="br0">(</span>s<span class="br0">[</span>i<span class="br0">]</span>, c<span class="br0">)</span></span></span>.
+</li><li> Returns: <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>
+</li></ul>
+</td>
+<td> Linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">not_eof</span><span class="br0">(</span>e<span class="br0">)</span></span></span> </td>
+<td> <code>X::int_type</code> </td>
+<td> Returns:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>e, X<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>
+</li><li> Otherwise a value <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>f, X<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>
+</li></ul>
+</td>
+<td> Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">to_char_type</span><span class="br0">(</span>e<span class="br0">)</span></span></span> </td>
+<td> <code>X::char_type</code> </td>
+<td> Returns:
+<ul><li> If for some <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>e, X<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>c<span class="br0">)</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span>
+</li><li> Else some unspecified value
+</li></ul>
+</td>
+<td> Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>c<span class="br0">)</span></span></span> </td>
+<td> <code>X::int_type</code> </td>
+<td> Returns: some value <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>, constrained by the definitions of <code>X::to_char_type</code> and <code>X::eq_int_type</code> </td>
+<td> Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>e, f<span class="br0">)</span></span></span> </td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> </td>
+<td>
+<ul><li> For all <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">d</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span>c, d<span class="br0">)</span></span></span> is equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>X<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>c<span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">               X<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>d<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> Returns:
+<ul><li> Yields <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span>c, d<span class="br0">)</span></span></span> if for some <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">d</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">e <span class="sy1">==</span> X<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>c<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">f <span class="sy1">==</span> X<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>d<span class="br0">)</span></span></span>
+</li><li> Otherwise, yields <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> are both copies of <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</li><li> Otherwise, yields <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if one of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> and the other is not
+</li><li> Otherwise the value is unspecified
+</li></ul>
+</li></ul>
+</td>
+<td> Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> </td>
+<td> <code>X::int_type</code> </td>
+<td> Returns: a value <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>e, X<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>c<span class="br0">)</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> for all values <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> </td>
+<td> Constant
+</td></tr></table>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CharTraits</span> is required by the following standard library class templates as a template type parameter:
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Strings"> Strings </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../string/basic_string.html" title="cpp/string/basic string"> <span class="t-lines"><span>basic_string</span></span></a></div></div>
+</td>
+<td>  stores and manipulates sequences of characters <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../string/basic_string_view.html" title="cpp/string/basic string view"> <span class="t-lines"><span>basic_string_view</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  read-only string view <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Streams"> Streams </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_ios.html" title="cpp/io/basic ios"> <span class="t-lines"><span>basic_ios</span></span></a></div></div>
+</td>
+<td>  manages an arbitrary stream buffer <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_istream.html" title="cpp/io/basic istream"> <span class="t-lines"><span>basic_istream</span></span></a></div></div>
+</td>
+<td>  wraps a given abstract device (<span class="t-lc"><a href="../io/basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span>)<br>and provides high-level input interface <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_ifstream.html" title="cpp/io/basic ifstream"> <span class="t-lines"><span>basic_ifstream</span></span></a></div></div>
+</td>
+<td>  implements high-level file stream input operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_istringstream.html" title="cpp/io/basic istringstream"> <span class="t-lines"><span>basic_istringstream</span></span></a></div></div>
+</td>
+<td>  implements high-level string stream input operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_ispanstream.html" title="cpp/io/basic ispanstream"> <span class="t-lines"><span>basic_ispanstream</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  implements fixed character buffer input operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_ostream.html" title="cpp/io/basic ostream"> <span class="t-lines"><span>basic_ostream</span></span></a></div></div>
+</td>
+<td>  wraps a given abstract device (<span class="t-lc"><a href="../io/basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span>)<br>and provides high-level output interface <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_ofstream.html" title="cpp/io/basic ofstream"> <span class="t-lines"><span>basic_ofstream</span></span></a></div></div>
+</td>
+<td>  implements high-level file stream output operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_ostringstream.html" title="cpp/io/basic ostringstream"> <span class="t-lines"><span>basic_ostringstream</span></span></a></div></div>
+</td>
+<td>  implements high-level string stream output operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_osyncstream.html" title="cpp/io/basic osyncstream"> <span class="t-lines"><span>basic_osyncstream</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  synchronized output stream wrapper <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_ospanstream.html" title="cpp/io/basic ospanstream"> <span class="t-lines"><span>basic_ospanstream</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  implements fixed character buffer output operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_iostream.html" title="cpp/io/basic iostream"> <span class="t-lines"><span>basic_iostream</span></span></a></div></div>
+</td>
+<td>  wraps a given abstract device (<span class="t-lc"><a href="../io/basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span>)<br>and provides high-level input/output interface <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_fstream.html" title="cpp/io/basic fstream"> <span class="t-lines"><span>basic_fstream</span></span></a></div></div>
+</td>
+<td>  implements high-level file stream input/output operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_stringstream.html" title="cpp/io/basic stringstream"> <span class="t-lines"><span>basic_stringstream</span></span></a></div></div>
+</td>
+<td>  implements high-level string stream input/output operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_spanstream.html" title="cpp/io/basic spanstream"> <span class="t-lines"><span>basic_spanstream</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  implements fixed character buffer input/output operations <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Stream_iterators"> Stream iterators </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/istream_iterator.html" title="cpp/iterator/istream iterator"> <span class="t-lines"><span>istream_iterator</span></span></a></div></div>
+</td>
+<td>  input iterator that reads from <span class="t-lc"><a href="../io/basic_istream.html" title="cpp/io/basic istream">std::basic_istream</a></span> <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/ostream_iterator.html" title="cpp/iterator/ostream iterator"> <span class="t-lines"><span>ostream_iterator</span></span></a></div></div>
+</td>
+<td>  output iterator that writes to <span class="t-lc"><a href="../io/basic_ostream.html" title="cpp/io/basic ostream">std::basic_ostream</a></span> <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Stream_buffers"> Stream buffers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_streambuf.html" title="cpp/io/basic streambuf"> <span class="t-lines"><span>basic_streambuf</span></span></a></div></div>
+</td>
+<td>  abstracts a raw device <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_filebuf.html" title="cpp/io/basic filebuf"> <span class="t-lines"><span>basic_filebuf</span></span></a></div></div>
+</td>
+<td>  implements raw file device <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_stringbuf.html" title="cpp/io/basic stringbuf"> <span class="t-lines"><span>basic_stringbuf</span></span></a></div></div>
+</td>
+<td>  implements raw string device <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_syncbuf.html" title="cpp/io/basic syncbuf"> <span class="t-lines"><span>basic_syncbuf</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  synchronized output device wrapper <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/basic_spanbuf.html" title="cpp/io/basic spanbuf"> <span class="t-lines"><span>basic_spanbuf</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  implements raw fixed character buffer device <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Stream_buffer_iterators"> Stream buffer iterators </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/istreambuf_iterator.html" title="cpp/iterator/istreambuf iterator"> <span class="t-lines"><span>istreambuf_iterator</span></span></a></div></div>
+</td>
+<td>  input iterator that reads from <span class="t-lc"><a href="../io/basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span> <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/ostreambuf_iterator.html" title="cpp/iterator/ostreambuf iterator"> <span class="t-lines"><span>ostreambuf_iterator</span></span></a></div></div>
+</td>
+<td>  output iterator that writes to <span class="t-lc"><a href="../io/basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span> <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+<p><br>
+<span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CharTraits</span> is satisfied by the following standard library explicit specializations of <span class="t-lc"><a href="../string/char_traits.html" title="cpp/string/char traits">std::char_traits</a></span>:
+</p>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw1">class</span> char_traits<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+<p><span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw1">class</span> char_traits<span class="sy1">&lt;</span><span class="kw4">wchar_t</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw1">class</span> char_traits<span class="sy1">&lt;</span>char8_t<span class="sy1">&gt;</span><span class="sy4">;</span><br>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw1">class</span> char_traits<span class="sy1">&lt;</span><span class="kw4">char16_t</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+</p>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw1">class</span> char_traits<span class="sy1">&lt;</span><span class="kw4">char32_t</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <br><br><span class="t-mark-rev t-since-cxx20">(since C++20)</span><br><span class="t-mark-rev t-since-cxx11">(since C++11)</span><br><span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 335</a>
+</td>
+<td>C++98
+</td>
+<td>the requirements on the binary overload of<br><code>assign</code> did not prevent assignments to rvalues
+</td>
+<td>its first argument<br>can only be an lvalue
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 352</a>
+</td>
+<td>C++98
+</td>
+<td><code>X::state_type</code> was only<br>required to be <a href="CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>
+</td>
+<td>it is also required to be<br><a href="CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a> and <a href="DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 3085</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy4">::</span><span class="me2">copy</span><span class="br0">(</span>s, p, n<span class="br0">)</span></span></span> only required <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> not<br>in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s <span class="sy2">+</span> n</span></span><code>)</code></span>, which is too weak<sup id="cite_ref-1" class="reference"><a href="CharTraits.html#cite_note-1">[1]</a></sup>
+</td>
+<td>requires <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy2">+</span> n</span></span><code>)</code></span> and<br><span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s <span class="sy2">+</span> n</span></span><code>)</code></span> not to overlap
+</td></tr></table>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="CharTraits.html#cite_ref-1">↑</a></span> <span class="reference-text"><span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy2">+</span> n</span></span><code>)</code></span> and <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s <span class="sy2">+</span> n</span></span><code>)</code></span> can overlap, using <span class="t-lc"><a href="../string/byte/memcpy.html" title="cpp/string/byte/memcpy">std::memcpy</a></span> to implement <code>X::copy</code> results in undefined behavior in this case.</span>
+</li>
+</ol>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue335</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue352</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue3085</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/CharTraits&amp;oldid=158844</code></footer>
+</main>
+</body>
+</html>

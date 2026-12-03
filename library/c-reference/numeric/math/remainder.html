@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>remainder, remainderf, remainderl</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>remainder, remainderf, remainderl</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../math.html" title="c/numeric/math"><tt>&lt;math.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">float</span>       remainderf<span class="br0">(</span> <span class="kw4">float</span> x, <span class="kw4">float</span> y <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">double</span>      remainder<span class="br0">(</span> <span class="kw4">double</span> x, <span class="kw4">double</span> y <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">long</span> <span class="kw4">double</span> remainderl<span class="br0">(</span> <span class="kw4">long</span> <span class="kw4">double</span> x, <span class="kw4">long</span> <span class="kw4">double</span> y <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../tgmath.html" title="c/numeric/tgmath"><tt>&lt;tgmath.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define remainder( x, y )</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1-3)</span> Computes the IEEE remainder of the floating-point division operation <span class="t-c"><span class="mw-geshi c source-c">x<span class="sy2">/</span>y</span></span>.</div>
+<div class="t-li1"><span class="t-li">4)</span> Type-generic macro: If any argument has type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">long</span> <span class="kw4">double</span></span></span>, <code>remainderl</code> is called. Otherwise, if any argument has integer type or has type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">double</span></span></span>, <code>remainder</code> is called. Otherwise, <code>remainderf</code> is called.</div>
+<p>The IEEE floating-point remainder of the division operation <span class="t-c"><span class="mw-geshi c source-c">x<span class="sy2">/</span>y</span></span> calculated by this function is exactly the value <span class="t-c"><span class="mw-geshi c source-c">x <span class="sy2">-</span> n <span class="sy2">*</span> y</span></span>, where the value <code>n</code> is the integral value nearest the exact value <span class="t-c"><span class="mw-geshi c source-c">x<span class="sy2">/</span>y</span></span>. When <span class="texhtml" style="white-space: nowrap;">|n-x/y| = ½</span>, the value <code>n</code> is chosen to be even.
+</p><p>In contrast to <span class="t-lc"><a href="fmod.html" title="c/numeric/math/fmod">fmod()</a></span>, the returned value is not guaranteed to have the same sign as <span class="t-c"><span class="mw-geshi c source-c">x</span></span>.
+</p><p>If the returned value is <span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span>, it will have the same sign as <span class="t-c"><span class="mw-geshi c source-c">x</span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> x, y
+</td>
+<td> -
+</td>
+<td> floating-point values
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>If successful, returns the IEEE floating-point remainder of the division <span class="t-c"><span class="mw-geshi c source-c">x<span class="sy2">/</span>y</span></span> as defined above.
+</p><p>If a domain error occurs, an implementation-defined value is returned (NaN where supported).
+</p><p>If a range error occurs due to underflow, the correct result is returned.
+</p><p>If <span class="t-c"><span class="mw-geshi c source-c">y</span></span> is zero, but the domain error does not occur, zero is returned.
+</p>
+<h3><span class="mw-headline" id="Error_handling">Error handling</span></h3>
+<p>Errors are reported as specified in <a href="math_errhandling.html" title="c/numeric/math/math errhandling"><code>math_errhandling</code></a>.
+</p><p>Domain error may occur if <span class="t-c"><span class="mw-geshi c source-c">y</span></span> is zero.
+</p><p>If the implementation supports IEEE floating-point arithmetic (IEC 60559),
+</p>
+<ul><li> The current <a href="../fenv/FE_round.html" title="c/numeric/fenv/FE round">rounding mode</a> has no effect.
+</li><li> <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INEXACT</a></span> is never raised, the result is always exact.
+</li><li> If <span class="t-c"><span class="mw-geshi c source-c">x</span></span> is ±∞ and <span class="t-c"><span class="mw-geshi c source-c">y</span></span> is not NaN, NaN is returned and <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INVALID</a></span> is raised.
+</li><li> If <span class="t-c"><span class="mw-geshi c source-c">y</span></span> is ±0 and <span class="t-c"><span class="mw-geshi c source-c">x</span></span> is not NaN, NaN is returned  and <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INVALID</a></span> is raised.
+</li><li> If either argument is NaN, NaN is returned.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a rel="nofollow" class="external text" href="#source-1">POSIX requires</a> that a domain error occurs if <span class="t-c"><span class="mw-geshi c source-c">x</span></span> is infinite or <span class="t-c"><span class="mw-geshi c source-c">y</span></span> is zero.
+</p><p><span class="t-lc"><a href="fmod.html" title="c/numeric/math/fmod">fmod</a></span>, but not <code>remainder</code> is useful for doing silent wrapping of floating-point types to unsigned integer types: <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><span class="nu16">0.0</span> <span class="sy1">&lt;=</span> <span class="br0">(</span>y <span class="sy1">=</span> <a href="fmod.html"><span class="kw647">fmod</span></a><span class="br0">(</span><a href="rint.html"><span class="kw692">rint</span></a><span class="br0">(</span>x<span class="br0">)</span>, <span class="nu16">65536.0</span><span class="br0">)</span><span class="br0">)</span> <span class="sy4">?</span> y <span class="sy4">:</span> <span class="nu16">65536.0</span> <span class="sy2">+</span> y<span class="br0">)</span></span></span> is in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">-</span><span class="nu16">0.0</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi c source-c"><span class="nu16">65535.0</span></span></span><code>]</code></span>, which corresponds to <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">unsigned</span> <span class="kw4">short</span></span></span>, but <span class="t-c"><span class="mw-geshi c source-c">remainder<span class="br0">(</span><a href="rint.html"><span class="kw692">rint</span></a><span class="br0">(</span>x<span class="br0">)</span>, <span class="nu16">65536.0</span><span class="br0">)</span></span></span> is in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">-</span><span class="nu16">32767.0</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">+</span><span class="nu16">32768.0</span></span></span><code>]</code></span>, which is outside of the range of <span class="mw-geshi c source-c"><span class="kw4">signed</span> <span class="kw4">short</span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;fenv.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co1">// #pragma STDC FENV_ACCESS ON</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"remainder(+5.1, +3.0) = %.1f<span class="es1">\n</span>"</span>, remainder<span class="br0">(</span><span class="nu16">5.1</span>, <span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"remainder(-5.1, +3.0) = %.1f<span class="es1">\n</span>"</span>, remainder<span class="br0">(</span><span class="sy2">-</span><span class="nu16">5.1</span>, <span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"remainder(+5.1, -3.0) = %.1f<span class="es1">\n</span>"</span>, remainder<span class="br0">(</span><span class="nu16">5.1</span>, <span class="sy2">-</span><span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"remainder(-5.1, -3.0) = %.1f<span class="es1">\n</span>"</span>, remainder<span class="br0">(</span><span class="sy2">-</span><span class="nu16">5.1</span>, <span class="sy2">-</span><span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// special values</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"remainder(-0.0, 1.0) = %.1f<span class="es1">\n</span>"</span>, remainder<span class="br0">(</span><span class="sy2">-</span><span class="nu16">0.0</span>, <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"remainder(+5.1, Inf) = %.1f<span class="es1">\n</span>"</span>, remainder<span class="br0">(</span><span class="nu16">5.1</span>, INFINITY<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// error handling</span>
+    <a href="../fenv/feclearexcept.html"><span class="kw717">feclearexcept</span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw728">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"remainder(+5.1, 0) = %.1f<span class="es1">\n</span>"</span>, remainder<span class="br0">(</span><span class="nu16">5.1</span>, <span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="../fenv/fetestexcept.html"><span class="kw718">fetestexcept</span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw731">FE_INVALID</span></a><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/puts.html"><span class="kw835">puts</span></a><span class="br0">(</span><span class="st0">"    FE_INVALID raised"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">remainder(+5.1, +3.0) = -0.9
+remainder(-5.1, +3.0) = 0.9
+remainder(+5.1, -3.0) = -0.9
+remainder(-5.1, -3.0) = 0.9
+remainder(+0.0, 1.0) = 0.0
+remainder(-0.0, 1.0) = -0.0
+remainder(+5.1, Inf) = 5.1
+remainder(+5.1, 0) = -nan
+    FE_INVALID raised</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.12.10.2 The remainder functions (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.7.2 The remainder functions (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.12.10.2 The remainder functions (p: 185-186)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: 272-273)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.7.2 The remainder functions (p: 385)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.12.10.2 The remainder functions (p: 254-255)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: 373-375)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.7.2 The remainder functions (p: 529)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.12.10.2 The remainder functions (p: 235)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.22 Type-generic math &lt;tgmath.h&gt; (p: 335-337)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.9.7.2 The remainder functions (p: 465)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="div.html" title="c/numeric/math/div"> <span class="t-lines"><span>div</span><span>ldiv</span><span>lldiv</span></span></a></div><div><span class="t-lines"><span></span><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   computes quotient and remainder of integer division  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fmod.html" title="c/numeric/math/fmod"> <span class="t-lines"><span>fmod</span><span>fmodf</span><span>fmodl</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   computes remainder of the floating-point division operation  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="remquo.html" title="c/numeric/math/remquo"> <span class="t-lines"><span>remquo</span><span>remquof</span><span>remquol</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   computes signed remainder as well as the three last bits of the division operation  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/numeric/math/remainder.html" title="cpp/numeric/math/remainder">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>remainder</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/remainder.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/remainder&amp;oldid=172056</code></footer>
+</main>
+</body>
+</html>

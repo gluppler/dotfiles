@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::malloc</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>malloc</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span> malloc<span class="br0">(</span> <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> size <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Allocates <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span> bytes of uninitialized storage.
+</p><p>If allocation succeeds, returns a pointer to the lowest (first) byte in the allocated memory block that is suitably aligned for any scalar type (at least as strictly as <span class="t-lc"><a href="../../types/max_align_t.html" title="cpp/types/max align t">std::max_align_t</a></span>) (<a href="../../language/objects.html#Object_creation" title="cpp/language/object">implicitly creating</a> objects in the destination area).
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span> is zero, the behavior is implementation defined (null pointer may be returned, or some non-null pointer may be returned that may not be used to access storage, but has to be passed to <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free</a></span>).
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>The following functions are required to be thread-safe:
+</p>
+<ul><li> The library versions of <a href="../new/operator_new.html" title="cpp/memory/new/operator new"><tt>operator new</tt></a> and <a href="../new/operator_delete.html" title="cpp/memory/new/operator delete"><tt>operator delete</tt></a>
+</li><li> User replacement versions of global <a href="../new/operator_new.html" title="cpp/memory/new/operator new"><tt>operator new</tt></a> and <a href="../new/operator_delete.html" title="cpp/memory/new/operator delete"><tt>operator delete</tt></a>
+</li><li> <span class="t-lc"><a href="calloc.html" title="cpp/memory/c/calloc">std::calloc</a></span>, <span class="t-lc"><strong class="selflink">std::malloc</strong></span>, <span class="t-lc"><a href="realloc.html" title="cpp/memory/c/realloc">std::realloc</a></span><span class="t-rev-inl t-since-cxx17"><span>, <span class="t-lc"><a href="aligned_alloc.html" title="cpp/memory/c/aligned alloc">std::aligned_alloc</a></span></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>, <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free</a></span>
+</li></ul>
+<p>Calls to these functions that allocate or deallocate a particular unit of storage occur in a single total order, and each such deallocation call <a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">happens-before</a> the next allocation (if any) in this order.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> size
+</td>
+<td> -
+</td>
+<td> number of bytes to allocate
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>On success, returns the pointer to the beginning of newly allocated memory. To avoid a memory leak, the returned pointer must be deallocated with <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free()</a></span> or <span class="t-lc"><a href="realloc.html" title="cpp/memory/c/realloc">std::realloc()</a></span>.
+</p><p>On failure, returns a null pointer.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function does not call constructors or initialize memory in any way. There are no ready-to-use smart pointers that could guarantee that the matching deallocation function is called. The preferred method of memory allocation in C++ is using RAII-ready functions <span class="t-lc"><a href="../unique_ptr/make_unique.html" title="cpp/memory/unique ptr/make unique">std::make_unique</a></span>, <span class="t-lc"><a href="../shared_ptr/make_shared.html" title="cpp/memory/shared ptr/make shared">std::make_shared</a></span>, container constructors, etc, and, in low-level library code, <a href="../../language/new.html" title="cpp/language/new">new-expression</a>.
+</p><p>For loading a large file, file mapping via OS-specific functions, e.g. <a rel="nofollow" class="external text" href="#source-1"><code>mmap</code></a> on POSIX or <code>CreateFileMapping</code>(<a rel="nofollow" class="external text" href="#source-2"><code>A</code></a>/<a rel="nofollow" class="external text" href="#source-3"><code>W</code></a>) along with <a rel="nofollow" class="external text" href="#source-4"><code>MapViewOfFile</code></a> on Windows, is preferable to allocating a buffer for file reading.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt; </span>
+<span class="co2">#include &lt;iostream&gt;   </span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> size <span class="sy1">=</span> <span class="nu0">4</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">auto</span> ptr <span class="sy1">=</span> <span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">malloc</span><span class="br0">(</span>size <span class="sy2">*</span> sizeof<span class="br0">(</span><a href="../../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">try</span>
+        <span class="br0">{</span>
+            <span class="kw1">for</span> <span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> size<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+                <a href="../construct_at.html"><span class="kw3226">std::<span class="me2">construct_at</span></span></a><span class="br0">(</span>ptr <span class="sy2">+</span> i, <span class="nu0">5</span>, <span class="st0">'a'</span> <span class="sy2">+</span> i<span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw1">for</span> <span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> size<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+                <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"ptr["</span> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">"] == "</span> <span class="sy1">&lt;&lt;</span> ptr<span class="br0">[</span>i<span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+            <a href="../destroy_n.html"><span class="kw733">std::<span class="me2">destroy_n</span></span></a><span class="br0">(</span>ptr, size<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+        <a href="free.html"><span class="kw766">std::<span class="me2">free</span></span></a><span class="br0">(</span>ptr<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">p[0] == aaaaa
+p[1] == bbbbb
+p[2] == ccccc
+p[3] == ddddd</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../new/operator_new.html" title="cpp/memory/new/operator new"> <span class="t-lines"><span>operator new</span><span>operator new[]</span></span></a></div></div>
+</td>
+<td>  allocation functions <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../get_temporary_buffer.html" title="cpp/memory/get temporary buffer"> <span class="t-lines"><span>get_temporary_buffer</span></span></a></div><div><span class="t-lines"><span><span class="t-mark">(deprecated in C++17)</span></span><span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span></span></div></div>
+</td>
+<td>  obtains uninitialized storage <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/memory/malloc.html" title="c/memory/malloc">C documentation</a></span> for <span class="t-dsc-see-tt"><span>malloc</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html</code></li><li id="source-2"><code>https://docs.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createfilemappinga</code></li><li id="source-3"><code>https://docs.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-createfilemappingw</code></li><li id="source-4"><code>https://docs.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/c/malloc&amp;oldid=179180</code></footer>
+</main>
+</body>
+</html>

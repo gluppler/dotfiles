@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>va_start</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>va_start</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdarg.html" title="cpp/header/cstdarg">&lt;cstdarg&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> va_start<span class="br0">(</span> std<span class="sy4">::</span><span class="kw4">va_list</span> ap, parm_n <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>va_start</code> macro enables access to the variable arguments following the named argument <span class="t-c"><span class="mw-geshi cpp source-cpp">parm_n</span></span>.
+</p><p><code>va_start</code> should be invoked with an instance to a valid <span class="t-lc"><a href="va_list.html" title="cpp/utility/variadic/va list">va_list</a></span> object <span class="t-c"><span class="mw-geshi cpp source-cpp">ap</span></span> before any calls to <span class="t-lc"><a href="va_arg.html" title="cpp/utility/variadic/va arg">va_arg</a></span>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>If the <span class="t-c"><span class="mw-geshi cpp source-cpp">parm_n</span></span> is a <a href="../../language/parameter_pack.html#Pack_expansion" title="cpp/language/parameter pack" class="mw-redirect">pack expansion</a> or an entity resulting from a <a href="../../language/lambda.html#Lambda_capture" title="cpp/language/lambda">lambda capture</a>, the program is ill-formed, no diagnostic required.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">parm_n</span></span> is of reference type, or of a type not compatible with the type that results from <a href="../../language/variadic_arguments.html" title="cpp/language/variadic arguments">default argument promotions</a>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ap
+</td>
+<td> -
+</td>
+<td> an object of the <span class="t-lc"><a href="va_list.html" title="cpp/utility/variadic/va list">va_list</a></span> type
+</td></tr>
+<tr class="t-par">
+<td> parm_n
+</td>
+<td> -
+</td>
+<td> the named parameter preceding the first variable parameter
+</td></tr></table>
+<h3><span class="mw-headline" id="Expanded_value">Expanded value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>va_start</code> is required to support <span class="t-c"><span class="mw-geshi cpp source-cpp">parm_n</span></span> with overloaded <code>operator&amp;</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdarg&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> add_nums<span class="br0">(</span><span class="kw4">int</span> count...<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> result <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="kw4">va_list</span> args<span class="sy4">;</span>
+    va_start<span class="br0">(</span>args, count<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> count<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        result <span class="sy2">+</span><span class="sy1">=</span> <a href="va_arg.html"><span class="kw966">va_arg</span></a><span class="br0">(</span>args, <span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="va_end.html"><span class="kw967">va_end</span></a><span class="br0">(</span>args<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> result<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> add_nums<span class="br0">(</span><span class="nu0">4</span>, <span class="nu0">25</span>, <span class="nu0">25</span>, <span class="nu0">50</span>, <span class="nu0">50</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">150</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 273</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether <code>va_start</code> is required to<br>support <span class="t-c"><span class="mw-geshi cpp source-cpp">parm_n</span></span>s with overloaded <code>operator&amp;</code>
+</td>
+<td>required
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2099</a>
+</td>
+<td>C++98
+</td>
+<td>the behavior was undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">parm_n</span></span> is<br>declared with a function, array, or reference type
+</td>
+<td>the behavior is undefined if<br><span class="t-c"><span class="mw-geshi cpp source-cpp">parm_n</span></span> is of reference type
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="va_arg.html" title="cpp/utility/variadic/va arg"> <span class="t-lines"><span>va_arg</span></span></a></div></div>
+</td>
+<td>  accesses the next variadic function argument <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="va_end.html" title="cpp/utility/variadic/va end"> <span class="t-lines"><span>va_end</span></span></a></div></div>
+</td>
+<td>  ends traversal of the variadic function arguments <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/variadic/va_start.html" title="c/variadic/va start">C documentation</a></span> for <span class="t-dsc-see-tt"><span>va_start</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/273.html</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2099</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/variadic/va_start&amp;oldid=169935</code></footer>
+</main>
+</body>
+</html>

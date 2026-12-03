@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/fips140</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/fips140</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Enabled">Enabled</a></li><li><a href="#Enforced">Enforced</a></li><li><a href="#Version">Version</a></li><li><a href="#WithoutEnforcement">WithoutEnforcement</a></li></ul></details><pre>package fips140 // import &quot;crypto/fips140&quot;
+
+Package fips140 provides information about the FIPS 140-3 Go Cryptographic
+Module and FIPS 140-3 mode.
+
+For more details, see the FIPS 140-3 documentation.
+
+[FIPS 140-3 documentation]: https://go.dev/doc/security/fips140
+
+FUNCTIONS
+
+<span id="Enabled">func Enabled() bool</span>
+    Enabled reports whether the cryptography libraries are operating in FIPS
+    140-3 mode.
+
+    It can be controlled at runtime using the GODEBUG setting &quot;fips140&quot;.
+    If set to &quot;on&quot;, FIPS 140-3 mode is enabled. If set to &quot;only&quot;, non-approved
+    cryptography functions will additionally return errors or panic.
+
+    This can&#x27;t be changed after the program has started.
+
+<span id="Enforced">func Enforced() bool</span>
+    Enforced indicates if strict FIPS 140-3 enforcement is enabled. Strict
+    enforcement is enabled when a program is run with GODEBUG=fips140=only and
+    enforcement has not been disabled by a call to WithoutEnforcement.
+
+<span id="Version">func Version() string</span>
+    Version returns the FIPS 140-3 Go Cryptographic Module version (such as
+    &quot;v1.0.0&quot;), as referenced in the Security Policy for the module, if building
+    against a frozen module with GOFIPS140. Otherwise, it returns &quot;latest&quot;.
+    If an alias is in use (such as &quot;inprogress&quot;) the actual resolved version is
+    returned.
+
+    The returned version may not uniquely identify the frozen module which
+    was used to build the program, if there are multiple copies of the
+    frozen module at the same version. The uniquely identifying version
+    suffix can be found by checking the value of the GOFIPS140 setting in
+    runtime/debug.BuildInfo.Settings.
+
+<span id="WithoutEnforcement">func WithoutEnforcement(f func())</span>
+    WithoutEnforcement disables strict FIPS 140-3 enforcement while
+    executing f. Calling WithoutEnforcement without strict enforcement
+    enabled (GODEBUG=fips140=only is not set or already inside of a call to
+    WithoutEnforcement) is a no-op.
+
+    WithoutEnforcement is inherited by any goroutines spawned while executing f.
+
+    As this disables enforcement, it should be applied carefully to tightly
+    scoped functions.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

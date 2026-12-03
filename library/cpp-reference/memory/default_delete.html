@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::default_delete</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>default_delete</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span> <span class="kw1">struct</span> default_delete<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span> <span class="kw1">struct</span> default_delete<span class="sy1">&lt;</span>T<span class="br0">[</span><span class="br0">]</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::default_delete</code> is the default destruction policy used by <span class="t-lc"><a href="unique_ptr.html" title="cpp/memory/unique ptr">std::unique_ptr</a></span> when no deleter is specified. Specializations of <code>default_delete</code> are empty classes on typical implementations, and used in the <a href="../language/ebo.html" title="cpp/language/ebo">empty base class optimization</a>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The non-specialized <code>default_delete</code> uses <span class="mw-geshi cpp source-cpp">delete</span> to deallocate memory for a single object.</div>
+<div class="t-li1"><span class="t-li">2)</span> A partial specialization for array types that uses <span class="mw-geshi cpp source-cpp">delete<span class="br0">[</span><span class="br0">]</span></span> is also provided.</div>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><strong class="selflink"> <span class="t-lines"><span>(constructor)</span></span></strong></div></div>
+</td>
+<td>  constructs a <code>default_delete</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><strong class="selflink"> <span class="t-lines"><span>operator()</span></span></strong></div></div>
+</td>
+<td>   deletes the object or array  <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::default_delete::default_delete"><span style="font-size:0.7em; line-height:130%">std::default_delete::</span>default_delete</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> default_delete<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Primary template specializations</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+default_delete<span class="br0">(</span> <span class="kw4">const</span> default_delete<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span> d <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx23">(constexpr since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Array specializations</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+default_delete<span class="br0">(</span> <span class="kw4">const</span> default_delete<span class="sy1">&lt;</span>U<span class="br0">[</span><span class="br0">]</span><span class="sy1">&gt;</span><span class="sy3">&amp;</span> d <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx23">(constexpr since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Constructs a <code>std::default_delete</code> object.</div>
+<div class="t-li1"><span class="t-li">2)</span> Constructs a <code>std::default_delete&lt;T&gt;</code> object from another <code>std::default_delete</code> object.</div>
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if <code>U*</code> is implicitly convertible to <code>T*</code>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Constructs a <code>std::default_delete&lt;T[]&gt;</code> object from another <code>std::default_delete&lt;U[]&gt;</code> object.</div>
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if <code>U(*)[]</code> is implicitly convertible to <code>T(*)[]</code>.</div>
+<h3> <span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> d
+</td>
+<td> -
+</td>
+<td> a deleter to copy from
+</td></tr></table>
+<h3> <span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The <a href="../language/converting_constructor.html" title="cpp/language/converting constructor">converting constructor</a> template of <code>std::default_delete</code> makes possible the implicit conversion from <span class="mw-geshi cpp source-cpp"><a href="unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>Derived<span class="sy1">&gt;</span></span> to <span class="mw-geshi cpp source-cpp"><a href="unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>Base<span class="sy1">&gt;</span></span>.
+</p>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::default_delete::operator.28.29"><span style="font-size:0.7em; line-height:130%">std::default_delete::</span>operator()</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl-h">
+<td> <div>Primary template specializations</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> T<span class="sy2">*</span> ptr <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx23">(constexpr since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Array specializations</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> U<span class="sy2">*</span> ptr <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx23">(constexpr since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Calls <span class="mw-geshi cpp source-cpp">delete</span> on <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Calls <span class="mw-geshi cpp source-cpp">delete<span class="br0">[</span><span class="br0">]</span></span> on <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if <code>U(*)[]</code> is implicitly convertible to <code>T(*)[]</code>.</div>
+<div class="t-li1"><span class="t-li"></span> If <code>U</code> is an incomplete type, the program is ill-formed.</div>
+<h3> <span class="mw-headline" id="Parameters_2">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ptr
+</td>
+<td> -
+</td>
+<td> an object or array to delete
+</td></tr></table>
+<h3> <span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>No exception guarantees.
+</p>
+</div>
+<h3><span class="mw-headline" id="Invoking_over_Incomplete_Types">Invoking over Incomplete Types</span></h3>
+<p>At the point in the code the <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="br0">(</span><span class="br0">)</span></span></span> is called, the type must be complete. In some implementations a <span class="mw-geshi cpp source-cpp">static_assert</span> is used to make sure this is the case. The reason for this requirement is that calling <a href="../language/delete.html" title="cpp/language/delete"><tt>delete</tt></a> on an incomplete type is undefined behavior in C++ if the complete class type has a nontrivial destructor or a deallocation function, as the compiler has no way of knowing whether such functions exist and must be invoked.
+</p>
+<h3><span class="mw-headline" id="Notes_2">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_constexpr_memory" title="cpp/feature test"><code>__cpp_lib_constexpr_memory</code></a></td>
+<td><a href="../compiler_support/23.html#cpp_lib_constexpr_memory_202202L" title="cpp/compiler support/23"><code>202202L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> constructor and <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+<span class="co1">//  {</span>
+<span class="co1">//      std::shared_ptr&lt;int&gt; shared_bad(new int[10]);</span>
+<span class="co1">//  } // the destructor calls delete, undefined behavior</span>
+
+    <span class="br0">{</span>
+        <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> shared_good<span class="br0">(</span>new <span class="kw4">int</span><span class="br0">[</span><span class="nu0">10</span><span class="br0">]</span>, std<span class="sy4">::</span><span class="me2">default_delete</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="br0">[</span><span class="br0">]</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// OK: the destructor calls delete[]</span>
+
+    <span class="br0">{</span>
+        <a href="unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> ptr<span class="br0">(</span>new <span class="kw4">int</span><span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// unique_ptr&lt;int&gt; uses default_delete&lt;int&gt;</span>
+
+    <span class="br0">{</span>
+        <a href="unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="br0">[</span><span class="br0">]</span><span class="sy1">&gt;</span> ptr<span class="br0">(</span>new <span class="kw4">int</span><span class="br0">[</span><span class="nu0">10</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// unique_ptr&lt;int[]&gt; uses default_delete&lt;int[]&gt;</span>
+
+    <span class="co1">// default_delete can be used anywhere a delete functor is needed</span>
+    <a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy2">*</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> <span class="nu0">100</span><span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span>
+        v.<span class="me1">push_back</span><span class="br0">(</span>new <span class="kw4">int</span><span class="br0">(</span>n<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../algorithm/for_each.html"><span class="kw1579">std::<span class="me2">for_each</span></span></a><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">default_delete</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2118</a>
+</td>
+<td>C++11
+</td>
+<td>member functions of the array specializations rejected qualification conversions
+</td>
+<td>accept
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr.html" title="cpp/memory/unique ptr"> <span class="t-lines"><span>unique_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  smart pointer with unique object ownership semantics <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2118</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/default_delete&amp;oldid=179177</code></footer>
+</main>
+</body>
+</html>

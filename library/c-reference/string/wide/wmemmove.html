@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>wmemmove, wmemmove_s</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>wmemmove, wmemmove_s</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../wide.html" title="c/string/wide"><tt>&lt;wchar.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c95">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">wchar_t</span><span class="sy2">*</span> wmemmove<span class="br0">(</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> dest, <span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> src, <a href="../../types/size_t.html"><span class="kw100">size_t</span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c95">(since C95)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c">errno_t wmemmove_s<span class="br0">(</span> <span class="kw4">wchar_t</span> <span class="sy2">*</span>dest, rsize_t destsz,<br>
+                    <span class="kw4">const</span> <span class="kw4">wchar_t</span> <span class="sy2">*</span>src, rsize_t count<span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Copies exactly <span class="t-c"><span class="mw-geshi c source-c">count</span></span> successive wide characters from the wide character array pointed to by <span class="t-c"><span class="mw-geshi c source-c">src</span></span> to the wide character array pointed to by <span class="t-c"><span class="mw-geshi c source-c">dest</span></span>. If <span class="t-c"><span class="mw-geshi c source-c">count</span></span> is zero, the function does nothing. The arrays may overlap: copying takes place as if the wide characters were copied to a temporary wide character array and then copied from the temporary array to <span class="t-c"><span class="mw-geshi c source-c">dest</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, except that the following errors are detected at runtime and call the currently installed <a href="../../error/set_constraint_handler_s.html" title="c/error/set constraint handler s">constraint handler</a> function:
+<dl><dd><ul><li> <span class="t-c"><span class="mw-geshi c source-c">src</span></span> or <span class="t-c"><span class="mw-geshi c source-c">dest</span></span> is a null pointer
+</li><li> <span class="t-c"><span class="mw-geshi c source-c">destsz</span></span> or <span class="t-c"><span class="mw-geshi c source-c">count</span></span> is greater than <span class="t-c"><span class="mw-geshi c source-c">RSIZE_MAX <span class="sy2">/</span> <span class="kw4">sizeof</span><span class="br0">(</span><span class="kw4">wchar_t</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi c source-c">count</span></span> is greater than <span class="t-c"><span class="mw-geshi c source-c">destsz</span></span> (overflow would occur)
+</li></ul>
+</dd><dd>As with all bounds-checked functions, <code>wmemcpy_s</code> is only guaranteed to be available if <span class="t-c"><span class="mw-geshi c source-c">__STDC_LIB_EXT1__</span></span> is defined by the implementation and if the user defines <span class="t-c"><span class="mw-geshi c source-c">__STDC_WANT_LIB_EXT1__</span></span> to the integer constant <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">1</span></span></span> before including <a href="../wide.html" title="c/string/wide"><tt>&lt;wchar.h&gt;</tt></a>.</dd></dl></div>
+
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> dest
+</td>
+<td> -
+</td>
+<td> pointer to the wide character array to copy to
+</td></tr>
+<tr class="t-par">
+<td> src
+</td>
+<td> -
+</td>
+<td> pointer to the wide character array to copy from
+</td></tr>
+<tr class="t-par">
+<td> destsz
+</td>
+<td> -
+</td>
+<td> max number of wide characters to write (the size of the destination buffer)
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> number of wide characters to copy
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> Returns a copy of <span class="t-c"><span class="mw-geshi c source-c">dest</span></span></div>
+<div class="t-li1"><span class="t-li">2)</span> Returns zero on success, returns non-zero on error. Also, on error, fills the entire <span class="t-c"><span class="mw-geshi c source-c">dst</span></span> up to and not including <span class="t-c"><span class="mw-geshi c source-c">dst<span class="sy2">+</span>dstsz</span></span> with null wide characters, <span class="t-c"><span class="mw-geshi c source-c">L<span class="st0">'<span class="es5">\0</span>'</span></span></span> (unless <span class="t-c"><span class="mw-geshi c source-c">dest</span></span> is null or <span class="t-c"><span class="mw-geshi c source-c">destsz</span></span> is greater than <span class="t-c"><span class="mw-geshi c source-c">RSIZE_MAX<span class="sy2">/</span><span class="kw4">sizeof</span><span class="br0">(</span><span class="kw4">wchar_t</span><span class="br0">)</span></span></span>)</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function is not locale-sensitive and pays no attention to the values of the <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">wchar_t</span></span></span> objects it copies: nulls as well as invalid characters are copied too.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;locale.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;wchar.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../locale/setlocale.html"><span class="kw900">setlocale</span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw903">LC_ALL</span></a>, <span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">wchar_t</span> str<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> L<span class="st0">"αβγδεζηθικλμνξοπρστυφχψω"</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"%ls<span class="es1">\n</span>"</span>, str<span class="br0">)</span><span class="sy4">;</span>
+    wmemmove<span class="br0">(</span>str <span class="sy2">+</span> <span class="nu0">4</span>, str <span class="sy2">+</span> <span class="nu0">3</span>, <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// copy from [δεζ] to [εζη]</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"%ls<span class="es1">\n</span>"</span>, str<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">αβγδεζηθικλμνξοπρστυφχψω
+αβγδδεζθικλμνξοπρστυφχψω</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.29.4.2.4 The wmemmove function (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> K.3.9.2.1.4 The wmemmove_s function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.29.4.2.4 The wmemmove function (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> K.3.9.2.1.4 The wmemmove_s function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.29.4.2.4 The wmemmove function (p: 432)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> K.3.9.2.1.4 The wmemmove_s function (p: 642)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.24.4.2.4 The wmemmove function (p: 378)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../byte/memmove.html" title="c/string/byte/memmove"> <span class="t-lines"><span>memmove</span><span>memmove_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   moves one buffer to another <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="wmemcpy.html" title="c/string/wide/wmemcpy"> <span class="t-lines"><span>wmemcpy</span><span>wmemcpy_s</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   copies a certain amount of wide characters between two non-overlapping arrays <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/string/wide/wmemmove.html" title="cpp/string/wide/wmemmove">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>wmemmove</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/string/wide/wmemmove&amp;oldid=153731</code></footer>
+</main>
+</body>
+</html>

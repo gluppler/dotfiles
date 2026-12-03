@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::borrowed_iterator_t, std::ranges::borrowed_subrange_t</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>borrowed_iterator_t, <span style="font-size:0.7em; line-height:130%">std::ranges::</span>borrowed_subrange_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/ranges.html" title="cpp/header/ranges">&lt;ranges&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="range.html"><span class="kw2914">ranges::<span class="me2">range</span></span></a> R <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> borrowed_iterator_t <span class="sy1">=</span> <span class="coMULTI">/* see below */</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="range.html"><span class="kw2914">ranges::<span class="me2">range</span></span></a> R <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> borrowed_subrange_t <span class="sy1">=</span> <span class="coMULTI">/* see below */</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td>
+</tr>
+
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><a href="iterator_t.html"><span class="kw2907">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span></span></span> if <code>R</code> models <a href="borrowed_range.html" title="cpp/ranges/borrowed range"><code>borrowed_range</code></a>, <span class="t-lc"><a href="dangling.html" title="cpp/ranges/dangling">std::ranges::dangling</a></span> otherwise.</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><a href="subrange.html"><span class="kw2926">ranges::<span class="me2">subrange</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="iterator_t.html"><span class="kw2907">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span></span></span> if <code>R</code> models <a href="borrowed_range.html" title="cpp/ranges/borrowed range"><code>borrowed_range</code></a>, <span class="t-lc"><a href="dangling.html" title="cpp/ranges/dangling">std::ranges::dangling</a></span> otherwise.</div>
+<p>These two alias templates are used by some <a href="../algorithm/ranges.html" title="cpp/algorithm/ranges">constrained algorithms</a> to avoid returning potentially dangling iterators or views.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="borrowed_iterator_t.html#Version_1">borrowed_iterator_t</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span> std<span class="sy4">::</span><a href="range.html"><span class="kw2914">ranges::<span class="me2">range</span></span></a> R <span class="sy1">&gt;</span>
+<span class="kw1">using</span> borrowed_iterator_t <span class="sy1">=</span> <a href="../types/conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="borrowed_range.html"><span class="kw2915">ranges::<span class="me2">borrowed_range</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>,
+    std<span class="sy4">::</span><a href="iterator_t.html"><span class="kw2907">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, std<span class="sy4">::</span><a href="#source-1"><span class="kw2871">ranges::<span class="me2">dangling</span></span></a><span class="sy1">&gt;</span><span class="sy4">;</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="borrowed_iterator_t.html#Version_2">borrowed_subrange_t</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span> std<span class="sy4">::</span><a href="range.html"><span class="kw2914">ranges::<span class="me2">range</span></span></a> R <span class="sy1">&gt;</span>
+<span class="kw1">using</span> borrowed_subrange_t <span class="sy1">=</span> <a href="../types/conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="borrowed_range.html"><span class="kw2915">ranges::<span class="me2">borrowed_range</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>,
+    std<span class="sy4">::</span><a href="subrange.html"><span class="kw2926">ranges::<span class="me2">subrange</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="iterator_t.html"><span class="kw2907">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span>, std<span class="sy4">::</span><a href="#source-1"><span class="kw2871">ranges::<span class="me2">dangling</span></span></a><span class="sy1">&gt;</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="dangling.html" title="cpp/ranges/dangling"> <span class="t-lines"><span>ranges::dangling</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  a placeholder type indicating that an iterator or a <code>subrange</code> should not be returned since it would be dangling <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/w/cpp/dangling/ranges/dangling.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/borrowed_iterator_t&amp;oldid=172811</code></footer>
+</main>
+</body>
+</html>

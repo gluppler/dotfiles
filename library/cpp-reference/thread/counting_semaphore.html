@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::counting_semaphore, std::binary_semaphore</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>counting_semaphore, <span style="font-size:0.7em; line-height:130%">std::</span>binary_semaphore</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/semaphore.html" title="cpp/header/semaphore">&lt;semaphore&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../types/ptrdiff_t.html"><span class="kw108">std::<span class="me2">ptrdiff_t</span></span></a> LeastMaxValue <span class="sy1">=</span> <span class="coMULTI">/* implementation-defined */</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> counting_semaphore<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">using</span> binary_semaphore <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">counting_semaphore</span><span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> A <code>counting_semaphore</code> is a lightweight synchronization primitive that can control access to a shared resource. Unlike a <span class="t-lc"><a href="mutex.html" title="cpp/thread/mutex">std::mutex</a></span>, a <code>counting_semaphore</code> allows more than one concurrent access to the same resource, for at least <code>LeastMaxValue</code> concurrent accessors. The program is ill-formed if <code>LeastMaxValue</code> is negative.</div>
+<div class="t-li1"><span class="t-li">2)</span> <code>binary_semaphore</code> is an alias for specialization of <code>std::counting_semaphore</code> with <code>LeastMaxValue</code> being <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span></span>. Implementations may implement <code>binary_semaphore</code> more efficiently than the default implementation of <code>std::counting_semaphore</code>.</div>
+<p>A <code>counting_semaphore</code> contains an internal counter initialized by the constructor. This counter is decremented by calls to <span class="t-lc">acquire()</span> and related methods, and is incremented by calls to <span class="t-lc">release()</span>. When the counter is zero, <span class="t-lc">acquire()</span> blocks until the counter is incremented, but <span class="t-lc">try_acquire()</span> does not block; <span class="t-lc">try_acquire_for()</span> and <span class="t-lc">try_acquire_until()</span> block until the counter is incremented or a timeout is reached.
+</p><p>Similar to <span class="t-lc"><a href="condition_variable/wait.html" title="cpp/thread/condition variable/wait">std::condition_variable::wait()</a></span>, <code>counting_semaphore</code>'s <span class="t-lc">try_acquire()</span> can spuriously fail.
+</p><p>Specializations of <code>std::counting_semaphore</code> are not <a href="../named_req/DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a>, <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>, <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>, <a href="../named_req/CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>, or <a href="../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a>.
+</p>
+<h3><span class="mw-headline" id="Data_Members">Data Members</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member name
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-dsc-small"></span> <code><i>counter</i></code> <span class="t-mark">(private)</span>
+</td>
+<td> The internal counter of type <span class="t-lc"><a href="../types/ptrdiff_t.html" title="cpp/types/ptrdiff t">std::ptrdiff_t</a></span>.<br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member object*</span>)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="counting_semaphore/counting_semaphore.html" title="cpp/thread/counting semaphore/counting semaphore"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a <code>counting_semaphore</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="counting_semaphore/~counting_semaphore.html" title="cpp/thread/counting semaphore/~counting semaphore"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destructs the <code>counting_semaphore</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>operator=</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[deleted]</span></span></span></div></div>
+</td>
+<td>  <code>counting_semaphore</code> is not assignable <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Operations"> Operations </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="counting_semaphore/release.html" title="cpp/thread/counting semaphore/release"> <span class="t-lines"><span>release</span></span></a></div></div>
+</td>
+<td>  increments the internal counter and unblocks acquirers <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="counting_semaphore/acquire.html" title="cpp/thread/counting semaphore/acquire"> <span class="t-lines"><span>acquire</span></span></a></div></div>
+</td>
+<td>  decrements the internal counter or blocks until it can <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="counting_semaphore/try_acquire.html" title="cpp/thread/counting semaphore/try acquire"> <span class="t-lines"><span>try_acquire</span></span></a></div></div>
+</td>
+<td>  tries to decrement the internal counter without blocking <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="counting_semaphore/try_acquire_for.html" title="cpp/thread/counting semaphore/try acquire for"> <span class="t-lines"><span>try_acquire_for</span></span></a></div></div>
+</td>
+<td>  tries to decrement the internal counter, blocking for up to a duration time <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="counting_semaphore/try_acquire_until.html" title="cpp/thread/counting semaphore/try acquire until"> <span class="t-lines"><span>try_acquire_until</span></span></a></div></div>
+</td>
+<td>  tries to decrement the internal counter, blocking until a point in time <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Constants"> Constants </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="counting_semaphore/max.html" title="cpp/thread/counting semaphore/max"> <span class="t-lines"><span>max</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  returns the maximum possible value of the internal counter <br> <span class="t-mark">(public static member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>As its name indicates, the <code>LeastMaxValue</code> is the <i>minimum</i> max value, not the <i>actual</i> max value. Thus <span class="t-lc">max()</span> can yield a number larger than <code>LeastMaxValue</code>.
+</p><p>Unlike <span class="t-lc"><a href="mutex.html" title="cpp/thread/mutex">std::mutex</a></span> a <code>counting_semaphore</code> is not tied to threads of execution - acquiring a semaphore can occur on a different thread than releasing the semaphore, for example. All operations on <code>counting_semaphore</code> can be performed concurrently and without any relation to specific threads of execution, with the exception of the destructor which cannot be performed concurrently but can be performed on a different thread.
+</p><p>Semaphores are also often used for the semantics of signaling/notifying rather than mutual exclusion, by initializing the semaphore with <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> and thus blocking the receiver(s) that try to <span class="t-lc">acquire()</span>, until the notifier "signals" by invoking <span class="t-c"><span class="mw-geshi cpp source-cpp">release<span class="br0">(</span>n<span class="br0">)</span></span></span>. In this respect semaphores can be considered alternatives to <span class="t-lc"><a href="condition_variable.html" title="cpp/thread/condition variable">std::condition_variable</a></span>s, often with better performance.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_semaphore" title="cpp/feature test"><code>__cpp_lib_semaphore</code></a></td>
+<td><a href="../compiler_support/20.html#cpp_lib_semaphore_201907L" title="cpp/compiler support/20"><code>201907L</code></a></td>
+<td><span class="t-mark">(C++20)</span></td>
+<td><code>std::counting_semaphore</code>, <code>std::binary_semaphore</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;semaphore&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+
+<span class="co1">// global binary semaphore instances</span>
+<span class="co1">// object counts are set to zero</span>
+<span class="co1">// objects are in non-signaled state</span>
+std<span class="sy4">::</span><span class="me2">binary_semaphore</span>
+    smphSignalMainToThread<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span>,
+    smphSignalThreadToMain<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> ThreadProc<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// wait for a signal from the main proc</span>
+    <span class="co1">// by attempting to decrement the semaphore</span>
+    smphSignalMainToThread.<span class="me1">acquire</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// this call blocks until the semaphore's count</span>
+    <span class="co1">// is increased from the main proc</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"[thread] Got the signal<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="co1">// response message</span>
+
+    <span class="co1">// wait for 3 seconds to imitate some work</span>
+    <span class="co1">// being done by the thread</span>
+    <span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+    <a href="sleep_for.html"><span class="kw2170">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>3s<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"[thread] Send the signal<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="co1">// message</span>
+
+    <span class="co1">// signal the main proc back</span>
+    smphSignalThreadToMain.<span class="me1">release</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// create some worker thread</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> thrWorker<span class="br0">(</span>ThreadProc<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"[main] Send the signal<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="co1">// message</span>
+
+    <span class="co1">// signal the worker thread to start working</span>
+    <span class="co1">// by increasing the semaphore's count</span>
+    smphSignalMainToThread.<span class="me1">release</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// wait until the worker thread is done doing the work</span>
+    <span class="co1">// by attempting to decrement the semaphore's count</span>
+    smphSignalThreadToMain.<span class="me1">acquire</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"[main] Got the signal<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="co1">// response message</span>
+    thrWorker.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">[main] Send the signal
+[thread] Got the signal
+[thread] Send the signal
+[main] Got the signal</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/counting_semaphore&amp;oldid=171868</code></footer>
+</main>
+</body>
+</html>

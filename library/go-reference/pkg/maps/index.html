@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>maps</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>maps</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#All">All</a></li><li><a href="#Clone">Clone</a></li><li><a href="#Collect">Collect</a></li><li><a href="#Copy">Copy</a></li><li><a href="#DeleteFunc">DeleteFunc</a></li><li><a href="#Equal">Equal</a></li><li><a href="#EqualFunc">EqualFunc</a></li><li><a href="#Insert">Insert</a></li><li><a href="#Keys">Keys</a></li><li><a href="#Values">Values</a></li></ul></details><pre>package maps // import &quot;maps&quot;
+
+Package maps defines various functions useful with maps of any type.
+
+This package does not have any special handling for non-reflexive keys (keys k
+where k != k), such as floating-point NaNs.
+
+FUNCTIONS
+
+<span id="All">func All[Map ~map[K]V, K comparable, V any](m Map) iter.Seq2[K, V]</span>
+    All returns an iterator over key-value pairs from m. The iteration order
+    is not specified and is not guaranteed to be the same from one call to the
+    next.
+
+<span id="Clone">func Clone[M ~map[K]V, K comparable, V any](m M) M</span>
+    Clone returns a copy of m. This is a shallow clone: the new keys and values
+    are set using ordinary assignment.
+
+<span id="Collect">func Collect[K comparable, V any](seq iter.Seq2[K, V]) map[K]V</span>
+    Collect collects key-value pairs from seq into a new map and returns it.
+
+<span id="Copy">func Copy[M1 ~map[K]V, M2 ~map[K]V, K comparable, V any](dst M1, src M2)</span>
+    Copy copies all key/value pairs in src adding them to dst. When a key in src
+    is already present in dst, the value in dst will be overwritten by the value
+    associated with the key in src.
+
+<span id="DeleteFunc">func DeleteFunc[M ~map[K]V, K comparable, V any](m M, del func(K, V) bool)</span>
+    DeleteFunc deletes any key/value pairs from m for which del returns true.
+
+<span id="Equal">func Equal[M1, M2 ~map[K]V, K, V comparable](m1 M1, m2 M2) bool</span>
+    Equal reports whether two maps contain the same key/value pairs. Values are
+    compared using ==.
+
+<span id="EqualFunc">func EqualFunc[M1 ~map[K]V1, M2 ~map[K]V2, K comparable, V1, V2 any](m1 M1, m2 M2, eq func(V1, V2) bool) bool</span>
+    EqualFunc is like Equal, but compares values using eq. Keys are still
+    compared with ==.
+
+<span id="Insert">func Insert[Map ~map[K]V, K comparable, V any](m Map, seq iter.Seq2[K, V])</span>
+    Insert adds the key-value pairs from seq to m. If a key in seq already
+    exists in m, its value will be overwritten.
+
+<span id="Keys">func Keys[Map ~map[K]V, K comparable, V any](m Map) iter.Seq[K]</span>
+    Keys returns an iterator over keys in m. The iteration order is not
+    specified and is not guaranteed to be the same from one call to the next.
+
+<span id="Values">func Values[Map ~map[K]V, K comparable, V any](m Map) iter.Seq[V]</span>
+    Values returns an iterator over values in m. The iteration order is not
+    specified and is not guaranteed to be the same from one call to the next.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::rethrow_exception</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>rethrow_exception</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/exception.html" title="cpp/header/exception">&lt;exception&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> rethrow_exception<span class="br0">(</span> <a href="exception_ptr.html"><span class="kw780">std::<span class="me2">exception_ptr</span></span></a> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Throws the previously captured exception object referred-to by the exception pointer <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>, or a copy of that object.
+</p><p>It is unspecified whether a copy is made. If a copy is made, the storage for it is allocated in an unspecified way.
+</p><p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is null.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> non-null <span class="t-lc"><a href="exception_ptr.html" title="cpp/error/exception ptr">std::exception_ptr</a></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>The exception object referred-to by <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> if no copy is made.
+</p><p>Otherwise, a copy of such exception object if the implementation successfully copied the exception object.
+</p><p>Otherwise, <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> or the exception thrown when copying the exception object, if allocation or copying fails, respectively.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Before <a rel="nofollow" class="external text" href="#source-1">P1675R2</a>, <code>rethrow_exception</code> was not allowed to copy the exception object, which is unimplementable on some platforms where exception objects are allocated on the stack.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_constexpr_exceptions" title="cpp/feature test"><code>__cpp_lib_constexpr_exceptions</code></a></td>
+<td><a href="../compiler_support/26.html#cpp_lib_constexpr_exceptions_202411L" title="cpp/compiler support/26"><code>202411L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> for exception types
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;exception&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">void</span> handle_eptr<span class="br0">(</span><a href="exception_ptr.html"><span class="kw780">std::<span class="me2">exception_ptr</span></span></a> eptr<span class="br0">)</span> <span class="co1">// passing by value is OK</span>
+<span class="br0">{</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>eptr<span class="br0">)</span>
+            std<span class="sy4">::</span><span class="me2">rethrow_exception</span><span class="br0">(</span>eptr<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span><span class="br0">(</span><span class="kw4">const</span> <a href="exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Caught exception: '"</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"'<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="exception_ptr.html"><span class="kw780">std::<span class="me2">exception_ptr</span></span></a> eptr<span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="br0">[</span><span class="br0">[</span>maybe_unused<span class="br0">]</span><span class="br0">]</span>
+        <span class="kw4">char</span> ch <span class="sy1">=</span> <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="br0">(</span><span class="br0">)</span>.<span class="me1">at</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// this generates a std::out_of_range</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span><span class="br0">(</span>...<span class="br0">)</span>
+    <span class="br0">{</span>
+        eptr <span class="sy1">=</span> <a href="current_exception.html"><span class="kw782">std::<span class="me2">current_exception</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// capture</span>
+    <span class="br0">}</span>
+
+    handle_eptr<span class="br0">(</span>eptr<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="br0">}</span> <span class="co1">// destructor for std::out_of_range called here, when the eptr is destructed</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Caught exception: 'basic_string::at: __n (which is 1) &gt;= this-&gt;size() (which is 0)'</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exception_ptr.html" title="cpp/error/exception ptr"> <span class="t-lines"><span>exception_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  shared pointer type for handling exception objects <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="current_exception.html" title="cpp/error/current exception"> <span class="t-lines"><span>current_exception</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  captures the current exception in a <span class="t-lc"><a href="exception_ptr.html" title="cpp/error/exception ptr">std::exception_ptr</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P1675R2</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/rethrow_exception&amp;oldid=177870</code></footer>
+</main>
+</body>
+</html>

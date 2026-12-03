@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>io/fs · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>io/fs · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2021 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package fs_test
+
+import (
+	&quot;fmt&quot;
+	&quot;io/fs&quot;
+	&quot;log&quot;
+	&quot;os&quot;
+	&quot;testing/fstest&quot;
+)
+
+func ExampleGlob() {
+	fsys := fstest.MapFS{
+		&quot;file.txt&quot;:        {},
+		&quot;file.go&quot;:         {},
+		&quot;dir/file.txt&quot;:    {},
+		&quot;dir/file.go&quot;:     {},
+		&quot;dir/subdir/x.go&quot;: {},
+	}
+
+	patterns := []string{
+		&quot;*.txt&quot;,
+		&quot;*.go&quot;,
+		&quot;dir/*.go&quot;,
+		&quot;dir/*/x.go&quot;,
+	}
+
+	for _, pattern := range patterns {
+		matches, err := fs.Glob(fsys, pattern)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf(&quot;%q matches: %v\n&quot;, pattern, matches)
+	}
+
+	// Output:
+	// &quot;*.txt&quot; matches: [file.txt]
+	// &quot;*.go&quot; matches: [file.go]
+	// &quot;dir/*.go&quot; matches: [dir/file.go]
+	// &quot;dir/*/x.go&quot; matches: [dir/subdir/x.go]
+}
+
+func ExampleReadFile() {
+	fsys := fstest.MapFS{
+		&quot;hello.txt&quot;: {
+			Data: []byte(&quot;Hello, World!\n&quot;),
+		},
+	}
+
+	data, err := fs.ReadFile(fsys, &quot;hello.txt&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Print(string(data))
+
+	// Output:
+	// Hello, World!
+}
+
+func ExampleValidPath() {
+	paths := []string{
+		&quot;.&quot;,
+		&quot;x&quot;,
+		&quot;x/y/z&quot;,
+		&quot;&quot;,
+		&quot;..&quot;,
+		&quot;/x&quot;,
+		&quot;x/&quot;,
+		&quot;x//y&quot;,
+		&quot;x/./y&quot;,
+		&quot;x/../y&quot;,
+	}
+
+	for _, path := range paths {
+		fmt.Printf(&quot;ValidPath(%q) = %t\n&quot;, path, fs.ValidPath(path))
+	}
+
+	// Output:
+	// ValidPath(&quot;.&quot;) = true
+	// ValidPath(&quot;x&quot;) = true
+	// ValidPath(&quot;x/y/z&quot;) = true
+	// ValidPath(&quot;&quot;) = false
+	// ValidPath(&quot;..&quot;) = false
+	// ValidPath(&quot;/x&quot;) = false
+	// ValidPath(&quot;x/&quot;) = false
+	// ValidPath(&quot;x//y&quot;) = false
+	// ValidPath(&quot;x/./y&quot;) = false
+	// ValidPath(&quot;x/../y&quot;) = false
+}
+
+func ExampleWalkDir() {
+	root := &quot;/usr/local/go/bin&quot;
+	fileSystem := os.DirFS(root)
+
+	fs.WalkDir(fileSystem, &quot;.&quot;, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(path)
+		return nil
+	})
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::uninitialized_value_construct</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>uninitialized_value_construct</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="nothrow_concepts.html"><span class="kw102">no-throw-forward-iterator</span></a> I, no<span class="sy2">-</span>throw<span class="sy2">-</span>sentinel<span class="sy2">-</span><span class="kw1">for</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S <span class="sy1">&gt;</span><br>
+<p>    requires <a href="../../concepts/default_initializable.html"><span class="kw2965">std::<span class="me2">default_initializable</span></span></a><span class="sy1">&lt;</span><a href="../../iterator/iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><br>
+</p>
+I uninitialized_value_construct<span class="br0">(</span> I first, S last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="nothrow_concepts.html"><span class="kw103">no-throw-forward-range</span></a> R <span class="sy1">&gt;</span><br>
+<p>    requires <a href="../../concepts/default_initializable.html"><span class="kw2965">std::<span class="me2">default_initializable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/range_size_t.html"><span class="kw2912">ranges::<span class="me2">range_value_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span><br>
+<a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><br>
+</p>
+    uninitialized_value_construct<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Constructs objects of type <span class="mw-geshi cpp source-cpp"><a href="../../iterator/iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span> in the uninitialized memory area <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> by <a href="../../language/value_initialization.html" title="cpp/language/value initialization">value-initialization</a>, as if by
+<p><span class="t-c">
+<span class="mw-geshi cpp source-cpp"><span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>first<span class="br0">)</span></span><br>
+<code>    </code><span class="mw-geshi cpp source-cpp"><span class="sy4">::</span><span class="me2">new</span> <span class="br0">(</span></span><a href="../voidify.html" title="cpp/memory/voidify"><tt><i>voidify</i></tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="sy2">*</span>first<span class="br0">)</span><span class="br0">)</span></span><br>
+<code>        </code><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span><a href="../../iterator/iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span><br>
+<span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> first<span class="sy4">;</span></span>
+</span></p>
+</div>
+<div class="t-li1"><span class="t-li"></span> If an exception is thrown during the initialization, the objects already constructed are destroyed in an unspecified order.</div>
+<div class="t-li1"><span class="t-li">2)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">uninitialized_value_construct</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<p>The function-like entities described on this page are <a href="../../algorithm/ranges.html#Algorithm_function_objects" title="cpp/algorithm/ranges"><i>algorithm function objects</i></a> (informally known as <i>niebloids</i>), that is:
+</p>
+<ul><li> Explicit template argument lists cannot be specified when calling any of them.
+</li><li> None of them are visible to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> When any of them are found by <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">normal unqualified lookup</a> as the name to the left of the function-call operator, <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> is inhibited.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> iterator-sentinel pair denoting the range of elements to value-initialize
+</td></tr>
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> the range of the elements to value-initialize
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>As described above.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in the distance between <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any exception thrown on construction of the elements in the destination range.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>An implementation may improve the efficiency of the <code>ranges::uninitialized_value_construct</code>, e.g. by using <span class="t-lc"><a href="../../algorithm/ranges/fill.html" title="cpp/algorithm/ranges/fill">ranges::fill</a></span>, if the value type of the range is a <a href="../../named_req/CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a> <a href="../../named_req/TrivialType.html" title="cpp/named req/TrivialType"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TrivialType</span></a>.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_raw_memory_algorithms" title="cpp/feature test"><code>__cpp_lib_raw_memory_algorithms</code></a></td>
+<td><a href="../../compiler_support/26.html#cpp_lib_raw_memory_algorithms_202411L" title="cpp/compiler support/26"><code>202411L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> for <a href="../../memory.html#Uninitialized_memory_algorithms" title="cpp/memory">specialized memory algorithms</a>, <span class="t-v">(<a href="uninitialized_value_construct.html#Version_1">1,2</a>)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> uninitialized_value_construct_fn
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="nothrow_concepts.html"><span class="kw102">no-throw-forward-iterator</span></a> I, no<span class="sy2">-</span>throw<span class="sy2">-</span>sentinel<span class="sy2">-</span><span class="kw1">for</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S<span class="sy1">&gt;</span>
+        requires std<span class="sy4">::</span><span class="me2">value_initializable</span><span class="sy1">&lt;</span><a href="../../iterator/iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span>
+    <span class="kw4">constexpr</span> I operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>I first, S last<span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> ValueType <span class="sy1">=</span> <a href="../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span><a href="../../iterator/iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../types/is_default_constructible.html"><span class="kw536">std::<span class="me2">is_trivially_default_constructible_v</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span><span class="br0">)</span>
+            <span class="kw1">return</span> <a href="../../algorithm/ranges/fill.html"><span class="kw3000">ranges::<span class="me2">fill</span></span></a><span class="br0">(</span>first, last, ValueType<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        I rollback<span class="br0">{</span>first<span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw1">try</span>
+        <span class="br0">{</span>
+            <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> <span class="sy3">!</span><span class="br0">(</span>first <span class="sy1">==</span> last<span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>first<span class="br0">)</span>
+                <span class="sy4">::</span><span class="me2">new</span> <span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span><span class="sy2">*</span>first<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span> ValueType<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw1">return</span> first<span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="co1">// rollback: destroy constructed elements</span>
+        <span class="br0">{</span>
+            <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> rollback <span class="sy3">!</span><span class="sy1">=</span> first<span class="sy4">;</span> <span class="sy2">++</span>rollback<span class="br0">)</span>
+                <a href="destroy_at.html"><span class="kw2995">ranges::<span class="me2">destroy_at</span></span></a><span class="br0">(</span><a href="../addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span><span class="sy2">*</span>rollback<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw1">throw</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="nothrow_concepts.html"><span class="kw103">no-throw-forward-range</span></a> R<span class="sy1">&gt;</span>
+        requires <a href="../../concepts/default_initializable.html"><span class="kw2965">std::<span class="me2">default_initializable</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/range_size_t.html"><span class="kw2912">ranges::<span class="me2">range_value_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span>
+    <span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r<span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> uninitialized_value_construct_fn uninitialized_value_construct<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">struct</span> S <span class="br0">{</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> m<span class="br0">{</span><span class="st0">"▄▀▄▀▄▀▄▀"</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <span class="kw4">int</span> n<span class="br0">{</span><span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+    alignas<span class="br0">(</span>alignof<span class="br0">(</span>S<span class="br0">)</span><span class="br0">)</span> <span class="kw4">char</span> out<span class="br0">[</span>n <span class="sy2">*</span> sizeof<span class="br0">(</span>S<span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="kw4">auto</span> first<span class="br0">{</span><span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span>S<span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>out<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw4">auto</span> last<span class="br0">{</span>first <span class="sy2">+</span> n<span class="br0">}</span><span class="sy4">;</span>
+
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">uninitialized_value_construct</span><span class="br0">(</span>first, last<span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="kw4">auto</span> count<span class="br0">{</span><span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> it<span class="br0">{</span>first<span class="br0">}</span><span class="sy4">;</span> it <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>it<span class="br0">)</span>
+            <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> count<span class="sy2">++</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> it<span class="sy2">-</span><span class="sy1">&gt;</span>m <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+        std<span class="sy4">::</span><a href="destroy.html"><span class="kw2996">ranges::<span class="me2">destroy</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Exception!<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="co1">// For scalar types, uninitialized_value_construct</span>
+    <span class="co1">// zero-fills the given uninitialized memory area.</span>
+    <span class="kw4">int</span> v<span class="br0">[</span><span class="br0">]</span><span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">int</span> i <span class="sy4">:</span> v<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span>i <span class="sy2">+</span> <span class="st0">'A'</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span> "</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">uninitialized_value_construct</span><span class="br0">(</span><a href="../../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>v<span class="br0">)</span>, <a href="../../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>v<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">int</span> i <span class="sy4">:</span> v<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span>i <span class="sy2">+</span> <span class="st0">'A'</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1 ▄▀▄▀▄▀▄▀
+2 ▄▀▄▀▄▀▄▀
+3 ▄▀▄▀▄▀▄▀
+4 ▄▀▄▀▄▀▄▀
+  A B C D
+  A A A A</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3870</a>
+</td>
+<td>C++20
+</td>
+<td>this algorithm might create objects on a <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span></span> storage
+</td>
+<td>kept disallowed
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="uninitialized_value_construct_n.html" title="cpp/memory/ranges/uninitialized value construct n"> <span class="t-lines"><span>ranges::uninitialized_value_construct_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> constructs objects by <a href="../../language/value_initialization.html" title="cpp/language/value initialization">value-initialization</a> in an uninitialized area of memory, defined by a start and a count<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="uninitialized_default_construct.html" title="cpp/memory/ranges/uninitialized default construct"> <span class="t-lines"><span>ranges::uninitialized_default_construct</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> constructs objects by <a href="../../language/default_initialization.html" title="cpp/language/default initialization">default-initialization</a> in an uninitialized area of memory, defined by a range<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="uninitialized_default_construct_n.html" title="cpp/memory/ranges/uninitialized default construct n"> <span class="t-lines"><span>ranges::uninitialized_default_construct_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> constructs objects by <a href="../../language/default_initialization.html" title="cpp/language/default initialization">default-initialization</a> in an uninitialized area of memory, defined by a start and count<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../uninitialized_value_construct.html" title="cpp/memory/uninitialized value construct"> <span class="t-lines"><span>uninitialized_value_construct</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  constructs objects by <a href="../../language/value_initialization.html" title="cpp/language/value initialization">value-initialization</a> in an uninitialized area of memory, defined by a range <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3870</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/ranges/uninitialized_value_construct&amp;oldid=179700</code></footer>
+</main>
+</body>
+</html>

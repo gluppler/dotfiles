@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Explicit (full) template specialization</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Explicit (full) template specialization</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Allows customizing the template code for a given set of template arguments.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>template &lt;&gt;</b></code> <span class="t-spar">declaration</span>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>Any of the following can be fully specialized:
+</p>
+<ol><li> <a href="function_template.html" title="cpp/language/function template">function template</a>
+</li><li> <a href="class_template.html" title="cpp/language/class template">class template</a>
+</li><li> <span class="t-rev-inl t-since-cxx14"><span><a href="variable_template.html" title="cpp/language/variable template">variable template</a></span><span><span class="t-mark-rev t-since-cxx14">(since C++14)</span></span></span>
+</li><li> <a href="member_functions.html" title="cpp/language/member functions">member function</a> of a class template
+</li><li> <a href="static.html" title="cpp/language/static">static data member</a> of a class template
+</li><li> <a href="nested_classes.html" title="cpp/language/nested types">member class</a> of a class template
+</li><li> member <a href="enum.html" title="cpp/language/enum">enumeration</a> of a class template
+</li><li> <a href="member_template.html" title="cpp/language/member template">member class template</a> of a class or class template
+</li><li> <a href="member_template.html#Member_function_templates" title="cpp/language/member template">member function template</a> of a class or class template
+</li><li> <span class="t-rev-inl t-since-cxx14"><span><a href="member_template.html#Member_variable_templates" title="cpp/language/member template">member variable template</a> of a class or class template</span><span><span class="t-mark-rev t-since-cxx14">(since C++14)</span></span></span>
+</li></ol>
+<div class="t-example"><p>For example,</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;type_traits&gt;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span> <span class="co1">// primary template</span>
+<span class="kw1">struct</span> is_void <span class="sy4">:</span> <a href="../types/integral_constant.html"><span class="kw655">std::<span class="me2">false_type</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>           <span class="co1">// explicit specialization for T = void</span>
+<span class="kw1">struct</span> is_void<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span> <span class="sy4">:</span> <a href="../types/integral_constant.html"><span class="kw654">std::<span class="me2">true_type</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    static_assert<span class="br0">(</span>is_void<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy1">==</span> <span class="kw2">false</span>,
+        <span class="st0">"for any type T other than void, the class is derived from false_type"</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>is_void<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy1">==</span> <span class="kw2">true</span>,
+        <span class="st0">"but when T is void, the class is derived from true_type"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="In_detail">In detail</span></h3>
+<p>Explicit specialization may be declared in any scope where its primary template may be defined (which may be different from the scope where the primary template is defined; such as with out-of-class specialization of a <a href="member_template.html" title="cpp/language/member template">member template</a>). Explicit specialization has to appear after the non-specialized template declaration.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> N
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> <span class="co1">// primary template</span>
+    <span class="kw1">class</span> X <span class="br0">{</span> <span class="coMULTI">/*...*/</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;&gt;</span>        <span class="co1">// specialization in same namespace</span>
+    <span class="kw1">class</span> X<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> <span class="br0">{</span> <span class="coMULTI">/*...*/</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> <span class="co1">// primary template</span>
+    <span class="kw1">class</span> Y <span class="br0">{</span> <span class="coMULTI">/*...*/</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;&gt;</span>        <span class="co1">// forward declare specialization for double</span>
+    <span class="kw1">class</span> Y<span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="co1">// OK: specialization in same namespace</span>
+<span class="kw1">class</span> N<span class="sy4">::</span><span class="me2">Y</span><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span> <span class="br0">{</span> <span class="coMULTI">/*...*/</span> <span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>Specialization must be declared before the first use that would cause implicit instantiation, in every translation unit where such use occurs:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> String <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">class</span> Array <span class="br0">{</span> <span class="coMULTI">/*...*/</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> <span class="co1">// primary template</span>
+<span class="kw4">void</span> sort<span class="br0">(</span>Array<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> v<span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/*...*/</span> <span class="br0">}</span>
+
+<span class="kw4">void</span> f<span class="br0">(</span>Array<span class="sy1">&lt;</span>String<span class="sy1">&gt;</span><span class="sy3">&amp;</span> v<span class="br0">)</span>
+<span class="br0">{</span>
+    sort<span class="br0">(</span>v<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// implicitly instantiates sort(Array&lt;String&gt;&amp;), </span>
+<span class="br0">}</span>            <span class="co1">// using the primary template for sort()</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="co1">// ERROR: explicit specialization of sort(Array&lt;String&gt;)</span>
+<span class="kw4">void</span> sort<span class="sy1">&lt;</span>String<span class="sy1">&gt;</span><span class="br0">(</span>Array<span class="sy1">&lt;</span>String<span class="sy1">&gt;</span><span class="sy3">&amp;</span> v<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// after implicit instantiation</span></pre></div></div>
+<p>A template specialization that was declared but not defined can be used just like any other <a href="incomplete_type.html" title="cpp/language/incomplete type" class="mw-redirect">incomplete type</a> (e.g. pointers and references to it may be used):
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> <span class="co1">// primary template</span>
+<span class="kw1">class</span> X<span class="sy4">;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>        <span class="co1">// specialization (declared, not defined)</span>
+<span class="kw1">class</span> X<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+X<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy2">*</span> p<span class="sy4">;</span> <span class="co1">// OK: pointer to incomplete type</span>
+X<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> x<span class="sy4">;</span>  <span class="co1">// error: object of incomplete type</span></pre></div></div>
+<p>Whether an explicit specialization of a function<span class="t-rev-inl t-since-cxx14"><span> or variable</span><span><span class="t-mark-rev t-since-cxx14">(since C++14)</span></span></span> template is <a href="inline.html" title="cpp/language/inline"><code>inline</code></a><span class="t-rev-inl t-since-cxx11"><span>/<a href="constexpr.html" title="cpp/language/constexpr"><code>constexpr</code></a></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span><span class="t-rev-inl t-since-cxx20"><span>/<a href="constinit.html" title="cpp/language/constinit"><code>constinit</code></a>/<a href="consteval.html" title="cpp/language/consteval"><code>consteval</code></a></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span> is determined by the explicit specialization itself, regardless of whether the primary template is declared with that specifier.<span class="t-rev-inl t-since-cxx11"><span> Similarly, <a href="attributes.html" title="cpp/language/attributes">attributes</a> appearing in the declaration of a template have no effect on an explicit specialization of that template:</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw4">void</span> f<span class="br0">(</span>T<span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">inline</span> <span class="kw4">void</span> f<span class="sy1">&lt;&gt;</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span> <span class="co1">// OK, inline</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">inline</span> T g<span class="br0">(</span>T<span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw4">int</span> g<span class="sy1">&lt;&gt;</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span>         <span class="co1">// OK, not inline</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span><span class="sy1">&gt;</span>
+<span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> h<span class="br0">(</span><span class="br0">[</span><span class="br0">[</span>maybe_unused<span class="br0">]</span><span class="br0">]</span> <span class="kw4">int</span> i<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw4">void</span> h<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// [[noreturn]] has no effect, but [[maybe_unused]] has</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Explicit_specializations_of_function_templates">Explicit specializations of function templates</span></h3>
+<p>When specializing a function template, its template arguments can be omitted if <a href="template_argument_deduction.html" title="cpp/language/template argument deduction">template argument deduction</a> can provide them from the function arguments:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">class</span> Array <span class="br0">{</span> <span class="coMULTI">/*...*/</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> <span class="co1">// primary template</span>
+<span class="kw4">void</span> sort<span class="br0">(</span>Array<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> v<span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>        <span class="co1">// specialization for T = int</span>
+<span class="kw4">void</span> sort<span class="br0">(</span>Array<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// no need to write</span>
+<span class="co1">// template&lt;&gt; void sort&lt;int&gt;(Array&lt;int&gt;&amp;);</span></pre></div></div>
+<p>A function with the same name and the same argument list as a specialization is not a specialization (see template overloading in <a href="function_template.html" title="cpp/language/function template">function template</a>).
+</p><p><a href="default_arguments.html" title="cpp/language/default arguments">Default function arguments</a> cannot be specified in explicit specializations of function templates, member function templates, and member functions of class templates when the class is implicitly instantiated.
+</p><p>An explicit specialization cannot be a <a href="friend.html" title="cpp/language/friend">friend declaration</a>.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: review the exception specification requirement across different C++ versions </td></tr></table>
+<h3><span class="mw-headline" id="Members_of_specializations">Members of specializations</span></h3>
+<p>When defining a member of an explicitly specialized class template outside the body of the class, the syntax <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;&gt;</span></span></span> is not used, except if it's a member of an explicitly specialized member class template, which is specialized as a class template, because otherwise, the syntax would require such definition to begin with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span>parameters<span class="sy1">&gt;</span></span></span> required by the nested template
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> A
+<span class="br0">{</span>
+    <span class="kw1">struct</span> B <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>      <span class="co1">// member class </span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U<span class="sy1">&gt;</span> <span class="co1">// member class template</span>
+    <span class="kw1">struct</span> C <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="co1">// specialization</span>
+<span class="kw1">struct</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <span class="kw4">void</span> f<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// member function of a specialization</span>
+<span class="br0">}</span><span class="sy4">;</span>
+<span class="co1">// template&lt;&gt; not used for a member of a specialization</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">f</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="co1">// specialization of a member class</span>
+<span class="kw1">struct</span> A<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">B</span>
+<span class="br0">{</span>
+    <span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+<span class="co1">// template&lt;&gt; not used for a member of a specialized member class either</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">B</span><span class="sy4">::</span><span class="me2">f</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="co1">// specialization of a member class template</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> A<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">C</span>
+<span class="br0">{</span>
+    <span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// template&lt;&gt; is used when defining a member of an explicitly</span>
+<span class="co1">// specialized member class template specialized as a class template</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U<span class="sy1">&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">C</span><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">f</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span></pre></div></div>
+<p><br>
+An explicit specialization of a static data member of a template is a definition if the declaration includes an initializer; otherwise, it is a declaration. These definitions must use braces for default initialization:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+X Q<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">x</span><span class="sy4">;</span>    <span class="co1">// declaration of a static member</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+X Q<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">x</span> <span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// error: function declaration</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+X Q<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">x</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// definition of a default-initialized static member</span></pre></div></div>
+<p>A member or a member template of a class template may be explicitly specialized for a given implicit instantiation of the class template, even if the member or member template is defined in the class template definition.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> A
+<span class="br0">{</span>
+    <span class="kw4">void</span> f<span class="br0">(</span>T<span class="br0">)</span><span class="sy4">;</span>         <span class="co1">// member, declared in the primary template</span>
+
+    <span class="kw4">void</span> h<span class="br0">(</span>T<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>       <span class="co1">// member, defined in the primary template</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> X1<span class="sy1">&gt;</span> <span class="co1">// member template</span>
+    <span class="kw4">void</span> g1<span class="br0">(</span>T, X1<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> X2<span class="sy1">&gt;</span> <span class="co1">// member template</span>
+    <span class="kw4">void</span> g2<span class="br0">(</span>T, X2<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// specialization of a member</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">f</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// member specialization OK even if defined in-class</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">h</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+<span class="co1">// out of class member template definition</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> X1<span class="sy1">&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">g1</span><span class="br0">(</span>T, X1<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+<span class="co1">// member template specialization</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> X1<span class="sy1">&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">g1</span><span class="br0">(</span><span class="kw4">int</span>, X1<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// member template specialization</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">g2</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="kw4">int</span>, <span class="kw4">char</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// for X2 = char</span>
+
+<span class="co1">// same, using template argument deduction (X1 = char)</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">g1</span><span class="br0">(</span><span class="kw4">int</span>, <span class="kw4">char</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>A member or a member template may be nested within many enclosing class templates. In an explicit specialization for such a member, there's a <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;&gt;</span></span></span> for every
+enclosing class template that is explicitly specialized.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T1<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> A
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T2<span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> B
+    <span class="br0">{</span>
+        <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T3<span class="sy1">&gt;</span>
+        <span class="kw4">void</span> mf<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">struct</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">struct</span> A<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">B</span><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">B</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">mf</span><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>In such a nested declaration, some of the levels may remain unspecialized (except that it can't specialize a class member template in namespace scope if its enclosing class is unspecialized). For each of those levels, the declaration needs <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span>arguments<span class="sy1">&gt;</span></span></span>, because such specializations are themselves templates:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T1<span class="sy1">&gt;</span>
+<span class="kw1">class</span> A
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T2<span class="sy1">&gt;</span>
+    <span class="kw1">class</span> B
+    <span class="br0">{</span>
+        <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T3<span class="sy1">&gt;</span> <span class="co1">// member template</span>
+        <span class="kw4">void</span> mf1<span class="br0">(</span>T3<span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="kw4">void</span> mf2<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>        <span class="co1">// non-template member</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// specialization</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>        <span class="co1">// for the specialized A</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> X<span class="sy1">&gt;</span> <span class="co1">// for the unspecialized B</span>
+<span class="kw1">class</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">B</span>
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+    <span class="kw4">void</span> mf1<span class="br0">(</span>T<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// specialization</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>        <span class="co1">// for the specialized A</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>        <span class="co1">// for the specialized B</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> <span class="co1">// for the unspecialized mf1</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">B</span><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">mf1</span><span class="br0">(</span>T t<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+<span class="co1">// ERROR: B&lt;double&gt; is specialized and is a member template, so its enclosing A</span>
+<span class="co1">// must be specialized also</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Y<span class="sy1">&gt;</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw4">void</span> A<span class="sy1">&lt;</span>Y<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">B</span><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">mf2</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 531</a>
+</td>
+<td>C++98
+</td>
+<td>the syntax of defining members of explicit<br>specializations in namespace scope was not specified
+</td>
+<td>specified
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 727</a>
+</td>
+<td>C++98
+</td>
+<td>partial and full specializations not allowed in<br>class scope
+</td>
+<td>allowed in any scope
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 730</a>
+</td>
+<td>C++98
+</td>
+<td>member templates of non-template<br>classes could not be fully specialized
+</td>
+<td>allowed
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">CWG 2478</a>
+</td>
+<td>C++20
+</td>
+<td>it was unclear whether the <span class="mw-geshi cpp source-cpp">constinit</span> and <span class="mw-geshi cpp source-cpp">consteval</span> of the<br>primary template are carried over into its explicit specializations
+</td>
+<td>not carried over
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">CWG 2604</a>
+</td>
+<td>C++11
+</td>
+<td>it was unclear whether the attributes of the primary<br>template are carried over into its explicit specializations
+</td>
+<td>not carried over
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="templates.html" title="cpp/language/templates">templates</a>
+</li><li> <a href="class_template.html" title="cpp/language/class template">class template</a>
+</li><li> <a href="function_template.html" title="cpp/language/function template">function template</a>
+</li><li> <a href="partial_specialization.html" title="cpp/language/partial specialization">partial specialization</a>
+</li></ul>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/531.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/727.html</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/730.html</code></li><li id="source-4"><code>https://cplusplus.github.io/CWG/issues/2478.html</code></li><li id="source-5"><code>https://cplusplus.github.io/CWG/issues/2604.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/template_specialization&amp;oldid=170153</code></footer>
+</main>
+</body>
+</html>

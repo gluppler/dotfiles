@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::getchar</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>getchar</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> getchar<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reads the next character from <span class="t-lc"><a href="std_streams.html" title="cpp/io/c/std streams">stdin</a></span>.
+</p><p>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="fgetc.html"><span class="kw1839">std::<span class="me2">getc</span></span></a><span class="br0">(</span><span class="kw2">stdin</span><span class="br0">)</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The obtained character on success or <span class="t-lc"><a href="../c.html" title="cpp/io/c">EOF</a></span> on failure.
+</p><p>If the failure has been caused by end of file condition, additionally sets the <i>eof</i> indicator (see <span class="t-lc"><a href="feof.html" title="cpp/io/c/feof">std::feof()</a></span>) on <span class="t-lc"><a href="std_streams.html" title="cpp/io/c/std streams">stdin</a></span>. If the failure has been caused by some other error, sets the <i>error</i> indicator (see <span class="t-lc"><a href="ferror.html" title="cpp/io/c/ferror">std::ferror()</a></span>) on <span class="t-lc"><a href="std_streams.html" title="cpp/io/c/std streams">stdin</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<p><code>std::getchar</code> with error checking. Exit program by entering ESC char.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cctype&gt;</span>
+<span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> ch<span class="sy4">;</span> <span class="br0">(</span>ch <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">getchar</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <a href="../c.html"><span class="kw1898">EOF</span></a> <span class="sy4">;</span><span class="br0">)</span> <span class="co1">// read/print "abc" from stdin</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span><a href="../../string/byte/isprint.html"><span class="kw3610">std::<span class="me2">isprint</span></span></a><span class="br0">(</span>ch<span class="br0">)</span><span class="br0">)</span>
+            <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span>ch<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>ch <span class="sy1">==</span> <span class="nu0">27</span><span class="br0">)</span> <span class="co1">// 'ESC' (escape) in ASCII</span>
+            <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="co1">// Test reason for reaching EOF.</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="feof.html"><span class="kw1887">std::<span class="me2">feof</span></span></a><span class="br0">(</span><span class="kw2">stdin</span><span class="br0">)</span><span class="br0">)</span> <span class="co1">// if failure caused by end-of-file condition</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"End of file reached<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span><a href="ferror.html"><span class="kw1888">std::<span class="me2">ferror</span></span></a><span class="br0">(</span><span class="kw2">stdin</span><span class="br0">)</span><span class="br0">)</span> <span class="co1">// if failure caused by some other error</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"getchar()"</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../cerr.html"><span class="kw1777">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"getchar() failed in file "</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>__FILE__<span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">" at line # "</span> <span class="sy1">&lt;&lt;</span> __LINE__ <span class="sy2">-</span> <span class="nu0">14</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <a href="../../utility/program/exit.html"><span class="kw971">std::<span class="me2">exit</span></span></a><span class="br0">(</span><a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">abc
+a
+b
+c
+<span class="sy3">^</span><span class="br0">[</span></pre></div></div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetc.html" title="cpp/io/c/fgetc"> <span class="t-lines"><span>fgetc</span><span>getc</span></span></a></div></div>
+</td>
+<td>  gets a character from a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/getchar.html" title="c/io/getchar">C documentation</a></span> for <span class="t-dsc-see-tt"><span>getchar</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/getchar&amp;oldid=159800</code></footer>
+</main>
+</body>
+</html>

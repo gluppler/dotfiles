@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::WeaklyIncrementable</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>WeaklyIncrementable</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/iterator.html" title="cpp/header/experimental/ranges/iterator">&lt;experimental/ranges/iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> I <span class="sy1">&gt;</span><br>
+<p>concept <span class="kw4">bool</span> WeaklyIncrementable <span class="sy1">=</span><br>
+    Semiregular<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    requires<span class="br0">(</span>I i<span class="br0">)</span> <span class="br0">{</span><br>
+        <span class="kw1">typename</span> ranges<span class="sy4">::</span><span class="me2">difference_type_t</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">;</span><br>
+        requires SignedIntegral<span class="sy1">&lt;</span>ranges<span class="sy4">::</span><span class="me2">difference_type_t</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="sy4">;</span><br>
+        <span class="br0">{</span> <span class="sy2">++</span>i <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> Same<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy4">;</span> <span class="coMULTI">/* not required to be equality preserving */</span><br>
+        i<span class="sy2">++</span><span class="sy4">;</span> <span class="coMULTI">/* not required to be equality preserving */</span><br>
+</p>
+    <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <code>WeaklyIncrementable&lt;I&gt;</code> specifies the requirements on a type that can be incremented (with the pre- and post-increment operators). The increment operations need not be equality-preserving, and the type need not be <a href="../concepts/EqualityComparable.html" title="cpp/experimental/ranges/concepts/EqualityComparable"><code>EqualityComparable</code></a>.
+</p><p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> be an object of type <code>I</code>. <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> is said to be <i>incrementable</i> if it is in the domain of both pre- and post-increment. <code>WeaklyIncrementable&lt;I&gt;</code> is satisfied only if:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">i<span class="sy2">++</span></span></span> have the same domain;
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> is incrementable, then:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">i<span class="sy2">++</span></span></span> both advance <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> to the next element; and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>i</span></span> refers to the same object as <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>.
+</li></ul>
+</li></ul>
+<h3><span class="mw-headline" id="Equality_preservation"> Equality preservation </span></h3>
+<p>An expression is <i>equality preserving</i> if it results in equal outputs given equal inputs.
+</p>
+<ul><li> The inputs to an expression consist of its operands.
+</li><li> The outputs of an expression consist of its result and all operands modified by the expression (if any).
+</li></ul>
+<p>Every expression required to be equality preserving is further required to be <i>stable</i>: two evaluations of such an expression with the same input objects must have equal outputs absent any explicit intervening modification of those input objects.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>For <code>WeaklyIncrementable</code> types, <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> equals <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> does not imply that <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>a</span></span> equals <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>b</span></span>. Algorithms on such types should be single pass and never attempt to pass through the same value twice.
+</p>
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/iterator/WeaklyIncrementable&amp;oldid=155652</code></footer>
+</main>
+</body>
+</html>

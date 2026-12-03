@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>operator==(std::counted_iterator&lt;I&gt;, std::default_sentinel_t)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>operator==<small>(std::counted_iterator&lt;I&gt;, std::default_sentinel_t)</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><br>
+    <span class="kw4">const</span> counted_iterator<span class="sy3">&amp;</span> x, <a href="../default_sentinel.html"><span class="kw2896">std::<span class="me2">default_sentinel_t</span></span></a> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if the underlying <i>length</i> (i.e. distance to the end) is equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>.
+</p><p>This function template  is not visible to ordinary <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">unqualified</a> or <a href="../../language/qualified_lookup.html" title="cpp/language/qualified lookup">qualified lookup</a>, and can only be found by <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> when std::counted_iterator&lt;I&gt; is an associated class of the arguments.
+</p><p>The <code>!=</code> operator is <a href="../../language/default_comparisons.html" title="cpp/language/default comparisons">synthesized</a> from <code>operator==</code>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> x
+</td>
+<td> -
+</td>
+<td> an iterator adaptor
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">x.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span></span></span> is equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;initializer_list&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> v <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span><a href="../../utility/initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span>
+        it1<span class="br0">{</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">3</span><span class="br0">}</span>,
+        it2<span class="br0">{</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>it1 <span class="sy3">!</span><span class="sy1">=</span> <a href="../default_sentinel.html"><span class="kw2897">std::<span class="me2">default_sentinel</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>it2 <span class="sy1">==</span> <a href="../default_sentinel.html"><span class="kw2897">std::<span class="me2">default_sentinel</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../default_sentinel.html"><span class="kw2897">std::<span class="me2">default_sentinel</span></span></a> <span class="sy3">!</span><span class="sy1">=</span> it1<span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../default_sentinel.html"><span class="kw2897">std::<span class="me2">default_sentinel</span></span></a> <span class="sy1">==</span> it2<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="operator_cmp.html" title="cpp/iterator/counted iterator/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator&lt;=&gt;</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  compares the distances to the end <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/counted_iterator/operator_cmp2&amp;oldid=159839</code></footer>
+</main>
+</body>
+</html>

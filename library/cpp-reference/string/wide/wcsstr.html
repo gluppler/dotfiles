@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::wcsstr</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>wcsstr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cwchar.html" title="cpp/header/cwchar">&lt;cwchar&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> wcsstr<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> dest, <span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> src <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">      <span class="kw4">wchar_t</span><span class="sy2">*</span> wcsstr<span class="br0">(</span>       <span class="kw4">wchar_t</span><span class="sy2">*</span> dest, <span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> src <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Finds the first occurrence of the wide string <span class="t-c"><span class="mw-geshi cpp source-cpp">src</span></span> in the wide string pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">dest</span></span>. The terminating null characters are not compared.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> dest
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated wide string to examine
+</td></tr>
+<tr class="t-par">
+<td> src
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated wide string to search for
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Pointer to the first character of the found substring in <span class="t-c"><span class="mw-geshi cpp source-cpp">dest</span></span>, or a null pointer if no such substring is found. If <span class="t-c"><span class="mw-geshi cpp source-cpp">src</span></span> points to an empty string, <span class="t-c"><span class="mw-geshi cpp source-cpp">dest</span></span> is returned.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;clocale&gt;</span>
+<span class="co2">#include &lt;cwchar&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">wchar_t</span> <span class="kw4">const</span><span class="sy2">*</span> origin <span class="sy1">=</span> L<span class="st0">"アルファ, ベータ, ガンマ, アルファ, ベータ, ガンマ."</span><span class="sy4">;</span>
+    <span class="kw4">wchar_t</span> <span class="kw4">const</span><span class="sy2">*</span> target <span class="sy1">=</span> L<span class="st0">"ベータ"</span><span class="sy4">;</span>
+    <span class="kw4">wchar_t</span> <span class="kw4">const</span><span class="sy2">*</span> result <span class="sy1">=</span> origin<span class="sy4">;</span>
+
+    <a href="../../locale/setlocale.html"><span class="kw2006">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw2009">LC_ALL</span></a>, <span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> L<span class="st0">"Substring to find: <span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> target <span class="sy1">&lt;&lt;</span> L<span class="st0">"<span class="es1">\"</span><span class="es1">\n</span>"</span>
+               <span class="sy1">&lt;&lt;</span> L<span class="st0">"String to search: <span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> origin <span class="sy1">&lt;&lt;</span> L<span class="st0">"<span class="es1">\"</span><span class="es1">\n</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> <span class="br0">(</span>result <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">wcsstr</span><span class="br0">(</span>result, target<span class="br0">)</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr<span class="sy4">;</span> <span class="sy2">++</span>result<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> L<span class="st0">"Found: <span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> result <span class="sy1">&lt;&lt;</span> L<span class="st0">"<span class="es1">\"</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Substring to find: "ベータ"
+String to search: "アルファ, ベータ, ガンマ, アルファ, ベータ, ガンマ."
+
+Found: "ベータ, ガンマ, アルファ, ベータ, ガンマ."
+Found: "ベータ, ガンマ."</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/find.html" title="cpp/string/basic string/find"> <span class="t-lines"><span>find</span></span></a></div></div>
+</td>
+<td>  finds the first occurrence of the given substring <br> <span class="t-mark">(public member function of <code>std::basic_string&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../byte/strstr.html" title="cpp/string/byte/strstr"> <span class="t-lines"><span>strstr</span></span></a></div></div>
+</td>
+<td>  finds the first occurrence of a substring of characters <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="wcschr.html" title="cpp/string/wide/wcschr"> <span class="t-lines"><span>wcschr</span></span></a></div></div>
+</td>
+<td>  finds the first occurrence of a wide character in a wide string <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="wcsrchr.html" title="cpp/string/wide/wcsrchr"> <span class="t-lines"><span>wcsrchr</span></span></a></div></div>
+</td>
+<td>  finds the last occurrence of a wide character in a wide string <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/wide/wcsstr.html" title="c/string/wide/wcsstr">C documentation</a></span> for <span class="t-dsc-see-tt"><span>wcsstr</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/wide/wcsstr&amp;oldid=153118</code></footer>
+</main>
+</body>
+</html>

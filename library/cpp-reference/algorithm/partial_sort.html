@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::partial_sort</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>partial_sort</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RandomIt <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> partial_sort<span class="br0">(</span> RandomIt first, RandomIt middle, RandomIt last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy, <span class="kw1">class</span> RandomIt <span class="sy1">&gt;</span><br>
+<p><span class="kw4">void</span> partial_sort<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+</p>
+                   RandomIt first, RandomIt middle, RandomIt last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_3"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> RandomIt, <span class="kw1">class</span> Compare <span class="sy1">&gt;</span><br>
+<p><span class="kw4">void</span> partial_sort<span class="br0">(</span> RandomIt first, RandomIt middle, RandomIt last,<br>
+</p>
+                   Compare comp <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy, <span class="kw1">class</span> RandomIt, <span class="kw1">class</span> Compare <span class="sy1">&gt;</span><br>
+<p><span class="kw4">void</span> partial_sort<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+                   RandomIt first, RandomIt middle, RandomIt last,<br>
+</p>
+                   Compare comp <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Rearranges elements such that the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>)</code></span> contains the sorted <span class="t-c"><span class="mw-geshi cpp source-cpp">middle − first</span></span> smallest elements in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>.
+</p><p>The order of equal elements is not guaranteed to be preserved. The order of the remaining elements in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> is unspecified.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Elements are <a href="../algorithm.html#Requirements" title="cpp/algorithm">sorted</a> with respect to <span class="t-rev-inl t-until-cxx20"><span><span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;</span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/functional/less.html"><span class="kw1046">std::<span class="me2">less</span></span></a><span class="br0">{</span><span class="br0">}</span></span></span></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Elements are sorted with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span>.</div>
+<div class="t-li1"><span class="t-li">2,4)</span> Same as <span class="t-v">(1,3)</span>, but executed according to <span class="t-c"><span class="mw-geshi cpp source-cpp">policy</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> These overloads participate in overload resolution only if all following conditions are satisfied:
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2660">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table></div>
+<p>If any of the following conditions is satisfied, the behavior is undefined:
+</p>
+<ul><li> <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>)</code></span> or <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> is not a <a href="../iterator.html#Ranges" title="cpp/iterator">valid range</a>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx11"><td>
+<ul><li> The type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>first</span></span> is not <a href="../named_req/Swappable.html" title="cpp/named req/Swappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Swappable</span></a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <code>RandomIt</code> is not <a href="../named_req/ValueSwappable.html" title="cpp/named req/ValueSwappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">ValueSwappable</span></a>.
+</li><li> The type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>first</span></span> is not <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>.
+</li><li> The type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>first</span></span> is not <a href="../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> random access iterators defining the range
+</td></tr>
+<tr class="t-par">
+<td> middle
+</td>
+<td> -
+</td>
+<td> random access iterator defining the one-past-the-end iterator of the range to be sorted
+</td></tr>
+<tr class="t-par">
+<td> policy
+</td>
+<td> -
+</td>
+<td> the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">execution policy</a> to use
+</td></tr>
+<tr class="t-par">
+<td> comp
+</td>
+<td> -
+</td>
+<td> comparison function object (i.e. an object that satisfies the requirements of <a href="../named_req/Compare.html" title="cpp/named req/Compare"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Compare</span></a>) which returns ​<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the first argument is <i>less</i> than (i.e. is ordered <i>before</i>) the second. <br>
+<p>The signature of the comparison function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> cmp<span class="br0">(</span><span class="kw4">const</span> Type1<span class="sy3">&amp;</span> a, <span class="kw4">const</span> Type2<span class="sy3">&amp;</span> b<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>While the signature does not need to have <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span><span class="sy3">&amp;</span></span>, the function must not modify the objects passed to it and must be able to accept all values of type (possibly const) <code>Type1</code> and <code>Type2</code> regardless of <a href="../language/value_category.html" title="cpp/language/value category">value category</a> (thus, <code>Type1&amp;</code> is not allowed<span class="t-rev-inl t-since-cxx11"><span>, nor is <code>Type1</code> unless for <code>Type1</code> a move is equivalent to a copy</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>).<br>
+The types <span class="mw-geshi cpp source-cpp">Type1</span> and <span class="mw-geshi cpp source-cpp">Type2</span> must be such that an object of type <span class="mw-geshi cpp source-cpp">RandomIt</span> can be dereferenced and then implicitly converted to both of them.
+​
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>RandomIt</code> must meet the requirements of <a href="../named_req/RandomAccessIterator.html" title="cpp/named req/RandomAccessIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>Compare</code> must meet the requirements of <a href="../named_req/Compare.html" title="cpp/named req/Compare"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Compare</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Given <span class="mjax" style="display:none">\(\scriptsize M\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">M</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">middle <span class="sy2">-</span> first</span></span>, <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last <span class="sy2">-</span> first</span></span>:
+</p>
+<div class="t-li1"><span class="t-li">1,2)</span> Approximately <span class="mjax" style="display:none">\(\scriptsize N \cdot \log(M)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N·log(M)</span> comparisons using <span class="t-rev-inl t-until-cxx20"><span><span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;</span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/functional/less.html"><span class="kw1046">std::<span class="me2">less</span></span></a><span class="br0">{</span><span class="br0">}</span></span></span></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3,4)</span> Approximately <span class="mjax" style="display:none">\(\scriptsize N \cdot \log(M)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N·log(M)</span> applications of the comparator <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span>.</div>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>The overloads with a template parameter named <code>ExecutionPolicy</code> report errors as follows:
+</p>
+<ul><li> If execution of a function invoked as part of the algorithm throws an exception and <code>ExecutionPolicy</code> is one of the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">standard policies</a>, <span class="t-lc"><a href="../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called. For any other <code>ExecutionPolicy</code>, the behavior is implementation-defined.
+</li><li> If the algorithm fails to allocate memory, <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> is thrown.
+</li></ul>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<p>See also the implementations in <a rel="nofollow" class="external text" href="#source-1">libstdc++</a> and <a rel="nofollow" class="external text" href="#source-2">libc++</a>.
+</p>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="partial_sort.html#Version_1">partial_sort (1)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> RandomIt<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+<span class="kw4">void</span> partial_sort<span class="br0">(</span>RandomIt first, RandomIt middle, RandomIt last<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">typedef</span> <span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>RandomIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span> VT<span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">partial_sort</span><span class="br0">(</span>first, middle, last, <a href="../utility/functional/less.html"><span class="kw1046">std::<span class="me2">less</span></span></a><span class="sy1">&lt;</span>VT<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="partial_sort.html#Version_3">partial_sort (3)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> impl
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> RandomIt, <span class="kw1">typename</span> Compare<span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+    <span class="kw4">void</span> sift_down<span class="br0">(</span>RandomIt first, RandomIt last, <span class="kw4">const</span> Compare<span class="sy3">&amp;</span> comp<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// sift down element at “first”</span>
+        <span class="kw4">const</span> <span class="kw4">auto</span> length <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>last <span class="sy2">-</span> first<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> current <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+        <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> next <span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+        <span class="kw1">while</span> <span class="br0">(</span>next <span class="sy1">&lt;</span> length<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">if</span> <span class="br0">(</span>comp<span class="br0">(</span><span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> next<span class="br0">)</span>, <span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> <span class="br0">(</span>next <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+                <span class="sy2">--</span>next<span class="sy4">;</span>
+            <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>comp<span class="br0">(</span><span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> current<span class="br0">)</span>, <span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> next<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+                <span class="kw1">return</span><span class="sy4">;</span>
+            <a href="iter_swap.html"><span class="kw1613">std::<span class="me2">iter_swap</span></span></a><span class="br0">(</span>first <span class="sy2">+</span> current, first <span class="sy2">+</span> next<span class="br0">)</span><span class="sy4">;</span>
+            current <span class="sy1">=</span> next<span class="sy4">;</span>
+            next <span class="sy1">=</span> <span class="nu0">2</span> <span class="sy2">*</span> current <span class="sy2">+</span> <span class="nu0">2</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="sy2">--</span>next<span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>next <span class="sy1">&lt;</span> length <span class="sy3">&amp;&amp;</span> comp<span class="br0">(</span><span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> current<span class="br0">)</span>, <span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> next<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <a href="iter_swap.html"><span class="kw1613">std::<span class="me2">iter_swap</span></span></a><span class="br0">(</span>first <span class="sy2">+</span> current, first <span class="sy2">+</span> next<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> RandomIt, <span class="kw1">typename</span> Compare<span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+    <span class="kw4">void</span> heap_select<span class="br0">(</span>RandomIt first, RandomIt middle, RandomIt last, <span class="kw4">const</span> Compare<span class="sy3">&amp;</span> comp<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="make_heap.html"><span class="kw1647">std::<span class="me2">make_heap</span></span></a><span class="br0">(</span>first, middle, comp<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> i <span class="sy1">=</span> middle<span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">if</span> <span class="br0">(</span>comp<span class="br0">(</span><span class="sy2">*</span>i, <span class="sy2">*</span>first<span class="br0">)</span><span class="br0">)</span>
+            <span class="br0">{</span>
+                <a href="iter_swap.html"><span class="kw1613">std::<span class="me2">iter_swap</span></span></a><span class="br0">(</span>first, i<span class="br0">)</span><span class="sy4">;</span>
+                sift_down<span class="br0">(</span>first, middle, comp<span class="br0">)</span><span class="sy4">;</span>
+            <span class="br0">}</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+<span class="br0">}</span> <span class="co1">// namespace impl</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> RandomIt, <span class="kw1">typename</span> Compare<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+<span class="kw4">void</span> partial_sort<span class="br0">(</span>RandomIt first, RandomIt middle, RandomIt last, Compare comp<span class="br0">)</span>
+<span class="br0">{</span>
+    impl<span class="sy4">::</span><span class="me2">heap_select</span><span class="br0">(</span>first, middle, last, comp<span class="br0">)</span><span class="sy4">;</span>
+    <a href="sort_heap.html"><span class="kw1650">std::<span class="me2">sort_heap</span></span></a><span class="br0">(</span>first, middle, comp<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<h4><span class="mw-headline" id="Algorithm">Algorithm</span></h4>
+<p>The algorithm used is typically <i>heap select</i> to select the smallest elements, and <i>heap sort</i> to sort the selected elements in the heap in ascending order.
+</p><p>To select elements, a heap is used (see <a href="#source-3" class="extiw" title="enwiki:Heap (data structure)">heap</a>). For example, for <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;</span></span></span> as comparison function, <i>max-heap</i> is used to select <span class="t-c"><span class="mw-geshi cpp source-cpp">middle − first</span></span> smallest elements.
+</p><p><a href="#source-4" class="extiw" title="enwiki:Heapsort">Heap sort</a> is used after selection to sort <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>)</code></span> selected elements (see <span class="t-lc"><a href="sort_heap.html" title="cpp/algorithm/sort heap">std::sort_heap</a></span>).
+</p>
+<h4><span class="mw-headline" id="Intended_use">Intended use</span></h4>
+<p><code>std::partial_sort</code> algorithms are intended to be used for <i>small constant numbers</i> of <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>)</code></span> selected elements.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">void</span> print<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> s, <span class="kw4">int</span> middle<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> a <span class="sy4">:</span> s<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>middle <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">while</span> <span class="br0">(</span>middle<span class="sy2">--</span> <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"--"</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'^'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span>middle <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> i <span class="sy1">=</span> s.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> middle<span class="sy4">;</span> <span class="sy2">--</span>i<span class="sy4">;</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"  "</span><span class="br0">)</span>
+        <span class="br0">{</span><span class="br0">}</span>
+
+        <span class="kw1">for</span> <span class="br0">(</span><a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'^'</span><span class="sy4">;</span> middle<span class="sy2">++</span> <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="sy4">;</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"--"</span><span class="br0">)</span>
+        <span class="br0">{</span><span class="br0">}</span>
+    <span class="br0">}</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="nu0">10</span><span class="sy1">&gt;</span> s<span class="br0">{</span><span class="nu0">5</span>, <span class="nu0">7</span>, <span class="nu0">4</span>, <span class="nu0">2</span>, <span class="nu0">8</span>, <span class="nu0">6</span>, <span class="nu0">1</span>, <span class="nu0">9</span>, <span class="nu0">0</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+    print<span class="br0">(</span>s, <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">partial_sort</span><span class="br0">(</span>s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">3</span>, s.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span>s, <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">partial_sort</span><span class="br0">(</span>s.<span class="me1">rbegin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">rbegin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">4</span>, s.<span class="me1">rend</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span>s, <span class="sy2">-</span><span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">partial_sort</span><span class="br0">(</span>s.<span class="me1">rbegin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">rbegin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">5</span>, s.<span class="me1">rend</span><span class="br0">(</span><span class="br0">)</span>, <a href="../utility/functional/greater.html"><span class="kw1044">std::<span class="me2">greater</span></span></a><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span>s, <span class="sy2">-</span><span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">5 7 4 2 8 6 1 9 0 3
+
+0 1 2 7 8 6 5 9 4 3
+------^
+4 5 6 7 8 9 3 2 1 0
+          ^--------
+4 3 2 1 0 5 6 7 8 9
+        ^----------</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">P0896R4</a>
+</td>
+<td>C++98
+</td>
+<td><span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>)</code></span> and <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">middle</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span><br>were not required to be valid ranges
+</td>
+<td>the behavior is undefined<br>if any of them is invalid
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="nth_element.html" title="cpp/algorithm/nth element"> <span class="t-lines"><span>nth_element</span></span></a></div></div>
+</td>
+<td>  partially sorts the given range making sure that it is partitioned by the given element <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="partial_sort_copy.html" title="cpp/algorithm/partial sort copy"> <span class="t-lines"><span>partial_sort_copy</span></span></a></div></div>
+</td>
+<td>  copies and partially sorts a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="stable_sort.html" title="cpp/algorithm/stable sort"> <span class="t-lines"><span>stable_sort</span></span></a></div></div>
+</td>
+<td>  sorts a range of elements while preserving order between equal elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="sort.html" title="cpp/algorithm/sort"> <span class="t-lines"><span>sort</span></span></a></div></div>
+</td>
+<td>  sorts a range into ascending order <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/partial_sort.html" title="cpp/algorithm/ranges/partial sort"> <span class="t-lines"><span>ranges::partial_sort</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> sorts the first N elements of a range<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/gcc-mirror/gcc/blob/d9375e490072d1aae73a93949aa158fcd2a27018/libstdc%2B%2B-v3/include/bits/stl_algo.h#L1915</code></li><li id="source-2"><code>https://github.com/llvm-mirror/libcxx/blob/a12cb9d211019d99b5875b6d8034617cbc24c2cc/include/algorithm#L5025</code></li><li id="source-3"><code>https://en.wikipedia.org/wiki/Heap_(data_structure)#Applications</code></li><li id="source-4"><code>https://en.wikipedia.org/wiki/Heapsort</code></li><li id="source-5"><code>https://wg21.link/P0896R4</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/partial_sort&amp;oldid=170564</code></footer>
+</main>
+</body>
+</html>

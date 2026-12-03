@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>for loop</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>for</code> loop</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Conditionally executes a statement repeatedly, where the statement does not need to manage the loop condition.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>for (</b></code> <span class="t-spar">init-statement</span> <span class="t-spar">condition</span> ﻿<span class="t-mark">(optional)</span> <code><b>;</b></code> <span class="t-spar">expression</span> ﻿<span class="t-mark">(optional)</span> <code><b>)</b></code> <span class="t-spar">statement</span>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">attr</span>
+</td>
+<td> -
+</td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> any number of <a href="attributes.html" title="cpp/language/attributes">attributes</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">init-statement</span>
+</td>
+<td> -
+</td>
+<td> one of
+<ul><li> an <a href="statements.html#Expression_statements" title="cpp/language/statements">expression statement</a> (which may be a null statement <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy4">;</span></span></span>)
+</li><li> a  <a href="declarations.html#Simple_declaration" title="cpp/language/declarations">simple declaration</a> (typically a declaration of a loop counter variable with initializer), it may declare arbitrary many variables<span class="t-rev-inl t-since-cxx17"><span> or <a href="structured_binding.html" title="cpp/language/structured binding">structured bindings</a></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> an <a href="type_alias.html" title="cpp/language/type alias">alias declaration</a>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<p>Note that any <span class="t-spar">init-statement</span> must end with a semicolon. This is why it is often described informally as an expression or a declaration followed by a semicolon.
+</p>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">condition</span>
+</td>
+<td> -
+</td>
+<td> a <a href="for.html#Condition">condition</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">expression</span>
+</td>
+<td> -
+</td>
+<td> an <a href="expressions.html" title="cpp/language/expressions">expression</a> (typically an expression that increments the loop counter)
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">statement</span>
+</td>
+<td> -
+</td>
+<td> a <a href="statements.html" title="cpp/language/statements">statement</a> (typically a compound statement)
+</td></tr></table>
+<h3><span class="mw-headline" id="Condition">Condition</span></h3>
+<p>A <span class="t-spar">condition</span> can either be an <a href="expressions.html" title="cpp/language/expressions">expression</a> or a <a href="declarations.html#Simple_declaration" title="cpp/language/declarations">simple declaration</a>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx26"><td>
+<ul><li> If it can be syntactically resolved as a <a href="structured_binding.html" title="cpp/language/structured binding">structured binding</a> declaration, it is interpreted as a structured binding declaration.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<ul><li> If it can be syntactically resolved as an expression, it is treated as an expression. Otherwise, it is treated as a declaration<span class="t-rev-inl t-since-cxx26"><span> that is not a structured binding declaration</span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span>.
+</li></ul>
+<p>When control reaches condition, the condition will yield a value, which is used to determine whether <span class="t-spar">statement</span> will be executed.
+</p>
+<h4><span class="mw-headline" id="Expression">Expression</span></h4>
+<p>If <span class="t-spar">condition</span> is an expression, the value it yields is the the value of the expression contextually converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>. If that conversion is ill-formed, the program is ill-formed.
+</p>
+<h4><span class="mw-headline" id="Declaration">Declaration</span></h4>
+<p>If <span class="t-spar">condition</span> is a simple declaration, the value it yields is the value of the decision variable (see below) contextually converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>. If that conversion is ill-formed, the program is ill-formed.
+</p>
+<h5><span class="mw-headline" id="Non-structured_binding_declaration">Non-structured binding declaration</span></h5>
+<p>The declaration has the following restrictions:
+</p>
+<ul><li> Syntactically conforms to the following form:
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx11"><td>
+<dl><dd><ul><li> <span class="t-spar">type-specifier-seq</span> <span class="t-spar">declarator</span> <code><b>=</b></code> <span class="t-spar">assignment-expression</span>
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<dl><dd><ul><li> <span class="t-spar">attribute-specifier-seq</span><span class="t-mark">(optional)</span> <span class="t-spar">decl-specifier-seq</span> <span class="t-spar">declarator</span> <span class="t-spar">brace-or-equal-initializer</span>
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<ul><li> The declarator cannot specify a <a href="function.html" title="cpp/language/function">function</a> or an <a href="array.html" title="cpp/language/array">array</a>.
+</li><li> The <span class="t-rev-inl t-until-cxx11"><span><a href="declarations.html#Specifiers" title="cpp/language/declarations">type specifier sequence</a></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><a href="declarations.html#Specifiers" title="cpp/language/declarations">declaration specifier sequence</a> can only contain type specifiers and <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span>, and it</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> cannot define a <a href="class.html" title="cpp/language/class">class</a> or <a href="enum.html" title="cpp/language/enum">enumeration</a>.
+</li></ul>
+<p>The decision variable of the declaration is the declared variable.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx26"><td>
+<h5> <span class="mw-headline" id="Structured_binding_declaration">Structured binding declaration</span></h5>
+<p>The declaration has the following restrictions:
+</p>
+<ul><li> The <span class="t-spar">expression</span> in its <a href="initialization.html" title="cpp/language/initialization">initializer</a> cannot be of an array type.
+</li><li> The <a href="declarations.html#Specifiers" title="cpp/language/declarations">declaration specifier sequence</a> can only contain type specifiers and <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span>.
+</li></ul>
+<p>The decision variable of the declaration is the invented variable <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> <a href="structured_binding.html" title="cpp/language/structured binding">introduced by the declaration</a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>A <span class="mw-geshi cpp source-cpp"><span class="kw1">for</span></span> statement equivalent to:
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>{</b></code><br>
+<dl><dd><span class="t-spar">init-statement</span><br>
+</dd><dd><code><b>while (</b></code> <span class="t-spar">condition</span> <code><b>)</b></code><br>
+</dd><dd><code><b>{</b></code><br>
+<dl><dd><span class="t-spar">statement</span><br>
+</dd><dd><span class="t-spar">expression</span> <code><b>;</b></code><br>
+</dd></dl>
+</dd><dd><code><b>}</b></code>
+</dd></dl>
+<p><code><b>}</b></code>
+</p>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>Except that
+</p>
+<ul><li> The scope of <span class="t-spar">init-statement</span> and the scope of <span class="t-spar">condition</span> are the same.
+</li><li> The scope of <span class="t-spar">statement</span> and the scope of <span class="t-spar">expression</span> are disjoint and nested within the scope of <span class="t-spar">init-statement</span> and <span class="t-spar">condition</span>.
+</li><li> Executing a <a href="continue.html" title="cpp/language/continue"><span class="mw-geshi cpp source-cpp"><span class="kw1">continue</span></span> statement</a> in <span class="t-spar">statement</span> will evaluate <span class="t-spar">expression</span>.
+</li><li> Empty <span class="t-spar">condition</span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li></ul>
+<p>If the loop needs to be terminated within <span class="t-spar">statement</span>, a <a href="break.html" title="cpp/language/break"><span class="mw-geshi cpp source-cpp"><span class="kw1">break</span></span> statement</a> can be used as terminating statement.
+</p><p>If the current iteration needs to be terminated within <span class="t-spar">statement</span>, a <a href="continue.html" title="cpp/language/continue"><span class="mw-geshi cpp source-cpp"><span class="kw1">continue</span></span> statement</a> can be used as shortcut.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>As is the case with <a href="while.html" title="cpp/language/while"><code>while</code></a> loop, if <span class="t-spar">statement</span> is not a compound statement, the scope of variables declared in it is limited to the loop body as if it was a compound statement.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;;</span><span class="br0">)</span>
+    <span class="kw4">int</span> n<span class="sy4">;</span>
+<span class="co1">// n goes out of scope</span></pre></div></div>
+<p>As part of the C++ <a href="multithread.html#Progress_guarantee" title="cpp/language/multithread">forward progress guarantee</a>, the behavior is <a href="ub.html" title="cpp/language/ub">undefined</a> if a loop<span class="t-rev-inl t-since-cxx26"><span> that is not a <a href="multithread.html#Trivial_infinite_loops" title="cpp/language/multithread">trivial infinite loop</a></span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span> without <a href="as_if.html" title="cpp/language/as if">observable behavior</a> does not terminate. Compilers are permitted to remove such loops.
+</p><p>While in C names declared in the scope of <span class="t-spar">init-statement</span> and <span class="t-spar">condition</span> can be shadowed in the scope of <span class="t-spar">statement</span>, it is forbidden in C++:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;;</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">long</span> i <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>   <span class="co1">// valid C, invalid C++</span>
+    <span class="co1">// ...</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/for.html" title="cpp/keyword/for"><tt>for</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"1) typical loop with a single statement as the body:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> <span class="nu0">10</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span> <span class="st0">"2) init-statement can declare multiple names, as<span class="es1">\n</span>"</span>
+                 <span class="st0">"long as they can use the same decl-specifier-seq:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span>, <span class="sy2">*</span>p <span class="sy1">=</span> <span class="sy3">&amp;</span>i<span class="sy4">;</span> i <span class="sy1">&lt;</span> <span class="nu0">9</span><span class="sy4">;</span> i <span class="sy2">+</span><span class="sy1">=</span> <span class="nu0">2</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">':'</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>p <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span> <span class="st0">"3) condition may be a declaration:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw4">char</span> cstr<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"Hello"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="kw4">char</span> c <span class="sy1">=</span> cstr<span class="br0">[</span>n<span class="br0">]</span><span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span> <span class="st0">"4) init-statement can use the auto type specifier:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">3</span>, <span class="nu0">1</span>, <span class="nu0">4</span>, <span class="nu0">1</span>, <span class="nu0">5</span>, <span class="nu0">9</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> iter <span class="sy1">=</span> v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> iter <span class="sy3">!</span><span class="sy1">=</span> v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>iter<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>iter <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span> <span class="st0">"5) init-statement can be an expression:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Loop start<span class="es1">\n</span>"</span><span class="sy4">;</span>
+         <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Loop test<span class="es1">\n</span>"</span><span class="sy4">;</span>
+         <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Iteration "</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">++</span>n <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>n <span class="sy1">&gt;</span> <span class="nu0">1</span><span class="br0">)</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"6) constructors and destructors of objects created<span class="es1">\n</span>"</span>
+                 <span class="st0">"in the loop's body are called per each iteration:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">struct</span> S
+    <span class="br0">{</span>
+        S<span class="br0">(</span><span class="kw4">int</span> x, <span class="kw4">int</span> y<span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"S::S("</span> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> y <span class="sy1">&lt;&lt;</span> <span class="st0">"); "</span><span class="sy4">;</span> <span class="br0">}</span>
+        ~S<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"S::~S()<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span>, j<span class="br0">{</span><span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> j<span class="sy4">;</span> <span class="sy2">++</span>i, <span class="sy2">--</span>j<span class="br0">)</span>
+        S s<span class="br0">{</span>i, j<span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"7) init-statement can use structured bindings:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw4">long</span> arr<span class="br0">[</span><span class="br0">]</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">3</span>, <span class="nu0">7</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> <span class="br0">[</span>i, j, k<span class="br0">]</span> <span class="sy1">=</span> arr<span class="sy4">;</span> i <span class="sy2">+</span> j <span class="sy1">&lt;</span> k<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy2">+</span> j <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1) typical loop with a single statement as the body:
+0 1 2 3 4 5 6 7 8 9
+
+2) init-statement can declare multiple names, as
+long as they can use the same decl-specifier-seq:
+0:0 2:2 4:4 6:6 8:8
+
+3) condition may be a declaration:
+Hello
+
+4) init-statement can use the auto type specifier:
+3 1 4 1 5 9
+
+5) init-statement can be an expression:
+Loop start
+Loop test
+Iteration 1
+Loop test
+Iteration 2
+Loop test
+
+6) constructors and destructors of objects created
+in the loop's body are called per each iteration:
+S::S(0, 5); S::~S()
+S::S(1, 4); S::~S()
+S::S(2, 3); S::~S()
+
+7) init-statement can use structured bindings:
+4 5 6</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <a href="range-for.html" title="cpp/language/range-for"> range-<code>for</code> loop</a><span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td>  executes loop over range</td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/for.html" title="c/language/for">C documentation</a></span> for <span class="t-dsc-see-tt"><span>for</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/for&amp;oldid=173814</code></footer>
+</main>
+</body>
+</html>

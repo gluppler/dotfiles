@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: AssociativeContainer</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AssociativeContainer</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>An <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AssociativeContainer</span></strong> is an ordered <a href="Container.html" title="cpp/named req/Container"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span></a> that provides fast lookup of objects based on keys.
+</p><p>An associative container supports <i>unique keys</i> if it may contain at most one element for each key. Otherwise, it supports <i>equivalent keys</i>.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Legend"> Legend </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td> <code>X</code>
+</td>
+<td> An associative container class
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>T</code>
+</td>
+<td> The element type of <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>A</code>
+</td>
+<td> The allocator type of <code>X</code>: <code>X::allocator_type</code> if it exists, otherwise <span class="mw-geshi cpp source-cpp"><a href="../memory/allocator.html"><span class="kw704">std::<span class="me2">allocator</span></span></a><span class="sy1">&lt;</span>X<span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td>
+<td> A value of type <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">a2</span></span>
+</td>
+<td> A value of a type <code>Y</code> whose <a href="../container/node_handle.html" title="cpp/container/node handle">node handles</a> are compatible with <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</td>
+<td> A value of type <code>X</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> X</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">u</span></span>
+</td>
+<td> A name of a variable beging declared
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">a_uniq</span></span>
+</td>
+<td> A value of type <code>X</code> when <code>X</code> supports unique keys
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq</span></span>
+</td>
+<td> A value of type <code>X</code> when <code>X</code> supports equivalent keys
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran</span></span>
+</td>
+<td> A value of type <code>X</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> X</span> when type <code>X::key_compare::is_transparent</code> exists
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span>
+</td>
+<td> The <a href="InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span>s</a> referring to elements implicitly convertible to <code>X::value_type</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span><code>)</code></span>
+</td>
+<td> A valid range
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span><br><span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td>
+<td> A value of a type <code>R</code> that models <a href="../ranges/to.html#container_compatible_range" title="cpp/ranges/to"><tt><i>container-compatible-range</i></tt></a><code>&lt;value_type&gt;</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>
+</td>
+<td> A valid constant iterator to <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span>
+</td>
+<td> A valid dereferenceable constant iterator to <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>
+</td>
+<td> A valid dereferenceable iterator to <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">q1</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">q2</span></span>
+</td>
+<td> A valid range of const iterators in <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">il</span></span>
+</td>
+<td> An object of type <span class="mw-geshi cpp source-cpp"><a href="../utility/initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>X<span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>
+</td>
+<td> A value of type <code>X::value_type</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">k</span></span>
+</td>
+<td> A value of type <code>X::key_type</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span>
+</td>
+<td> A value of type <code>X::key_compare</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> X<span class="sy4">::</span><span class="me2">key_compare</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">kl</span></span>
+</td>
+<td> A value such that <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is partitioned with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">c<span class="br0">(</span>x, kl<span class="br0">)</span></span></span>, with <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> the key value of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> in <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">ku</span></span>
+</td>
+<td> A value such that <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is partitioned with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>ku, x<span class="br0">)</span></span></span>, with <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> the key value of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> in <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">ke</span></span>
+</td>
+<td> A value such that <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is partitioned with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">c<span class="br0">(</span>x, ke<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>ke, x<span class="br0">)</span></span></span>, with <span class="t-c"><span class="mw-geshi cpp source-cpp">c<span class="br0">(</span>x, ke<span class="br0">)</span></span></span> implying <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>ke, x<span class="br0">)</span></span></span> and with <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> the key value of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> in <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">kx</span></span><br><span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td>
+<td> A value such that:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is partitioned with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">c<span class="br0">(</span>x, kx<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>kx, x<span class="br0">)</span></span></span>, with <span class="t-c"><span class="mw-geshi cpp source-cpp">c<span class="br0">(</span>x, kx<span class="br0">)</span></span></span> implying <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>kx, x<span class="br0">)</span></span></span> and with <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> the key value of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> in <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">kx</span></span> is not convertible to either <code>X::iterator</code> or <code>X::const_iterator</code>
+</li></ul>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">m</span></span>
+</td>
+<td> An allocator of a type convertible to <code>A</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span>
+</td>
+<td> A non-const rvalue of type <code>X::node_type</code>
+</td></tr>
+
+</table>
+<p>The type <code>X</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AssociativeContainer</span> if
+</p>
+<ul><li> The type <code>X</code> satisfies <span class="t-rev-inl t-until-cxx11"><span><a href="Container.html" title="cpp/named req/Container"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span></a></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><a href="AllocatorAwareContainer.html" title="cpp/named req/AllocatorAwareContainer"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span></a></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>,
+</li><li> Is parameterized on <code>Key</code> and an ordering relation <code>Compare</code> that induces a <a href="Compare.html" title="cpp/named req/Compare">strict weak ordering</a> on elements of <code>Key</code>, and
+<ul><li> In addition, <span class="t-lc"><a href="../container/map.html" title="cpp/container/map">std::map</a></span> and <span class="t-lc"><a href="../container/multimap.html" title="cpp/container/multimap">std::multimap</a></span> associate an arbitrary <i>mapped type</i> <code>T</code> with the <code>Key</code>.
+</li><li> The object of type <code>Compare</code> is called the <i>comparison object</i> of a container of type <code>X</code>.
+</li></ul>
+</li><li> The following expressions must be valid and have their specified effects for all associative containers:
+</li></ul>
+<h4><span class="mw-headline" id="Types">Types</span></h4>
+<table class="wikitable">
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Requirements
+</th></tr>
+<tr>
+<td><code>key_type</code>
+</td>
+<td><code>Key</code>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><code>mapped_type</code>
+</td>
+<td><code>T</code> (for <span class="t-lc"><a href="../container/map.html" title="cpp/container/map">std::map</a></span> and <span class="t-lc"><a href="../container/multimap.html" title="cpp/container/multimap">std::multimap</a></span> only)
+</td>
+<td>
+</td></tr>
+<tr>
+<td><code>value_type</code>
+</td>
+<td>
+<ul><li><code>Key</code> (for <span class="t-lc"><a href="../container/set.html" title="cpp/container/set">std::set</a></span> and <span class="t-lc"><a href="../container/multiset.html" title="cpp/container/multiset">std::multiset</a></span> only)
+</li><li> <span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> Key, T<span class="sy1">&gt;</span></span>(for <span class="t-lc"><a href="../container/map.html" title="cpp/container/map">std::map</a></span> and <span class="t-lc"><a href="../container/multimap.html" title="cpp/container/multimap">std::multimap</a></span> only)
+</li></ul>
+</td>
+<td><a href="Erasable.html" title="cpp/named req/Erasable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Erasable</span></a> from <code>X</code>
+</td></tr>
+<tr>
+<td><code>key_compare</code>
+</td>
+<td><code>Compare</code>
+</td>
+<td><a href="CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>
+</td></tr>
+<tr>
+<td><code>value_compare</code>
+</td>
+<td>
+<ul><li> same as <code>key_compare</code> (for <span class="t-lc"><a href="../container/set.html" title="cpp/container/set">std::set</a></span> and <span class="t-lc"><a href="../container/multiset.html" title="cpp/container/multiset">std::multiset</a></span>)
+</li><li> an ordering relation on pairs induced by the first component (i.e. <code>Key</code>) (for <span class="t-lc"><a href="../container/map.html" title="cpp/container/map">std::map</a></span> and <span class="t-lc"><a href="../container/multimap.html" title="cpp/container/multimap">std::multimap</a></span>)
+</li></ul>
+</td>
+<td><a href="BinaryPredicate.html" title="cpp/named req/BinaryPredicate"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BinaryPredicate</span></a>
+</td></tr>
+<tr>
+<td><code>node_type</code>
+</td>
+<td>A specialization of the <a href="../container/node_handle.html" title="cpp/container/node handle">node-handle class template</a>, such that the public nested types are the same types as the corresponding types in <code>X</code>.
+</td>
+<td>
+</td></tr></table>
+<h4><span class="mw-headline" id="Member_functions_and_operators">Member functions and operators</span></h4>
+<div style="max-width: 100%; max-height: 90vh; overflow: scroll;">
+<table class="wikitable" style="font-size:0.9em">
+<tr>
+<th>Expression</th>
+<th>Result</th>
+<th>Preconditions</th>
+<th>Effects</th>
+<th>Returns</th>
+<th>Complexity
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>c<span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>Constructs an empty container. Uses a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> as a comparison object
+</td>
+<td>
+</td>
+<td>Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X u <span class="sy1">=</span> X<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span><br><span class="t-c"><span class="mw-geshi cpp source-cpp">X u<span class="sy4">;</span></span></span>
+</td>
+<td>
+</td>
+<td><code>key_compare</code> meets the <a href="DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a> requirements
+</td>
+<td>Constructs an empty container. Uses <span class="t-c"><span class="mw-geshi cpp source-cpp">Compare<span class="br0">(</span><span class="br0">)</span></span></span> as a comparison object
+</td>
+<td>
+</td>
+<td>Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>i, j, c<span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td><code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i</span></span>
+</td>
+<td>Constructs an empty container and inserts elements from the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span><code>)</code></span> into it; uses <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> as a comparison object
+</td>
+<td>
+</td>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">N·log<span class="br0">(</span>N<span class="br0">)</span></span></span> in general, where <code>N</code> has the value <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>i, j<span class="br0">)</span></span></span>; linear if <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span><code>)</code></span> is sorted with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">value_comp<span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>i, j<span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td><code>key_compare</code> meets the <a href="DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a> requirements. <code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i</span></span>
+</td>
+<td>Constructs an empty container and inserts elements from the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span><code>)</code></span> into it; uses <span class="t-c"><span class="mw-geshi cpp source-cpp">Compare<span class="br0">(</span><span class="br0">)</span></span></span> as a comparison object
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>from_range, rg, c<span class="br0">)</span></span></span><br><span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td>
+<td>
+</td>
+<td><code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><a href="../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>rg<span class="br0">)</span></span></span>
+</td>
+<td>Constructs an empty container and inserts each element from <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> into it. Uses <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> as the comparison object
+</td>
+<td>
+</td>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">N·log<span class="br0">(</span>N<span class="br0">)</span></span></span> in general, where <code>N</code> has the value <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/ranges/distance.html"><span class="kw3160">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>rg<span class="br0">)</span></span></span>; linear if <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> is sorted with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">value_comp<span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>from_range, rg<span class="br0">)</span></span></span><br><span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td>
+<td>
+</td>
+<td><code>key_compare</code> meets the <a href="DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a> requirements. <code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><a href="../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>rg<span class="br0">)</span></span></span>
+</td>
+<td>Constructs an empty container and inserts each element from <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> into it. Uses <span class="t-c"><span class="mw-geshi cpp source-cpp">Compare<span class="br0">(</span><span class="br0">)</span></span></span> as the comparison object
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>il, c<span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, il.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, c<span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>il<span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="br0">(</span>il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, il.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">=</span> il</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X<span class="sy3">&amp;</span></span></span>
+</td>
+<td><code>value_type</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>X</code> and <a href="CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>
+</td>
+<td>Assigns the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">il.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span><code>)</code></span> into <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>. All existing elements of <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> are either assigned to or destroyed
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">N·log<span class="br0">(</span>N<span class="br0">)</span></span></span> in general, where <code>N</code> has the value <span class="t-c"><span class="mw-geshi cpp source-cpp">il.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span></span></span>; linear if <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">il.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span><code>)</code></span> is sorted with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">value_comp<span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">key_comp</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>X::key_compare</code>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>The comparison object out of which <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> was constructed
+</td>
+<td>Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">value_comp</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>X::value_compare</code>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>An object of <code>value_compare</code> constructed out of the comparison object
+</td>
+<td>Constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_uniq.<span class="me1">emplace</span><span class="br0">(</span>args<span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span></span><br><span class="mw-geshi cpp source-cpp">  iterator,</span><br><span class="mw-geshi cpp source-cpp">  <span class="kw4">bool</span><span class="sy1">&gt;</span></span></span>
+</td>
+<td><code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp">args</span></span>
+</td>
+<td>Inserts a <code>value_type</code> object <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span> if and only if there is no element in the container with key equivalent to the key of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>
+</td>
+<td>The <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> component of the returned pair is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if and only if the insertion takes place, and the iterator component of the pair points to the element with key equivalent to the key of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq.<span class="me1">emplace</span><span class="br0">(</span>args<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td><code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp">args</span></span>
+</td>
+<td>Inserts a <code>value_type</code> object <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>. If a range containing elements equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> exists in <span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is inserted at the end of that range
+</td>
+<td>An iterator pointing to the newly inserted element
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">emplace_hint</span><span class="br0">(</span>p, args<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td>
+</td>
+<td>Equivalent to
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">emplace</span><span class="br0">(</span></span><br><span class="mw-geshi cpp source-cpp">  <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span></span></span>,
+except that the element is inserted as close as possible to the position just prior to <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>
+</p>
+</td>
+<td>An iterator pointing to the element with the key equivalent to the newly inserted element
+</td>
+<td>Logarithmic in general, but amortized constant if the element is inserted right before <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_uniq.<span class="me1">insert</span><span class="br0">(</span>t<span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span></span><br><span class="mw-geshi cpp source-cpp">  iterator,</span><br><span class="mw-geshi cpp source-cpp">  <span class="kw4">bool</span><span class="sy1">&gt;</span></span></span>
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is a non-const rvalue, <code>value_type</code> is <a href="MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a> into <code>X</code>; otherwise, <code>value_type</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>X</code>
+</td>
+<td>Inserts <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> if and only if there is no element in the container with key equivalent to the key of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>
+</td>
+<td>The <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> component of the returned pair is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if and only if the insertion takes place, and the <code>iterator</code> component of the pair points to the element with key equivalent to the key of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq.<span class="me1">insert</span><span class="br0">(</span>t<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is a non-const rvalue, <code>value_type</code> is <a href="MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a> into <code>X</code>; otherwise, <code>value_type</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>X</code>
+</td>
+<td>Inserts <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> and returns the iterator pointing to the newly inserted element. If a range containing elements equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> exists in <span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is inserted at the end of that range
+</td>
+<td>
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">insert</span><span class="br0">(</span>p, t<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is a non-const rvalue, <code>value_type</code> is <a href="MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a> into <code>X</code>; otherwise, <code>value_type</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>X</code>
+</td>
+<td>Inserts <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> if and only if there is no element with key equivalent to the key of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> in containers with unique keys; always inserts <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> in containers with equivalent keys. <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is inserted as close as possible to the position just prior to <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>
+</td>
+<td>An iterator pointing to the element with key equivalent to the key of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>
+</td>
+<td>Logarithmic in general, but amortized constant if <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> is inserted right before <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">insert</span><span class="br0">(</span>i, j<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td><code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i</span></span>. Neither <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> nor <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> are iterators into <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td>
+<td>Inserts each element from the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span><code>)</code></span> if and only if there is no element with key equivalent to the key of that element in containers with unique keys; always inserts that element in containers with equivalent keys
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">N·log<span class="br0">(</span>a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> N<span class="br0">)</span></span></span>, where <code>N</code> has the value <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>i, j<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">insert_range</span><span class="br0">(</span>rg<span class="br0">)</span></span></span><br><span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td><code>value_type</code> is <a href="EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>X</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><a href="../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>rg<span class="br0">)</span></span></span>. <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> do not overlap
+</td>
+<td>Inserts each element from <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> if and only if there is no element with key equivalent to the key of that element in containers with unique keys; always inserts that element in containers with equivalent keys
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">N·log<span class="br0">(</span>a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> N<span class="br0">)</span></span></span>, where <code>N</code> has the value <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/ranges/distance.html"><span class="kw3160">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>rg<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">insert</span><span class="br0">(</span>il<span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">insert</span><span class="br0">(</span>il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, il.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_uniq.<span class="me1">insert</span><span class="br0">(</span>nh<span class="br0">)</span></span></span>
+</td>
+<td><code>insert_return_type</code>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty or
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">a_uniq.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span><br><span class="mw-geshi cpp source-cpp">nh.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span>
+is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</p>
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty, has no effect. Otherwise, inserts the element owned by <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> if and only if there is no element in the container with a key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nh.<span class="me1">key</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty, <code>inserted</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, <code>position</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp">end<span class="br0">(</span><span class="br0">)</span></span></span>, and <code>node</code> is empty. Otherwise if the insertion took place, <code>inserted</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, <code>position</code> points to the inserted element, and <code>node</code> is empty; if the insertion failed, <code>inserted</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, <code>node</code> has the previous value of <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span>, and <code>position</code> points to an element with a key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nh.<span class="me1">key</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq.<span class="me1">insert</span><span class="br0">(</span>nh<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty or
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span><br><span class="mw-geshi cpp source-cpp">nh.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span>
+is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</p>
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty, has no effect and returns <span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>. Otherwise, inserts the element owned by <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> and returns an iterator pointing to the newly inserted element. If a range containing elements with keys equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nh.<span class="me1">key</span><span class="br0">(</span><span class="br0">)</span></span></span> exists in <span class="t-c"><span class="mw-geshi cpp source-cpp">a_eq</span></span>, the element is inserted at the end of that range. Ensures: <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty
+</td>
+<td>
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">insert</span><span class="br0">(</span>p, nh<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty or
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span><br><span class="mw-geshi cpp source-cpp">nh.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span>
+is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</p>
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty, has no effect and returns <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>. Otherwise, inserts the element owned by <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> if and only if there is no element with key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nh.<span class="me1">key</span><span class="br0">(</span><span class="br0">)</span></span></span> in containers with unique keys; always inserts the element owned by <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> in containers with equivalent keys. The element is inserted as close as possible to the position just prior to <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>. Ensures: <span class="t-c"><span class="mw-geshi cpp source-cpp">nh</span></span> is empty if insertion succeeds, unchanged if insertion fails
+</td>
+<td>An iterator pointing to the element with key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nh.<span class="me1">key</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td>Logarithmic in general, but amortized constant if the element is inserted right before <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">extract</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><code>node_type</code>
+</td>
+<td>
+</td>
+<td>Removes the first element in the container with key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">k</span></span>
+</td>
+<td>A <code>node_type</code> owning the element if found, otherwise an empty <code>node_type</code>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">log<span class="br0">(</span>a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">extract</span><span class="br0">(</span>kx<span class="br0">)</span></span></span><br><span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td>
+<td><code>node_type</code>
+</td>
+<td>
+</td>
+<td>Removes the first element in the container with key <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>r, kx<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span>c<span class="br0">(</span>kx, r<span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td>
+<td>A <code>node_type</code> owning the element if found, otherwise an empty <code>node_type</code>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">log<span class="br0">(</span>a_tran.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">extract</span><span class="br0">(</span>q<span class="br0">)</span></span></span>
+</td>
+<td><code>node_type</code>
+</td>
+<td>
+</td>
+<td>Removes the element pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span>
+</td>
+<td>A <code>node_type</code> owning that element
+</td>
+<td>Amortized constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">merge</span><span class="br0">(</span>a2<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span><br><span class="mw-geshi cpp source-cpp">a2.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td>Attempts to extract each element in <span class="t-c"><span class="mw-geshi cpp source-cpp">a2</span></span> and insert it into <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> using the comparison object of <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>. In containers with unique keys, if there is an element in <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> with key equivalent to the key of an element from <span class="t-c"><span class="mw-geshi cpp source-cpp">a2</span></span>, then that element is not extracted from <span class="t-c"><span class="mw-geshi cpp source-cpp">a2</span></span>. Ensures: Pointers and references to the transferred elements of <span class="t-c"><span class="mw-geshi cpp source-cpp">a2</span></span> refer to those same elements but as members of <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>. Iterators referring to the transferred elements will continue to refer to their elements, but they now behave as iterators into <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, not into <span class="t-c"><span class="mw-geshi cpp source-cpp">a2</span></span>. Throws: Nothing unless the comparison object throws
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">N·log<span class="br0">(</span>a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> N<span class="br0">)</span></span></span>, where <code>N</code> has the value <span class="t-c"><span class="mw-geshi cpp source-cpp">a2.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">erase</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><code>size_type</code>
+</td>
+<td>
+</td>
+<td>Erases all elements in the container with key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">k</span></span>
+</td>
+<td>The number of erased elements
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">log<span class="br0">(</span>a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy2">+</span> a.<span class="me1">count</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">erase</span><span class="br0">(</span>kx<span class="br0">)</span></span></span><br><span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td>
+<td><code>size_type</code>
+</td>
+<td>
+</td>
+<td>Erases all elements in the container with key <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>r, kx<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span>c<span class="br0">(</span>kx, r<span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td>
+<td>The number of erased elements
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">log<span class="br0">(</span>a_tran.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy2">+</span> a_tran.<span class="me1">count</span><span class="br0">(</span>kx<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">erase</span><span class="br0">(</span>q<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td>
+</td>
+<td>Erases the element pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span>
+</td>
+<td>An iterator pointing to the element immediately following <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span> prior to the element being erased. If no such element exists, returns <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td>Amortized constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">erase</span><span class="br0">(</span>r<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td>
+</td>
+<td>Erases the element pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>
+</td>
+<td>An iterator pointing to the element immediately following <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> prior to the element being erased. If no such element exists, returns <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td>Amortized constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">erase</span><span class="br0">(</span>q1, q2<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>
+</td>
+<td>
+</td>
+<td>Erases all the elements in the range<br><span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">q1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">q2</span></span><code>)</code></span>
+</td>
+<td>An iterator pointing to the element pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">q2</span></span> prior to any elements being erased. If no such element exists, <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span> is returned
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">log<span class="br0">(</span>a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy2">+</span> N</span></span>, where <code>N</code> has the value <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>q1, q2<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">erase</span><span class="br0">(</span>a.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, a.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>. Ensures: <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td>
+<td>
+</td>
+<td>Linear in <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">find</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>; <code>const_iterator</code> for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>An iterator pointing to an element with the key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">k</span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span> if such an element is not found
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">find</span><span class="br0">(</span>ke<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>; <code>const_iterator</code> for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran</span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>An iterator pointing to an element with key <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> such that
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>r, ke<span class="br0">)</span> <span class="sy3">&amp;&amp;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>ke, r<span class="br0">)</span></span></span>
+is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span> if such an element is not found
+</p>
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">count</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><code>size_type</code>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>The number of elements with key equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">k</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">log<span class="br0">(</span>b.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy2">+</span> b.<span class="me1">count</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">count</span><span class="br0">(</span>ke<span class="br0">)</span></span></span>
+</td>
+<td><code>size_type</code>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>The number of elements with key <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> such that
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>r, ke<span class="br0">)</span> <span class="sy3">&amp;&amp;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>ke, r<span class="br0">)</span></span></span>
+</p>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">log<span class="br0">(</span>a_tran.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span><br><span class="mw-geshi cpp source-cpp"><span class="sy2">+</span> a_tran.<span class="me1">count</span><span class="br0">(</span>ke<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">contains</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> b.<span class="me1">find</span><span class="br0">(</span>k<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> b.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">contains</span><span class="br0">(</span>ke<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td>
+<td>
+</td>
+<td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span><br><span class="mw-geshi cpp source-cpp">  a_tran.<span class="me1">find</span><span class="br0">(</span>ke<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span></span><br><span class="mw-geshi cpp source-cpp">  a_tran.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</p>
+</td>
+<td>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">lower_bound</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>; <code>const_iterator</code> for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>An iterator pointing to the first element with key not less than <span class="t-c"><span class="mw-geshi cpp source-cpp">k</span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span> if such an element is not found
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">lower_bound</span><span class="br0">(</span>kl<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>; <code>const_iterator</code> for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran</span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>An iterator pointing to the first element with key <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>c<span class="br0">(</span>r, kl<span class="br0">)</span></span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span> if such an element is not found
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">upper_bound</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>; <code>const_iterator</code> for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>An iterator pointing to the first element with key greater than <span class="t-c"><span class="mw-geshi cpp source-cpp">k</span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span> if such an element is not found
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">upper_bound</span><span class="br0">(</span>ku<span class="br0">)</span></span></span>
+</td>
+<td><code>iterator</code>; <code>const_iterator</code> for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran</span></span>
+</td>
+<td>
+</td>
+<td>
+</td>
+<td>An iterator pointing to the first element with key <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">c<span class="br0">(</span>ku, r<span class="br0">)</span></span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span> if such an element is not found
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">equal_range</span><span class="br0">(</span>k<span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span></span><br><span class="mw-geshi cpp source-cpp">  iterator,</span><br><span class="mw-geshi cpp source-cpp">  iterator<span class="sy1">&gt;</span></span></span>;
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span></span><br><span class="mw-geshi cpp source-cpp">  const_iterator,</span><br><span class="mw-geshi cpp source-cpp">  const_iterator<span class="sy1">&gt;</span></span></span>
+for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</p>
+</td>
+<td>
+</td>
+<td>Equivalent to:
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span><br><span class="mw-geshi cpp source-cpp">  <a href="../utility/pair/make_pair.html"><span class="kw1105">std::<span class="me2">make_pair</span></span></a><span class="br0">(</span></span><br><span class="mw-geshi cpp source-cpp">    b.<span class="me1">lower_bound</span><span class="br0">(</span>k<span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">    b.<span class="me1">upper_bound</span><span class="br0">(</span>k<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</p>
+</td>
+<td>
+</td>
+<td>Logarithmic
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran.<span class="me1">equal_range</span><span class="br0">(</span>ke<span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span></span><br><span class="mw-geshi cpp source-cpp">  iterator,</span><br><span class="mw-geshi cpp source-cpp">  iterator<span class="sy1">&gt;</span></span></span>;
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span></span><br><span class="mw-geshi cpp source-cpp">  const_iterator,</span><br><span class="mw-geshi cpp source-cpp">  const_iterator<span class="sy1">&gt;</span></span></span>
+for constant <span class="t-c"><span class="mw-geshi cpp source-cpp">a_tran</span></span>
+</p>
+</td>
+<td>
+</td>
+<td>Equivalent to:
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span><br><span class="mw-geshi cpp source-cpp">  <a href="../utility/pair/make_pair.html"><span class="kw1105">std::<span class="me2">make_pair</span></span></a><span class="br0">(</span></span><br><span class="mw-geshi cpp source-cpp">    a_tran.<span class="me1">lower_bound</span><span class="br0">(</span>ke<span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">    a_tran.<span class="me1">upper_bound</span><span class="br0">(</span>ke<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</p>
+</td>
+<td>
+</td>
+<td>Logarithmic
+</td></tr>
+</table>
+</div>
+<h4><span class="mw-headline" id="Iterators">Iterators</span></h4>
+<p>Iterators of associative containers satisfy the requirements of <a href="BidirectionalIterator.html" title="cpp/named req/BidirectionalIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></a>.
+</p><p>For associative containers where <code>value_type</code> is the same as <code>key_type</code>, both <code>iterator</code> and <code>const_iterator</code> are constant iterators. It is unspecified whether or not <code>iterator</code> and <code>const_iterator</code> are the same type.
+</p><p>Iterators of associative containers iterate through the containers in the non-descending order of keys where non-descending is defined by the comparison that was used to construct the containers. That is, given
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, an associative container
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span>, dereferenceable iterators to <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>.
+</li></ul>
+<p>If the distance from <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> is positive, then <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">value_comp</span><span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="sy2">*</span>j, <span class="sy2">*</span>i<span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span></span></span>. Additionally, if <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is an associative container with unique keys, the stronger condition <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">value_comp</span><span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="sy2">*</span>i, <span class="sy2">*</span>j<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="kw2">false</span></span></span> holds.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: Finish requirements. </td></tr></table>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library containers satisfy the <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AssociativeContainer</span> requirements:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/set.html" title="cpp/container/set"> <span class="t-lines"><span>set</span></span></a></div></div>
+</td>
+<td>  collection of unique keys, sorted by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/multiset.html" title="cpp/container/multiset"> <span class="t-lines"><span>multiset</span></span></a></div></div>
+</td>
+<td>  collection of keys, sorted by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/map.html" title="cpp/container/map"> <span class="t-lines"><span>map</span></span></a></div></div>
+</td>
+<td>  collection of key-value pairs, sorted by keys, keys are unique <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/multimap.html" title="cpp/container/multimap"> <span class="t-lines"><span>multimap</span></span></a></div></div>
+</td>
+<td>  collection of key-value pairs, sorted by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 354</a>
+</td>
+<td>C++98
+</td>
+<td><code>lower_bound</code> and <code>upper_bound</code> did not<br>return the end iterator if no element is found
+</td>
+<td>they return the end<br>iterator in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 589</a>
+</td>
+<td>C++98
+</td>
+<td>the elements that <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> refer<br>to had the type <code>X::value_type</code>
+</td>
+<td>the elements are implicitly<br>convertible to <code>X::value_type</code>
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue354</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue589</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/AssociativeContainer&amp;oldid=177963</code></footer>
+</main>
+</body>
+</html>

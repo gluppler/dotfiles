@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>cmd/internal/obj/riscv</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>cmd/internal/obj/riscv</h1>
+<details><summary>Declarations</summary><ul class="toc"><li><a href="#NEED_RELOC">NEED_RELOC</a></li><li><a href="#Anames">Anames</a></li><li><a href="#CSRs">CSRs</a></li><li><a href="#LinkRISCV64">LinkRISCV64</a></li><li><a href="#RISCV64DWARFRegisters">RISCV64DWARFRegisters</a></li><li><a href="#EncodeBImmediate">EncodeBImmediate</a></li><li><a href="#EncodeCBImmediate">EncodeCBImmediate</a></li><li><a href="#EncodeCJImmediate">EncodeCJImmediate</a></li><li><a href="#EncodeIImmediate">EncodeIImmediate</a></li><li><a href="#EncodeJImmediate">EncodeJImmediate</a></li><li><a href="#EncodeSImmediate">EncodeSImmediate</a></li><li><a href="#EncodeUImmediate">EncodeUImmediate</a></li><li><a href="#EncodeVectorType">EncodeVectorType</a></li><li><a href="#InvertBranch">InvertBranch</a></li><li><a href="#ParseSuffix">ParseSuffix</a></li><li><a href="#RegName">RegName</a></li><li><a href="#Split32BitImmediate">Split32BitImmediate</a></li><li><a href="#SpecialOperand">SpecialOperand</a></li><li><a href="#SpecialOperand.String">SpecialOperand.String</a></li></ul></details><pre>package riscv // import &quot;cmd/internal/obj/riscv&quot;
+
+Package riscv implements the riscv64 assembler.
+
+# Register naming
+
+The integer registers are named X0 through to X31, however X4 must be accessed
+through its RISC-V ABI name, TP, and X27, which holds a pointer to the Go
+routine structure, must be referred to as g. Additionally, when building in
+shared mode, X3 is unavailable and must be accessed via its RISC-V ABI name, GP.
+
+The floating-point registers are named F0 through to F31.
+
+The vector registers are named V0 through to V31.
+
+Both integer and floating-point registers can be referred to by their RISC-V ABI
+names, e.g., A0 or FT0, with the exception that X27 cannot be referred to by its
+RISC-V ABI name, S11. It must be referred to as g.
+
+Some of the integer registers are used by the Go runtime and assembler - X26
+is the closure pointer, X27 points to the Go routine structure and X31 is a
+temporary register used by the Go assembler. Use of X31 should be avoided in
+hand written assembly code as its value could be altered by the instruction
+sequences emitted by the assembler.
+
+# Instruction naming
+
+Many RISC-V instructions contain one or more suffixes in their names. In the
+RISC-V ISA Manual these suffixes are separated from themselves and the name of
+the instruction mnemonic with a dot (&#x27;.&#x27;). In the Go assembler, the separators
+are omitted and the suffixes are written in upper case.
+
+Example:
+
+    FMVWX           &lt;=&gt;     fmv.w.x
+
+# Rounding modes
+
+The Go toolchain does not set the FCSR register and requires the desired
+rounding mode to be explicitly encoded within floating-point instructions.
+The syntax the Go assembler uses to specify the rounding modes differs from the
+syntax in the RISC-V specifications. In the RISC-V ISA Manual the rounding mode
+is given as an extra operand at the end of an assembly language instruction.
+In the Go assembler, the rounding modes are converted to uppercase and follow
+the instruction mnemonic from which they are separated with a dot (&#x27;.&#x27;).
+
+Example:
+
+    FCVTLUS.RNE F0, X5      &lt;=&gt;     fcvt.lu.s x5, f0, rne
+
+RTZ is assumed if the rounding mode is omitted.
+
+# RISC-V extensions
+
+By default the Go compiler targets the rva20u64 profile. This profile mandates
+all the general RISC-V instructions, allowing Go to use integer, multiplication,
+division, floating-point and atomic instructions without having to perform
+compile time or runtime checks to verify that their use is appropriate for the
+target hardware. All widely available riscv64 devices support at least rva20u64.
+The Go toolchain can be instructed to target later RISC-V profiles, including,
+rva22u64 and rva23u64, via the GORISCV64 environment variable. Instructions that
+are provided by newer profiles cannot typically be used in handwritten assembly
+code without compile time guards (or runtime checks) that ensure they are
+hardware supported.
+
+The file asm_riscv64.h defines macros for each RISC-V extension that is enabled
+by setting the GORISCV64 environment variable to a value other than rva20u64.
+For example, if GORISCV64=rva22u64 the macros hasZba, hasZbb and hasZbs will
+be defined. If GORISCV64=rva23u64 hasV will be defined in addition to hasZba,
+hasZbb and hasZbs. These macros can be used to determine whether it&#x27;s safe to
+use an instruction in hand-written assembly.
+
+It is not always necessary to include asm_riscv64.h and use #ifdefs in your
+code to safely take advantage of instructions present in the rva22u64 profile.
+In some cases the assembler can generate rva20u64 compatible code even when an
+rva22u64 instruction is used in an assembly source file. When GORISCV64=rva20u64
+the assembler will synthesize certain rva22u64 instructions, e.g., ANDN,
+using multiple rva20u64 instructions. Instructions such as ANDN can then be
+freely used in assembly code without checking to see whether the instruction
+is supported by the target profile. When building a source file containing the
+ANDN instruction with GORISCV64=rva22u64 the assembler will emit the Zbb ANDN
+instruction directly. When building the same source file with GORISCV64=rva20u64
+the assembler will emit multiple rva20u64 instructions to synthesize ANDN.
+
+The assembler will also use rva22u64 instructions to implement the zero and
+sign extension instructions, e.g., MOVB and MOVHU, when GORISCV64=rva22u64 or
+greater.
+
+The instructions not implemented in the default profile (rva20u64) that can be
+safely used in assembly code without compile time checks are:
+
+  - ANDN
+  - MAX
+  - MAXU
+  - MIN
+  - MINU
+  - MOVB
+  - MOVH
+  - MOVHU
+  - MOVWU
+  - ORN
+  - ROL
+  - ROLW
+  - ROR
+  - RORI
+  - RORIW
+  - RORW
+  - XNOR
+
+# Operand ordering
+
+The ordering used for instruction operands in the Go assembler differs from the
+ordering defined in the RISC-V ISA Manual.
+
+1. R-Type instructions
+
+R-Type instructions are written in the reverse order to that given in the RISC-V
+ISA Manual, with the register order being rs2, rs1, rd.
+
+Examples:
+
+    ADD X10, X11, X12       &lt;=&gt;     add x12, x11, x10
+    FADDD F10, F11, F12     &lt;=&gt;     fadd.d f12, f11, f10
+
+2. I-Type arithmetic instructions
+
+I-Type arithmetic instructions (not loads, fences, ebreak, ecall) use the same
+ordering as the R-Type instructions, typically, imm12, rs1, rd.
+
+Examples:
+
+    ADDI $1, X11, X12       &lt;=&gt;     add x12, x11, 1
+    SLTI $1, X11, X12       &lt;=&gt;     slti x12, x11, 1
+
+3. Loads and Stores
+
+Load instructions are written with the source operand (whether it be a register
+or a memory address), first followed by the destination operand.
+
+Examples:
+
+    MOV 16(X2), X10         &lt;=&gt;     ld x10, 16(x2)
+    MOV X10, (X2)           &lt;=&gt;     sd x10, 0(x2)
+
+4. Branch instructions
+
+The branch instructions use the same operand ordering as is given in the RISC-V
+ISA Manual, e.g., rs1, rs2, label.
+
+Example:
+
+    BLT X12, X23, loop1     &lt;=&gt;     blt x12, x23, loop1
+
+BLT X12, X23, label will jump to label if X12 &lt; X23. Note this is not the same
+ordering as is used for the SLT instructions.
+
+5. FMA instructions
+
+The Go assembler uses a different ordering for the RISC-V FMA operands to the
+ordering given in the RISC-V ISA Manual. The operands are rotated one place to
+the left, so that the destination operand comes last.
+
+Example:
+
+    FMADDS  F1, F2, F3, F4  &lt;=&gt;     fmadd.s f4, f1, f2, f3
+
+6. AMO instructions
+
+The ordering used for the AMO operations is rs2, rs1, rd, i.e., the operands as
+specified in the RISC-V ISA Manual are rotated one place to the left.
+
+Example:
+
+    AMOSWAPW X5, (X6), X7   &lt;=&gt;     amoswap.w x7, x5, (x6)
+
+7. Vector instructions
+
+The VSETVLI instruction uses the same symbolic names as the RISC-V ISA Manual
+to represent the components of vtype, with the exception that they are written
+in upper case. The ordering of the operands in the Go assembler differs from
+the RISC-V ISA Manual in that the operands are rotated one place to the left so
+that the destination register, the register that holds the new vl, is the last
+operand.
+
+Example:
+
+    VSETVLI X10, E8, M1, TU, MU, X12        &lt;=&gt;     vsetvli x12, x10, e8, m1, tu, mu
+
+Vector load and store instructions follow the pattern set by scalar loads and
+stores, i.e., the source is always the first operand and the destination the
+last. However, the ordering of the operands of these instructions is complicated
+by the optional mask register and, in some cases, the use of an additional
+stride or index register. In the Go assembler the index and stride registers
+appear as the second operand in indexed or strided loads and stores, while the
+mask register, if present, is always the penultimate operand.
+
+Examples:
+
+    VLE8V (X10), V3                 &lt;=&gt;     vle8.v  v3, (x10)
+    VSE8V V3, (X10)                 &lt;=&gt;     vse8.v  v3, (x10)
+    VLE8V (X10), V0, V3             &lt;=&gt;     vle8.v  v3, (x10), v0.t
+    VSE8V V3, V0, (X10)             &lt;=&gt;     vse8.v  v3, (x10), v0.t
+    VLSE8V (X10), X11, V3           &lt;=&gt;     vlse8.v v3, (x10), x11
+    VSSE8V V3, X11, (X10)           &lt;=&gt;     vsse8.v v3, (x10), x11
+    VLSE8V (X10), X11, V0, V3       &lt;=&gt;     vlse8.v v3, (x10), x11, v0.t
+    VSSE8V V3, X11, V0, (X10)       &lt;=&gt;     vsse8.v v3, (x10), x11, v0.t
+    VLUXEI8V (X10), V2, V3          &lt;=&gt;     vluxei8.v v3, (x10), v2
+    VSUXEI8V V3, V2, (X10)          &lt;=&gt;     vsuxei8.v v3, (x10), v2
+    VLUXEI8V (X10), V2, V0, V3      &lt;=&gt;     vluxei8.v v3, (x10), v2, v0.t
+    VSUXEI8V V3, V2, V0, (X10)      &lt;=&gt;     vsuxei8.v v3, (x10), v2, v0.t
+    VL1RE8V (X10), V3               &lt;=&gt;     vl1re8.v v3, (x10)
+    VS1RV V3, (X11)                 &lt;=&gt;     vs1r.v  v3, (x11)
+
+The ordering of operands for two and three argument vector arithmetic
+instructions is reversed in the Go assembler.
+
+Examples:
+
+    VMVVV V2, V3                    &lt;=&gt; vmv.v.v v3, v2
+    VADDVV V1, V2, V3               &lt;=&gt; vadd.vv v3, v2, v1
+    VADDVX X10, V2, V3              &lt;=&gt; vadd.vx v3, v2, x10
+    VMADCVI $15, V2, V3             &lt;=&gt; vmadc.vi v3, v2, 15
+
+The mask register, when specified, is always the penultimate operand in a vector
+arithmetic instruction, appearing before the destination register.
+
+Examples:
+
+    VANDVV V1, V2, V0, V3           &lt;=&gt; vand.vv v3, v2, v1, v0.t
+
+# Ternary instructions
+
+The Go assembler allows the second operand to be omitted from most ternary
+instructions if it matches the third (destination) operand.
+
+Examples:
+
+    ADD X10, X12, X12       &lt;=&gt;     ADD X10, X12
+    ANDI $3, X12, X12       &lt;=&gt;     ANDI $3, X12
+
+The use of this abbreviated syntax is encouraged.
+
+# Ordering of atomic instructions
+
+The FENCE instruction supports all of the bits in the predecessor and successor
+sets. The predecessor set is specified before the successor set. The letters
+representing the bits in both sets must be given in uppercase. For example,
+
+    FENCE R, RW
+
+specifies a FENCE instruction with the R bit set in the predecessor set and the
+R and W bits set in the successor set.
+
+If neither set is provided a full fence is emitted, e.g.,
+
+    FENCE
+
+and
+
+    FENCE IORW, IORW
+
+are equivalent.
+
+The FENCE.TSO instruction is supported.
+
+It is not possible to specify the ordering bits in the LR, SC or AMO
+instructions. The acquire and release bits are always set for the AMO
+instructions, the acquire bit is always set for the LR instructions while the
+release bit is set for the SC instructions.
+
+# Immediate operands
+
+In many cases, where an R-Type instruction has a corresponding I-Type
+instruction, the R-Type mnemonic can be used in place of the I-Type mnemonic.
+The assembler assumes that the immediate form of the instruction was intended
+when the first operand is given as an immediate value rather than a register.
+
+Example:
+
+    AND $3, X12, X13        &lt;=&gt;     ANDI $3, X12, X13
+
+# Integer constant materialization
+
+The MOV instruction can be used to set a register to the value of any 64 bit
+constant literal. The way this is achieved by the assembler varies depending
+on the value of the constant. Where possible the assembler will synthesize the
+constant using one or more RISC-V arithmetic instructions. If it is unable to
+easily materialize the constant it will load the 64 bit literal from memory.
+
+A 32 bit constant literal can be specified as an argument to ADDI, ANDI,
+ORI and XORI. If the specified literal does not fit into 12 bits the assembler
+will generate extra instructions to synthesize it.
+
+Integer constants provided as operands to all other instructions must fit into
+the number of bits allowed by the instructions&#x27; encodings for immediate values.
+Otherwise, an error will be generated.
+
+# Floating point constant materialization
+
+The MOVF and MOVD instructions can be used to set a register to the value
+of any 32 bit or 64 bit floating point constant literal, respectively.
+Unless the constant literal is 0.0, MOVF and MOVD will be encoded as FLW and FLD
+instructions that load the constant from a location within the program&#x27;s binary.
+
+# Compressed instructions
+
+The Go assembler converts 32 bit RISC-V instructions to compressed instructions
+when generating machine code. This conversion happens automatically without the
+need for any direct involvement from the programmer, although judicious choice
+of registers can improve the compression rate for certain instructions (see the
+RISC-V ISA Manual for more details). This behaviour is enabled by default for
+all of the supported RISC-V profiles, i.e., it is not affected by the value of
+the GORISCV64 environment variable.
+
+The use of compressed instructions can be disabled via a debug flag,
+compressinstructions:
+
+  - Use -gcflags=all=-d=compressinstructions=0 to disable compressed
+    instructions in Go code.
+  - Use -asmflags=all=-d=compressinstructions=0 to disable compressed
+    instructions in assembly code.
+
+To completely disable automatic instruction compression in a Go binary both
+options must be specified.
+
+The assembler also permits the use of compressed instructions in hand coded
+assembly language, but this should generally be avoided. Note that the
+compressinstructions flag only prevents the automatic compression of 32 bit
+instructions. It has no effect on compressed instructions that are hand coded
+directly into an assembly file.
+
+Code generated by make inst.go EXTENSIONS=&quot;rv64_a rv64_c rv64_d rv64_f rv64_i
+rv64_m rv64_q rv64_zba rv64_zbb rv64_zbs rv_a rv_c rv_c_d rv_d rv_f rv_i rv_m
+rv_q rv_s rv_system rv_v rv_zba rv_zbb rv_zbc rv_zbs rv_zicond rv_zicsr rv_zvbb
+rv_zvbc&quot;; DO NOT EDIT.
+
+[RISC-V ISA Manual]: https://github.com/riscv/riscv-isa-manual
+[rva20u64]: https://github.com/riscv/riscv-profiles/blob/main/src/profiles.adoc#51-rva20u64-profile
+[rva22u64]: https://github.com/riscv/riscv-profiles/blob/main/src/profiles.adoc#rva22u64-profile
+[rva23u64]: https://github.com/riscv/riscv-profiles/blob/main/src/rva23-profile.adoc#rva23u64-profile
+
+CONSTANTS
+
+const (
+	// Base register numberings.
+	REG_X0 = obj.RBaseRISCV + iota
+	REG_X1
+	REG_X2
+	REG_X3
+	REG_X4
+	REG_X5
+	REG_X6
+	REG_X7
+	REG_X8
+	REG_X9
+	REG_X10
+	REG_X11
+	REG_X12
+	REG_X13
+	REG_X14
+	REG_X15
+	REG_X16
+	REG_X17
+	REG_X18
+	REG_X19
+	REG_X20
+	REG_X21
+	REG_X22
+	REG_X23
+	REG_X24
+	REG_X25
+	REG_X26
+	REG_X27
+	REG_X28
+	REG_X29
+	REG_X30
+	REG_X31
+
+	// Floating Point register numberings.
+	REG_F0
+	REG_F1
+	REG_F2
+	REG_F3
+	REG_F4
+	REG_F5
+	REG_F6
+	REG_F7
+	REG_F8
+	REG_F9
+	REG_F10
+	REG_F11
+	REG_F12
+	REG_F13
+	REG_F14
+	REG_F15
+	REG_F16
+	REG_F17
+	REG_F18
+	REG_F19
+	REG_F20
+	REG_F21
+	REG_F22
+	REG_F23
+	REG_F24
+	REG_F25
+	REG_F26
+	REG_F27
+	REG_F28
+	REG_F29
+	REG_F30
+	REG_F31
+
+	// Vector register numberings.
+	REG_V0
+	REG_V1
+	REG_V2
+	REG_V3
+	REG_V4
+	REG_V5
+	REG_V6
+	REG_V7
+	REG_V8
+	REG_V9
+	REG_V10
+	REG_V11
+	REG_V12
+	REG_V13
+	REG_V14
+	REG_V15
+	REG_V16
+	REG_V17
+	REG_V18
+	REG_V19
+	REG_V20
+	REG_V21
+	REG_V22
+	REG_V23
+	REG_V24
+	REG_V25
+	REG_V26
+	REG_V27
+	REG_V28
+	REG_V29
+	REG_V30
+	REG_V31
+
+	// This marks the end of the register numbering.
+	REG_END
+
+	// General registers reassigned to ABI names.
+	REG_ZERO = REG_X0
+	REG_RA   = REG_X1 // aka REG_LR
+	REG_SP   = REG_X2
+	REG_GP   = REG_X3 // aka REG_SB
+	REG_TP   = REG_X4
+	REG_T0   = REG_X5
+	REG_T1   = REG_X6
+	REG_T2   = REG_X7
+	REG_S0   = REG_X8
+	REG_S1   = REG_X9
+	REG_A0   = REG_X10
+	REG_A1   = REG_X11
+	REG_A2   = REG_X12
+	REG_A3   = REG_X13
+	REG_A4   = REG_X14
+	REG_A5   = REG_X15
+	REG_A6   = REG_X16
+	REG_A7   = REG_X17
+	REG_S2   = REG_X18
+	REG_S3   = REG_X19
+	REG_S4   = REG_X20
+	REG_S5   = REG_X21
+	REG_S6   = REG_X22
+	REG_S7   = REG_X23
+	REG_S8   = REG_X24
+	REG_S9   = REG_X25
+	REG_S10  = REG_X26 // aka REG_CTXT
+	REG_S11  = REG_X27 // aka REG_G
+	REG_T3   = REG_X28
+	REG_T4   = REG_X29
+	REG_T5   = REG_X30
+	REG_T6   = REG_X31 // aka REG_TMP
+
+	// Go runtime register names.
+	REG_CTXT = REG_S10 // Context for closures.
+	REG_G    = REG_S11 // G pointer.
+	REG_LR   = REG_RA  // Link register.
+	REG_TMP  = REG_T6  // Reserved for assembler use.
+
+	// ABI names for floating point registers.
+	REG_FT0  = REG_F0
+	REG_FT1  = REG_F1
+	REG_FT2  = REG_F2
+	REG_FT3  = REG_F3
+	REG_FT4  = REG_F4
+	REG_FT5  = REG_F5
+	REG_FT6  = REG_F6
+	REG_FT7  = REG_F7
+	REG_FS0  = REG_F8
+	REG_FS1  = REG_F9
+	REG_FA0  = REG_F10
+	REG_FA1  = REG_F11
+	REG_FA2  = REG_F12
+	REG_FA3  = REG_F13
+	REG_FA4  = REG_F14
+	REG_FA5  = REG_F15
+	REG_FA6  = REG_F16
+	REG_FA7  = REG_F17
+	REG_FS2  = REG_F18
+	REG_FS3  = REG_F19
+	REG_FS4  = REG_F20
+	REG_FS5  = REG_F21
+	REG_FS6  = REG_F22
+	REG_FS7  = REG_F23
+	REG_FS8  = REG_F24
+	REG_FS9  = REG_F25
+	REG_FS10 = REG_F26
+	REG_FS11 = REG_F27
+	REG_FT8  = REG_F28
+	REG_FT9  = REG_F29
+	REG_FT10 = REG_F30
+	REG_FT11 = REG_F31
+
+	// Names generated by the SSA compiler.
+	REGSP = REG_SP
+	REGG  = REG_G
+)
+const (
+	// USES_REG_TMP indicates that a machine instruction generated from the
+	// corresponding *obj.Prog uses the temporary register.
+	USES_REG_TMP = 1 &lt;&lt; iota
+
+	// NEED_JAL_RELOC is set on JAL instructions to indicate that a
+	// R_RISCV_JAL relocation is needed.
+	NEED_JAL_RELOC
+
+	// NEED_CALL_RELOC is set on an AUIPC instruction to indicate that it
+	// is the first instruction in an AUIPC + JAL pair that needs a
+	// R_RISCV_CALL relocation.
+	NEED_CALL_RELOC
+
+	// NEED_PCREL_ITYPE_RELOC is set on AUIPC instructions to indicate that
+	// it is the first instruction in an AUIPC + I-type pair that needs a
+	// R_RISCV_PCREL_ITYPE relocation.
+	NEED_PCREL_ITYPE_RELOC
+
+	// NEED_PCREL_STYPE_RELOC is set on AUIPC instructions to indicate that
+	// it is the first instruction in an AUIPC + S-type pair that needs a
+	// R_RISCV_PCREL_STYPE relocation.
+	NEED_PCREL_STYPE_RELOC
+
+	// NEED_GOT_PCREL_ITYPE_RELOC is set on AUIPC instructions to indicate that
+	// it is the first instruction in an AUIPC + I-type pair that needs a
+	// R_RISCV_GOT_PCREL_ITYPE relocation.
+	NEED_GOT_PCREL_ITYPE_RELOC
+)
+    Prog.Mark flags.
+
+const (
+
+	// 2.4: Integer Computational Instructions
+	AADDI = obj.ABaseRISCV + obj.A_ARCHSPECIFIC + iota
+	ASLTI
+	ASLTIU
+	AANDI
+	AORI
+	AXORI
+	ASLLI
+	ASRLI
+	ASRAI
+	ALUI
+	AAUIPC
+	AADD
+	ASLT
+	ASLTU
+	AAND
+	AOR
+	AXOR
+	ASLL
+	ASRL
+	ASUB
+	ASRA
+
+	// 2.5: Control Transfer Instructions
+	AJAL
+	AJALR
+	ABEQ
+	ABNE
+	ABLT
+	ABLTU
+	ABGE
+	ABGEU
+
+	// 2.6: Load and Store Instructions
+	ALW
+	ALWU
+	ALH
+	ALHU
+	ALB
+	ALBU
+	ASW
+	ASH
+	ASB
+
+	// 2.7: Memory Ordering Instructions
+	AFENCE
+
+	// 4.2: Integer Computational Instructions (RV64I)
+	AADDIW
+	ASLLIW
+	ASRLIW
+	ASRAIW
+	AADDW
+	ASLLW
+	ASRLW
+	ASUBW
+	ASRAW
+
+	// 4.3: Load and Store Instructions (RV64I)
+	ALD
+	ASD
+
+	// 6.1: CSR Instructions (Zicsr)
+	ACSRRW
+	ACSRRS
+	ACSRRC
+	ACSRRWI
+	ACSRRSI
+	ACSRRCI
+
+	// 11.1: Integer Conditional Operations (Zicond)
+	ACZEROEQZ
+	ACZERONEZ
+
+	// 12.1: Multiplication Operations
+	AMUL
+	AMULH
+	AMULHU
+	AMULHSU
+	AMULW
+
+	// 12.2: Division Operations
+	ADIV
+	ADIVU
+	AREM
+	AREMU
+	ADIVW
+	ADIVUW
+	AREMW
+	AREMUW
+
+	// 13.2: Load-Reserved/Store-Conditional Instructions (Zalrsc)
+	ALRD
+	ASCD
+	ALRW
+	ASCW
+
+	// 13.4: Atomic Memory Operations (Zaamo)
+	AAMOSWAPD
+	AAMOADDD
+	AAMOANDD
+	AAMOORD
+	AAMOXORD
+	AAMOMAXD
+	AAMOMAXUD
+	AAMOMIND
+	AAMOMINUD
+	AAMOSWAPW
+	AAMOADDW
+	AAMOANDW
+	AAMOORW
+	AAMOXORW
+	AAMOMAXW
+	AAMOMAXUW
+	AAMOMINW
+	AAMOMINUW
+
+	// 21.5: Single-Precision Load and Store Instructions
+	AFLW
+	AFSW
+
+	// 21.6: Single-Precision Floating-Point Computational Instructions
+	AFADDS
+	AFSUBS
+	AFMULS
+	AFDIVS
+	AFMINS
+	AFMAXS
+	AFSQRTS
+	AFMADDS
+	AFMSUBS
+	AFNMADDS
+	AFNMSUBS
+
+	// 21.7: Single-Precision Floating-Point Conversion and Move Instructions
+	AFCVTWS
+	AFCVTLS
+	AFCVTSW
+	AFCVTSL
+	AFCVTWUS
+	AFCVTLUS
+	AFCVTSWU
+	AFCVTSLU
+	AFSGNJS
+	AFSGNJNS
+	AFSGNJXS
+	AFMVXS
+	AFMVSX
+	AFMVXW
+	AFMVWX
+
+	// 21.8: Single-Precision Floating-Point Compare Instructions
+	AFEQS
+	AFLTS
+	AFLES
+
+	// 21.9: Single-Precision Floating-Point Classify Instruction
+	AFCLASSS
+
+	// 22.3: Double-Precision Load and Store Instructions
+	AFLD
+	AFSD
+
+	// 22.4: Double-Precision Floating-Point Computational Instructions
+	AFADDD
+	AFSUBD
+	AFMULD
+	AFDIVD
+	AFMIND
+	AFMAXD
+	AFSQRTD
+	AFMADDD
+	AFMSUBD
+	AFNMADDD
+	AFNMSUBD
+
+	// 22.5: Double-Precision Floating-Point Conversion and Move Instructions
+	AFCVTWD
+	AFCVTLD
+	AFCVTDW
+	AFCVTDL
+	AFCVTWUD
+	AFCVTLUD
+	AFCVTDWU
+	AFCVTDLU
+	AFCVTSD
+	AFCVTDS
+	AFSGNJD
+	AFSGNJND
+	AFSGNJXD
+	AFMVXD
+	AFMVDX
+
+	// 22.6: Double-Precision Floating-Point Compare Instructions
+	AFEQD
+	AFLTD
+	AFLED
+
+	// 22.7: Double-Precision Floating-Point Classify Instruction
+	AFCLASSD
+
+	// 23.1: Quad-Precision Load and Store Instructions
+	AFLQ
+	AFSQ
+
+	// 23.2: Quad-Precision Computational Instructions
+	AFADDQ
+	AFSUBQ
+	AFMULQ
+	AFDIVQ
+	AFMINQ
+	AFMAXQ
+	AFSQRTQ
+	AFMADDQ
+	AFMSUBQ
+	AFNMADDQ
+	AFNMSUBQ
+
+	// 23.3: Quad-Precision Convert and Move Instructions
+	AFCVTWQ
+	AFCVTLQ
+	AFCVTSQ
+	AFCVTDQ
+	AFCVTQW
+	AFCVTQL
+	AFCVTQS
+	AFCVTQD
+	AFCVTWUQ
+	AFCVTLUQ
+	AFCVTQWU
+	AFCVTQLU
+	AFSGNJQ
+	AFSGNJNQ
+	AFSGNJXQ
+
+	// 23.4: Quad-Precision Floating-Point Compare Instructions
+	AFEQQ
+	AFLEQ
+	AFLTQ
+
+	// 23.5: Quad-Precision Floating-Point Classify Instruction
+	AFCLASSQ
+
+	// 28.3.1: Compressed Stack-Pointer-Based Loads and Stores
+	ACLWSP
+	ACLDSP
+	ACFLDSP
+	ACSWSP
+	ACSDSP
+	ACFSDSP
+
+	// 28.3.2: Compressed Register-Based Loads and Stores
+	ACLW
+	ACLD
+	ACFLD
+	ACSW
+	ACSD
+	ACFSD
+
+	// 28.4: Compressed Control Transfer Instructions
+	ACJ
+	ACJR
+	ACJALR
+	ACBEQZ
+	ACBNEZ
+
+	// 28.5.1: Compressed Integer Constant-Generation Instructions
+	ACLI
+	ACLUI
+
+	// 28.5.2: Compressed Integer Register-Immediate Operations
+	ACADDI
+	ACADDIW
+	ACADDI16SP
+	ACADDI4SPN
+	ACSLLI
+	ACSRLI
+	ACSRAI
+	ACANDI
+
+	// 28.5.3: Compressed Integer Register-Register Operations
+	ACMV
+	ACADD
+	ACAND
+	ACOR
+	ACXOR
+	ACSUB
+	ACADDW
+	ACSUBW
+
+	// 28.5.5: Compressed NOP Instruction
+	ACNOP
+
+	// 28.5.6: Compressed Breakpoint Instruction
+	ACEBREAK
+
+	// 30.2: Address Generation Instructions (Zba)
+	AADDUW
+	ASH1ADD
+	ASH1ADDUW
+	ASH2ADD
+	ASH2ADDUW
+	ASH3ADD
+	ASH3ADDUW
+	ASLLIUW
+
+	// 30.3: Basic Bit Manipulation (Zbb)
+	AANDN
+	AORN
+	AXNOR
+	ACLZ
+	ACLZW
+	ACTZ
+	ACTZW
+	ACPOP
+	ACPOPW
+	AMAX
+	AMAXU
+	AMIN
+	AMINU
+	ASEXTB
+	ASEXTH
+	AZEXTH
+	AROL
+	AROLW
+	AROR
+	ARORI
+	ARORIW
+	ARORW
+	AORCB
+	AREV8
+
+	// 30.4: Carry-less multiplication (Zbc)
+	ACLMUL
+	ACLMULH
+	ACLMULR
+
+	// 30.5: Single-bit Instructions (Zbs)
+	ABCLR
+	ABCLRI
+	ABEXT
+	ABEXTI
+	ABINV
+	ABINVI
+	ABSET
+	ABSETI
+
+	// 31.6: Configuration-Setting Instructions
+	AVSETVLI
+	AVSETIVLI
+	AVSETVL
+
+	// 31.7.4: Vector Unit-Stride Instructions
+	AVLE8V
+	AVLE16V
+	AVLE32V
+	AVLE64V
+	AVSE8V
+	AVSE16V
+	AVSE32V
+	AVSE64V
+	AVLMV
+	AVSMV
+
+	// 31.7.5: Vector Constant-Stride Instructions
+	AVLSE8V
+	AVLSE16V
+	AVLSE32V
+	AVLSE64V
+	AVSSE8V
+	AVSSE16V
+	AVSSE32V
+	AVSSE64V
+
+	// 31.7.6: Vector Indexed Instructions
+	AVLUXEI8V
+	AVLUXEI16V
+	AVLUXEI32V
+	AVLUXEI64V
+	AVLOXEI8V
+	AVLOXEI16V
+	AVLOXEI32V
+	AVLOXEI64V
+	AVSUXEI8V
+	AVSUXEI16V
+	AVSUXEI32V
+	AVSUXEI64V
+	AVSOXEI8V
+	AVSOXEI16V
+	AVSOXEI32V
+	AVSOXEI64V
+
+	// 31.7.7: Vector Unit-Stride Fault-Only-First Loads
+	AVLE8FFV
+	AVLE16FFV
+	AVLE32FFV
+	AVLE64FFV
+
+	// 31.7.8.1: Vector Unit-Stride Segment Loads and Stores
+	AVLSEG2E8V
+	AVLSEG3E8V
+	AVLSEG4E8V
+	AVLSEG5E8V
+	AVLSEG6E8V
+	AVLSEG7E8V
+	AVLSEG8E8V
+	AVLSEG2E16V
+	AVLSEG3E16V
+	AVLSEG4E16V
+	AVLSEG5E16V
+	AVLSEG6E16V
+	AVLSEG7E16V
+	AVLSEG8E16V
+	AVLSEG2E32V
+	AVLSEG3E32V
+	AVLSEG4E32V
+	AVLSEG5E32V
+	AVLSEG6E32V
+	AVLSEG7E32V
+	AVLSEG8E32V
+	AVLSEG2E64V
+	AVLSEG3E64V
+	AVLSEG4E64V
+	AVLSEG5E64V
+	AVLSEG6E64V
+	AVLSEG7E64V
+	AVLSEG8E64V
+
+	AVSSEG2E8V
+	AVSSEG3E8V
+	AVSSEG4E8V
+	AVSSEG5E8V
+	AVSSEG6E8V
+	AVSSEG7E8V
+	AVSSEG8E8V
+	AVSSEG2E16V
+	AVSSEG3E16V
+	AVSSEG4E16V
+	AVSSEG5E16V
+	AVSSEG6E16V
+	AVSSEG7E16V
+	AVSSEG8E16V
+	AVSSEG2E32V
+	AVSSEG3E32V
+	AVSSEG4E32V
+	AVSSEG5E32V
+	AVSSEG6E32V
+	AVSSEG7E32V
+	AVSSEG8E32V
+	AVSSEG2E64V
+	AVSSEG3E64V
+	AVSSEG4E64V
+	AVSSEG5E64V
+	AVSSEG6E64V
+	AVSSEG7E64V
+	AVSSEG8E64V
+
+	AVLSEG2E8FFV
+	AVLSEG3E8FFV
+	AVLSEG4E8FFV
+	AVLSEG5E8FFV
+	AVLSEG6E8FFV
+	AVLSEG7E8FFV
+	AVLSEG8E8FFV
+	AVLSEG2E16FFV
+	AVLSEG3E16FFV
+	AVLSEG4E16FFV
+	AVLSEG5E16FFV
+	AVLSEG6E16FFV
+	AVLSEG7E16FFV
+	AVLSEG8E16FFV
+	AVLSEG2E32FFV
+	AVLSEG3E32FFV
+	AVLSEG4E32FFV
+	AVLSEG5E32FFV
+	AVLSEG6E32FFV
+	AVLSEG7E32FFV
+	AVLSEG8E32FFV
+	AVLSEG2E64FFV
+	AVLSEG3E64FFV
+	AVLSEG4E64FFV
+	AVLSEG5E64FFV
+	AVLSEG6E64FFV
+	AVLSEG7E64FFV
+	AVLSEG8E64FFV
+
+	// 31.7.8.2: Vector Constant-Stride Segment Loads and Stores
+	AVLSSEG2E8V
+	AVLSSEG3E8V
+	AVLSSEG4E8V
+	AVLSSEG5E8V
+	AVLSSEG6E8V
+	AVLSSEG7E8V
+	AVLSSEG8E8V
+	AVLSSEG2E16V
+	AVLSSEG3E16V
+	AVLSSEG4E16V
+	AVLSSEG5E16V
+	AVLSSEG6E16V
+	AVLSSEG7E16V
+	AVLSSEG8E16V
+	AVLSSEG2E32V
+	AVLSSEG3E32V
+	AVLSSEG4E32V
+	AVLSSEG5E32V
+	AVLSSEG6E32V
+	AVLSSEG7E32V
+	AVLSSEG8E32V
+	AVLSSEG2E64V
+	AVLSSEG3E64V
+	AVLSSEG4E64V
+	AVLSSEG5E64V
+	AVLSSEG6E64V
+	AVLSSEG7E64V
+	AVLSSEG8E64V
+
+	AVSSSEG2E8V
+	AVSSSEG3E8V
+	AVSSSEG4E8V
+	AVSSSEG5E8V
+	AVSSSEG6E8V
+	AVSSSEG7E8V
+	AVSSSEG8E8V
+	AVSSSEG2E16V
+	AVSSSEG3E16V
+	AVSSSEG4E16V
+	AVSSSEG5E16V
+	AVSSSEG6E16V
+	AVSSSEG7E16V
+	AVSSSEG8E16V
+	AVSSSEG2E32V
+	AVSSSEG3E32V
+	AVSSSEG4E32V
+	AVSSSEG5E32V
+	AVSSSEG6E32V
+	AVSSSEG7E32V
+	AVSSSEG8E32V
+	AVSSSEG2E64V
+	AVSSSEG3E64V
+	AVSSSEG4E64V
+	AVSSSEG5E64V
+	AVSSSEG6E64V
+	AVSSSEG7E64V
+	AVSSSEG8E64V
+
+	// 31.7.8.3: Vector Indexed Segment Loads and Stores
+	AVLOXSEG2EI8V
+	AVLOXSEG3EI8V
+	AVLOXSEG4EI8V
+	AVLOXSEG5EI8V
+	AVLOXSEG6EI8V
+	AVLOXSEG7EI8V
+	AVLOXSEG8EI8V
+	AVLOXSEG2EI16V
+	AVLOXSEG3EI16V
+	AVLOXSEG4EI16V
+	AVLOXSEG5EI16V
+	AVLOXSEG6EI16V
+	AVLOXSEG7EI16V
+	AVLOXSEG8EI16V
+	AVLOXSEG2EI32V
+	AVLOXSEG3EI32V
+	AVLOXSEG4EI32V
+	AVLOXSEG5EI32V
+	AVLOXSEG6EI32V
+	AVLOXSEG7EI32V
+	AVLOXSEG8EI32V
+	AVLOXSEG2EI64V
+	AVLOXSEG3EI64V
+	AVLOXSEG4EI64V
+	AVLOXSEG5EI64V
+	AVLOXSEG6EI64V
+	AVLOXSEG7EI64V
+	AVLOXSEG8EI64V
+
+	AVSOXSEG2EI8V
+	AVSOXSEG3EI8V
+	AVSOXSEG4EI8V
+	AVSOXSEG5EI8V
+	AVSOXSEG6EI8V
+	AVSOXSEG7EI8V
+	AVSOXSEG8EI8V
+	AVSOXSEG2EI16V
+	AVSOXSEG3EI16V
+	AVSOXSEG4EI16V
+	AVSOXSEG5EI16V
+	AVSOXSEG6EI16V
+	AVSOXSEG7EI16V
+	AVSOXSEG8EI16V
+	AVSOXSEG2EI32V
+	AVSOXSEG3EI32V
+	AVSOXSEG4EI32V
+	AVSOXSEG5EI32V
+	AVSOXSEG6EI32V
+	AVSOXSEG7EI32V
+	AVSOXSEG8EI32V
+	AVSOXSEG2EI64V
+	AVSOXSEG3EI64V
+	AVSOXSEG4EI64V
+	AVSOXSEG5EI64V
+	AVSOXSEG6EI64V
+	AVSOXSEG7EI64V
+	AVSOXSEG8EI64V
+
+	AVLUXSEG2EI8V
+	AVLUXSEG3EI8V
+	AVLUXSEG4EI8V
+	AVLUXSEG5EI8V
+	AVLUXSEG6EI8V
+	AVLUXSEG7EI8V
+	AVLUXSEG8EI8V
+	AVLUXSEG2EI16V
+	AVLUXSEG3EI16V
+	AVLUXSEG4EI16V
+	AVLUXSEG5EI16V
+	AVLUXSEG6EI16V
+	AVLUXSEG7EI16V
+	AVLUXSEG8EI16V
+	AVLUXSEG2EI32V
+	AVLUXSEG3EI32V
+	AVLUXSEG4EI32V
+	AVLUXSEG5EI32V
+	AVLUXSEG6EI32V
+	AVLUXSEG7EI32V
+	AVLUXSEG8EI32V
+	AVLUXSEG2EI64V
+	AVLUXSEG3EI64V
+	AVLUXSEG4EI64V
+	AVLUXSEG5EI64V
+	AVLUXSEG6EI64V
+	AVLUXSEG7EI64V
+	AVLUXSEG8EI64V
+
+	AVSUXSEG2EI8V
+	AVSUXSEG3EI8V
+	AVSUXSEG4EI8V
+	AVSUXSEG5EI8V
+	AVSUXSEG6EI8V
+	AVSUXSEG7EI8V
+	AVSUXSEG8EI8V
+	AVSUXSEG2EI16V
+	AVSUXSEG3EI16V
+	AVSUXSEG4EI16V
+	AVSUXSEG5EI16V
+	AVSUXSEG6EI16V
+	AVSUXSEG7EI16V
+	AVSUXSEG8EI16V
+	AVSUXSEG2EI32V
+	AVSUXSEG3EI32V
+	AVSUXSEG4EI32V
+	AVSUXSEG5EI32V
+	AVSUXSEG6EI32V
+	AVSUXSEG7EI32V
+	AVSUXSEG8EI32V
+	AVSUXSEG2EI64V
+	AVSUXSEG3EI64V
+	AVSUXSEG4EI64V
+	AVSUXSEG5EI64V
+	AVSUXSEG6EI64V
+	AVSUXSEG7EI64V
+	AVSUXSEG8EI64V
+
+	// 31.7.9: Vector Load/Store Whole Register Instructions
+	AVL1RE8V
+	AVL1RE16V
+	AVL1RE32V
+	AVL1RE64V
+	AVL2RE8V
+	AVL2RE16V
+	AVL2RE32V
+	AVL2RE64V
+	AVL4RE8V
+	AVL4RE16V
+	AVL4RE32V
+	AVL4RE64V
+	AVL8RE8V
+	AVL8RE16V
+	AVL8RE32V
+	AVL8RE64V
+	AVS1RV
+	AVS2RV
+	AVS4RV
+	AVS8RV
+
+	// 31.11.1: Vector Single-Width Integer Add and Subtract
+	AVADDVV
+	AVADDVX
+	AVADDVI
+	AVSUBVV
+	AVSUBVX
+	AVRSUBVX
+	AVRSUBVI
+
+	// 31.11.2: Vector Widening Integer Add/Subtract
+	AVWADDUVV
+	AVWADDUVX
+	AVWSUBUVV
+	AVWSUBUVX
+	AVWADDVV
+	AVWADDVX
+	AVWSUBVV
+	AVWSUBVX
+	AVWADDUWV
+	AVWADDUWX
+	AVWSUBUWV
+	AVWSUBUWX
+	AVWADDWV
+	AVWADDWX
+	AVWSUBWV
+	AVWSUBWX
+
+	// 31.11.3: Vector Integer Extension
+	AVZEXTVF2
+	AVSEXTVF2
+	AVZEXTVF4
+	AVSEXTVF4
+	AVZEXTVF8
+	AVSEXTVF8
+
+	// 31.11.4: Vector Integer Add-with-Carry / Subtract-with-Borrow Instructions
+	AVADCVVM
+	AVADCVXM
+	AVADCVIM
+	AVMADCVVM
+	AVMADCVXM
+	AVMADCVIM
+	AVMADCVV
+	AVMADCVX
+	AVMADCVI
+	AVSBCVVM
+	AVSBCVXM
+	AVMSBCVVM
+	AVMSBCVXM
+	AVMSBCVV
+	AVMSBCVX
+
+	// 31.11.5: Vector Bitwise Logical Instructions
+	AVANDVV
+	AVANDVX
+	AVANDVI
+	AVORVV
+	AVORVX
+	AVORVI
+	AVXORVV
+	AVXORVX
+	AVXORVI
+
+	// 31.11.6: Vector Single-Width Shift Instructions
+	AVSLLVV
+	AVSLLVX
+	AVSLLVI
+	AVSRLVV
+	AVSRLVX
+	AVSRLVI
+	AVSRAVV
+	AVSRAVX
+	AVSRAVI
+
+	// 31.11.7: Vector Narrowing Integer Right Shift Instructions
+	AVNSRLWV
+	AVNSRLWX
+	AVNSRLWI
+	AVNSRAWV
+	AVNSRAWX
+	AVNSRAWI
+
+	// 31.11.8: Vector Integer Compare Instructions
+	AVMSEQVV
+	AVMSEQVX
+	AVMSEQVI
+	AVMSNEVV
+	AVMSNEVX
+	AVMSNEVI
+	AVMSLTUVV
+	AVMSLTUVX
+	AVMSLTVV
+	AVMSLTVX
+	AVMSLEUVV
+	AVMSLEUVX
+	AVMSLEUVI
+	AVMSLEVV
+	AVMSLEVX
+	AVMSLEVI
+	AVMSGTUVX
+	AVMSGTUVI
+	AVMSGTVX
+	AVMSGTVI
+
+	// 31.11.9: Vector Integer Min/Max Instructions
+	AVMINUVV
+	AVMINUVX
+	AVMINVV
+	AVMINVX
+	AVMAXUVV
+	AVMAXUVX
+	AVMAXVV
+	AVMAXVX
+
+	// 31.11.10: Vector Single-Width Integer Multiply Instructions
+	AVMULVV
+	AVMULVX
+	AVMULHVV
+	AVMULHVX
+	AVMULHUVV
+	AVMULHUVX
+	AVMULHSUVV
+	AVMULHSUVX
+
+	// 31.11.11: Vector Integer Divide Instructions
+	AVDIVUVV
+	AVDIVUVX
+	AVDIVVV
+	AVDIVVX
+	AVREMUVV
+	AVREMUVX
+	AVREMVV
+	AVREMVX
+
+	// 31.11.12: Vector Widening Integer Multiply Instructions
+	AVWMULVV
+	AVWMULVX
+	AVWMULUVV
+	AVWMULUVX
+	AVWMULSUVV
+	AVWMULSUVX
+
+	// 31.11.13: Vector Single-Width Integer Multiply-Add Instructions
+	AVMACCVV
+	AVMACCVX
+	AVNMSACVV
+	AVNMSACVX
+	AVMADDVV
+	AVMADDVX
+	AVNMSUBVV
+	AVNMSUBVX
+
+	// 31.11.14: Vector Widening Integer Multiply-Add Instructions
+	AVWMACCUVV
+	AVWMACCUVX
+	AVWMACCVV
+	AVWMACCVX
+	AVWMACCSUVV
+	AVWMACCSUVX
+	AVWMACCUSVX
+
+	// 31.11.15: Vector Integer Merge Instructions
+	AVMERGEVVM
+	AVMERGEVXM
+	AVMERGEVIM
+
+	// 31.11.16: Vector Integer Move Instructions
+	AVMVVV
+	AVMVVX
+	AVMVVI
+
+	// 31.12.1: Vector Single-Width Saturating Add and Subtract
+	AVSADDUVV
+	AVSADDUVX
+	AVSADDUVI
+	AVSADDVV
+	AVSADDVX
+	AVSADDVI
+	AVSSUBUVV
+	AVSSUBUVX
+	AVSSUBVV
+	AVSSUBVX
+
+	// 31.12.2: Vector Single-Width Averaging Add and Subtract
+	AVAADDUVV
+	AVAADDUVX
+	AVAADDVV
+	AVAADDVX
+	AVASUBUVV
+	AVASUBUVX
+	AVASUBVV
+	AVASUBVX
+
+	// 31.12.3: Vector Single-Width Fractional Multiply with Rounding and Saturation
+	AVSMULVV
+	AVSMULVX
+
+	// 31.12.4: Vector Single-Width Scaling Shift Instructions
+	AVSSRLVV
+	AVSSRLVX
+	AVSSRLVI
+	AVSSRAVV
+	AVSSRAVX
+	AVSSRAVI
+
+	// 31.12.5: Vector Narrowing Fixed-Point Clip Instructions
+	AVNCLIPUWV
+	AVNCLIPUWX
+	AVNCLIPUWI
+	AVNCLIPWV
+	AVNCLIPWX
+	AVNCLIPWI
+
+	// 31.13.2: Vector Single-Width Floating-Point Add/Subtract Instructions
+	AVFADDVV
+	AVFADDVF
+	AVFSUBVV
+	AVFSUBVF
+	AVFRSUBVF
+
+	// 31.13.3: Vector Widening Floating-Point Add/Subtract Instructions
+	AVFWADDVV
+	AVFWADDVF
+	AVFWSUBVV
+	AVFWSUBVF
+	AVFWADDWV
+	AVFWADDWF
+	AVFWSUBWV
+	AVFWSUBWF
+
+	// 31.13.4: Vector Single-Width Floating-Point Multiply/Divide Instructions
+	AVFMULVV
+	AVFMULVF
+	AVFDIVVV
+	AVFDIVVF
+	AVFRDIVVF
+
+	// 31.13.5: Vector Widening Floating-Point Multiply
+	AVFWMULVV
+	AVFWMULVF
+
+	// 31.13.6: Vector Single-Width Floating-Point Fused Multiply-Add Instructions
+	AVFMACCVV
+	AVFMACCVF
+	AVFNMACCVV
+	AVFNMACCVF
+	AVFMSACVV
+	AVFMSACVF
+	AVFNMSACVV
+	AVFNMSACVF
+	AVFMADDVV
+	AVFMADDVF
+	AVFNMADDVV
+	AVFNMADDVF
+	AVFMSUBVV
+	AVFMSUBVF
+	AVFNMSUBVV
+	AVFNMSUBVF
+
+	// 31.13.7: Vector Widening Floating-Point Fused Multiply-Add Instructions
+	AVFWMACCVV
+	AVFWMACCVF
+	AVFWNMACCVV
+	AVFWNMACCVF
+	AVFWMSACVV
+	AVFWMSACVF
+	AVFWNMSACVV
+	AVFWNMSACVF
+
+	// 31.13.8: Vector Floating-Point Square-Root Instruction
+	AVFSQRTV
+
+	// 31.13.9: Vector Floating-Point Reciprocal Square-Root Estimate Instruction
+	AVFRSQRT7V
+
+	// 31.13.10: Vector Floating-Point Reciprocal Estimate Instruction
+	AVFREC7V
+
+	// 31.13.11: Vector Floating-Point MIN/MAX Instructions
+	AVFMINVV
+	AVFMINVF
+	AVFMAXVV
+	AVFMAXVF
+
+	// 31.13.12: Vector Floating-Point Sign-Injection Instructions
+	AVFSGNJVV
+	AVFSGNJVF
+	AVFSGNJNVV
+	AVFSGNJNVF
+	AVFSGNJXVV
+	AVFSGNJXVF
+
+	// 31.13.13: Vector Floating-Point Compare Instructions
+	AVMFEQVV
+	AVMFEQVF
+	AVMFNEVV
+	AVMFNEVF
+	AVMFLTVV
+	AVMFLTVF
+	AVMFLEVV
+	AVMFLEVF
+	AVMFGTVF
+	AVMFGEVF
+
+	// 31.13.14: Vector Floating-Point Classify Instruction
+	AVFCLASSV
+
+	// 31.13.15: Vector Floating-Point Merge Instruction
+	AVFMERGEVFM
+
+	// 31.13.16: Vector Floating-Point Move Instruction
+	AVFMVVF
+
+	// 31.13.17: Single-Width Floating-Point/Integer Type-Convert Instructions
+	AVFCVTXUFV
+	AVFCVTXFV
+	AVFCVTRTZXUFV
+	AVFCVTRTZXFV
+	AVFCVTFXUV
+	AVFCVTFXV
+
+	// 31.13.18: Widening Floating-Point/Integer Type-Convert Instructions
+	AVFWCVTXUFV
+	AVFWCVTXFV
+	AVFWCVTRTZXUFV
+	AVFWCVTRTZXFV
+	AVFWCVTFXUV
+	AVFWCVTFXV
+	AVFWCVTFFV
+
+	// 31.13.19: Narrowing Floating-Point/Integer Type-Convert Instructions
+	AVFNCVTXUFW
+	AVFNCVTXFW
+	AVFNCVTRTZXUFW
+	AVFNCVTRTZXFW
+	AVFNCVTFXUW
+	AVFNCVTFXW
+	AVFNCVTFFW
+	AVFNCVTRODFFW
+
+	// 31.14.1: Vector Single-Width Integer Reduction Instructions
+	AVREDSUMVS
+	AVREDMAXUVS
+	AVREDMAXVS
+	AVREDMINUVS
+	AVREDMINVS
+	AVREDANDVS
+	AVREDORVS
+	AVREDXORVS
+
+	// 31.14.2: Vector Widening Integer Reduction Instructions
+	AVWREDSUMUVS
+	AVWREDSUMVS
+
+	// 31.14.3: Vector Single-Width Floating-Point Reduction Instructions
+	AVFREDOSUMVS
+	AVFREDUSUMVS
+	AVFREDMAXVS
+	AVFREDMINVS
+
+	// 31.14.4: Vector Widening Floating-Point Reduction Instructions
+	AVFWREDOSUMVS
+	AVFWREDUSUMVS
+
+	// 31.15: Vector Mask Instructions
+	AVMANDMM
+	AVMNANDMM
+	AVMANDNMM
+	AVMXORMM
+	AVMORMM
+	AVMNORMM
+	AVMORNMM
+	AVMXNORMM
+	AVCPOPM
+	AVFIRSTM
+	AVMSBFM
+	AVMSIFM
+	AVMSOFM
+	AVIOTAM
+	AVIDV
+
+	// 31.16.1: Integer Scalar Move Instructions
+	AVMVXS
+	AVMVSX
+
+	// 31.16.2: Floating-Point Scalar Move Instructions
+	AVFMVFS
+	AVFMVSF
+
+	// 31.16.3: Vector Slide Instructions
+	AVSLIDEUPVX
+	AVSLIDEUPVI
+	AVSLIDEDOWNVX
+	AVSLIDEDOWNVI
+	AVSLIDE1UPVX
+	AVFSLIDE1UPVF
+	AVSLIDE1DOWNVX
+	AVFSLIDE1DOWNVF
+
+	// 31.16.4: Vector Register Gather Instructions
+	AVRGATHERVV
+	AVRGATHEREI16VV
+	AVRGATHERVX
+	AVRGATHERVI
+
+	// 31.16.5: Vector Compress Instruction
+	AVCOMPRESSVM
+
+	// 31.16.6: Whole Vector Register Move
+	AVMV1RV
+	AVMV2RV
+	AVMV4RV
+	AVMV8RV
+
+	// 33.2.1: Vector Basic Bit-manipulation (Zvbb)
+	AVANDNVV
+	AVANDNVX
+	AVBREVV
+	AVBREV8V
+	AVREV8V
+	AVCLZV
+	AVCTZV
+	AVCPOPV
+	AVROLVV
+	AVROLVX
+	AVRORVV
+	AVRORVX
+	AVRORVI
+	AVWSLLVV
+	AVWSLLVX
+	AVWSLLVI
+
+	// 33.2.2: Vector Carryless Multiplication (Zvbc)
+	AVCLMULVV
+	AVCLMULVX
+	AVCLMULHVV
+	AVCLMULHVX
+
+	// 3.3.1: Environment Call and Breakpoint
+	AECALL
+	ASCALL
+	AEBREAK
+	ASBREAK
+
+	// 3.3.2: Trap-Return Instructions
+	AMRET
+	ASRET
+	ADRET
+
+	// 3.3.3: Wait for Interrupt
+	AWFI
+
+	// 12.2.1: Supervisor Memory-Management Fence Instruction
+	ASFENCEVMA
+
+	// The escape hatch. Inserts a single 32-bit word.
+	AWORD
+
+	// Pseudo-instructions.  These get translated by the assembler into other
+	// instructions, based on their operands.
+	ABEQZ
+	ABGEZ
+	ABGT
+	ABGTU
+	ABGTZ
+	ABLE
+	ABLEU
+	ABLEZ
+	ABLTZ
+	ABNEZ
+	ACSRC
+	ACSRCI
+	ACSRR
+	ACSRS
+	ACSRSI
+	ACSRW
+	ACSRWI
+	AFABSD
+	AFABSS
+	AFNED
+	AFNEGD
+	AFNEGS
+	AFNES
+	AMOV
+	AMOVB
+	AMOVBU
+	AMOVD
+	AMOVF
+	AMOVH
+	AMOVHU
+	AMOVW
+	AMOVWU
+	ANEG
+	ANEGW
+	ANOT
+	APAUSE
+	ARDCYCLE
+	ARDINSTRET
+	ARDTIME
+	ASEQZ
+	ASNEZ
+	AVFABSV
+	AVFNEGV
+	AVL1RV
+	AVL2RV
+	AVL4RV
+	AVL8RV
+	AVMCLRM
+	AVMFGEVV
+	AVMFGTVV
+	AVMMVM
+	AVMNOTM
+	AVMSETM
+	AVMSGEUVI
+	AVMSGEUVV
+	AVMSGEVI
+	AVMSGEVV
+	AVMSGTUVV
+	AVMSGTVV
+	AVMSLTUVI
+	AVMSLTVI
+	AVNCVTXXW
+	AVNEGV
+	AVNOTV
+	AVWCVTUXXV
+	AVWCVTXXV
+
+	// End marker
+	ALAST
+)
+    RISC-V mnemonics, as defined in the &quot;opcodes&quot; and &quot;opcodes-pseudo&quot; files at
+    https://github.com/riscv/riscv-opcodes.
+
+    As well as some pseudo-mnemonics (e.g. MOV) used only in the assembler.
+
+    See also &quot;The RISC-V Instruction Set Manual&quot; at
+    https://riscv.org/technical/specifications/.
+
+    If you modify this table, you MUST run &#x27;go generate&#x27; to regenerate
+    anames.go!
+
+const (
+	RM_RNE uint8 = iota // Round to Nearest, ties to Even
+	RM_RTZ              // Round towards Zero
+	RM_RDN              // Round Down
+	RM_RUP              // Round Up
+	RM_RMM              // Round to Nearest, ties to Max Magnitude
+)
+const (
+	// BTypeImmMask is a mask including only the immediate portion of
+	// B-type instructions.
+	BTypeImmMask = 0xfe000f80
+
+	// CBTypeImmMask is a mask including only the immediate portion of
+	// CB-type instructions.
+	CBTypeImmMask = 0x1c7c
+
+	// CJTypeImmMask is a mask including only the immediate portion of
+	// CJ-type instructions.
+	CJTypeImmMask = 0x1f7c
+
+	// ITypeImmMask is a mask including only the immediate portion of
+	// I-type instructions.
+	ITypeImmMask = 0xfff00000
+
+	// JTypeImmMask is a mask including only the immediate portion of
+	// J-type instructions.
+	JTypeImmMask = 0xfffff000
+
+	// STypeImmMask is a mask including only the immediate portion of
+	// S-type instructions.
+	STypeImmMask = 0xfe000f80
+
+	// UTypeImmMask is a mask including only the immediate portion of
+	// U-type instructions.
+	UTypeImmMask = 0xfffff000
+)
+    Instruction encoding masks.
+
+<span id="NEED_RELOC">const NEED_RELOC = NEED_JAL_RELOC | NEED_CALL_RELOC | NEED_PCREL_ITYPE_RELOC |</span>
+	NEED_PCREL_STYPE_RELOC | NEED_GOT_PCREL_ITYPE_RELOC
+
+VARIABLES
+
+<span id="Anames">var Anames = []string{</span>
+	obj.A_ARCHSPECIFIC: &quot;ADDI&quot;,
+	&quot;SLTI&quot;,
+	&quot;SLTIU&quot;,
+	&quot;ANDI&quot;,
+	&quot;ORI&quot;,
+	&quot;XORI&quot;,
+	&quot;SLLI&quot;,
+	&quot;SRLI&quot;,
+	&quot;SRAI&quot;,
+	&quot;LUI&quot;,
+	&quot;AUIPC&quot;,
+	&quot;ADD&quot;,
+	&quot;SLT&quot;,
+	&quot;SLTU&quot;,
+	&quot;AND&quot;,
+	&quot;OR&quot;,
+	&quot;XOR&quot;,
+	&quot;SLL&quot;,
+	&quot;SRL&quot;,
+	&quot;SUB&quot;,
+	&quot;SRA&quot;,
+	&quot;JAL&quot;,
+	&quot;JALR&quot;,
+	&quot;BEQ&quot;,
+	&quot;BNE&quot;,
+	&quot;BLT&quot;,
+	&quot;BLTU&quot;,
+	&quot;BGE&quot;,
+	&quot;BGEU&quot;,
+	&quot;LW&quot;,
+	&quot;LWU&quot;,
+	&quot;LH&quot;,
+	&quot;LHU&quot;,
+	&quot;LB&quot;,
+	&quot;LBU&quot;,
+	&quot;SW&quot;,
+	&quot;SH&quot;,
+	&quot;SB&quot;,
+	&quot;FENCE&quot;,
+	&quot;ADDIW&quot;,
+	&quot;SLLIW&quot;,
+	&quot;SRLIW&quot;,
+	&quot;SRAIW&quot;,
+	&quot;ADDW&quot;,
+	&quot;SLLW&quot;,
+	&quot;SRLW&quot;,
+	&quot;SUBW&quot;,
+	&quot;SRAW&quot;,
+	&quot;LD&quot;,
+	&quot;SD&quot;,
+	&quot;CSRRW&quot;,
+	&quot;CSRRS&quot;,
+	&quot;CSRRC&quot;,
+	&quot;CSRRWI&quot;,
+	&quot;CSRRSI&quot;,
+	&quot;CSRRCI&quot;,
+	&quot;CZEROEQZ&quot;,
+	&quot;CZERONEZ&quot;,
+	&quot;MUL&quot;,
+	&quot;MULH&quot;,
+	&quot;MULHU&quot;,
+	&quot;MULHSU&quot;,
+	&quot;MULW&quot;,
+	&quot;DIV&quot;,
+	&quot;DIVU&quot;,
+	&quot;REM&quot;,
+	&quot;REMU&quot;,
+	&quot;DIVW&quot;,
+	&quot;DIVUW&quot;,
+	&quot;REMW&quot;,
+	&quot;REMUW&quot;,
+	&quot;LRD&quot;,
+	&quot;SCD&quot;,
+	&quot;LRW&quot;,
+	&quot;SCW&quot;,
+	&quot;AMOSWAPD&quot;,
+	&quot;AMOADDD&quot;,
+	&quot;AMOANDD&quot;,
+	&quot;AMOORD&quot;,
+	&quot;AMOXORD&quot;,
+	&quot;AMOMAXD&quot;,
+	&quot;AMOMAXUD&quot;,
+	&quot;AMOMIND&quot;,
+	&quot;AMOMINUD&quot;,
+	&quot;AMOSWAPW&quot;,
+	&quot;AMOADDW&quot;,
+	&quot;AMOANDW&quot;,
+	&quot;AMOORW&quot;,
+	&quot;AMOXORW&quot;,
+	&quot;AMOMAXW&quot;,
+	&quot;AMOMAXUW&quot;,
+	&quot;AMOMINW&quot;,
+	&quot;AMOMINUW&quot;,
+	&quot;FLW&quot;,
+	&quot;FSW&quot;,
+	&quot;FADDS&quot;,
+	&quot;FSUBS&quot;,
+	&quot;FMULS&quot;,
+	&quot;FDIVS&quot;,
+	&quot;FMINS&quot;,
+	&quot;FMAXS&quot;,
+	&quot;FSQRTS&quot;,
+	&quot;FMADDS&quot;,
+	&quot;FMSUBS&quot;,
+	&quot;FNMADDS&quot;,
+	&quot;FNMSUBS&quot;,
+	&quot;FCVTWS&quot;,
+	&quot;FCVTLS&quot;,
+	&quot;FCVTSW&quot;,
+	&quot;FCVTSL&quot;,
+	&quot;FCVTWUS&quot;,
+	&quot;FCVTLUS&quot;,
+	&quot;FCVTSWU&quot;,
+	&quot;FCVTSLU&quot;,
+	&quot;FSGNJS&quot;,
+	&quot;FSGNJNS&quot;,
+	&quot;FSGNJXS&quot;,
+	&quot;FMVXS&quot;,
+	&quot;FMVSX&quot;,
+	&quot;FMVXW&quot;,
+	&quot;FMVWX&quot;,
+	&quot;FEQS&quot;,
+	&quot;FLTS&quot;,
+	&quot;FLES&quot;,
+	&quot;FCLASSS&quot;,
+	&quot;FLD&quot;,
+	&quot;FSD&quot;,
+	&quot;FADDD&quot;,
+	&quot;FSUBD&quot;,
+	&quot;FMULD&quot;,
+	&quot;FDIVD&quot;,
+	&quot;FMIND&quot;,
+	&quot;FMAXD&quot;,
+	&quot;FSQRTD&quot;,
+	&quot;FMADDD&quot;,
+	&quot;FMSUBD&quot;,
+	&quot;FNMADDD&quot;,
+	&quot;FNMSUBD&quot;,
+	&quot;FCVTWD&quot;,
+	&quot;FCVTLD&quot;,
+	&quot;FCVTDW&quot;,
+	&quot;FCVTDL&quot;,
+	&quot;FCVTWUD&quot;,
+	&quot;FCVTLUD&quot;,
+	&quot;FCVTDWU&quot;,
+	&quot;FCVTDLU&quot;,
+	&quot;FCVTSD&quot;,
+	&quot;FCVTDS&quot;,
+	&quot;FSGNJD&quot;,
+	&quot;FSGNJND&quot;,
+	&quot;FSGNJXD&quot;,
+	&quot;FMVXD&quot;,
+	&quot;FMVDX&quot;,
+	&quot;FEQD&quot;,
+	&quot;FLTD&quot;,
+	&quot;FLED&quot;,
+	&quot;FCLASSD&quot;,
+	&quot;FLQ&quot;,
+	&quot;FSQ&quot;,
+	&quot;FADDQ&quot;,
+	&quot;FSUBQ&quot;,
+	&quot;FMULQ&quot;,
+	&quot;FDIVQ&quot;,
+	&quot;FMINQ&quot;,
+	&quot;FMAXQ&quot;,
+	&quot;FSQRTQ&quot;,
+	&quot;FMADDQ&quot;,
+	&quot;FMSUBQ&quot;,
+	&quot;FNMADDQ&quot;,
+	&quot;FNMSUBQ&quot;,
+	&quot;FCVTWQ&quot;,
+	&quot;FCVTLQ&quot;,
+	&quot;FCVTSQ&quot;,
+	&quot;FCVTDQ&quot;,
+	&quot;FCVTQW&quot;,
+	&quot;FCVTQL&quot;,
+	&quot;FCVTQS&quot;,
+	&quot;FCVTQD&quot;,
+	&quot;FCVTWUQ&quot;,
+	&quot;FCVTLUQ&quot;,
+	&quot;FCVTQWU&quot;,
+	&quot;FCVTQLU&quot;,
+	&quot;FSGNJQ&quot;,
+	&quot;FSGNJNQ&quot;,
+	&quot;FSGNJXQ&quot;,
+	&quot;FEQQ&quot;,
+	&quot;FLEQ&quot;,
+	&quot;FLTQ&quot;,
+	&quot;FCLASSQ&quot;,
+	&quot;CLWSP&quot;,
+	&quot;CLDSP&quot;,
+	&quot;CFLDSP&quot;,
+	&quot;CSWSP&quot;,
+	&quot;CSDSP&quot;,
+	&quot;CFSDSP&quot;,
+	&quot;CLW&quot;,
+	&quot;CLD&quot;,
+	&quot;CFLD&quot;,
+	&quot;CSW&quot;,
+	&quot;CSD&quot;,
+	&quot;CFSD&quot;,
+	&quot;CJ&quot;,
+	&quot;CJR&quot;,
+	&quot;CJALR&quot;,
+	&quot;CBEQZ&quot;,
+	&quot;CBNEZ&quot;,
+	&quot;CLI&quot;,
+	&quot;CLUI&quot;,
+	&quot;CADDI&quot;,
+	&quot;CADDIW&quot;,
+	&quot;CADDI16SP&quot;,
+	&quot;CADDI4SPN&quot;,
+	&quot;CSLLI&quot;,
+	&quot;CSRLI&quot;,
+	&quot;CSRAI&quot;,
+	&quot;CANDI&quot;,
+	&quot;CMV&quot;,
+	&quot;CADD&quot;,
+	&quot;CAND&quot;,
+	&quot;COR&quot;,
+	&quot;CXOR&quot;,
+	&quot;CSUB&quot;,
+	&quot;CADDW&quot;,
+	&quot;CSUBW&quot;,
+	&quot;CNOP&quot;,
+	&quot;CEBREAK&quot;,
+	&quot;ADDUW&quot;,
+	&quot;SH1ADD&quot;,
+	&quot;SH1ADDUW&quot;,
+	&quot;SH2ADD&quot;,
+	&quot;SH2ADDUW&quot;,
+	&quot;SH3ADD&quot;,
+	&quot;SH3ADDUW&quot;,
+	&quot;SLLIUW&quot;,
+	&quot;ANDN&quot;,
+	&quot;ORN&quot;,
+	&quot;XNOR&quot;,
+	&quot;CLZ&quot;,
+	&quot;CLZW&quot;,
+	&quot;CTZ&quot;,
+	&quot;CTZW&quot;,
+	&quot;CPOP&quot;,
+	&quot;CPOPW&quot;,
+	&quot;MAX&quot;,
+	&quot;MAXU&quot;,
+	&quot;MIN&quot;,
+	&quot;MINU&quot;,
+	&quot;SEXTB&quot;,
+	&quot;SEXTH&quot;,
+	&quot;ZEXTH&quot;,
+	&quot;ROL&quot;,
+	&quot;ROLW&quot;,
+	&quot;ROR&quot;,
+	&quot;RORI&quot;,
+	&quot;RORIW&quot;,
+	&quot;RORW&quot;,
+	&quot;ORCB&quot;,
+	&quot;REV8&quot;,
+	&quot;CLMUL&quot;,
+	&quot;CLMULH&quot;,
+	&quot;CLMULR&quot;,
+	&quot;BCLR&quot;,
+	&quot;BCLRI&quot;,
+	&quot;BEXT&quot;,
+	&quot;BEXTI&quot;,
+	&quot;BINV&quot;,
+	&quot;BINVI&quot;,
+	&quot;BSET&quot;,
+	&quot;BSETI&quot;,
+	&quot;VSETVLI&quot;,
+	&quot;VSETIVLI&quot;,
+	&quot;VSETVL&quot;,
+	&quot;VLE8V&quot;,
+	&quot;VLE16V&quot;,
+	&quot;VLE32V&quot;,
+	&quot;VLE64V&quot;,
+	&quot;VSE8V&quot;,
+	&quot;VSE16V&quot;,
+	&quot;VSE32V&quot;,
+	&quot;VSE64V&quot;,
+	&quot;VLMV&quot;,
+	&quot;VSMV&quot;,
+	&quot;VLSE8V&quot;,
+	&quot;VLSE16V&quot;,
+	&quot;VLSE32V&quot;,
+	&quot;VLSE64V&quot;,
+	&quot;VSSE8V&quot;,
+	&quot;VSSE16V&quot;,
+	&quot;VSSE32V&quot;,
+	&quot;VSSE64V&quot;,
+	&quot;VLUXEI8V&quot;,
+	&quot;VLUXEI16V&quot;,
+	&quot;VLUXEI32V&quot;,
+	&quot;VLUXEI64V&quot;,
+	&quot;VLOXEI8V&quot;,
+	&quot;VLOXEI16V&quot;,
+	&quot;VLOXEI32V&quot;,
+	&quot;VLOXEI64V&quot;,
+	&quot;VSUXEI8V&quot;,
+	&quot;VSUXEI16V&quot;,
+	&quot;VSUXEI32V&quot;,
+	&quot;VSUXEI64V&quot;,
+	&quot;VSOXEI8V&quot;,
+	&quot;VSOXEI16V&quot;,
+	&quot;VSOXEI32V&quot;,
+	&quot;VSOXEI64V&quot;,
+	&quot;VLE8FFV&quot;,
+	&quot;VLE16FFV&quot;,
+	&quot;VLE32FFV&quot;,
+	&quot;VLE64FFV&quot;,
+	&quot;VLSEG2E8V&quot;,
+	&quot;VLSEG3E8V&quot;,
+	&quot;VLSEG4E8V&quot;,
+	&quot;VLSEG5E8V&quot;,
+	&quot;VLSEG6E8V&quot;,
+	&quot;VLSEG7E8V&quot;,
+	&quot;VLSEG8E8V&quot;,
+	&quot;VLSEG2E16V&quot;,
+	&quot;VLSEG3E16V&quot;,
+	&quot;VLSEG4E16V&quot;,
+	&quot;VLSEG5E16V&quot;,
+	&quot;VLSEG6E16V&quot;,
+	&quot;VLSEG7E16V&quot;,
+	&quot;VLSEG8E16V&quot;,
+	&quot;VLSEG2E32V&quot;,
+	&quot;VLSEG3E32V&quot;,
+	&quot;VLSEG4E32V&quot;,
+	&quot;VLSEG5E32V&quot;,
+	&quot;VLSEG6E32V&quot;,
+	&quot;VLSEG7E32V&quot;,
+	&quot;VLSEG8E32V&quot;,
+	&quot;VLSEG2E64V&quot;,
+	&quot;VLSEG3E64V&quot;,
+	&quot;VLSEG4E64V&quot;,
+	&quot;VLSEG5E64V&quot;,
+	&quot;VLSEG6E64V&quot;,
+	&quot;VLSEG7E64V&quot;,
+	&quot;VLSEG8E64V&quot;,
+	&quot;VSSEG2E8V&quot;,
+	&quot;VSSEG3E8V&quot;,
+	&quot;VSSEG4E8V&quot;,
+	&quot;VSSEG5E8V&quot;,
+	&quot;VSSEG6E8V&quot;,
+	&quot;VSSEG7E8V&quot;,
+	&quot;VSSEG8E8V&quot;,
+	&quot;VSSEG2E16V&quot;,
+	&quot;VSSEG3E16V&quot;,
+	&quot;VSSEG4E16V&quot;,
+	&quot;VSSEG5E16V&quot;,
+	&quot;VSSEG6E16V&quot;,
+	&quot;VSSEG7E16V&quot;,
+	&quot;VSSEG8E16V&quot;,
+	&quot;VSSEG2E32V&quot;,
+	&quot;VSSEG3E32V&quot;,
+	&quot;VSSEG4E32V&quot;,
+	&quot;VSSEG5E32V&quot;,
+	&quot;VSSEG6E32V&quot;,
+	&quot;VSSEG7E32V&quot;,
+	&quot;VSSEG8E32V&quot;,
+	&quot;VSSEG2E64V&quot;,
+	&quot;VSSEG3E64V&quot;,
+	&quot;VSSEG4E64V&quot;,
+	&quot;VSSEG5E64V&quot;,
+	&quot;VSSEG6E64V&quot;,
+	&quot;VSSEG7E64V&quot;,
+	&quot;VSSEG8E64V&quot;,
+	&quot;VLSEG2E8FFV&quot;,
+	&quot;VLSEG3E8FFV&quot;,
+	&quot;VLSEG4E8FFV&quot;,
+	&quot;VLSEG5E8FFV&quot;,
+	&quot;VLSEG6E8FFV&quot;,
+	&quot;VLSEG7E8FFV&quot;,
+	&quot;VLSEG8E8FFV&quot;,
+	&quot;VLSEG2E16FFV&quot;,
+	&quot;VLSEG3E16FFV&quot;,
+	&quot;VLSEG4E16FFV&quot;,
+	&quot;VLSEG5E16FFV&quot;,
+	&quot;VLSEG6E16FFV&quot;,
+	&quot;VLSEG7E16FFV&quot;,
+	&quot;VLSEG8E16FFV&quot;,
+	&quot;VLSEG2E32FFV&quot;,
+	&quot;VLSEG3E32FFV&quot;,
+	&quot;VLSEG4E32FFV&quot;,
+	&quot;VLSEG5E32FFV&quot;,
+	&quot;VLSEG6E32FFV&quot;,
+	&quot;VLSEG7E32FFV&quot;,
+	&quot;VLSEG8E32FFV&quot;,
+	&quot;VLSEG2E64FFV&quot;,
+	&quot;VLSEG3E64FFV&quot;,
+	&quot;VLSEG4E64FFV&quot;,
+	&quot;VLSEG5E64FFV&quot;,
+	&quot;VLSEG6E64FFV&quot;,
+	&quot;VLSEG7E64FFV&quot;,
+	&quot;VLSEG8E64FFV&quot;,
+	&quot;VLSSEG2E8V&quot;,
+	&quot;VLSSEG3E8V&quot;,
+	&quot;VLSSEG4E8V&quot;,
+	&quot;VLSSEG5E8V&quot;,
+	&quot;VLSSEG6E8V&quot;,
+	&quot;VLSSEG7E8V&quot;,
+	&quot;VLSSEG8E8V&quot;,
+	&quot;VLSSEG2E16V&quot;,
+	&quot;VLSSEG3E16V&quot;,
+	&quot;VLSSEG4E16V&quot;,
+	&quot;VLSSEG5E16V&quot;,
+	&quot;VLSSEG6E16V&quot;,
+	&quot;VLSSEG7E16V&quot;,
+	&quot;VLSSEG8E16V&quot;,
+	&quot;VLSSEG2E32V&quot;,
+	&quot;VLSSEG3E32V&quot;,
+	&quot;VLSSEG4E32V&quot;,
+	&quot;VLSSEG5E32V&quot;,
+	&quot;VLSSEG6E32V&quot;,
+	&quot;VLSSEG7E32V&quot;,
+	&quot;VLSSEG8E32V&quot;,
+	&quot;VLSSEG2E64V&quot;,
+	&quot;VLSSEG3E64V&quot;,
+	&quot;VLSSEG4E64V&quot;,
+	&quot;VLSSEG5E64V&quot;,
+	&quot;VLSSEG6E64V&quot;,
+	&quot;VLSSEG7E64V&quot;,
+	&quot;VLSSEG8E64V&quot;,
+	&quot;VSSSEG2E8V&quot;,
+	&quot;VSSSEG3E8V&quot;,
+	&quot;VSSSEG4E8V&quot;,
+	&quot;VSSSEG5E8V&quot;,
+	&quot;VSSSEG6E8V&quot;,
+	&quot;VSSSEG7E8V&quot;,
+	&quot;VSSSEG8E8V&quot;,
+	&quot;VSSSEG2E16V&quot;,
+	&quot;VSSSEG3E16V&quot;,
+	&quot;VSSSEG4E16V&quot;,
+	&quot;VSSSEG5E16V&quot;,
+	&quot;VSSSEG6E16V&quot;,
+	&quot;VSSSEG7E16V&quot;,
+	&quot;VSSSEG8E16V&quot;,
+	&quot;VSSSEG2E32V&quot;,
+	&quot;VSSSEG3E32V&quot;,
+	&quot;VSSSEG4E32V&quot;,
+	&quot;VSSSEG5E32V&quot;,
+	&quot;VSSSEG6E32V&quot;,
+	&quot;VSSSEG7E32V&quot;,
+	&quot;VSSSEG8E32V&quot;,
+	&quot;VSSSEG2E64V&quot;,
+	&quot;VSSSEG3E64V&quot;,
+	&quot;VSSSEG4E64V&quot;,
+	&quot;VSSSEG5E64V&quot;,
+	&quot;VSSSEG6E64V&quot;,
+	&quot;VSSSEG7E64V&quot;,
+	&quot;VSSSEG8E64V&quot;,
+	&quot;VLOXSEG2EI8V&quot;,
+	&quot;VLOXSEG3EI8V&quot;,
+	&quot;VLOXSEG4EI8V&quot;,
+	&quot;VLOXSEG5EI8V&quot;,
+	&quot;VLOXSEG6EI8V&quot;,
+	&quot;VLOXSEG7EI8V&quot;,
+	&quot;VLOXSEG8EI8V&quot;,
+	&quot;VLOXSEG2EI16V&quot;,
+	&quot;VLOXSEG3EI16V&quot;,
+	&quot;VLOXSEG4EI16V&quot;,
+	&quot;VLOXSEG5EI16V&quot;,
+	&quot;VLOXSEG6EI16V&quot;,
+	&quot;VLOXSEG7EI16V&quot;,
+	&quot;VLOXSEG8EI16V&quot;,
+	&quot;VLOXSEG2EI32V&quot;,
+	&quot;VLOXSEG3EI32V&quot;,
+	&quot;VLOXSEG4EI32V&quot;,
+	&quot;VLOXSEG5EI32V&quot;,
+	&quot;VLOXSEG6EI32V&quot;,
+	&quot;VLOXSEG7EI32V&quot;,
+	&quot;VLOXSEG8EI32V&quot;,
+	&quot;VLOXSEG2EI64V&quot;,
+	&quot;VLOXSEG3EI64V&quot;,
+	&quot;VLOXSEG4EI64V&quot;,
+	&quot;VLOXSEG5EI64V&quot;,
+	&quot;VLOXSEG6EI64V&quot;,
+	&quot;VLOXSEG7EI64V&quot;,
+	&quot;VLOXSEG8EI64V&quot;,
+	&quot;VSOXSEG2EI8V&quot;,
+	&quot;VSOXSEG3EI8V&quot;,
+	&quot;VSOXSEG4EI8V&quot;,
+	&quot;VSOXSEG5EI8V&quot;,
+	&quot;VSOXSEG6EI8V&quot;,
+	&quot;VSOXSEG7EI8V&quot;,
+	&quot;VSOXSEG8EI8V&quot;,
+	&quot;VSOXSEG2EI16V&quot;,
+	&quot;VSOXSEG3EI16V&quot;,
+	&quot;VSOXSEG4EI16V&quot;,
+	&quot;VSOXSEG5EI16V&quot;,
+	&quot;VSOXSEG6EI16V&quot;,
+	&quot;VSOXSEG7EI16V&quot;,
+	&quot;VSOXSEG8EI16V&quot;,
+	&quot;VSOXSEG2EI32V&quot;,
+	&quot;VSOXSEG3EI32V&quot;,
+	&quot;VSOXSEG4EI32V&quot;,
+	&quot;VSOXSEG5EI32V&quot;,
+	&quot;VSOXSEG6EI32V&quot;,
+	&quot;VSOXSEG7EI32V&quot;,
+	&quot;VSOXSEG8EI32V&quot;,
+	&quot;VSOXSEG2EI64V&quot;,
+	&quot;VSOXSEG3EI64V&quot;,
+	&quot;VSOXSEG4EI64V&quot;,
+	&quot;VSOXSEG5EI64V&quot;,
+	&quot;VSOXSEG6EI64V&quot;,
+	&quot;VSOXSEG7EI64V&quot;,
+	&quot;VSOXSEG8EI64V&quot;,
+	&quot;VLUXSEG2EI8V&quot;,
+	&quot;VLUXSEG3EI8V&quot;,
+	&quot;VLUXSEG4EI8V&quot;,
+	&quot;VLUXSEG5EI8V&quot;,
+	&quot;VLUXSEG6EI8V&quot;,
+	&quot;VLUXSEG7EI8V&quot;,
+	&quot;VLUXSEG8EI8V&quot;,
+	&quot;VLUXSEG2EI16V&quot;,
+	&quot;VLUXSEG3EI16V&quot;,
+	&quot;VLUXSEG4EI16V&quot;,
+	&quot;VLUXSEG5EI16V&quot;,
+	&quot;VLUXSEG6EI16V&quot;,
+	&quot;VLUXSEG7EI16V&quot;,
+	&quot;VLUXSEG8EI16V&quot;,
+	&quot;VLUXSEG2EI32V&quot;,
+	&quot;VLUXSEG3EI32V&quot;,
+	&quot;VLUXSEG4EI32V&quot;,
+	&quot;VLUXSEG5EI32V&quot;,
+	&quot;VLUXSEG6EI32V&quot;,
+	&quot;VLUXSEG7EI32V&quot;,
+	&quot;VLUXSEG8EI32V&quot;,
+	&quot;VLUXSEG2EI64V&quot;,
+	&quot;VLUXSEG3EI64V&quot;,
+	&quot;VLUXSEG4EI64V&quot;,
+	&quot;VLUXSEG5EI64V&quot;,
+	&quot;VLUXSEG6EI64V&quot;,
+	&quot;VLUXSEG7EI64V&quot;,
+	&quot;VLUXSEG8EI64V&quot;,
+	&quot;VSUXSEG2EI8V&quot;,
+	&quot;VSUXSEG3EI8V&quot;,
+	&quot;VSUXSEG4EI8V&quot;,
+	&quot;VSUXSEG5EI8V&quot;,
+	&quot;VSUXSEG6EI8V&quot;,
+	&quot;VSUXSEG7EI8V&quot;,
+	&quot;VSUXSEG8EI8V&quot;,
+	&quot;VSUXSEG2EI16V&quot;,
+	&quot;VSUXSEG3EI16V&quot;,
+	&quot;VSUXSEG4EI16V&quot;,
+	&quot;VSUXSEG5EI16V&quot;,
+	&quot;VSUXSEG6EI16V&quot;,
+	&quot;VSUXSEG7EI16V&quot;,
+	&quot;VSUXSEG8EI16V&quot;,
+	&quot;VSUXSEG2EI32V&quot;,
+	&quot;VSUXSEG3EI32V&quot;,
+	&quot;VSUXSEG4EI32V&quot;,
+	&quot;VSUXSEG5EI32V&quot;,
+	&quot;VSUXSEG6EI32V&quot;,
+	&quot;VSUXSEG7EI32V&quot;,
+	&quot;VSUXSEG8EI32V&quot;,
+	&quot;VSUXSEG2EI64V&quot;,
+	&quot;VSUXSEG3EI64V&quot;,
+	&quot;VSUXSEG4EI64V&quot;,
+	&quot;VSUXSEG5EI64V&quot;,
+	&quot;VSUXSEG6EI64V&quot;,
+	&quot;VSUXSEG7EI64V&quot;,
+	&quot;VSUXSEG8EI64V&quot;,
+	&quot;VL1RE8V&quot;,
+	&quot;VL1RE16V&quot;,
+	&quot;VL1RE32V&quot;,
+	&quot;VL1RE64V&quot;,
+	&quot;VL2RE8V&quot;,
+	&quot;VL2RE16V&quot;,
+	&quot;VL2RE32V&quot;,
+	&quot;VL2RE64V&quot;,
+	&quot;VL4RE8V&quot;,
+	&quot;VL4RE16V&quot;,
+	&quot;VL4RE32V&quot;,
+	&quot;VL4RE64V&quot;,
+	&quot;VL8RE8V&quot;,
+	&quot;VL8RE16V&quot;,
+	&quot;VL8RE32V&quot;,
+	&quot;VL8RE64V&quot;,
+	&quot;VS1RV&quot;,
+	&quot;VS2RV&quot;,
+	&quot;VS4RV&quot;,
+	&quot;VS8RV&quot;,
+	&quot;VADDVV&quot;,
+	&quot;VADDVX&quot;,
+	&quot;VADDVI&quot;,
+	&quot;VSUBVV&quot;,
+	&quot;VSUBVX&quot;,
+	&quot;VRSUBVX&quot;,
+	&quot;VRSUBVI&quot;,
+	&quot;VWADDUVV&quot;,
+	&quot;VWADDUVX&quot;,
+	&quot;VWSUBUVV&quot;,
+	&quot;VWSUBUVX&quot;,
+	&quot;VWADDVV&quot;,
+	&quot;VWADDVX&quot;,
+	&quot;VWSUBVV&quot;,
+	&quot;VWSUBVX&quot;,
+	&quot;VWADDUWV&quot;,
+	&quot;VWADDUWX&quot;,
+	&quot;VWSUBUWV&quot;,
+	&quot;VWSUBUWX&quot;,
+	&quot;VWADDWV&quot;,
+	&quot;VWADDWX&quot;,
+	&quot;VWSUBWV&quot;,
+	&quot;VWSUBWX&quot;,
+	&quot;VZEXTVF2&quot;,
+	&quot;VSEXTVF2&quot;,
+	&quot;VZEXTVF4&quot;,
+	&quot;VSEXTVF4&quot;,
+	&quot;VZEXTVF8&quot;,
+	&quot;VSEXTVF8&quot;,
+	&quot;VADCVVM&quot;,
+	&quot;VADCVXM&quot;,
+	&quot;VADCVIM&quot;,
+	&quot;VMADCVVM&quot;,
+	&quot;VMADCVXM&quot;,
+	&quot;VMADCVIM&quot;,
+	&quot;VMADCVV&quot;,
+	&quot;VMADCVX&quot;,
+	&quot;VMADCVI&quot;,
+	&quot;VSBCVVM&quot;,
+	&quot;VSBCVXM&quot;,
+	&quot;VMSBCVVM&quot;,
+	&quot;VMSBCVXM&quot;,
+	&quot;VMSBCVV&quot;,
+	&quot;VMSBCVX&quot;,
+	&quot;VANDVV&quot;,
+	&quot;VANDVX&quot;,
+	&quot;VANDVI&quot;,
+	&quot;VORVV&quot;,
+	&quot;VORVX&quot;,
+	&quot;VORVI&quot;,
+	&quot;VXORVV&quot;,
+	&quot;VXORVX&quot;,
+	&quot;VXORVI&quot;,
+	&quot;VSLLVV&quot;,
+	&quot;VSLLVX&quot;,
+	&quot;VSLLVI&quot;,
+	&quot;VSRLVV&quot;,
+	&quot;VSRLVX&quot;,
+	&quot;VSRLVI&quot;,
+	&quot;VSRAVV&quot;,
+	&quot;VSRAVX&quot;,
+	&quot;VSRAVI&quot;,
+	&quot;VNSRLWV&quot;,
+	&quot;VNSRLWX&quot;,
+	&quot;VNSRLWI&quot;,
+	&quot;VNSRAWV&quot;,
+	&quot;VNSRAWX&quot;,
+	&quot;VNSRAWI&quot;,
+	&quot;VMSEQVV&quot;,
+	&quot;VMSEQVX&quot;,
+	&quot;VMSEQVI&quot;,
+	&quot;VMSNEVV&quot;,
+	&quot;VMSNEVX&quot;,
+	&quot;VMSNEVI&quot;,
+	&quot;VMSLTUVV&quot;,
+	&quot;VMSLTUVX&quot;,
+	&quot;VMSLTVV&quot;,
+	&quot;VMSLTVX&quot;,
+	&quot;VMSLEUVV&quot;,
+	&quot;VMSLEUVX&quot;,
+	&quot;VMSLEUVI&quot;,
+	&quot;VMSLEVV&quot;,
+	&quot;VMSLEVX&quot;,
+	&quot;VMSLEVI&quot;,
+	&quot;VMSGTUVX&quot;,
+	&quot;VMSGTUVI&quot;,
+	&quot;VMSGTVX&quot;,
+	&quot;VMSGTVI&quot;,
+	&quot;VMINUVV&quot;,
+	&quot;VMINUVX&quot;,
+	&quot;VMINVV&quot;,
+	&quot;VMINVX&quot;,
+	&quot;VMAXUVV&quot;,
+	&quot;VMAXUVX&quot;,
+	&quot;VMAXVV&quot;,
+	&quot;VMAXVX&quot;,
+	&quot;VMULVV&quot;,
+	&quot;VMULVX&quot;,
+	&quot;VMULHVV&quot;,
+	&quot;VMULHVX&quot;,
+	&quot;VMULHUVV&quot;,
+	&quot;VMULHUVX&quot;,
+	&quot;VMULHSUVV&quot;,
+	&quot;VMULHSUVX&quot;,
+	&quot;VDIVUVV&quot;,
+	&quot;VDIVUVX&quot;,
+	&quot;VDIVVV&quot;,
+	&quot;VDIVVX&quot;,
+	&quot;VREMUVV&quot;,
+	&quot;VREMUVX&quot;,
+	&quot;VREMVV&quot;,
+	&quot;VREMVX&quot;,
+	&quot;VWMULVV&quot;,
+	&quot;VWMULVX&quot;,
+	&quot;VWMULUVV&quot;,
+	&quot;VWMULUVX&quot;,
+	&quot;VWMULSUVV&quot;,
+	&quot;VWMULSUVX&quot;,
+	&quot;VMACCVV&quot;,
+	&quot;VMACCVX&quot;,
+	&quot;VNMSACVV&quot;,
+	&quot;VNMSACVX&quot;,
+	&quot;VMADDVV&quot;,
+	&quot;VMADDVX&quot;,
+	&quot;VNMSUBVV&quot;,
+	&quot;VNMSUBVX&quot;,
+	&quot;VWMACCUVV&quot;,
+	&quot;VWMACCUVX&quot;,
+	&quot;VWMACCVV&quot;,
+	&quot;VWMACCVX&quot;,
+	&quot;VWMACCSUVV&quot;,
+	&quot;VWMACCSUVX&quot;,
+	&quot;VWMACCUSVX&quot;,
+	&quot;VMERGEVVM&quot;,
+	&quot;VMERGEVXM&quot;,
+	&quot;VMERGEVIM&quot;,
+	&quot;VMVVV&quot;,
+	&quot;VMVVX&quot;,
+	&quot;VMVVI&quot;,
+	&quot;VSADDUVV&quot;,
+	&quot;VSADDUVX&quot;,
+	&quot;VSADDUVI&quot;,
+	&quot;VSADDVV&quot;,
+	&quot;VSADDVX&quot;,
+	&quot;VSADDVI&quot;,
+	&quot;VSSUBUVV&quot;,
+	&quot;VSSUBUVX&quot;,
+	&quot;VSSUBVV&quot;,
+	&quot;VSSUBVX&quot;,
+	&quot;VAADDUVV&quot;,
+	&quot;VAADDUVX&quot;,
+	&quot;VAADDVV&quot;,
+	&quot;VAADDVX&quot;,
+	&quot;VASUBUVV&quot;,
+	&quot;VASUBUVX&quot;,
+	&quot;VASUBVV&quot;,
+	&quot;VASUBVX&quot;,
+	&quot;VSMULVV&quot;,
+	&quot;VSMULVX&quot;,
+	&quot;VSSRLVV&quot;,
+	&quot;VSSRLVX&quot;,
+	&quot;VSSRLVI&quot;,
+	&quot;VSSRAVV&quot;,
+	&quot;VSSRAVX&quot;,
+	&quot;VSSRAVI&quot;,
+	&quot;VNCLIPUWV&quot;,
+	&quot;VNCLIPUWX&quot;,
+	&quot;VNCLIPUWI&quot;,
+	&quot;VNCLIPWV&quot;,
+	&quot;VNCLIPWX&quot;,
+	&quot;VNCLIPWI&quot;,
+	&quot;VFADDVV&quot;,
+	&quot;VFADDVF&quot;,
+	&quot;VFSUBVV&quot;,
+	&quot;VFSUBVF&quot;,
+	&quot;VFRSUBVF&quot;,
+	&quot;VFWADDVV&quot;,
+	&quot;VFWADDVF&quot;,
+	&quot;VFWSUBVV&quot;,
+	&quot;VFWSUBVF&quot;,
+	&quot;VFWADDWV&quot;,
+	&quot;VFWADDWF&quot;,
+	&quot;VFWSUBWV&quot;,
+	&quot;VFWSUBWF&quot;,
+	&quot;VFMULVV&quot;,
+	&quot;VFMULVF&quot;,
+	&quot;VFDIVVV&quot;,
+	&quot;VFDIVVF&quot;,
+	&quot;VFRDIVVF&quot;,
+	&quot;VFWMULVV&quot;,
+	&quot;VFWMULVF&quot;,
+	&quot;VFMACCVV&quot;,
+	&quot;VFMACCVF&quot;,
+	&quot;VFNMACCVV&quot;,
+	&quot;VFNMACCVF&quot;,
+	&quot;VFMSACVV&quot;,
+	&quot;VFMSACVF&quot;,
+	&quot;VFNMSACVV&quot;,
+	&quot;VFNMSACVF&quot;,
+	&quot;VFMADDVV&quot;,
+	&quot;VFMADDVF&quot;,
+	&quot;VFNMADDVV&quot;,
+	&quot;VFNMADDVF&quot;,
+	&quot;VFMSUBVV&quot;,
+	&quot;VFMSUBVF&quot;,
+	&quot;VFNMSUBVV&quot;,
+	&quot;VFNMSUBVF&quot;,
+	&quot;VFWMACCVV&quot;,
+	&quot;VFWMACCVF&quot;,
+	&quot;VFWNMACCVV&quot;,
+	&quot;VFWNMACCVF&quot;,
+	&quot;VFWMSACVV&quot;,
+	&quot;VFWMSACVF&quot;,
+	&quot;VFWNMSACVV&quot;,
+	&quot;VFWNMSACVF&quot;,
+	&quot;VFSQRTV&quot;,
+	&quot;VFRSQRT7V&quot;,
+	&quot;VFREC7V&quot;,
+	&quot;VFMINVV&quot;,
+	&quot;VFMINVF&quot;,
+	&quot;VFMAXVV&quot;,
+	&quot;VFMAXVF&quot;,
+	&quot;VFSGNJVV&quot;,
+	&quot;VFSGNJVF&quot;,
+	&quot;VFSGNJNVV&quot;,
+	&quot;VFSGNJNVF&quot;,
+	&quot;VFSGNJXVV&quot;,
+	&quot;VFSGNJXVF&quot;,
+	&quot;VMFEQVV&quot;,
+	&quot;VMFEQVF&quot;,
+	&quot;VMFNEVV&quot;,
+	&quot;VMFNEVF&quot;,
+	&quot;VMFLTVV&quot;,
+	&quot;VMFLTVF&quot;,
+	&quot;VMFLEVV&quot;,
+	&quot;VMFLEVF&quot;,
+	&quot;VMFGTVF&quot;,
+	&quot;VMFGEVF&quot;,
+	&quot;VFCLASSV&quot;,
+	&quot;VFMERGEVFM&quot;,
+	&quot;VFMVVF&quot;,
+	&quot;VFCVTXUFV&quot;,
+	&quot;VFCVTXFV&quot;,
+	&quot;VFCVTRTZXUFV&quot;,
+	&quot;VFCVTRTZXFV&quot;,
+	&quot;VFCVTFXUV&quot;,
+	&quot;VFCVTFXV&quot;,
+	&quot;VFWCVTXUFV&quot;,
+	&quot;VFWCVTXFV&quot;,
+	&quot;VFWCVTRTZXUFV&quot;,
+	&quot;VFWCVTRTZXFV&quot;,
+	&quot;VFWCVTFXUV&quot;,
+	&quot;VFWCVTFXV&quot;,
+	&quot;VFWCVTFFV&quot;,
+	&quot;VFNCVTXUFW&quot;,
+	&quot;VFNCVTXFW&quot;,
+	&quot;VFNCVTRTZXUFW&quot;,
+	&quot;VFNCVTRTZXFW&quot;,
+	&quot;VFNCVTFXUW&quot;,
+	&quot;VFNCVTFXW&quot;,
+	&quot;VFNCVTFFW&quot;,
+	&quot;VFNCVTRODFFW&quot;,
+	&quot;VREDSUMVS&quot;,
+	&quot;VREDMAXUVS&quot;,
+	&quot;VREDMAXVS&quot;,
+	&quot;VREDMINUVS&quot;,
+	&quot;VREDMINVS&quot;,
+	&quot;VREDANDVS&quot;,
+	&quot;VREDORVS&quot;,
+	&quot;VREDXORVS&quot;,
+	&quot;VWREDSUMUVS&quot;,
+	&quot;VWREDSUMVS&quot;,
+	&quot;VFREDOSUMVS&quot;,
+	&quot;VFREDUSUMVS&quot;,
+	&quot;VFREDMAXVS&quot;,
+	&quot;VFREDMINVS&quot;,
+	&quot;VFWREDOSUMVS&quot;,
+	&quot;VFWREDUSUMVS&quot;,
+	&quot;VMANDMM&quot;,
+	&quot;VMNANDMM&quot;,
+	&quot;VMANDNMM&quot;,
+	&quot;VMXORMM&quot;,
+	&quot;VMORMM&quot;,
+	&quot;VMNORMM&quot;,
+	&quot;VMORNMM&quot;,
+	&quot;VMXNORMM&quot;,
+	&quot;VCPOPM&quot;,
+	&quot;VFIRSTM&quot;,
+	&quot;VMSBFM&quot;,
+	&quot;VMSIFM&quot;,
+	&quot;VMSOFM&quot;,
+	&quot;VIOTAM&quot;,
+	&quot;VIDV&quot;,
+	&quot;VMVXS&quot;,
+	&quot;VMVSX&quot;,
+	&quot;VFMVFS&quot;,
+	&quot;VFMVSF&quot;,
+	&quot;VSLIDEUPVX&quot;,
+	&quot;VSLIDEUPVI&quot;,
+	&quot;VSLIDEDOWNVX&quot;,
+	&quot;VSLIDEDOWNVI&quot;,
+	&quot;VSLIDE1UPVX&quot;,
+	&quot;VFSLIDE1UPVF&quot;,
+	&quot;VSLIDE1DOWNVX&quot;,
+	&quot;VFSLIDE1DOWNVF&quot;,
+	&quot;VRGATHERVV&quot;,
+	&quot;VRGATHEREI16VV&quot;,
+	&quot;VRGATHERVX&quot;,
+	&quot;VRGATHERVI&quot;,
+	&quot;VCOMPRESSVM&quot;,
+	&quot;VMV1RV&quot;,
+	&quot;VMV2RV&quot;,
+	&quot;VMV4RV&quot;,
+	&quot;VMV8RV&quot;,
+	&quot;VANDNVV&quot;,
+	&quot;VANDNVX&quot;,
+	&quot;VBREVV&quot;,
+	&quot;VBREV8V&quot;,
+	&quot;VREV8V&quot;,
+	&quot;VCLZV&quot;,
+	&quot;VCTZV&quot;,
+	&quot;VCPOPV&quot;,
+	&quot;VROLVV&quot;,
+	&quot;VROLVX&quot;,
+	&quot;VRORVV&quot;,
+	&quot;VRORVX&quot;,
+	&quot;VRORVI&quot;,
+	&quot;VWSLLVV&quot;,
+	&quot;VWSLLVX&quot;,
+	&quot;VWSLLVI&quot;,
+	&quot;VCLMULVV&quot;,
+	&quot;VCLMULVX&quot;,
+	&quot;VCLMULHVV&quot;,
+	&quot;VCLMULHVX&quot;,
+	&quot;ECALL&quot;,
+	&quot;SCALL&quot;,
+	&quot;EBREAK&quot;,
+	&quot;SBREAK&quot;,
+	&quot;MRET&quot;,
+	&quot;SRET&quot;,
+	&quot;DRET&quot;,
+	&quot;WFI&quot;,
+	&quot;SFENCEVMA&quot;,
+	&quot;WORD&quot;,
+	&quot;BEQZ&quot;,
+	&quot;BGEZ&quot;,
+	&quot;BGT&quot;,
+	&quot;BGTU&quot;,
+	&quot;BGTZ&quot;,
+	&quot;BLE&quot;,
+	&quot;BLEU&quot;,
+	&quot;BLEZ&quot;,
+	&quot;BLTZ&quot;,
+	&quot;BNEZ&quot;,
+	&quot;CSRC&quot;,
+	&quot;CSRCI&quot;,
+	&quot;CSRR&quot;,
+	&quot;CSRS&quot;,
+	&quot;CSRSI&quot;,
+	&quot;CSRW&quot;,
+	&quot;CSRWI&quot;,
+	&quot;FABSD&quot;,
+	&quot;FABSS&quot;,
+	&quot;FNED&quot;,
+	&quot;FNEGD&quot;,
+	&quot;FNEGS&quot;,
+	&quot;FNES&quot;,
+	&quot;MOV&quot;,
+	&quot;MOVB&quot;,
+	&quot;MOVBU&quot;,
+	&quot;MOVD&quot;,
+	&quot;MOVF&quot;,
+	&quot;MOVH&quot;,
+	&quot;MOVHU&quot;,
+	&quot;MOVW&quot;,
+	&quot;MOVWU&quot;,
+	&quot;NEG&quot;,
+	&quot;NEGW&quot;,
+	&quot;NOT&quot;,
+	&quot;PAUSE&quot;,
+	&quot;RDCYCLE&quot;,
+	&quot;RDINSTRET&quot;,
+	&quot;RDTIME&quot;,
+	&quot;SEQZ&quot;,
+	&quot;SNEZ&quot;,
+	&quot;VFABSV&quot;,
+	&quot;VFNEGV&quot;,
+	&quot;VL1RV&quot;,
+	&quot;VL2RV&quot;,
+	&quot;VL4RV&quot;,
+	&quot;VL8RV&quot;,
+	&quot;VMCLRM&quot;,
+	&quot;VMFGEVV&quot;,
+	&quot;VMFGTVV&quot;,
+	&quot;VMMVM&quot;,
+	&quot;VMNOTM&quot;,
+	&quot;VMSETM&quot;,
+	&quot;VMSGEUVI&quot;,
+	&quot;VMSGEUVV&quot;,
+	&quot;VMSGEVI&quot;,
+	&quot;VMSGEVV&quot;,
+	&quot;VMSGTUVV&quot;,
+	&quot;VMSGTVV&quot;,
+	&quot;VMSLTUVI&quot;,
+	&quot;VMSLTVI&quot;,
+	&quot;VNCVTXXW&quot;,
+	&quot;VNEGV&quot;,
+	&quot;VNOTV&quot;,
+	&quot;VWCVTUXXV&quot;,
+	&quot;VWCVTXXV&quot;,
+	&quot;LAST&quot;,
+}
+<span id="CSRs">var CSRs map[uint16]string = csrs</span>
+<span id="LinkRISCV64">var LinkRISCV64 = obj.LinkArch{</span>
+	Arch:           sys.ArchRISCV64,
+	Init:           buildop,
+	Preprocess:     preprocess,
+	Assemble:       assemble,
+	Progedit:       progedit,
+	UnaryDst:       unaryDst,
+	DWARFRegisters: RISCV64DWARFRegisters,
+}
+<span id="RISCV64DWARFRegisters">var RISCV64DWARFRegisters = map[int16]int16{</span>
+
+	REG_X0:  0,
+	REG_X1:  1,
+	REG_X2:  2,
+	REG_X3:  3,
+	REG_X4:  4,
+	REG_X5:  5,
+	REG_X6:  6,
+	REG_X7:  7,
+	REG_X8:  8,
+	REG_X9:  9,
+	REG_X10: 10,
+	REG_X11: 11,
+	REG_X12: 12,
+	REG_X13: 13,
+	REG_X14: 14,
+	REG_X15: 15,
+	REG_X16: 16,
+	REG_X17: 17,
+	REG_X18: 18,
+	REG_X19: 19,
+	REG_X20: 20,
+	REG_X21: 21,
+	REG_X22: 22,
+	REG_X23: 23,
+	REG_X24: 24,
+	REG_X25: 25,
+	REG_X26: 26,
+	REG_X27: 27,
+	REG_X28: 28,
+	REG_X29: 29,
+	REG_X30: 30,
+	REG_X31: 31,
+
+	REG_F0:  32,
+	REG_F1:  33,
+	REG_F2:  34,
+	REG_F3:  35,
+	REG_F4:  36,
+	REG_F5:  37,
+	REG_F6:  38,
+	REG_F7:  39,
+	REG_F8:  40,
+	REG_F9:  41,
+	REG_F10: 42,
+	REG_F11: 43,
+	REG_F12: 44,
+	REG_F13: 45,
+	REG_F14: 46,
+	REG_F15: 47,
+	REG_F16: 48,
+	REG_F17: 49,
+	REG_F18: 50,
+	REG_F19: 51,
+	REG_F20: 52,
+	REG_F21: 53,
+	REG_F22: 54,
+	REG_F23: 55,
+	REG_F24: 56,
+	REG_F25: 57,
+	REG_F26: 58,
+	REG_F27: 59,
+	REG_F28: 60,
+	REG_F29: 61,
+	REG_F30: 62,
+	REG_F31: 63,
+}
+    https://github.com/riscv-non-isa/riscv-elf-psabi-doc/blob/master/riscv-dwarf.adoc#dwarf-register-numbers
+
+
+FUNCTIONS
+
+<span id="EncodeBImmediate">func EncodeBImmediate(imm int64) (int64, error)</span>
+<span id="EncodeCBImmediate">func EncodeCBImmediate(imm int64) (int64, error)</span>
+<span id="EncodeCJImmediate">func EncodeCJImmediate(imm int64) (int64, error)</span>
+<span id="EncodeIImmediate">func EncodeIImmediate(imm int64) (int64, error)</span>
+<span id="EncodeJImmediate">func EncodeJImmediate(imm int64) (int64, error)</span>
+<span id="EncodeSImmediate">func EncodeSImmediate(imm int64) (int64, error)</span>
+<span id="EncodeUImmediate">func EncodeUImmediate(imm int64) (int64, error)</span>
+<span id="EncodeVectorType">func EncodeVectorType(vsew, vlmul, vtail, vmask int64) (int64, error)</span>
+<span id="InvertBranch">func InvertBranch(as obj.As) obj.As</span>
+    InvertBranch inverts the condition of a conditional branch.
+
+<span id="ParseSuffix">func ParseSuffix(prog *obj.Prog, cond string) (err error)</span>
+<span id="RegName">func RegName(r int) string</span>
+<span id="Split32BitImmediate">func Split32BitImmediate(imm int64) (low, high int64, err error)</span>
+    Split32BitImmediate splits a signed 32-bit immediate into a signed 20-bit
+    upper immediate and a signed 12-bit lower immediate to be added to the upper
+    result. For example, high may be used in LUI and low in a following ADDI to
+    generate a full 32-bit constant.
+
+
+TYPES
+
+<span id="SpecialOperand">type SpecialOperand int</span>
+
+const (
+	SPOP_BEGIN SpecialOperand = obj.SpecialOperandRISCVBase
+	SPOP_RVV_BEGIN
+
+	// Vector mask policy.
+	SPOP_MA SpecialOperand = obj.SpecialOperandRISCVBase + iota - 2
+	SPOP_MU
+
+	// Vector tail policy.
+	SPOP_TA
+	SPOP_TU
+
+	// Vector register group multiplier (VLMUL).
+	SPOP_M1
+	SPOP_M2
+	SPOP_M4
+	SPOP_M8
+	SPOP_MF2
+	SPOP_MF4
+	SPOP_MF8
+
+	// Vector selected element width (VSEW).
+	SPOP_E8
+	SPOP_E16
+	SPOP_E32
+	SPOP_E64
+	SPOP_RVV_END
+
+	// CSR names.  4096 special operands are reserved for RISC-V CSR names.
+	SPOP_CSR_BEGIN = SPOP_RVV_END
+	SPOP_CSR_END   = SPOP_CSR_BEGIN + 4096
+
+	// FENCE operands. 16 special operands are reserved for FENCE flags (4 bits: IORW).
+	SPOP_FENCE_BEGIN = SPOP_CSR_END
+
+	SPOP_FENCE_W SpecialOperand = SPOP_FENCE_BEGIN + iota - 20
+	SPOP_FENCE_R
+	SPOP_FENCE_RW
+	SPOP_FENCE_O
+	SPOP_FENCE_OW
+	SPOP_FENCE_OR
+	SPOP_FENCE_ORW
+	SPOP_FENCE_I
+	SPOP_FENCE_IW
+	SPOP_FENCE_IR
+	SPOP_FENCE_IRW
+	SPOP_FENCE_IO
+	SPOP_FENCE_IOW
+	SPOP_FENCE_IOR
+	SPOP_FENCE_IORW
+
+	SPOP_FENCE_END = SPOP_FENCE_BEGIN + 16
+
+	SPOP_END = SPOP_FENCE_END + 1
+)
+<span id="SpecialOperand.String">func (so SpecialOperand) String() string</span>
+    String returns the textual representation of a SpecialOperand.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

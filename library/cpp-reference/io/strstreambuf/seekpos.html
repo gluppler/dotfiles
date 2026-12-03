@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strstreambuf::seekpos</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::strstreambuf::</span>seekpos</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<p><span class="kw1">virtual</span> pos_type seekpos<span class="br0">(</span> pos_type sp,<br>
+                          <a href="../ios_base/openmode.html"><span class="kw1688">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">openmode</span></span></a> which <span class="sy1">=</span><br>
+</p>
+                              <a href="../ios_base/openmode.html"><span class="kw1691">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">in</span></span></a> <span class="sy3">|</span> <a href="../ios_base/openmode.html"><span class="kw1692">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">out</span></span></a> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark">(deprecated in C++98)</span> <br><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Repositions <span class="t-lc"><a href="../basic_streambuf/gptr.html" title="cpp/io/basic streambuf/gptr">std::basic_streambuf::gptr</a></span> and/or <span class="t-lc"><a href="../basic_streambuf/pptr.html" title="cpp/io/basic streambuf/pptr">std::basic_streambuf::pptr</a></span>, if possible, to the position indicated by <span class="t-c"><span class="mw-geshi cpp source-cpp">sp</span></span>.
+</p><p>If <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::in</a></span> is set in <span class="t-c"><span class="mw-geshi cpp source-cpp">which</span></span>, attempts to reposition <code>gptr()</code> (the next pointer in the get area). If <span class="t-lc"><a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::out</a></span> is set in <span class="t-c"><span class="mw-geshi cpp source-cpp">which</span></span>, attempts to reposition <code>pptr()</code> (the next pointer in the put area). If neither bit is set in <span class="t-c"><span class="mw-geshi cpp source-cpp">which</span></span>, the operation fails.
+</p><p>Each next pointer is repositioned as follows:
+</p>
+<ul><li> If the next pointer is null, the operation fails.
+</li><li> Otherwise, the new offset <span class="t-c"><span class="mw-geshi cpp source-cpp">newoff</span></span> (of type <code>off_type</code>) is determined by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">sp.<span class="me1">offset</span><span class="br0">(</span><span class="br0">)</span></span></span>. If <span class="t-c"><span class="mw-geshi cpp source-cpp">newoff</span></span> is negative, out of bounds of the buffer, or invalid, the operation fails.
+</li><li> Otherwise, the next pointer is assigned as if by <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> eback<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> newoff</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">pptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> pbase<span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> newoff</span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> sp
+</td>
+<td> -
+</td>
+<td> stream position, such as one obtained by <span class="t-lc"><a href="seekoff.html" title="cpp/io/strstreambuf/seekoff">seekoff()</a></span> or <code>seekpos()</code>
+</td></tr>
+<tr class="t-par">
+<td> which
+</td>
+<td> -
+</td>
+<td> defines whether the input sequences, the output sequence, or both are affected. It can be one or a combination of the following constants:
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Constant
+</td>
+<td>  Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode"><tt>in</tt></a>
+</td>
+<td>  affect the input sequence
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <a href="../ios_base/openmode.html" title="cpp/io/ios base/openmode"><tt>out</tt></a>
+</td>
+<td>  affect the output sequence
+</td></tr>
+
+</table>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The resultant offset converted to <code>pos_type</code> on success or <span class="t-c"><span class="mw-geshi cpp source-cpp">pos_type<span class="br0">(</span>off_type<span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span></span></span> on failure.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>seekpos()</code> is called by <span class="t-lc"><a href="../basic_streambuf/pubseekpos.html" title="cpp/io/basic streambuf/pubseekpos">std::basic_streambuf::pubseekpos()</a></span>, which is called by the single-argument versions of <span class="t-lc"><a href="../basic_istream/seekg.html" title="cpp/io/basic istream/seekg">std::basic_istream::seekg()</a></span> and <span class="t-lc"><a href="../basic_ostream/seekp.html" title="cpp/io/basic ostream/seekp">std::basic_ostream::seekp()</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;strstream&gt;</span>
+
+<span class="kw1">struct</span> mybuf <span class="sy4">:</span> <a href="../strstreambuf.html"><span class="kw1769">std::<span class="me2">strstreambuf</span></span></a>
+<span class="br0">{</span>
+    mybuf<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str<span class="br0">)</span> <span class="sy4">:</span> <a href="../strstreambuf.html"><span class="kw1769">std::<span class="me2">strstreambuf</span></span></a><span class="br0">(</span>str, <a href="../../string/byte/strlen.html"><span class="kw1153">std::<span class="me2">strlen</span></span></a><span class="br0">(</span>str<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+    pos_type seekpos<span class="br0">(</span>pos_type sp, <a href="../ios_base/openmode.html"><span class="kw1688">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">openmode</span></span></a> which<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Before seekpos("</span> <span class="sy1">&lt;&lt;</span> sp <span class="sy1">&lt;&lt;</span> <span class="st0">"), size of the get area is "</span>
+                  <span class="sy1">&lt;&lt;</span> egptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> eback<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" with "</span>
+                  <span class="sy1">&lt;&lt;</span> egptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" read positions available.<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+        pos_type rc <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">strstreambuf</span><span class="sy4">::</span><span class="me2">seekpos</span><span class="br0">(</span>sp, which<span class="br0">)</span><span class="sy4">;</span>
+
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"seekpos() returns "</span> <span class="sy1">&lt;&lt;</span> rc <span class="sy1">&lt;&lt;</span> <span class="st0">".<span class="es1">\n</span>After the call, "</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"size of the get area is "</span>
+                  <span class="sy1">&lt;&lt;</span> egptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> eback<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" with "</span>
+                  <span class="sy1">&lt;&lt;</span> egptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" read positions available.<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+        <span class="kw1">return</span> rc<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    mybuf buf<span class="br0">(</span><span class="st0">"12345"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../basic_iostream.html"><span class="kw1748">std::<span class="me2">iostream</span></span></a> stream<span class="br0">(</span><span class="sy3">&amp;</span>buf<span class="br0">)</span><span class="sy4">;</span>
+    stream.<span class="me1">seekg</span><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Before seekpos(2), size of the get area is 5 with 5 read positions available.
+seekpos() returns 2.
+After the call, size of the get area is 5 with 3 read positions available.</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 55</a>
+</td>
+<td>C++98
+</td>
+<td><code>seekpos</code> returned an undefined<br>invalid stream position on failure
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">pos_type<span class="br0">(</span>off_type<span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span></span></span><br>is returned on failure
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="seekoff.html" title="cpp/io/strstreambuf/seekoff"> <span class="t-lines"><span>seekoff</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  repositions the next pointer in the input sequence, output sequence, or both, using relative addressing <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/pubseekpos.html" title="cpp/io/basic streambuf/pubseekpos"> <span class="t-lines"><span>seekpos</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  repositions the next pointer in the input sequence, output sequence, or both using absolute addressing <br> <span class="t-mark">(virtual protected member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_stringbuf/seekpos.html" title="cpp/io/basic stringbuf/seekpos"> <span class="t-lines"><span>seekpos</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  repositions the next pointer in the input sequence, output sequence, or both using absolute addressing <br> <span class="t-mark">(virtual protected member function of <code>std::basic_stringbuf&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_filebuf/seekpos.html" title="cpp/io/basic filebuf/seekpos"> <span class="t-lines"><span>seekpos</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  repositions the file position, using absolute addressing <br> <span class="t-mark">(virtual protected member function of <code>std::basic_filebuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue55</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/strstreambuf/seekpos&amp;oldid=170654</code></footer>
+</main>
+</body>
+</html>

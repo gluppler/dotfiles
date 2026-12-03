@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::promise&lt;R&gt;::promise (library fundamentals TS)</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::promise&lt;R&gt;::</span>promise <span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-libfund_ts">
+<td> <div><span class="mw-geshi cpp source-cpp">promise<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Alloc <span class="sy1">&gt;</span><br>
+promise<span class="br0">(</span> <a href="../../../memory/allocator_arg_t.html"><span class="kw706">std::<span class="me2">allocator_arg_t</span></span></a>, <span class="kw4">const</span> Alloc<span class="sy3">&amp;</span> alloc <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts">
+<td> <div><span class="mw-geshi cpp source-cpp">promise<span class="br0">(</span> promise<span class="sy3">&amp;&amp;</span> other <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts">
+<td> <div><span class="mw-geshi cpp source-cpp">promise<span class="br0">(</span> <span class="kw4">const</span> promise<span class="sy3">&amp;</span> other <span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a <code>std::experimental::promise</code> object.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Default constructor. Constructs the promise with an empty shared state. </div>
+<div class="t-li1"><span class="t-li">2)</span> Constructs the promise with an empty shared state. The shared state is allocated using <span class="t-c"><span class="mw-geshi cpp source-cpp">alloc</span></span>, which is treated as a type-erased allocator (see below).</div>
+<div class="t-li1"><span class="t-li">3)</span> Move constructor. Constructs the promise with the shared state of <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> using move semantics. After construction, <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> has no shared state.</div>
+<div class="t-li1"><span class="t-li">4)</span> <code>std::experimental::promise</code> is not copyable.</div>
+<h3><span class="mw-headline" id="Type-erased_allocator"> Type-erased allocator </span></h3>
+<p>The constructors of <code>promise</code> taking an allocator argument <code>alloc</code> treats that argument as a type-erased allocator. The memory resource pointer used by <code>promise</code> to allocate memory is determined using the allocator argument (if specified) as follows:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type of <code>alloc</code>
+</td>
+<td> Value of the memory resource pointer
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> Non-existent (no allocator specified at time of construction)
+</td>
+<td> The value of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../get_default_resource.html"><span class="kw2331">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">pmr</span><span class="sy4">::</span><span class="me2">get_default_resource</span></span></a><span class="br0">(</span><span class="br0">)</span></span></span> at time of construction.
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-lc"><a href="../../../types/nullptr_t.html" title="cpp/types/nullptr t">std::nullptr_t</a></span>
+</td>
+<td> The value of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../get_default_resource.html"><span class="kw2331">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">pmr</span><span class="sy4">::</span><span class="me2">get_default_resource</span></span></a><span class="br0">(</span><span class="br0">)</span></span></span> at time of construction.
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> A pointer type convertible to<br><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../memory_resource.html"><span class="kw2323">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">pmr</span><span class="sy4">::</span><span class="me2">memory_resource</span></span></a><span class="sy2">*</span></span></span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../../memory_resource.html"><span class="kw2323">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">pmr</span><span class="sy4">::</span><span class="me2">memory_resource</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>alloc<span class="br0">)</span></span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> A specialization of<br><span class="t-lc"><a href="../../polymorphic_allocator.html" title="cpp/experimental/polymorphic allocator">std::experimental::pmr::polymorphic_allocator</a></span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">alloc.<span class="me1">resource</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> Any other type meeting the <a href="../../../named_req/Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a> requirements
+</td>
+<td> A pointer to a value of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../resource_adaptor.html"><span class="kw2328">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">pmr</span><span class="sy4">::</span><span class="me2">resource_adaptor</span></span></a><span class="sy1">&lt;</span>A<span class="sy1">&gt;</span><span class="br0">(</span>alloc<span class="br0">)</span></span></span>, where <code>A</code> is the type of <code>alloc</code>. The pointer remains valid only for the lifetime of the <code>promise</code> object.
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> None of the above
+</td>
+<td> The program is ill-formed.
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> alloc
+</td>
+<td> -
+</td>
+<td> allocator to use to allocate the shared state
+</td></tr>
+<tr class="t-par">
+<td> other
+</td>
+<td> -
+</td>
+<td> another <code>std::experimental::promise</code> to acquire the state from
+</td></tr></table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1,2)</span> (none)</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/lib_extensions/promise/promise&amp;oldid=157739</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::pmr::set_default_resource</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::pmr::</span>set_default_resource</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory_resource.html" title="cpp/header/memory resource">&lt;memory_resource&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="memory_resource.html"><span class="kw712">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">memory_resource</span></span></a><span class="sy2">*</span> set_default_resource<span class="br0">(</span> <a href="memory_resource.html"><span class="kw712">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">memory_resource</span></span></a><span class="sy2">*</span> r <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is not null, sets the default memory resource pointer to <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>; otherwise, sets the default memory resource pointer to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="new_delete_resource.html"><span class="kw717">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">new_delete_resource</span></span></a><span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>The <i>default memory resource pointer</i> is used by certain facilities when an explicit memory resource is not supplied. The initial default memory resource pointer is the return value of <span class="t-lc"><a href="new_delete_resource.html" title="cpp/memory/new delete resource">std::pmr::new_delete_resource</a></span>.
+</p><p>This function is thread-safe. Every call to <code>std::pmr::set_default_resource</code> <i>synchronizes with</i> (see <span class="t-lc"><a href="../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>) the subsequent <code>std::pmr::set_default_resource</code> and <span class="t-lc"><a href="get_default_resource.html" title="cpp/memory/get default resource">std::pmr::get_default_resource</a></span> calls.
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Returns the previous value of the default memory resource pointer.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;cstddef&gt;</span>
+<span class="co2">#include &lt;cstdint&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;memory_resource&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">class</span> noisy_allocator <span class="sy4">:</span> <span class="kw1">public</span> <a href="memory_resource.html"><span class="kw712">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">memory_resource</span></span></a>
+<span class="br0">{</span>
+    <span class="kw4">void</span><span class="sy2">*</span> do_allocate<span class="br0">(</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> bytes, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> alignment<span class="br0">)</span> override
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"+ Allocating "</span> <span class="sy1">&lt;&lt;</span> bytes <span class="sy1">&lt;&lt;</span> <span class="st0">" bytes @ "</span><span class="sy4">;</span>
+        <span class="kw4">void</span><span class="sy2">*</span> p <span class="sy1">=</span> <a href="new_delete_resource.html"><span class="kw717">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">new_delete_resource</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>allocate<span class="br0">(</span>bytes, alignment<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> p <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="kw1">return</span> p<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">void</span> do_deallocate<span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span> p, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> bytes, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> alignment<span class="br0">)</span> override
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"- Deallocating "</span> <span class="sy1">&lt;&lt;</span> bytes <span class="sy1">&lt;&lt;</span> <span class="st0">" bytes @ "</span> <span class="sy1">&lt;&lt;</span> p <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="new_delete_resource.html"><span class="kw717">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">new_delete_resource</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>deallocate<span class="br0">(</span>p, bytes, alignment<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">bool</span> do_is_equal<span class="br0">(</span><span class="kw4">const</span> <a href="memory_resource.html"><span class="kw712">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">memory_resource</span></span></a><span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> override
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <a href="new_delete_resource.html"><span class="kw717">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">new_delete_resource</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>is_equal<span class="br0">(</span>other<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <span class="kw4">int</span> push_back_limit<span class="br0">{</span><span class="nu0">16</span><span class="br0">}</span><span class="sy4">;</span>
+    noisy_allocator mem<span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">pmr</span><span class="sy4">::</span><span class="me2">set_default_resource</span><span class="br0">(</span><span class="sy3">&amp;</span>mem<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Entering scope #1 (without buffer on stack)...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Creating vector v...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">vector</span></span></a><span class="sy1">&lt;</span><a href="../types/integer.html"><span class="kw128">std::<span class="me2">uint16_t</span></span></a><span class="sy1">&gt;</span> v<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"v.data() @ "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Requesting more...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> push_back_limit<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <span class="br0">{</span>
+            v.<span class="me1">push_back</span><span class="br0">(</span>i<span class="br0">)</span><span class="sy4">;</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"v.size(): "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Exiting scope #1...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Entering scope #2 (with buffer on stack)...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+        <a href="../types/integer.html"><span class="kw127">std::<span class="me2">uint8_t</span></span></a> buffer<span class="br0">[</span><span class="nu0">16</span><span class="br0">]</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Allocating buffer on stack: "</span> <span class="sy1">&lt;&lt;</span> sizeof buffer <span class="sy1">&lt;&lt;</span> <span class="st0">" bytes @ "</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>buffer<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <a href="monotonic_buffer_resource.html"><span class="kw716">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">monotonic_buffer_resource</span></span></a> mem_res<span class="br0">{</span><a href="../iterator/data.html"><span class="kw691">std::<span class="me2">data</span></span></a><span class="br0">(</span>buffer<span class="br0">)</span>, <a href="../iterator/size.html"><span class="kw689">std::<span class="me2">size</span></span></a><span class="br0">(</span>buffer<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Creating vector v...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">vector</span></span></a><span class="sy1">&lt;</span><a href="../types/integer.html"><span class="kw128">std::<span class="me2">uint16_t</span></span></a><span class="sy1">&gt;</span> v<span class="br0">{</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span>, <span class="sy3">&amp;</span>mem_res<span class="br0">}</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"v.data() @ "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="co1">// equals to `buffer` address</span>
+
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Requesting more...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> push_back_limit<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <span class="br0">{</span>
+            v.<span class="me1">push_back</span><span class="br0">(</span>i<span class="br0">)</span><span class="sy4">;</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"v.size(): "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Exiting scope #2...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Entering scope #1 (without buffer on stack)...
+Creating vector v...
++ Allocating 8 bytes @ 0x1f75c30
+v.data() @ 0x1f75c30
+Requesting more...
++ Allocating 16 bytes @ 0x1f75c50
+- Deallocating 8 bytes @ 0x1f75c30
+v.size(): 5
+v.size(): 6
+v.size(): 7
+v.size(): 8
++ Allocating 32 bytes @ 0x1f75c70
+- Deallocating 16 bytes @ 0x1f75c50
+v.size(): 9
+v.size(): 10
+v.size(): 11
+v.size(): 12
+v.size(): 13
+v.size(): 14
+v.size(): 15
+v.size(): 16
++ Allocating 64 bytes @ 0x1f75ca0
+- Deallocating 32 bytes @ 0x1f75c70
+v.size(): 17
+v.size(): 18
+v.size(): 19
+v.size(): 20
+Exiting scope #1...
+- Deallocating 64 bytes @ 0x1f75ca0
+
+Entering scope #2 (with buffer on stack)...
+Allocating buffer on stack: 16 bytes @ 0x7fffbe9f8240
+Creating vector v...
+v.data() @ 0x7fffbe9f8240
+Requesting more...
++ Allocating 64 bytes @ 0x1f75ca0
+v.size(): 5
+v.size(): 6
+v.size(): 7
+v.size(): 8
+v.size(): 9
+v.size(): 10
+v.size(): 11
+v.size(): 12
+v.size(): 13
+v.size(): 14
+v.size(): 15
+v.size(): 16
++ Allocating 128 bytes @ 0x1f75cf0
+v.size(): 17
+v.size(): 18
+v.size(): 19
+v.size(): 20
+Exiting scope #2...
+- Deallocating 128 bytes @ 0x1f75cf0
+- Deallocating 64 bytes @ 0x1f75ca0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get_default_resource.html" title="cpp/memory/get default resource"> <span class="t-lines"><span>get_default_resource</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  gets the default <span class="t-lc"><a href="memory_resource.html" title="cpp/memory/memory resource">std::pmr::memory_resource</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="new_delete_resource.html" title="cpp/memory/new delete resource"> <span class="t-lines"><span>new_delete_resource</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  returns a static program-wide <span class="t-lc"><a href="memory_resource.html" title="cpp/memory/memory resource">std::pmr::memory_resource</a></span> that uses the global <span class="t-lc"><a href="new/operator_new.html" title="cpp/memory/new/operator new">operator new</a></span> and <span class="t-lc"><a href="new/operator_delete.html" title="cpp/memory/new/operator delete">operator delete</a></span> to allocate and deallocate memory <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/set_default_resource&amp;oldid=160465</code></footer>
+</main>
+</body>
+</html>

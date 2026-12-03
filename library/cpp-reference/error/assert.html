@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>assert</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>assert</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/cassert.html" title="cpp/header/cassert">&lt;cassert&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Disabled assertion</div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(1)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define assert(condition) ((void)0)</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-cxx26">(until C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define assert(...)       ((void)0)</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-h">
+<td> <div>Enabled assertion</div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(2)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define assert(condition) /* unspecified */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-cxx26">(until C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define assert(...)       /* unspecified */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The definition of the macro <code>assert</code> depends on another macro, <span class="t-c"><span class="mw-geshi cpp source-cpp">NDEBUG</span></span>, which is not defined by the standard library.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> If <span class="t-c"><span class="mw-geshi cpp source-cpp">NDEBUG</span></span> is defined as a macro name at the point in the source code where <a href="../header/cassert.html" title="cpp/header/cassert"><tt>&lt;cassert&gt;</tt></a> or <a href="../header/cassert.html" title="cpp/header/cassert"><tt>&lt;assert.h&gt;</tt></a> is included, the assertion is disabled: <code>assert</code> does nothing.</div>
+<div class="t-li1"><span class="t-li">2)</span> Otherwise, the assertion is enabled:
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx26"><td>
+<p><code>assert</code> checks if its argument (which must have scalar type):
+</p>
+<ul><li> If the argument compares unequal to zero, there are no further effects.
+</li><li> Otherwise, <code>assert</code> creates a diagnostic on the standard error stream and calls <span class="t-lc"><a href="../utility/program/abort.html" title="cpp/utility/program/abort">std::abort()</a></span>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx26">(until C++26)</span></td></tr>
+<tr class="t-rev t-since-cxx26"><td>
+<p><code>assert</code> puts a diagnostic test into programs and expands to an expression of type <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>. <span class="t-c"><span class="mw-geshi cpp source-cpp">__VA_ARGS__</span></span> is evaluated and <a href="../language/implicit_cast.html#Contextual_conversions" title="cpp/language/implicit conversion">contextually converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></a>:
+</p>
+<ul><li> If the evaluation yields <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, there are no further effects.
+</li><li> Otherwise, <code>assert</code> creates a diagnostic on the standard error stream and calls <span class="t-lc"><a href="../utility/program/abort.html" title="cpp/utility/program/abort">std::abort()</a></span>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table></div>
+<p>The diagnostic information has an implementation-defined format, but it always includes the following information:
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx26"><td>
+<ul><li> the text of <span class="t-c"><span class="mw-geshi cpp source-cpp">condition</span></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx26">(until C++26)</span></td></tr>
+<tr class="t-rev t-since-cxx26"><td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="co2">#__VA_ARGS__</span></span></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<ul><li> the source file name (i.e., <span class="t-c"><a href="../preprocessor/replace.html#Predefined_macros" title="cpp/preprocessor/replace"><tt>__FILE__</tt></a></span>)
+</li><li> the source line number (i.e., <span class="t-c"><a href="../preprocessor/replace.html#Predefined_macros" title="cpp/preprocessor/replace"><tt>__LINE__</tt></a></span>)
+</li><li> the name of the enclosing function (i.e., <span class="t-c"><a href="../language/function.html#func" title="cpp/language/function"><tt>__func__</tt></a></span>)
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>The expression <span class="t-c"><span class="mw-geshi cpp source-cpp">assert<span class="br0">(</span>E<span class="br0">)</span></span></span> is guaranteed to be a <a href="../language/constant_expression.html#Constant_subexpression" title="cpp/language/constant expression">constant subexpression</a>, if either
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">NDEBUG</span></span> is defined at the point where <code>assert</code> is last defined or redefined, or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">E</span></span>, <a href="../language/implicit_cast.html#Contextual_conversions" title="cpp/language/implicit conversion">contextually converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></a>, is a constant subexpression that evaluates to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> condition
+</td>
+<td> -
+</td>
+<td> expression of scalar type
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx26"><td>
+<p>Because <code>assert</code> is a <a href="../preprocessor/replace.html" title="cpp/preprocessor/replace">function-like macro</a>, commas anywhere in the argument that are not protected by parentheses are interpreted as macro argument separators. Such commas are often found in template argument lists and list-initialization:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>        <span class="co1">// error: assert does not take two arguments</span>
+assert<span class="br0">(</span><span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>      <span class="co1">// OK: one argument</span>
+static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK: not a macro</span>
+
+<a href="../numeric/complex.html"><span class="kw1479">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span> c<span class="sy4">;</span>
+assert<span class="br0">(</span>c <span class="sy1">==</span> <a href="../numeric/complex.html"><span class="kw1479">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">0</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// error</span>
+assert<span class="br0">(</span><span class="br0">(</span>c <span class="sy1">==</span> <a href="../numeric/complex.html"><span class="kw1479">std::<span class="me2">complex</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="nu0">0</span>, <span class="nu0">0</span><span class="br0">}</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span></pre></div></div>
+</td>
+<td><span class="t-mark-rev t-until-cxx26">(until C++26)</span></td></tr>
+</table>
+<p>There is no standardized interface to add an additional message to <code>assert</code> errors. A portable way to include one is to use a <a href="../language/operator_other.html#Built-in_comma_operator" title="cpp/language/operator other">comma operator</a> provided it has not been <a href="../language/operators.html" title="cpp/language/operators">overloaded</a>, or use <code>&amp;&amp;</code> with a string literal:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">assert<span class="br0">(</span><span class="br0">(</span><span class="st0">"There are five lights"</span>, <span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">5</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+assert<span class="br0">(</span><span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">5</span> <span class="sy3">&amp;&amp;</span> <span class="st0">"There are five lights"</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>The implementation of <code>assert</code> in <a rel="nofollow" class="external text" href="#source-1">Microsoft CRT</a> does not conform to C++11 and later revisions, because its underlying function (<code>_wassert</code>) takes neither <span class="t-c"><span class="mw-geshi cpp source-cpp">__func__</span></span> nor an equivalent replacement.
+</p><p>Since C++20, the values needed for the diagnostic message can also be obtained from <a href="../utility/source_location/current.html" title="cpp/utility/source location/current"><tt>std::source_location::current()</tt></a>.
+</p><p>Even though the change of <code>assert</code> in C23/C++26 is not formally a defect report, the C committee <a rel="nofollow" class="external text" href="#source-2">recommends</a> implementations to backport the change to old modes.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co1">// uncomment to disable assert()</span>
+<span class="co1">// #define NDEBUG</span>
+<span class="co2">#include &lt;cassert&gt;</span>
+
+<span class="co1">// Use (void) to silence unused warnings.</span>
+<span class="co2">#define assertm(exp, msg) assert((void(msg), exp))</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    assert<span class="br0">(</span><span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Checkpoint #1<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    assert<span class="br0">(</span><span class="br0">(</span><span class="kw4">void</span><span class="br0">(</span><span class="st0">"void helps to avoid 'unused value' warning"</span><span class="br0">)</span>, <span class="nu0">2</span> <span class="sy2">*</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">4</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Checkpoint #2<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    assert<span class="br0">(</span><span class="br0">(</span><span class="nu8">010</span> <span class="sy2">+</span> <span class="nu8">010</span> <span class="sy1">==</span> <span class="nu0">16</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="st0">"Yet another way to add an assert message"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Checkpoint #3<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    assertm<span class="br0">(</span><span class="br0">(</span><span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span><span class="br0">)</span> <span class="sy2">%</span> <span class="nu0">3</span> <span class="sy1">==</span> <span class="nu0">1</span>, <span class="st0">"Success"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Checkpoint #4<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    assertm<span class="br0">(</span><span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">5</span>, <span class="st0">"Failed"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// assertion fails</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Execution continues past the last assert<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="co1">// No output</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Checkpoint #1
+Checkpoint #2
+Checkpoint #3
+Checkpoint #4
+main.cpp:23: int main(): Assertion `((void)"Failed", 2 + 2 == 5)' failed.
+Aborted</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2234</a>
+</td>
+<td>C++11
+</td>
+<td><code>assert</code> could not be used in constant expression
+</td>
+<td>can be used
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <a href="../language/static_assert.html" title="cpp/language/static assert"><code>static_assert</code> declaration</a> <span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td> performs compile-time assertion checking</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/program/abort.html" title="cpp/utility/program/abort"> <span class="t-lines"><span>abort</span></span></a></div></div>
+</td>
+<td>  causes abnormal program termination (without cleaning up) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/error/assert.html" title="c/error/assert">C documentation</a></span> for <span class="t-dsc-see-tt"><span>assert</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/assert-macro-assert-wassert</code></li><li id="source-2"><code>https://www.open-std.org/jtc1/sc22/wg14/www/previous.html</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2234</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/assert&amp;oldid=179835</code></footer>
+</main>
+</body>
+</html>

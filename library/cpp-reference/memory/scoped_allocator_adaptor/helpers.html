@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::scoped_allocator_adaptor&lt;OuterAlloc,InnerAlloc...&gt;::outermost, outermost-construct, outermost-destroy</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::scoped_allocator_adaptor&lt;OuterAlloc,InnerAlloc...&gt;::</span><i>outermost</i>, <i>outermost-construct</i>, <i>outermost-destroy</i></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span id="outermost"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Alloc <span class="sy1">&gt;</span><br>
+<span class="coMULTI">/* unspecified */</span> <span class="coMULTI">/*outermost*/</span><span class="br0">(</span> Alloc<span class="sy3">&amp;&amp;</span> alloc <span class="sy1">=</span> <span class="sy2">*</span>this <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="outermost-construct"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> <span class="coMULTI">/*outermost-construct*/</span><span class="br0">(</span> T<span class="sy2">*</span> p, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="outermost-destroy"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> <span class="coMULTI">/*outermost-destroy*/</span><span class="br0">(</span> T<span class="sy2">*</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>These exposition-only helper member function templates are used in member functions <a href="construct.html" title="cpp/memory/scoped allocator adaptor/construct"><code>construct()</code></a> and <a href="destroy.html" title="cpp/memory/scoped allocator adaptor/destroy"><code>destroy()</code></a>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Obtains the outermost allocator of <span class="t-c"><span class="mw-geshi cpp source-cpp">alloc</span></span>.
+<ul><li> If the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">alloc.<span class="me1">outer_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span> is valid, returns <span class="t-c"><code><i>outermost</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span>alloc.<span class="me1">outer_allocator</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>.
+</li><li> Otherwise, returns <span class="t-c"><span class="mw-geshi cpp source-cpp">alloc</span></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">2,3)</span> Constructs or destroys an object using the outermost allocator of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> Given the type <span class="mw-geshi cpp source-cpp"><a href="../allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span><a href="../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span></span><code><i>outermost</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;&gt;</span></span> as <code>outermost_traits</code>:</div>
+<div class="t-li2"><span class="t-li">2)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">outermost_traits<span class="sy4">::</span><span class="me2">construct</span><span class="br0">(</span></span><code><i>outermost</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span>, p, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span></span></span>.</div>
+<div class="t-li2"><span class="t-li">3)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">outermost_traits<span class="sy4">::</span><span class="me2">destroy</span><span class="br0">(</span></span><code><i>outermost</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span>, p<span class="br0">)</span><span class="sy4">;</span></span></span>.</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3116</a>
+</td>
+<td>C++11
+</td>
+<td>the recursion condition for <code><i>outermost</i></code> was “<span class="t-c"><span class="mw-geshi cpp source-cpp">alloc</span></span><br>has the member function <code>outer_allocator()</code>”
+</td>
+<td>changed to “the expression<br><span class="t-c"><span class="mw-geshi cpp source-cpp">alloc.<span class="me1">outer_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span> is valid”
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../allocator_traits/construct.html" title="cpp/memory/allocator traits/construct"> <span class="t-lines"><span>construct</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  constructs an object in the allocated storage <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../allocator_traits/destroy.html" title="cpp/memory/allocator traits/destroy"> <span class="t-lines"><span>destroy</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  destructs an object stored in the allocated storage <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3116</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/scoped_allocator_adaptor/helpers&amp;oldid=177635</code></footer>
+</main>
+</body>
+</html>

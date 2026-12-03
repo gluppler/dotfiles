@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>break statement</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>break</code> statement</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Causes the enclosing <a href="for.html" title="cpp/language/for">for</a>, <a href="range-for.html" title="cpp/language/range-for">range-for</a>, <a href="while.html" title="cpp/language/while">while</a> or <a href="do.html" title="cpp/language/do">do-while</a> loop or <a href="switch.html" title="cpp/language/switch">switch statement</a> to terminate.
+</p><p>Used when it is otherwise awkward to terminate the loop using the condition expression and conditional statements.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>break</b></code> <code><b>;</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">attr</span>
+</td>
+<td> -
+</td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> any number of <a href="attributes.html" title="cpp/language/attributes">attributes</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>Appears only within the <span class="t-spar">statement</span> of a loop body (<a href="while.html" title="cpp/language/while"><code>while</code></a>, <a href="do.html" title="cpp/language/do"><code>do-while</code></a>, <a href="for.html" title="cpp/language/for"><code>for</code></a>) or within the <span class="t-spar">statement</span> of a <a href="switch.html" title="cpp/language/switch"><code>switch</code></a>.
+After this statement the control is transferred to the statement immediately following the enclosing loop or switch. As with any block exit, all automatic storage objects declared in enclosing compound statement or in the <span class="t-spar">condition</span> of a loop/switch are destroyed, in reverse order of construction, before the execution of the first line following the enclosing loop.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A break statement cannot be used to break out of multiple nested loops. The <a href="goto.html" title="cpp/language/goto">goto statement</a> may be used for this purpose.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/break.html" title="cpp/keyword/break"><tt>break</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+    <span class="kw1">switch</span> <span class="br0">(</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">case</span> <span class="nu0">1</span><span class="sy4">:</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"1"</span><span class="sy4">;</span>   <span class="co1">// &lt;---- maybe warning: fall through</span>
+        <span class="kw1">case</span> <span class="nu0">2</span><span class="sy4">:</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"2"</span><span class="sy4">;</span>   <span class="co1">// execution starts at this case label (+warning)</span>
+        <span class="kw1">case</span> <span class="nu0">3</span><span class="sy4">:</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"3"</span><span class="sy4">;</span>   <span class="co1">// &lt;---- maybe warning: fall through</span>
+        <span class="kw1">case</span> <span class="nu0">4</span><span class="sy4">:</span>                     <span class="co1">// &lt;---- maybe warning: fall through</span>
+        <span class="kw1">case</span> <span class="nu0">5</span><span class="sy4">:</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"45"</span><span class="sy4">;</span>  <span class="co1">//</span>
+                <span class="kw1">break</span><span class="sy4">;</span>              <span class="co1">// execution of subsequent statements is terminated</span>
+        <span class="kw1">case</span> <span class="nu0">6</span><span class="sy4">:</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"6"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> c <span class="sy1">=</span> <span class="st0">'a'</span><span class="sy4">;</span> c <span class="sy1">&lt;</span> <span class="st0">'c'</span><span class="sy4">;</span> c<span class="sy2">++</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> <span class="nu0">5</span><span class="sy4">;</span> i<span class="sy2">++</span><span class="br0">)</span>      <span class="co1">// only this loop is affected by break</span>
+        <span class="br0">{</span>                                <span class="co1">//</span>
+            <span class="kw1">if</span> <span class="br0">(</span>i <span class="sy1">==</span> <span class="nu0">2</span><span class="br0">)</span>                  <span class="co1">//</span>
+                <span class="kw1">break</span><span class="sy4">;</span>                   <span class="co1">//</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>  <span class="co1">//</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">2345
+a0 a1 b0 b1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <code>[[<a href="attributes/fallthrough.html" title="cpp/language/attributes/fallthrough">fallthrough</a>]]</code><span class="t-mark-rev t-since-cxx17">(C++17)</span>
+</td>
+<td> indicates that the fall through from the previous case label is intentional and should not be diagnosed by a compiler that warns on fall-through<br><span class="t-mark">(attribute specifier)</span></td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/break.html" title="c/language/break">C documentation</a></span> for <span class="t-dsc-see-tt"><span>break</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/break&amp;oldid=174301</code></footer>
+</main>
+</body>
+</html>

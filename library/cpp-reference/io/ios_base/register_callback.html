@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ios_base::register_callback</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ios_base::</span>register_callback</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> register_callback<span class="br0">(</span> event_callback function, <span class="kw4">int</span> index <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Registers a user-defined function which will be called by <span class="t-lc"><a href="imbue.html" title="cpp/io/ios base/imbue">imbue()</a></span>, <span class="t-lc"><a href="../basic_ios/copyfmt.html" title="cpp/io/basic ios/copyfmt">std::basic_ios::copyfmt()</a></span> and <span class="t-lc">~ios_base()</span>. Every registered callback is called every time: the event type (a value of type <span class="t-lc"><a href="event.html" title="cpp/io/ios base/event">event</a></span>) is passed as its first argument, and may be used to distinguish between the callers.
+</p><p>The callbacks are called in the reverse order of registration (in other words, <code>register_callback()</code> pushes a callback pair on the callback stack). If <code>register_callback()</code> is called from within a callback function to add a new callback, the new callback is only called on the next event.
+</p><p>The user-defined callback function is not allowed to throw exceptions.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> function
+</td>
+<td> -
+</td>
+<td> the function which will be called on event, supplied as a function pointer of type <a href="event_callback.html" title="cpp/io/ios base/event callback">event_callback</a>
+</td></tr>
+<tr class="t-par">
+<td> index
+</td>
+<td> -
+</td>
+<td> custom parameter which will be passed to the function
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Once registered, a callback cannot be deregistered: it remains a part of the stream object for the rest of its lifetime. If the behavior of a callback needs to change, it may be controlled through <span class="t-lc"><a href="iword.html" title="cpp/io/ios base/iword">iword()</a></span> or <span class="t-lc"><a href="pword.html" title="cpp/io/ios base/pword">pword()</a></span>.
+</p><p>If the same function is registered multiple times, it is called multiple times.
+</p><p>The integer value that is stored together with the callback is typically an index obtained from <span class="t-lc"><a href="xalloc.html" title="cpp/io/ios base/xalloc">xalloc()</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrates the use of <code>register_callback</code> to update locale-dependent cached values that are used by a custom output operator.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+
+<span class="co1">// Cached locale-specific message and its hash</span>
+<span class="kw1">typedef</span> <a href="../../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a>, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span> cache_t<span class="sy4">;</span>
+
+<span class="co1">// Populate the cached message and its hash from the locale</span>
+<span class="kw4">void</span> update_cache<span class="br0">(</span>cache_t<span class="sy3">&amp;</span> cache, <a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a> loc<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span><span class="sy3">&amp;</span> fct <span class="sy1">=</span> <a href="../../locale/use_facet.html"><span class="kw1914">std::<span class="me2">use_facet</span></span></a><span class="sy1">&lt;</span> <a href="../../locale/messages.html"><span class="kw1963">std::<span class="me2">messages</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span> <span class="sy1">&gt;</span><span class="br0">(</span>loc<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../locale/messages_base.html"><span class="kw1939">std::<span class="me2">messages_base</span><span class="sy4">::</span><span class="me2">catalog</span></span></a> cat <span class="sy1">=</span> fct.<span class="me1">open</span><span class="br0">(</span><span class="st0">"sed"</span>, loc<span class="br0">)</span><span class="sy4">;</span>
+    cache.<span class="me1">first</span> <span class="sy1">=</span> cat <span class="sy1">&lt;</span> <span class="nu0">0</span> <span class="sy4">?</span> <span class="st0">""</span> <span class="sy4">:</span> fct.<span class="me1">get</span><span class="br0">(</span>cat, <span class="nu0">0</span>, <span class="nu0">0</span>, <span class="st0">"Memory exhausted"</span><span class="br0">)</span><span class="sy4">;</span>
+    cache.<span class="me1">second</span> <span class="sy1">=</span> <a href="../../utility/hash.html"><span class="kw1132">std::<span class="me2">hash</span></span></a><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>cache.<span class="me1">first</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// Update the cache if the locale changed</span>
+<span class="kw4">void</span> true_callback<span class="br0">(</span><a href="event.html"><span class="kw1723">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">event</span></span></a> evt, <a href="../ios_base.html"><span class="kw1686">std::<span class="me2">ios_base</span></span></a><span class="sy3">&amp;</span> str, <span class="kw4">int</span> idx<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>evt <span class="sy1">==</span> <a href="event.html"><span class="kw1725">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">imbue_event</span></span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+        cache_t<span class="sy2">*</span> ptr <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span>cache_t<span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>str.<span class="me1">pword</span><span class="br0">(</span>idx<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        update_cache<span class="br0">(</span><span class="sy2">*</span>ptr, str.<span class="me1">getloc</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="co1">// Registers the cache in pword() and sets up the callback</span>
+<span class="kw1">struct</span> CacheSetup
+<span class="br0">{</span>
+    CacheSetup<span class="br0">(</span><a href="../basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> os, <a href="event_callback.html"><span class="kw1727">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">event_callback</span></span></a> f, cache_t<span class="sy2">*</span> cache<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">int</span> index <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">ostream</span><span class="sy4">::</span><span class="me2">xalloc</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        os.<span class="me1">pword</span><span class="br0">(</span>index<span class="br0">)</span> <span class="sy1">=</span> cache<span class="sy4">;</span> <span class="co1">// Store pointer to cache in the stream</span>
+        os.<span class="me1">register_callback</span><span class="br0">(</span>f, index<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Store callback and the index to the pointer</span>
+        update_cache<span class="br0">(</span><span class="sy2">*</span>cache, os.<span class="me1">getloc</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Initialize cache</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// Some custom class </span>
+<span class="kw1">struct</span> S <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="co1">// Some custom class's operator&lt;&lt; that needs fast access to hashed message</span>
+<a href="../basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> operator<span class="sy1">&lt;&lt;</span><span class="br0">(</span><a href="../basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> os, <span class="kw4">const</span> S<span class="sy3">&amp;</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> cache_t cache<span class="sy4">;</span>
+    <span class="kw4">static</span> CacheSetup setup<span class="br0">(</span>os, true_callback, <span class="sy3">&amp;</span>cache<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> os <span class="sy1">&lt;&lt;</span> cache.<span class="me1">first</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" : "</span> <span class="sy1">&lt;&lt;</span> cache.<span class="me1">second</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a> loc<span class="br0">(</span><span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    S s<span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span>loc<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span><a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span>loc, new <a href="../../locale/messages_byname.html"><span class="kw1994">std::<span class="me2">messages_byname</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">"de_DE.utf8"</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span><a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span>loc, new <a href="../../locale/messages_byname.html"><span class="kw1994">std::<span class="me2">messages_byname</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">"ja_JP.utf8"</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span><a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span>loc, new <a href="../../locale/messages_byname.html"><span class="kw1994">std::<span class="me2">messages_byname</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">"ru_RU.utf8"</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Memory exhausted : 2,295,079,096
+Speicher erschöpft : 3,139,423,551
+メモリーが足りません : 3,837,351,114
+Память исчерпана : 3,742,732,851</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/ios_base/register_callback&amp;oldid=170169</code></footer>
+</main>
+</body>
+</html>

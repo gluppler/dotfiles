@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::pointer_traits&lt;Ptr&gt;::pointer_to</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::pointer_traits&lt;Ptr&gt;::</span>pointer_to</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> pointer<br>
+pointer_to<span class="br0">(</span> element_type<span class="sy3">&amp;</span> r <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark">(member of <code>pointer_traits&lt;Ptr&gt;</code> specialization)</span> </td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(2)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11 t-until-cxx20">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> pointer<br>
+pointer_to<span class="br0">(</span> element_type<span class="sy3">&amp;</span> r <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-until-cxx20">(until C++20)</span> <br><span class="t-mark">(member of <code>pointer_traits&lt;T*&gt;</code> specialization)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> <span class="kw4">constexpr</span> pointer<br>
+pointer_to<span class="br0">(</span> element_type<span class="sy3">&amp;</span> r <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark">(member of <code>pointer_traits&lt;T*&gt;</code> specialization)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a dereferenceable pointer or pointer-like object (<a href="../../named_req/Allocator.html#Fancy_pointers" title="cpp/named req/Allocator">"fancy pointer"</a>) to its argument.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The version of this function in the non-specialized <span class="t-lc"><a href="../pointer_traits.html" title="cpp/memory/pointer traits">std::pointer_traits</a></span> template simply calls <span class="t-c"><span class="mw-geshi cpp source-cpp">Ptr<span class="sy4">::</span><span class="me2">pointer_to</span><span class="br0">(</span>r<span class="br0">)</span></span></span>, and if Ptr does not provide a static member function <code>pointer_to</code>, instantiation of this function is a compile-time error.</div>
+<div class="t-li1"><span class="t-li">2)</span> The version of this function in the specialization of <span class="t-lc"><a href="../pointer_traits.html" title="cpp/memory/pointer traits">std::pointer_traits</a></span> for pointer types returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> reference to an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy3">&amp;</span></span></span>, except if element_type is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span></span>, in which case the type of <code>r</code> is unspecified
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A dereferenceable pointer to <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>, of the type <span class="t-c"><span class="mw-geshi cpp source-cpp">pointer_traits<span class="sy1">&lt;&gt;</span><span class="sy4">::</span><span class="me2">pointer</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> Unspecified (typically same as <span class="t-c"><span class="mw-geshi cpp source-cpp">Ptr<span class="sy4">::</span><span class="me2">pointer_to</span></span></span>).</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The <a rel="nofollow" class="external text" href="#source-1">Boost.Intrusive library version</a> of this function returns <span class="t-c"><span class="mw-geshi cpp source-cpp">pointer<span class="br0">(</span><a href="../addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">Ptr<span class="sy4">::</span><span class="me2">pointer_to</span></span></span> does not exist.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../addressof.html" title="cpp/memory/addressof"> <span class="t-lines"><span>addressof</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  obtains actual address of an object, even if the <code><b>&amp;</b></code> operator is overloaded <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../allocator/address.html" title="cpp/memory/allocator/address"> <span class="t-lines"><span>address</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span></div></div>
+</td>
+<td>  obtains the address of an object, even if <span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;</span></span> is overloaded <br> <span class="t-mark">(public member function of <code>std::allocator&lt;T&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="to_address.html" title="cpp/memory/pointer traits/to address"> <span class="t-lines"><span>to_address</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span> <span class="t-mark-rev t-since-cxx20">(C++20)</span><span class="t-mark">(optional)</span></span></span></div></div>
+</td>
+<td>  obtains a raw pointer from a fancy pointer (inverse of <code>pointer_to</code>) <br> <span class="t-mark">(public static member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../to_address.html" title="cpp/memory/to address"> <span class="t-lines"><span>to_address</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  obtains a raw pointer from a pointer-like type <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.boost.org/doc/libs/release/doc/html/boost/intrusive/pointer_traits.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/pointer_traits/pointer_to&amp;oldid=153371</code></footer>
+</main>
+</body>
+</html>

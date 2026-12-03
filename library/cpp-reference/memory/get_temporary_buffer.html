@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::get_temporary_buffer</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>get_temporary_buffer</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p><a href="../utility/pair.html"><span class="kw1103">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span>T<span class="sy2">*</span>, <a href="../types/ptrdiff_t.html"><span class="kw108">std::<span class="me2">ptrdiff_t</span></span></a><span class="sy1">&gt;</span><br>
+</p>
+    get_temporary_buffer<span class="br0">(</span> <a href="../types/ptrdiff_t.html"><span class="kw108">std::<span class="me2">ptrdiff_t</span></span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-cxx11">(until C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11 t-until-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p><a href="../utility/pair.html"><span class="kw1103">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span>T<span class="sy2">*</span>, <a href="../types/ptrdiff_t.html"><span class="kw108">std::<span class="me2">ptrdiff_t</span></span></a><span class="sy1">&gt;</span><br>
+</p>
+    get_temporary_buffer<span class="br0">(</span> <a href="../types/ptrdiff_t.html"><span class="kw108">std::<span class="me2">ptrdiff_t</span></span></a> count <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark">(deprecated in C++17)</span> <br><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> is negative or zero, does nothing.
+</p><p>Otherwise, requests to allocate uninitialized contiguous storage for <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> adjacent objects of type <code>T</code>. The request is non-binding, and the implementation may instead allocate the storage for any other number of (including zero) adjacent objects of type <code>T</code>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>It is implementation-defined whether <a href="../language.html" title="cpp/language">over-aligned</a> types are supported.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> the desired number of objects
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A <span class="t-lc"><a href="../utility/pair.html" title="cpp/utility/pair">std::pair</a></span>, the member <code>first</code> is a pointer to the beginning of the allocated storage and the member <code>second</code> is the number of objects that fit in the storage that was actually allocated.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">&lt;=</span> <span class="nu0">0</span></span></span> or allocated storage is not enough to store a single element of type <code>T</code>, the member <code>first</code> of the result is a null pointer and the member <code>second</code> is zero.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This API was originally designed with the intent of providing a more efficient implementation than the general-purpose <span class="mw-geshi cpp source-cpp"><a href="new/operator_new.html"><span class="kw692">operator new</span></a></span>, but no such implementation was created and the API was deprecated and removed.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a> s<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="st0">"string"</span>, <span class="st0">"1"</span>, <span class="st0">"test"</span>, <span class="st0">"..."</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> p <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">get_temporary_buffer</span><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// requires that p.first is passed to return_temporary_buffer</span>
+    <span class="co1">// (beware of early exit points and exceptions), or better use:</span>
+    <a href="unique_ptr.html"><span class="kw736">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a>, <span class="kw4">void</span><span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span><span class="br0">)</span><span class="sy1">&gt;</span> on_exit<span class="br0">(</span>p.<span class="me1">first</span>,
+    <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span> p<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"returning temporary buffer...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <a href="return_temporary_buffer.html"><span class="kw735">std::<span class="me2">return_temporary_buffer</span></span></a><span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../algorithm/copy.html"><span class="kw1593">std::<span class="me2">copy</span></span></a><span class="br0">(</span>s, s <span class="sy2">+</span> p.<span class="me1">second</span>,
+              <a href="raw_storage_iterator.html"><span class="kw734">std::<span class="me2">raw_storage_iterator</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span>, <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>p.<span class="me1">first</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// has same effect as: std::uninitialized_copy(s, s + p.second, p.first);</span>
+    <span class="co1">// requires that each string in p is individually destroyed</span>
+    <span class="co1">// (beware of early exit points and exceptions)</span>
+
+    <a href="../algorithm/copy.html"><span class="kw1593">std::<span class="me2">copy</span></span></a><span class="br0">(</span>p.<span class="me1">first</span>, p.<span class="me1">first</span> <span class="sy2">+</span> p.<span class="me1">second</span>,
+              <a href="../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">{</span><a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a>, <span class="st0">"<span class="es1">\n</span>"</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../algorithm/for_each.html"><span class="kw1579">std::<span class="me2">for_each</span></span></a><span class="br0">(</span>p.<span class="me1">first</span>, p.<span class="me1">first</span> <span class="sy2">+</span> p.<span class="me1">second</span>, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        e.~basic_string<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// same as: std::destroy(p.first, p.first + p.second);</span>
+
+    <span class="co1">// manually reclaim memory if unique_ptr-like technique is not used:</span>
+    <span class="co1">// std::return_temporary_buffer(p.first);</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">string
+1
+test
+...
+returning temporary buffer...</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 425</a>
+</td>
+<td>C++98
+</td>
+<td>the behavior when <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">&lt;=</span> <span class="nu0">0</span></span></span> was unclear
+</td>
+<td>made clear
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2072</a>
+</td>
+<td>C++98
+</td>
+<td>it was not allowed to allocate insufficient memory
+</td>
+<td>allowed
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="return_temporary_buffer.html" title="cpp/memory/return temporary buffer"> <span class="t-lines"><span>return_temporary_buffer</span></span></a></div><div><span class="t-lines"><span><span class="t-mark">(deprecated in C++17)</span></span><span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span></span></div></div>
+</td>
+<td>  frees uninitialized storage <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator_traits/allocate_at_least.html" title="cpp/memory/allocator traits/allocate at least"> <span class="t-lines"><span>allocate_at_least</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span> <span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  allocates storage at least as large as the requested size via an allocator <br> <span class="t-mark">(public static member function of <code>std::allocator_traits&lt;Alloc&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue425</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2072</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/get_temporary_buffer&amp;oldid=156965</code></footer>
+</main>
+</body>
+</html>

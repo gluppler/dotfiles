@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Predefined null pointer constant (since C23)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Predefined null pointer constant <span class="t-mark-rev t-since-c23">(since C23)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>nullptr</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The keyword <span class="t-c"><span class="mw-geshi c source-c">nullptr</span></span> denotes a predefined null pointer constant. It is a <a href="value_category.html#Non-lvalue_object_expressions" title="c/language/value category">non-lvalue</a> of type <span class="t-lc"><a href="../types/nullptr_t.html" title="c/types/nullptr t">nullptr_t</a></span>. <span class="t-c"><span class="mw-geshi c source-c">nullptr</span></span> can be <a href="conversion.html" title="c/language/conversion">converted</a> to a pointer types or <span class="mw-geshi c source-c">bool</span>, where the result is the null pointer value of that type or <span class="t-c"><span class="mw-geshi c source-c"><span class="kw2">false</span></span></span> respectively.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/nullptr.html" title="c/keyword/nullptr"><tt>nullptr</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrates that a copy of <span class="t-c"><span class="mw-geshi c source-c">nullptr</span></span> can also be used as a null pointer constant.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stddef.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">void</span> g<span class="br0">(</span><span class="kw4">int</span><span class="sy2">*</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"Function g called"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co2">#define DETECT_NULL_POINTER_CONSTANT(e) \
+    _Generic(e,                         \
+        void* : puts("void*"),          \
+        nullptr_t : puts("nullptr_t"),  \
+        default : puts("integer")       \
+    )</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    g<span class="br0">(</span>nullptr<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    g<span class="br0">(</span><a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    g<span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+
+    <span class="kw4">auto</span> cloned_nullptr <span class="sy1">=</span> nullptr<span class="sy4">;</span>
+    g<span class="br0">(</span>cloned_nullptr<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+
+    <span class="br0">[</span><span class="br0">[</span>maybe_unused<span class="br0">]</span><span class="br0">]</span> <span class="kw4">auto</span> cloned_NULL <span class="sy1">=</span> <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="sy4">;</span>
+<span class="co1">//  g(cloned_NULL); // implementation-defined: maybe OK</span>
+
+    <span class="br0">[</span><span class="br0">[</span>maybe_unused<span class="br0">]</span><span class="br0">]</span> <span class="kw4">auto</span> cloned_zero <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="co1">//  g(cloned_zero); // Error</span>
+
+    DETECT_NULL_POINTER_CONSTANT<span class="br0">(</span><span class="br0">(</span><span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span><span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    DETECT_NULL_POINTER_CONSTANT<span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    DETECT_NULL_POINTER_CONSTANT<span class="br0">(</span>nullptr<span class="br0">)</span><span class="sy4">;</span>
+    DETECT_NULL_POINTER_CONSTANT<span class="br0">(</span><a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// implementation-defined</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Function g called
+Function g called
+Function g called
+Function g called
+void*
+integer
+nullptr_t
+void*</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 6.4.4.6 Predefined constants (p: 66)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/NULL.html" title="c/types/NULL"> <span class="t-lines"><span>NULL</span></span></a></div></div>
+</td>
+<td>   implementation-defined null pointer constant <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/nullptr_t.html" title="c/types/nullptr t"> <span class="t-lines"><span>nullptr_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c23">(C23)</span></span></span></div></div>
+</td>
+<td>   the type of the predefined null pointer constant <strong class="selflink"><tt>nullptr</tt></strong>  <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/language/nullptr.html" title="cpp/language/nullptr">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>nullptr</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/language/nullptr&amp;oldid=176317</code></footer>
+</main>
+</body>
+</html>

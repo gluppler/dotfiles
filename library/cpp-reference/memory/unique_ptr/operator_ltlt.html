@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::unique_ptr&lt;T,Deleter&gt;::operator&lt;&lt;</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::unique_ptr&lt;T,Deleter&gt;::</span>operator&lt;&lt;</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CharT, <span class="kw1">class</span> Traits, <span class="kw1">class</span> Y, <span class="kw1">class</span> D <span class="sy1">&gt;</span><br>
+<p><a href="../../io/basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> operator<span class="sy1">&lt;&lt;</span><span class="br0">(</span> <a href="../../io/basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> os,<br>
+</p>
+                                               <span class="kw4">const</span> <a href="../unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>Y, D<span class="sy1">&gt;</span><span class="sy3">&amp;</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Inserts the value of the pointer managed by <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> into the output stream <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>.
+</p><p>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">os <span class="sy1">&lt;&lt;</span> p.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp">os <span class="sy1">&lt;&lt;</span> p.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span> is a valid expression.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> os
+</td>
+<td> -
+</td>
+<td> a <span class="t-lc"><a href="../../io/basic_ostream.html" title="cpp/io/basic ostream">std::basic_ostream</a></span> to insert <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> into
+</td></tr>
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> the pointer to be inserted into <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>Y, D<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">pointer</span></span></span> is a pointer to a character type (e.g., when <code>Y</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">char</span></span></span>(<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">]</span></span></span>) or <span class="t-c"><span class="mw-geshi cpp source-cpp">CharT</span></span>(<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">]</span></span></span>)), this may end up calling the <a href="../../io/basic_ostream/operator_ltlt2.html" title="cpp/io/basic ostream/operator ltlt2">overloads of <code>operator&lt;&lt;</code> for null-terminated character strings</a> (causing undefined behavior if the pointer does not in fact point to such a string), rather than <a href="../../io/basic_ostream/operator_ltlt.html" title="cpp/io/basic ostream/operator ltlt">the overload for printing the value of the pointer itself</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw1">class</span> Foo <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> p <span class="sy1">=</span> <a href="make_unique.html"><span class="kw739">std::<span class="me2">make_unique</span></span></a><span class="sy1">&lt;</span>Foo<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> p <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> p.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">0x6d9028
+0x6d9028</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get.html" title="cpp/memory/unique ptr/get"> <span class="t-lines"><span>get</span></span></a></div></div>
+</td>
+<td>  returns a pointer to the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/unique_ptr/operator_ltlt&amp;oldid=153941</code></footer>
+</main>
+</body>
+</html>

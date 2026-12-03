@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ios&lt;CharT,Traits&gt;::setstate</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ios&lt;CharT,Traits&gt;::</span>setstate</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> setstate<span class="br0">(</span> iostate state <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Sets the stream error flags <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> in addition to currently set flags. Essentially calls <span class="t-c"><span class="mw-geshi cpp source-cpp">clear<span class="br0">(</span>rdstate<span class="br0">(</span><span class="br0">)</span> <span class="sy3">|</span> state<span class="br0">)</span></span></span>. May throw an exception.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> state
+</td>
+<td> -
+</td>
+<td> stream error state flags to set. It can be a combination of the following constants:
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Constant
+</td>
+<td> Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>goodbit</tt></a>
+</td>
+<td> no error
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>badbit</tt></a>
+</td>
+<td> irrecoverable stream error
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>failbit</tt></a>
+</td>
+<td> input/output operation failed (formatting or extraction error)
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>eofbit</tt></a>
+</td>
+<td> associated input sequence has reached end-of-file
+</td></tr>
+
+</table>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_ostringstream.html"><span class="kw1753">std::<span class="me2">ostringstream</span></span></a> stream<span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>stream.<span class="me1">fail</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"stream is not fail<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    stream.<span class="me1">setstate</span><span class="br0">(</span><a href="../ios_base/iostate.html"><span class="kw1717">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">failbit</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>stream.<span class="me1">fail</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"now stream is fail<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>stream.<span class="me1">good</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"and stream is not good<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">stream is not fail
+now stream is fail
+and stream is not good</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="rdstate.html" title="cpp/io/basic ios/rdstate"> <span class="t-lines"><span>rdstate</span></span></a></div></div>
+</td>
+<td>  returns state flags <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="clear.html" title="cpp/io/basic ios/clear"> <span class="t-lines"><span>clear</span></span></a></div></div>
+</td>
+<td>  modifies state flags <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ios/setstate&amp;oldid=158252</code></footer>
+</main>
+</body>
+</html>

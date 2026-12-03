@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Extending the namespace std</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Extending the namespace <code>std</code></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<h3><span class="mw-headline" id="Adding_declarations_to_std">Adding declarations to <code>std</code></span></h3>
+<p>It is undefined behavior to add declarations or definitions to namespace <code>std</code> or to any namespace nested within <code>std</code>, with a few exceptions noted below.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw1">namespace</span> std
+<span class="br0">{</span>
+    <span class="co1">// a function definition added to namespace std: undefined behavior</span>
+    pair<span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> operator<span class="sy2">+</span><span class="br0">(</span>pair<span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> a, pair<span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> b<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">{</span>a.<span class="me1">first</span> <span class="sy2">+</span> b.<span class="me1">first</span>, a.<span class="me1">second</span> <span class="sy2">+</span> b.<span class="me1">second</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Adding_template_specializations">Adding template specializations</span></h3>
+<h4><span class="mw-headline" id="Class_templates">Class templates</span></h4>
+<p>It is allowed to add template specializations for any standard library class template to the namespace <code>std</code> only if the declaration depends on at least one <a href="type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a> and the specialization satisfies all requirements for the original template, except where such specializations are prohibited.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// Get the declaration of the primary std::hash template.</span>
+<span class="co1">// We are not permitted to declare it ourselves.</span>
+<span class="co1">// &lt;typeindex&gt; is guaranteed to provide such a declaration, </span>
+<span class="co1">// and is much cheaper to include than &lt;functional&gt;.</span>
+
+<span class="co2">#include &lt;typeindex&gt; </span>
+
+<span class="co1">// Specialize std::hash so that MyType can be used as a key in </span>
+<span class="co1">// std::unordered_set and std::unordered_map.  Opening namespace</span>
+<span class="co1">// std can accidentally introduce undefined behavior, and is not</span>
+<span class="co1">// necessary for specializing class templates.</span>
+<span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+<span class="kw1">struct</span> <a href="../utility/hash.html"><span class="kw1132">std::<span class="me2">hash</span></span></a><span class="sy1">&lt;</span>MyType<span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">const</span> MyType<span class="sy3">&amp;</span> t<span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <span class="kw1">return</span> t.<span class="me1">hash</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<ul><li> Specializing the template <span class="t-lc"><a href="../numeric/complex.html" title="cpp/numeric/complex">std::complex</a></span> for any type other than <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span>, <span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span>, and <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">double</span></span> is unspecified.
+</li></ul>
+<ul><li> Specializations of <span class="t-lc"><a href="../types/numeric_limits.html" title="cpp/types/numeric limits">std::numeric_limits</a></span> must define all members declared <span class="t-rev-inl t-until-cxx11"><span><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> <span class="kw4">const</span></span></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> <span class="kw4">constexpr</span></span></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> in the primary template, in such a way that they are usable as <a href="constant_expression.html" title="cpp/language/constant expression">integral constant expressions</a>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> None of the templates defined in <a href="../header/type_traits.html" title="cpp/header/type traits"><tt>&lt;type_traits&gt;</tt></a> may be specialized for a <a href="type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a>, except for <span class="t-lc"><a href="../types/common_type.html" title="cpp/types/common type">std::common_type</a></span><span class="t-rev-inl t-since-cxx20"><span> and <a href="../types/common_reference.html#Helper_types" title="cpp/types/common reference"><tt>std::basic_common_reference</tt></a></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>. This includes the <a href="../types.html" title="cpp/types">type traits</a> and the class template <span class="t-lc"><a href="../types/integral_constant.html" title="cpp/types/integral constant">std::integral_constant</a></span>.
+</li></ul>
+<ul><li> Specializations of <span class="t-lc"><a href="../utility/hash.html" title="cpp/utility/hash">std::hash</a></span> for program-defined types must satisfy <a href="../named_req/Hash.html" title="cpp/named req/Hash"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Hash</span></a> requirements.
+</li></ul>
+<ul><li> Specializations of <span class="t-lc"><a href="../atomic/atomic.html" title="cpp/atomic/atomic">std::atomic</a></span> must have a deleted copy constructor, a deleted copy assignment operator, and a constexpr value constructor.
+</li></ul>
+<ul><li> Specializations of <span class="t-lc"><a href="../memory/shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> and <span class="t-lc"><a href="../memory/weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span> must be <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a> and <a href="../named_req/CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>. In addition, specializations of <span class="t-lc"><a href="../memory/shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> must be <a href="../named_req/LessThanComparable.html" title="cpp/named req/LessThanComparable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LessThanComparable</span></a>, and convertible to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span>.
+</li></ul>
+<ul><li> Specializations of <span class="t-lc"><a href="../iterator/istreambuf_iterator.html" title="cpp/iterator/istreambuf iterator">std::istreambuf_iterator</a></span> must have a trivial copy constructor, a constexpr default constructor, and a trivial destructor.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx17"><td>
+<ul><li> <span class="t-lc"><a href="../utility/functional/unary_function.html" title="cpp/utility/functional/unary function">std::unary_function</a></span> and <span class="t-lc"><a href="../utility/functional/binary_function.html" title="cpp/utility/functional/binary function">std::binary_function</a></span> may not be specialized.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx17">(until C++17)</span></td></tr>
+</table>
+<p>It is undefined behavior to declare a full or partial specialization of any member class template of a standard library class or class template.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: mini-example </td></tr></table>
+<h4><span class="mw-headline" id="Function_templates_and_member_functions_of_templates">Function templates and member functions of templates</span></h4>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>It is allowed to add template specializations for any standard library function template to the namespace <code>std</code> only if the declaration depends on at least one <a href="type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a> and the specialization satisfies all requirements for the original template, except where such specializations are prohibited.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>It is undefined behavior to declare a full specialization of any standard library function template.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: mini-example </td></tr></table>
+<p>It is undefined behavior to declare a full specialization of any member function of a standard library class template:
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: mini-example </td></tr></table>
+<p>It is undefined behavior to declare a full specialization of any member function template of a standard library class or class template:
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: mini-example </td></tr></table>
+<h4><span class="mw-headline" id="Variable_templates">Variable templates</span></h4>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx14"><td>
+<p>It is undefined behavior to declare a full or partial specialization of any standard library variable template, except where explicitly allowed.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: mini-example </td></tr></table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<ul><li> Specializations of <span class="t-lc"><a href="../iterator/sized_sentinel_for.html" title="cpp/iterator/sized sentinel for">std::disable_sized_sentinel_for</a></span>, <span class="t-lc"><a href="../ranges/sized_range.html" title="cpp/ranges/sized range">std::ranges::disable_sized_range</a></span>, <span class="t-lc"><a href="../ranges/view.html" title="cpp/ranges/view">std::ranges::enable_view</a></span> and <span class="t-lc"><a href="../ranges/borrowed_range.html" title="cpp/ranges/borrowed range">std::ranges::enable_borrowed_range</a></span> shall be usable in constant expressions and have type <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="kw4">bool</span></span></span>. And
+<ul><li> <code>std::disable_sized_sentinel_for</code> may be specialized for cv-unqualified non-array object types <code>S</code> and <code>I</code> at least one of which is a <a href="type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a>.
+</li><li> <code>std::ranges::disable_sized_range</code>, <code>std::ranges::enable_view</code> and <code>std::ranges::enable_borrowed_range</code> may be specialized for cv-unqualified program-defined types.
+</li></ul>
+</li><li> Every <a href="../numeric/constants.html" title="cpp/numeric/constants">mathematical constant variable template</a> may be partially or explicitly specialized, provided that the specialization depends on a program-defined type.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+</td>
+<td><span class="t-mark-rev t-since-cxx14">(since C++14)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Explicit_instantiation_of_templates">Explicit instantiation of templates</span></h3>
+<p>It is allowed to explicitly instantiate a <span class="t-rev-inl t-since-cxx20"><span>class </span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>template defined in the standard library only if the declaration depends on the name of at least one <a href="type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a> and the instantiation meets the standard library requirements for the original template.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: mini-example </td></tr></table>
+<h3><span class="mw-headline" id="Other_restrictions">Other restrictions</span></h3>
+<p>The namespace <code>std</code> may not be declared as an <a href="namespace.html#Inline_namespaces" title="cpp/language/namespace">inline namespace</a>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<h4> <span class="mw-headline" id="Addressing_restriction">Addressing restriction</span></h4>
+<p>The behavior of a C++ program is unspecified (possibly ill-formed) if it explicitly or implicitly attempts to form a pointer, reference (for free functions and static member functions) or pointer-to-member (for non-static member functions) to a standard library function or an instantiation of a standard library function template, unless it is designated an <i>addressable function</i> (see below).
+</p><p>Following code was well-defined in C++17, but leads to unspecified behaviors and possibly fails to compile since C++20:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// by unary operator&amp;</span>
+    <span class="kw4">auto</span> fptr0 <span class="sy1">=</span> <span class="sy3">&amp;</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">float</span><span class="br0">(</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">float</span>, <span class="kw4">float</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../numeric/special_functions/beta.html"><span class="kw1402">std::<span class="me2">betaf</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// by std::addressof</span>
+    <span class="kw4">auto</span> fptr1 <span class="sy1">=</span> <a href="../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">float</span><span class="br0">(</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">float</span>, <span class="kw4">float</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../numeric/special_functions/beta.html"><span class="kw1402">std::<span class="me2">betaf</span></span></a><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// by function-to-pointer implicit conversion</span>
+    <span class="kw4">auto</span> fptr2 <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">float</span><span class="br0">(</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">float</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../numeric/special_functions/riemann_zeta.html"><span class="kw1447">std::<span class="me2">riemann_zetaf</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// forming a reference</span>
+    <span class="kw4">auto</span><span class="sy3">&amp;</span> fref <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">float</span><span class="br0">(</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">float</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../numeric/special_functions/riemann_zeta.html"><span class="kw1447">std::<span class="me2">riemann_zetaf</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4> <span class="mw-headline" id="Designated_addressable_functions">Designated addressable functions</span></h4>
+<ul><li> <a href="../io/manip.html" title="cpp/io/manip">I/O manipulators</a>:
+<ul><li> <code>fmtflags</code> manipulators:
+<ul><li> <span class="t-lc"><a href="../io/manip/boolalpha.html" title="cpp/io/manip/boolalpha">std::boolalpha</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/boolalpha.html" title="cpp/io/manip/boolalpha">std::noboolalpha</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/showbase.html" title="cpp/io/manip/showbase">std::showbase</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/showbase.html" title="cpp/io/manip/showbase">std::noshowbase</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/showpoint.html" title="cpp/io/manip/showpoint">std::showpoint</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/showpoint.html" title="cpp/io/manip/showpoint">std::noshowpoint</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/showpos.html" title="cpp/io/manip/showpos">std::showpos</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/showpos.html" title="cpp/io/manip/showpos">std::noshowpos</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/skipws.html" title="cpp/io/manip/skipws">std::skipws</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/skipws.html" title="cpp/io/manip/skipws">std::noskipws</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/uppercase.html" title="cpp/io/manip/uppercase">std::uppercase</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/uppercase.html" title="cpp/io/manip/uppercase">std::nouppercase</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/unitbuf.html" title="cpp/io/manip/unitbuf">std::unitbuf</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/unitbuf.html" title="cpp/io/manip/unitbuf">std::nounitbuf</a></span>
+</li></ul>
+</li><li> <code>adjustfield</code> manipulators:
+<ul><li> <span class="t-lc"><a href="../io/manip/left.html" title="cpp/io/manip/left">std::internal</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/left.html" title="cpp/io/manip/left">std::left</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/left.html" title="cpp/io/manip/left">std::right</a></span>
+</li></ul>
+</li><li> <code>basefield</code> manipulators:
+<ul><li> <span class="t-lc"><a href="../io/manip/hex.html" title="cpp/io/manip/hex">std::dec</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/hex.html" title="cpp/io/manip/hex">std::hex</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/hex.html" title="cpp/io/manip/hex">std::oct</a></span>
+</li></ul>
+</li><li> <code>floatfield</code> manipulators:
+<ul><li> <span class="t-lc"><a href="../io/manip/fixed.html" title="cpp/io/manip/fixed">std::fixed</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/fixed.html" title="cpp/io/manip/fixed">std::scientific</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/fixed.html" title="cpp/io/manip/fixed">std::hexfloat</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/fixed.html" title="cpp/io/manip/fixed">std::defaultfloat</a></span>
+</li></ul>
+</li><li> <code>basic_istream</code> manipulators:
+<ul><li> <span class="t-lc"><a href="../io/manip/ws.html" title="cpp/io/manip/ws">std::ws</a></span>
+</li></ul>
+</li><li> <code>basic_ostream</code> manipulators:
+<ul><li> <span class="t-lc"><a href="../io/manip/endl.html" title="cpp/io/manip/endl">std::endl</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/ends.html" title="cpp/io/manip/ends">std::ends</a></span>
+</li><li> <span class="t-lc"><a href="../io/manip/flush.html" title="cpp/io/manip/flush">std::flush</a></span>
+</li><li> <a href="../io/manip/emit_on_flush.html" title="cpp/io/manip/emit on flush"><tt>std::emit_on_flush</tt></a>
+</li><li> <a href="../io/manip/emit_on_flush.html" title="cpp/io/manip/emit on flush"><tt>std::noemit_on_flush</tt></a>
+</li><li> <a href="../io/manip/flush_emit.html" title="cpp/io/manip/flush emit"><tt>std::flush_emit</tt></a>
+</li></ul>
+</li></ul>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 120</a>
+</td>
+<td>C++98
+</td>
+<td>users could explicitly instantiate standard<br>library templates for non-user defined types
+</td>
+<td>prohibited
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 232</a>
+</td>
+<td>C++98
+</td>
+<td>users could explicitly specialize standard library templates<br>if the declaration depends on a user-defined name of<br>external linkage (which can refer to a non-user-defined type)
+</td>
+<td>only allowed for<br>user-defined types
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 422</a>
+</td>
+<td>C++98
+</td>
+<td>users could specialize individual members or member templates<br>without specializing the whole standard library class or class template
+</td>
+<td>the behavior is<br>undefined in this case
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue120</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue232</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue422</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/extending_std&amp;oldid=170135</code></footer>
+</main>
+</body>
+</html>

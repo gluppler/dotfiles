@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ios_base::sync_with_stdio</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ios_base::</span>sync_with_stdio</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> <span class="kw4">bool</span> sync_with_stdio<span class="br0">(</span> <span class="kw4">bool</span> sync <span class="sy1">=</span> <span class="kw2">true</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Sets whether the standard C++ streams are synchronized to the standard C streams after each input/output operation.
+</p><p>The standard C++ streams are the following: <span class="t-lc"><a href="../cin.html" title="cpp/io/cin">std::cin</a></span>, <span class="t-lc"><a href="../cout.html" title="cpp/io/cout">std::cout</a></span>, <span class="t-lc"><a href="../cerr.html" title="cpp/io/cerr">std::cerr</a></span>, <span class="t-lc"><a href="../clog.html" title="cpp/io/clog">std::clog</a></span>, <span class="t-lc"><a href="../cin.html" title="cpp/io/cin">std::wcin</a></span>, <span class="t-lc"><a href="../cout.html" title="cpp/io/cout">std::wcout</a></span>, <span class="t-lc"><a href="../cerr.html" title="cpp/io/cerr">std::wcerr</a></span> and <span class="t-lc"><a href="../clog.html" title="cpp/io/clog">std::wclog</a></span>.
+</p><p>The standard C streams are the following: <span class="t-lc"><a href="../c/std_streams.html" title="cpp/io/c/std streams">stdin</a></span>, <span class="t-lc"><a href="../c/std_streams.html" title="cpp/io/c/std streams">stdout</a></span> and <span class="t-lc"><a href="../c/std_streams.html" title="cpp/io/c/std streams">stderr</a></span>.
+</p><p>For a standard stream <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>, synchronized with the C stream <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>, the following pairs of functions have identical effect:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../c/fputc.html"><span class="kw1841">std::<span class="me2">fputc</span></span></a><span class="br0">(</span>f, c<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">str.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sputc<span class="br0">(</span>c<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../c/fgetc.html"><span class="kw1838">std::<span class="me2">fgetc</span></span></a><span class="br0">(</span>f<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">str.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sbumpc<span class="br0">(</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../c/ungetc.html"><span class="kw1848">std::<span class="me2">ungetc</span></span></a><span class="br0">(</span>c, f<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">str.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>sputbackc<span class="br0">(</span>c<span class="br0">)</span></span></span>.</div>
+<p>In practice, this means that the synchronized C++ streams are unbuffered, and each I/O operation on a C++ stream is immediately applied to the corresponding C stream's buffer. This makes it possible to freely mix C++ and C I/O.
+</p><p>In addition, synchronized C++ streams are guaranteed to be thread-safe (individual characters output from multiple threads may interleave, but no data races occur).
+</p><p>If the synchronization is turned off, the C++ standard streams are allowed to buffer their I/O independently, which may be considerably faster in some cases.
+</p><p>By default, all eight standard C++ streams are synchronized with their respective C streams.
+</p><p>If this function is called after I/O has occurred on the standard stream, the behavior is implementation-defined: implementations range from no effect to destroying the read buffer.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> sync
+</td>
+<td> -
+</td>
+<td> the new synchronization setting
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Synchronization state before the call to the function.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">ios</span><span class="sy4">::</span><span class="me2">sync_with_stdio</span><span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../c/fprintf.html"><span class="kw1862">std::<span class="me2">printf</span></span></a><span class="br0">(</span><span class="st0">"b<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"c<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">b
+a
+c</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 49</a>
+</td>
+<td>C++98
+</td>
+<td>it was unspecified (1) which state is actually returned and<br>(2) what does 'synchronized' between standard C and C++ streams mean
+</td>
+<td>both specified
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../cout.html" title="cpp/io/cout"> <span class="t-lines"><span>cout</span><span>wcout</span></span></a></div></div>
+</td>
+<td> writes to the standard C output stream <span class="t-lc"><a href="../c/std_streams.html" title="cpp/io/c/std streams">stdout</a></span><br><span class="t-mark">(global object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../cerr.html" title="cpp/io/cerr"> <span class="t-lines"><span>cerr</span><span>wcerr</span></span></a></div></div>
+</td>
+<td> writes to the standard C error stream <span class="t-lc"><a href="../c/std_streams.html" title="cpp/io/c/std streams">stderr</a></span>, unbuffered<br><span class="t-mark">(global object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../clog.html" title="cpp/io/clog"> <span class="t-lines"><span>clog</span><span>wclog</span></span></a></div></div>
+</td>
+<td> writes to the standard C error stream <span class="t-lc"><a href="../c/std_streams.html" title="cpp/io/c/std streams">stderr</a></span><br><span class="t-mark">(global object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue49</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/ios_base/sync_with_stdio&amp;oldid=159121</code></footer>
+</main>
+</body>
+</html>

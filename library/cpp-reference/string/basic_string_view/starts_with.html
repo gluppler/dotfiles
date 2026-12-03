@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_string_view&lt;CharT,Traits&gt;::starts_with</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_string_view&lt;CharT,Traits&gt;::</span>starts_with</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> starts_with<span class="br0">(</span> basic_string_view sv <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> starts_with<span class="br0">(</span> CharT ch <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> starts_with<span class="br0">(</span> <span class="kw4">const</span> CharT<span class="sy2">*</span> s <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if the string view begins with the given prefix, where
+</p>
+<div class="t-li1"><span class="t-li">1)</span> the prefix is a string view. Effectively returns <span class="t-c"><span class="mw-geshi cpp source-cpp">basic_string_view<span class="br0">(</span>data<span class="br0">(</span><span class="br0">)</span>, <a href="../../algorithm/min.html"><span class="kw1654">std::<span class="me2">min</span></span></a><span class="br0">(</span>size<span class="br0">(</span><span class="br0">)</span>, sv.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">==</span> sv</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> the prefix is a single character. Effectively returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>empty<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> Traits<span class="sy4">::</span><span class="me2">eq</span><span class="br0">(</span>front<span class="br0">(</span><span class="br0">)</span>, ch<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> the prefix is a null-terminated character string. Effectively returns <span class="t-c"><span class="mw-geshi cpp source-cpp">starts_with<span class="br0">(</span>basic_string_view<span class="br0">(</span>s<span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> sv
+</td>
+<td> -
+</td>
+<td> a string view which may be a result of implicit conversion from <code>std::basic_string</code>
+</td></tr>
+<tr class="t-par">
+<td> ch
+</td>
+<td> -
+</td>
+<td> a single character
+</td></tr>
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> a null-terminated character string
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the string view begins with the provided prefix, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_starts_ends_with" title="cpp/feature test"><code>__cpp_lib_starts_ends_with</code></a></td>
+<td><a href="../../compiler_support/20.html#cpp_lib_starts_ends_with_201711L" title="cpp/compiler support/20"><code>201711L</code></a></td>
+<td><span class="t-mark">(C++20)</span></td>
+<td>String prefix and suffix checking: <span class="t-lc">starts_with()</span> and <span class="t-lc">ends_with()</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a>
+    <span class="br0">(</span><span class="st0">""</span>
+        <span class="co1">// (1) starts_with( basic_string_view )</span>
+        <span class="sy3">&amp;&amp;</span> <span class="st0">"https://cppreference.com"</span>sv.<span class="me1">starts_with</span><span class="br0">(</span><span class="st0">"http"</span>sv<span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span>
+        <span class="sy3">&amp;&amp;</span> <span class="st0">"https://cppreference.com"</span>sv.<span class="me1">starts_with</span><span class="br0">(</span><span class="st0">"ftp"</span>sv<span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span>
+
+        <span class="co1">// (2) starts_with( CharT )</span>
+        <span class="sy3">&amp;&amp;</span> <span class="st0">"C++20"</span>sv.<span class="me1">starts_with</span><span class="br0">(</span><span class="st0">'C'</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span>
+        <span class="sy3">&amp;&amp;</span> <span class="st0">"C++20"</span>sv.<span class="me1">starts_with</span><span class="br0">(</span><span class="st0">'J'</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span>
+
+        <span class="co1">// (3) starts_with( const CharT* )</span>
+        <span class="sy3">&amp;&amp;</span> <a href="../basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="br0">(</span><span class="st0">"string_view"</span><span class="br0">)</span>.<span class="me1">starts_with</span><span class="br0">(</span><span class="st0">"string"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span>
+        <span class="sy3">&amp;&amp;</span> <a href="../basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="br0">(</span><span class="st0">"string_view"</span><span class="br0">)</span>.<span class="me1">starts_with</span><span class="br0">(</span><span class="st0">"String"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span>
+    <span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ends_with.html" title="cpp/string/basic string view/ends with"> <span class="t-lines"><span>ends_with</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  checks if the string view ends with the given suffix <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/starts_with.html" title="cpp/string/basic string/starts with"> <span class="t-lines"><span>starts_with</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  checks if the string starts with the given prefix <br> <span class="t-mark">(public member function of <code>std::basic_string&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/ends_with.html" title="cpp/string/basic string/ends with"> <span class="t-lines"><span>ends_with</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  checks if the string ends with the given suffix <br> <span class="t-mark">(public member function of <code>std::basic_string&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/contains.html" title="cpp/string/basic string/contains"> <span class="t-lines"><span>contains</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  checks if the string contains the given substring or character <br> <span class="t-mark">(public member function of <code>std::basic_string&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="contains.html" title="cpp/string/basic string view/contains"> <span class="t-lines"><span>contains</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  checks if the string view contains the given substring or character <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="compare.html" title="cpp/string/basic string view/compare"> <span class="t-lines"><span>compare</span></span></a></div></div>
+</td>
+<td>  compares two views <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/basic_string_view/starts_with&amp;oldid=171655</code></footer>
+</main>
+</body>
+</html>

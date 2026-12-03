@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>strstr</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>strstr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../byte.html" title="c/string/byte"><tt>&lt;string.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">char</span><span class="sy2">*</span> strstr<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> substr <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="coMULTI">/*QChar*/</span><span class="sy2">*</span> strstr<span class="br0">(</span> <span class="coMULTI">/*QChar*/</span><span class="sy2">*</span> str, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> substr <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Finds the first occurrence of the null-terminated byte string pointed to by <span class="t-c"><span class="mw-geshi c source-c">substr</span></span> in the null-terminated byte string pointed to by <span class="t-c"><span class="mw-geshi c source-c">str</span></span>. The terminating null characters are not compared.</div>
+<div class="t-li1"><span class="t-li">2)</span> Type-generic function equivalent to <span class="t-v">(1)</span>. Let <code>T</code> be an unqualified character object type.
+<dl><dd><ul><li> If <code>str</code> is of type <span class="mw-geshi c source-c"><span class="kw4">const</span> T<span class="sy2">*</span></span>, the return type is <span class="mw-geshi c source-c"><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span></span>.
+</li><li> Otherwise, if <code>str</code> is of type <span class="mw-geshi c source-c">T<span class="sy2">*</span></span>, the return type is <span class="mw-geshi c source-c"><span class="kw4">char</span><span class="sy2">*</span></span>.
+</li><li> Otherwise, the behavior is undefined.
+</li></ul>
+</dd></dl>
+If a macro definition of each of these generic functions is suppressed to access an actual function (e.g. if <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span>strstr<span class="br0">)</span></span></span> or a function pointer is used), the actual function declaration <span class="t-v">(1)</span> becomes visible.</div>
+<p>The behavior is undefined if either <span class="t-c"><span class="mw-geshi c source-c">str</span></span> or <span class="t-c"><span class="mw-geshi c source-c">substr</span></span> is not a pointer to a null-terminated byte string.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated byte string to examine
+</td></tr>
+<tr class="t-par">
+<td> substr
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated byte string to search for
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Pointer to the first character of the found substring in <span class="t-c"><span class="mw-geshi c source-c">str</span></span>, or a null pointer if such substring is not found. If <span class="t-c"><span class="mw-geshi c source-c">substr</span></span> points to an empty string, <span class="t-c"><span class="mw-geshi c source-c">str</span></span> is returned.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;string.h&gt;</span>
+
+<span class="kw4">void</span> find_str<span class="br0">(</span><span class="kw4">char</span> <span class="kw4">const</span><span class="sy2">*</span> str, <span class="kw4">char</span> <span class="kw4">const</span><span class="sy2">*</span> substr<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> <span class="kw4">const</span><span class="sy2">*</span> pos <span class="sy1">=</span> strstr<span class="br0">(</span>str, substr<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>pos<span class="br0">)</span>
+        <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span>
+            <span class="st0">"Found the string [%s] in [%s] at position %td<span class="es1">\n</span>"</span>,
+            substr, str, pos <span class="sy2">-</span> str
+        <span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span>
+            <span class="st0">"The string [%s] was not found in [%s]<span class="es1">\n</span>"</span>,
+            substr, str
+        <span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> <span class="kw4">const</span><span class="sy2">*</span> str <span class="sy1">=</span> <span class="st0">"one two three"</span><span class="sy4">;</span>
+    find_str<span class="br0">(</span>str, <span class="st0">"two"</span><span class="br0">)</span><span class="sy4">;</span>
+    find_str<span class="br0">(</span>str, <span class="st0">""</span><span class="br0">)</span><span class="sy4">;</span>
+    find_str<span class="br0">(</span>str, <span class="st0">"nine"</span><span class="br0">)</span><span class="sy4">;</span>
+    find_str<span class="br0">(</span>str, <span class="st0">"n"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Found the string [two] in [one two three] at position 4
+Found the string [] in [one two three] at position 0
+The string [nine] was not found in [one two three]
+Found the string [n] in [one two three] at position 1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.24.5.7 The strstr function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.24.5.7 The strstr function (p: 269)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.24.5.7 The strstr function (p: 369)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.21.5.7 The strstr function (p: 332)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.11.5.7 The strstr function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strchr.html" title="c/string/byte/strchr"> <span class="t-lines"><span>strchr</span></span></a></div></div>
+</td>
+<td>   finds the first occurrence of a character <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strrchr.html" title="c/string/byte/strrchr"> <span class="t-lines"><span>strrchr</span></span></a></div></div>
+</td>
+<td>   finds the last occurrence of a character <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/string/byte/strstr.html" title="cpp/string/byte/strstr">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>strstr</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/string/byte/strstr&amp;oldid=176824</code></footer>
+</main>
+</body>
+</html>

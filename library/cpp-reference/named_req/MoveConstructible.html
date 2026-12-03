@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: MoveConstructible (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span> <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Specifies that an instance of the type can be constructed from an <a href="../language/value_category.html" title="cpp/language/value category">rvalue</a> argument.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type <code>T</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span> if
+</p><p>Given
+</p>
+<ul><li> <code>rv</code>, an <a href="../language/value_category.html" title="cpp/language/value category">rvalue</a> expression of type <code>T</code>,
+</li><li> <code>u</code>, an arbitrary identifier.
+</li></ul>
+<p>The following expressions must be valid and have their specified effects.
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Expression</th>
+<th>Post-conditions
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">T u <span class="sy1">=</span> rv<span class="sy4">;</span></span></span>
+</td>
+<td>The value of <code>u</code> is equivalent to the value of <code>rv</code> before the initialization.
+<p>The new value of <code>rv</code> is unspecified.
+</p>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">T<span class="br0">(</span>rv<span class="br0">)</span></span></span>
+</td>
+<td>The value of <code>T(rv)</code> is equivalent to the value of <code>rv</code> before the initialization.
+<p>The new value of <code>rv</code> is unspecified.
+</p>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A class does not have to implement a <a href="../language/move_constructor.html" title="cpp/language/move constructor">move constructor</a> to satisfy this type requirement: a <a href="../language/copy_constructor.html" title="cpp/language/copy constructor">copy constructor</a> that takes a <code>const T&amp;</code> argument can bind rvalue expressions.
+</p><p>If a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span> class implements a move constructor, it may also implement <a href="../utility/move.html" title="cpp/utility/move">move semantics</a> to take advantage of the fact that the value of <code>rv</code> after construction is unspecified.
+</p>
+<div style="margin-left:0px">
+<table class="mw-collapsible mw-collapsed" style="background: transparent; text-align: left; border: 1px solid silver; margin: 0.2em auto auto; width:100%; clear: both; padding: 1px;">
+
+<tr>
+<th style="background: #F0F2F5; font-size:87%; padding:0.2em 0.3em; text-align:center;"><span style="font-size:115%">Extended content</span>
+</th></tr>
+<tr>
+<td style="border: solid 1px silver; padding: 8px; background: white;">
+<p>Being a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span> class implies <span class="t-lc"><a href="../types/is_move_constructible.html" title="cpp/types/is move constructible">std::is_move_constructible</a></span> but not vice versa since <span class="t-lc"><a href="../types/is_move_constructible.html" title="cpp/types/is move constructible">std::is_move_constructible</a></span> will only check for the ability to call the constructor with the correct arguments, not a post-condition value.
+</p>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> S
+<span class="br0">{</span>
+    <span class="kw4">int</span> n<span class="sy4">;</span>
+    S<span class="br0">(</span><span class="kw4">int</span> in<span class="br0">)</span> <span class="sy4">:</span> n<span class="br0">{</span>in<span class="br0">}</span> <span class="br0">{</span><span class="br0">}</span>
+    S<span class="br0">(</span>S<span class="sy3">&amp;&amp;</span> other<span class="br0">)</span> <span class="br0">{</span> n <span class="sy1">=</span> other.<span class="me1">n</span> <span class="sy2">+</span> <span class="nu0">1</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span><a href="../types/is_move_constructible.html"><span class="kw546">std::<span class="me2">is_move_constructible_v</span></span></a><span class="sy1">&lt;</span>S<span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    S v<span class="br0">{</span><span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"v.n = "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">n</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    S u <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>v<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Class `S` doesn't satisfy a MoveConstructible requirement</span>
+    <span class="co1">// The value of `u` is NOT equivalent to the value of `v` before the `u` initialization</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"u.n = "</span> <span class="sy1">&lt;&lt;</span> u.<span class="me1">n</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">v.n = 1
+u.n = 2</pre></div></div>
+</div>
+</td></tr></table></div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div style="margin-left:0px">
+<table class="mw-collapsible mw-collapsed" style="background: transparent; text-align: left; border: 1px solid silver; margin: 0.2em auto auto; width:100%; clear: both; padding: 1px;">
+
+<tr>
+<th style="background: #F0F2F5; font-size:87%; padding:0.2em 0.3em; text-align:center;"><span style="font-size:115%">Extended content</span>
+</th></tr>
+<tr>
+<td style="border: solid 1px silver; padding: 8px; background: white;">
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 16.4.4.2 Template argument requirements [utility.arg.requirements]
+</li></ul>
+</dd></dl>
+</div>
+</td></tr></table></div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/is_move_constructible.html" title="cpp/types/is move constructible"> <span class="t-lines"><span>is_move_constructible</span><span>is_trivially_move_constructible</span><span>is_nothrow_move_constructible</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   checks if a type can be constructed from an rvalue reference  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../concepts/move_constructible.html" title="cpp/concepts/move constructible"> <span class="t-lines"><span>move_constructible</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that an object of a type can be move constructed <br> <span class="t-mark">(concept)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/MoveConstructible&amp;oldid=170057</code></footer>
+</main>
+</body>
+</html>

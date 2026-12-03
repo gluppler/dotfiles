@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::mbrtoc8</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>mbrtoc8</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cuchar.html" title="cpp/header/cuchar">&lt;cuchar&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> mbrtoc8<span class="br0">(</span> char8_t<span class="sy2">*</span> pc8,<br>
+<p>                     <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s,<br>
+                     <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> n,<br>
+</p>
+                     <a href="mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a><span class="sy2">*</span> ps <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Converts a narrow multibyte character to UTF-8 encoding.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> is not a null pointer, inspects at most <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> bytes of the multibyte character string, beginning with the byte pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> to determine the number of bytes necessary to complete the next multibyte character (including any shift sequences). If the function determines that the next multibyte character in <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> is complete and valid, converts it to UTF-8 and stores the first UTF-8 code unit in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>pc8</span></span> (if <span class="t-c"><span class="mw-geshi cpp source-cpp">pc8</span></span> is not null).
+</p><p>If UTF-8 encoding of the multibyte character in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>s</span></span> consists of more than one UTF-8 code unit, then after the first call to this function, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>ps</span></span> is updated in such a way that the next call to <code>mbrtoc8</code> will write out the additional UTF-8 code units, without considering <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>s</span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> is a null pointer, the values of <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">pc8</span></span> are ignored and the call is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">mbrtoc8</span><span class="br0">(</span>nullptr, <span class="st0">""</span>, <span class="nu0">1</span>, ps<span class="br0">)</span></span></span>.
+</p><p>If UTF-8 code unit produced is <span class="t-c"><span class="mw-geshi cpp source-cpp">u8<span class="st0">'<span class="es5">\0</span>'</span></span></span>, the conversion state <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>ps</span></span> represents the initial shift state.
+</p><p>The multibyte encoding used by this function is specified by the currently active C locale.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> pc8
+</td>
+<td> -
+</td>
+<td> pointer to the location where the resulting UTF-8 code units will be written
+</td></tr>
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> pointer to the multibyte character string used as input
+</td></tr>
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> limit on the number of bytes in s that can be examined
+</td></tr>
+<tr class="t-par">
+<td> ps
+</td>
+<td> -
+</td>
+<td> pointer to the conversion state object used when interpreting the multibyte string
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The first of the following that applies:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> if the character converted from <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span> (and stored in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>pc8</span></span> if non-null) was the null character.
+</li><li> the number of bytes <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="nu0">1</span>...<span class="me1">n</span><span class="br0">]</span></span></span> of the multibyte character successfully converted from <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">3</span><span class="br0">)</span></span></span> if the next UTF-8 code unit from a character whose encoding consists of multiple code units has now been written to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>pc8</span></span>. No bytes are processed from the input in this case.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">2</span><span class="br0">)</span></span></span> if the next <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> bytes constitute an incomplete, but so far valid, multibyte character. Nothing is written to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>pc8</span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span></span></span> if encoding error occurs. Nothing is written to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>pc8</span></span>, the value <span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">EILSEQ</a></span> is stored in <span class="t-lc"><a href="../../error/errno.html" title="cpp/error/errno">errno</a></span> and the value of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>ps</span></span> is unspecified.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="c8rtomb.html" title="cpp/string/multibyte/c8rtomb"> <span class="t-lines"><span>c8rtomb</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  converts UTF-8 string to narrow multibyte encoding <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="mbrtoc16.html" title="cpp/string/multibyte/mbrtoc16"> <span class="t-lines"><span>mbrtoc16</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a narrow multibyte character to UTF-16 encoding <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/multibyte/mbrtoc8.html" title="c/string/multibyte/mbrtoc8">C documentation</a></span> for <span class="t-dsc-see-tt"><span>mbrtoc8</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/multibyte/mbrtoc8&amp;oldid=177817</code></footer>
+</main>
+</body>
+</html>

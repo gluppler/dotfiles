@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/rand</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/rand</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Reader">Reader</a></li><li><a href="#Int">Int</a></li><li><a href="#Prime">Prime</a></li><li><a href="#Read">Read</a></li><li><a href="#Text">Text</a></li></ul></details><pre>package rand // import &quot;crypto/rand&quot;
+
+Package rand implements a cryptographically secure random number generator.
+
+VARIABLES
+
+<span id="Reader">var Reader io.Reader = rand.Reader</span>
+    Reader is a global, shared instance of a cryptographically secure random
+    number generator. It is safe for concurrent use.
+
+      - On Linux, FreeBSD, Dragonfly, and Solaris, Reader uses getrandom(2).
+      - On legacy Linux (&lt; 3.17), Reader opens /dev/urandom on first use.
+      - On macOS, iOS, and OpenBSD Reader, uses arc4random_buf(3).
+      - On NetBSD, Reader uses the kern.arandom sysctl.
+      - On Windows, Reader uses the ProcessPrng API.
+      - On js/wasm, Reader uses the Web Crypto API.
+      - On wasip1/wasm, Reader uses random_get.
+
+    In FIPS 140-3 mode, the output passes through an SP 800-90A Rev.
+    1 Deterministric Random Bit Generator (DRBG).
+
+
+FUNCTIONS
+
+<span id="Int">func Int(rand io.Reader, max *big.Int) (n *big.Int, err error)</span>
+    Int returns a uniform random value in [0, max). It panics if max &lt;= 0,
+    and returns an error if rand.Read returns one.
+
+<span id="Prime">func Prime(r io.Reader, bits int) (*big.Int, error)</span>
+    Prime returns a number of the given bit length that is prime with high
+    probability. Prime will return error for any error returned by rand.Read or
+    if bits &lt; 2.
+
+    Since Go 1.26, a secure source of random bytes is always used,
+    and the Reader is ignored unless GODEBUG=cryptocustomrand=1 is set.
+    This setting will be removed in a future Go release. Instead, use
+    testing/cryptotest.SetGlobalRandom.
+
+<span id="Read">func Read(b []byte) (n int, err error)</span>
+    Read fills b with cryptographically secure random bytes. It never returns an
+    error, and always fills b entirely.
+
+    Read calls io.ReadFull on Reader and crashes the program irrecoverably if
+    an error is returned. The default Reader uses operating system APIs that are
+    documented to never return an error on all but legacy Linux systems.
+
+<span id="Text">func Text() string</span>
+    Text returns a cryptographically random string using the standard RFC
+    4648 base32 alphabet for use when a secret string, token, password, or
+    other text is needed. The result contains at least 128 bits of randomness,
+    enough to prevent brute force guessing attacks and to make the likelihood
+    of collisions vanishingly small. A future version may return longer texts as
+    needed to maintain those properties.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

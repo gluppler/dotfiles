@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/printer · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/printer · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package printer_test
+
+import (
+	&quot;bytes&quot;
+	&quot;fmt&quot;
+	&quot;go/ast&quot;
+	&quot;go/parser&quot;
+	&quot;go/printer&quot;
+	&quot;go/token&quot;
+	&quot;strings&quot;
+)
+
+func parseFunc(filename, functionname string) (fun *ast.FuncDecl, fset *token.FileSet) {
+	fset = token.NewFileSet()
+	if file, err := parser.ParseFile(fset, filename, nil, parser.SkipObjectResolution); err == nil {
+		for _, d := range file.Decls {
+			if f, ok := d.(*ast.FuncDecl); ok &amp;&amp; f.Name.Name == functionname {
+				fun = f
+				return
+			}
+		}
+	}
+	panic(&quot;function not found&quot;)
+}
+
+func printSelf() {
+	// Parse source file and extract the AST without comments for
+	// this function, with position information referring to the
+	// file set fset.
+	funcAST, fset := parseFunc(&quot;example_test.go&quot;, &quot;printSelf&quot;)
+
+	// Print the function body into buffer buf.
+	// The file set is provided to the printer so that it knows
+	// about the original source formatting and can add additional
+	// line breaks where they were present in the source.
+	var buf bytes.Buffer
+	printer.Fprint(&amp;buf, fset, funcAST.Body)
+
+	// Remove braces {} enclosing the function body, unindent,
+	// and trim leading and trailing white space.
+	s := buf.String()
+	s = s[1 : len(s)-1]
+	s = strings.TrimSpace(strings.ReplaceAll(s, &quot;\n\t&quot;, &quot;\n&quot;))
+
+	// Print the cleaned-up body text to stdout.
+	fmt.Println(s)
+}
+
+func ExampleFprint() {
+	printSelf()
+
+	// Output:
+	// funcAST, fset := parseFunc(&quot;example_test.go&quot;, &quot;printSelf&quot;)
+	//
+	// var buf bytes.Buffer
+	// printer.Fprint(&amp;buf, fset, funcAST.Body)
+	//
+	// s := buf.String()
+	// s = s[1 : len(s)-1]
+	// s = strings.TrimSpace(strings.ReplaceAll(s, &quot;\n\t&quot;, &quot;\n&quot;))
+	//
+	// fmt.Println(s)
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

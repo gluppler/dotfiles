@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>logb, logbf, logbl</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>logb, logbf, logbl</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../math.html" title="c/numeric/math"><tt>&lt;math.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">float</span>       logbf<span class="br0">(</span> <span class="kw4">float</span> arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">double</span>      logb<span class="br0">(</span> <span class="kw4">double</span> arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">long</span> <span class="kw4">double</span> logbl<span class="br0">(</span> <span class="kw4">long</span> <span class="kw4">double</span> arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../tgmath.html" title="c/numeric/tgmath"><tt>&lt;tgmath.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define logb( arg )</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1-3)</span> Extracts the value of the unbiased radix-independent exponent from the floating-point argument <span class="t-c"><span class="mw-geshi c source-c">arg</span></span>, and returns it as a floating-point value.</div>
+<div class="t-li1"><span class="t-li">4)</span> Type-generic macros: If <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> has type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">long</span> <span class="kw4">double</span></span></span>, <code>logbl</code> is called. Otherwise, if <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> has integer type or the type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">double</span></span></span>, <code>logb</code> is called. Otherwise, <code>logbf</code> is called.</div>
+<p>Formally, the unbiased exponent is the signed integral part of <span class="texhtml" style="white-space: nowrap;">log<span class="t-su t-su-b">r</span>|arg|</span> (returned by this function as a floating-point value), for non-zero <span class="t-c"><span class="mw-geshi c source-c">arg</span></span>, where <code>r</code> is <span class="t-lc"><a href="../../types/limits.html" title="c/types/limits">FLT_RADIX</a></span>. If <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is subnormal, it is treated as though it was normalized.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> arg
+</td>
+<td> -
+</td>
+<td> floating-point value
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>If no errors occur, the unbiased exponent of <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is returned as a signed floating-point value.
+</p><p>If a domain error occurs, an implementation-defined value is returned.
+</p><p>If a pole error occurs, <span class="t-lc"><a href="HUGE_VAL.html" title="c/numeric/math/HUGE VAL">-HUGE_VAL</a></span>, <code>-HUGE_VALF</code>, or <code>-HUGE_VALL</code> is returned.
+</p>
+<h3><span class="mw-headline" id="Error_handling">Error handling</span></h3>
+<p>Errors are reported as specified in <a href="math_errhandling.html" title="c/numeric/math/math errhandling"><code>math_errhandling</code></a>.
+</p><p>Domain or range error may occur if <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is zero.
+</p><p>If the implementation supports IEEE floating-point arithmetic (IEC 60559),
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is ±0, -∞ is returned and <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_DIVBYZERO</a></span> is raised.
+</li><li> If <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is ±∞, +∞ is returned.
+</li><li> If <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is NaN, NaN is returned.
+</li><li> In all other cases, the result is exact (<span class="t-lc"><a href="../fenv/FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INEXACT</a></span> is never raised) and <a href="../fenv/FE_round.html" title="c/numeric/fenv/FE round">the current rounding mode</a> is ignored.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a rel="nofollow" class="external text" href="#source-1">POSIX requires</a> that a pole error occurs if <span class="t-c"><span class="mw-geshi c source-c">arg</span></span> is ±0.
+</p><p>The value of the exponent returned by <code>logb</code> is always <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">1</span></span></span> less than the exponent returned by <span class="t-lc"><a href="frexp.html" title="c/numeric/math/frexp">frexp</a></span> because of the different normalization requirements: for the exponent <code>e</code> returned by <code>logb</code>, <span class="texhtml" style="white-space: nowrap;">|arg*r<span class="t-su">-e<br></span>|</span> is between <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">1</span></span></span> and <code>r</code> (typically between <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">1</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">2</span></span></span>), but for the exponent <code>e</code> returned by <span class="t-lc"><a href="frexp.html" title="c/numeric/math/frexp">frexp</a></span>, <span class="texhtml" style="white-space: nowrap;">|arg*2<span class="t-su">-e<br></span>|</span> is between <span class="t-c"><span class="mw-geshi c source-c"><span class="nu16">0.5</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">1</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Compares different floating-point decomposition functions.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;fenv.h&gt;</span>
+<span class="co2">#include &lt;float.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co1">// #pragma STDC FENV_ACCESS ON</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">double</span> f <span class="sy1">=</span> <span class="nu16">123.45</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"Given the number %.2f or %a in hex,<span class="es1">\n</span>"</span>, f, f<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">double</span> f3<span class="sy4">;</span>
+    <span class="kw4">double</span> f2 <span class="sy1">=</span> <a href="modf.html"><span class="kw697">modf</span></a><span class="br0">(</span>f, <span class="sy3">&amp;</span>f3<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"modf() makes %.0f + %.2f<span class="es1">\n</span>"</span>, f3, f2<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">int</span> i<span class="sy4">;</span>
+    f2 <span class="sy1">=</span> <a href="frexp.html"><span class="kw695">frexp</span></a><span class="br0">(</span>f, <span class="sy3">&amp;</span>i<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"frexp() makes %f * 2^%d<span class="es1">\n</span>"</span>, f2, i<span class="br0">)</span><span class="sy4">;</span>
+
+    i <span class="sy1">=</span> logb<span class="br0">(</span>f<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"logb()/logb() make %f * %d^%d<span class="es1">\n</span>"</span>, f<span class="sy2">/</span><a href="scalbn.html"><span class="kw698">scalbn</span></a><span class="br0">(</span><span class="nu16">1.0</span>, i<span class="br0">)</span>, <a href="../../types/limits.html"><span class="kw372">FLT_RADIX</span></a>, i<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// error handling</span>
+    <a href="../fenv/feclearexcept.html"><span class="kw717">feclearexcept</span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw728">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"logb(0) = %f<span class="es1">\n</span>"</span>, logb<span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="../fenv/fetestexcept.html"><span class="kw718">fetestexcept</span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw729">FE_DIVBYZERO</span></a><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/puts.html"><span class="kw835">puts</span></a><span class="br0">(</span><span class="st0">"    FE_DIVBYZERO raised"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Given the number 123.45 or 0x1.edccccccccccdp+6 in hex,
+modf() makes 123 + 0.45
+frexp() makes 0.964453 * 2^7
+logb()/logb() make 1.928906 * 2^6
+logb(0) = -Inf
+    FE_DIVBYZERO raised</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.12.6.11 The logb functions (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: TBD)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.3.11 The logb functions (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.12.6.11 The logb functions (p: 179-180)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: 373-375)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.3.11 The logb functions (p: 381)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.12.6.11 The logb functions (p: 246)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.25 Type-generic math &lt;tgmath.h&gt; (p: 373-375)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.10.3.11 The logb functions (p: 522)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.12.6.11 The logb functions (p: 227)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.22 Type-generic math &lt;tgmath.h&gt; (p: 335-337)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> F.9.3.11 The logb functions (p: 459)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="frexp.html" title="c/numeric/math/frexp"> <span class="t-lines"><span>frexp</span><span>frexpf</span><span>frexpl</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>  breaks a number into significand and a power of <span class="texhtml" style="white-space: nowrap;">2</span> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ilogb.html" title="c/numeric/math/ilogb"> <span class="t-lines"><span>ilogb</span><span>ilogbf</span><span>ilogbl</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   extracts exponent of the given number  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="scalbn.html" title="c/numeric/math/scalbn"> <span class="t-lines"><span>scalbn</span><span>scalbnf</span><span>scalbnl</span><span>scalbln</span><span>scalblnf</span><span>scalblnl</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   computes efficiently a number times <span class="t-lc"><a href="../../types/limits.html" title="c/types/limits">FLT_RADIX</a></span> raised to a power  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/numeric/math/logb.html" title="cpp/numeric/math/logb">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>logb</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/logb.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/logb&amp;oldid=172046</code></footer>
+</main>
+</body>
+</html>

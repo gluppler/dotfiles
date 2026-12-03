@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::filesystem::copy_symlink</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::filesystem::</span>copy_symlink</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/experimental/filesystem.html" title="cpp/header/experimental/filesystem">&lt;experimental/filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-fs_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> copy_symlink<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> from, <span class="kw4">const</span> path<span class="sy3">&amp;</span> to <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-fs-ts t-mark-ts">(filesystem TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-fs_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> copy_symlink<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> from, <span class="kw4">const</span> path<span class="sy3">&amp;</span> to,<br>
+                   error_code<span class="sy3">&amp;</span> ec <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-fs-ts t-mark-ts">(filesystem TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Copies a symlink to another location.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span>read_symlink<span class="br0">(</span>from<span class="br0">)</span>, to<span class="br0">)</span></span></span> where <code>f</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp">create_symlink<span class="br0">(</span><span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">create_directory_symlink</span></span> depending on whether <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> resolves to a file or directory.</div>
+<div class="t-li1"><span class="t-li">2)</span> Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span>read_symlink<span class="br0">(</span>from, ec<span class="br0">)</span>, to, ec<span class="br0">)</span></span></span> where <code>f</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp">create_symlink<span class="br0">(</span><span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">create_directory_symlink</span></span> depending on whether <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> resolves to a file or directory.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> from
+</td>
+<td> -
+</td>
+<td> path to a symbolic link to copy
+</td></tr>
+<tr class="t-par">
+<td> to
+</td>
+<td> -
+</td>
+<td> destination path of the new symlink
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+The overload that does not take an <span class="t-c"><span class="mw-geshi cpp source-cpp">error_code<span class="sy3">&amp;</span></span></span> parameter throws <a href="filesystem_error.html" title="cpp/experimental/fs/filesystem error">filesystem_error</a> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> as the first argument, <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span> as the second argument, and the OS error code as the error code argument. <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../memory/new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a></span></span> may be thrown if memory allocation fails. The overload taking an <span class="t-c"><span class="mw-geshi cpp source-cpp">error_code<span class="sy3">&amp;</span></span></span> parameter sets it to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur. This overload has <div class="t-noexcept-inline"><a href="../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:  <div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span></span></div>  </div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy.html" title="cpp/experimental/fs/copy"> <span class="t-lines"><span>copy</span></span></a></div></div>
+</td>
+<td>  copies files or directories <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy_file.html" title="cpp/experimental/fs/copy file"> <span class="t-lines"><span>copy_file</span></span></a></div></div>
+</td>
+<td>  copies file contents <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="create_symlink.html" title="cpp/experimental/fs/create symlink"> <span class="t-lines"><span>create_symlink</span><span>create_directory_symlink</span></span></a></div></div>
+</td>
+<td>  creates a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="read_symlink.html" title="cpp/experimental/fs/read symlink"> <span class="t-lines"><span>read_symlink</span></span></a></div></div>
+</td>
+<td>  obtains the target of a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/fs/copy_symlink&amp;oldid=154825</code></footer>
+</main>
+</body>
+</html>

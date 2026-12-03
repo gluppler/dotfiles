@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::subrange&lt;I,S,K&gt;::next</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::subrange&lt;I,S,K&gt;::</span>next</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> subrange next<span class="br0">(</span> <a href="../../iterator/iter_t.html"><span class="kw2893">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> n <span class="sy1">=</span> <span class="nu0">1</span> <span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><br>
+    requires <a href="../../iterator/forward_iterator.html"><span class="kw2884">std::<span class="me2">forward_iterator</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> subrange next<span class="br0">(</span> <a href="../../iterator/iter_t.html"><span class="kw2893">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> n <span class="sy1">=</span> <span class="nu0">1</span> <span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns a <a href="../subrange.html" title="cpp/ranges/subrange"><code>subrange</code></a> whose <code><i><a href="../subrange.html#begin" title="cpp/ranges/subrange">begin_</a></i></code> is incremented (or decremented if <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> is negative). The actual increment (or decrement) operation is performed by <a href="advance.html" title="cpp/ranges/subrange/advance"><code>advance()</code></a>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Returns a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> Equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span> tmp <span class="sy1">=</span> <span class="sy2">*</span>this<span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp">tmp.<span class="me1">advance</span><span class="br0">(</span>n<span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> tmp<span class="sy4">;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Returns a <code>subrange</code> moved from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> Equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp">advance<span class="br0">(</span>n<span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="sy4">;</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameter">Parameter</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> number of maximal increments of the iterator
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>As described above.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The difference between this function and <a href="advance.html" title="cpp/ranges/subrange/advance"><code>advance()</code></a> is that the latter performs the increment (or decrement) in place.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;print&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> arr<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">6</span>, <span class="nu0">7</span><span class="br0">}</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><a href="../subrange.html"><span class="kw2928">ranges::<span class="me2">subrange</span></span></a> sub<span class="br0">{</span><a href="../../iterator/next.html"><span class="kw679">std::<span class="me2">next</span></span></a><span class="br0">(</span>arr.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">2</span><span class="br0">)</span>, <a href="../../iterator/prev.html"><span class="kw680">std::<span class="me2">prev</span></span></a><span class="br0">(</span>arr.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">2</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"1) sub: {}"</span>, sub<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"2) sub: {}"</span>, sub.<span class="me1">next</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"3) sub: {}"</span>, sub.<span class="me1">next</span><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1) sub: [3, 4, 5]
+2) sub: [4, 5]
+3) sub: [5]</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="prev.html" title="cpp/ranges/subrange/prev"> <span class="t-lines"><span>prev</span></span></a></div></div>
+</td>
+<td>  obtains a copy of the <code>subrange</code> with its iterator decremented by a given distance <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="advance.html" title="cpp/ranges/subrange/advance"> <span class="t-lines"><span>advance</span></span></a></div></div>
+</td>
+<td>  advances the iterator by given distance <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../iterator/next.html" title="cpp/iterator/next"> <span class="t-lines"><span>next</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  increment an iterator <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../../iterator/ranges/next.html" title="cpp/iterator/ranges/next"> <span class="t-lines"><span>ranges::next</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> increment an iterator by a given distance or to a bound<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/subrange/next&amp;oldid=179876</code></footer>
+</main>
+</body>
+</html>

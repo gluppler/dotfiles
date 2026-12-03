@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::sub_match&lt;BidirIt&gt;::swap</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::sub_match&lt;BidirIt&gt;::</span>swap</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> swap<span class="br0">(</span> sub_match<span class="sy3">&amp;</span> s <span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see below */</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Exchanges the contents of two sub-match objects. Equivalent to
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp">this<span class="sy2">-</span><span class="sy1">&gt;</span>pair<span class="sy1">&lt;</span>BidirIt, BidirIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">swap</span><span class="br0">(</span>s<span class="br0">)</span><span class="sy4">;</span></span><br><span class="mw-geshi cpp source-cpp"><a href="../../algorithm/swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="br0">(</span>matched, s.<span class="me1">matched</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> a <code>sub_match</code> to swap with
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>BidirIt</code> must meet the requirements of <a href="#source-1" class="new" title="cpp/named req/LegacySwappable (page does not exist)"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacySwappable</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-noexcept-full"><a href="../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><a href="../../types/is_swappable.html"><span class="kw580">std::<span class="me2">is_nothrow_swappable_v</span></span></a><span class="sy1">&lt;</span>BidirIt<span class="sy1">&gt;</span><span class="br0">)</span></span></span></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;regex&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s <span class="sy1">=</span> <span class="st0">"Quick red cat"</span><span class="sy4">;</span>
+    <a href="../sub_match.html"><span class="kw2019">std::<span class="me2">sub_match</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span><span class="sy1">&gt;</span> x, y<span class="sy4">;</span>
+
+    x.<span class="me1">first</span> <span class="sy1">=</span> <span class="sy3">&amp;</span>s<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="sy4">;</span>
+    x.<span class="me1">second</span> <span class="sy1">=</span> <span class="sy3">&amp;</span>s<span class="br0">[</span><span class="nu0">5</span><span class="br0">]</span><span class="sy4">;</span>
+    x.<span class="me1">matched</span> <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+
+    y.<span class="me1">first</span> <span class="sy1">=</span> <span class="sy3">&amp;</span>s<span class="br0">[</span><span class="nu8">012</span><span class="br0">]</span><span class="sy4">;</span>
+    y.<span class="me1">second</span> <span class="sy1">=</span> <span class="sy3">&amp;</span>s<span class="br0">[</span><span class="nu0">13</span><span class="br0">]</span><span class="sy4">;</span>
+    y.<span class="me1">matched</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Before swap:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"x.str() = ["</span> <span class="sy1">&lt;&lt;</span> x.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"y.str() = ["</span> <span class="sy1">&lt;&lt;</span> y.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span><span class="sy3">!</span>x.<span class="me1">matched</span> and y.<span class="me1">matched</span><span class="br0">)</span><span class="sy4">;</span>
+
+    x.<span class="me1">swap</span><span class="br0">(</span>y<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"After swap:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"x.str() = ["</span> <span class="sy1">&lt;&lt;</span> x.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"y.str() = ["</span> <span class="sy1">&lt;&lt;</span> y.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>x.<span class="me1">matched</span> and <span class="sy3">!</span>y.<span class="me1">matched</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Before swap:
+x.str() = []
+y.str() = [cat]
+After swap:
+x.str() = [cat]
+y.str() = []</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3204</a>
+</td>
+<td>C++11
+</td>
+<td><span class="t-lc"><a href="../sub_match.html" title="cpp/regex/sub match">std::sub_match</a></span> used inherited <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">pair</span><span class="sy4">::</span><span class="me2">swap</span><span class="br0">(</span>pair<span class="sy3">&amp;</span><span class="br0">)</span></span></span><br>which led to a slicing
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">sub_match</span><span class="sy4">::</span><span class="me2">swap</span><span class="br0">(</span>sub_match<span class="sy3">&amp;</span><span class="br0">)</span></span></span> is added
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/LegacySwappable&amp;action=edit&amp;redlink=1</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3204</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/regex/sub_match/swap&amp;oldid=178372</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>MATH_ERRNO, MATH_ERREXCEPT, math_errhandling</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>MATH_ERRNO, MATH_ERREXCEPT, math_errhandling</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cmath.html" title="cpp/header/cmath">&lt;cmath&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define MATH_ERRNO        1</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define MATH_ERREXCEPT    2</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define math_errhandling  /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The macro constant <code>math_errhandling</code> expands to an expression of type <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span> that is either equal to <code>MATH_ERRNO</code>, or equal to <code>MATH_ERREXCEPT</code>, or equal to their bitwise OR (<span class="t-c"><span class="mw-geshi cpp source-cpp">MATH_ERRNO <span class="sy3">|</span> MATH_ERREXCEPT</span></span>).
+</p><p>The value of <code>math_errhandling</code> indicates the type of error handling that is performed by the floating-point operators and <a href="../math.html" title="cpp/numeric/math">functions</a>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Constant
+</td>
+<td> Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>MATH_ERREXCEPT</code>
+</td>
+<td> Indicates that floating-point exceptions are used: at least <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_DIVBYZERO</a></span>, <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_INVALID</a></span>, and <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_OVERFLOW</a></span> are defined in <a href="../../header/cfenv.html" title="cpp/header/cfenv"><tt>&lt;cfenv&gt;</tt></a>.
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>MATH_ERRNO</code>
+</td>
+<td> Indicates that floating-point operations use the variable <span class="t-lc"><a href="../../error/errno.html" title="cpp/error/errno">errno</a></span> to report errors.
+</td></tr>
+
+</table>
+<p>If the implementation supports IEEE floating-point arithmetic (IEC 60559), <span class="t-c"><span class="mw-geshi cpp source-cpp">math_errhandling <span class="sy3">&amp;</span> MATH_ERREXCEPT</span></span> is required to be non-zero.
+</p><p>The following floating-point error conditions are recognized:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Condition</th>
+<th>Explanation</th>
+<th>errno</th>
+<th>Floating-point exception</th>
+<th>Example
+</th></tr>
+<tr>
+<td>Domain error
+</td>
+<td>The argument is outside the range in which the operation is mathematically defined (the description of <a href="../math.html" title="cpp/numeric/math">each function</a> lists the required domain errors)
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">EDOM</a></span>
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_INVALID</a></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="acos.html"><span class="kw1345">std::<span class="me2">acos</span></span></a><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td>Pole error
+</td>
+<td>The mathematical result of the function is exactly infinite or undefined
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">ERANGE</a></span>
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_DIVBYZERO</a></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="log.html"><span class="kw1332">std::<span class="me2">log</span></span></a><span class="br0">(</span><span class="nu16">0.0</span><span class="br0">)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu16">1.0</span> <span class="sy2">/</span> <span class="nu16">0.0</span></span></span>
+</td></tr>
+<tr>
+<td>Range error due to overflow
+</td>
+<td>The mathematical result is finite, but becomes infinite after rounding, or becomes the largest representable finite value after rounding down
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">ERANGE</a></span>
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_OVERFLOW</a></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="pow.html"><span class="kw1340">std::<span class="me2">pow</span></span></a><span class="br0">(</span><a href="../../types/climits.html"><span class="kw425">DBL_MAX</span></a>, <span class="nu0">2</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td>Range error due to underflow
+</td>
+<td>The result is non-zero, but becomes zero after rounding, or becomes subnormal with a loss of precision
+</td>
+<td><span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">ERANGE</a></span> or unchanged (implementation-defined)
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_UNDERFLOW</a></span> or nothing (implementation-defined)
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/climits.html"><span class="kw422">DBL_TRUE_MIN</span></a> <span class="sy2">/</span> <span class="nu0">2</span></span></span>
+</td></tr>
+<tr>
+<td>Inexact result
+</td>
+<td>The result has to be rounded to fit in the destination type
+</td>
+<td>Unchanged
+</td>
+<td><span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_INEXACT</a></span> or nothing (unspecified)
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="sqrt.html"><span class="kw1337">std::<span class="me2">sqrt</span></span></a><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu16">1.0</span> <span class="sy2">/</span> <span class="nu16">10.0</span></span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Whether <span class="t-lc"><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions">FE_INEXACT</a></span> is raised by the mathematical library functions is unspecified in general, but may be explicitly specified in the description of the function (e.g. <span class="t-lc"><a href="rint.html" title="cpp/numeric/math/rint">std::rint</a></span> vs <span class="t-lc"><a href="nearbyint.html" title="cpp/numeric/math/nearbyint">std::nearbyint</a></span>).
+</p><p>Before C++11, floating-point exceptions were not specified, <span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">EDOM</a></span> was required for any domain error, <span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">ERANGE</a></span> was required for overflows and implementation-defined for underflows.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cerrno&gt;</span>
+<span class="co2">#include &lt;cfenv&gt;</span>
+<span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co1">// #pragma STDC FENV_ACCESS ON</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1772">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"MATH_ERRNO is "</span>
+              <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>math_errhandling <span class="sy3">&amp;</span> MATH_ERRNO <span class="sy4">?</span> <span class="st0">"set"</span> <span class="sy4">:</span> <span class="st0">"not set"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"MATH_ERREXCEPT is "</span>
+              <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>math_errhandling <span class="sy3">&amp;</span> MATH_ERREXCEPT <span class="sy4">?</span> <span class="st0">"set"</span> <span class="sy4">:</span> <span class="st0">"not set"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../fenv/feclearexcept.html"><span class="kw1455">std::<span class="me2">feclearexcept</span></span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw1466">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw2">errno</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1772">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span>  <span class="st0">"log(0) = "</span> <span class="sy1">&lt;&lt;</span> <a href="log.html"><span class="kw1332">std::<span class="me2">log</span></span></a><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="kw2">errno</span> <span class="sy1">==</span> <a href="../../error/errno_macros.html"><span class="kw866">ERANGE</span></a><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1772">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"errno = ERANGE ("</span> <span class="sy1">&lt;&lt;</span> <a href="../../string/byte/strerror.html"><span class="kw1169">std::<span class="me2">strerror</span></span></a><span class="br0">(</span><span class="kw2">errno</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="../fenv/fetestexcept.html"><span class="kw1456">std::<span class="me2">fetestexcept</span></span></a><span class="br0">(</span><a href="../fenv/FE_exceptions.html"><span class="kw1467">FE_DIVBYZERO</span></a><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1772">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"FE_DIVBYZERO (pole error) reported<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">MATH_ERRNO is set
+MATH_ERREXCEPT is set
+log(0) = -inf
+errno = ERANGE (Numerical result out of range)
+FE_DIVBYZERO (pole error) reported</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../fenv/FE_exceptions.html" title="cpp/numeric/fenv/FE exceptions"> <span class="t-lines"><span>FE_ALL_EXCEPT</span><span>FE_DIVBYZERO</span><span>FE_INEXACT</span><span>FE_INVALID</span><span>FE_OVERFLOW</span><span>FE_UNDERFLOW</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  floating-point exceptions <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../../error/errno.html" title="cpp/error/errno"> <span class="t-lines"><span>errno</span></span></a></div></div>
+</td>
+<td> macro which expands to POSIX-compatible thread-local error number variable<br><span class="t-mark">(macro variable)</span></td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/numeric/math/math_errhandling.html" title="c/numeric/math/math errhandling">C documentation</a></span> for <span class="t-dsc-see-tt"><span>math_errhandling</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/math/math_errhandling&amp;oldid=160773</code></footer>
+</main>
+</body>
+</html>

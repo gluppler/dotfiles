@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::discard_block_engine&lt;Engine,P,R&gt;::seed</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::discard_block_engine&lt;Engine,P,R&gt;::</span>seed</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> seed<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> seed<span class="br0">(</span> result_type value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> SeedSeq <span class="sy1">&gt;</span> <br>
+<span class="kw4">void</span> seed<span class="br0">(</span> SeedSeq<span class="sy3">&amp;</span> seq <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reinitializes the internal state of the underlying engine using a new seed value.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Seeds the underlying engine with the default seed value. Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">seed</span><span class="br0">(</span><span class="br0">)</span></span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> is the underlying engine.</div>
+<div class="t-li1"><span class="t-li">2)</span> Seeds the underlying engine with the seed value <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span>. Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">seed</span><span class="br0">(</span>value<span class="br0">)</span></span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> is the underlying engine.</div>
+<div class="t-li1"><span class="t-li">3)</span> Seeds the underlying engine with the seed sequence <span class="t-c"><span class="mw-geshi cpp source-cpp">seq</span></span>. Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">seed</span><span class="br0">(</span>seq<span class="br0">)</span></span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> is the underlying engine.</div>
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if <code>SeedSeq</code> satisfies the requirements of <a href="../../../named_req/SeedSequence.html" title="cpp/named req/SeedSequence"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SeedSequence</span></a>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> value
+</td>
+<td> -
+</td>
+<td> seed value to use in the initialization of the internal state of the underlying engine
+</td></tr>
+<tr class="t-par">
+<td> seq
+</td>
+<td> -
+</td>
+<td> seed sequence to use in the initialization of the internal state of the underlying engine
+</td></tr></table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">3)</span> If <code>SeedSeq</code> is not <span class="t-lc"><a href="../seed_seq.html" title="cpp/numeric/random/seed seq">std::seed_seq</a></span>, throws the exceptions thrown by the <code>seq.generate</code> call.</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2181</a>
+</td>
+<td>C++11
+</td>
+<td>overload <span class="t-v">(<a href="seed.html">3</a>)</span> would not throw even if the <code>seq.generate</code> call throws
+</td>
+<td>propagates the exception
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2181</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/random/discard_block_engine/seed&amp;oldid=132154</code></footer>
+</main>
+</body>
+</html>

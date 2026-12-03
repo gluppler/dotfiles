@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::is_sorted</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>is_sorted</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/forward_iterator.html"><span class="kw2884">std::<span class="me2">forward_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,<br>
+<p>          <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+          <a href="../../iterator/indirect_strict_weak_order.html"><span class="kw3150">std::<span class="me2">indirect_strict_weak_order</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;&gt;</span><br>
+              Comp <span class="sy1">=</span> <a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span><br>
+</p>
+    is_sorted<span class="br0">(</span> I first, S last, Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a> R, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+<p>          <a href="../../iterator/indirect_strict_weak_order.html"><span class="kw3150">std::<span class="me2">indirect_strict_weak_order</span></span></a><span class="sy1">&lt;</span><br>
+              std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;&gt;</span><br>
+                  Comp <span class="sy1">=</span> <a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span><br>
+</p>
+    is_sorted<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if the elements in range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> are sorted in non-descending order.
+</p><p>A sequence is sorted with respect to a comparator <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span> if for any iterator <code>it</code> pointing to the sequence and any non-negative integer <code>n</code> such that <code>it + n</code> is a valid iterator pointing to an element of the sequence, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>comp, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span><span class="br0">(</span>it <span class="sy2">+</span> n<span class="br0">)</span><span class="br0">)</span>, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>it<span class="br0">)</span><span class="br0">)</span></span></span> evaluates to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Elements are compared using the given binary comparison function <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but uses <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> as the source range, as if using <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.</div>
+<p>The function-like entities described on this page are <a href="../ranges.html#Algorithm_function_objects" title="cpp/algorithm/ranges"><i>algorithm function objects</i></a> (informally known as <i>niebloids</i>), that is:
+</p>
+<ul><li> Explicit template argument lists cannot be specified when calling any of them.
+</li><li> None of them are visible to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> When any of them are found by <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">normal unqualified lookup</a> as the name to the left of the function-call operator, <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> is inhibited.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> iterator-sentinel defining the range to check if it is sorted
+</td></tr>
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> the range to check if it is sorted
+</td></tr>
+<tr class="t-par">
+<td> comp
+</td>
+<td> -
+</td>
+<td> comparison function to apply to the projected elements
+</td></tr>
+<tr class="t-par">
+<td> proj
+</td>
+<td> -
+</td>
+<td> projection to apply to the elements
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the elements in the range are sorted according to <code>comp</code>.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in the distance between <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> is_sorted_fn
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../iterator/forward_iterator.html"><span class="kw2884">std::<span class="me2">forward_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,
+             <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,
+             <a href="../../iterator/indirect_strict_weak_order.html"><span class="kw3150">std::<span class="me2">indirect_strict_weak_order</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;&gt;</span>
+                 Comp <span class="sy1">=</span> <a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>I first, S last, Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <a href="is_sorted_until.html"><span class="kw3019">ranges::<span class="me2">is_sorted_until</span></span></a><span class="br0">(</span>first, last, comp, proj<span class="br0">)</span> <span class="sy1">==</span> last<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../ranges/forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a> R, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,
+             <a href="../../iterator/indirect_strict_weak_order.html"><span class="kw3150">std::<span class="me2">indirect_strict_weak_order</span></span></a><span class="sy1">&lt;</span>
+                 std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Proj<span class="sy1">&gt;&gt;</span>
+                     Comp <span class="sy1">=</span> <a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r, Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, <a href="../../utility/functional/ref.html"><span class="kw1076">std::<span class="me2">ref</span></span></a><span class="br0">(</span>comp<span class="br0">)</span>, <a href="../../utility/functional/ref.html"><span class="kw1076">std::<span class="me2">ref</span></span></a><span class="br0">(</span>proj<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> is_sorted_fn is_sorted<span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>ranges::is_sorted</code> returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for empty ranges and ranges of length one.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">namespace</span> ranges <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">;</span>
+
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> digits <span class="br0">{</span><span class="nu0">3</span>, <span class="nu0">1</span>, <span class="nu0">4</span>, <span class="nu0">1</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="copy.html"><span class="kw2868">ranges::<span class="me2">copy</span></span></a><span class="br0">(</span>digits, <a href="../../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>, <span class="st0">" "</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    ranges<span class="sy4">::</span><span class="me2">is_sorted</span><span class="br0">(</span>digits<span class="br0">)</span>
+        <span class="sy4">?</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">": sorted<span class="es1">\n</span>"</span>
+        <span class="sy4">:</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">": not sorted<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <a href="sort.html"><span class="kw2870">ranges::<span class="me2">sort</span></span></a><span class="br0">(</span>digits<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="copy.html"><span class="kw2868">ranges::<span class="me2">copy</span></span></a><span class="br0">(</span>digits, <a href="../../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>, <span class="st0">" "</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    ranges<span class="sy4">::</span><span class="me2">is_sorted</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>digits<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>digits<span class="br0">)</span><span class="br0">)</span>
+        <span class="sy4">?</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">": sorted<span class="es1">\n</span>"</span>
+        <span class="sy4">:</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">": not sorted<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <a href="reverse.html"><span class="kw3067">ranges::<span class="me2">reverse</span></span></a><span class="br0">(</span>digits<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="copy.html"><span class="kw2868">ranges::<span class="me2">copy</span></span></a><span class="br0">(</span>digits, <a href="../../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>, <span class="st0">" "</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    ranges<span class="sy4">::</span><span class="me2">is_sorted</span><span class="br0">(</span>digits, <a href="#source-2"><span class="kw2860">ranges::<span class="me2">greater</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span>
+        <span class="sy4">?</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">": sorted (with 'greater')<span class="es1">\n</span>"</span>
+        <span class="sy4">:</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">": not sorted<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">3 1 4 1 5 : not sorted
+1 1 3 4 5 : sorted
+5 4 3 1 1 : sorted (with 'greater')</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="is_sorted_until.html" title="cpp/algorithm/ranges/is sorted until"> <span class="t-lines"><span>ranges::is_sorted_until</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> finds the largest sorted subrange<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../is_sorted.html" title="cpp/algorithm/is sorted"> <span class="t-lines"><span>is_sorted</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  checks whether a range is sorted into ascending order <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/w/cpp/functional/ranges/less.html</code></li><li id="source-2"><code>https://en.cppreference.com/w/cpp/functional/ranges/greater.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/ranges/is_sorted&amp;oldid=150488</code></footer>
+</main>
+</body>
+</html>

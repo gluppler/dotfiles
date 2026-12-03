@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ftell</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>ftell</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> ftell<span class="br0">(</span> <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the current value of the file position indicator for the file stream <code>stream</code>.
+</p><p>If the stream is open in binary mode, the value obtained by this function is the number of bytes from the beginning of the file.
+</p><p>If the stream is open in text mode, the value returned by this function is unspecified and is only meaningful as the input to <span class="t-lc"><a href="fseek.html" title="cpp/io/c/fseek">std::fseek</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> file stream to examine
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>File position indicator on success or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span><span class="nu0">1L</span></span></span> if failure occurs. Also sets <span class="t-lc"><a href="../../error/errno.html" title="cpp/error/errno">errno</a></span> on failure.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On Windows, <a rel="nofollow" class="external text" href="#source-1"><code>_ftelli64</code></a> can be used to work with files larger than 2 GiB.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrates <code>std::ftell()</code> with error checking. Writes then reads a few floating-point (FP) values to/from a file.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="co1">// If the condition is not met then exit the program with error message.</span>
+<span class="kw4">void</span> check<span class="br0">(</span><span class="kw4">bool</span> condition, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> func, <span class="kw4">int</span> line<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>condition<span class="br0">)</span>
+        <span class="kw1">return</span><span class="sy4">;</span>
+    <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span>func<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cerr.html"><span class="kw1777">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> func <span class="sy1">&lt;&lt;</span> <span class="st0">" failed in file "</span> <span class="sy1">&lt;&lt;</span> __FILE__ <span class="sy1">&lt;&lt;</span> <span class="st0">" at line # "</span> <span class="sy1">&lt;&lt;</span> line <span class="sy2">-</span> <span class="nu0">1</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../utility/program/exit.html"><span class="kw971">std::<span class="me2">exit</span></span></a><span class="br0">(</span><a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Prepare an array of FP values.</span>
+    <span class="kw4">constexpr</span> <span class="kw4">int</span> SIZE <span class="br0">{</span><span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">double</span> A<span class="br0">[</span>SIZE<span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu16">1.1</span>, <span class="nu16">2.2</span>, <span class="nu16">3.3</span>, <span class="nu16">4.4</span>, <span class="nu16">5.5</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="co1">// Write array to a file.</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> fname <span class="sy1">=</span> <span class="st0">"/tmp/test.bin"</span><span class="sy4">;</span>
+    FILE<span class="sy2">*</span> file <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span>fname, <span class="st0">"wb"</span><span class="br0">)</span><span class="sy4">;</span>
+    check<span class="br0">(</span>file <span class="sy3">!</span><span class="sy1">=</span> <a href="../../types/NULL.html"><span class="kw110">NULL</span></a>, <span class="st0">"fopen()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">int</span> write_count <span class="sy1">=</span> <a href="fwrite.html"><span class="kw1837">std::<span class="me2">fwrite</span></span></a><span class="br0">(</span>A, sizeof<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, SIZE, file<span class="br0">)</span><span class="sy4">;</span>
+    check<span class="br0">(</span>write_count <span class="sy1">==</span> SIZE, <span class="st0">"fwrite()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="fclose.html"><span class="kw1833">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>file<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Read the FP values into array B.</span>
+    <span class="kw4">double</span> B<span class="br0">[</span>SIZE<span class="br0">]</span><span class="sy4">;</span>
+    file <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span>fname, <span class="st0">"rb"</span><span class="br0">)</span><span class="sy4">;</span>
+    check<span class="br0">(</span>file <span class="sy3">!</span><span class="sy1">=</span> <a href="../../types/NULL.html"><span class="kw110">NULL</span></a>, <span class="st0">"fopen()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">long</span> pos <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">ftell</span><span class="br0">(</span>file<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// position indicator at start of file</span>
+    check<span class="br0">(</span>pos <span class="sy3">!</span><span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1L</span>, <span class="st0">"ftell()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"pos: "</span> <span class="sy1">&lt;&lt;</span> pos <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">int</span> read_count <span class="sy1">=</span> <a href="fread.html"><span class="kw1836">std::<span class="me2">fread</span></span></a><span class="br0">(</span>B, sizeof<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, <span class="nu0">1</span>, file<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// read one FP value</span>
+    check<span class="br0">(</span>read_count <span class="sy1">==</span> <span class="nu0">1</span>, <span class="st0">"fread()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    pos <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">ftell</span><span class="br0">(</span>file<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// position indicator after reading one FP value</span>
+    check<span class="br0">(</span>pos <span class="sy3">!</span><span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1L</span>, <span class="st0">"ftell()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"pos: "</span> <span class="sy1">&lt;&lt;</span> pos <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"B[0]: "</span> <span class="sy1">&lt;&lt;</span> B<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="co1">// print one FP value</span>
+
+    <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">pos: 0
+pos: 8
+B[0]: 1.1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetpos.html" title="cpp/io/c/fgetpos"> <span class="t-lines"><span>fgetpos</span></span></a></div></div>
+</td>
+<td>  gets the file position indicator <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fseek.html" title="cpp/io/c/fseek"> <span class="t-lines"><span>fseek</span></span></a></div></div>
+</td>
+<td>  moves the file position indicator to a specific location in a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fsetpos.html" title="cpp/io/c/fsetpos"> <span class="t-lines"><span>fsetpos</span></span></a></div></div>
+</td>
+<td>  moves the file position indicator to a specific location in a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_istream/tellg.html" title="cpp/io/basic istream/tellg"> <span class="t-lines"><span>tellg</span></span></a></div></div>
+</td>
+<td>  returns the input position indicator <br> <span class="t-mark">(public member function of <code>std::basic_istream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_ostream/tellp.html" title="cpp/io/basic ostream/tellp"> <span class="t-lines"><span>tellp</span></span></a></div></div>
+</td>
+<td>  returns the output position indicator <br> <span class="t-mark">(public member function of <code>std::basic_ostream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/ftell.html" title="c/io/ftell">C documentation</a></span> for <span class="t-dsc-see-tt"><span>ftell</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/ftell-ftelli64</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/ftell&amp;oldid=178172</code></footer>
+</main>
+</body>
+</html>

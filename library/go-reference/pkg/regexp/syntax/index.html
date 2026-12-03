@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>regexp/syntax</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>regexp/syntax</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#IsWordChar">IsWordChar</a></li><li><a href="#EmptyOp">EmptyOp</a></li><li><a href="#EmptyOpContext">EmptyOpContext</a></li><li><a href="#Error">Error</a></li><li><a href="#Error.Error">Error.Error</a></li><li><a href="#ErrorCode">ErrorCode</a></li><li><a href="#ErrorCode.String">ErrorCode.String</a></li><li><a href="#Flags">Flags</a></li><li><a href="#Inst">Inst</a></li><li><a href="#Inst.MatchEmptyWidth">Inst.MatchEmptyWidth</a></li><li><a href="#Inst.MatchRune">Inst.MatchRune</a></li><li><a href="#Inst.MatchRunePos">Inst.MatchRunePos</a></li><li><a href="#Inst.String">Inst.String</a></li><li><a href="#InstOp">InstOp</a></li><li><a href="#InstOp.String">InstOp.String</a></li><li><a href="#Op">Op</a></li><li><a href="#Op.String">Op.String</a></li><li><a href="#Prog">Prog</a></li><li><a href="#Compile">Compile</a></li><li><a href="#Prog.Prefix">Prog.Prefix</a></li><li><a href="#Prog.StartCond">Prog.StartCond</a></li><li><a href="#Prog.String">Prog.String</a></li><li><a href="#Regexp">Regexp</a></li><li><a href="#Parse">Parse</a></li><li><a href="#Regexp.CapNames">Regexp.CapNames</a></li><li><a href="#Regexp.Equal">Regexp.Equal</a></li><li><a href="#Regexp.MaxCap">Regexp.MaxCap</a></li><li><a href="#Regexp.Simplify">Regexp.Simplify</a></li><li><a href="#Regexp.String">Regexp.String</a></li></ul></details><pre>package syntax // import &quot;regexp/syntax&quot;
+
+Package syntax parses regular expressions into parse trees and compiles parse
+trees into programs. Most clients of regular expressions will use the facilities
+of package regexp (such as regexp.Compile and regexp.Match) instead of this
+package.
+
+# Syntax
+
+The regular expression syntax understood by this package when parsing with
+the Perl flag is as follows. Parts of the syntax can be disabled by passing
+alternate flags to Parse.
+
+Single characters:
+
+    .              any character, possibly including newline (flag s=true)
+    [xyz]          character class
+    [^xyz]         negated character class
+    \d             Perl character class
+    \D             negated Perl character class
+    [[:alpha:]]    ASCII character class
+    [[:^alpha:]]   negated ASCII character class
+    \pN            Unicode character class (one-letter name)
+    \p{Greek}      Unicode character class
+    \PN            negated Unicode character class (one-letter name)
+    \P{Greek}      negated Unicode character class
+
+Composites:
+
+    xy             x followed by y
+    x|y            x or y (prefer x)
+
+Repetitions:
+
+    x*             zero or more x, prefer more
+    x+             one or more x, prefer more
+    x?             zero or one x, prefer one
+    x{n,m}         n or n+1 or ... or m x, prefer more
+    x{n,}          n or more x, prefer more
+    x{n}           exactly n x
+    x*?            zero or more x, prefer fewer
+    x+?            one or more x, prefer fewer
+    x??            zero or one x, prefer zero
+    x{n,m}?        n or n+1 or ... or m x, prefer fewer
+    x{n,}?         n or more x, prefer fewer
+    x{n}?          exactly n x
+
+Implementation restriction: The counting forms x{n,m}, x{n,}, and x{n} reject
+forms that create a minimum or maximum repetition count above 1000. Unlimited
+repetitions are not subject to this restriction.
+
+Grouping:
+
+    (re)           numbered capturing group (submatch)
+    (?P&lt;name&gt;re)   named &amp; numbered capturing group (submatch)
+    (?&lt;name&gt;re)    named &amp; numbered capturing group (submatch)
+    (?:re)         non-capturing group
+    (?flags)       set flags within current group; non-capturing
+    (?flags:re)    set flags during re; non-capturing
+
+    Flag syntax is xyz (set) or -xyz (clear) or xy-z (set xy, clear z). The flags are:
+
+    i              case-insensitive (default false)
+    m              multi-line mode: ^ and $ match begin/end line in addition to begin/end text (default false)
+    s              let . match \n (default false)
+    U              ungreedy: swap meaning of x* and x*?, x+ and x+?, etc (default false)
+
+Empty strings:
+
+    ^              at beginning of text or line (flag m=true)
+    $              at end of text (like \z not \Z) or line (flag m=true)
+    \A             at beginning of text
+    \b             at ASCII word boundary (\w on one side and \W, \A, or \z on the other)
+    \B             not at ASCII word boundary
+    \z             at end of text
+
+Escape sequences:
+
+    \a             bell (== \007)
+    \f             form feed (== \014)
+    \t             horizontal tab (== \011)
+    \n             newline (== \012)
+    \r             carriage return (== \015)
+    \v             vertical tab character (== \013)
+    \*             literal *, for any punctuation character *
+    \123           octal character code (up to three digits)
+    \x7F           hex character code (exactly two digits)
+    \x{10FFFF}     hex character code
+    \Q...\E        literal text ... even if ... has punctuation
+
+Character class elements:
+
+    x              single character
+    A-Z            character range (inclusive)
+    \d             Perl character class
+    [:foo:]        ASCII character class foo
+    \p{Foo}        Unicode character class Foo
+    \pF            Unicode character class F (one-letter name)
+
+Named character classes as character class elements:
+
+    [\d]           digits (== \d)
+    [^\d]          not digits (== \D)
+    [\D]           not digits (== \D)
+    [^\D]          not not digits (== \d)
+    [[:name:]]     named ASCII class inside character class (== [:name:])
+    [^[:name:]]    named ASCII class inside negated character class (== [:^name:])
+    [\p{Name}]     named Unicode property inside character class (== \p{Name})
+    [^\p{Name}]    named Unicode property inside negated character class (== \P{Name})
+
+Perl character classes (all ASCII-only):
+
+    \d             digits (== [0-9])
+    \D             not digits (== [^0-9])
+    \s             whitespace (== [\t\n\f\r ])
+    \S             not whitespace (== [^\t\n\f\r ])
+    \w             word characters (== [0-9A-Za-z_])
+    \W             not word characters (== [^0-9A-Za-z_])
+
+ASCII character classes:
+
+    [[:alnum:]]    alphanumeric (== [0-9A-Za-z])
+    [[:alpha:]]    alphabetic (== [A-Za-z])
+    [[:ascii:]]    ASCII (== [\x00-\x7F])
+    [[:blank:]]    blank (== [\t ])
+    [[:cntrl:]]    control (== [\x00-\x1F\x7F])
+    [[:digit:]]    digits (== [0-9])
+    [[:graph:]]    graphical (== [!-~] == [A-Za-z0-9!&quot;#$%&amp;&#x27;()*+,\-./:;&lt;=&gt;?@[\\\]^_`{|}~])
+    [[:lower:]]    lower case (== [a-z])
+    [[:print:]]    printable (== [ -~] == [ [:graph:]])
+    [[:punct:]]    punctuation (== [!-/:-@[-`{-~])
+    [[:space:]]    whitespace (== [\t\n\v\f\r ])
+    [[:upper:]]    upper case (== [A-Z])
+    [[:word:]]     word characters (== [0-9A-Za-z_])
+    [[:xdigit:]]   hex digit (== [0-9A-Fa-f])
+
+Unicode character classes are those in unicode.Categories,
+unicode.CategoryAliases, and unicode.Scripts.
+
+FUNCTIONS
+
+<span id="IsWordChar">func IsWordChar(r rune) bool</span>
+    IsWordChar reports whether r is considered a “word character” during the
+    evaluation of the \b and \B zero-width assertions. These assertions are
+    ASCII-only: the word characters are [A-Za-z0-9_].
+
+
+TYPES
+
+<span id="EmptyOp">type EmptyOp uint8</span>
+    An EmptyOp specifies a kind or mixture of zero-width assertions.
+
+const (
+	EmptyBeginLine EmptyOp = 1 &lt;&lt; iota
+	EmptyEndLine
+	EmptyBeginText
+	EmptyEndText
+	EmptyWordBoundary
+	EmptyNoWordBoundary
+)
+<span id="EmptyOpContext">func EmptyOpContext(r1, r2 rune) EmptyOp</span>
+    EmptyOpContext returns the zero-width assertions satisfied at the position
+    between the runes r1 and r2. Passing r1 == -1 indicates that the position is
+    at the beginning of the text. Passing r2 == -1 indicates that the position
+    is at the end of the text.
+
+<span id="Error">type Error struct {</span>
+	Code ErrorCode
+	Expr string
+}
+    An Error describes a failure to parse a regular expression and gives the
+    offending expression.
+
+<span id="Error.Error">func (e *Error) Error() string</span>
+
+<span id="ErrorCode">type ErrorCode string</span>
+    An ErrorCode describes a failure to parse a regular expression.
+
+const (
+	// Unexpected error
+	ErrInternalError ErrorCode = &quot;regexp/syntax: internal error&quot;
+
+	// Parse errors
+	ErrInvalidCharClass      ErrorCode = &quot;invalid character class&quot;
+	ErrInvalidCharRange      ErrorCode = &quot;invalid character class range&quot;
+	ErrInvalidEscape         ErrorCode = &quot;invalid escape sequence&quot;
+	ErrInvalidNamedCapture   ErrorCode = &quot;invalid named capture&quot;
+	ErrInvalidPerlOp         ErrorCode = &quot;invalid or unsupported Perl syntax&quot;
+	ErrInvalidRepeatOp       ErrorCode = &quot;invalid nested repetition operator&quot;
+	ErrInvalidRepeatSize     ErrorCode = &quot;invalid repeat count&quot;
+	ErrInvalidUTF8           ErrorCode = &quot;invalid UTF-8&quot;
+	ErrMissingBracket        ErrorCode = &quot;missing closing ]&quot;
+	ErrMissingParen          ErrorCode = &quot;missing closing )&quot;
+	ErrMissingRepeatArgument ErrorCode = &quot;missing argument to repetition operator&quot;
+	ErrTrailingBackslash     ErrorCode = &quot;trailing backslash at end of expression&quot;
+	ErrUnexpectedParen       ErrorCode = &quot;unexpected )&quot;
+	ErrNestingDepth          ErrorCode = &quot;expression nests too deeply&quot;
+	ErrLarge                 ErrorCode = &quot;expression too large&quot;
+)
+<span id="ErrorCode.String">func (e ErrorCode) String() string</span>
+
+<span id="Flags">type Flags uint16</span>
+    Flags control the behavior of the parser and record information about regexp
+    context.
+
+const (
+	FoldCase      Flags = 1 &lt;&lt; iota // case-insensitive match
+	Literal                         // treat pattern as literal string
+	ClassNL                         // allow character classes like [^a-z] and [[:space:]] to match newline
+	DotNL                           // allow . to match newline
+	OneLine                         // treat ^ and $ as only matching at beginning and end of text
+	NonGreedy                       // make repetition operators default to non-greedy
+	PerlX                           // allow Perl extensions
+	UnicodeGroups                   // allow \p{Han}, \P{Han} for Unicode group and negation
+	WasDollar                       // regexp OpEndText was $, not \z
+	Simple                          // regexp contains no counted repetition
+
+	MatchNL = ClassNL | DotNL
+
+	Perl        = ClassNL | OneLine | PerlX | UnicodeGroups // as close to Perl as possible
+	POSIX Flags = 0                                         // POSIX syntax
+)
+<span id="Inst">type Inst struct {</span>
+	Op   InstOp
+	Out  uint32 // all but InstMatch, InstFail
+	Arg  uint32 // InstAlt, InstAltMatch, InstCapture, InstEmptyWidth
+	Rune []rune
+}
+    An Inst is a single instruction in a regular expression program.
+
+<span id="Inst.MatchEmptyWidth">func (i *Inst) MatchEmptyWidth(before rune, after rune) bool</span>
+    MatchEmptyWidth reports whether the instruction matches an empty string
+    between the runes before and after. It should only be called when i.Op ==
+    InstEmptyWidth.
+
+<span id="Inst.MatchRune">func (i *Inst) MatchRune(r rune) bool</span>
+    MatchRune reports whether the instruction matches (and consumes) r.
+    It should only be called when i.Op == InstRune.
+
+<span id="Inst.MatchRunePos">func (i *Inst) MatchRunePos(r rune) int</span>
+    MatchRunePos checks whether the instruction matches (and consumes) r.
+    If so, MatchRunePos returns the index of the matching rune pair (or,
+    when len(i.Rune) == 1, rune singleton). If not, MatchRunePos returns -1.
+    MatchRunePos should only be called when i.Op == InstRune.
+
+<span id="Inst.String">func (i *Inst) String() string</span>
+
+<span id="InstOp">type InstOp uint8</span>
+    An InstOp is an instruction opcode.
+
+const (
+	InstAlt InstOp = iota
+	InstAltMatch
+	InstCapture
+	InstEmptyWidth
+	InstMatch
+	InstFail
+	InstNop
+	InstRune
+	InstRune1
+	InstRuneAny
+	InstRuneAnyNotNL
+)
+<span id="InstOp.String">func (i InstOp) String() string</span>
+
+<span id="Op">type Op uint8</span>
+    An Op is a single regular expression operator.
+
+const (
+	OpNoMatch        Op = 1 + iota // matches no strings
+	OpEmptyMatch                   // matches empty string
+	OpLiteral                      // matches Runes sequence
+	OpCharClass                    // matches Runes interpreted as range pair list
+	OpAnyCharNotNL                 // matches any character except newline
+	OpAnyChar                      // matches any character
+	OpBeginLine                    // matches empty string at beginning of line
+	OpEndLine                      // matches empty string at end of line
+	OpBeginText                    // matches empty string at beginning of text
+	OpEndText                      // matches empty string at end of text
+	OpWordBoundary                 // matches word boundary `\b`
+	OpNoWordBoundary               // matches word non-boundary `\B`
+	OpCapture                      // capturing subexpression with index Cap, optional name Name
+	OpStar                         // matches Sub[0] zero or more times
+	OpPlus                         // matches Sub[0] one or more times
+	OpQuest                        // matches Sub[0] zero or one times
+	OpRepeat                       // matches Sub[0] at least Min times, at most Max (Max == -1 is no limit)
+	OpConcat                       // matches concatenation of Subs
+	OpAlternate                    // matches alternation of Subs
+)
+<span id="Op.String">func (i Op) String() string</span>
+
+<span id="Prog">type Prog struct {</span>
+	Inst   []Inst
+	Start  int // index of start instruction
+	NumCap int // number of InstCapture insts in re
+}
+    A Prog is a compiled regular expression program.
+
+<span id="Compile">func Compile(re *Regexp) (*Prog, error)</span>
+    Compile compiles the regexp into a program to be executed. The regexp should
+    have been simplified already (returned from re.Simplify).
+
+<span id="Prog.Prefix">func (p *Prog) Prefix() (prefix string, complete bool)</span>
+    Prefix returns a literal string that all matches for the regexp must start
+    with. Complete is true if the prefix is the entire match.
+
+<span id="Prog.StartCond">func (p *Prog) StartCond() EmptyOp</span>
+    StartCond returns the leading empty-width conditions that must be true in
+    any match. It returns ^EmptyOp(0) if no matches are possible.
+
+<span id="Prog.String">func (p *Prog) String() string</span>
+
+<span id="Regexp">type Regexp struct {</span>
+	Op       Op // operator
+	Flags    Flags
+	Sub      []*Regexp  // subexpressions, if any
+	Sub0     [1]*Regexp // storage for short Sub
+	Rune     []rune     // matched runes, for OpLiteral, OpCharClass
+	Rune0    [2]rune    // storage for short Rune
+	Min, Max int        // min, max for OpRepeat
+	Cap      int        // capturing index, for OpCapture
+	Name     string     // capturing name, for OpCapture
+}
+    A Regexp is a node in a regular expression syntax tree.
+
+<span id="Parse">func Parse(s string, flags Flags) (*Regexp, error)</span>
+    Parse parses a regular expression string s, controlled by the specified
+    Flags, and returns a regular expression parse tree. The syntax is described
+    in the top-level comment.
+
+<span id="Regexp.CapNames">func (re *Regexp) CapNames() []string</span>
+    CapNames walks the regexp to find the names of capturing groups.
+
+<span id="Regexp.Equal">func (x *Regexp) Equal(y *Regexp) bool</span>
+    Equal reports whether x and y have identical structure.
+
+<span id="Regexp.MaxCap">func (re *Regexp) MaxCap() int</span>
+    MaxCap walks the regexp to find the maximum capture index.
+
+<span id="Regexp.Simplify">func (re *Regexp) Simplify() *Regexp</span>
+    Simplify returns a regexp equivalent to re but without counted repetitions
+    and with various other simplifications, such as rewriting /(?:a+)+/ to /a+/.
+    The resulting regexp will execute correctly but its string representation
+    will not produce the same parse tree, because capturing parentheses may have
+    been duplicated or removed. For example, the simplified form for /(x){1,2}/
+    is /(x)(x)?/ but both parentheses capture as $1. The returned regexp may
+    share structure with or be the original.
+
+<span id="Regexp.String">func (re *Regexp) String() string</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

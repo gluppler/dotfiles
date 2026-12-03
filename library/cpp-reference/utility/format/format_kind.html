@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::format_kind</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>format_kind</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/format.html" title="cpp/header/format">&lt;format&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> R <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="coMULTI">/* unspecified */</span> format_kind <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R <span class="sy1">&gt;</span><br>
+<p>    requires <a href="../../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>R, <a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span><br>
+</p>
+<span class="kw4">constexpr</span> range_format format_kind<span class="sy1">&lt;</span>R<span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The variable template <code>format_kind</code> selects an appropriate <span class="t-lc">std::range_format</span> for a range <code>R</code>.
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span></span></span> is defined as follows:
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/range_reference_t.html"><span class="kw2913">ranges::<span class="me2">range_reference_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span>, R<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">disabled</span></span></span>.
+</li><li> Otherwise, if <code>R::key_type</code> is valid and denotes a type:
+<ul><li> If <code>R::mapped_type</code> is valid and denotes a type, let <code>U</code> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span><a href="../../ranges/range_reference_t.html"><span class="kw2913">ranges::<span class="me2">range_reference_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span></span></span>.
+</li></ul>
+</li></ul>
+<dl><dd><dl><dd> If either <code>U</code> is a specialization of <span class="t-lc"><a href="../pair.html" title="cpp/utility/pair">std::pair</a></span> or <code>U</code> is a specialization of <span class="t-lc"><a href="../tuple.html" title="cpp/utility/tuple">std::tuple</a></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../tuple_size.html"><span class="kw1110">std::<span class="me2">tuple_size_v</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> <span class="sy1">==</span> <span class="nu0">2</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">map</span></span></span>.
+</dd></dl>
+<ul><li> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">set</span></span></span>.
+</li></ul>
+</dd></dl>
+<ul><li> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">sequence</span></span></span>.
+</li></ul>
+<p>A program that instantiates a primary template of the <code>format_kind</code> variable template is ill-formed.
+</p><p>Given a cv-unqualified <a href="../../language/type-id.html#Program-defined_type" title="cpp/language/type">program-defined type</a> <code>T</code> that models <a href="../../ranges/input_range.html" title="cpp/ranges/input range"><code>input_range</code></a>, a program can specialize <code>format_kind</code> for <code>T</code>. Such specializations are usable in constant expressions, and have type <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="range_format.html"><span class="kw3188">std::<span class="me2">range_format</span></span></a></span>.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> detail
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">typename</span> <span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_pair_or_tuple_2 <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">typename</span> T, <span class="kw1">typename</span> U <span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_pair_or_tuple_2<span class="sy1">&lt;</span><a href="../pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span>T, U<span class="sy1">&gt;&gt;</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">typename</span> T, <span class="kw1">typename</span> U <span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_pair_or_tuple_2<span class="sy1">&lt;</span><a href="../tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span>T, U<span class="sy1">&gt;&gt;</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span> <span class="sy1">&lt;</span> <span class="kw1">typename</span> T <span class="sy1">&gt;</span>
+        requires <a href="../../types/is_reference.html"><span class="kw488">std::<span class="me2">is_reference_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">||</span> <a href="../../types/is_const.html"><span class="kw502">std::<span class="me2">is_const_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_pair_or_tuple_2<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy1">=</span>
+        is_pair_or_tuple_2<span class="sy1">&lt;</span><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> R <span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> range_format format_kind <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span>
+<span class="br0">{</span>
+    static_assert<span class="br0">(</span><span class="kw2">false</span>, <span class="st0">"instantiating a primary template is not allowed"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> range_format<span class="sy4">::</span><span class="me2">disabled</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> R <span class="sy1">&gt;</span>
+    requires <a href="../../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>R, <a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span>
+<span class="kw4">constexpr</span> range_format format_kind<span class="sy1">&lt;</span>R<span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../ranges/range_reference_t.html"><span class="kw2913">ranges::<span class="me2">range_reference_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span>, R<span class="sy1">&gt;</span><span class="br0">)</span>
+        <span class="kw1">return</span> range_format<span class="sy4">::</span><span class="me2">disabled</span><span class="sy4">;</span>
+    <span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>requires <span class="br0">{</span> <span class="kw1">typename</span> R<span class="sy4">::</span><span class="me2">key_type</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span>requires <span class="br0">{</span> <span class="kw1">typename</span> R<span class="sy4">::</span><span class="me2">mapped_type</span><span class="sy4">;</span> <span class="br0">}</span> <span class="sy3">&amp;&amp;</span>
+                      detail<span class="sy4">::</span><span class="me2">is_pair_or_tuple_2</span><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../ranges/range_reference_t.html"><span class="kw2913">ranges::<span class="me2">range_reference_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;&gt;</span><span class="br0">)</span>
+            <span class="kw1">return</span> range_format<span class="sy4">::</span><span class="me2">map</span><span class="sy4">;</span>
+        <span class="kw1">else</span>
+            <span class="kw1">return</span> range_format<span class="sy4">::</span><span class="me2">set</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">else</span>
+        <span class="kw1">return</span> range_format<span class="sy4">::</span><span class="me2">sequence</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;format&gt;</span>
+<span class="co2">#include &lt;map&gt;</span>
+<span class="co2">#include &lt;set&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">struct</span> A <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span><a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span> <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">sequence</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span><a href="../../container/map.html"><span class="kw1289">std::<span class="me2">map</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span> <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">map</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span><a href="../../container/set.html"><span class="kw1285">std::<span class="me2">set</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span> <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">set</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">format_kind</span><span class="sy1">&lt;</span><a href="../../filesystem/path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy1">&gt;</span> <span class="sy1">==</span> std<span class="sy4">::</span><span class="me2">range_format</span><span class="sy4">::</span><span class="me2">disabled</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="co1">// ill-formed:</span>
+<span class="co1">// static_assert(std::format_kind&lt;A&gt; == std::range_format::disabled);</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="range_format.html" title="cpp/utility/format/range format"> <span class="t-lines"><span>range_format</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  specifies how a range should be formatted <br> <span class="t-mark">(enum)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/format/format_kind&amp;oldid=176428</code></footer>
+</main>
+</body>
+</html>

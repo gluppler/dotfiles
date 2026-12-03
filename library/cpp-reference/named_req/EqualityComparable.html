@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: EqualityComparable</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EqualityComparable</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>The type must work with <code>==</code> operator and the result should have standard semantics.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type <code>T</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EqualityComparable</span> if given expressions <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> of type <span class="t-rev-inl t-since-cxx11"><span><code>T</code> or </span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span>, the following expression is valid and has its specified effects:
+</p>
+<table class="wikitable">
+
+<tr>
+<th> Expression
+</th>
+<th>Type
+</th>
+<th>Effects
+</th></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span>
+</td>
+<td>meets <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a><br><span class="t-mark-rev t-until-cxx20">(until C++20)</span>
+</td>
+<td rowspan="2">Establishes an <a href="#source-1" class="extiw" title="enwiki:Equivalence relation">equivalence relation</a>, that is, it satisfies the following properties:
+<ul><li> For all values of <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> a</span></span> yields <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">==</span> a</span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">==</span> c</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> c</span></span>.
+</li></ul>
+</td></tr>
+<tr>
+<td>models <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a><br><span class="t-mark-rev t-since-cxx20">(since C++20)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>To satisfy this requirement, types that do not have built-in <a href="../language/operator_comparison.html" title="cpp/language/operator comparison">comparison operators</a> have to provide a <a href="../language/operators.html" title="cpp/language/operators">user-defined <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span></a>.
+</p><p>For the types that are both <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EqualityComparable</span> and <a href="LessThanComparable.html" title="cpp/named req/LessThanComparable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LessThanComparable</span></a>, the C++ standard library makes a distinction between
+</p>
+<ul><li> <i>Equality</i>, which is the value of the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span> and
+</li><li> <i>Equivalence</i>, which is the value of the expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>a <span class="sy1">&lt;</span> b<span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span><span class="br0">(</span>b <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 283</a>
+</td>
+<td>C++98
+</td>
+<td>even if <code>T</code> is <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EqualityComparable</span>, the<br>requirements did not apply to <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span> objects
+</td>
+<td>they apply to<br><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span> instead of <code>T</code>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2114</a><br>(<a rel="nofollow" class="external text" href="#source-4">P2167R3</a>)
+</td>
+<td>C++98
+</td>
+<td>convertibility to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> was too weak to reflect the expectation of implementations
+</td>
+<td>requirements strengthened
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../concepts/equality_comparable.html" title="cpp/concepts/equality comparable"> <span class="t-lines"><span>equality_comparable</span><span>equality_comparable_with</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that operator <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">==</span></span></span> is an equivalence relation <br> <span class="t-mark">(concept)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Equivalence_relation</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue283</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2114</code></li><li id="source-4"><code>https://wg21.link/P2167R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/EqualityComparable&amp;oldid=175964</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>fwrite</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>fwrite</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../io.html" title="c/io"><tt>&lt;stdio.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-c99">
+<td> <div><span class="mw-geshi c source-c"><a href="../types/size_t.html"><span class="kw100">size_t</span></a> fwrite<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">void</span><span class="sy2">*</span> buffer, <a href="../types/size_t.html"><span class="kw100">size_t</span></a> size, <a href="../types/size_t.html"><span class="kw100">size_t</span></a> count,<br>
+               <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-c99">(until C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><a href="../types/size_t.html"><span class="kw100">size_t</span></a> fwrite<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">void</span><span class="sy2">*</span> <span class="kw4">restrict</span> buffer, <a href="../types/size_t.html"><span class="kw100">size_t</span></a> size, <a href="../types/size_t.html"><span class="kw100">size_t</span></a> count,<br>
+               <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> <span class="kw4">restrict</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Writes <span class="t-c"><span class="mw-geshi c source-c">count</span></span> of objects from the given array <span class="t-c"><span class="mw-geshi c source-c">buffer</span></span> to the output stream <span class="t-c"><span class="mw-geshi c source-c">stream</span></span>. The objects are written as if by reinterpreting each object as an array of <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">unsigned</span> <span class="kw4">char</span></span></span> and calling <span class="t-lc"><a href="putc.html" title="c/io/fputc">fputc</a></span> <span class="t-c"><span class="mw-geshi c source-c">size</span></span> times for each object to write those <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">unsigned</span> <span class="kw4">char</span></span></span>s into <span class="t-c"><span class="mw-geshi c source-c">stream</span></span>, in order. The file position indicator for the stream is advanced by the number of characters written.
+</p><p>If an error occurs, the resulting value of the file position indicator for the stream is indeterminate.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> buffer
+</td>
+<td> -
+</td>
+<td> pointer to the first object in the array to be written
+</td></tr>
+<tr class="t-par">
+<td> size
+</td>
+<td> -
+</td>
+<td> size of each object
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> the number of the objects to be written
+</td></tr>
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> pointer to the output stream
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The number of objects written successfully, which may be less than <span class="t-c"><span class="mw-geshi c source-c">count</span></span> if an error occurs.
+</p><p>If <span class="t-c"><span class="mw-geshi c source-c">size</span></span> or <span class="t-c"><span class="mw-geshi c source-c">count</span></span> is zero, <code>fwrite</code> returns zero and performs no other action.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;assert.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+
+<span class="kw2">enum</span> <span class="br0">{</span> SIZE <span class="sy1">=</span> <span class="nu0">5</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">double</span> a<span class="br0">[</span>SIZE<span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> f1 <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span><span class="st0">"file.bin"</span>, <span class="st0">"wb"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../error/assert.html"><span class="kw407">assert</span></a><span class="br0">(</span>f1<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../types/size_t.html"><span class="kw100">size_t</span></a> r1 <span class="sy1">=</span> fwrite<span class="br0">(</span>a, <span class="kw4">sizeof</span> a<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, SIZE, f1<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"wrote %zu elements out of %d requested<span class="es1">\n</span>"</span>, r1, SIZE<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fclose.html"><span class="kw822">fclose</span></a><span class="br0">(</span>f1<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">double</span> b<span class="br0">[</span>SIZE<span class="br0">]</span><span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> f2 <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span><span class="st0">"file.bin"</span>, <span class="st0">"rb"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../types/size_t.html"><span class="kw100">size_t</span></a> r2 <span class="sy1">=</span> <a href="fread.html"><span class="kw825">fread</span></a><span class="br0">(</span>b, <span class="kw4">sizeof</span> b<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, SIZE, f2<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fclose.html"><span class="kw822">fclose</span></a><span class="br0">(</span>f2<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"read back: "</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../types/size_t.html"><span class="kw100">size_t</span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> r2<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <a href="fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"%0.2f "</span>, b<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">wrote 5 elements out of 5 requested
+read back: 1.00 2.00 3.00 4.00 5.00</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.21.8.2 The fwrite function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.21.8.2 The fwrite function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.21.8.2 The fwrite function (p: 335-336)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.19.8.2 The fwrite function (p: 301-302)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.9.8.2 The fwrite function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fprintf.html" title="c/io/fprintf"> <span class="t-lines"><span>printf</span><span>fprintf</span><span>sprintf</span><span>snprintf</span><span>printf_s</span><span>fprintf_s</span><span>sprintf_s</span><span>snprintf_s</span></span></a></div><div><span class="t-lines"><span></span><span></span><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   prints formatted output to <span class="t-lc"><a href="std_streams.html" title="c/io/std streams">stdout</a></span>, a file stream or a buffer  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fputs.html" title="c/io/fputs"> <span class="t-lines"><span>fputs</span></span></a></div></div>
+</td>
+<td>   writes a character string to a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fread.html" title="c/io/fread"> <span class="t-lines"><span>fread</span></span></a></div></div>
+</td>
+<td>   reads from a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/io/c/fwrite.html" title="cpp/io/c/fwrite">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>fwrite</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/io/fwrite&amp;oldid=160133</code></footer>
+</main>
+</body>
+</html>

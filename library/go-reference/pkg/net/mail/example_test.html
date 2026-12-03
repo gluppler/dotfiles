@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/mail · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/mail · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2015 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package mail_test
+
+import (
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;net/mail&quot;
+	&quot;strings&quot;
+	&quot;time&quot;
+)
+
+func ExampleParseAddressList() {
+	const list = &quot;Alice &lt;alice@example.com&gt;, Bob &lt;bob@example.com&gt;, Eve &lt;eve@example.com&gt;&quot;
+	emails, err := mail.ParseAddressList(list)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, v := range emails {
+		fmt.Println(v.Name, v.Address)
+	}
+
+	// Output:
+	// Alice alice@example.com
+	// Bob bob@example.com
+	// Eve eve@example.com
+}
+
+func ExampleParseAddress() {
+	e, err := mail.ParseAddress(&quot;Alice &lt;alice@example.com&gt;&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(e.Name, e.Address)
+
+	// Output:
+	// Alice alice@example.com
+}
+
+func ExampleReadMessage() {
+	msg := `Date: Mon, 23 Jun 2015 11:40:36 -0400
+From: Gopher &lt;from@example.com&gt;
+To: Another Gopher &lt;to@example.com&gt;
+Subject: Gophers at Gophercon
+
+Message body
+`
+
+	r := strings.NewReader(msg)
+	m, err := mail.ReadMessage(r)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	header := m.Header
+	fmt.Println(&quot;Date:&quot;, header.Get(&quot;Date&quot;))
+	fmt.Println(&quot;From:&quot;, header.Get(&quot;From&quot;))
+	fmt.Println(&quot;To:&quot;, header.Get(&quot;To&quot;))
+	fmt.Println(&quot;Subject:&quot;, header.Get(&quot;Subject&quot;))
+
+	body, err := io.ReadAll(m.Body)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s&quot;, body)
+
+	// Output:
+	// Date: Mon, 23 Jun 2015 11:40:36 -0400
+	// From: Gopher &lt;from@example.com&gt;
+	// To: Another Gopher &lt;to@example.com&gt;
+	// Subject: Gophers at Gophercon
+	// Message body
+}
+
+func ExampleParseDate() {
+	dateStr := &quot;Wed, 09 Oct 2024 09:55:06 -0700&quot;
+
+	t, err := mail.ParseDate(dateStr)
+	if err != nil {
+		log.Fatalf(&quot;Failed to parse date: %v&quot;, err)
+	}
+
+	fmt.Println(t.Format(time.RFC3339))
+
+	// Output:
+	// 2024-10-09T09:55:06-07:00
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

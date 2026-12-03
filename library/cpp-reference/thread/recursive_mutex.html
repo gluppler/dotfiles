@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::recursive_mutex</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>recursive_mutex</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/mutex.html" title="cpp/header/mutex">&lt;mutex&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> recursive_mutex<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>recursive_mutex</code> class is a synchronization primitive that can be used to protect shared data from being simultaneously accessed by multiple threads.
+</p><p><code>recursive_mutex</code> offers exclusive, recursive ownership semantics:
+</p>
+<ul><li> A calling thread <i>owns</i> a <code>recursive_mutex</code> for a period of time that starts when it successfully calls either <a href="recursive_mutex/lock.html" title="cpp/thread/recursive mutex/lock"><code>lock</code></a> or <a href="mutex/try_lock.html" title="cpp/thread/mutex/try lock"><code>try_lock</code></a>.  During this period, the thread may make additional calls to <a href="recursive_mutex/lock.html" title="cpp/thread/recursive mutex/lock"><code>lock</code></a> or <a href="recursive_mutex/try_lock.html" title="cpp/thread/recursive mutex/try lock"><code>try_lock</code></a>. The period of ownership ends when the thread makes a matching number of calls to <a href="recursive_mutex/unlock.html" title="cpp/thread/recursive mutex/unlock"><code>unlock</code></a>.
+</li><li> When a thread owns a <code>recursive_mutex</code>, all other threads will block (for calls to <a href="recursive_mutex/lock.html" title="cpp/thread/recursive mutex/lock"><code>lock</code></a>) or receive a <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> return value (for <a href="recursive_mutex/try_lock.html" title="cpp/thread/recursive mutex/try lock"><code>try_lock</code></a>) if they attempt to claim ownership of the <code>recursive_mutex</code>.
+</li><li> The maximum number of times that a <code>recursive_mutex</code> may be locked is unspecified, but after that number is reached, calls to <a href="recursive_mutex/lock.html" title="cpp/thread/recursive mutex/lock"><code>lock</code></a> will throw <span class="t-lc"><a href="../error/system_error.html" title="cpp/error/system error">std::system_error</a></span> and calls to <a href="mutex/try_lock.html" title="cpp/thread/mutex/try lock"><code>try_lock</code></a> will return <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</li></ul>
+<p>The behavior of a program is undefined if a <code>recursive_mutex</code> is destroyed while still owned by some thread. The <code>recursive_mutex</code> class satisfies all requirements of <a href="../named_req/Mutex.html" title="cpp/named req/Mutex"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Mutex</span></a> and <a href="../named_req/StandardLayoutType.html" title="cpp/named req/StandardLayoutType"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">StandardLayoutType</span></a>.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>native_handle_type</code> <span class="t-mark">(<span title="it is implementation-defined whether this nested type exists">optional*</span>)</span>
+</td>
+<td> implementation-defined</td></tr>
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="recursive_mutex/recursive_mutex.html" title="cpp/thread/recursive mutex/recursive mutex"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs the mutex <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="recursive_mutex/~recursive_mutex.html" title="cpp/thread/recursive mutex/~recursive mutex"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys the mutex <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>operator=</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[deleted]</span></span></span></div></div>
+</td>
+<td>  not copy-assignable <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Locking"> Locking </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="recursive_mutex/lock.html" title="cpp/thread/recursive mutex/lock"> <span class="t-lines"><span>lock</span></span></a></div></div>
+</td>
+<td>  locks the mutex, blocks if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="recursive_mutex/try_lock.html" title="cpp/thread/recursive mutex/try lock"> <span class="t-lines"><span>try_lock</span></span></a></div></div>
+</td>
+<td>  tries to lock the mutex, returns if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="recursive_mutex/unlock.html" title="cpp/thread/recursive mutex/unlock"> <span class="t-lines"><span>unlock</span></span></a></div></div>
+</td>
+<td>  unlocks the mutex <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Native_handle"> Native handle </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="recursive_mutex/native_handle.html" title="cpp/thread/recursive mutex/native handle"> <span class="t-lines"><span>native_handle</span></span></a></div></div>
+</td>
+<td>  returns the underlying implementation-defined native handle object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>One use case for <code>recursive_mutex</code> is protecting shared state in a class whose member functions may call each other.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;mutex&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+
+<span class="kw1">class</span> X
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">recursive_mutex</span> m<span class="sy4">;</span>
+    <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> shared<span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw4">void</span> fun1<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="lock_guard.html"><span class="kw2186">std::<span class="me2">lock_guard</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><span class="me2">recursive_mutex</span><span class="sy1">&gt;</span> lk<span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+        shared <span class="sy1">=</span> <span class="st0">"fun1"</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"in fun1, shared variable is now "</span> <span class="sy1">&lt;&lt;</span> shared <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw4">void</span> fun2<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="lock_guard.html"><span class="kw2186">std::<span class="me2">lock_guard</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><span class="me2">recursive_mutex</span><span class="sy1">&gt;</span> lk<span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span>
+        shared <span class="sy1">=</span> <span class="st0">"fun2"</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"in fun2, shared variable is now "</span> <span class="sy1">&lt;&lt;</span> shared <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        fun1<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// recursive lock becomes useful here</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"back in fun2, shared variable is "</span> <span class="sy1">&lt;&lt;</span> shared <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    X x<span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> t1<span class="br0">(</span><span class="sy3">&amp;</span>X<span class="sy4">::</span><span class="me2">fun1</span>, <span class="sy3">&amp;</span>x<span class="br0">)</span><span class="sy4">;</span>
+    <a href="thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> t2<span class="br0">(</span><span class="sy3">&amp;</span>X<span class="sy4">::</span><span class="me2">fun2</span>, <span class="sy3">&amp;</span>x<span class="br0">)</span><span class="sy4">;</span>
+    t1.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    t2.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">in fun1, shared variable is now fun1
+in fun2, shared variable is now fun2
+in fun1, shared variable is now fun1
+back in fun2, shared variable is fun1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="mutex.html" title="cpp/thread/mutex"> <span class="t-lines"><span>mutex</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  provides basic mutual exclusion facility <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/recursive_mutex&amp;oldid=161215</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>memcmp</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>memcmp</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../byte.html" title="c/string/byte"><tt>&lt;string.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> memcmp<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">void</span><span class="sy2">*</span> lhs, <span class="kw4">const</span> <span class="kw4">void</span><span class="sy2">*</span> rhs, <a href="../../types/size_t.html"><span class="kw100">size_t</span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Compares the first <span class="t-c"><span class="mw-geshi c source-c">count</span></span> bytes of the objects pointed to by <span class="t-c"><span class="mw-geshi c source-c">lhs</span></span> and <span class="t-c"><span class="mw-geshi c source-c">rhs</span></span>. The comparison is done lexicographically.
+</p><p>The sign of the result is the sign of the difference between the values of the first pair of bytes (both interpreted as <span class="mw-geshi c source-c"><span class="kw4">unsigned</span> <span class="kw4">char</span></span>) that differ in the objects being compared.
+</p><p>The behavior is undefined if access occurs beyond the end of either object pointed to by <span class="t-c"><span class="mw-geshi c source-c">lhs</span></span> and <span class="t-c"><span class="mw-geshi c source-c">rhs</span></span>. The behavior is undefined if either <span class="t-c"><span class="mw-geshi c source-c">lhs</span></span> or <span class="t-c"><span class="mw-geshi c source-c">rhs</span></span> is a null pointer.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> lhs, rhs
+</td>
+<td> -
+</td>
+<td> pointers to the objects to compare
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> number of bytes to examine
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Negative value if <span class="t-c"><span class="mw-geshi c source-c">lhs</span></span>  appears before <span class="t-c"><span class="mw-geshi c source-c">rhs</span></span> in lexicographical order.
+</p><p>Zero if <span class="t-c"><span class="mw-geshi c source-c">lhs</span></span> and <span class="t-c"><span class="mw-geshi c source-c">rhs</span></span> compare equal, or if count is zero.
+</p><p>Positive value if <span class="t-c"><span class="mw-geshi c source-c">lhs</span></span> appears after <span class="t-c"><span class="mw-geshi c source-c">rhs</span></span> in lexicographical order.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function reads <a href="../../language/object.html" title="c/language/object">object representations</a>, not the object values, and is typically meaningful for byte arrays only: structs may have padding bytes whose values are indeterminate, the values of any bytes beyond the last stored member in a union are indeterminate, and a type may have two or more representations for the same value (different encodings for <span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">+</span><span class="nu0">0</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">-</span><span class="nu0">0</span></span></span> or for <span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">+</span><span class="nu16">0.0</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c">–<span class="nu16">0.0</span></span></span>, indeterminate padding bits within the type).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;string.h&gt;</span>
+
+<span class="kw4">void</span> demo<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> lhs, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> rhs, <a href="../../types/size_t.html"><span class="kw100">size_t</span></a> sz<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span><span class="br0">(</span><a href="../../types/size_t.html"><span class="kw100">size_t</span></a> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> sz<span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span>
+        <a href="../../io/putchar.html"><span class="kw834">putchar</span></a><span class="br0">(</span>lhs<span class="br0">[</span>n<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">int</span> rc <span class="sy1">=</span> memcmp<span class="br0">(</span>lhs, rhs, sz<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span>rel <span class="sy1">=</span> rc <span class="sy1">&lt;</span> <span class="nu0">0</span> <span class="sy4">?</span> <span class="st0">" precedes "</span> <span class="sy4">:</span> rc <span class="sy1">&gt;</span> <span class="nu0">0</span> <span class="sy4">?</span> <span class="st0">" follows "</span> <span class="sy4">:</span> <span class="st0">" compares equal "</span><span class="sy4">;</span>
+    <a href="../../io/fputs.html"><span class="kw831">fputs</span></a><span class="br0">(</span>rel, <a href="../../io/std_streams.html"><span class="kw886">stdout</span></a><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span><span class="br0">(</span><a href="../../types/size_t.html"><span class="kw100">size_t</span></a> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> sz<span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span>
+        <a href="../../io/putchar.html"><span class="kw834">putchar</span></a><span class="br0">(</span>rhs<span class="br0">[</span>n<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/puts.html"><span class="kw835">puts</span></a><span class="br0">(</span><span class="st0">" in lexicographical order"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> a1<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="st0">'a'</span>,<span class="st0">'b'</span>,<span class="st0">'c'</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">char</span> a2<span class="br0">[</span><span class="kw4">sizeof</span> a1<span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="st0">'a'</span>,<span class="st0">'b'</span>,<span class="st0">'d'</span><span class="br0">}</span><span class="sy4">;</span>
+
+    demo<span class="br0">(</span>a1, a2, <span class="kw4">sizeof</span> a1<span class="br0">)</span><span class="sy4">;</span>
+    demo<span class="br0">(</span>a2, a1, <span class="kw4">sizeof</span> a1<span class="br0">)</span><span class="sy4">;</span>
+    demo<span class="br0">(</span>a1, a1, <span class="kw4">sizeof</span> a1<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">abc precedes abd in lexicographical order
+abd follows abc in lexicographical order
+abc compares equal to abc in lexicographical order</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.24.4.1 The memcmp function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.24.4.1 The memcmp function (p: 266)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.24.4.1 The memcmp function (p: 365)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.21.4.1 The memcmp function (p: 328)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.11.4.1 The memcmp function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strcmp.html" title="c/string/byte/strcmp"> <span class="t-lines"><span>strcmp</span></span></a></div></div>
+</td>
+<td>   compares two strings <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strncmp.html" title="c/string/byte/strncmp"> <span class="t-lines"><span>strncmp</span></span></a></div></div>
+</td>
+<td>   compares a certain amount of characters of two strings <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/string/byte/memcmp.html" title="cpp/string/byte/memcmp">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>memcmp</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/string/byte/memcmp&amp;oldid=172142</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::wbuffer_convert&lt;Codecvt,Elem,Tr&gt;::~wbuffer_convert</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::wbuffer_convert&lt;Codecvt,Elem,Tr&gt;::</span>~wbuffer_convert</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">~wbuffer_convert<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Destroys the <code>wbuffer_convert</code> object and deletes <code><i><a href="../wbuffer_convert.html#cvtptr" title="cpp/locale/wbuffer convert">cvtptr</a></i></code> ﻿.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Some implementations are able to delete any facet, including the locale-specific facets with protected destructors. Other implementations require the facet to have a public destructor, similar to the locale-independent facets from <a href="../../header/codecvt.html" title="cpp/header/codecvt"><tt>&lt;codecvt&gt;</tt></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;codecvt&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="co1">// Utility wrapper to adapt locale-bound facets for wstring/wbuffer convert</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Facet<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> deletable_facet <span class="sy4">:</span> Facet
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+    deletable_facet<span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span> <span class="sy4">:</span> Facet<span class="br0">(</span><a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    ~deletable_facet<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+<span class="co1">// GB18030 / UCS4 conversion, using locale-based facet directly</span>
+<span class="co1">//  typedef std::codecvt_byname&lt;char32_t, char, std::mbstate_t&gt; gbfacet_t;</span>
+<span class="co1">// Compiler error: "calling a protected destructor of codecvt_byname&lt;&gt; in ~wbuffer_convert"</span>
+<span class="co1">//  std::wbuffer_convert&lt;gbfacet_t, char32_t&gt;</span>
+<span class="co1">//      gbto32(std::cout.rdbuf(), new gbfacet_t("zh_CN.gb18030"));</span>
+
+<span class="co1">// GB18030 / UCS4 conversion facet using a facet with public destructor</span>
+    <span class="kw1">typedef</span> deletable_facet<span class="sy1">&lt;</span><a href="../codecvt_byname.html"><span class="kw1993">std::<span class="me2">codecvt_byname</span></span></a><span class="sy1">&lt;</span><span class="kw4">char32_t</span>, <span class="kw4">char</span>, <a href="../../string/multibyte/mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a><span class="sy1">&gt;&gt;</span> gbfacet_t<span class="sy4">;</span>
+    <a href="../wbuffer_convert.html"><span class="kw1917">std::<span class="me2">wbuffer_convert</span></span></a><span class="sy1">&lt;</span>gbfacet_t, <span class="kw4">char32_t</span><span class="sy1">&gt;</span>
+        gbto32<span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span>, new gbfacet_t<span class="br0">(</span><span class="st0">"zh_CN.gb18030"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span> <span class="co1">// destructor called here</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="../wstring_convert/~wstring_convert.html" title="cpp/locale/wstring convert/~wstring convert"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destructs the <code>wstring_convert</code> and its conversion facet <br> <span class="t-mark">(public member function of <code>std::wstring_convert&lt;Codecvt,Elem,Wide_alloc,Byte_alloc&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/locale/wbuffer_convert/%7Ewbuffer_convert&amp;oldid=177234</code></footer>
+</main>
+</body>
+</html>

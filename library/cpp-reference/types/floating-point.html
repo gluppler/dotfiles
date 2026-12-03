@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Fixed width floating-point types (since C++23)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Fixed width floating-point types <span class="t-mark-rev t-since-cxx23">(since C++23)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>If the implementation supports any of the following <a href="#source-1" class="extiw" title="enwiki:IEEE 754">ISO 60559</a> types as an extended floating-point type, then:
+</p>
+<ul><li> the corresponding macro is defined as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span></span> to indicate support,
+</li><li> the corresponding <a href="../language/floating_literal.html" title="cpp/language/floating literal">floating-point literal</a> suffix is available, and
+</li><li> the corresponding type alias name is provided:
+</li></ul>
+<table class="wikitable" style="text-align:center; font-size:85%; max-width:90em;">
+
+<tr>
+<td rowspan="2"><b>Type name</b><br>Defined in header<br><a href="../header/stdfloat.html" title="cpp/header/stdfloat"><tt>&lt;stdfloat&gt;</tt></a>
+</td>
+<th rowspan="2" style="width: 15%;">Literal suffix
+</th>
+<th rowspan="2">Predefined macro
+</th>
+<th rowspan="2">C language type
+</th>
+<th colspan="4">Type properties
+</th></tr>
+<tr>
+<td>bits of storage
+</td>
+<td>bits of precision
+</td>
+<td>bits of exponent
+</td>
+<td>max exponent
+</td></tr>
+<tr>
+<th> <span class="t-lc">std::float16_t</span>
+</th>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">f16</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">F16</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">__STDCPP_FLOAT16_T__</span></span>
+</td>
+<td><code>_Float16</code>
+</td>
+<td>16
+</td>
+<td>11
+</td>
+<td>5
+</td>
+<td>15
+</td></tr>
+<tr>
+<th> <span class="t-lc">std::float32_t</span>
+</th>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">f32</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">F32</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">__STDCPP_FLOAT32_T__</span></span>
+</td>
+<td><code>_Float32</code>
+</td>
+<td>32
+</td>
+<td>24
+</td>
+<td>8
+</td>
+<td>127
+</td></tr>
+<tr>
+<th> <span class="t-lc">std::float64_t</span>
+</th>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">f64</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">F64</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">__STDCPP_FLOAT64_T__</span></span>
+</td>
+<td><code>_Float64</code>
+</td>
+<td>64
+</td>
+<td>53
+</td>
+<td>11
+</td>
+<td>1023
+</td></tr>
+<tr>
+<th> <span class="t-lc">std::float128_t</span>
+</th>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">f128</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">F128</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">__STDCPP_FLOAT128_T__</span></span>
+</td>
+<td><code>_Float128</code>
+</td>
+<td>128
+</td>
+<td>113
+</td>
+<td>15
+</td>
+<td>16383
+</td></tr>
+<tr>
+<th> <span class="t-lc">std::bfloat16_t</span>
+</th>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">bf16</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">BF16</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">__STDCPP_BFLOAT16_T__</span></span>
+</td>
+<td>(N/A)
+</td>
+<td>16
+</td>
+<td>8
+</td>
+<td>8
+</td>
+<td>127
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The type <code>std::bfloat16_t</code> is known as <a href="#source-2" class="extiw" title="enwiki:Bfloat16 floating-point format">Brain Floating-Point</a>.
+</p><p>Unlike the <a href="integer.html" title="cpp/types/integer">fixed width integer types</a>, which may be aliases to <a href="../language/types.html#Standard_integer_types" title="cpp/language/types">standard integer types</a>, the fixed width floating-point types must be aliases to extended floating-point types (not <span class="mw-geshi cpp source-cpp"><span class="kw4">float</span></span> / <span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span> / <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">double</span></span>).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;stdfloat&gt;</span>
+
+<span class="co2">#if __STDCPP_FLOAT64_T__ != 1</span>
+    <span class="co2">#error "64-bit float type required"</span>
+<span class="co2">#endif</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">float64_t</span> f <span class="sy1">=</span> 0.1f64<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 6.8.3 Optional extended floating-point types [basic.extended.fp]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="../language/types.html" title="cpp/language/types">Fundamental types</a>
+</li></ul>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/IEEE_754</code></li><li id="source-2"><code>https://en.wikipedia.org/wiki/Bfloat16_floating-point_format</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/types/floating-point&amp;oldid=170040</code></footer>
+</main>
+</body>
+</html>

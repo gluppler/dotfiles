@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::exit</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>exit</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp">             <span class="kw4">void</span> exit<span class="br0">(</span> <span class="kw4">int</span> exit_code <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> exit<span class="br0">(</span> <span class="kw4">int</span> exit_code <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Causes normal program termination to occur.
+</p><p>Several cleanup steps are performed:
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx11"><td>
+<div class="t-li1"><span class="t-li">1)</span> Objects with static storage duration are destroyed and functions registered by calling <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> are called:</div>
+<div class="t-li2"><span class="t-li">a)</span> Non-local objects with static storage duration are destroyed in the reverse order of the completion of their constructor.</div>
+<div class="t-li2"><span class="t-li">b)</span> Functions registered with <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> are called in the reverse order of their registration, except that a function is called after any previously registered functions that had already been called at the time it was registered.</div>
+<div class="t-li2"><span class="t-li">c)</span> For each function <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> registered with <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> and each non-local object <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> of static storage duration,
+<dl><dd><ul><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is registered before the initialization of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> will only be called after the destruction of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>;
+</li><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is registered after the initialization of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> will only be called before the destruction of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>.</li></ul></dd></dl></div>
+
+
+<div class="t-li2"><span class="t-li">d)</span> For each local object <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> with static storage duration, <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> is destroyed as if a function calling the destructor of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> were registered with <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> at the completion of the constructor of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>.
+</div></td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<div class="t-li1"><span class="t-li">1)</span> The destructors of objects with thread local <a href="../../language/storage_duration.html" title="cpp/language/storage duration">storage duration</a> that are associated with the current thread, the destructors of objects with static storage duration, and the functions registered with <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> are executed concurrently, while maintaining the following guarantees:</div>
+<div class="t-li2"><span class="t-li">a)</span> The last destructor for thread-local objects is <a href="../../language/eval_order.html" title="cpp/language/eval order">sequenced-before</a> the first destructor for a static object.</div>
+<div class="t-li2"><span class="t-li">b)</span> If the completion of the constructor or <a href="../../language/initialization.html#Dynamic_initialization" title="cpp/language/initialization">dynamic initialization</a> for thread-local or static object A was sequenced-before thread-local or static object B, the completion of the destruction of B is sequenced-before the start of the destruction of A.</div>
+<div class="t-li2"><span class="t-li">c)</span> If the completion of the initialization of a static object A was sequenced-before the call to <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> for some function F, the call to F during termination is sequenced-before the start of the destruction of A.</div>
+<div class="t-li2"><span class="t-li">d)</span> If the call to <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> for some function F was sequenced-before the completion of initialization of a static object A, the start of the destruction of A is sequenced-before the call to F during termination.</div>
+<div class="t-li2"><span class="t-li">e)</span> If a call to <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> for some function F1 was sequenced-before the call to <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> for some function F2, then the call to F2 during termination is sequenced-before the call to F1.
+</div></td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<dl><dd><ul><li> In the above,
+</li></ul>
+<dl><dd><ul><li> If any function registered with <code>atexit</code> or any destructor of static/thread-local object throws an exception, <span class="t-lc"><a href="../../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called.
+</li><li> If the compiler opted to lift dynamic initialization of an object to the static initialization phase of <a href="../../language/initialization.html" title="cpp/language/initialization">non-local initialization</a>, the sequencing of destruction honors its would-be dynamic initialization.
+</li><li> If a function-local (block-scope) static object was destroyed and then that function is called from the destructor of another static object and the control flow passes through the definition of that object (or if it is used indirectly, via pointer or reference), the behavior is undefined.
+</li><li> If a function-local (block-scope) static object was initialized during construction of a subobject of a class or array, it is only destroyed after all subobjects of that class or all elements of that array were destroyed.
+</li></ul>
+</dd></dl>
+</dd></dl>
+<div class="t-li1"><span class="t-li">2)</span> All C streams are flushed and closed.</div>
+<div class="t-li1"><span class="t-li">3)</span> Files created by <span class="t-lc"><a href="../../io/c/tmpfile.html" title="cpp/io/c/tmpfile">std::tmpfile</a></span> are removed.</div>
+<div class="t-li1"><span class="t-li">4)</span> Control is returned to the host environment. If <code>exit_code</code> is <span class="t-lc">0</span> or <span class="t-lc"><a href="EXIT_status.html" title="cpp/utility/program/EXIT status">EXIT_SUCCESS</a></span>, an implementation-defined status indicating successful termination is returned. If <code>exit_code</code> is <span class="t-lc"><a href="EXIT_status.html" title="cpp/utility/program/EXIT status">EXIT_FAILURE</a></span>, an implementation-defined status indicating unsuccessful termination is returned. In other cases implementation-defined status value is returned.</div>
+<p>Stack is not unwound: destructors of variables with automatic <a href="../../language/storage_duration.html" title="cpp/language/storage duration">storage duration</a> are not called.
+</p>
+<h3><span class="mw-headline" id="Relationship_with_the_main_function">Relationship with the main function</span></h3>
+<p>Returning from the <a href="../../language/main_function.html" title="cpp/language/main function">main function</a>, either by a <code>return</code> statement or by reaching the end of the function performs the normal function termination (calls the destructors of the variables with automatic <a href="../../language/storage_duration.html" title="cpp/language/storage duration">storage durations</a>) and then executes <code>std::exit</code>, passing the argument of the return statement (or <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> if implicit return was used) as <code>exit_code</code>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> exit_code
+</td>
+<td> -
+</td>
+<td> exit status of the program
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> Static
+<span class="br0">{</span>
+    ~Static<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Static destructor<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> Local
+<span class="br0">{</span>
+    ~Local<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Local destructor<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+Static static_variable<span class="sy4">;</span> <span class="co1">// Destructor of this object *will* be called</span>
+
+<span class="kw4">void</span> atexit_handler<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"atexit handler<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Local local_variable<span class="sy4">;</span> <span class="co1">// Destructor of this object will *not* be called</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> result <span class="sy1">=</span> <a href="atexit.html"><span class="kw973">std::<span class="me2">atexit</span></span></a><span class="br0">(</span>atexit_handler<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Handler will be called</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>result <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cerr.html"><span class="kw1776">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"atexit registration failed<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="EXIT_status.html"><span class="kw976">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"test<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">exit</span><span class="br0">(</span><a href="EXIT_status.html"><span class="kw976">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"this line will *not* be executed<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">test
+atexit handler
+Static destructor</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3</a>
+</td>
+<td>C++98
+</td>
+<td>during cleanup, the behavior was unclear when (1) a function is<br>registered with <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> or (2) a static local object is initialized
+</td>
+<td>made clear
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="abort.html" title="cpp/utility/program/abort"> <span class="t-lines"><span>abort</span></span></a></div></div>
+</td>
+<td>  causes abnormal program termination (without cleaning up) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="atexit.html" title="cpp/utility/program/atexit"> <span class="t-lines"><span>atexit</span></span></a></div></div>
+</td>
+<td>  registers a function to be called on <span class="t-lc"><strong class="selflink">std::exit()</strong></span> invocation <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="quick_exit.html" title="cpp/utility/program/quick exit"> <span class="t-lines"><span>quick_exit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  causes quick program termination without completely cleaning up <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="at_quick_exit.html" title="cpp/utility/program/at quick exit"> <span class="t-lines"><span>at_quick_exit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  registers a function to be called on <span class="t-lc"><a href="quick_exit.html" title="cpp/utility/program/quick exit">std::quick_exit</a></span> invocation <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/program/exit.html" title="c/program/exit">C documentation</a></span> for <span class="t-dsc-see-tt"><span>exit</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/program/exit&amp;oldid=161404</code></footer>
+</main>
+</body>
+</html>

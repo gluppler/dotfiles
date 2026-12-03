@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ungetwc</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>ungetwc</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cwchar.html" title="cpp/header/cwchar">&lt;cwchar&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><a href="../../string/wide.html"><span class="kw3619">std::<span class="me2">wint_t</span></span></a> ungetwc<span class="br0">(</span> <a href="../../string/wide.html"><span class="kw3619">std::<span class="me2">wint_t</span></span></a> ch, <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <code>ch</code> does not equal <span class="t-lc">WEOF</span>, pushes the wide character <code>ch</code> into the input buffer associated with the stream <code>stream</code> in such a manner than subsequent read operation from <code>stream</code> will retrieve that wide character. The external device associated with the stream is not modified.
+</p><p>Stream repositioning operations <span class="t-lc"><a href="fseek.html" title="cpp/io/c/fseek">std::fseek</a></span>, <span class="t-lc"><a href="fsetpos.html" title="cpp/io/c/fsetpos">std::fsetpos</a></span>, and <span class="t-lc"><a href="rewind.html" title="cpp/io/c/rewind">std::rewind</a></span> discard the effects of <code>std::ungetwc</code>.
+</p><p>If <code>std::ungetwc</code> is called more than once without an intervening read or repositioning, it may fail (in other words, a pushback buffer of size 1 is guaranteed, but any larger buffer is implementation-defined). If multiple successful <code>std::ungetwc</code> were performed, read operations retrieve the pushed-back wide characters in reverse order of <code>std::ungetwc</code>
+</p><p>If <code>ch</code> equals <span class="t-lc">WEOF</span>, the operation fails and the stream is not affected.
+</p><p>A successful call to <code>std::ungetwc</code> clears the end of file status flag <span class="t-lc">feof</span>.
+</p><p>A successful call to <code>std::ungetwc</code> on a stream (whether text or binary) modifies the stream position indicator in unspecified manner but guarantees that after all pushed-back wide characters are retrieved with a read operation, the stream position indicator is equal to its value before <code>std::ungetwc</code>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ch
+</td>
+<td> -
+</td>
+<td> wide character to be put back
+</td></tr>
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> file stream to put the wide character back to
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>On success <code>ch</code> is returned.
+</p><p>On failure <span class="t-lc">WEOF</span> is returned and the given stream remains unchanged.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ungetc.html" title="cpp/io/c/ungetc"> <span class="t-lines"><span>ungetc</span></span></a></div></div>
+</td>
+<td>  puts a character back into a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetwc.html" title="cpp/io/c/fgetwc"> <span class="t-lines"><span>fgetwc</span><span>getwc</span></span></a></div></div>
+</td>
+<td>  gets a wide character from a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/ungetwc.html" title="c/io/ungetwc">C documentation</a></span> for <span class="t-dsc-see-tt"><span>ungetwc</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/ungetwc&amp;oldid=145313</code></footer>
+</main>
+</body>
+</html>

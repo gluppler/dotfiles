@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>unique</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>unique</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Handle">Handle</a></li><li><a href="#Make">Make</a></li><li><a href="#Handle.Value">Handle.Value</a></li></ul></details><pre>package unique // import &quot;unique&quot;
+
+The unique package provides facilities for canonicalizing (&quot;interning&quot;)
+comparable values.
+
+TYPES
+
+<span id="Handle">type Handle[T comparable] struct {</span>
+	// Has unexported fields.
+}
+    Handle is a globally unique identity for some value of type T.
+
+    Two handles compare equal exactly if the two values used to create the
+    handles would have also compared equal. The comparison of two handles is
+    trivial and typically much more efficient than comparing the values used to
+    create them.
+
+<span id="Make">func Make[T comparable](value T) Handle[T]</span>
+    Make returns a globally unique handle for a value of type T. Handles are
+    equal if and only if the values used to produce them are equal. Make is safe
+    for concurrent use by multiple goroutines.
+
+<span id="Handle.Value">func (h Handle[T]) Value() T</span>
+    Value returns a shallow copy of the T value that produced the Handle.
+    Value is safe for concurrent use by multiple goroutines.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

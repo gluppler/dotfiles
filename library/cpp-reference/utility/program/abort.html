@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::abort</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>abort</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> abort<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> abort<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Causes abnormal program termination unless <span class="t-lc"><a href="SIG_types.html" title="cpp/utility/program/SIG types">SIGABRT</a></span> is being caught by a signal handler passed to <span class="t-lc"><a href="signal.html" title="cpp/utility/program/signal">std::signal</a></span> and the handler does not return.
+</p><p>Destructors of variables with automatic<span class="t-rev-inl t-since-cxx11"><span>, thread local</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> and static <a href="../../language/storage_duration.html" title="cpp/language/storage duration">storage durations</a> are not called. Functions registered with <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit()</a></span> <span class="t-rev-inl t-since-cxx11"><span>and <span class="t-lc"><a href="at_quick_exit.html" title="cpp/utility/program/at quick exit">std::at_quick_exit</a></span></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> are also not called. Whether open resources such as files are closed is implementation defined. An implementation defined status is returned to the host environment that indicates unsuccessful execution.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>None because it does not return.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws nothing.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>POSIX specifies that the <a rel="nofollow" class="external text" href="#source-1"><code>abort()</code></a> function overrides blocking or ignoring the <code>SIGABRT</code> signal.
+</p><p>Some compiler intrinsics, e.g. <a rel="nofollow" class="external text" href="#source-2"><code>__builtin_trap</code></a> (gcc, clang, and icc) or <a rel="nofollow" class="external text" href="#source-3"><code>__fastfail</code></a>/<a rel="nofollow" class="external text" href="#source-4"><code>__debugbreak</code></a> (msvc), can be used to terminate the program as fast as possible.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;csignal&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">class</span> Tester
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    Tester<span class="br0">(</span><span class="br0">)</span>  <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Tester ctor<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    ~Tester<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Tester dtor<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+Tester static_tester<span class="sy4">;</span> <span class="co1">// Destructor not called</span>
+
+<span class="kw4">void</span> signal_handler<span class="br0">(</span><span class="kw4">int</span> signal<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>signal <span class="sy1">==</span> <a href="SIG_types.html"><span class="kw985">SIGABRT</span></a><span class="br0">)</span>
+        <a href="../../io/cerr.html"><span class="kw1776">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"SIGABRT received<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cerr.html"><span class="kw1776">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Unexpected signal "</span> <span class="sy1">&lt;&lt;</span> signal <span class="sy1">&lt;&lt;</span> <span class="st0">" received<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="_Exit.html"><span class="kw972">std::_Exit</span></a><span class="br0">(</span><a href="EXIT_status.html"><span class="kw976">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Tester automatic_tester<span class="sy4">;</span> <span class="co1">// Destructor not called</span>
+
+    <span class="co1">// Setup handler</span>
+    <span class="kw4">auto</span> previous_handler <span class="sy1">=</span> <a href="signal.html"><span class="kw979">std::<span class="me2">signal</span></span></a><span class="br0">(</span><a href="SIG_types.html"><span class="kw985">SIGABRT</span></a>, signal_handler<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>previous_handler <span class="sy1">==</span> <a href="SIG_ERR.html"><span class="kw984">SIG_ERR</span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cerr.html"><span class="kw1776">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Setup failed<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="EXIT_status.html"><span class="kw976">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    std<span class="sy4">::</span><span class="me2">abort</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Raise SIGABRT</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"This code is unreachable<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Tester ctor
+Tester ctor
+SIGABRT received</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exit.html" title="cpp/utility/program/exit"> <span class="t-lines"><span>exit</span></span></a></div></div>
+</td>
+<td>  causes normal program termination with cleaning up <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="atexit.html" title="cpp/utility/program/atexit"> <span class="t-lines"><span>atexit</span></span></a></div></div>
+</td>
+<td>  registers a function to be called on <span class="t-lc"><a href="exit.html" title="cpp/utility/program/exit">std::exit()</a></span> invocation <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="quick_exit.html" title="cpp/utility/program/quick exit"> <span class="t-lines"><span>quick_exit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  causes quick program termination without completely cleaning up <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="at_quick_exit.html" title="cpp/utility/program/at quick exit"> <span class="t-lines"><span>at_quick_exit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  registers a function to be called on <span class="t-lc"><a href="quick_exit.html" title="cpp/utility/program/quick exit">std::quick_exit</a></span> invocation <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="signal.html" title="cpp/utility/program/signal"> <span class="t-lines"><span>signal</span></span></a></div></div>
+</td>
+<td>  sets a signal handler for particular signal <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../error/terminate.html" title="cpp/error/terminate"> <span class="t-lines"><span>terminate</span></span></a></div></div>
+</td>
+<td>  function called when exception handling fails <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/program/abort.html" title="c/program/abort">C documentation</a></span> for <span class="t-dsc-see-tt"><span>abort</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/abort.html</code></li><li id="source-2"><code>https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html</code></li><li id="source-3"><code>https://learn.microsoft.com/en-us/cpp/intrinsics/fastfail</code></li><li id="source-4"><code>https://learn.microsoft.com/en-us/cpp/intrinsics/debugbreak</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/program/abort&amp;oldid=167779</code></footer>
+</main>
+</body>
+</html>

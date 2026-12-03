@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::for_each</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>for_each</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt, <span class="kw1">class</span> UnaryFunc <span class="sy1">&gt;</span><br>
+UnaryFunc for_each<span class="br0">(</span> InputIt first, InputIt last, UnaryFunc f <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy, <span class="kw1">class</span> ForwardIt, <span class="kw1">class</span> UnaryFunc <span class="sy1">&gt;</span><br>
+<p><span class="kw4">void</span> for_each<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+</p>
+               ForwardIt first, ForwardIt last, UnaryFunc f <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Applies the given function object <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> to the result of dereferencing every iterator in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>. If <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> returns a result, the result is ignored.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is applied in order starting from <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span>.
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>If <code>UnaryFunc</code> is not <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>, the behavior is undefined.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> might not be applied in order. The algorithm is executed according to <span class="t-c"><span class="mw-geshi cpp source-cpp">policy</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if all following conditions are satisfied:
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2660">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table></div>
+<div class="t-li1"><span class="t-li"></span> If <code>UnaryFunc</code> is not <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>, the behavior is undefined.</div>
+<p>If the iterator type (<code>InputIt</code>/<code>ForwardIt</code>) is mutable, <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> may modify the elements of the range through the dereferenced iterator.
+</p><p>Unlike the rest of the parallel algorithms, <code>for_each</code> is not allowed to make copies of the elements in the sequence even if they are <a href="../named_req/TriviallyCopyable.html" title="cpp/named req/TriviallyCopyable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TriviallyCopyable</span></a>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range to apply the function to
+</td></tr>
+<tr class="t-par">
+<td> policy
+</td>
+<td> -
+</td>
+<td> the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">execution policy</a> to use
+</td></tr>
+<tr class="t-par">
+<td>  f
+</td>
+<td> -
+</td>
+<td>  function object, to be applied to the result of dereferencing every iterator in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span><br>
+<p>The signature of the function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"> <span class="kw4">void</span> fun<span class="br0">(</span><span class="kw4">const</span> Type <span class="sy3">&amp;</span>a<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>The signature does not need to have <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>. <br>The type <span class="mw-geshi cpp source-cpp"> Type</span> must be such that an object of type <span class="mw-geshi cpp source-cpp">InputIt</span> can be dereferenced and then implicitly converted to <span class="mw-geshi cpp source-cpp"> Type</span>.
+</p><p>​
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>InputIt</code> must meet the requirements of <a href="../named_req/InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>ForwardIt</code> must meet the requirements of <a href="../named_req/ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span></div>
+<div class="t-li1"><span class="t-li">2)</span> (none)</div>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Exactly <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>The overload with a template parameter named <code>ExecutionPolicy</code> reports errors as follows:
+</p>
+<ul><li> If execution of a function invoked as part of the algorithm throws an exception and <code>ExecutionPolicy</code> is one of the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">standard policies</a>, <span class="t-lc"><a href="../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called. For any other <code>ExecutionPolicy</code>, the behavior is implementation-defined.
+</li><li> If the algorithm fails to allocate memory, <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> is thrown.
+</li></ul>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<p>See also the implementations in <a rel="nofollow" class="external text" href="#source-1">libstdc++</a>, <a rel="nofollow" class="external text" href="#source-2">libc++</a> and <a rel="nofollow" class="external text" href="#source-3">MSVC stdlib</a>.
+</p>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> InputIt, <span class="kw1">class</span> UnaryFunc<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> UnaryFunc for_each<span class="br0">(</span>InputIt first, InputIt last, UnaryFunc f<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>first<span class="br0">)</span>
+        f<span class="br0">(</span><span class="sy2">*</span>first<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> f<span class="sy4">;</span> <span class="co1">// implicit move since C++11</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>For overload <span class="t-v">(1)</span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> can be a stateful function object. The return value can be considered as the final state of the batch operation.
+</p><p>For overload <span class="t-v">(2)</span>, multiple copies of <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> may be created to perform parallel invocation. No value is returned because parallelization often does not permit efficient state accumulation.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The following example uses a <a href="../language/lambda.html" title="cpp/language/lambda">lambda-expression</a> to increment all of the elements of a vector and then uses an overloaded <code>operator()</code> in a function object (a.k.a., "functor") to compute their sum. Note that to compute the sum, it is recommended to use the dedicated algorithm <span class="t-lc"><a href="accumulate.html" title="cpp/algorithm/accumulate">std::accumulate</a></span>.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="br0">{</span><span class="nu0">3</span>, <span class="sy2">-</span><span class="nu0">4</span>, <span class="nu0">2</span>, <span class="sy2">-</span><span class="nu0">8</span>, <span class="nu0">15</span>, <span class="nu0">267</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> print <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">const</span> <span class="kw4">int</span><span class="sy3">&amp;</span> n<span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"before:<span class="es1">\t</span>"</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">for_each</span><span class="br0">(</span>v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, print<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// increment elements in-place</span>
+    std<span class="sy4">::</span><span class="me2">for_each</span><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> <span class="sy3">&amp;</span>n<span class="br0">)</span> <span class="br0">{</span> n<span class="sy2">++</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"after:<span class="es1">\t</span>"</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">for_each</span><span class="br0">(</span>v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, print<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw1">struct</span> Sum
+    <span class="br0">{</span>
+        <span class="kw4">void</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">int</span> n<span class="br0">)</span> <span class="br0">{</span> sum <span class="sy2">+</span><span class="sy1">=</span> n<span class="sy4">;</span> <span class="br0">}</span>
+        <span class="kw4">int</span> sum <span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="co1">// invoke Sum::operator() for each element</span>
+    Sum s <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">for_each</span><span class="br0">(</span>v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, Sum<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"sum:<span class="es1">\t</span>"</span> <span class="sy1">&lt;&lt;</span> s.<span class="me1">sum</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">before:	3 -4 2 -8 15 267
+after:	4 -3 3 -7 16 268
+sum:	281</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 475</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> can modify the elements<br>of the sequence being iterated over (<code>for_each</code> is<br>classified as “non-modifying sequence operations”)
+</td>
+<td>made clear (allowed if the<br>iterator type is mutable)
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">LWG 2747</a>
+</td>
+<td>C++11
+</td>
+<td>overload <span class="t-v">(1)</span> returned <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>f<span class="br0">)</span></span></span>
+</td>
+<td>returns <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> (which implicitly moves)
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="transform.html" title="cpp/algorithm/transform"> <span class="t-lines"><span>transform</span></span></a></div></div>
+</td>
+<td>  applies a function to a range of elements, storing results in a destination range <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="for_each_n.html" title="cpp/algorithm/for each n"> <span class="t-lines"><span>for_each_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  applies a function object to the first N elements of a sequence <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/for_each.html" title="cpp/algorithm/ranges/for each"> <span class="t-lines"><span>ranges::for_each</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> applies a function to a range of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/for_each_n.html" title="cpp/algorithm/ranges/for each n"> <span class="t-lines"><span>ranges::for_each_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> applies a function object to the first N elements of a sequence<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <a href="../language/range-for.html" title="cpp/language/range-for"> range-<code>for</code> loop</a><span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td>  executes loop over range</td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/gcc-mirror/gcc/blob/d9375e490072d1aae73a93949aa158fcd2a27018/libstdc%2B%2B-v3/include/bits/stl_algo.h#L3858</code></li><li id="source-2"><code>https://github.com/llvm-mirror/libcxx/blob/a12cb9d211019d99b5875b6d8034617cbc24c2cc/include/algorithm#L880</code></li><li id="source-3"><code>https://github.com/microsoft/STL/blob/ff83542af4b683fb2f2dea1423fd6c50fe3e13b0/stl/inc/algorithm#L229</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue475</code></li><li id="source-5"><code>https://cplusplus.github.io/LWG/issue2747</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/for_each&amp;oldid=170215</code></footer>
+</main>
+</body>
+</html>

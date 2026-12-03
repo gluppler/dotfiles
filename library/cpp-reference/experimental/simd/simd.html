@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::simd</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::</span>simd</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/experimental/simd.html" title="cpp/header/experimental/simd">&lt;experimental/simd&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-parallelism_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> Abi <span class="sy1">=</span> simd_abi<span class="sy4">::</span><span class="me2">compatible</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> simd<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class template <code>simd</code> is a data-parallel type. The width of a given <code>simd</code> instantiation is a constant expression, determined by the template parameters.
+</p><p>An ABI tag is a type in the <code>simd_abi</code> namespace that indicates a choice of size and binary representation for objects of data-parallel type.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> T
+</td>
+<td> -
+</td>
+<td> element type; an arithmetic type other than <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td></tr>
+<tr class="t-par">
+<td> Abi
+</td>
+<td> -
+</td>
+<td> tag type used to determine the number of elements and storage
+</td></tr></table>
+<h3><span class="mw-headline" id="Helper_alias_templates">Helper alias templates</span></h3>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw4">int</span> N <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> fixed_size_simd <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">simd</span><span class="sy1">&lt;</span>T, std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">simd_abi</span><span class="sy4">::</span><span class="me2">fixed_size</span><span class="sy1">&lt;</span>N<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> native_simd <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">simd</span><span class="sy1">&lt;</span>T, std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">simd_abi</span><span class="sy4">::</span><span class="me2">native</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">T</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>reference</code>
+</td>
+<td> implementation-defined
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>mask_type</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">simd_mask<span class="sy1">&lt;</span>T, Abi<span class="sy1">&gt;</span></span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>abi_type</code>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">Abi</span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="simd/simd.html" title="cpp/experimental/simd/simd/simd"> <span class="t-lines"><span>(constructor)</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>  constructs a <strong class="selflink"><tt>simd</tt></strong> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/copy_from.html" title="cpp/experimental/simd/simd/copy from"> <span class="t-lines"><span>copy_from</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   loads <strong class="selflink"><tt>simd</tt></strong> elements from contiguous memory  <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/copy_to.html" title="cpp/experimental/simd/simd/copy to"> <span class="t-lines"><span>copy_to</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   stores <strong class="selflink"><tt>simd</tt></strong> elements to contiguous memory  <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/operator_at.html" title="cpp/experimental/simd/simd/operator at"> <span class="t-lines"><span>operator[]</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   accesses specified element  <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/operator_mem_arith.html" title="cpp/experimental/simd/simd/operator mem arith"> <span class="t-lines"><span>operator++ </span><span> operator--</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   element-wise increment and decrement  <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/operator_mem_arith2.html" title="cpp/experimental/simd/simd/operator mem arith2"> <span class="t-lines"><span>operator! </span><span> operator~
+ </span><span> operator+ </span><span> operator-</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   element-wise unary operators  <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/size.html" title="cpp/experimental/simd/simd/size"> <span class="t-lines"><span>size</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span> <span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   returns the width / number of elements  <br> <span class="t-mark">(public static member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/operator_arith.html" title="cpp/experimental/simd/simd/operator arith"> <span class="t-lines"><span>operator+ </span><span> operator- </span><span> operator* </span><span> operator/ </span><span> operator% </span><span> operator&amp; </span><span> operator| </span><span> operator^ </span><span> operator&lt;&lt; </span><span> operator&gt;&gt;</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   element-wise binary operators  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/operator_compound.html" title="cpp/experimental/simd/simd/operator compound"> <span class="t-lines"><span>operator+= </span><span> operator-= </span><span> operator*= </span><span> operator/= </span><span> operator%= </span><span> operator&amp;= </span><span> operator|= </span><span> operator^= </span><span> operator&lt;&lt;= </span><span> operator&gt;&gt;=</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   element-wise compound binary operators  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd/operator_cmp.html" title="cpp/experimental/simd/simd/operator cmp"> <span class="t-lines"><span>operator== </span><span> operator!= </span><span> operator&gt;= </span><span> operator&lt;= </span><span> operator&gt; </span><span> operator&lt;</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>   element-wise relational operators  <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="simd_mask.html" title="cpp/experimental/simd/simd mask"> <span class="t-lines"><span>simd_mask</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-parallelism-ts-2 t-mark-ts">(parallelism TS v2)</span></span></span></div></div>
+</td>
+<td>  data-parallel type with the element type bool <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../numeric/valarray.html" title="cpp/numeric/valarray"> <span class="t-lines"><span>valarray</span></span></a></div></div>
+</td>
+<td>  numeric arrays, array masks and array slices <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/simd/simd&amp;oldid=161477</code></footer>
+</main>
+</body>
+</html>

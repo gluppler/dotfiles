@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/http/pprof</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/http/pprof</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Cmdline">Cmdline</a></li><li><a href="#Handler">Handler</a></li><li><a href="#Index">Index</a></li><li><a href="#Profile">Profile</a></li><li><a href="#Symbol">Symbol</a></li><li><a href="#Trace">Trace</a></li></ul></details><pre>package pprof // import &quot;net/http/pprof&quot;
+
+Package pprof serves via its HTTP server runtime profiling data in the format
+expected by the pprof visualization tool.
+
+The package is typically only imported for the side effect of registering its
+HTTP handlers. The handled paths all begin with /debug/pprof/. As of Go 1.22,
+all the paths must be requested with GET.
+
+To use pprof, link this package into your program:
+
+    import _ &quot;net/http/pprof&quot;
+
+If your application is not already running an http server, you need to start
+one. Add &quot;net/http&quot; and &quot;log&quot; to your imports and the following code to your
+main function:
+
+    go func() {
+    	log.Println(http.ListenAndServe(&quot;localhost:6060&quot;, nil))
+    }()
+
+By default, all the profiles listed in runtime/pprof.Profile are available
+(via Handler), in addition to the Cmdline, Profile, Symbol, and Trace profiles
+defined in this package. If you are not using DefaultServeMux, you will have to
+register handlers with the mux you are using.
+
+# Parameters
+
+Parameters can be passed via GET query params:
+
+  - debug=N (all profiles): response format: N = 0: binary (default), N &gt; 0:
+    plaintext
+  - gc=N (heap profile): N &gt; 0: run a garbage collection cycle before profiling
+  - seconds=N (allocs, block, goroutine, heap, mutex, threadcreate profiles):
+    return a delta profile
+  - seconds=N (cpu (profile), trace profiles): profile for the given duration
+
+# Usage examples
+
+Use the pprof tool to look at the heap profile:
+
+    go tool pprof http://localhost:6060/debug/pprof/heap
+
+Or to look at a 30-second CPU profile:
+
+    go tool pprof http://localhost:6060/debug/pprof/profile?seconds=30
+
+Or to look at the goroutine blocking profile, after calling
+runtime.SetBlockProfileRate in your program:
+
+    go tool pprof http://localhost:6060/debug/pprof/block
+
+Or to look at the holders of contended mutexes, after calling
+runtime.SetMutexProfileFraction in your program:
+
+    go tool pprof http://localhost:6060/debug/pprof/mutex
+
+The package also exports a handler that serves execution trace data for the &quot;go
+tool trace&quot; command. To collect a 5-second execution trace:
+
+    curl -o trace.out http://localhost:6060/debug/pprof/trace?seconds=5
+    go tool trace trace.out
+
+To view all available profiles, open http://localhost:6060/debug/pprof/ in your
+browser.
+
+For a study of the facility in action, visit https://go.dev/blog/pprof.
+
+FUNCTIONS
+
+<span id="Cmdline">func Cmdline(w http.ResponseWriter, r *http.Request)</span>
+    Cmdline responds with the running program&#x27;s command line, with arguments
+    separated by NUL bytes. The package initialization registers it as
+    /debug/pprof/cmdline.
+
+<span id="Handler">func Handler(name string) http.Handler</span>
+    Handler returns an HTTP handler that serves the named profile. Available
+    profiles can be found in runtime/pprof.Profile.
+
+<span id="Index">func Index(w http.ResponseWriter, r *http.Request)</span>
+    Index responds with the pprof-formatted profile named by the request.
+    For example, &quot;/debug/pprof/heap&quot; serves the &quot;heap&quot; profile. Index responds
+    to a request for &quot;/debug/pprof/&quot; with an HTML page listing the available
+    profiles.
+
+<span id="Profile">func Profile(w http.ResponseWriter, r *http.Request)</span>
+    Profile responds with the pprof-formatted cpu profile. Profiling lasts
+    for duration specified in seconds GET parameter, or for 30 seconds if not
+    specified. The package initialization registers it as /debug/pprof/profile.
+
+<span id="Symbol">func Symbol(w http.ResponseWriter, r *http.Request)</span>
+    Symbol looks up the program counters listed in the request, responding
+    with a table mapping program counters to function names. The package
+    initialization registers it as /debug/pprof/symbol.
+
+<span id="Trace">func Trace(w http.ResponseWriter, r *http.Request)</span>
+    Trace responds with the execution trace in binary form. Tracing lasts
+    for duration specified in seconds GET parameter, or for 1 second if not
+    specified. The package initialization registers it as /debug/pprof/trace.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

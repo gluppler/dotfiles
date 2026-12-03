@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/constant</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/constant</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#BitLen">BitLen</a></li><li><a href="#BoolVal">BoolVal</a></li><li><a href="#Bytes">Bytes</a></li><li><a href="#Compare">Compare</a></li><li><a href="#Float32Val">Float32Val</a></li><li><a href="#Float64Val">Float64Val</a></li><li><a href="#Int64Val">Int64Val</a></li><li><a href="#Sign">Sign</a></li><li><a href="#StringLen">StringLen</a></li><li><a href="#StringVal">StringVal</a></li><li><a href="#Uint64Val">Uint64Val</a></li><li><a href="#Val">Val</a></li><li><a href="#Kind">Kind</a></li><li><a href="#Kind.String">Kind.String</a></li><li><a href="#Value">Value</a></li><li><a href="#BinaryOp">BinaryOp</a></li><li><a href="#Denom">Denom</a></li><li><a href="#Imag">Imag</a></li><li><a href="#Make">Make</a></li><li><a href="#MakeBool">MakeBool</a></li><li><a href="#MakeFloat64">MakeFloat64</a></li><li><a href="#MakeFromBytes">MakeFromBytes</a></li><li><a href="#MakeFromLiteral">MakeFromLiteral</a></li><li><a href="#MakeImag">MakeImag</a></li><li><a href="#MakeInt64">MakeInt64</a></li><li><a href="#MakeString">MakeString</a></li><li><a href="#MakeUint64">MakeUint64</a></li><li><a href="#MakeUnknown">MakeUnknown</a></li><li><a href="#Num">Num</a></li><li><a href="#Real">Real</a></li><li><a href="#Shift">Shift</a></li><li><a href="#ToComplex">ToComplex</a></li><li><a href="#ToFloat">ToFloat</a></li><li><a href="#ToInt">ToInt</a></li><li><a href="#UnaryOp">UnaryOp</a></li></ul></details><pre>package constant // import &quot;go/constant&quot;
+
+Package constant implements Values representing untyped Go constants and their
+corresponding operations.
+
+A special Unknown value may be used when a value is unknown due to an error.
+Operations on unknown values produce unknown values unless specified otherwise.
+
+FUNCTIONS
+
+<span id="BitLen">func BitLen(x Value) int</span>
+    BitLen returns the number of bits required to represent the absolute value x
+    in binary representation; x must be an Int or an Unknown. If x is Unknown,
+    the result is 0.
+
+<span id="BoolVal">func BoolVal(x Value) bool</span>
+    BoolVal returns the Go boolean value of x, which must be a Bool or an
+    Unknown. If x is Unknown, the result is false.
+
+<span id="Bytes">func Bytes(x Value) []byte</span>
+    Bytes returns the bytes for the absolute value of x in little- endian binary
+    representation; x must be an Int.
+
+<span id="Compare">func Compare(x_ Value, op token.Token, y_ Value) bool</span>
+    Compare returns the result of the comparison x op y. The comparison must be
+    defined for the operands. If one of the operands is Unknown, the result is
+    false.
+
+<span id="Float32Val">func Float32Val(x Value) (float32, bool)</span>
+    Float32Val is like Float64Val but for float32 instead of float64.
+
+<span id="Float64Val">func Float64Val(x Value) (float64, bool)</span>
+    Float64Val returns the nearest Go float64 value of x and whether the result
+    is exact; x must be numeric or an Unknown, but not Complex. For values
+    too small (too close to 0) to represent as float64, Float64Val silently
+    underflows to 0. The result sign always matches the sign of x, even for 0.
+    If x is Unknown, the result is (0, false).
+
+<span id="Int64Val">func Int64Val(x Value) (int64, bool)</span>
+    Int64Val returns the Go int64 value of x and whether the result is exact;
+    x must be an Int or an Unknown. If the result is not exact, its value is
+    undefined. If x is Unknown, the result is (0, false).
+
+<span id="Sign">func Sign(x Value) int</span>
+    Sign returns -1, 0, or 1 depending on whether x &lt; 0, x == 0, or x &gt; 0;
+    x must be numeric or Unknown. For complex values x, the sign is 0 if x == 0,
+    otherwise it is != 0. If x is Unknown, the result is 1.
+
+<span id="StringLen">func StringLen(x Value) int64</span>
+    StringLen returns the length of x if x is a String. If x is Unknown,
+    the result is 0. In all other cases, the function panics.
+
+<span id="StringVal">func StringVal(x Value) string</span>
+    StringVal returns the Go string value of x, which must be a String or an
+    Unknown. If x is Unknown, the result is &quot;&quot;.
+
+<span id="Uint64Val">func Uint64Val(x Value) (uint64, bool)</span>
+    Uint64Val returns the Go uint64 value of x and whether the result is exact;
+    x must be an Int or an Unknown. If the result is not exact, its value is
+    undefined. If x is Unknown, the result is (0, false).
+
+<span id="Val">func Val(x Value) any</span>
+    Val returns the underlying value for a given constant. Since it returns an
+    interface, it is up to the caller to type assert the result to the expected
+    type. The possible dynamic return types are:
+
+        x Kind             type of result
+        -----------------------------------------
+        Bool               bool
+        String             string
+        Int                int64 or *big.Int
+        Float              *big.Float or *big.Rat
+        everything else    nil
+
+
+TYPES
+
+<span id="Kind">type Kind int</span>
+    Kind specifies the kind of value represented by a Value.
+
+const (
+	// unknown values
+	Unknown Kind = iota
+
+	// non-numeric values
+	Bool
+	String
+
+	// numeric values
+	Int
+	Float
+	Complex
+)
+<span id="Kind.String">func (i Kind) String() string</span>
+
+<span id="Value">type Value interface {</span>
+	// Kind returns the value kind.
+	Kind() Kind
+
+	// String returns a short, quoted (human-readable) form of the value.
+	// For numeric values, the result may be an approximation;
+	// for String values the result may be a shortened string.
+	// Use ExactString for a string representing a value exactly.
+	String() string
+
+	// ExactString returns an exact, quoted (human-readable) form of the value.
+	// If the Value is of Kind String, use StringVal to obtain the unquoted string.
+	ExactString() string
+
+	// Has unexported methods.
+}
+    A Value represents the value of a Go constant.
+
+<span id="BinaryOp">func BinaryOp(x_ Value, op token.Token, y_ Value) Value</span>
+    BinaryOp returns the result of the binary expression x op y. The operation
+    must be defined for the operands. If one of the operands is Unknown,
+    the result is Unknown. BinaryOp doesn&#x27;t handle comparisons or shifts;
+    use Compare or Shift instead.
+
+    To force integer division of Int operands, use op == token.QUO_ASSIGN
+    instead of token.QUO; the result is guaranteed to be Int in this case.
+    Division by zero leads to a run-time panic.
+
+<span id="Denom">func Denom(x Value) Value</span>
+    Denom returns the denominator of x; x must be Int, Float, or Unknown.
+    If x is Unknown, or if it is too large or small to represent as a fraction,
+    the result is Unknown. Otherwise the result is an Int &gt;= 1.
+
+<span id="Imag">func Imag(x Value) Value</span>
+    Imag returns the imaginary part of x, which must be a numeric or unknown
+    value. If x is Unknown, the result is Unknown.
+
+<span id="Make">func Make(x any) Value</span>
+    Make returns the Value for x.
+
+        type of x        result Kind
+        ----------------------------
+        bool             Bool
+        string           String
+        int64            Int
+        *big.Int         Int
+        *big.Float       Float
+        *big.Rat         Float
+        anything else    Unknown
+
+<span id="MakeBool">func MakeBool(b bool) Value</span>
+    MakeBool returns the Bool value for b.
+
+<span id="MakeFloat64">func MakeFloat64(x float64) Value</span>
+    MakeFloat64 returns the Float value for x. If x is -0.0, the result is 0.0.
+    If x is not finite, the result is an Unknown.
+
+<span id="MakeFromBytes">func MakeFromBytes(bytes []byte) Value</span>
+    MakeFromBytes returns the Int value given the bytes of its little-endian
+    binary representation. An empty byte slice argument represents 0.
+
+<span id="MakeFromLiteral">func MakeFromLiteral(lit string, tok token.Token, zero uint) Value</span>
+    MakeFromLiteral returns the corresponding integer, floating-point,
+    imaginary, character, or string value for a Go literal string. The tok
+    value must be one of token.INT, token.FLOAT, token.IMAG, token.CHAR,
+    or token.STRING. The final argument must be zero. If the literal string
+    syntax is invalid, the result is an Unknown.
+
+<span id="MakeImag">func MakeImag(x Value) Value</span>
+    MakeImag returns the Complex value x*i; x must be Int, Float, or Unknown.
+    If x is Unknown, the result is Unknown.
+
+<span id="MakeInt64">func MakeInt64(x int64) Value</span>
+    MakeInt64 returns the Int value for x.
+
+<span id="MakeString">func MakeString(s string) Value</span>
+    MakeString returns the String value for s.
+
+<span id="MakeUint64">func MakeUint64(x uint64) Value</span>
+    MakeUint64 returns the Int value for x.
+
+<span id="MakeUnknown">func MakeUnknown() Value</span>
+    MakeUnknown returns the Unknown value.
+
+<span id="Num">func Num(x Value) Value</span>
+    Num returns the numerator of x; x must be Int, Float, or Unknown. If x is
+    Unknown, or if it is too large or small to represent as a fraction, the
+    result is Unknown. Otherwise the result is an Int with the same sign as x.
+
+<span id="Real">func Real(x Value) Value</span>
+    Real returns the real part of x, which must be a numeric or unknown value.
+    If x is Unknown, the result is Unknown.
+
+<span id="Shift">func Shift(x Value, op token.Token, s uint) Value</span>
+    Shift returns the result of the shift expression x op s with op == token.SHL
+    or token.SHR (&lt;&lt; or &gt;&gt;). x must be an Int or an Unknown. If x is Unknown,
+    the result is x.
+
+<span id="ToComplex">func ToComplex(x Value) Value</span>
+    ToComplex converts x to a Complex value if x is representable as a Complex.
+    Otherwise it returns an Unknown.
+
+<span id="ToFloat">func ToFloat(x Value) Value</span>
+    ToFloat converts x to a Float value if x is representable as a Float.
+    Otherwise it returns an Unknown.
+
+<span id="ToInt">func ToInt(x Value) Value</span>
+    ToInt converts x to an Int value if x is representable as an Int. Otherwise
+    it returns an Unknown.
+
+<span id="UnaryOp">func UnaryOp(op token.Token, y Value, prec uint) Value</span>
+    UnaryOp returns the result of the unary expression op y. The operation must
+    be defined for the operand. If prec &gt; 0 it specifies the ^ (xor) result size
+    in bits. If y is Unknown, the result is Unknown.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_osyncstream&lt;CharT,Traits,Allocator&gt;::get_wrapped</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_osyncstream&lt;CharT,Traits,Allocator&gt;::</span>get_wrapped</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">streambuf_type<span class="sy2">*</span> get_wrapped<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns a pointer to the wrapped <span class="t-lc"><a href="../basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span>, obtained by calling <a href="../basic_syncbuf/get_wrapped.html" title="cpp/io/basic syncbuf/get wrapped"><tt>get_wrapped()</tt></a> on the underlying <span class="t-lc">std::basic_syncbuf</span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Wrapped buffer can be safely wrapped again in a different synchronized output stream.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;syncstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_osyncstream.html"><span class="kw2667">std::<span class="me2">osyncstream</span></span></a> bout1<span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    bout1 <span class="sy1">&lt;&lt;</span> <span class="st0">"Hello, "</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        <a href="../basic_osyncstream.html"><span class="kw2667">std::<span class="me2">osyncstream</span></span></a><span class="br0">(</span>bout1.<span class="me1">get_wrapped</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"Goodbye, "</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"Planet!"</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// emits the contents of the temporary buffer</span>
+    bout1 <span class="sy1">&lt;&lt;</span> <span class="st0">"World!"</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span> <span class="co1">// emits the contents of bout1</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Goodbye, Planet!
+Hello, World!</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="~basic_osyncstream.html" title="cpp/io/basic osyncstream/~basic osyncstream"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys the <code>basic_osyncstream</code> and emits its internal buffer <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_syncbuf/get_wrapped.html" title="cpp/io/basic syncbuf/get wrapped"> <span class="t-lines"><span>get_wrapped</span></span></a></div></div>
+</td>
+<td>  retrieves the wrapped streambuf pointer <br> <span class="t-mark">(public member function of <code>std::basic_syncbuf&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_osyncstream/get_wrapped&amp;oldid=158554</code></footer>
+</main>
+</body>
+</html>

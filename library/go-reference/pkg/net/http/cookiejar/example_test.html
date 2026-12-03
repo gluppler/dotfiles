@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/http/cookiejar · example_test.go</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/http/cookiejar · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package cookiejar_test
+
+import (
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;net/http&quot;
+	&quot;net/http/cookiejar&quot;
+	&quot;net/http/httptest&quot;
+	&quot;net/url&quot;
+)
+
+func ExampleNew() {
+	// Start a server to give us cookies.
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if cookie, err := r.Cookie(&quot;Flavor&quot;); err != nil {
+			http.SetCookie(w, &amp;http.Cookie{Name: &quot;Flavor&quot;, Value: &quot;Chocolate Chip&quot;})
+		} else {
+			cookie.Value = &quot;Oatmeal Raisin&quot;
+			http.SetCookie(w, cookie)
+		}
+	}))
+	defer ts.Close()
+
+	u, err := url.Parse(ts.URL)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// All users of cookiejar should import &quot;golang.org/x/net/publicsuffix&quot;
+	jar, err := cookiejar.New(&amp;cookiejar.Options{PublicSuffixList: publicsuffix.List})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	client := &amp;http.Client{
+		Jar: jar,
+	}
+
+	if _, err = client.Get(u.String()); err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(&quot;After 1st request:&quot;)
+	for _, cookie := range jar.Cookies(u) {
+		fmt.Printf(&quot;  %s: %s\n&quot;, cookie.Name, cookie.Value)
+	}
+
+	if _, err = client.Get(u.String()); err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(&quot;After 2nd request:&quot;)
+	for _, cookie := range jar.Cookies(u) {
+		fmt.Printf(&quot;  %s: %s\n&quot;, cookie.Name, cookie.Value)
+	}
+	// Output:
+	// After 1st request:
+	//   Flavor: Chocolate Chip
+	// After 2nd request:
+	//   Flavor: Oatmeal Raisin
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

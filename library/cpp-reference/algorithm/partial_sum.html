@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::partial_sum</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>partial_sum</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/numeric.html" title="cpp/header/numeric">&lt;numeric&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt, <span class="kw1">class</span> OutputIt <span class="sy1">&gt;</span><br>
+<p>OutputIt partial_sum<span class="br0">(</span> InputIt first, InputIt last,<br>
+</p>
+                      OutputIt d_first <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt, <span class="kw1">class</span> OutputIt, <span class="kw1">class</span> BinaryOp <span class="sy1">&gt;</span><br>
+<p>OutputIt partial_sum<span class="br0">(</span> InputIt first, InputIt last,<br>
+</p>
+                      OutputIt d_first, BinaryOp op <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> If <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> is empty, does nothing.</div>
+<div class="t-li1"><span class="t-li"></span> Otherwise, performs the following operations in order:
+<ol><li> Creates an accumulator <span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span>, whose type is the <a href="../iterator.html#Types_and_writability" title="cpp/iterator">value type</a> of <code>InputIt</code>, and initializes it with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>first</span></span>.
+</li><li> Assigns <span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>d_first</span></span>.
+</li><li> For each integer <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span><code>)</code></span>, performs the following operations in order:</li></ol></div>
+
+<div class="t-li3"><span class="t-li">a)</span> Computes <span class="t-rev-inl t-until-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">acc <span class="sy2">+</span> <span class="sy2">*</span>iter</span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>acc<span class="br0">)</span> <span class="sy2">+</span> <span class="sy2">*</span>iter</span></span></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">iter</span></span> is the next <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><span class="t-su t-su-b">th</span> iterator of <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span>.</div>
+<div class="t-li3"><span class="t-li">b)</span> Assigns the result to <span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span>.</div>
+<div class="t-li3"><span class="t-li">c)</span> Assigns <span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span><sup id="cite_ref-1" class="reference"><a href="partial_sum.html#cite_note-1">[1]</a></sup> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>dest</span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">dest</span></span> is the next <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span><span class="t-su t-su-b">th</span> iterator of <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but computes <span class="t-rev-inl t-until-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">op<span class="br0">(</span>acc, <span class="sy2">*</span>iter<span class="br0">)</span></span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">op<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>acc<span class="br0">)</span>, <span class="sy2">*</span>iter<span class="br0">)</span></span></span></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span> instead.</div>
+<p>Given <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span> as the actual binary operation:
+</p>
+<ul><li> If any of the following conditions is satisfied, the program is ill-formed:
+</li></ul>
+<dl><dd><ul><li> The value type of <code>InputIt</code> is not constructible from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>first</span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span> is not <a href="../iterator.html#Types_and_writability" title="cpp/iterator">writable</a> to <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span>.
+</li><li> The result of <span class="t-rev-inl t-until-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op<span class="br0">(</span>acc, <span class="sy2">*</span>iter<span class="br0">)</span></span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>acc<span class="br0">)</span>, <span class="sy2">*</span>iter<span class="br0">)</span></span></span></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span> is not implicitly convertible to the value type of <code>InputIt</code>.
+</li></ul>
+</dd></dl>
+<ul><li> Given <span class="t-c"><span class="mw-geshi cpp source-cpp">d_last</span></span> as the iterator to be <a href="partial_sum.html#Return_value">returned</a>, if any of the following conditions is satisfied, the behavior is undefined:
+</li></ul>
+<dl><dd><ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span> modifies any element of <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> or <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">d_last</span></span><code>)</code></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">binary_op</span></span> invalidates any iterator or subrange in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>]</code></span> or <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">d_last</span></span><code>]</code></span>.
+</li></ul>
+</dd></dl>
+<p><br>
+</p>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="partial_sum.html#cite_ref-1">↑</a></span> <span class="reference-text">The actual value to be assigned is the result of the assignment in the previous step. We assume the assignment result is <span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span> here.</span>
+</li>
+</ol>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of elements to sum
+</td></tr>
+<tr class="t-par">
+<td> d_first
+</td>
+<td> -
+</td>
+<td> the beginning of the destination range; may be equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span>
+</td></tr>
+<tr class="t-par">
+<td>  op
+</td>
+<td> -
+</td>
+<td>  binary operation function object that will be applied. <br>
+<p>The signature of the function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"> Ret fun<span class="br0">(</span><span class="kw4">const</span> Type1 <span class="sy3">&amp;</span>a, <span class="kw4">const</span> Type2 <span class="sy3">&amp;</span>b<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>The signature does not need to have <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>. <br>The type <span class="mw-geshi cpp source-cpp"> Type1</span> must be such that an object of type <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>InputIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span> can be implicitly converted to <span class="mw-geshi cpp source-cpp"> Type1</span>. The type <span class="mw-geshi cpp source-cpp"> Type2</span> must be such that an object of type <span class="mw-geshi cpp source-cpp">InputIt</span> can be dereferenced and then implicitly converted to <span class="mw-geshi cpp source-cpp"> Type2</span>. The type <span class="t-c"><span class="mw-geshi cpp source-cpp">Ret</span></span> must be such that an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp">InputIt</span></span> can be dereferenced and assigned a value of type <span class="t-c"><span class="mw-geshi cpp source-cpp">Ret</span></span>.
+​
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>InputIt</code> must meet the requirements of <a href="../named_req/InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>OutputIt</code> must meet the requirements of <a href="../named_req/OutputIterator.html" title="cpp/named req/OutputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyOutputIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Iterator to the element past the last element written, or <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span> if <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> is empty.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Given <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span>:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Exactly <span class="mjax" style="display:none">\(\scriptsize N-1\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N-1</span> applications of <span class="mw-geshi cpp source-cpp">operator<span class="sy2">+</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Exactly <span class="mjax" style="display:none">\(\scriptsize N-1\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N-1</span> applications of the binary function <span class="t-c"><span class="mw-geshi cpp source-cpp">op</span></span>.</div>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="partial_sum.html#Version_1">partial_sum (1)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> InputIt, <span class="kw1">class</span> OutputIt<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">// since C++20</span>
+OutputIt partial_sum<span class="br0">(</span>InputIt first, InputIt last, OutputIt d_first<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>first <span class="sy1">==</span> last<span class="br0">)</span>
+        <span class="kw1">return</span> d_first<span class="sy4">;</span>
+
+    <span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>InputIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span> sum <span class="sy1">=</span> <span class="sy2">*</span>first<span class="sy4">;</span>
+    <span class="sy2">*</span>d_first <span class="sy1">=</span> sum<span class="sy4">;</span>
+
+    <span class="kw1">while</span> <span class="br0">(</span><span class="sy2">++</span>first <span class="sy3">!</span><span class="sy1">=</span> last<span class="br0">)</span>
+    <span class="br0">{</span>
+        sum <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>sum<span class="br0">)</span> <span class="sy2">+</span> <span class="sy2">*</span>first<span class="sy4">;</span> <span class="co1">// std::move since C++20</span>
+        <span class="sy2">*++</span>d_first <span class="sy1">=</span> sum<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">return</span> <span class="sy2">++</span>d_first<span class="sy4">;</span>
+
+    <span class="co1">// or, since C++14:</span>
+    <span class="co1">// return std::partial_sum(first, last, d_first, std::plus&lt;&gt;());</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="partial_sum.html#Version_2">partial_sum (2)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> InputIt, <span class="kw1">class</span> OutputIt, <span class="kw1">class</span> BinaryOp<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">// since C++20</span>
+OutputIt partial_sum<span class="br0">(</span>InputIt first, InputIt last,
+                     OutputIt d_first, BinaryOp op<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>first <span class="sy1">==</span> last<span class="br0">)</span>
+        <span class="kw1">return</span> d_first<span class="sy4">;</span>
+
+    <span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>InputIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span> acc <span class="sy1">=</span> <span class="sy2">*</span>first<span class="sy4">;</span>
+    <span class="sy2">*</span>d_first <span class="sy1">=</span> acc<span class="sy4">;</span>
+
+    <span class="kw1">while</span> <span class="br0">(</span><span class="sy2">++</span>first <span class="sy3">!</span><span class="sy1">=</span> last<span class="br0">)</span>
+    <span class="br0">{</span>
+        acc <span class="sy1">=</span> op<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>acc<span class="br0">)</span>, <span class="sy2">*</span>first<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// std::move since C++20</span>
+        <span class="sy2">*++</span>d_first <span class="sy1">=</span> acc<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">return</span> <span class="sy2">++</span>d_first<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span> was introduced because of the resolution of <a rel="nofollow" class="external text" href="#source-1">LWG issue 539</a>. The reason of using <span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span> rather than directly summing up the results (i.e. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><span class="br0">(</span>d_first <span class="sy2">+</span> <span class="nu0">2</span><span class="br0">)</span> <span class="sy1">=</span> <span class="br0">(</span><span class="sy2">*</span>first <span class="sy2">+</span> <span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span> <span class="sy2">+</span> <span class="sy2">*</span><span class="br0">(</span>first <span class="sy2">+</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span></span></span>) is because the semantic of the latter is confusing if the following types mismatch:
+</p>
+<ul><li> the value type of <code>InputIt</code>
+</li><li> the writable type(s) of <code>OutputIt</code>
+</li><li> the types of the parameters of <span class="mw-geshi cpp source-cpp">operator<span class="sy2">+</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">op</span></span>
+</li><li> the return type of <span class="mw-geshi cpp source-cpp">operator<span class="sy2">+</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">op</span></span>
+</li></ul>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">acc</span></span> serves as the intermediate object to store and provide the values for each step of the computation:
+</p>
+<ul><li> its type is the value type of <code>InputIt</code>
+</li><li> it is written to <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span>
+</li><li> its value is passed to <span class="mw-geshi cpp source-cpp">operator<span class="sy2">+</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">op</span></span>
+</li><li> it stores the return value of <span class="mw-geshi cpp source-cpp">operator<span class="sy2">+</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">op</span></span>
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw2">enum</span> not_int <span class="br0">{</span> x <span class="sy1">=</span> <span class="nu0">1</span>, y <span class="sy1">=</span> <span class="nu0">2</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">char</span> i_array<span class="br0">[</span><span class="nu0">4</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">100</span>, <span class="nu0">100</span>, <span class="nu0">100</span>, <span class="nu0">100</span><span class="br0">}</span><span class="sy4">;</span>
+not_int e_array<span class="br0">[</span><span class="nu0">4</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span>x, x, y, y<span class="br0">}</span><span class="sy4">;</span>
+<span class="kw4">int</span>  o_array<span class="br0">[</span><span class="nu0">4</span><span class="br0">]</span><span class="sy4">;</span>
+
+<span class="co1">// OK: uses operator+(char, char) and assigns char values to int array</span>
+std<span class="sy4">::</span><span class="me2">partial_sum</span><span class="br0">(</span>i_array, i_array <span class="sy2">+</span> <span class="nu0">4</span>, o_array<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Error: cannot assign not_int values to int array</span>
+std<span class="sy4">::</span><span class="me2">partial_sum</span><span class="br0">(</span>e_array, e_array <span class="sy2">+</span> <span class="nu0">4</span>, o_array<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// OK: performs conversions when needed</span>
+<span class="co1">// 1. creates “acc” of type char (the value type)</span>
+<span class="co1">// 2. the char arguments are used for long multiplication (char -&gt; long)</span>
+<span class="co1">// 3. the long product is assigned to “acc” (long -&gt; char)</span>
+<span class="co1">// 4. “acc” is assigned to an element of “o_array” (char -&gt; int)</span>
+<span class="co1">// 5. go back to step 2 to process the remaining elements in the input range</span>
+std<span class="sy4">::</span><span class="me2">partial_sum</span><span class="br0">(</span>i_array, i_array <span class="sy2">+</span> <span class="nu0">4</span>, o_array, <a href="../utility/functional/multiplies.html"><span class="kw1038">std::<span class="me2">multiplies</span></span></a><span class="sy1">&lt;</span><span class="kw4">long</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;numeric&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="br0">(</span><span class="nu0">10</span>, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// v = {2, 2, 2, 2, 2, 2, 2, 2, 2, 2}</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The first "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" even numbers are: "</span><span class="sy4">;</span>
+    <span class="co1">// write the result to the cout stream</span>
+    std<span class="sy4">::</span><span class="me2">partial_sum</span><span class="br0">(</span>v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>,
+                     <a href="../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a>, <span class="st0">" "</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// write the result back to the vector v</span>
+    std<span class="sy4">::</span><span class="me2">partial_sum</span><span class="br0">(</span>v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>,
+                     v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <a href="../utility/functional/multiplies.html"><span class="kw1038">std::<span class="me2">multiplies</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The first "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" powers of 2 are: "</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> n <span class="sy4">:</span> v<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">The first 10 even numbers are: 2 4 6 8 10 12 14 16 18 20
+The first 10 powers of 2 are: 2 4 8 16 32 64 128 256 512 1024</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 242</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">op</span></span> could not have side effects
+</td>
+<td>it cannot modify the ranges involved
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 539</a>
+</td>
+<td>C++98
+</td>
+<td>the type requirements needed for the result<br>evaluations and assignments to be valid were missing
+</td>
+<td>added
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="adjacent_difference.html" title="cpp/algorithm/adjacent difference"> <span class="t-lines"><span>adjacent_difference</span></span></a></div></div>
+</td>
+<td>  computes the differences between adjacent elements in a range <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="accumulate.html" title="cpp/algorithm/accumulate"> <span class="t-lines"><span>accumulate</span></span></a></div></div>
+</td>
+<td>  sums up or folds a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="inclusive_scan.html" title="cpp/algorithm/inclusive scan"> <span class="t-lines"><span>inclusive_scan</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  similar to <span class="t-lc"><strong class="selflink">std::partial_sum</strong></span>, includes the <span class="texhtml" style="white-space: nowrap;">i</span><sup>th</sup> input element in the <span class="texhtml" style="white-space: nowrap;">i</span><sup>th</sup> sum <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exclusive_scan.html" title="cpp/algorithm/exclusive scan"> <span class="t-lines"><span>exclusive_scan</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  similar to <span class="t-lc"><strong class="selflink">std::partial_sum</strong></span>, excludes the <span class="texhtml" style="white-space: nowrap;">i</span><sup>th</sup> input element from the <span class="texhtml" style="white-space: nowrap;">i</span><sup>th</sup> sum <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue539</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue242</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/partial_sum&amp;oldid=176154</code></footer>
+</main>
+</body>
+</html>

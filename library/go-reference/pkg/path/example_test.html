@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>path · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>path · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package path_test
+
+import (
+	&quot;fmt&quot;
+	&quot;path&quot;
+)
+
+func ExampleBase() {
+	fmt.Println(path.Base(&quot;/a/b&quot;))
+	fmt.Println(path.Base(&quot;/&quot;))
+	fmt.Println(path.Base(&quot;&quot;))
+	// Output:
+	// b
+	// /
+	// .
+}
+
+func ExampleClean() {
+	paths := []string{
+		&quot;a/c&quot;,
+		&quot;a//c&quot;,
+		&quot;a/c/.&quot;,
+		&quot;a/c/b/..&quot;,
+		&quot;../a/c&quot;,
+		&quot;../a/b/../././/c&quot;,
+		&quot;/../a/c&quot;,
+		&quot;/../a/b/../././/c&quot;,
+		&quot;&quot;,
+	}
+
+	for _, p := range paths {
+		fmt.Printf(&quot;Clean(%q) = %q\n&quot;, p, path.Clean(p))
+	}
+
+	// Output:
+	// Clean(&quot;a/c&quot;) = &quot;a/c&quot;
+	// Clean(&quot;a//c&quot;) = &quot;a/c&quot;
+	// Clean(&quot;a/c/.&quot;) = &quot;a/c&quot;
+	// Clean(&quot;a/c/b/..&quot;) = &quot;a/c&quot;
+	// Clean(&quot;../a/c&quot;) = &quot;../a/c&quot;
+	// Clean(&quot;../a/b/../././/c&quot;) = &quot;../a/c&quot;
+	// Clean(&quot;/../a/c&quot;) = &quot;/a/c&quot;
+	// Clean(&quot;/../a/b/../././/c&quot;) = &quot;/a/c&quot;
+	// Clean(&quot;&quot;) = &quot;.&quot;
+}
+
+func ExampleDir() {
+	fmt.Println(path.Dir(&quot;/a/b/c&quot;))
+	fmt.Println(path.Dir(&quot;a/b/c&quot;))
+	fmt.Println(path.Dir(&quot;/a/&quot;))
+	fmt.Println(path.Dir(&quot;a/&quot;))
+	fmt.Println(path.Dir(&quot;/&quot;))
+	fmt.Println(path.Dir(&quot;&quot;))
+	// Output:
+	// /a/b
+	// a/b
+	// /a
+	// a
+	// /
+	// .
+}
+
+func ExampleExt() {
+	fmt.Println(path.Ext(&quot;/a/b/c/bar.css&quot;))
+	fmt.Println(path.Ext(&quot;/&quot;))
+	fmt.Println(path.Ext(&quot;&quot;))
+	// Output:
+	// .css
+	//
+	//
+}
+
+func ExampleIsAbs() {
+	fmt.Println(path.IsAbs(&quot;/dev/null&quot;))
+	// Output: true
+}
+
+func ExampleJoin() {
+	fmt.Println(path.Join(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;))
+	fmt.Println(path.Join(&quot;a&quot;, &quot;b/c&quot;))
+	fmt.Println(path.Join(&quot;a/b&quot;, &quot;c&quot;))
+
+	fmt.Println(path.Join(&quot;a/b&quot;, &quot;../../../xyz&quot;))
+
+	fmt.Println(path.Join(&quot;&quot;, &quot;&quot;))
+	fmt.Println(path.Join(&quot;a&quot;, &quot;&quot;))
+	fmt.Println(path.Join(&quot;&quot;, &quot;a&quot;))
+
+	// Output:
+	// a/b/c
+	// a/b/c
+	// a/b/c
+	// ../xyz
+	//
+	// a
+	// a
+}
+
+func ExampleMatch() {
+	fmt.Println(path.Match(&quot;abc&quot;, &quot;abc&quot;))
+	fmt.Println(path.Match(&quot;a*&quot;, &quot;abc&quot;))
+	fmt.Println(path.Match(&quot;a*/b&quot;, &quot;a/c/b&quot;))
+	// Output:
+	// true &lt;nil&gt;
+	// true &lt;nil&gt;
+	// false &lt;nil&gt;
+}
+
+func ExampleSplit() {
+	split := func(s string) {
+		dir, file := path.Split(s)
+		fmt.Printf(&quot;path.Split(%q) = dir: %q, file: %q\n&quot;, s, dir, file)
+	}
+	split(&quot;static/myfile.css&quot;)
+	split(&quot;myfile.css&quot;)
+	split(&quot;&quot;)
+	// Output:
+	// path.Split(&quot;static/myfile.css&quot;) = dir: &quot;static/&quot;, file: &quot;myfile.css&quot;
+	// path.Split(&quot;myfile.css&quot;) = dir: &quot;&quot;, file: &quot;myfile.css&quot;
+	// path.Split(&quot;&quot;) = dir: &quot;&quot;, file: &quot;&quot;
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

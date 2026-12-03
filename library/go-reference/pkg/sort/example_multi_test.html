@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>sort · example_multi_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>sort · example_multi_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2013 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package sort_test
+
+import (
+	&quot;fmt&quot;
+	&quot;sort&quot;
+)
+
+// A Change is a record of source code changes, recording user, language, and delta size.
+type Change struct {
+	user     string
+	language string
+	lines    int
+}
+
+type lessFunc func(p1, p2 *Change) bool
+
+// multiSorter implements the Sort interface, sorting the changes within.
+type multiSorter struct {
+	changes []Change
+	less    []lessFunc
+}
+
+// Sort sorts the argument slice according to the less functions passed to OrderedBy.
+func (ms *multiSorter) Sort(changes []Change) {
+	ms.changes = changes
+	sort.Sort(ms)
+}
+
+// OrderedBy returns a Sorter that sorts using the less functions, in order.
+// Call its Sort method to sort the data.
+func OrderedBy(less ...lessFunc) *multiSorter {
+	return &amp;multiSorter{
+		less: less,
+	}
+}
+
+// Len is part of sort.Interface.
+func (ms *multiSorter) Len() int {
+	return len(ms.changes)
+}
+
+// Swap is part of sort.Interface.
+func (ms *multiSorter) Swap(i, j int) {
+	ms.changes[i], ms.changes[j] = ms.changes[j], ms.changes[i]
+}
+
+// Less is part of sort.Interface. It is implemented by looping along the
+// less functions until it finds a comparison that discriminates between
+// the two items (one is less than the other). Note that it can call the
+// less functions twice per call. We could change the functions to return
+// -1, 0, 1 and reduce the number of calls for greater efficiency: an
+// exercise for the reader.
+func (ms *multiSorter) Less(i, j int) bool {
+	p, q := &amp;ms.changes[i], &amp;ms.changes[j]
+	// Try all but the last comparison.
+	var k int
+	for k = 0; k &lt; len(ms.less)-1; k++ {
+		less := ms.less[k]
+		switch {
+		case less(p, q):
+			// p &lt; q, so we have a decision.
+			return true
+		case less(q, p):
+			// p &gt; q, so we have a decision.
+			return false
+		}
+		// p == q; try the next comparison.
+	}
+	// All comparisons to here said &quot;equal&quot;, so just return whatever
+	// the final comparison reports.
+	return ms.less[k](p, q)
+}
+
+var changes = []Change{
+	{&quot;gri&quot;, &quot;Go&quot;, 100},
+	{&quot;ken&quot;, &quot;C&quot;, 150},
+	{&quot;glenda&quot;, &quot;Go&quot;, 200},
+	{&quot;rsc&quot;, &quot;Go&quot;, 200},
+	{&quot;r&quot;, &quot;Go&quot;, 100},
+	{&quot;ken&quot;, &quot;Go&quot;, 200},
+	{&quot;dmr&quot;, &quot;C&quot;, 100},
+	{&quot;r&quot;, &quot;C&quot;, 150},
+	{&quot;gri&quot;, &quot;Smalltalk&quot;, 80},
+}
+
+// Example_sortMultiKeys demonstrates a technique for sorting a struct type using different
+// sets of multiple fields in the comparison. We chain together &quot;Less&quot; functions, each of
+// which compares a single field.
+func Example_sortMultiKeys() {
+	// Closures that order the Change structure.
+	user := func(c1, c2 *Change) bool {
+		return c1.user &lt; c2.user
+	}
+	language := func(c1, c2 *Change) bool {
+		return c1.language &lt; c2.language
+	}
+	increasingLines := func(c1, c2 *Change) bool {
+		return c1.lines &lt; c2.lines
+	}
+	decreasingLines := func(c1, c2 *Change) bool {
+		return c1.lines &gt; c2.lines // Note: &gt; orders downwards.
+	}
+
+	// Simple use: Sort by user.
+	OrderedBy(user).Sort(changes)
+	fmt.Println(&quot;By user:&quot;, changes)
+
+	// More examples.
+	OrderedBy(user, increasingLines).Sort(changes)
+	fmt.Println(&quot;By user,&lt;lines:&quot;, changes)
+
+	OrderedBy(user, decreasingLines).Sort(changes)
+	fmt.Println(&quot;By user,&gt;lines:&quot;, changes)
+
+	OrderedBy(language, increasingLines).Sort(changes)
+	fmt.Println(&quot;By language,&lt;lines:&quot;, changes)
+
+	OrderedBy(language, increasingLines, user).Sort(changes)
+	fmt.Println(&quot;By language,&lt;lines,user:&quot;, changes)
+
+	// Output:
+	// By user: [{dmr C 100} {glenda Go 200} {gri Go 100} {gri Smalltalk 80} {ken C 150} {ken Go 200} {r Go 100} {r C 150} {rsc Go 200}]
+	// By user,&lt;lines: [{dmr C 100} {glenda Go 200} {gri Smalltalk 80} {gri Go 100} {ken C 150} {ken Go 200} {r Go 100} {r C 150} {rsc Go 200}]
+	// By user,&gt;lines: [{dmr C 100} {glenda Go 200} {gri Go 100} {gri Smalltalk 80} {ken Go 200} {ken C 150} {r C 150} {r Go 100} {rsc Go 200}]
+	// By language,&lt;lines: [{dmr C 100} {ken C 150} {r C 150} {gri Go 100} {r Go 100} {glenda Go 200} {ken Go 200} {rsc Go 200} {gri Smalltalk 80}]
+	// By language,&lt;lines,user: [{dmr C 100} {ken C 150} {r C 150} {gri Go 100} {r Go 100} {glenda Go 200} {ken Go 200} {rsc Go 200} {gri Smalltalk 80}]
+
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

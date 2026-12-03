@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>continue statement</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>continue statement</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Causes the remaining portion of the enclosing <a href="for.html" title="c/language/for">for</a>, <a href="while.html" title="c/language/while">while</a> or <a href="do.html" title="c/language/do"> do-while</a> loop body to be skipped.
+</p><p>Used when it is otherwise awkward to ignore the remaining portion of the loop using conditional statements.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">attr-spec-seq</span><span class="t-mark">(optional)</span> <code><b>continue</b></code> <code><b>;</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  <span class="t-spar">attr-spec-seq</span>
+</td>
+<td> -
+</td>
+<td>  <span class="t-mark-rev t-since-c23">(C23)</span>optional list of <a href="attributes.html" title="c/language/attributes">attributes</a>, applied to the <code>continue</code> statement
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The <code>continue</code> statement causes a jump, as if by <a href="goto.html" title="c/language/goto">goto</a>, to the end of the loop body (it may only appear within the loop body of <a href="for.html" title="c/language/for">for</a>, <a href="while.html" title="c/language/while">while</a>, and <a href="do.html" title="c/language/do">do-while</a> loops).
+</p><p>For <a href="while.html" title="c/language/while">while</a> loop, it acts as
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw1">while</span> <span class="br0">(</span><span class="coMULTI">/* ... */</span><span class="br0">)</span> <span class="br0">{</span>
+   <span class="co1">// ... </span>
+   <span class="kw1">continue</span><span class="sy4">;</span> <span class="co1">// acts as goto contin;</span>
+   <span class="co1">// ... </span>
+   contin<span class="sy4">:;</span>
+<span class="br0">}</span></pre></div></div>
+<p>For <a href="do.html" title="c/language/do">do-while</a> loop, it acts as:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw1">do</span> <span class="br0">{</span>
+    <span class="co1">// ... </span>
+    <span class="kw1">continue</span><span class="sy4">;</span> <span class="co1">// acts as goto contin;</span>
+    <span class="co1">// ... </span>
+    contin<span class="sy4">:;</span>
+<span class="br0">}</span> <span class="kw1">while</span> <span class="br0">(</span><span class="coMULTI">/* ... */</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>For <a href="for.html" title="c/language/for">for</a> loop, it acts as:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw1">for</span> <span class="br0">(</span><span class="coMULTI">/* ... */</span><span class="br0">)</span> <span class="br0">{</span>
+    <span class="co1">// ... </span>
+    <span class="kw1">continue</span><span class="sy4">;</span> <span class="co1">// acts as goto contin;</span>
+    <span class="co1">// ... </span>
+    contin<span class="sy4">:;</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/continue.html" title="c/keyword/continue"><tt>continue</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> <span class="nu0">10</span><span class="sy4">;</span> i<span class="sy2">++</span><span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>i <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">5</span><span class="br0">)</span> <span class="kw1">continue</span><span class="sy4">;</span>
+        <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"%d "</span>, i<span class="br0">)</span><span class="sy4">;</span>             <span class="co1">// this statement is skipped each time i != 5</span>
+    <span class="br0">}</span>
+
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> j <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> j <span class="sy1">&lt;</span> <span class="nu0">2</span><span class="sy4">;</span> j<span class="sy2">++</span><span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> k <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> k <span class="sy1">&lt;</span> <span class="nu0">5</span><span class="sy4">;</span> k<span class="sy2">++</span><span class="br0">)</span> <span class="br0">{</span> <span class="co1">// only this loop is affected by continue</span>
+            <span class="kw1">if</span> <span class="br0">(</span>k <span class="sy1">==</span> <span class="nu0">3</span><span class="br0">)</span> <span class="kw1">continue</span><span class="sy4">;</span>
+            <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"%d%d "</span>, j, k<span class="br0">)</span><span class="sy4">;</span>    <span class="co1">// this statement is skipped each time k == 3</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">5
+00 01 02 04 10 11 12 14</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 6.8.6.2 The continue statement (p: 111)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 6.8.6.2 The continue statement (p: 153)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 6.8.6.2 The continue statement (p: 138)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 3.6.6.2 The continue statement
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/language/continue.html" title="cpp/language/continue">C++ documentation</a></span> for <span class=""><span><code>continue</code> statement</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/language/continue&amp;oldid=130663</code></footer>
+</main>
+</body>
+</html>

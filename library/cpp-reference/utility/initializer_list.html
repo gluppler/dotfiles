@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::initializer_list</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>initializer_list</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p><small>(not to be confused with <a href="../language/initializer_list.html" title="cpp/language/initializer list" class="mw-redirect">member initializer list</a>)</small>
+</p>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/initializer_list.html" title="cpp/header/initializer list">&lt;initializer_list&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> initializer_list<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>An object of type <code>std::initializer_list&lt;T&gt;</code> is a lightweight proxy object that provides access to an array of objects of type <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span> (that may be allocated in read-only memory).
+</p><p>A <code>std::initializer_list</code> object is automatically constructed when:
+</p>
+<ul><li> a <a href="../language/initialization.html" title="cpp/language/initialization">brace-enclosed initializer list</a> is used to <a href="../language/list_initialization.html" title="cpp/language/list initialization">list-initialize</a> an object, where the corresponding constructor accepts an <code>std::initializer_list</code> parameter,
+</li><li> a brace-enclosed initializer list is used as the right operand of <a href="../language/operator_assignment.html" title="cpp/language/operator assignment">assignment</a> or as a <a href="../language/overload_resolution.html#Implicit_conversion_sequence_in_list-initialization" title="cpp/language/overload resolution">function call argument</a>, and the corresponding assignment operator/function accepts an <code>std::initializer_list</code> parameter,
+</li><li> a brace-enclosed initializer list is bound to <a href="../language/auto.html" title="cpp/language/auto"><tt>auto</tt></a>, including in a <a href="../language/range-for.html" title="cpp/language/range-for">ranged for loop</a>.
+</li></ul>
+<p><code>std::initializer_list</code> may be implemented as a pair of pointers or pointer and length. Copying a <code>std::initializer_list</code> does not copy the <a href="../language/list_initialization.html#List-initializing_std%3A%3Ainitializer_list" title="cpp/language/list initialization">backing array</a> of the corresponding initializer list.
+</p><p>The program is ill-formed if an explicit or partial specialization of <code>std::initializer_list</code> is declared.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Name
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <code>T</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>reference</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T<span class="sy3">&amp;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>const_reference</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T<span class="sy3">&amp;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>size_type</code>
+</td>
+<td> <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>iterator</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T<span class="sy2">*</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>const_iterator</code>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T<span class="sy2">*</span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="initializer_list/initializer_list.html" title="cpp/utility/initializer list/initializer list"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  creates an empty initializer list <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Capacity"> Capacity </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="initializer_list/size.html" title="cpp/utility/initializer list/size"> <span class="t-lines"><span>size</span></span></a></div></div>
+</td>
+<td>  returns the number of elements in the initializer list <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Iterators"> Iterators </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="initializer_list/begin.html" title="cpp/utility/initializer list/begin"> <span class="t-lines"><span>begin</span></span></a></div></div>
+</td>
+<td>  returns a pointer to the first element <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="initializer_list/end.html" title="cpp/utility/initializer list/end"> <span class="t-lines"><span>end</span></span></a></div></div>
+</td>
+<td>  returns a pointer to one past the last element <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="initializer_list/begin2.html" title="cpp/utility/initializer list/begin2"> <span class="t-lines"><span>std::begin<span class="t-dsc-small">(std::initializer_list)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  overloads <span class="t-lc"><a href="../iterator/begin.html" title="cpp/iterator/begin">std::begin</a></span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="initializer_list/end2.html" title="cpp/utility/initializer list/end2"> <span class="t-lines"><span>std::end<span class="t-dsc-small">(std::initializer_list)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  specializes <span class="t-lc"><a href="../iterator/end.html" title="cpp/iterator/end">std::end</a></span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Free_function_templates_overloaded_for_std::initializer_list"> Free function templates overloaded for <code>std::initializer_list</code> </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/rbegin.html" title="cpp/iterator/rbegin"> <span class="t-lines"><span>rbegin</span><span>crbegin</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span></span></div></div>
+</td>
+<td>  returns a reverse iterator to the beginning of a container or array <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/rend.html" title="cpp/iterator/rend"> <span class="t-lines"><span>rend</span><span>crend</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span></span></div></div>
+</td>
+<td>  returns a reverse end iterator for a container or array <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/empty.html" title="cpp/iterator/empty"> <span class="t-lines"><span>empty</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the container is empty <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/data.html" title="cpp/iterator/data"> <span class="t-lines"><span>data</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  obtains the pointer to the underlying array <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th>Feature-test macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_initializer_lists" title="cpp/feature test"><code>__cpp_initializer_lists</code></a></td>
+<td><a href="../compiler_support/11.html#cpp_initializer_lists_200806L" title="cpp/compiler support/11"><code>200806L</code></a></td>
+<td><span class="t-mark">(C++11)</span></td>
+<td><a href="../language/list_initialization.html" title="cpp/language/list initialization">List-initialization</a> and <code>std::initializer_list</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;initializer_list&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> S
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> v<span class="sy4">;</span>
+
+    S<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">initializer_list</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> l<span class="br0">)</span> <span class="sy4">:</span> v<span class="br0">(</span>l<span class="br0">)</span>
+    <span class="br0">{</span>
+         <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"constructed with a "</span> <span class="sy1">&lt;&lt;</span> l.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"-element list<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">void</span> append<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">initializer_list</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> l<span class="br0">)</span>
+    <span class="br0">{</span>
+        v.<span class="me1">insert</span><span class="br0">(</span>v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, l.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, l.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="pair.html"><span class="kw1103">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> T<span class="sy2">*</span>, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span> c_arr<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">{</span><span class="sy3">&amp;</span>v<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// copy list-initialization in return statement</span>
+                                  <span class="co1">// this is NOT a use of std::initializer_list</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw4">void</span> templated_fn<span class="br0">(</span>T<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    S<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> s <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// copy list-initialization</span>
+    s.<span class="me1">append</span><span class="br0">(</span><span class="br0">{</span><span class="nu0">6</span>, <span class="nu0">7</span>, <span class="nu0">8</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>        <span class="co1">// list-initialization in function call</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The vector now has "</span> <span class="sy1">&lt;&lt;</span> s.<span class="me1">c_arr</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">second</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" ints:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> n <span class="sy4">:</span> s.<span class="me1">v</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Range-for over brace-init-list: <span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> x <span class="sy4">:</span> <span class="br0">{</span><span class="sy2">-</span><span class="nu0">1</span>, <span class="sy2">-</span><span class="nu0">2</span>, <span class="sy2">-</span><span class="nu0">3</span><span class="br0">}</span><span class="br0">)</span> <span class="co1">// the rule for auto makes this ranged-for work</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> al <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">10</span>, <span class="nu0">11</span>, <span class="nu0">12</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// special rule for auto</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The list bound to auto has size() = "</span> <span class="sy1">&lt;&lt;</span> al.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> la <span class="sy1">=</span> al<span class="sy4">;</span> <span class="co1">// a shallow-copy of top-level proxy object</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>la.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> al.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// guaranteed: backing array is the same</span>
+
+    std<span class="sy4">::</span><span class="me2">initializer_list</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> il<span class="br0">{</span><span class="sy2">-</span><span class="nu0">3</span>, <span class="sy2">-</span><span class="nu0">2</span>, <span class="sy2">-</span><span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">[</span><span class="nu0">2</span><span class="br0">]</span> <span class="sy1">==</span> <span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// note the replacement for absent operator[]</span>
+    il <span class="sy1">=</span> al<span class="sy4">;</span> <span class="co1">// shallow-copy</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> al.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// guaranteed</span>
+
+<span class="co1">//  templated_fn({1, 2, 3}); // compiler error! "{1, 2, 3}" is not an expression,</span>
+                             <span class="co1">// it has no type, and so T cannot be deduced</span>
+    templated_fn<span class="sy1">&lt;</span>std<span class="sy4">::</span><span class="me2">initializer_list</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span><span class="br0">(</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    templated_fn<span class="sy1">&lt;</span><a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;&gt;</span><span class="br0">(</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>           <span class="co1">// also OK</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">constructed with a 5-element list
+The vector now has 8 ints:
+1 2 3 4 5 6 7 8
+Range-for over brace-init-list:
+-1 -2 -3
+The list bound to auto has size() = 3</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2129</a>
+</td>
+<td>C++11
+</td>
+<td><code>std::initializer_list</code> could have explicit<br>specializations or partial specializations
+</td>
+<td>the program is<br>ill-formed in this case
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/span.html" title="cpp/container/span"> <span class="t-lines"><span>span</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  a non-owning view over a contiguous sequence of objects <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../string/basic_string_view.html" title="cpp/string/basic string view"> <span class="t-lines"><span>basic_string_view</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  read-only string view <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2129</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/initializer_list&amp;oldid=177188</code></footer>
+</main>
+</body>
+</html>

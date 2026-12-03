@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::drop_view&lt;V&gt;::drop_view</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::drop_view&lt;V&gt;::</span>drop_view</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp">drop_view<span class="br0">(</span><span class="br0">)</span> requires <a href="../../concepts/default_initializable.html"><span class="kw2965">std::<span class="me2">default_initializable</span></span></a><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw1">explicit</span> drop_view<span class="br0">(</span> V base, <a href="../range_size_t.html"><span class="kw2910">ranges::<span class="me2">range_difference_t</span></span></a><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a <code>drop_view</code>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Default constructor. <a href="../../language/value_initialization.html" title="cpp/language/value initialization">Value-initializes</a> the underlying view <a href="../drop_view.html#Data_members" title="cpp/ranges/drop view"><code><i>base_</i></code></a> and initializes the count <a href="../drop_view.html#Data_members" title="cpp/ranges/drop view"><code><i>count_</i></code></a> to <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>. After construction, <a href="base.html" title="cpp/ranges/drop view/base"><code>base()</code></a> returns a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">V<span class="br0">(</span><span class="br0">)</span></span></span> and <a href="size.html" title="cpp/ranges/drop view/size"><code>size()</code></a> equals to the size of the underlying view.</div>
+<div class="t-li1"><span class="t-li">2)</span> Initializes the underlying view <code><i>base_</i></code> with <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>base<span class="br0">)</span></span></span> and the count <code><i>count_</i></code> with <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>. After construction, <a href="base.html" title="cpp/ranges/drop view/base"><code>base()</code></a> returns a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">base</span></span> and <a href="size.html" title="cpp/ranges/drop view/size"><code>size()</code></a> returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../size.html"><span class="kw3118">ranges::<span class="me2">size</span></span></a><span class="br0">(</span>base<span class="br0">)</span> <span class="sy2">-</span> count</span></span> if the size of <span class="t-c"><span class="mw-geshi cpp source-cpp">base</span></span> is not less than <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> otherwise.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> base
+</td>
+<td> -
+</td>
+<td> the underlying view
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> number of elements to skip
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> hi<span class="br0">{</span><span class="st0">'H'</span>, <span class="st0">'e'</span>, <span class="st0">'l'</span>, <span class="st0">'l'</span>, <span class="st0">'o'</span>, <span class="st0">','</span>,
+                            <span class="st0">' '</span>, <span class="st0">'C'</span>, <span class="st0">'+'</span>, <span class="st0">'+'</span>, <span class="st0">'2'</span>, <span class="st0">'0'</span><span class="br0">}</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><a href="../../algorithm/ranges/for_each.html"><span class="kw3007">ranges::<span class="me2">for_each</span></span></a><span class="br0">(</span>hi, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span> c<span class="br0">)</span><span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> n <span class="sy1">=</span> <a href="../../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>hi.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, std<span class="sy4">::</span><a href="../../algorithm/ranges/find.html"><span class="kw3002">ranges::<span class="me2">find</span></span></a><span class="br0">(</span>hi, <span class="st0">'C'</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> cxx <span class="sy1">=</span> std<span class="sy4">::</span><a href="../drop_view.html"><span class="kw2945">ranges::<span class="me2">drop_view</span></span></a><span class="br0">{</span>hi, n<span class="br0">}</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><a href="../../algorithm/ranges/for_each.html"><span class="kw3007">ranges::<span class="me2">for_each</span></span></a><span class="br0">(</span>cxx, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span> c<span class="br0">)</span><span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Hello, C++20
+C++20</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3714</a><br>(<a rel="nofollow" class="external text" href="#source-2">P2711R1</a>)
+</td>
+<td>C++20
+</td>
+<td>the multi-parameter constructor was not explicit
+</td>
+<td>made explicit
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3714</code></li><li id="source-2"><code>https://wg21.link/P2711R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/drop_view/drop_view&amp;oldid=173570</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: AllocatorAwareContainer (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span> <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>An <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span></strong> is a <a href="Container.html" title="cpp/named req/Container"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span></a> that holds an instance of an <a href="Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a> and uses that instance in all its member functions to allocate and deallocate memory and to construct and destroy objects in that memory (such objects may be container elements, nodes, or, for unordered containers, bucket arrays)<span class="t-rev-inl t-since-cxx23"><span>, except that <span class="t-lc"><a href="../string/basic_string.html" title="cpp/string/basic string">std::basic_string</a></span> specializations do not use the allocators for construction/destruction of their elements</span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span>.
+</p><p>The following rules apply to container construction:
+</p>
+<ul><li> Copy constructors of <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span>s obtain their instances of the allocator by calling <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>allocator_type<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">select_on_container_copy_construction</span></span></span> on the allocator of the container being copied.
+</li><li> Move constructors obtain their instances of allocators by move-constructing from the allocator belonging to the old container.
+</li><li> All other constructors take a <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> allocator_type<span class="sy3">&amp;</span></span> parameter.
+</li></ul>
+<p><span id="Replacing_allocator"></span>
+The only way to replace an allocator is copy-assignment, move-assignment, and swap:
+</p>
+<ul><li> Copy-assignment will replace the allocator only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>allocator_type<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">propagate_on_container_copy_assignment</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> Move-assignment will replace the allocator only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>allocator_type<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">propagate_on_container_move_assignment</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> Swap will replace the allocator only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>allocator_type<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">propagate_on_container_swap</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>. Specifically, it will exchange the allocator instances through an unqualified call to the non-member function swap, see <a href="Swappable.html" title="cpp/named req/Swappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Swappable</span></a>.
+</li></ul>
+<p>Note: The behavior of swapping two containers with unequal allocators if <code>propagate_on_container_swap</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> is undefined.
+</p>
+<ul><li> The accessor <code>get_allocator()</code> obtains a copy of the allocator that was used to construct the container or installed by the most recent allocator replacement operation.
+</li></ul>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>A type satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span> if it satisfies <a href="Container.html" title="cpp/named req/Container"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span></a> and, given the following types and values, the semantic and complexity requirements in the tables below are satisfied:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>X</code>
+</td>
+<td> an <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span> type
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>T</code>
+</td>
+<td> the <code>value_type</code> of <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>A</code>
+</td>
+<td> the allocator type used by <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc-hitem">
+<td> Value
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</td>
+<td> non-const lvalues of type <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span>
+</td>
+<td> an lvalue of type <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> X</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>
+</td>
+<td> an lvalue or a const rvalue of type <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">rv</span></span>
+</td>
+<td> a non-const rvalue of type <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">m</span></span>
+</td>
+<td> a value of type <code>A</code>
+</td></tr>
+
+</table>
+<h4><span class="mw-headline" id="Types">Types</span></h4>
+<table class="wikitable">
+<tr>
+<th>Name
+</th>
+<th> Type
+</th>
+<th>Requirement
+</th></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> X<span class="sy4">::</span><span class="me2">allocator_type</span></span>
+</td>
+<td><code>A</code>
+</td>
+<td><code>X::allocator_type::value_type</code> and <code>X::value_type</code> are the same.
+</td></tr></table>
+<h4><span class="mw-headline" id="Statements">Statements</span></h4>
+<table class="wikitable">
+<tr>
+<th>Statement
+</th>
+<th colspan="2">Semantics
+</th>
+<th>Complexity
+</th></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">X u<span class="sy4">;</span></span></span><br><span class="t-c"><span class="mw-geshi cpp source-cpp">X u <span class="sy1">=</span> X<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</td>
+<td>Precondition
+</td>
+<td><code>A</code> is <a href="DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a>.
+</td>
+<td rowspan="2">Constant
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> A<span class="br0">(</span><span class="br0">)</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X u<span class="br0">(</span>m<span class="br0">)</span><span class="sy4">;</span></span></span>
+</td>
+<td>Postcondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> m</span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</td>
+<td>Constant
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">X u<span class="br0">(</span>t, m<span class="br0">)</span><span class="sy4">;</span></span></span>
+</td>
+<td>Precondition
+</td>
+<td><code>T</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>X</code>.
+</td>
+<td rowspan="2">Linear
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy1">==</span> t</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> m</span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">X u<span class="br0">(</span>rv<span class="br0">)</span><span class="sy4">;</span></span></span>
+</td>
+<td>Postcondition
+</td>
+<td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">u</span></span> has the same elements as <span class="t-c"><span class="mw-geshi cpp source-cpp">rv</span></span> had before this construction.
+</li><li> The value of <span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span> is the same as the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">rv.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span> before this construction.
+</li></ul>
+</td>
+<td>Constant
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">X u<span class="br0">(</span>rv, m<span class="br0">)</span><span class="sy4">;</span></span></span>
+</td>
+<td>Precondition
+</td>
+<td><code>T</code> is <a href="MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a> into <code>X</code>.
+</td>
+<td rowspan="2">
+<ul><li> Constant if <span class="t-c"><span class="mw-geshi cpp source-cpp">m <span class="sy1">==</span> rv.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> Otherwise linear.
+</li></ul>
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">u</span></span> has the same elements, or copies of the elements, that <span class="t-c"><span class="mw-geshi cpp source-cpp">rv</span></span> had before this construction.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> m</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li></ul>
+</td></tr></table>
+<h4><span class="mw-headline" id="Expressions">Expressions</span></h4>
+<table class="wikitable">
+<tr>
+<th>Expression
+</th>
+<th> Type
+</th>
+<th colspan="2">Semantics
+</th>
+<th> Complexity
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">c.<span class="me1">get_allocator</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>A</code>
+</td>
+<td colspan="2">No direct semantic requirement.
+</td>
+<td>Constant
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">=</span> t</span></span>
+</td>
+<td rowspan="2"><code>X&amp;</code>
+</td>
+<td>Precondition
+</td>
+<td><code>T</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>X</code> and <a href="CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>.
+</td>
+<td rowspan="2">Linear
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> t</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</td></tr>
+<tr>
+<td rowspan="3"><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">=</span> rv</span></span>
+</td>
+<td rowspan="3"><code>X&amp;</code>
+</td>
+<td>Precondition
+</td>
+<td>If the allocator will <b>not</b> be replaced by move-assignment (see <a href="AllocatorAwareContainer.html#Replacing_allocator">above</a>), then <code>T</code> is <a href="MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a> into <code>X</code> and <a href="MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a>.
+</td>
+<td rowspan="3">Linear
+</td></tr>
+<tr>
+<td>Effect
+</td>
+<td>All existing elements of <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> are either move assigned to or destroyed.
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td>If <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rv</span></span> do not refer the same object, <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is equal to the value that <span class="t-c"><span class="mw-geshi cpp source-cpp">rv</span></span> had before the assignment.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">swap</span><span class="br0">(</span>b<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td>Effect
+</td>
+<td>Exchanges the contents of <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>.
+</td>
+<td>Constant
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span>s always call <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>A<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">construct</span><span class="br0">(</span>m, p, args<span class="br0">)</span></span></span> to construct an object of type <code>T</code> at <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> using <span class="t-c"><span class="mw-geshi cpp source-cpp">args</span></span>, with <span class="t-c"><span class="mw-geshi cpp source-cpp">m <span class="sy1">==</span> get_allocator<span class="br0">(</span><span class="br0">)</span></span></span>. <span class="t-rev-inl t-until-cxx20"><span>The default <code>construct</code> in <span class="t-lc"><a href="../memory/allocator.html" title="cpp/memory/allocator">std::allocator</a></span> calls <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy4">::</span><span class="me2">new</span><span class="br0">(</span><span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span>p<span class="br0">)</span> T<span class="br0">(</span>args<span class="br0">)</span></span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-lc"><a href="../memory/allocator.html" title="cpp/memory/allocator">std::allocator</a></span> has no <code>construct</code> member and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/construct_at.html"><span class="kw3227">std::<span class="me2">construct_at</span></span></a><span class="br0">(</span>p, args<span class="br0">)</span></span></span> is called when constructing elements</span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>, but specialized allocators may choose a different definition.
+</p>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>All standard library string types and containers (except <span class="t-lc"><a href="../container/array.html" title="cpp/container/array">std::array</a></span> and <span class="mw-geshi cpp source-cpp"><a href="../container/inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a></span>) are <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AllocatorAwareContainer</span>s:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../string/basic_string.html" title="cpp/string/basic string"> <span class="t-lines"><span>basic_string</span></span></a></div></div>
+</td>
+<td>  stores and manipulates sequences of characters <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/deque.html" title="cpp/container/deque"> <span class="t-lines"><span>deque</span></span></a></div></div>
+</td>
+<td>  double-ended queue <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/forward_list.html" title="cpp/container/forward list"> <span class="t-lines"><span>forward_list</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  singly-linked list <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/list.html" title="cpp/container/list"> <span class="t-lines"><span>list</span></span></a></div></div>
+</td>
+<td>  doubly-linked list <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/vector.html" title="cpp/container/vector"> <span class="t-lines"><span>vector</span></span></a></div></div>
+</td>
+<td>  dynamic contiguous array <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/map.html" title="cpp/container/map"> <span class="t-lines"><span>map</span></span></a></div></div>
+</td>
+<td>  collection of key-value pairs, sorted by keys, keys are unique <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/multimap.html" title="cpp/container/multimap"> <span class="t-lines"><span>multimap</span></span></a></div></div>
+</td>
+<td>  collection of key-value pairs, sorted by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/set.html" title="cpp/container/set"> <span class="t-lines"><span>set</span></span></a></div></div>
+</td>
+<td>  collection of unique keys, sorted by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/multiset.html" title="cpp/container/multiset"> <span class="t-lines"><span>multiset</span></span></a></div></div>
+</td>
+<td>  collection of keys, sorted by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/unordered_map.html" title="cpp/container/unordered map"> <span class="t-lines"><span>unordered_map</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  collection of key-value pairs, hashed by keys, keys are unique <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/unordered_multimap.html" title="cpp/container/unordered multimap"> <span class="t-lines"><span>unordered_multimap</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  collection of key-value pairs, hashed by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/unordered_set.html" title="cpp/container/unordered set"> <span class="t-lines"><span>unordered_set</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  collection of unique keys, hashed by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/unordered_multiset.html" title="cpp/container/unordered multiset"> <span class="t-lines"><span>unordered_multiset</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  collection of keys, hashed by keys <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2839</a>
+</td>
+<td>C++11
+</td>
+<td>self move assignment of standard containers was not allowed
+</td>
+<td>allowed but the result is unspecified
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2839</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/AllocatorAwareContainer&amp;oldid=178187</code></footer>
+</main>
+</body>
+</html>

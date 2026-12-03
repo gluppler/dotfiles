@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/base64</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/base64</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#RawStdEncoding">RawStdEncoding</a></li><li><a href="#RawURLEncoding">RawURLEncoding</a></li><li><a href="#StdEncoding">StdEncoding</a></li><li><a href="#URLEncoding">URLEncoding</a></li><li><a href="#NewDecoder">NewDecoder</a></li><li><a href="#NewEncoder">NewEncoder</a></li><li><a href="#CorruptInputError">CorruptInputError</a></li><li><a href="#CorruptInputError.Error">CorruptInputError.Error</a></li><li><a href="#Encoding">Encoding</a></li><li><a href="#NewEncoding">NewEncoding</a></li><li><a href="#Encoding.AppendDecode">Encoding.AppendDecode</a></li><li><a href="#Encoding.AppendEncode">Encoding.AppendEncode</a></li><li><a href="#Encoding.Decode">Encoding.Decode</a></li><li><a href="#Encoding.DecodeString">Encoding.DecodeString</a></li><li><a href="#Encoding.DecodedLen">Encoding.DecodedLen</a></li><li><a href="#Encoding.Encode">Encoding.Encode</a></li><li><a href="#Encoding.EncodeToString">Encoding.EncodeToString</a></li><li><a href="#Encoding.EncodedLen">Encoding.EncodedLen</a></li><li><a href="#Encoding.Strict">Encoding.Strict</a></li><li><a href="#Encoding.WithPadding">Encoding.WithPadding</a></li></ul></details><pre>package base64 // import &quot;encoding/base64&quot;
+
+Package base64 implements base64 encoding as specified by RFC 4648.
+
+CONSTANTS
+
+const (
+	StdPadding rune = &#x27;=&#x27; // Standard padding character
+	NoPadding  rune = -1  // No padding
+)
+
+VARIABLES
+
+<span id="RawStdEncoding">var RawStdEncoding = StdEncoding.WithPadding(NoPadding)</span>
+    RawStdEncoding is the standard raw, unpadded base64 encoding, as defined
+    in RFC 4648 section 3.2. This is the same as StdEncoding but omits padding
+    characters.
+
+<span id="RawURLEncoding">var RawURLEncoding = URLEncoding.WithPadding(NoPadding)</span>
+    RawURLEncoding is the unpadded alternate base64 encoding defined in RFC
+    4648. It is typically used in URLs and file names. This is the same as
+    URLEncoding but omits padding characters.
+
+<span id="StdEncoding">var StdEncoding = NewEncoding(&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/&quot;)</span>
+    StdEncoding is the standard base64 encoding, as defined in RFC 4648.
+
+<span id="URLEncoding">var URLEncoding = NewEncoding(&quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_&quot;)</span>
+    URLEncoding is the alternate base64 encoding defined in RFC 4648. It is
+    typically used in URLs and file names.
+
+
+FUNCTIONS
+
+<span id="NewDecoder">func NewDecoder(enc *Encoding, r io.Reader) io.Reader</span>
+    NewDecoder constructs a new base64 stream decoder.
+
+<span id="NewEncoder">func NewEncoder(enc *Encoding, w io.Writer) io.WriteCloser</span>
+    NewEncoder returns a new base64 stream encoder. Data written to the returned
+    writer will be encoded using enc and then written to w. Base64 encodings
+    operate in 4-byte blocks; when finished writing, the caller must Close the
+    returned encoder to flush any partially written blocks.
+
+
+TYPES
+
+<span id="CorruptInputError">type CorruptInputError int64</span>
+
+<span id="CorruptInputError.Error">func (e CorruptInputError) Error() string</span>
+
+<span id="Encoding">type Encoding struct {</span>
+	// Has unexported fields.
+}
+    An Encoding is a radix 64 encoding/decoding scheme, defined by a
+    64-character alphabet. The most common encoding is the &quot;base64&quot; encoding
+    defined in RFC 4648 and used in MIME (RFC 2045) and PEM (RFC 1421). RFC 4648
+    also defines an alternate encoding, which is the standard encoding with -
+    and _ substituted for + and /.
+
+<span id="NewEncoding">func NewEncoding(encoder string) *Encoding</span>
+    NewEncoding returns a new padded Encoding defined by the given alphabet,
+    which must be a 64-byte string that contains unique byte values and does
+    not contain the padding character or CR / LF (&#x27;\r&#x27;, &#x27;\n&#x27;). The alphabet
+    is treated as a sequence of byte values without any special treatment for
+    multi-byte UTF-8. The resulting Encoding uses the default padding character
+    (&#x27;=&#x27;), which may be changed or disabled via Encoding.WithPadding.
+
+<span id="Encoding.AppendDecode">func (enc *Encoding) AppendDecode(dst, src []byte) ([]byte, error)</span>
+    AppendDecode appends the base64 decoded src to dst and returns the extended
+    buffer. If the input is malformed, it returns the partially decoded src and
+    an error. New line characters (\r and \n) are ignored.
+
+<span id="Encoding.AppendEncode">func (enc *Encoding) AppendEncode(dst, src []byte) []byte</span>
+    AppendEncode appends the base64 encoded src to dst and returns the extended
+    buffer.
+
+<span id="Encoding.Decode">func (enc *Encoding) Decode(dst, src []byte) (n int, err error)</span>
+    Decode decodes src using the encoding enc. It writes at most
+    Encoding.DecodedLen(len(src)) bytes to dst and returns the number of bytes
+    written. The caller must ensure that dst is large enough to hold all the
+    decoded data. If src contains invalid base64 data, it will return the number
+    of bytes successfully written and CorruptInputError. New line characters (\r
+    and \n) are ignored.
+
+<span id="Encoding.DecodeString">func (enc *Encoding) DecodeString(s string) ([]byte, error)</span>
+    DecodeString returns the bytes represented by the base64 string s.
+    If the input is malformed, it returns the partially decoded data and
+    CorruptInputError. New line characters (\r and \n) are ignored.
+
+<span id="Encoding.DecodedLen">func (enc *Encoding) DecodedLen(n int) int</span>
+    DecodedLen returns the maximum length in bytes of the decoded data
+    corresponding to n bytes of base64-encoded data.
+
+<span id="Encoding.Encode">func (enc *Encoding) Encode(dst, src []byte)</span>
+    Encode encodes src using the encoding enc, writing
+    Encoding.EncodedLen(len(src)) bytes to dst.
+
+    The encoding pads the output to a multiple of 4 bytes, so Encode is
+    not appropriate for use on individual blocks of a large data stream.
+    Use NewEncoder instead.
+
+<span id="Encoding.EncodeToString">func (enc *Encoding) EncodeToString(src []byte) string</span>
+    EncodeToString returns the base64 encoding of src.
+
+<span id="Encoding.EncodedLen">func (enc *Encoding) EncodedLen(n int) int</span>
+    EncodedLen returns the length in bytes of the base64 encoding of an input
+    buffer of length n.
+
+<span id="Encoding.Strict">func (enc Encoding) Strict() *Encoding</span>
+    Strict creates a new encoding identical to enc except with strict decoding
+    enabled. In this mode, the decoder requires that trailing padding bits are
+    zero, as described in RFC 4648 section 3.5.
+
+    Note that the input is still malleable, as new line characters (CR and LF)
+    are still ignored.
+
+<span id="Encoding.WithPadding">func (enc Encoding) WithPadding(padding rune) *Encoding</span>
+    WithPadding creates a new encoding identical to enc except with a specified
+    padding character, or NoPadding to disable padding. The padding character
+    must not be &#x27;\r&#x27; or &#x27;\n&#x27;, must not be contained in the encoding&#x27;s alphabet,
+    must not be negative, and must be a rune equal or below &#x27;\xff&#x27;. Padding
+    characters above &#x27;\x7f&#x27; are encoded as their exact byte value rather than
+    using the UTF-8 representation of the codepoint.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

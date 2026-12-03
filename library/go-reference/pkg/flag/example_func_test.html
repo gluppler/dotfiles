@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>flag · example_func_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>flag · example_func_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2020 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package flag_test
+
+import (
+	&quot;errors&quot;
+	&quot;flag&quot;
+	&quot;fmt&quot;
+	&quot;net&quot;
+	&quot;os&quot;
+)
+
+func ExampleFunc() {
+	fs := flag.NewFlagSet(&quot;ExampleFunc&quot;, flag.ContinueOnError)
+	fs.SetOutput(os.Stdout)
+	var ip net.IP
+	fs.Func(&quot;ip&quot;, &quot;`IP address` to parse&quot;, func(s string) error {
+		ip = net.ParseIP(s)
+		if ip == nil {
+			return errors.New(&quot;could not parse IP&quot;)
+		}
+		return nil
+	})
+	fs.Parse([]string{&quot;-ip&quot;, &quot;127.0.0.1&quot;})
+	fmt.Printf(&quot;{ip: %v, loopback: %t}\n\n&quot;, ip, ip.IsLoopback())
+
+	// 256 is not a valid IPv4 component
+	fs.Parse([]string{&quot;-ip&quot;, &quot;256.0.0.1&quot;})
+	fmt.Printf(&quot;{ip: %v, loopback: %t}\n\n&quot;, ip, ip.IsLoopback())
+
+	// Output:
+	// {ip: 127.0.0.1, loopback: true}
+	//
+	// invalid value &quot;256.0.0.1&quot; for flag -ip: could not parse IP
+	// Usage of ExampleFunc:
+	//   -ip IP address
+	//     	IP address to parse
+	// {ip: &lt;nil&gt;, loopback: false}
+}
+
+func ExampleBoolFunc() {
+	fs := flag.NewFlagSet(&quot;ExampleBoolFunc&quot;, flag.ContinueOnError)
+	fs.SetOutput(os.Stdout)
+
+	fs.BoolFunc(&quot;log&quot;, &quot;logs a dummy message&quot;, func(s string) error {
+		fmt.Println(&quot;dummy message:&quot;, s)
+		return nil
+	})
+	fs.Parse([]string{&quot;-log&quot;})
+	fs.Parse([]string{&quot;-log=0&quot;})
+
+	// Output:
+	// dummy message: true
+	// dummy message: 0
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

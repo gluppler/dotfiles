@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::optional</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::</span>optional</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/experimental/optional.html" title="cpp/header/experimental/optional">&lt;experimental/optional&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> optional<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class template <code>std::experimental::optional</code> manages an <i>optional</i> contained value, i.e. a value that may or may not be present.
+</p><p>A common use case for <code>optional</code> is the return value of a function that may fail. As opposed to other approaches, such as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/pair.html"><span class="kw1104">std::<span class="me2">pair</span></span></a><span class="sy1">&lt;</span>T,<span class="kw4">bool</span><span class="sy1">&gt;</span></span></span>, <code>optional</code> handles expensive to construct objects well and is more readable, as the intent is expressed explicitly.
+</p><p>Any instance of <code>optional&lt;T&gt;</code> at any given point in time either <i>contains a value</i> or <i>does not contain a value</i>.
+</p><p>If an <code>optional&lt;T&gt;</code> <i>contains a value</i>, the value is guaranteed to be allocated as part of the <code>optional</code> object footprint, i.e. no dynamic memory allocation ever takes place. Thus, an <code>optional</code> object models an object, not a pointer, even though the <span class="t-lc"><a href="optional/operator_star_.html" title="cpp/experimental/optional/operator*">operator*()</a></span> and <span class="t-lc"><a href="optional/operator_star_.html" title="cpp/experimental/optional/operator*">operator-&gt;()</a></span> are defined.
+</p><p>When an object of type optional&lt;T&gt; is <a href="../language/implicit_cast.html" title="cpp/language/implicit cast" class="mw-redirect">contextually converted to bool</a>, the conversion returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the object <i>contains a value</i> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if it <i>does not contain a value</i>.
+</p><p>The <code>optional</code> object <i>contains a value</i> in the following conditions:
+</p>
+<ul><li> The object is initialized with a value of type <code>T</code>.
+</li><li> The object is assigned from another <code>optional</code> that <i>contains a value</i>.
+</li></ul>
+<p>The object <i>does not contain a value</i> in the following conditions:
+</p>
+<ul><li> The object is default-initialized.
+</li><li> The object is initialized with a value of <span class="t-lc">std::experimental::nullopt_t</span> or an  <code>optional</code> object that <i>does not contain a value</i>.
+</li><li> The object is assigned from a value of <span class="t-lc">std::experimental::nullopt_t</span> or from an <code>optional</code> that <i>does not contain a value</i>.
+</li></ul>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> T
+</td>
+<td> -
+</td>
+<td> the type of the value to manage initialization state for. The type must meet the requirements of <a href="../named_req/Destructible.html" title="cpp/named req/Destructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Destructible</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <code>T</code>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="optional/optional.html" title="cpp/experimental/optional/optional"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs the optional object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="optional/~optional.html" title="cpp/experimental/optional/~optional"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys the contained value, if there is one <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/operator=.html" title="cpp/experimental/optional/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  assigns contents <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Observers"> Observers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/operator_star_.html" title="cpp/experimental/optional/operator*"> <span class="t-lines"><span>operator-&gt;</span><span>operator*</span></span></a></div></div>
+</td>
+<td>  accesses the contained value <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/operator_bool.html" title="cpp/experimental/optional/operator bool"> <span class="t-lines"><span>operator bool</span></span></a></div></div>
+</td>
+<td>  checks whether the object contains a value <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/value.html" title="cpp/experimental/optional/value"> <span class="t-lines"><span>value</span></span></a></div></div>
+</td>
+<td>  returns the contained value <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/value_or.html" title="cpp/experimental/optional/value or"> <span class="t-lines"><span>value_or</span></span></a></div></div>
+</td>
+<td>  returns the contained value if available, another value otherwise <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Modifiers"> Modifiers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/swap.html" title="cpp/experimental/optional/swap"> <span class="t-lines"><span>swap</span></span></a></div></div>
+</td>
+<td>  exchanges the contents <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/emplace.html" title="cpp/experimental/optional/emplace"> <span class="t-lines"><span>emplace</span></span></a></div></div>
+</td>
+<td>  constructs the contained value in-place <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Member_objects">Member objects</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member name
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>val</code> <span class="t-mark">(private)</span>
+</td>
+<td> pointer to the contained value (which points at a data member of the same object), the name is for exposition only
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/operator_cmp.html" title="cpp/experimental/optional/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator!=</span><span>operator&lt;</span><span>operator&lt;=</span><span>operator&gt;</span><span>operator&gt;=</span></span></a></div></div>
+</td>
+<td>  compares <code>optional</code> objects <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/make_optional.html" title="cpp/experimental/optional/make optional"> <span class="t-lines"><span>make_optional</span></span></a></div></div>
+</td>
+<td>  creates an <code>optional</code> object <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/swap2.html" title="cpp/experimental/optional/swap2"> <span class="t-lines"><span>std::swap<span class="t-dsc-small">(std::experimental::optional)</span></span></span></a></div></div>
+</td>
+<td>  specializes the <span class="t-lc"><a href="../utility/swap.html" title="cpp/algorithm/swap">std::swap</a></span> algorithm <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Helper_classes">Helper classes</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/hash.html" title="cpp/experimental/optional/hash"> <span class="t-lines"><span>std::hash<span class="t-dsc-small">&lt;std::experimental::optional&gt;</span></span></span></a></div></div>
+</td>
+<td>  specializes the <span class="t-lc"><a href="../utility/hash.html" title="cpp/utility/hash">std::hash</a></span> algorithm <br> <span class="t-mark">(class template specialization)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/nullopt_t.html" title="cpp/experimental/optional/nullopt t"> <span class="t-lines"><span>nullopt_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span></span></span></div></div>
+</td>
+<td>  indicator of optional type with uninitialized state <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/in_place_t.html" title="cpp/experimental/optional/in place t"> <span class="t-lines"><span>in_place_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span></span></span></div></div>
+</td>
+<td>  disambiguation tag type for in-place construction of optional types <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/bad_optional_access.html" title="cpp/experimental/optional/bad optional access"> <span class="t-lines"><span>bad_optional_access</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span></span></span></div></div>
+</td>
+<td>  exception indicating checked access to an optional that doesn't contain a value <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Helper_objects">Helper objects</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/nullopt.html" title="cpp/experimental/optional/nullopt"> <span class="t-lines"><span>nullopt</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span></span></span></div></div>
+</td>
+<td>  an object of type <code>nullopt_t</code> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="optional/in_place.html" title="cpp/experimental/optional/in place"> <span class="t-lines"><span>in_place</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-libfund-ts t-mark-ts">(library fundamentals TS)</span></span></span></div></div>
+</td>
+<td>  an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="optional/in_place_t.html"><span class="kw2803">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">in_place_t</span></span></a></span></span> <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/optional&amp;oldid=164198</code></footer>
+</main>
+</body>
+</html>

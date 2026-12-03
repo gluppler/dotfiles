@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>path/filepath · example_unix_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>path/filepath · example_unix_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2013 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build !windows &amp;&amp; !plan9
+
+package filepath_test
+
+import (
+	&quot;fmt&quot;
+	&quot;path/filepath&quot;
+)
+
+func ExampleSplitList() {
+	fmt.Println(&quot;On Unix:&quot;, filepath.SplitList(&quot;/a/b/c:/usr/bin&quot;))
+	// Output:
+	// On Unix: [/a/b/c /usr/bin]
+}
+
+func ExampleRel() {
+	paths := []string{
+		&quot;/a/b/c&quot;,
+		&quot;/b/c&quot;,
+		&quot;./b/c&quot;,
+	}
+	base := &quot;/a&quot;
+
+	fmt.Println(&quot;On Unix:&quot;)
+	for _, p := range paths {
+		rel, err := filepath.Rel(base, p)
+		fmt.Printf(&quot;%q: %q %v\n&quot;, p, rel, err)
+	}
+
+	// Output:
+	// On Unix:
+	// &quot;/a/b/c&quot;: &quot;b/c&quot; &lt;nil&gt;
+	// &quot;/b/c&quot;: &quot;../b/c&quot; &lt;nil&gt;
+	// &quot;./b/c&quot;: &quot;&quot; Rel: can&#x27;t make ./b/c relative to /a
+}
+
+func ExampleSplit() {
+	paths := []string{
+		&quot;/home/arnie/amelia.jpg&quot;,
+		&quot;/mnt/photos/&quot;,
+		&quot;rabbit.jpg&quot;,
+		&quot;/usr/local//go&quot;,
+	}
+	fmt.Println(&quot;On Unix:&quot;)
+	for _, p := range paths {
+		dir, file := filepath.Split(p)
+		fmt.Printf(&quot;input: %q\n\tdir: %q\n\tfile: %q\n&quot;, p, dir, file)
+	}
+	// Output:
+	// On Unix:
+	// input: &quot;/home/arnie/amelia.jpg&quot;
+	// 	dir: &quot;/home/arnie/&quot;
+	// 	file: &quot;amelia.jpg&quot;
+	// input: &quot;/mnt/photos/&quot;
+	// 	dir: &quot;/mnt/photos/&quot;
+	// 	file: &quot;&quot;
+	// input: &quot;rabbit.jpg&quot;
+	// 	dir: &quot;&quot;
+	// 	file: &quot;rabbit.jpg&quot;
+	// input: &quot;/usr/local//go&quot;
+	// 	dir: &quot;/usr/local//&quot;
+	// 	file: &quot;go&quot;
+}
+
+func ExampleJoin() {
+	fmt.Println(&quot;On Unix:&quot;)
+	fmt.Println(filepath.Join(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;))
+	fmt.Println(filepath.Join(&quot;a&quot;, &quot;b/c&quot;))
+	fmt.Println(filepath.Join(&quot;a/b&quot;, &quot;c&quot;))
+	fmt.Println(filepath.Join(&quot;a/b&quot;, &quot;/c&quot;))
+
+	fmt.Println(filepath.Join(&quot;a/b&quot;, &quot;../../../xyz&quot;))
+
+	// Output:
+	// On Unix:
+	// a/b/c
+	// a/b/c
+	// a/b/c
+	// a/b/c
+	// ../xyz
+}
+
+func ExampleMatch() {
+	fmt.Println(&quot;On Unix:&quot;)
+	fmt.Println(filepath.Match(&quot;/home/catch/*&quot;, &quot;/home/catch/foo&quot;))
+	fmt.Println(filepath.Match(&quot;/home/catch/*&quot;, &quot;/home/catch/foo/bar&quot;))
+	fmt.Println(filepath.Match(&quot;/home/?opher&quot;, &quot;/home/gopher&quot;))
+	fmt.Println(filepath.Match(&quot;/home/\\*&quot;, &quot;/home/*&quot;))
+
+	// Output:
+	// On Unix:
+	// true &lt;nil&gt;
+	// false &lt;nil&gt;
+	// true &lt;nil&gt;
+	// true &lt;nil&gt;
+}
+
+func ExampleBase() {
+	fmt.Println(&quot;On Unix:&quot;)
+	fmt.Println(filepath.Base(&quot;/foo/bar/baz.js&quot;))
+	fmt.Println(filepath.Base(&quot;/foo/bar/baz&quot;))
+	fmt.Println(filepath.Base(&quot;/foo/bar/baz/&quot;))
+	fmt.Println(filepath.Base(&quot;dev.txt&quot;))
+	fmt.Println(filepath.Base(&quot;../todo.txt&quot;))
+	fmt.Println(filepath.Base(&quot;..&quot;))
+	fmt.Println(filepath.Base(&quot;.&quot;))
+	fmt.Println(filepath.Base(&quot;/&quot;))
+	fmt.Println(filepath.Base(&quot;&quot;))
+
+	// Output:
+	// On Unix:
+	// baz.js
+	// baz
+	// baz
+	// dev.txt
+	// todo.txt
+	// ..
+	// .
+	// /
+	// .
+}
+
+func ExampleDir() {
+	fmt.Println(&quot;On Unix:&quot;)
+	fmt.Println(filepath.Dir(&quot;/foo/bar/baz.js&quot;))
+	fmt.Println(filepath.Dir(&quot;/foo/bar/baz&quot;))
+	fmt.Println(filepath.Dir(&quot;/foo/bar/baz/&quot;))
+	fmt.Println(filepath.Dir(&quot;/dirty//path///&quot;))
+	fmt.Println(filepath.Dir(&quot;dev.txt&quot;))
+	fmt.Println(filepath.Dir(&quot;../todo.txt&quot;))
+	fmt.Println(filepath.Dir(&quot;..&quot;))
+	fmt.Println(filepath.Dir(&quot;.&quot;))
+	fmt.Println(filepath.Dir(&quot;/&quot;))
+	fmt.Println(filepath.Dir(&quot;&quot;))
+
+	// Output:
+	// On Unix:
+	// /foo/bar
+	// /foo/bar
+	// /foo/bar/baz
+	// /dirty/path
+	// .
+	// ..
+	// .
+	// .
+	// /
+	// .
+}
+
+func ExampleIsAbs() {
+	fmt.Println(&quot;On Unix:&quot;)
+	fmt.Println(filepath.IsAbs(&quot;/home/gopher&quot;))
+	fmt.Println(filepath.IsAbs(&quot;.bashrc&quot;))
+	fmt.Println(filepath.IsAbs(&quot;..&quot;))
+	fmt.Println(filepath.IsAbs(&quot;.&quot;))
+	fmt.Println(filepath.IsAbs(&quot;/&quot;))
+	fmt.Println(filepath.IsAbs(&quot;&quot;))
+
+	// Output:
+	// On Unix:
+	// true
+	// false
+	// false
+	// false
+	// true
+	// false
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

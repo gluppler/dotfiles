@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: LegacyRandomAccessIterator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span></strong> is a <a href="BidirectionalIterator.html" title="cpp/named req/BidirectionalIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></a> that can be moved to point to any element in constant time.
+</p><p>If a <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span></strong> <span class="t-c"><span class="mw-geshi cpp source-cpp">it</span></span> originates from a <a href="Container.html" title="cpp/named req/Container"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span></a>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">it</span></span>'s <code>value_type</code> is the same as the container's, so dereferencing (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>it</span></span>) obtains the container's <code>value_type</code>.
+</p><p>A pointer to an element of an array satisfies all requirements of <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span>.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type <code>It</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span> if
+</p>
+<ul><li> The type <code>It</code> satisfies <a href="BidirectionalIterator.html" title="cpp/named req/BidirectionalIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></a>
+</li></ul>
+<p>And, given
+</p>
+<ul><li> <code>value_type</code>, the type denoted by <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span>
+</li><li> <code>difference_type</code>, the type denoted by <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span></span>
+</li><li> <code>reference</code>, the type denoted by <span class="mw-geshi cpp source-cpp"><a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">reference</span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>, objects of type <code>It</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> It</span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>, an lvalue of type <code>It</code>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>, an integer of type <code>difference_type</code>
+</li></ul>
+<p>The following expressions must be valid and have their specified effects:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Expression</th>
+<th>Return type</th>
+<th>Operational semantics</th>
+<th>Notes
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">r <span class="sy2">+</span><span class="sy1">=</span> n</span></span>
+</td>
+<td><code>It&amp;</code>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">difference_type m <span class="sy1">=</span> n<span class="sy4">;</span><br>
+<p><span class="kw1">if</span> <span class="br0">(</span>m <span class="sy1">&gt;=</span> <span class="nu0">0</span><span class="br0">)</span> <span class="kw1">while</span> <span class="br0">(</span>m<span class="sy2">--</span><span class="br0">)</span> <span class="sy2">++</span>r<span class="sy4">;</span><br>
+<span class="kw1">else</span> <span class="kw1">while</span> <span class="br0">(</span>m<span class="sy2">++</span><span class="br0">)</span> <span class="sy2">--</span>r<span class="sy4">;</span><br>
+<span class="kw1">return</span> r<span class="sy4">;</span></p></span></span>
+
+</td>
+<td>
+<ul><li><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> can be both positive or negative
+</li><li>The complexity is constant (that is, the implementation cannot actually execute the while loop shown in operational semantics)
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy2">+</span> n</span></span>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">n <span class="sy2">+</span> a</span></span>
+</p>
+</td>
+<td><code>It</code>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">It temp <span class="sy1">=</span> a<span class="sy4">;</span><br>
+<p><span class="kw1">return</span> temp <span class="sy2">+</span><span class="sy1">=</span> n<span class="sy4">;</span></p></span></span>
+
+</td>
+<td>
+<ul><li><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> can be both positive or negative
+</li><li><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy2">+</span> n <span class="sy1">==</span> n <span class="sy2">+</span> a</span></span>
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">r <span class="sy2">-</span><span class="sy1">=</span> n</span></span></td>
+<td><code>It&amp;</code></td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> r <span class="sy2">+</span><span class="sy1">=</span> <span class="sy2">-</span>n<span class="sy4">;</span></span></span>
+</td>
+<td>The absolute value of <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> must be within the range of representable values of <code>difference_type</code>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy2">-</span> n</span></span></td>
+<td><code>It</code></td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">It temp <span class="sy1">=</span> i<span class="sy4">;</span><br>
+<span class="kw1">return</span> temp <span class="sy2">-</span><span class="sy1">=</span> n<span class="sy4">;</span></span></span></td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy2">-</span> a</span></span></td>
+<td><code>difference_type</code></td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> n<span class="sy4">;</span></span></span><br>(see the precondition)</td>
+<td>
+<p>Precondition:
+</p>
+<ul><li> there exists a value <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> of type <code>difference_type</code> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy2">+</span> n <span class="sy1">==</span> b</span></span>
+</li></ul>
+<p>Postcondition:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">==</span> a <span class="sy2">+</span> <span class="br0">(</span>b <span class="sy2">-</span> a<span class="br0">)</span></span></span>.
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">i<span class="br0">[</span>n<span class="br0">]</span></span></span></td>
+<td>convertible to <code>reference</code></td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><span class="br0">(</span>i <span class="sy2">+</span> n<span class="br0">)</span></span></span></td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span>
+</td>
+<td><table class="t-rev-begin t-rev-begin-noborder">
+<tr class="t-rev t-until-cxx20"><td>
+<p>meets <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>models <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+</td>
+<td>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> b <span class="sy2">-</span> a <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="sy4">;</span></span></span>
+</td>
+<td>Precondition:
+<ul><li> same as of <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy2">-</span> a</span></span>
+</li></ul>
+<p>Strict total ordering relation:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>a <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span>
+</li><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span> then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>b <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span>
+</li><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">&lt;</span> c</span></span> then <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> c</span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">&lt;</span> a</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span><br> (exactly one of the expressions is true)
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&gt;</span> b</span></span>
+</td>
+<td><table class="t-rev-begin t-rev-begin-noborder">
+<tr class="t-rev t-until-cxx20"><td>
+<p>meets <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>models <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">&lt;</span> a</span></span>
+</td>
+<td>Total ordering relation opposite to <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&gt;=</span> b</span></span>
+</td>
+<td><table class="t-rev-begin t-rev-begin-noborder">
+<tr class="t-rev t-until-cxx20"><td>
+<p>meets <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>models <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>a <span class="sy1">&lt;</span> b<span class="br0">)</span></span></span>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;=</span> b</span></span>
+</td>
+<td><table class="t-rev-begin t-rev-begin-noborder">
+<tr class="t-rev t-until-cxx20"><td>
+<p>meets <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>models <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>a <span class="sy1">&gt;</span> b<span class="br0">)</span></span></span>
+</td>
+<td>
+</td></tr></table>
+<p>The above rules imply that <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span> also implements <a href="LessThanComparable.html" title="cpp/named req/LessThanComparable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LessThanComparable</span></a>.
+</p><p>A <i>mutable</i> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span> is a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span> that additionally satisfies the <a href="OutputIterator.html" title="cpp/named req/OutputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyOutputIterator</span></a> requirements.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<h3> <span class="mw-headline" id="Concept">Concept</span></h3>
+<p>For the definition of <span class="t-lc"><a href="../iterator/iterator_traits.html" title="cpp/iterator/iterator traits">std::iterator_traits</a></span>, the following exposition-only concept is defined.
+</p>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> I<span class="sy1">&gt;</span><br>
+<p>concept __LegacyRandomAccessIterator <span class="sy1">=</span><br>
+    __LegacyBidirectionalIterator<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <a href="../concepts/totally_ordered.html"><span class="kw2970">std::<span class="me2">totally_ordered</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+        requires<span class="br0">(</span>I i, <span class="kw1">typename</span> <a href="../iterator/incrementable_traits.html"><span class="kw2888">std::<span class="me2">incrementable_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span> n<span class="br0">)</span><br>
+        <span class="br0">{</span><br>
+            <span class="br0">{</span> i <span class="sy2">+</span><span class="sy1">=</span> n <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>I<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+            <span class="br0">{</span> i <span class="sy2">-</span><span class="sy1">=</span> n <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>I<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+            <span class="br0">{</span> i <span class="sy2">+</span>  n <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">;</span><br>
+            <span class="br0">{</span> n <span class="sy2">+</span>  i <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">;</span><br>
+            <span class="br0">{</span> i <span class="sy2">-</span>  n <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">;</span><br>
+            <span class="br0">{</span> i <span class="sy2">-</span>  i <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>n<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+            <span class="br0">{</span>  i<span class="br0">[</span>n<span class="br0">]</span>  <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/convertible_to.html"><span class="kw2953">std::<span class="me2">convertible_to</span></span></a><span class="sy1">&lt;</span><a href="../iterator/iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="sy4">;</span><br>
+</p>
+        <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>where the exposition-only concept <code>__LegacyBidirectionalIterator</code> is described in <a href="BidirectionalIterator.html#Concept" title="cpp/named req/BidirectionalIterator">LegacyBidirectionalIterator</a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 299</a><br>(<a rel="nofollow" class="external text" href="#source-2">N3066</a>)
+</td>
+<td>C++98
+</td>
+<td>the return type of <span class="t-c"><span class="mw-geshi cpp source-cpp">a<span class="br0">[</span>n<span class="br0">]</span></span></span> was required<br>to be convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> value_type<span class="sy3">&amp;</span></span>
+</td>
+<td>the return type is required to<br>be convertible to <code>reference</code>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 448</a>
+</td>
+<td>C++98
+</td>
+<td>the return type of <span class="t-c"><span class="mw-geshi cpp source-cpp">a<span class="br0">[</span>n<span class="br0">]</span></span></span> was required<br>to be convertible to <code>value_type</code>
+</td>
+<td>the return type is required to be<br>convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> value_type<span class="sy3">&amp;</span></span><sup id="cite_ref-1" class="reference"><a href="RandomAccessIterator.html#cite_note-1">[1]</a></sup>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 1079</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy2">-</span> a</span></span> was defined using <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span>,<br>resulted in circular definition
+</td>
+<td>removed <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span> from the definition
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">LWG 2114</a><br>(<a rel="nofollow" class="external text" href="#source-6">P2167R3</a>)
+</td>
+<td>C++98
+</td>
+<td>convertibility to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> was too weak to reflect the expectation of implementations
+</td>
+<td>requirements strengthened
+</td></tr></table>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="RandomAccessIterator.html#cite_ref-1">↑</a></span> <span class="reference-text"><a rel="nofollow" class="external text" href="#source-1">LWG issue 299</a> was reopened after this resolution.</span>
+</li>
+</ol>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/random_access_iterator.html" title="cpp/iterator/random access iterator"> <span class="t-lines"><span>random_access_iterator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a <a href="../iterator/bidirectional_iterator.html" title="cpp/iterator/bidirectional iterator"><code>bidirectional_iterator</code></a> is a random-access iterator, supporting advancement in constant time and subscripting <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <a href="../iterator.html" title="cpp/iterator"><b>Iterator library</b></a>
+</td>
+<td>  provides definitions for iterators, iterator traits, adaptors, and utility functions
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue299</code></li><li id="source-2"><code>https://wg21.link/N3066</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue448</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue1079</code></li><li id="source-5"><code>https://cplusplus.github.io/LWG/issue2114</code></li><li id="source-6"><code>https://wg21.link/P2167R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/RandomAccessIterator&amp;oldid=175935</code></footer>
+</main>
+</body>
+</html>

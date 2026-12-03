@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strstreambuf::str</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::strstreambuf::</span>str</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">char</span><span class="sy2">*</span> str<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark">(deprecated in C++98)</span> <br><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Calls <span class="t-lc"><a href="freeze.html" title="cpp/io/strstreambuf/freeze">freeze()</a></span>, then returns a copy of start pointer of the get area, <span class="t-lc"><a href="../basic_streambuf/gptr.html" title="cpp/io/basic streambuf/gptr">std::streambuf::eback()</a></span>.
+</p><p>The start of the get area, for all writeable <code>std::strstreambuf</code> objects constructed through the interface provided by <span class="t-lc"><a href="../strstream.html" title="cpp/io/strstream">std::strstream</a></span>, is also the start of the put area.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A copy of <span class="t-lc"><a href="../basic_streambuf/gptr.html" title="cpp/io/basic streambuf/gptr">eback()</a></span>, which may be a null pointer.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function is typically called through the <span class="t-lc"><a href="../strstream.html" title="cpp/io/strstream">std::strstream</a></span> interface.
+</p><p>The call to <span class="t-lc"><a href="freeze.html" title="cpp/io/strstreambuf/freeze">freeze()</a></span> guarantees that the returned pointer remains valid until the next explicit call to <span class="t-c"><span class="t-lc"><a href="freeze.html" title="cpp/io/strstreambuf/freeze">freeze</a></span><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span></span></span>: otherwise (on a dynamic buffer) any output operation could trigger buffer reallocation which would invalidate the pointer. It also causes a memory leak in the destructor of <code>std::strstreambuf</code>, unless <span class="t-c"><span class="mw-geshi cpp source-cpp">freeze<span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span></span></span> is called before the buffer (or, more commonly, the <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../strstream.html"><span class="kw1772">std::<span class="me2">strstream</span></span></a></span></span> that manages it) is destroyed.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;strstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../strstream.html"><span class="kw1772">std::<span class="me2">strstream</span></span></a> dyn<span class="sy4">;</span> <span class="co1">// dynamically-allocated read/write buffer</span>
+    dyn <span class="sy1">&lt;&lt;</span> <span class="st0">"Test: "</span> <span class="sy1">&lt;&lt;</span> <span class="nu16">1.23</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/ends.html"><span class="kw1806">std::<span class="me2">ends</span></span></a><span class="sy4">;</span>
+    <a href="../strstreambuf.html"><span class="kw1769">std::<span class="me2">strstreambuf</span></span></a><span class="sy2">*</span> buf <span class="sy1">=</span> dyn.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"R/W buffer holds ["</span> <span class="sy1">&lt;&lt;</span> buf<span class="sy2">-</span><span class="sy1">&gt;</span>str<span class="br0">(</span><span class="br0">)</span> <span class="co1">// or dyn.str()</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    dyn.<span class="me1">freeze</span><span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// after calling .str() on a dynamic strstream</span>
+
+    <span class="kw4">char</span> arr<span class="br0">[</span><span class="nu0">10</span><span class="br0">]</span><span class="sy4">;</span>
+    <a href="../ostrstream.html"><span class="kw1771">std::<span class="me2">ostrstream</span></span></a> user<span class="br0">(</span>arr, <span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// fixed-size write-only buffer</span>
+    buf <span class="sy1">=</span> user.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    user <span class="sy1">&lt;&lt;</span> <span class="nu16">1.23</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/ends.html"><span class="kw1806">std::<span class="me2">ends</span></span></a><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Write-only buffer holds ["</span> <span class="sy1">&lt;&lt;</span> buf<span class="sy2">-</span><span class="sy1">&gt;</span>str<span class="br0">(</span><span class="br0">)</span> <span class="co1">// or user.str()</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <a href="../istrstream.html"><span class="kw1770">std::<span class="me2">istrstream</span></span></a> lit<span class="br0">(</span><span class="st0">"1 2 3"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// fixed-size read-only buffer</span>
+    buf <span class="sy1">=</span> lit.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Read-only buffer holds ["</span> <span class="sy1">&lt;&lt;</span> buf<span class="sy2">-</span><span class="sy1">&gt;</span>str<span class="br0">(</span><span class="br0">)</span> <span class="co1">// or lit.str()</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">R/W buffer holds [Test: 1.23]
+Write-only buffer holds [1.23]
+Read-only buffer holds [1 2 31 2 3]</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../strstream/str.html" title="cpp/io/strstream/str"> <span class="t-lines"><span>str</span></span></a></div></div>
+</td>
+<td>  accesses the output buffer <br> <span class="t-mark">(public member function of <code>std::strstream</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ostrstream/str.html" title="cpp/io/ostrstream/str"> <span class="t-lines"><span>str</span></span></a></div></div>
+</td>
+<td>  accesses the output buffer <br> <span class="t-mark">(public member function of <code>std::ostrstream</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../istrstream/str.html" title="cpp/io/istrstream/str"> <span class="t-lines"><span>str</span></span></a></div></div>
+</td>
+<td>  accesses the output buffer <br> <span class="t-mark">(public member function of <code>std::istrstream</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/strstreambuf/str&amp;oldid=170647</code></footer>
+</main>
+</body>
+</html>

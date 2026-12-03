@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::unique_ptr&lt;T,Deleter&gt;::release</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::unique_ptr&lt;T,Deleter&gt;::</span>release</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp">pointer release<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark">(constexpr since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Releases the ownership of the managed object, if any.
+</p><p><span class="t-lc"><a href="get.html" title="cpp/memory/unique ptr/get">get()</a></span> returns <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span> after the call.
+</p><p>The caller is responsible for cleaning up the object (e.g. by use of <span class="t-lc"><a href="get_deleter.html" title="cpp/memory/unique ptr/get deleter">get_deleter()</a></span>).
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Pointer to the managed object or <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span> if there was no managed object, i.e. the value which would be returned by <span class="t-lc"><a href="get.html" title="cpp/memory/unique ptr/get">get()</a></span> before the call.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw1">struct</span> Foo
+<span class="br0">{</span>
+    Foo<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Foo<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    ~Foo<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"~Foo<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// Ownership of the Foo resource is transferred when calling this function</span>
+<span class="kw4">void</span> legacy_api<span class="br0">(</span>Foo<span class="sy2">*</span> owning_foo<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> __func__ <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="co1">// [legacy code that no one understands or dares touch anymore]</span>
+    <span class="co1">// [...]</span>
+    delete owning_foo<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>Foo<span class="sy1">&gt;</span> managed_foo<span class="br0">(</span>new Foo<span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// [code that might return or throw or some such]</span>
+    <span class="co1">// [...]</span>
+    legacy_api<span class="br0">(</span>managed_foo.<span class="me1">release</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>managed_foo <span class="sy1">==</span> nullptr<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Foo
+legacy_api
+~Foo</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get.html" title="cpp/memory/unique ptr/get"> <span class="t-lines"><span>get</span></span></a></div></div>
+</td>
+<td>  returns a pointer to the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get_deleter.html" title="cpp/memory/unique ptr/get deleter"> <span class="t-lines"><span>get_deleter</span></span></a></div></div>
+</td>
+<td>  returns the deleter that is used for destruction of the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="reset.html" title="cpp/memory/unique ptr/reset"> <span class="t-lines"><span>reset</span></span></a></div></div>
+</td>
+<td>  replaces the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/unique_ptr/release&amp;oldid=152335</code></footer>
+</main>
+</body>
+</html>

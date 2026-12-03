@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/subtle</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/subtle</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#ConstantTimeByteEq">ConstantTimeByteEq</a></li><li><a href="#ConstantTimeCompare">ConstantTimeCompare</a></li><li><a href="#ConstantTimeCopy">ConstantTimeCopy</a></li><li><a href="#ConstantTimeEq">ConstantTimeEq</a></li><li><a href="#ConstantTimeLessOrEq">ConstantTimeLessOrEq</a></li><li><a href="#ConstantTimeSelect">ConstantTimeSelect</a></li><li><a href="#WithDataIndependentTiming">WithDataIndependentTiming</a></li><li><a href="#XORBytes">XORBytes</a></li></ul></details><pre>package subtle // import &quot;crypto/subtle&quot;
+
+Package subtle implements functions that are often useful in cryptographic code
+but require careful thought to use correctly.
+
+FUNCTIONS
+
+<span id="ConstantTimeByteEq">func ConstantTimeByteEq(x, y uint8) int</span>
+    ConstantTimeByteEq returns 1 if x == y and 0 otherwise.
+
+<span id="ConstantTimeCompare">func ConstantTimeCompare(x, y []byte) int</span>
+    ConstantTimeCompare returns 1 if the two slices, x and y, have equal
+    contents and 0 otherwise. The time taken is a function of the length of the
+    slices and is independent of the contents. If the lengths of x and y do not
+    match it returns 0 immediately.
+
+<span id="ConstantTimeCopy">func ConstantTimeCopy(v int, x, y []byte)</span>
+    ConstantTimeCopy copies the contents of y into x (a slice of equal length)
+    if v == 1. If v == 0, x is left unchanged. Its behavior is undefined if v
+    takes any other value.
+
+<span id="ConstantTimeEq">func ConstantTimeEq(x, y int32) int</span>
+    ConstantTimeEq returns 1 if x == y and 0 otherwise.
+
+<span id="ConstantTimeLessOrEq">func ConstantTimeLessOrEq(x, y int) int</span>
+    ConstantTimeLessOrEq returns 1 if x &lt;= y and 0 otherwise. Its behavior is
+    undefined if x or y are negative or &gt; 2**31 - 1.
+
+<span id="ConstantTimeSelect">func ConstantTimeSelect(v, x, y int) int</span>
+    ConstantTimeSelect returns x if v == 1 and y if v == 0. Its behavior is
+    undefined if v takes any other value.
+
+<span id="WithDataIndependentTiming">func WithDataIndependentTiming(f func())</span>
+    WithDataIndependentTiming enables architecture specific features which
+    ensure that the timing of specific instructions is independent of their
+    inputs before executing f. On f returning it disables these features.
+
+    Any goroutine spawned by f will also have data independent timing enabled
+    for its lifetime, as well as any of their descendant goroutines.
+
+    Any C code called via cgo from within f, or from a goroutine spawned by f,
+    will also have data independent timing enabled for the duration of the call.
+    If the C code disables data independent timing, it will be re-enabled on
+    return to Go.
+
+    If C code called via cgo, from f or elsewhere, enables or disables data
+    independent timing then calling into Go will preserve that state for the
+    duration of the call.
+
+    WithDataIndependentTiming should only be used when f is written to make
+    use of constant-time operations. WithDataIndependentTiming does not make
+    variable-time code constant-time.
+
+    Calls to WithDataIndependentTiming may be nested.
+
+    On Arm64 processors with FEAT_DIT,
+    WithDataIndependentTiming enables PSTATE.DIT. See
+    https://developer.arm.com/documentation/ka005181/1-0/?lang=en.
+
+    Currently, on all other architectures WithDataIndependentTiming executes f
+    immediately with no other side-effects.
+
+<span id="XORBytes">func XORBytes(dst, x, y []byte) int</span>
+    XORBytes sets dst[i] = x[i] ^ y[i] for all i &lt; n = min(len(x), len(y)),
+    returning n, the number of bytes written to dst.
+
+    If dst does not have length at least n, XORBytes panics without writing
+    anything to dst.
+
+    dst and x or y may overlap exactly or not at all, otherwise XORBytes may
+    panic.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

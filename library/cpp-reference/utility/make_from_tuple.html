@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::make_from_tuple</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>make_from_tuple</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/tuple.html" title="cpp/header/tuple">&lt;tuple&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-since-cxx17 t-until-cxx23">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> Tuple <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> T make_from_tuple<span class="br0">(</span> Tuple<span class="sy3">&amp;&amp;</span> t <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span> <br><span class="t-mark-rev t-until-cxx23">(until C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, tuple<span class="sy2">-</span>like Tuple <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> T make_from_tuple<span class="br0">(</span> Tuple<span class="sy3">&amp;&amp;</span> t <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Construct an object of type <code>T</code>, using the elements of the tuple <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> as the arguments to the constructor.
+</p><p>Given the exposition-only function <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*make-from-tuple-impl*/</span></span></span> defined as follows:<br>
+<span class="t-c">
+<span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T,</span><code> </code><a href="tuple/tuple-like.html" title="cpp/utility/tuple/tuple-like"><tt><i>tuple-like</i></tt></a><code> </code><span class="mw-geshi cpp source-cpp">Tuple, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a>... <span class="me1">I</span><span class="sy1">&gt;</span> <span class="co1">// no constraint on Tuple before C++23</span></span><br>
+<span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> T <span class="coMULTI">/*make-from-tuple-impl*/</span><span class="br0">(</span>Tuple<span class="sy3">&amp;&amp;</span> t, <a href="integer_sequence.html"><span class="kw1115">std::<span class="me2">index_sequence</span></span></a><span class="sy1">&lt;</span>I...<span class="sy1">&gt;</span><span class="br0">)</span></span><br>
+<code>{</code><br>
+<code>    </code><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> T<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span><a href="forward.html"><span class="kw1124">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Tuple<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span></span><br>
+<code>}</code>
+</span>
+</p><p>The effect is equivalent to:<br><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <span class="coMULTI">/*make-from-tuple-impl*/</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span></span><br><span class="mw-geshi cpp source-cpp">    <a href="forward.html"><span class="kw1124">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Tuple<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">    <a href="integer_sequence.html"><span class="kw1117">std::<span class="me2">make_index_sequence</span></span></a><span class="sy1">&lt;</span><a href="tuple_size.html"><span class="kw1110">std::<span class="me2">tuple_size_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>Tuple<span class="sy1">&gt;&gt;&gt;</span><span class="br0">{</span><span class="br0">}</span></span><br><span class="mw-geshi cpp source-cpp"><span class="br0">)</span><span class="sy4">;</span></span></span>.
+</p><p>If
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="tuple_size.html"><span class="kw1110">std::<span class="me2">tuple_size_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>Tuple<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">reference_constructs_from_temporary_v</span><span class="sy1">&lt;</span></span><br><span class="mw-geshi cpp source-cpp">    T, decltype<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="declval.html"><span class="kw1127">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>Tuple<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, or
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, decltype<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span><a href="declval.html"><span class="kw1127">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>Tuple<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>,
+</li></ul>
+<p>the program is ill-formed.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> t
+</td>
+<td> -
+</td>
+<td> tuple whose elements to be used as arguments to the constructor of <code>T</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The constructed <code>T</code> object or reference.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx23"><td>
+<p><code>Tuple</code> need not be <span class="t-lc"><a href="tuple.html" title="cpp/utility/tuple">std::tuple</a></span>, and instead may be anything that supports <a href="tuple/get.html" title="cpp/utility/tuple/get"><tt>std::get</tt></a> and <a href="tuple_size.html" title="cpp/utility/tuple size"><tt>std::tuple_size</tt></a>; in particular, <span class="t-lc"><a href="../container/array.html" title="cpp/container/array">std::array</a></span> and <span class="t-lc"><a href="pair.html" title="cpp/utility/pair">std::pair</a></span> may be used.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx23">(until C++23)</span></td></tr>
+<tr class="t-rev t-since-cxx23"><td>
+<p><code>Tuple</code> is constrained to be tuple-like, i.e. each type therein is required to be a specialization of <span class="t-lc"><a href="tuple.html" title="cpp/utility/tuple">std::tuple</a></span> or another type (such as <span class="t-lc"><a href="../container/array.html" title="cpp/container/array">std::array</a></span> and <span class="t-lc"><a href="pair.html" title="cpp/utility/pair">std::pair</a></span>) that models <a href="tuple/tuple-like.html" title="cpp/utility/tuple/tuple-like"><tt><i>tuple-like</i></tt></a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<p>Due to <a href="../language/copy_elision.html" title="cpp/language/copy elision">guaranteed copy elision</a>, <code>T</code> need not be movable.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_make_from_tuple" title="cpp/feature test"><code>__cpp_lib_make_from_tuple</code></a></td>
+<td><a href="../compiler_support/17.html#cpp_lib_make_from_tuple_201606L" title="cpp/compiler support/17"><code>201606L</code></a></td>
+<td><span class="t-mark">(C++17)</span></td>
+<td><code>std::make_from_tuple</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;tuple&gt;</span>
+
+<span class="kw1">struct</span> Foo
+<span class="br0">{</span>
+    Foo<span class="br0">(</span><span class="kw4">int</span> first, <span class="kw4">float</span> second, <span class="kw4">int</span> third<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> first <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> second <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> third <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> tuple <span class="sy1">=</span> <a href="tuple/make_tuple.html"><span class="kw1119">std::<span class="me2">make_tuple</span></span></a><span class="br0">(</span><span class="nu0">42</span>, <span class="nu17">3.14f</span>, <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">make_from_tuple</span><span class="sy1">&lt;</span>Foo<span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>tuple<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">42, 3.14, 0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3528</a>
+</td>
+<td>C++17
+</td>
+<td>cast containing <span class="mw-geshi cpp source-cpp"><span class="kw1">reinterpret_cast</span></span> etc. was allowed in the case of 1-tuple
+</td>
+<td>prohibited
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="tuple/make_tuple.html" title="cpp/utility/tuple/make tuple"> <span class="t-lines"><span>make_tuple</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  creates a <code>tuple</code> object of the type defined by the argument types <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="tuple/forward_as_tuple.html" title="cpp/utility/tuple/forward as tuple"> <span class="t-lines"><span>forward_as_tuple</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  creates a <code>tuple</code> of <a href="../language/reference.html#Forwarding_references" title="cpp/language/reference">forwarding references</a> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="apply.html" title="cpp/utility/apply"> <span class="t-lines"><span>apply</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  calls a function with a tuple of arguments <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3528</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/make_from_tuple&amp;oldid=157348</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>fgetwc, getwc</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>fgetwc, getwc</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../string/wide.html" title="c/string/wide"><tt>&lt;wchar.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c">wint_t fgetwc<span class="br0">(</span> <a href="FILE.html"><span class="kw883">FILE</span></a> <span class="sy2">*</span>stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c95">(since C95)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c">wint_t getwc<span class="br0">(</span> <a href="FILE.html"><span class="kw883">FILE</span></a> <span class="sy2">*</span>stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c95">(since C95)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reads the next wide character from the given input stream. <span class="t-c"><span class="mw-geshi c source-c">getwc<span class="br0">(</span><span class="br0">)</span></span></span> may be implemented as a macro and may evaluate <code>stream</code> more than once.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  stream
+</td>
+<td> -
+</td>
+<td>  to read the wide character from
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The next wide character from the stream or <span class="t-c"><span class="mw-geshi c source-c">WEOF</span></span> on failure.
+</p><p>If the failure has been caused by end-of-file condition, additionally sets the <i>eof</i> indicator (see <span class="t-lc"><a href="feof.html" title="c/io/feof">feof()</a></span>) on <code>stream</code>. If the failure has been caused by some other error, sets the <i>error</i> indicator (see <span class="t-lc"><a href="ferror.html" title="c/io/ferror">ferror()</a></span>) on <code>stream</code>.
+</p><p>If an encoding error occurred, additionally sets <span class="t-lc"><a href="../error/errno.html" title="c/error/errno">errno</a></span> to <code>EILSEQ</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+<span class="co2">#include &lt;wchar.h&gt;</span>
+<span class="co2">#include &lt;errno.h&gt;</span>
+<span class="co2">#include &lt;locale.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../locale/setlocale.html"><span class="kw900">setlocale</span></a><span class="br0">(</span><a href="../locale/LC_categories.html"><span class="kw903">LC_ALL</span></a>, <span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw883">FILE</span></a> <span class="sy2">*</span>fp <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span><span class="st0">"fgetwc.dat"</span>, <span class="st0">"w"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><span class="sy3">!</span>fp<span class="br0">)</span> <span class="br0">{</span>
+        <a href="perror.html"><span class="kw878">perror</span></a><span class="br0">(</span><span class="st0">"Can't open file for writing"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../program/EXIT_status.html"><span class="kw494">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="fputs.html"><span class="kw832">fputs</span></a><span class="br0">(</span><span class="st0">"кошка<span class="es1">\n</span>"</span>, fp<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fclose.html"><span class="kw822">fclose</span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+
+    fp <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span><span class="st0">"fgetwc.dat"</span>, <span class="st0">"r"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><span class="sy3">!</span>fp<span class="br0">)</span> <span class="br0">{</span>
+        <a href="perror.html"><span class="kw878">perror</span></a><span class="br0">(</span><span class="st0">"Can't open file for reading"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../program/EXIT_status.html"><span class="kw494">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+    wint_t wc<span class="sy4">;</span>
+    <span class="kw2">errno</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span><span class="br0">(</span>wc <span class="sy1">=</span> fgetwc<span class="br0">(</span>fp<span class="br0">)</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> WEOF<span class="br0">)</span>
+        <a href="putwchar.html"><span class="kw842">putwchar</span></a><span class="br0">(</span>wc<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><a href="ferror.html"><span class="kw877">ferror</span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="kw2">errno</span> <span class="sy1">==</span> <a href="../error/errno_macros.html"><span class="kw432">EILSEQ</span></a><span class="br0">)</span>
+            <a href="puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"Character encoding error while reading."</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">else</span>
+            <a href="puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"I/O error when reading"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span><a href="feof.html"><span class="kw876">feof</span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="br0">)</span>
+        <a href="puts.html"><span class="kw836">puts</span></a><span class="br0">(</span><span class="st0">"End of file reached successfully"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="fclose.html"><span class="kw822">fclose</span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">кошка</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.29.3.1 The fgetwc function (p: 307-308)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.29.3.6 The getwc function (p: 309)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.29.3.1 The fgetwc function (p: 421-422)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.29.3.6 The getwc function (p: 424)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.24.3.1 The fgetwc function (p: 367)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.24.3.6 The getwc function (p: 369)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetc.html" title="c/io/fgetc"> <span class="t-lines"><span>fgetc</span><span>getc</span></span></a></div></div>
+</td>
+<td>   gets a character from a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetws.html" title="c/io/fgetws"> <span class="t-lines"><span>fgetws</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span></span></div></div>
+</td>
+<td>   gets a wide string from a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fputwc.html" title="c/io/fputwc"> <span class="t-lines"><span>fputwc</span><span>putwc</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span></span></div></div>
+</td>
+<td>   writes a wide character to a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ungetwc.html" title="c/io/ungetwc"> <span class="t-lines"><span>ungetwc</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span></span></div></div>
+</td>
+<td>   puts a wide character back into a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/io/c/fgetwc.html" title="cpp/io/c/fgetwc">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>fgetwc</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/io/fgetwc&amp;oldid=133650</code></footer>
+</main>
+</body>
+</html>

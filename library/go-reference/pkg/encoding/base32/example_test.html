@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/base32 · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/base32 · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// Keep in sync with ../base64/example_test.go.
+
+package base32_test
+
+import (
+	&quot;encoding/base32&quot;
+	&quot;fmt&quot;
+	&quot;os&quot;
+)
+
+func ExampleEncoding_EncodeToString() {
+	data := []byte(&quot;any + old &amp; data&quot;)
+	str := base32.StdEncoding.EncodeToString(data)
+	fmt.Println(str)
+	// Output:
+	// MFXHSIBLEBXWYZBAEYQGIYLUME======
+}
+
+func ExampleEncoding_Encode() {
+	data := []byte(&quot;Hello, world!&quot;)
+	dst := make([]byte, base32.StdEncoding.EncodedLen(len(data)))
+	base32.StdEncoding.Encode(dst, data)
+	fmt.Println(string(dst))
+	// Output:
+	// JBSWY3DPFQQHO33SNRSCC===
+}
+
+func ExampleEncoding_DecodeString() {
+	str := &quot;ONXW2ZJAMRQXIYJAO5UXI2BAAAQGC3TEEDX3XPY=&quot;
+	data, err := base32.StdEncoding.DecodeString(str)
+	if err != nil {
+		fmt.Println(&quot;error:&quot;, err)
+		return
+	}
+	fmt.Printf(&quot;%q\n&quot;, data)
+	// Output:
+	// &quot;some data with \x00 and \ufeff&quot;
+}
+
+func ExampleEncoding_Decode() {
+	str := &quot;JBSWY3DPFQQHO33SNRSCC===&quot;
+	dst := make([]byte, base32.StdEncoding.DecodedLen(len(str)))
+	n, err := base32.StdEncoding.Decode(dst, []byte(str))
+	if err != nil {
+		fmt.Println(&quot;decode error:&quot;, err)
+		return
+	}
+	dst = dst[:n]
+	fmt.Printf(&quot;%q\n&quot;, dst)
+	// Output:
+	// &quot;Hello, world!&quot;
+}
+
+func ExampleNewEncoder() {
+	input := []byte(&quot;foo\x00bar&quot;)
+	encoder := base32.NewEncoder(base32.StdEncoding, os.Stdout)
+	encoder.Write(input)
+	// Must close the encoder when finished to flush any partial blocks.
+	// If you comment out the following line, the last partial block &quot;r&quot;
+	// won&#x27;t be encoded.
+	encoder.Close()
+	// Output:
+	// MZXW6ADCMFZA====
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

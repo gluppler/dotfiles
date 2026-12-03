@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::regex_iterator&lt;BidirIt,CharT,Traits&gt;::operator++, operator++(int)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::regex_iterator&lt;BidirIt,CharT,Traits&gt;::</span>operator++, operator++<span style="font-size:0.7em; line-height:130%">(int)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp">regex_iterator<span class="sy3">&amp;</span> operator<span class="sy2">++</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp">regex_iterator operator<span class="sy2">++</span><span class="br0">(</span> <span class="kw4">int</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Advances the iterator on the next match.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: explain better </td></tr></table>
+<p>At first, a local variable of type <code>BidirIt</code> is constructed with the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">match<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>.<span class="me1">second</span></span></span>.
+</p><p>If the iterator holds a zero-length match and <span class="t-c"><span class="mw-geshi cpp source-cpp">start <span class="sy1">==</span> end</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is set to end-of-sequence iterator and the function returns.
+</p><p>Otherwise, if the iterator holds a zero-length match the operator invokes the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp">regex_search<span class="br0">(</span>start, end, match, <span class="sy2">*</span>pregex, <br>
+             flags <span class="sy3">|</span> regex_constants<span class="sy4">::</span><span class="me2">match_not_null</span> <span class="sy3">|</span> <br>
+                     regex_constants<span class="sy4">::</span><span class="me2">match_continuous</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>If the call returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, the function returns.
+</p><p>Otherwise the operator increments <code>start</code> and continues as if the most recent match was not a zero-length match.
+</p><p>If the most recent match was not a zero-length match, the operator sets <code>flags</code> to <span class="t-c"><span class="mw-geshi cpp source-cpp">flags <span class="sy3">|</span> regex_constants<span class="sy4">::</span><span class="me2">match_prev_avail</span></span></span> and invokes the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp">regex_search<span class="br0">(</span>start, end, match, <span class="sy2">*</span>pregex, flags<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>If the call returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, the iterator sets <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> to the end-of-sequence iterator, the function returns.
+</p><p>In all cases in which the call to <span class="t-c"><span class="mw-geshi cpp source-cpp">regex_search</span></span> returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">match.<span class="me1">prefix</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">first</span></span></span> will be equal to the previous value of <span class="t-c"><span class="mw-geshi cpp source-cpp">match<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>.<span class="me1">second</span></span></span> and for each index i in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">match.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span></span></span><code>)</code></span> for which <span class="t-c"><span class="mw-geshi cpp source-cpp">match<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">matched</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">match<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">position</span><span class="br0">(</span><span class="br0">)</span></span></span> will return <span class="t-c"><span class="mw-geshi cpp source-cpp">distance<span class="br0">(</span>begin, match<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">first</span><span class="br0">)</span></span></span>.
+</p><p>This means that <span class="t-c"><span class="mw-geshi cpp source-cpp">match<span class="br0">[</span>i<span class="br0">]</span>.<span class="me1">position</span><span class="br0">(</span><span class="br0">)</span></span></span> gives the offset from the beginning of the target sequence, which is often not the same as the offset from the sequence passed in the call to <span class="t-c"><span class="mw-geshi cpp source-cpp">regex_search</span></span>.
+</p><p>It is unspecified how the implementation makes these adjustments. This means that a compiler may call an implementation-specific search function, in which case a user-defined specialization of <span class="t-c"><span class="mw-geshi cpp source-cpp">regex_search</span></span> will not be called.
+</p><p>The behavior is undefined if the iterator is end-of-sequence iterator.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span></div>
+<div class="t-li1"><span class="t-li">2)</span> The previous value of the iterator.</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/regex/regex_iterator/operator_arith&amp;oldid=161037</code></footer>
+</main>
+</body>
+</html>

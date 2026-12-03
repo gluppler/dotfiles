@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::shared_timed_mutex::lock_shared</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::shared_timed_mutex::</span>lock_shared</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx14">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> lock_shared<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx14">(since C++14)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Acquires shared ownership of the mutex. If another thread is holding the mutex in exclusive ownership, a call to <code>lock_shared</code> will block execution until shared ownership can be acquired.
+</p><p>If <code>lock_shared</code> is called by a thread that already owns the <code>mutex</code> in any mode (exclusive or shared), the behavior is undefined.
+</p><p>If more than the implementation-defined maximum number of shared owners already locked the mutex in shared mode, <code>lock_shared</code> blocks execution until the number of shared owners is reduced. The maximum number of owners is guaranteed to be at least 10000.
+</p><p>Prior <span class="t-lc"><a href="unlock.html" title="cpp/thread/shared timed mutex/unlock">unlock()</a></span> operation on the same mutex <i>synchronizes-with</i> (as defined in <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>) this operation.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws <span class="t-lc"><a href="../../error/system_error.html" title="cpp/error/system error">std::system_error</a></span> when errors occur, including errors from the underlying operating system that would prevent <code>lock</code> from meeting its specifications. The mutex is not locked in the case of any exception being thrown.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>lock_shared()</code> is usually not called directly: <span class="t-lc"><a href="../shared_lock.html" title="cpp/thread/shared lock">std::shared_lock</a></span> is used to manage shared locking.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="lock.html" title="cpp/thread/shared timed mutex/lock"> <span class="t-lines"><span>lock</span></span></a></div></div>
+</td>
+<td>  locks the mutex, blocks if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="try_lock_shared.html" title="cpp/thread/shared timed mutex/try lock shared"> <span class="t-lines"><span>try_lock_shared</span></span></a></div></div>
+</td>
+<td>  tries to lock the mutex for shared ownership, returns if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unlock_shared.html" title="cpp/thread/shared timed mutex/unlock shared"> <span class="t-lines"><span>unlock_shared</span></span></a></div></div>
+</td>
+<td>  unlocks the mutex (shared ownership) <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/shared_timed_mutex/lock_shared&amp;oldid=161239</code></footer>
+</main>
+</body>
+</html>

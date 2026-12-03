@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strstreambuf::freeze</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::strstreambuf::</span>freeze</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> freeze<span class="br0">(</span> <span class="kw4">bool</span> freezefl <span class="sy1">=</span> <span class="kw2">true</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark">(deprecated in C++98)</span> <br><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If the buffer uses dynamic allocation, sets the frozen status of the stream to <span class="t-c"><span class="mw-geshi cpp source-cpp">freezefl</span></span>.
+</p><p>While the stream is frozen, <span class="t-lc"><a href="overflow.html" title="cpp/io/strstreambuf/overflow">overflow()</a></span> will not reallocate the buffer and the <a href="~strstreambuf.html" title="cpp/io/strstreambuf/~strstreambuf"><code>destructor</code></a> will not deallocate the buffer (thereby causing a memory leak).
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> freezefl
+</td>
+<td> -
+</td>
+<td> new value to set the freeze status to
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Every call to <span class="t-lc"><a href="str.html" title="cpp/io/strstreambuf/str">str()</a></span> freezes the stream to preserve the validity of the pointer it returns. To allow the destructor to deallocate the buffer, <span class="t-c"><span class="mw-geshi cpp source-cpp">freeze<span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span></span></span> needs to be called explicitly.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>In this example, initial allocation of the underlying array was for 16 bytes.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;strstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">{</span>
+        <a href="../strstream.html"><span class="kw1772">std::<span class="me2">strstream</span></span></a> dyn<span class="sy4">;</span> <span class="co1">// dynamically-allocated read/write buffer</span>
+        dyn <span class="sy1">&lt;&lt;</span> <span class="st0">"Test: "</span> <span class="sy1">&lt;&lt;</span> <span class="nu16">1.23</span><span class="sy4">;</span> <span class="co1">// note: no std::ends to demonstrate append behavior</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"dynamic buffer holds "</span> <span class="sy1">&lt;&lt;</span> dyn.<span class="me1">pcount</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" characters: '"</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">write</span><span class="br0">(</span>dyn.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span>, dyn.<span class="me1">pcount</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"'<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="co1">// the buffer is now frozen, further output will not make the buffer grow</span>
+        dyn <span class="sy1">&lt;&lt;</span> <span class="st0">"more output, hopefully enough to run out of the allocated space"</span>
+            <span class="sy1">&lt;&lt;</span> <a href="../manip/ends.html"><span class="kw1806">std::<span class="me2">ends</span></span></a><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"After more output, it holds "</span>
+                  <span class="sy1">&lt;&lt;</span> dyn.<span class="me1">pcount</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" characters: '"</span> <span class="sy1">&lt;&lt;</span> dyn.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"'<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        dyn.<span class="me1">freeze</span><span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// unfreeze before destructor</span>
+    <span class="br0">}</span> <span class="co1">// memory freed by the destructor</span>
+
+    <span class="br0">{</span>
+        <span class="kw4">char</span> arr<span class="br0">[</span><span class="nu0">20</span><span class="br0">]</span><span class="sy4">;</span>
+        <a href="../ostrstream.html"><span class="kw1771">std::<span class="me2">ostrstream</span></span></a> st<span class="br0">(</span>arr, sizeof arr<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// fixed-size buffer</span>
+        st <span class="sy1">&lt;&lt;</span> <span class="nu16">1.23</span><span class="sy4">;</span> <span class="co1">// note: no std::ends to demonstrate append behavior</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"static buffer holds "</span>
+                  <span class="sy1">&lt;&lt;</span> st.<span class="me1">pcount</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" characters: '"</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">write</span><span class="br0">(</span>st.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span>, st.<span class="me1">pcount</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"'<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        st <span class="sy1">&lt;&lt;</span> <span class="st0">"more output, hopefully enough to run out of the allocated space"</span>
+           <span class="sy1">&lt;&lt;</span> <a href="../manip/ends.html"><span class="kw1806">std::<span class="me2">ends</span></span></a><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"static buffer holds "</span>
+                  <span class="sy1">&lt;&lt;</span> st.<span class="me1">pcount</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">" characters: '"</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">write</span><span class="br0">(</span>st.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span>, st.<span class="me1">pcount</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"'<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// nothing to deallocate, no need to unfreeze,</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">dynamic buffer holds 10 characters: 'Test: 1.23'
+After more output, it holds 16 characters: 'Test: 1.23more o'
+static buffer holds 4 characters: '1.23'
+static buffer holds 20 characters: '1.23more output, hop'</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../strstream/freeze.html" title="cpp/io/strstream/freeze"> <span class="t-lines"><span>freeze</span></span></a></div></div>
+</td>
+<td>  disables/enables automatic reallocation <br> <span class="t-mark">(public member function of <code>std::strstream</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ostrstream/freeze.html" title="cpp/io/ostrstream/freeze"> <span class="t-lines"><span>freeze</span></span></a></div></div>
+</td>
+<td>  disables/enables automatic reallocation <br> <span class="t-mark">(public member function of <code>std::ostrstream</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="~strstreambuf.html" title="cpp/io/strstreambuf/~strstreambuf"> <span class="t-lines"><span>(destructor)</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  destructs a <code>strstreambuf</code> object, optionally deallocating the character array <br> <span class="t-mark">(virtual public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="overflow.html" title="cpp/io/strstreambuf/overflow"> <span class="t-lines"><span>overflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  appends a character to the output sequence, may reallocate or initially allocate the buffer if dynamic and not frozen <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/strstreambuf/freeze&amp;oldid=170646</code></footer>
+</main>
+</body>
+</html>

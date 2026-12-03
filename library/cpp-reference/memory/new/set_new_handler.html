@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::set_new_handler</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>set_new_handler</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/new.html" title="cpp/header/new">&lt;new&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp"><a href="new_handler.html"><span class="kw701">std::<span class="me2">new_handler</span></span></a> set_new_handler<span class="br0">(</span> <a href="new_handler.html"><span class="kw701">std::<span class="me2">new_handler</span></span></a> new_p <span class="br0">)</span> <span class="kw1">throw</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="new_handler.html"><span class="kw701">std::<span class="me2">new_handler</span></span></a> set_new_handler<span class="br0">(</span> <a href="new_handler.html"><span class="kw701">std::<span class="me2">new_handler</span></span></a> new_p <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Makes <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> the new global new-handler function and returns the previously installed new-handler.
+</p><p>The <i>new-handler</i> function is the function called by <a href="operator_new.html" title="cpp/memory/new/operator new">allocation functions</a> whenever a memory allocation attempt fails. Its intended purpose is one of three things:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> make more memory available,</div>
+<div class="t-li1"><span class="t-li">2)</span> terminate the program (e.g. by calling <span class="t-lc"><a href="../../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span>),</div>
+<div class="t-li1"><span class="t-li">3)</span> throw exception of type <span class="t-lc"><a href="bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> or derived from <span class="t-lc"><a href="bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span>.</div>
+<p>The default implementation throws <span class="t-lc"><a href="bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span>. The user can install their own <i>new-handler</i>, which may offer behavior different than the default one.
+</p><p>If <i>new-handler</i> returns, the allocation function repeats the previously-failed allocation attempt and calls the <i>new-handler</i> again if the allocation fails again. To end the loop, <i>new-handler</i> may call <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">set_new_handler</span><span class="br0">(</span>nullptr<span class="br0">)</span></span></span>: if, after a failed allocation attempt, allocation function finds that  <span class="t-lc"><a href="get_new_handler.html" title="cpp/memory/new/get new handler">std::get_new_handler</a></span> returns a null pointer value, it will throw <span class="t-lc"><a href="bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span>.
+</p><p>At program startup, <i>new-handler</i> is a null pointer.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>This function is thread-safe. Every call to <code>std::set_new_handler</code> <i>synchronizes-with</i> (see <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>) the subsequent <code>std::set_new_handler</code> and <span class="t-lc"><a href="get_new_handler.html" title="cpp/memory/new/get new handler">std::get_new_handler</a></span> calls.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> new_p
+</td>
+<td> -
+</td>
+<td> pointer to function of type <span class="t-lc"><a href="new_handler.html" title="cpp/memory/new/new handler">std::new_handler</a></span>, or null pointer
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The previously-installed new handler, or a null pointer value if none was installed.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;new&gt;</span>
+
+<span class="kw4">void</span> handler<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Memory allocation failed, terminating<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">set_new_handler</span><span class="br0">(</span>nullptr<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">set_new_handler</span><span class="br0">(</span>handler<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="kw1">while</span> <span class="br0">(</span><span class="kw2">true</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            new <span class="kw4">int</span><span class="br0">[</span><span class="nu0">1000</span><span class="st0">'000'</span>000ul<span class="br0">]</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="bad_alloc.html"><span class="kw697">std::<span class="me2">bad_alloc</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Memory allocation failed, terminating
+std::bad_alloc</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="operator_new.html" title="cpp/memory/new/operator new"> <span class="t-lines"><span>operator new</span><span>operator new[]</span></span></a></div></div>
+</td>
+<td>  allocation functions <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get_new_handler.html" title="cpp/memory/new/get new handler"> <span class="t-lines"><span>get_new_handler</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  obtains the current new handler <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="new_handler.html" title="cpp/memory/new/new handler"> <span class="t-lines"><span>new_handler</span></span></a></div></div>
+</td>
+<td>  function pointer type of the new handler <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="bad_alloc.html" title="cpp/memory/new/bad alloc"> <span class="t-lines"><span>bad_alloc</span></span></a></div></div>
+</td>
+<td>  exception thrown when memory allocation fails <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/new/set_new_handler&amp;oldid=153365</code></footer>
+</main>
+</body>
+</html>

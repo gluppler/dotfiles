@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Standard library header &lt;semaphore&gt; (C++20)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">Standard library header</span> &lt;semaphore&gt; <span class="t-mark-rev t-since-cxx20">(C++20)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>This header is part of the <a href="../atomic.html" title="cpp/thread">thread support</a> library.
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Classes">Classes</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/counting_semaphore.html" title="cpp/thread/counting semaphore"> <span class="t-lines"><span>counting_semaphore</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  semaphore that models a non-negative resource count <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/counting_semaphore.html" title="cpp/thread/counting semaphore"> <span class="t-lines"><span>binary_semaphore</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  semaphore that has only two states <br> <span class="t-mark">(typedef)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Synopsis">Synopsis</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span>ptrdiff_t LeastMaxValue <span class="sy1">=</span> <span class="coMULTI">/* implementation-defined */</span><span class="sy1">&gt;</span>
+    <span class="kw1">class</span> counting_semaphore<span class="sy4">;</span>
+
+  <span class="kw1">using</span> binary_semaphore <span class="sy1">=</span> counting_semaphore<span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::counting_semaphore">Class template <span class="t-lc"><a href="../thread/counting_semaphore.html" title="cpp/thread/counting semaphore">std::counting_semaphore</a></span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span>ptrdiff_t LeastMaxValue <span class="sy1">=</span> <span class="coMULTI">/* implementation-defined */</span><span class="sy1">&gt;</span>
+  <span class="kw1">class</span> counting_semaphore <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw4">static</span> <span class="kw4">constexpr</span> ptrdiff_t max<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span> counting_semaphore<span class="br0">(</span>ptrdiff_t desired<span class="br0">)</span><span class="sy4">;</span>
+    ~counting_semaphore<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    counting_semaphore<span class="br0">(</span><span class="kw4">const</span> counting_semaphore<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+    counting_semaphore<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> counting_semaphore<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+
+    <span class="kw4">void</span> release<span class="br0">(</span>ptrdiff_t update <span class="sy1">=</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> acquire<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">bool</span> try_acquire<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Rep, <span class="kw1">class</span> Period<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> try_acquire_for<span class="br0">(</span><span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">duration</span><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rel_time<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> try_acquire_until<span class="br0">(</span><span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">time_point</span><span class="sy1">&lt;</span>Clock, Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> abs_time<span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">private</span><span class="sy4">:</span>
+    ptrdiff_t counter<span class="sy4">;</span>          <span class="co1">// exposition only</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/semaphore&amp;oldid=163980</code></footer>
+</main>
+</body>
+</html>

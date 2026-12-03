@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>deduction guides for std::packaged_task</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>deduction guides for <code>std::packaged_task</code></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/future.html" title="cpp/header/future">&lt;future&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> R, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span> <br>
+packaged_task<span class="br0">(</span> R<span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span>Args...<span class="br0">)</span> <span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> packaged_task<span class="sy1">&lt;</span>R<span class="br0">(</span>Args...<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+packaged_task<span class="br0">(</span> F <span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> packaged_task<span class="sy1">&lt;</span><span class="coMULTI">/*see below*/</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+packaged_task<span class="br0">(</span> F <span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> packaged_task<span class="sy1">&lt;</span><span class="coMULTI">/*see below*/</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+packaged_task<span class="br0">(</span> F <span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> packaged_task<span class="sy1">&lt;</span><span class="coMULTI">/*see below*/</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> This <a href="../../language/ctad.html" title="cpp/language/class template argument deduction">deduction guide</a> is provided for <span class="t-lc"><a href="../packaged_task.html" title="cpp/thread/packaged task">std::packaged_task</a></span> to allow deduction from functions.</div>
+<div class="t-li1"><span class="t-li">2)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span>F<span class="sy4">::</span><span class="me2">operator</span><span class="br0">(</span><span class="br0">)</span></span></span> is well-formed when treated as an unevaluated operand and  <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="sy3">&amp;</span>F<span class="sy4">::</span><span class="me2">operator</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> is of the form <span class="t-c"><span class="mw-geshi cpp source-cpp">R<span class="br0">(</span>G<span class="sy4">::</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span>A...<span class="br0">)</span></span></span> (optionally cv-qualified, optionally noexcept, optionally lvalue reference qualified). The deduced type is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../packaged_task.html"><span class="kw2203">std::<span class="me2">packaged_task</span></span></a><span class="sy1">&lt;</span>R<span class="br0">(</span>A...<span class="br0">)</span><span class="sy1">&gt;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span>F<span class="sy4">::</span><span class="me2">operator</span><span class="br0">(</span><span class="br0">)</span></span></span> is well-formed when treated as an unevaluated operand and <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="sy4">::</span><span class="me2">operator</span><span class="br0">(</span><span class="br0">)</span></span></span> is an <a href="../../language/member_functions.html" title="cpp/language/member functions">explicit object parameter function</a> whose type is of form <span class="t-c"><span class="mw-geshi cpp source-cpp">R<span class="br0">(</span>G, A...<span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">R<span class="br0">(</span>G, A...<span class="br0">)</span> <span class="kw1">noexcept</span></span></span>. The deduced type is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../packaged_task.html"><span class="kw2203">std::<span class="me2">packaged_task</span></span></a><span class="sy1">&lt;</span>R<span class="br0">(</span>A...<span class="br0">)</span><span class="sy1">&gt;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">4)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span>F<span class="sy4">::</span><span class="me2">operator</span><span class="br0">(</span><span class="br0">)</span></span></span> is well-formed when treated as an unevaluated operand and <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="sy4">::</span><span class="me2">operator</span><span class="br0">(</span><span class="br0">)</span></span></span> is a <a href="../../language/static.html#Static_member_functions" title="cpp/language/static">static member function</a> whose type is of form <span class="t-c"><span class="mw-geshi cpp source-cpp">R<span class="br0">(</span>A...<span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">R<span class="br0">(</span>A...<span class="br0">)</span> <span class="kw1">noexcept</span></span></span>. The deduced type is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../packaged_task.html"><span class="kw2203">std::<span class="me2">packaged_task</span></span></a><span class="sy1">&lt;</span>R<span class="br0">(</span>A...<span class="br0">)</span><span class="sy1">&gt;</span></span></span>.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>These deduction guides do not allow deduction from a function with <a href="../../language/variadic_arguments.html" title="cpp/language/variadic arguments">ellipsis parameter</a>, and the <span class="t-c"><span class="mw-geshi cpp source-cpp">...</span></span> in the types is always treated as a <a href="../../language/parameter_pack.html#Pack_expansion" title="cpp/language/parameter pack" class="mw-redirect">pack expansion</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;future&gt;</span>
+
+<span class="kw4">int</span> func<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../packaged_task.html"><span class="kw2203">std::<span class="me2">packaged_task</span></span></a> f<span class="br0">{</span>func<span class="br0">}</span><span class="sy4">;</span> <span class="co1">// deduces packaged_task&lt;int(double)&gt;</span>
+
+    <span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">5</span><span class="sy4">;</span>
+    <a href="../packaged_task.html"><span class="kw2203">std::<span class="me2">packaged_task</span></span></a> g <span class="sy1">=</span> <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> i<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span> <span class="co1">// =&gt; packaged_task&lt;int(double)&gt;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/packaged_task/deduction_guides&amp;oldid=161748</code></footer>
+</main>
+</body>
+</html>

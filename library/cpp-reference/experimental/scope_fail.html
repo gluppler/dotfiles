@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::scope_fail</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::</span>scope_fail</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="#source-1" class="new" title="cpp/header/experimental/scope (page does not exist)">&lt;experimental/scope&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_3">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> EF <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> scope_fail<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-3 t-mark-ts">(library fundamentals TS v3)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class template <code>scope_fail</code> is a general-purpose scope guard intended to call its exit function when a scope is exited via an exception.
+</p><p><code>scope_fail</code> is not <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>, <a href="../named_req/CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a> or <a href="../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a>, however, it may be <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a> if <code>EF</code> meets some requirements, which permits wrapping a <code>scope_fail</code> into another object.
+</p><p>A <code>scope_fail</code> may be either active, i.e. calls its exit function on destruction, or inactive, i.e. does nothing on destruction. A <code>scope_fail</code> is active after constructed from an exit function.
+</p><p>A <code>scope_fail</code> can become inactive by calling <span class="t-lc">release()</span> on it either manually or automatically (by the move constructor). An inactive <code>scope_fail</code> may also be obtained by initializing with another inactive <code>scope_fail</code>. Once a <code>scope_fail</code> is inactive, it cannot become active again.
+</p><p>A <code>scope_fail</code> effectively holds an <code>EF</code> and a <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span> flag indicating if it is active, alongwith a counter of uncaught exceptions used for detecting whether the destructor is called during stack unwinding.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> EF
+</td>
+<td> -
+</td>
+<td> type of stored exit function
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>EF</code> shall be either:
+<ul><li> a <a href="../named_req/Destructible.html" title="cpp/named req/Destructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Destructible</span></a> <a href="../named_req/FunctionObject.html" title="cpp/named req/FunctionObject"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span></a> type,
+</li><li> an lvalue reference to <a href="../named_req/FunctionObject.html" title="cpp/named req/FunctionObject"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span></a>,
+</li><li> an lvalue reference to function.
+</li></ul>
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div>Calling an lvalue of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>EF<span class="sy1">&gt;</span></span></span> with no argument shall be well-formed.
+</td></tr></table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="scope_fail/scope_fail.html" title="cpp/experimental/scope fail/scope fail"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a new <code>scope_fail</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="scope_fail/~scope_fail.html" title="cpp/experimental/scope fail/~scope fail"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  calls the exit function when the scope is exited via an exception if the <code>scope_fail</code> is active, then destroys the <code>scope_fail</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span>operator=</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[deleted]</span></span></span></div></div>
+</td>
+<td>  <code>scope_fail</code> is not assignable <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Modifiers"> Modifiers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="scope_fail/release.html" title="cpp/experimental/scope fail/release"> <span class="t-lines"><span>release</span></span></a></div></div>
+</td>
+<td>  makes the <code>scope_fail</code> inactive <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Deduction_guides"><a href="scope_fail/deduction_guides.html" title="cpp/experimental/scope fail/deduction guides">Deduction guides</a></span></h3>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Constructing a <code>scope_fail</code> of dynamic storage duration might lead to unexpected behavior.
+</p><p>Constructing a <code>scope_fail</code> is constructed from another <code>scope_fail</code> created in a different thread might also lead to unexpected behavior since the count of uncaught exceptions obtained in different threads may be compared during the destruction.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+<span class="co2">#include &lt;experimental/scope&gt;</span>
+
+<span class="kw4">void</span> print_exit_status<span class="br0">(</span><a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> name, <span class="kw4">bool</span> exit_status, <span class="kw4">bool</span> did_throw<span class="br0">)</span> <span class="br0">{</span>
+  <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> name <span class="sy1">&lt;&lt;</span> <span class="st0">":<span class="es1">\n</span>"</span><span class="sy4">;</span>
+  <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"  Throwed exception  "</span> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>did_throw <span class="sy4">?</span> <span class="st0">"yes"</span> <span class="sy4">:</span> <span class="st0">"no"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span><span class="sy4">;</span>
+  <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"  Exit status        "</span> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>exit_status <span class="sy4">?</span> <span class="st0">"finished"</span> <span class="sy4">:</span> <span class="st0">"pending"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// Randomly throw an exception (50% chance)</span>
+<span class="kw4">void</span> maybe_throw<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="../numeric/random/rand.html"><span class="kw1509">std::<span class="me2">rand</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&gt;=</span> <a href="../numeric/random/RAND_MAX.html"><span class="kw1510">RAND_MAX</span></a> <span class="sy2">/</span> <span class="nu0">2</span><span class="br0">)</span>
+        <span class="kw1">throw</span> <a href="../error/exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span>
+  <span class="kw4">bool</span> exit_status<span class="br0">{</span><span class="kw2">false</span><span class="br0">}</span>, did_throw<span class="br0">{</span><span class="kw2">false</span><span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="co1">// Manual handling at "end of scope"</span>
+  <span class="kw1">try</span> <span class="br0">{</span>
+    maybe_throw<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    exit_status <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+  <span class="br0">}</span> <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span> did_throw <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span>
+  print_exit_status<span class="br0">(</span><span class="st0">"Manual handling"</span>, exit_status, did_throw<span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="co1">// Using scope_exit: runs on scope exit (success or exception)</span>
+  exit_status <span class="sy1">=</span> did_throw <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+  <span class="kw1">try</span> <span class="br0">{</span>
+    <span class="kw4">auto</span> guard <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">scope_exit</span><span class="br0">{</span><span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">{</span> exit_status <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span> <span class="br0">}</span><span class="sy4">;</span>
+    maybe_throw<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+  <span class="br0">}</span> <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span> did_throw <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span>
+  print_exit_status<span class="br0">(</span><span class="st0">"scope_exit"</span>, exit_status, did_throw<span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="co1">// Using scope_fail: runs only if an exception occurs</span>
+  exit_status <span class="sy1">=</span> did_throw <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+  <span class="kw1">try</span> <span class="br0">{</span>
+    <span class="kw4">auto</span> guard <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">scope_fail</span><span class="br0">{</span><span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">{</span> exit_status <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span> <span class="br0">}</span><span class="sy4">;</span>
+    maybe_throw<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+  <span class="br0">}</span> <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span> did_throw <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span>
+  print_exit_status<span class="br0">(</span><span class="st0">"scope_fail"</span>, exit_status, did_throw<span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="co1">// Using scope_success: runs only if no exception occurs</span>
+  exit_status <span class="sy1">=</span> did_throw <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+  <span class="kw1">try</span> <span class="br0">{</span>
+    <span class="kw4">auto</span> guard <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">scope_success</span><span class="br0">{</span><span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">{</span> exit_status <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span> <span class="br0">}</span><span class="sy4">;</span>
+    maybe_throw<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+  <span class="br0">}</span> <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span> did_throw <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span> <span class="br0">}</span>
+  print_exit_status<span class="br0">(</span><span class="st0">"scope_success"</span>, exit_status, did_throw<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Manual handling:
+  Throwed exception  yes
+  Exit status        pending
+
+scope_exit:
+  Throwed exception  no
+  Exit status        finished
+
+scope_fail:
+  Throwed exception  yes
+  Exit status        finished
+
+scope_success:
+  Throwed exception  yes
+  Exit status        pending</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="scope_exit.html" title="cpp/experimental/scope exit"> <span class="t-lines"><span>scope_exit</span></span></a></div></div>
+</td>
+<td>  wraps a function object and invokes it on exiting the scope <br> <span class="t-mark">(class template)</span> </td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="scope_success.html" title="cpp/experimental/scope success"> <span class="t-lines"><span>scope_success</span></span></a></div></div>
+</td>
+<td>  wraps a function object and invokes it on exiting the scope normally <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../memory/default_delete.html" title="cpp/memory/default delete"> <span class="t-lines"><span>default_delete</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  default deleter for <span class="t-lc"><a href="../memory/unique_ptr.html" title="cpp/memory/unique ptr">unique_ptr</a></span> <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/experimental/scope&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/scope_fail&amp;oldid=131206</code></footer>
+</main>
+</body>
+</html>

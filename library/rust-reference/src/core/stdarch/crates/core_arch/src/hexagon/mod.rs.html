@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; connect-src 'self' file:; frame-src 'self' file:; form-action 'self' file:; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `library/core/src/../../stdarch/crates/core_arch/src/hexagon/mod.rs`."><title>mod.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../../../static.files/rustdoc-b7b9f40b.css"><meta name="rustdoc-vars" data-root-path="../../../../../../../" data-static-root-path="../../../../../../../static.files/" data-current-crate="core" data-themes="" data-resource-suffix="1.95.0" data-rustdoc-version="1.95.0 (59807616e 2026-04-14)" data-channel="1.95.0" data-search-js="search-63369b7b.js" data-stringdex-js="stringdex-b897f86f.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../../../src-files1.95.0.js"></script><script defer src="../../../../../../../static.files/main-5013f961.js"></script><noscript><link rel="stylesheet" href="../../../../../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../../../static.files/favicon-044be391.svg"><link rel="stylesheet" href="../../../../../../../reference.css"/></head><body class="reference-reader rustdoc src"><header class="bar"><a class="site" href="../../../../../../../index.html">Rust reference</a><a href="../../../../../../../../index.html">Library</a><span class="grow"></span></header><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">core/stdarch/crates/core_arch/src/hexagon/</div>mod.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-2"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Hexagon architecture intrinsics
+<a href=#2 id=2 data-nosnippet>2</a>//!
+<a href=#3 id=3 data-nosnippet>3</a>//! This module contains intrinsics for the Qualcomm Hexagon DSP architecture,
+<a href=#4 id=4 data-nosnippet>4</a>//! including the Hexagon Vector Extensions (HVX).
+<a href=#5 id=5 data-nosnippet>5</a>//!
+<a href=#6 id=6 data-nosnippet>6</a>//! HVX is a wide SIMD architecture designed for high-performance signal processing,
+<a href=#7 id=7 data-nosnippet>7</a>//! machine learning, and image processing workloads.
+<a href=#8 id=8 data-nosnippet>8</a>//!
+<a href=#9 id=9 data-nosnippet>9</a>//! ## Vector Length Modes
+<a href=#10 id=10 data-nosnippet>10</a>//!
+<a href=#11 id=11 data-nosnippet>11</a>//! HVX supports two vector length modes:
+<a href=#12 id=12 data-nosnippet>12</a>//! - 64-byte mode (512-bit vectors): Use the [`v64`] module
+<a href=#13 id=13 data-nosnippet>13</a>//! - 128-byte mode (1024-bit vectors): Use the [`v128`] module
+<a href=#14 id=14 data-nosnippet>14</a>//!
+<a href=#15 id=15 data-nosnippet>15</a>//! Both modules are available unconditionally, but require the appropriate
+<a href=#16 id=16 data-nosnippet>16</a>//! target features to actually use the intrinsics:
+<a href=#17 id=17 data-nosnippet>17</a>//! - For 64-byte mode: `-C target-feature=+hvx-length64b`
+<a href=#18 id=18 data-nosnippet>18</a>//! - For 128-byte mode: `-C target-feature=+hvx-length128b`
+<a href=#19 id=19 data-nosnippet>19</a>//!
+<a href=#20 id=20 data-nosnippet>20</a>//! Note that HVX v66 and later default to 128-byte mode, while earlier versions
+<a href=#21 id=21 data-nosnippet>21</a>//! (v60-v65) default to 64-byte mode.
+<a href=#22 id=22 data-nosnippet>22</a>
+<a href=#23 id=23 data-nosnippet>23</a>/// HVX intrinsics for 64-byte vector mode (512-bit vectors)
+<a href=#24 id=24 data-nosnippet>24</a></span><span class="attr">#[unstable(feature = <span class="string">"stdarch_hexagon"</span>, issue = <span class="string">"151523"</span>)]
+<a href=#25 id=25 data-nosnippet>25</a></span><span class="kw">pub mod </span>v64;
+<a href=#26 id=26 data-nosnippet>26</a>
+<a href=#27 id=27 data-nosnippet>27</a><span class="doccomment">/// HVX intrinsics for 128-byte vector mode (1024-bit vectors)
+<a href=#28 id=28 data-nosnippet>28</a></span><span class="attr">#[unstable(feature = <span class="string">"stdarch_hexagon"</span>, issue = <span class="string">"151523"</span>)]
+<a href=#29 id=29 data-nosnippet>29</a></span><span class="kw">pub mod </span>v128;
+</code></pre></div></section></main></body></html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>alignof operator (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>alignof</code> operator <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Queries alignment requirements of a type.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>alignof(</b></code> <span class="t-spar">type-id</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>Returns a value of type <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>.
+</p>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>Returns <a href="objects.html#Alignment" title="cpp/language/object">the alignment</a>, in bytes, required for any instance of the type indicated by <a href="type-id.html#Type_naming" title="cpp/language/type">type-id</a>, which is either <a href="type-id.html#Incomplete_type" title="cpp/language/type">complete</a> object type, an array type whose element type is complete, or a reference type to one of those types.
+</p><p>If the type is reference type, the operator returns the alignment of referenced type; if the type is array type, alignment requirement of the element type is returned.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>See <a href="objects.html#Alignment" title="cpp/language/object">alignment</a> for the meaning and properties of the value returned by <code>alignof</code>.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/alignof.html" title="cpp/keyword/alignof"><tt>alignof</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> Foo
+<span class="br0">{</span>
+    <span class="kw4">int</span>   i<span class="sy4">;</span>
+    <span class="kw4">float</span> f<span class="sy4">;</span>
+    <span class="kw4">char</span>  c<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// Note: alignas(alignof(long double)) below can be</span>
+<span class="co1">// simplified to alignas(long double) if desired.</span>
+<span class="kw1">struct</span> alignas<span class="br0">(</span>alignof<span class="br0">(</span><span class="kw4">long</span> <span class="kw4">double</span><span class="br0">)</span><span class="br0">)</span> Foo2
+<span class="br0">{</span>
+    <span class="co1">// put your definition here</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> Empty <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> alignas<span class="br0">(</span><span class="nu0">64</span><span class="br0">)</span> Empty64 <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co2">#define SHOW(expr) std::cout &lt;&lt; #expr &lt;&lt; " = " &lt;&lt; (expr) &lt;&lt; '\n'</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    SHOW<span class="br0">(</span>alignof<span class="br0">(</span><span class="kw4">char</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>alignof<span class="br0">(</span><span class="kw4">int</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>alignof<span class="br0">(</span>Foo<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>alignof<span class="br0">(</span>Foo2<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>alignof<span class="br0">(</span>Empty<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>alignof<span class="br0">(</span>Empty64<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">alignof(char) = 1
+alignof(int*) = 8
+alignof(Foo) = 4
+alignof(Foo2) = 16
+alignof(Empty) = 1
+alignof(Empty64) = 64</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 1305</a>
+</td>
+<td>C++11
+</td>
+<td><span class="t-spar">type-id</span> could not represent a reference to an array<br>with an unknown bound but a complete element type
+</td>
+<td>allowed
+</td></tr></table>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 7.6.2.6 Alignof [expr.alignof]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 7.6.2.5 Alignof [expr.alignof]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++17">
+<ul><li> C++17 standard (ISO/IEC 14882:2017):
+</li></ul>
+<dl><dd><ul><li> 8.3.6 Alignof [expr.alignof]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++14">
+<ul><li> C++14 standard (ISO/IEC 14882:2014):
+</li></ul>
+<dl><dd><ul><li> 5.3.6 Alignof [expr.alignof]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++11">
+<ul><li> C++11 standard (ISO/IEC 14882:2011):
+</li></ul>
+<dl><dd><ul><li> 5.3.6 Alignof [expr.alignof]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <a href="objects.html#Alignment" title="cpp/language/object">Alignment requirement</a>
+</td>
+<td> restricts the addresses at which an object may be allocated
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code><b><a href="alignas.html" title="cpp/language/alignas">alignas</a></b></code> <span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td> specifies that the storage for the variable should be aligned by specific amount<br><span class="t-mark">(specifier)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/alignment_of.html" title="cpp/types/alignment of"> <span class="t-lines"><span>alignment_of</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   obtains the type's alignment requirements  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/alignof.html" title="c/language/ Alignof">C documentation</a></span> for <span class=""><span><code>_Alignof</code>, <code>alignof</code> operator</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/1305.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/alignof&amp;oldid=180155</code></footer>
+</main>
+</body>
+</html>

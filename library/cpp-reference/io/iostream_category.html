@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::iostream_category</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>iostream_category</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/ios.html" title="cpp/header/ios">&lt;ios&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../error/error_category.html"><span class="kw875">std::<span class="me2">error_category</span></span></a><span class="sy3">&amp;</span> iostream_category<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Obtains a reference to the static error category object for iostream errors. The object is required to override the virtual function <span class="t-c"><span class="mw-geshi cpp source-cpp">error_category<span class="sy4">::</span><span class="me2">name</span><span class="br0">(</span><span class="br0">)</span></span></span> to return a pointer to the string <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"iostream"</span></span></span>. It is used to identify error codes provided in the exceptions of type <span class="t-lc"><a href="ios_base/failure.html" title="cpp/io/ios base/failure">std::ios_base::failure</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A reference to the static object of unspecified runtime type, derived from <span class="t-lc"><a href="../error/error_category.html" title="cpp/error/error category">std::error_category</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="basic_ifstream.html"><span class="kw1749">std::<span class="me2">ifstream</span></span></a> f<span class="br0">(</span><span class="st0">"doesn't exist"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        f.<span class="me1">exceptions</span><span class="br0">(</span>f.<span class="me1">failbit</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="ios_base/failure.html"><span class="kw1687">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">failure</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Caught an ios_base::failure.<span class="es1">\n</span>"</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"Error code: "</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">code</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">value</span><span class="br0">(</span><span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">" ("</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">code</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">message</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"Error category: "</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">code</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">category</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Caught an ios_base::failure.
+Error code: 1 (unspecified iostream_category error)
+Error category: iostream</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2087</a>
+</td>
+<td>C++11
+</td>
+<td><code>iostream_category</code> was not declared <span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span>
+</td>
+<td>declared <span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ios_base/failure.html" title="cpp/io/ios base/failure"> <span class="t-lines"><span>failure</span></span></a></div></div>
+</td>
+<td>  stream exception <br> <span class="t-mark">(public member class of <code>std::ios_base</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="io_errc.html" title="cpp/io/io errc"> <span class="t-lines"><span>io_errc</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  the IO stream error codes <br> <span class="t-mark">(enum)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2087</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/iostream_category&amp;oldid=157068</code></footer>
+</main>
+</body>
+</html>

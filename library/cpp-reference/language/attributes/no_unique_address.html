@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ attribute: no_unique_address (since C++20)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ attribute:</span> no_unique_address <span class="t-mark-rev t-since-cxx20">(since C++20)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Allows this data member to be overlapped with other non-static data members or base class subobjects of its class.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>no_unique_address<span class="br0">]</span><span class="br0">]</span></span></b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>Applies to the name being declared in the declaration of a non-static data member that's not a bit-field.
+</p><p>Makes this member subobject <a href="../objects.html#Subobjects" title="cpp/language/object">potentially-overlapping</a>, i.e., allows this member to be overlapped with other non-static data members or base class subobjects of its class. This means that if the member has an empty class type (e.g. stateless allocator), the compiler may optimise it to occupy no space, just like if it were an <a href="../ebo.html" title="cpp/language/ebo">empty base</a>. If the member is not empty, any tail padding in it may be also reused to store other data members.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>no_unique_address<span class="br0">]</span><span class="br0">]</span></span></span> is ignored by MSVC even in C++20 mode; instead, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>msvc<span class="sy4">::</span><span class="me2">no_unique_address</span><span class="br0">]</span><span class="br0">]</span></span></span> is provided.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> Empty <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// empty class</span>
+
+<span class="kw1">struct</span> X
+<span class="br0">{</span>
+    <span class="kw4">int</span> i<span class="sy4">;</span>
+    Empty e<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> Y
+<span class="br0">{</span>
+    <span class="kw4">int</span> i<span class="sy4">;</span>
+    <span class="br0">[</span><span class="br0">[</span>no_unique_address<span class="br0">]</span><span class="br0">]</span> Empty e<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> Z
+<span class="br0">{</span>
+    <span class="kw4">char</span> c<span class="sy4">;</span>
+    <span class="br0">[</span><span class="br0">[</span>no_unique_address<span class="br0">]</span><span class="br0">]</span> Empty e1, e2<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> W
+<span class="br0">{</span>
+    <span class="kw4">char</span> c<span class="br0">[</span><span class="nu0">2</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="br0">[</span><span class="br0">[</span>no_unique_address<span class="br0">]</span><span class="br0">]</span> Empty e1, e2<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// the size of any object of empty class type is at least 1</span>
+    static_assert<span class="br0">(</span>sizeof<span class="br0">(</span>Empty<span class="br0">)</span> <span class="sy1">&gt;=</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// at least one more byte is needed to give e a unique address</span>
+    static_assert<span class="br0">(</span>sizeof<span class="br0">(</span>X<span class="br0">)</span> <span class="sy1">&gt;=</span> sizeof<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// empty member optimized out</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"sizeof(Y) == sizeof(int) is "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a>
+              <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>sizeof<span class="br0">(</span>Y<span class="br0">)</span> <span class="sy1">==</span> sizeof<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// e1 and e2 cannot share the same address because they have the</span>
+    <span class="co1">// same type, even though they are marked with [[no_unique_address]]. </span>
+    <span class="co1">// However, either may share address with c.</span>
+    static_assert<span class="br0">(</span>sizeof<span class="br0">(</span>Z<span class="br0">)</span> <span class="sy1">&gt;=</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// e1 and e2 cannot have the same address, but one of them can share with</span>
+    <span class="co1">// c[0] and the other with c[1]</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"sizeof(W) == 2 is "</span> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>sizeof<span class="br0">(</span>W<span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">sizeof(Y) == sizeof(int) is true
+sizeof(W) == 2 is true</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 9.12.11 No unique address attribute [dcl.attr.nouniqueaddr]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 9.12.10 No unique address attribute [dcl.attr.nouniqueaddr]
+</li></ul>
+</dd></dl>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/attributes/no_unique_address&amp;oldid=174656</code></footer>
+</main>
+</body>
+</html>

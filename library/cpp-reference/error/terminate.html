@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::terminate</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>terminate</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/exception.html" title="cpp/header/exception">&lt;exception&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> terminate<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> terminate<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::terminate()</code> is called by the C++ runtime when the program cannot continue for any of the following reasons:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> An <a href="../language/throw.html" title="cpp/language/throw">exception is thrown</a> and not caught (it is implementation-defined whether any stack unwinding is done in this case).</div>
+<div class="t-li1"><span class="t-li">2)</span> A function directly invoked by the exception handling mechanism while handling an exception that has not yet been caught exits via an exception (e.g. a destructor of some local object, or a copy constructor constructing a catch-clause parameter).</div>
+<div class="t-li1"><span class="t-li">3)</span> The constructor or the destructor of a static <span class="t-rev-inl t-since-cxx11"><span>or thread-local</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> object throws an exception.</div>
+<div class="t-li1"><span class="t-li">4)</span> A function registered with <span class="t-lc"><a href="../utility/program/atexit.html" title="cpp/utility/program/atexit">std::atexit</a></span> <span class="t-rev-inl t-since-cxx11"><span>or <span class="t-lc"><a href="../utility/program/at_quick_exit.html" title="cpp/utility/program/at quick exit">std::at_quick_exit</a></span></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span> throws an exception.</div>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx17"><td>
+<div class="t-li1"><span class="t-li">5)</span> A <a href="../language/except_spec.html" title="cpp/language/except spec">dynamic exception specification</a> is violated and the default handler for <span class="t-lc"><a href="unexpected.html" title="cpp/error/unexpected">std::unexpected</a></span> is executed.</div>
+<div class="t-li1"><span class="t-li">6)</span> A non-default handler for <span class="t-lc"><a href="unexpected.html" title="cpp/error/unexpected">std::unexpected</a></span> throws an exception that violates the previously violated dynamic exception specification, if the specification does not include <span class="t-lc"><a href="bad_exception.html" title="cpp/error/bad exception">std::bad_exception</a></span>.</div>
+</td>
+<td><span class="t-mark-rev t-until-cxx17">(until C++17)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<div class="t-li1"><span class="t-li">7)</span> A <a href="../language/noexcept_spec.html" title="cpp/language/noexcept spec">noexcept specification</a> is violated (it is implementation-defined whether any stack unwinding is done in this case).</div>
+<div class="t-li1"><span class="t-li">8)</span> <span class="t-lc"><a href="nested_exception/rethrow_nested.html" title="cpp/error/nested exception/rethrow nested">std::nested_exception::rethrow_nested</a></span> is called for an object that isn't holding a captured exception.</div>
+<div class="t-li1"><span class="t-li">9)</span> An exception is thrown from the initial function of <span class="t-lc"><a href="../thread/thread.html" title="cpp/thread/thread">std::thread</a></span>.</div>
+<div class="t-li1"><span class="t-li">10)</span> A joinable <span class="t-lc"><a href="../thread/thread.html" title="cpp/thread/thread">std::thread</a></span> is destroyed or assigned to.</div>
+<div class="t-li1"><span class="t-li">11)</span> <span class="t-lc"><a href="../thread/condition_variable/wait.html" title="cpp/thread/condition variable/wait">std::condition_variable::wait</a></span>, <span class="t-lc"><a href="../thread/condition_variable/wait_until.html" title="cpp/thread/condition variable/wait until">std::condition_variable::wait_until</a></span>, or <span class="t-lc"><a href="../thread/condition_variable/wait_for.html" title="cpp/thread/condition variable/wait for">std::condition_variable::wait_for</a></span> fails to reach its postcondition (e.g. if relocking the mutex throws).</div>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<div class="t-li1"><span class="t-li">12)</span> A function invoked by a <a href="../algorithm.html" title="cpp/algorithm">parallel algorithm</a> exits via an uncaught exception and the <a href="../algorithm/execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">execution policy</a> specifies termination.</div>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<p><code>std::terminate()</code> may also be called directly from the program.
+</p><p>When <code>std::terminate</code> is called due to a thrown exception, an implicit try/catch handler is considered active. Thus, calling <span class="t-lc"><a href="current_exception.html" title="cpp/error/current exception">std::current_exception</a></span> will return the thrown exception.
+</p><p>In any case, <code>std::terminate</code> calls the currently installed <span class="t-lc"><a href="terminate_handler.html" title="cpp/error/terminate handler">std::terminate_handler</a></span>. The default <span class="t-lc"><a href="terminate_handler.html" title="cpp/error/terminate handler">std::terminate_handler</a></span> calls <span class="t-lc"><a href="../utility/program/abort.html" title="cpp/utility/program/abort">std::abort</a></span>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx11"><td>
+<p>If a destructor reset the terminate handler during stack unwinding and the unwinding later led to <code>terminate</code> being called, the handler that was installed at the end of the throw expression is the one that will be called. (note: it was ambiguous whether re-throwing applied the new handlers)
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<p>If a destructor reset the terminate handler during stack unwinding, it is unspecified which handler is called if the unwinding later led to <code>terminate</code> being called.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If the handler mechanism is not wanted, e.g. because it requires atomic operations which may bloat binary size, a direct call to <span class="t-lc"><a href="../utility/program/abort.html" title="cpp/utility/program/abort">std::abort</a></span> is preferred when terminating the program abnormally.
+</p><p>Some compiler intrinsics, e.g. <a rel="nofollow" class="external text" href="#source-1"><code>__builtin_trap</code></a> (gcc, clang, and icc) or <a rel="nofollow" class="external text" href="#source-2"><code>__debugbreak</code></a> (msvc), can be used to terminate the program as fast as possible.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2111</a>
+</td>
+<td>C++11
+</td>
+<td>effect of calling <span class="t-lc"><a href="set_terminate.html" title="cpp/error/set terminate">std::set_terminate</a></span> during stack<br>unwinding differs from C++98 and breaks some ABIs
+</td>
+<td>made unspecified
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="terminate_handler.html" title="cpp/error/terminate handler"> <span class="t-lines"><span>terminate_handler</span></span></a></div></div>
+</td>
+<td>  the type of the function called by <span class="t-lc"><strong class="selflink">std::terminate</strong></span> <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/program/abort.html" title="cpp/utility/program/abort"> <span class="t-lines"><span>abort</span></span></a></div></div>
+</td>
+<td>  causes abnormal program termination (without cleaning up) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/breakpoint.html" title="cpp/utility/breakpoint"> <span class="t-lines"><span>breakpoint</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  pauses the running program when called <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html</code></li><li id="source-2"><code>https://docs.microsoft.com/en-us/cpp/intrinsics/debugbreak?view=msvc-160</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2111</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/terminate&amp;oldid=173424</code></footer>
+</main>
+</body>
+</html>

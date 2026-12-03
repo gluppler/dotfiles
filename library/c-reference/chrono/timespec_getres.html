@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>timespec_getres</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>timespec_getres</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../chrono.html" title="c/chrono"><tt>&lt;time.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> timespec_getres<span class="br0">(</span> <span class="kw1">struct</span> timespec <span class="sy2">*</span>ts, <span class="kw4">int</span> base <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <code>ts</code> is non-null and <code>base</code> is supported by <span class="t-lc">timespec_get</span>, modifies <span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">*</span>ts</span></span> to hold the resolution of time provided by <span class="t-lc">timespec_get</span> for <code>base</code>. For each supported <code>base</code>, multiple calls to <code>timespec_getres</code> during the same program execution have identical results.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  ts
+</td>
+<td> -
+</td>
+<td>  pointer to an object of type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw1">struct</span> timespec</span></span>
+</td></tr>
+<tr class="t-par">
+<td>  base
+</td>
+<td> -
+</td>
+<td>  <span class="t-lc">TIME_UTC</span> or another nonzero integer value indicating the time base
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The value of <code>base</code> if <code>base</code> is supported, zero otherwise.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The POSIX function <a rel="nofollow" class="external text" href="#source-1"><code>clock_getres(clock_id, ts)</code></a> may also be used to populate a <span class="t-lc">timespec</span> with the resolution of time identified by <code>clock_id</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;time.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> buff<span class="br0">[</span><span class="nu0">128</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw1">struct</span> timespec ts<span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> res <span class="sy1">=</span> timespec_getres<span class="br0">(</span><span class="sy3">&amp;</span>ts, TIME_UTC<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>res <span class="sy1">==</span> TIME_UTC<span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">struct</span> <a href="tm.html"><span class="kw523">tm</span></a> timer<span class="sy4">;</span>
+        <a href="strftime.html"><span class="kw517">strftime</span></a><span class="br0">(</span>buff, <span class="kw4">sizeof</span> buff, <span class="st0">"%D %T"</span>, gmtime_r<span class="br0">(</span><span class="sy3">&amp;</span>ts.<span class="me1">tv_sec</span>, <span class="sy3">&amp;</span>timer<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"Time resolution info: %s.%09ld UTC<span class="es1">\n</span>"</span>, buff, ts.<span class="me1">tv_nsec</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="kw1">else</span> <span class="br0">{</span>
+        <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"TIME_UTC base is not supported."</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Time resolution info: 01/01/70 00:00:00.000000001 UTC</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="timespec.html" title="c/chrono/timespec"> <span class="t-lines"><span>timespec</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>  time in seconds and nanoseconds <br><span class="t-mark">(struct)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="timespec_get.html" title="c/chrono/timespec get"> <span class="t-lines"><span>timespec_get</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   returns the calendar time in seconds and nanoseconds based on a given time base  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="time.html" title="c/chrono/time"> <span class="t-lines"><span>time</span></span></a></div></div>
+</td>
+<td>   returns the current calendar time of the system as time since epoch <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>http://pubs.opengroup.org/onlinepubs/9699919799/functions/clock_getres.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/chrono/timespec_getres&amp;oldid=125006</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::partition_point</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>partition_point</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ForwardIt, <span class="kw1">class</span> UnaryPred <span class="sy1">&gt;</span><br>
+ForwardIt partition_point<span class="br0">(</span> ForwardIt first, ForwardIt last, UnaryPred p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Examines the partitioned range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> and locates the end of the first partition, that is, the first element that does not satisfy <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span> if all elements satisfy <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.
+</p><p>If the elements <span class="t-c"><span class="mw-geshi cpp source-cpp">elem</span></span> of <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> are not <a href="../algorithm.html#Requirements" title="cpp/algorithm">partitioned</a> with respect to the expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>p<span class="br0">(</span>elem<span class="br0">)</span><span class="br0">)</span></span></span>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the partitioned range of elements to examine
+</td></tr>
+<tr class="t-par">
+<td>  p
+</td>
+<td> -
+</td>
+<td>  unary predicate which returns ​<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for the elements found in the beginning of the range. <br>
+<p>The expression <span class="t-c"><span class="mw-geshi cpp source-cpp">p<span class="br0">(</span>v<span class="br0">)</span></span></span> must be convertible to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span> for every argument <code>v</code> of type (possibly const) <code>VT</code>, where <code>VT</code> is the value type of <code>ForwardIt</code>, regardless of <a href="../language/value_category.html" title="cpp/language/value category">value category</a>, and must not modify <code>v</code>. Thus, a parameter type of <span class="t-c"><span class="mw-geshi cpp source-cpp">VT<span class="sy3">&amp;</span></span></span>is not allowed<span class="t-rev-inl t-since-cxx11"><span>, nor is <span class="t-c"><span class="mw-geshi cpp source-cpp">VT</span></span> unless for <code>VT</code> a move is equivalent to a copy</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.
+​
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>ForwardIt</code> must meet the requirements of <a href="../named_req/ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>UnaryPred</code> must meet the requirements of <a href="../named_req/Predicate.html" title="cpp/named req/Predicate"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Predicate</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The iterator past the end of the first partition within <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span> if all elements satisfy <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Given <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span>, performs <span class="mjax" style="display:none">\(\scriptsize O(log(N))\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(log(N))</span> applications of the predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This algorithm is a more general form of <span class="t-lc"><a href="lower_bound.html" title="cpp/algorithm/lower bound">std::lower_bound</a></span>, which can be expressed in terms of <code>std::partition_point</code> with the predicate <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> e<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> e <span class="sy1">&lt;</span> value<span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ForwardIt, <span class="kw1">class</span> UnaryPred<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+ForwardIt partition_point<span class="br0">(</span>ForwardIt first, ForwardIt last, UnaryPred p<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> length <span class="sy1">=</span> <a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span><span class="sy4">;</span> <span class="nu0">0</span> <span class="sy1">&lt;</span> length<span class="sy4">;</span> <span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">auto</span> half <span class="sy1">=</span> length <span class="sy2">/</span> <span class="nu0">2</span><span class="sy4">;</span>
+        <span class="kw4">auto</span> middle <span class="sy1">=</span> <a href="../iterator/next.html"><span class="kw679">std::<span class="me2">next</span></span></a><span class="br0">(</span>first, half<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>p<span class="br0">(</span><span class="sy2">*</span>middle<span class="br0">)</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            first <span class="sy1">=</span> <a href="../iterator/next.html"><span class="kw679">std::<span class="me2">next</span></span></a><span class="br0">(</span>middle<span class="br0">)</span><span class="sy4">;</span>
+            length <span class="sy2">-</span><span class="sy1">=</span> <span class="br0">(</span>half <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">else</span>
+            length <span class="sy1">=</span> half<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">return</span> first<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+
+<span class="kw4">auto</span> print_seq <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span> rem, <span class="kw4">auto</span> first, <span class="kw4">auto</span> last<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> rem<span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>first<span class="sy2">++</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> v<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">6</span>, <span class="nu0">7</span>, <span class="nu0">8</span>, <span class="nu0">9</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> is_even <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> i <span class="sy2">%</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <a href="partition.html"><span class="kw1624">std::<span class="me2">partition</span></span></a><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, is_even<span class="br0">)</span><span class="sy4">;</span>
+    print_seq<span class="br0">(</span><span class="st0">"After partitioning, v: "</span>, v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">auto</span> pp <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">partition_point</span><span class="br0">(</span>v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span>, is_even<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> i <span class="sy1">=</span> <a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, pp<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Partition point is at "</span> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">"; v["</span> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">"] = "</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>pp <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    print_seq<span class="br0">(</span><span class="st0">"First partition (all even elements): "</span>, v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, pp<span class="br0">)</span><span class="sy4">;</span>
+    print_seq<span class="br0">(</span><span class="st0">"Second partition (all odd elements): "</span>, pp, v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">After partitioning, v: 8 2 6 4 5 3 7 1 9
+Partition point is at 4; v[4] = 5
+First partition (all even elements): 8 2 6 4
+Second partition (all odd elements): 5 3 7 1 9</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="find.html" title="cpp/algorithm/find"> <span class="t-lines"><span>find</span><span>find_if</span><span>find_if_not</span></span></a></div><div><span class="t-lines"><span></span><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  finds the first element satisfying specific criteria <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_sorted.html" title="cpp/algorithm/is sorted"> <span class="t-lines"><span>is_sorted</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  checks whether a range is sorted into ascending order <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="lower_bound.html" title="cpp/algorithm/lower bound"> <span class="t-lines"><span>lower_bound</span></span></a></div></div>
+</td>
+<td>  returns an iterator to the first element <i>not less</i> than the given value <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/partition_point.html" title="cpp/algorithm/ranges/partition point"> <span class="t-lines"><span>ranges::partition_point</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> locates the partition point of a partitioned range<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/partition_point&amp;oldid=170550</code></footer>
+</main>
+</body>
+</html>

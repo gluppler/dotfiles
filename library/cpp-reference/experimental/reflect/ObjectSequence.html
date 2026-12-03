@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::reflect::ObjectSequence</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::reflect::</span>ObjectSequence</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/experimental/reflect.html" title="cpp/header/experimental/reflect">&lt;experimental/reflect&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-reflection_ts">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+concept ObjectSequence <span class="sy1">=</span> Object<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <span class="coMULTI">/* see below */</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-reflection-ts t-mark-ts">(reflection TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>ObjectSequence</code> concept is satisfied by meta-object sequence types.
+</p><p>A meta-object sequence type is a meta-object type that is obtained from a meta-object operation that generates a sequence, e.g. <a href="#source-1" class="new" title="cpp/experimental/reflect/get data members (page does not exist)"><code>get_data_members</code></a>. Each element of a meta-object sequence type is a meta-object type.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include&lt;cmath&gt;</span>
+<span class="co2">#include&lt;experimental/reflect&gt;</span>
+<span class="co2">#include&lt;tuple&gt;</span>
+<span class="co2">#include&lt;type_traits&gt;</span>
+
+<span class="kw1">namespace</span> reflect <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">reflect</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>reflect<span class="sy4">::</span><span class="me2">Typed</span>... <span class="me1">Ms</span><span class="sy1">&gt;</span>
+<span class="kw1">using</span> tuple_from_seq_t <span class="sy1">=</span> <a href="../../utility/tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span>reflect<span class="sy4">::</span><span class="me2">get_reflected_type_t</span><span class="sy1">&lt;</span>
+    reflect<span class="sy4">::</span><span class="me2">get_type_t</span><span class="sy1">&lt;</span>Ms<span class="sy1">&gt;&gt;</span>...<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span>reflect<span class="sy4">::</span><span class="me2">Record</span> T<span class="sy1">&gt;</span>
+<span class="kw1">using</span> collect_tuple <span class="sy1">=</span> reflect<span class="sy4">::</span><span class="me2">unpack_sequence_t</span><span class="sy1">&lt;</span>
+    tuple_from_seq_t,
+    reflect<span class="sy4">::</span><span class="me2">get_data_members_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    static_assert<span class="br0">(</span>reflect<span class="sy4">::</span><span class="me2">ObjectSequence</span><span class="sy1">&lt;</span>
+                      reflect<span class="sy4">::</span><span class="me2">get_data_members</span><span class="sy1">&lt;</span>reflexpr<span class="br0">(</span><a href="../../numeric/math/div.html"><span class="kw1315">std::<span class="me2">div_t</span></span></a><span class="br0">)</span><span class="sy1">&gt;&gt;</span>, <span class="st0">""</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>collect_tuple<span class="sy1">&lt;</span>reflexpr<span class="br0">(</span><a href="../../numeric/math/div.html"><span class="kw1315">std::<span class="me2">div_t</span></span></a><span class="br0">)</span><span class="sy1">&gt;</span>,
+                               <a href="../../utility/tuple.html"><span class="kw1106">std::<span class="me2">tuple</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">int</span><span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">value</span>, <span class="st0">""</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: templatization </td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/reflect/get_data_members&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/reflect/ObjectSequence&amp;oldid=155682</code></footer>
+</main>
+</body>
+</html>

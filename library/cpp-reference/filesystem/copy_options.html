@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::copy_options</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>copy_options</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw2">enum</span> <span class="kw1">class</span> copy_options <span class="br0">{</span><br>
+<p>    none <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    skip_existing <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    overwrite_existing <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    update_existing <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    recursive <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    copy_symlinks <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    skip_symlinks <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    directories_only <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    create_symlinks <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,<br>
+    create_hard_links <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>This type represents available options that control the behavior of the <a href="copy.html" title="cpp/filesystem/copy"><tt>copy()</tt></a> and <a href="copy_file.html" title="cpp/filesystem/copy file"><tt>copy_file()</tt></a> function.
+</p><p><code>copy_options</code> satisfies the requirements of <a href="../named_req/BitmaskType.html" title="cpp/named req/BitmaskType"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BitmaskType</span></a> (which means the bitwise operators <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">|</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">^</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator~</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;</span><span class="sy1">=</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">|</span><span class="sy1">=</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">^</span><span class="sy1">=</span></span></span> are defined for this type). <code>none</code> represents the empty bitmask; every other enumerator represents a distinct bitmask element.
+</p>
+<h3><span class="mw-headline" id="Member_constants">Member constants</span></h3>
+<p>At most one copy option in each of the following options groups may be present, otherwise the behavior of the copy functions is undefined.
+</p>
+<table class="wikitable" style="text-align:left; font-size:85%; max-width:90em;">
+
+<tr>
+<th>Member constant
+</th>
+<th>Meaning
+</th></tr>
+<tr>
+<th colspan="2">options controlling <a href="copy_file.html" title="cpp/filesystem/copy file"><tt>copy_file()</tt></a> when the file already exists
+</th></tr>
+<tr>
+<td><code>none</code>
+</td>
+<td>Report an error (default behavior).
+</td></tr>
+<tr>
+<td><code>skip_existing</code>
+</td>
+<td>Keep the existing file, without reporting an error.
+</td></tr>
+<tr>
+<td><code>overwrite_existing</code>
+</td>
+<td>Replace the existing file.
+</td></tr>
+<tr>
+<td><code>update_existing</code>
+</td>
+<td>Replace the existing file only if it is older than the file being copied.
+</td></tr>
+<tr>
+<th colspan="2">options controlling the effects of <a href="copy.html" title="cpp/filesystem/copy"><tt>copy()</tt></a> on subdirectories
+</th></tr>
+<tr>
+<td><code>none</code>
+</td>
+<td>Skip subdirectories (default behavior).
+</td></tr>
+<tr>
+<td><code>recursive</code>
+</td>
+<td>Recursively copy subdirectories and their content.
+</td></tr>
+<tr>
+<th colspan="2">options controlling the effects of <a href="copy.html" title="cpp/filesystem/copy"><tt>copy()</tt></a> on symbolic links
+</th></tr>
+<tr>
+<td><code>none</code>
+</td>
+<td>Follow symlinks (default behavior).
+</td></tr>
+<tr>
+<td><code>copy_symlinks</code>
+</td>
+<td>Copy symlinks as symlinks, not as the files they point to.
+</td></tr>
+<tr>
+<td><code>skip_symlinks</code>
+</td>
+<td>Ignore symlinks.
+</td></tr>
+<tr>
+<th colspan="2">options controlling the kind of copying <a href="copy.html" title="cpp/filesystem/copy"><tt>copy()</tt></a> does
+</th></tr>
+<tr>
+<td><code>none</code>
+</td>
+<td>Copy file content (default behavior).
+</td></tr>
+<tr>
+<td><code>directories_only</code>
+</td>
+<td>Copy the directory structure, but do not copy any non-directory files.
+</td></tr>
+<tr>
+<td><code>create_symlinks</code>
+</td>
+<td>Instead of creating copies of files, create symlinks pointing to the originals. Note: the source path must be an absolute path unless the destination path is in the current directory.
+</td></tr>
+<tr>
+<td><code>create_hard_links</code>
+</td>
+<td>Instead of creating copies of files, create hardlinks that resolve to the same files as the originals.
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    fs<span class="sy4">::</span><span class="me2">create_directories</span><span class="br0">(</span><span class="st0">"sandbox/dir/subdir"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">(</span><span class="st0">"sandbox/file1.txt"</span><span class="br0">)</span>.<span class="me1">put</span><span class="br0">(</span><span class="st0">'a'</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">copy</span><span class="br0">(</span><span class="st0">"sandbox/file1.txt"</span>, <span class="st0">"sandbox/file2.txt"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// copy file</span>
+    fs<span class="sy4">::</span><span class="me2">copy</span><span class="br0">(</span><span class="st0">"sandbox/dir"</span>, <span class="st0">"sandbox/dir2"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// copy directory (non-recursive)</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> copyOptions <span class="sy1">=</span> fs<span class="sy4">::</span><span class="me2">copy_options</span><span class="sy4">::</span><span class="me2">update_existing</span>
+                           <span class="sy3">|</span> fs<span class="sy4">::</span><span class="me2">copy_options</span><span class="sy4">::</span><span class="me2">recursive</span>
+                           <span class="sy3">|</span> fs<span class="sy4">::</span><span class="me2">copy_options</span><span class="sy4">::</span><span class="me2">directories_only</span>
+                           <span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">copy</span><span class="br0">(</span><span class="st0">"sandbox"</span>, <span class="st0">"sandbox_copy"</span>, copyOptions<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../utility/program/system.html"><span class="kw978">std::<span class="me2">system</span></span></a><span class="br0">(</span><span class="st0">"tree"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">remove_all</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">remove_all</span><span class="br0">(</span><span class="st0">"sandbox_copy"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">.
+├── sandbox
+│   ├── dir
+│   │   └── subdir
+│   ├── dir2
+│   ├── file1.txt
+│   └── file2.txt
+└── sandbox_copy
+    ├── dir
+    │   └── subdir
+    └── dir2
+
+8 directories, 2 files</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy.html" title="cpp/filesystem/copy"> <span class="t-lines"><span>copy</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  copies files or directories <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy_file.html" title="cpp/filesystem/copy file"> <span class="t-lines"><span>copy_file</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  copies file contents <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/copy_options&amp;oldid=157912</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::treat_as_floating_point</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::</span>treat_as_floating_point</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/chrono.html" title="cpp/header/chrono">&lt;chrono&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Rep <span class="sy1">&gt;</span> <br>
+<span class="kw1">struct</span> treat_as_floating_point <span class="sy4">:</span> <a href="../types/is_floating_point.html"><span class="kw465">std::<span class="me2">is_floating_point</span></span></a><span class="sy1">&lt;</span>Rep<span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>std::chrono::treat_as_floating_point</code> trait helps determine if a duration can be converted to another duration with a different tick period.
+</p><p>Implicit conversions between two durations normally depends on the tick period of the durations.  However, implicit conversions can happen regardless of tick period if <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">treat_as_floating_point</span><span class="sy1">&lt;</span>Rep<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Helper_variable_template">Helper variable template</span></h3>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Rep <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span> treat_as_floating_point_v <span class="sy1">=</span> treat_as_floating_point<span class="sy1">&lt;</span>Rep<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3><span class="mw-headline" id="Specializations">Specializations</span></h3>
+<p><code>std::chrono::treat_as_floating_point</code> may be specialized for program-defined types.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+
+<span class="kw4">void</span> timed_piece_of_code<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="duration.html"><span class="kw1000">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">milliseconds</span></span></a> simulated_work<span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../thread/sleep_for.html"><span class="kw2169">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>simulated_work<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> start <span class="sy1">=</span> <a href="high_resolution_clock/now.html"><span class="kw2689">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">high_resolution_clock</span><span class="sy4">::</span><span class="me2">now</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Running some timed piece of code...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    timed_piece_of_code<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> stop <span class="sy1">=</span> <a href="high_resolution_clock/now.html"><span class="kw2689">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">high_resolution_clock</span><span class="sy4">::</span><span class="me2">now</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// A floating point milliseconds type</span>
+    <span class="kw1">using</span> FpMilliseconds <span class="sy1">=</span>
+        <a href="duration.html"><span class="kw997">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration</span></span></a><span class="sy1">&lt;</span><span class="kw4">float</span>, std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">milliseconds</span><span class="sy4">::</span><span class="me2">period</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">treat_as_floating_point</span><span class="sy1">&lt;</span>FpMilliseconds<span class="sy4">::</span><span class="me2">rep</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span>,
+                  <span class="st0">"Rep required to be floating point"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Note that implicit conversion is not allowed here    </span>
+    <span class="kw4">auto</span> i_ms <span class="sy1">=</span> <a href="duration/duration_cast.html"><span class="kw1008">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration_cast</span></span></a><span class="sy1">&lt;</span><a href="duration.html"><span class="kw1000">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">milliseconds</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>stop <span class="sy2">-</span> start<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Note that implicit conversion is allowed here</span>
+    <span class="kw4">auto</span> f_ms <span class="sy1">=</span> FpMilliseconds<span class="br0">(</span>stop <span class="sy2">-</span> start<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Timing stats:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"  Time in milliseconds, using default rep: "</span>
+              <span class="sy1">&lt;&lt;</span> i_ms.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"  Time in milliseconds, using floating point rep: "</span>
+              <span class="sy1">&lt;&lt;</span> f_ms.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Running some timed piece of code...
+Timing stats:
+  Time in milliseconds, using default rep: 2
+  Time in milliseconds, using floating point rep: 2.57307</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+<tr><td></td></tr></table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/treat_as_floating_point&amp;oldid=176447</code></footer>
+</main>
+</body>
+</html>

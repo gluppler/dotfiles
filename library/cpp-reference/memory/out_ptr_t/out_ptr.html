@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::out_ptr</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>out_ptr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Pointer <span class="sy1">=</span> <span class="kw4">void</span>, <span class="kw1">class</span> Smart, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">auto</span> out_ptr<span class="br0">(</span> Smart<span class="sy3">&amp;</span> s, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns an <a href="../out_ptr_t.html" title="cpp/memory/out ptr t"><tt>std::out_ptr_t</tt></a> with deduced template arguments that captures arguments for resetting by reference.
+</p><p>The program is ill-formed if construction of the return value (see below) is ill-formed.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> the object (typically a smart pointer) to adapt
+</td></tr>
+<tr class="t-par">
+<td> args...
+</td>
+<td> -
+</td>
+<td> the arguments for resetting to capture
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../out_ptr_t.html"><span class="kw3414">std::<span class="me2">out_ptr_t</span></span></a><span class="sy1">&lt;</span>Smart, P, Args<span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>s, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span></span></span>, where <code>P</code> is
+</p>
+<ul><li> <code>Pointer</code>, if <code>Pointer</code> is not same as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span></span>. Otherwise,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">Smart<span class="sy4">::</span><span class="me2">pointer</span></span></span>, if it is valid and denotes a type. Otherwise,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">Smart<span class="sy4">::</span><span class="me2">element_type</span><span class="sy2">*</span></span></span>, if <span class="t-c"><span class="mw-geshi cpp source-cpp">Smart<span class="sy4">::</span><span class="me2">element_type</span></span></span> is valid and denotes a type. Otherwise,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../pointer_traits.html"><span class="kw760">std::<span class="me2">pointer_traits</span></span></a><span class="sy1">&lt;</span>Smart<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">element_type</span><span class="sy2">*</span></span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Users may specify the template argument for the template parameter <code>Pointer</code>, in order to interoperate with foreign functions that take a <span class="t-c"><span class="mw-geshi cpp source-cpp">Pointer<span class="sy2">*</span></span></span>.
+</p><p>As all arguments for resetting are captured by reference, the returned <code>out_ptr_t</code> should be a temporary object destroyed at the end of the full-expression containing the call to the foreign function, in order to avoid dangling references.
+</p>
+<table class="wikitable sortable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td rowspan="2"><a href="../../feature_test.html#cpp_lib_out_ptr" title="cpp/feature test"><code>__cpp_lib_out_ptr</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_out_ptr_202106L" title="cpp/compiler support/23"><code>202106L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><code>std::out_ptr</code>, <span class="t-lc">std::inout_ptr</span>
+</td></tr>
+<tr>
+<td><a href="../../compiler_support/26.html#cpp_lib_out_ptr_202311L" title="cpp/compiler support/26"><code>202311L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td>freestanding <code>std::out_ptr</code> and <span class="t-lc">std::inout_ptr</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Use <code>std::out_ptr</code> to adapt a smart pointer for <a rel="nofollow" class="external text" href="#source-1"><code>sqlite3_open</code></a>, which expects a <code>sqlite3**</code> as an out parameter.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;sqlite3.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> close_db <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span>sqlite3<span class="sy2">*</span> db<span class="br0">)</span> <span class="br0">{</span> sqlite3_close<span class="br0">(</span>db<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="br0">{</span>
+        <span class="co1">// open an in-memory database, and manage its lifetime with std::unique_ptr</span>
+        <a href="../unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>sqlite3, decltype<span class="br0">(</span>close_db<span class="br0">)</span><span class="sy1">&gt;</span> up<span class="sy4">;</span>
+        sqlite3_open<span class="br0">(</span><span class="st0">":memory:"</span>, std<span class="sy4">::</span><span class="me2">out_ptr</span><span class="br0">(</span>up<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+        sqlite3<span class="sy2">*</span> db <span class="sy1">=</span> up.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="co1">// do something with db ...</span>
+    <span class="br0">}</span>
+    <span class="br0">{</span>
+        <span class="co1">// same as above, but use a std::shared_ptr</span>
+        <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>sqlite3<span class="sy1">&gt;</span> sp<span class="sy4">;</span>
+        sqlite3_open<span class="br0">(</span><span class="st0">":memory:"</span>, std<span class="sy4">::</span><span class="me2">out_ptr</span><span class="br0">(</span>sp, close_db<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+        sqlite3<span class="sy2">*</span> db <span class="sy1">=</span> sp.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="co1">// do something with db ...</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../inout_ptr_t/inout_ptr.html" title="cpp/memory/inout ptr t/inout ptr"> <span class="t-lines"><span>inout_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  creates an <code>inout_ptr_t</code> with an associated smart pointer and resetting arguments <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../unique_ptr/make_unique.html" title="cpp/memory/unique ptr/make unique"> <span class="t-lines"><span>make_unique</span><span>make_unique_for_overwrite</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  creates a unique pointer that manages a new object <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../shared_ptr/make_shared.html" title="cpp/memory/shared ptr/make shared"> <span class="t-lines"><span>make_shared</span><span>make_shared_for_overwrite</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  creates a shared pointer that manages a new object <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.sqlite.org/c3ref/open.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/out_ptr_t/out_ptr&amp;oldid=166748</code></footer>
+</main>
+</body>
+</html>

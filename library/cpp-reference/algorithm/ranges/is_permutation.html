@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::is_permutation</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>is_permutation</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/forward_iterator.html"><span class="kw2884">std::<span class="me2">forward_iterator</span></span></a> I1, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I1<span class="sy1">&gt;</span> S1,<br>
+<p>          <a href="../../iterator/forward_iterator.html"><span class="kw2884">std::<span class="me2">forward_iterator</span></span></a> I2, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I2<span class="sy1">&gt;</span> S2,<br>
+          <span class="kw1">class</span> Proj1 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>, <span class="kw1">class</span> Proj2 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+          <a href="../../iterator/indirect_equivalence_relation.html"><span class="kw3140">std::<span class="me2">indirect_equivalence_relation</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I1, Proj1<span class="sy1">&gt;</span>,<br>
+                                             std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I2, Proj2<span class="sy1">&gt;&gt;</span><br>
+                                                 Pred <span class="sy1">=</span> <a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span><br>
+    is_permutation<span class="br0">(</span> I1 first1, S1 last1, I2 first2, S2 last2, Pred pred <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>,<br>
+</p>
+                    Proj1 proj1 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj2 proj2 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a> R1, <a href="../../ranges/forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a> R2,<br>
+<p>          <span class="kw1">class</span> Proj1 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>, <span class="kw1">class</span> Proj2 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+          <a href="../../iterator/indirect_equivalence_relation.html"><span class="kw3140">std::<span class="me2">indirect_equivalence_relation</span></span></a><span class="sy1">&lt;</span><br>
+              std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R1<span class="sy1">&gt;</span>, Proj1<span class="sy1">&gt;</span>,<br>
+              std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R2<span class="sy1">&gt;</span>, Proj2<span class="sy1">&gt;&gt;</span><br>
+                  Pred <span class="sy1">=</span> <a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span><br>
+    is_permutation<span class="br0">(</span> R1<span class="sy3">&amp;&amp;</span> r1, R2<span class="sy3">&amp;&amp;</span> r2, Pred pred <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>,<br>
+</p>
+                    Proj1 proj1 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj2 proj2 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if there exists a <a href="#source-2" class="extiw" title="enwiki:permutation">permutation</a> of the elements in range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span><code>)</code></span> that makes the range <i>equal</i> to <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first2</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last2</span></span><code>)</code></span> (after application of corresponding projections <span class="t-c"><span class="mw-geshi cpp source-cpp">Proj1</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">Proj2</span></span>, and using the binary predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">Pred</span></span> as a comparator). Otherwise returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but uses <span class="t-c"><span class="mw-geshi cpp source-cpp">r1</span></span> as the first source range and <span class="t-c"><span class="mw-geshi cpp source-cpp">r2</span></span> as the second source range, as if using <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r1<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r1<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r2<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">first2</span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r2<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last2</span></span>.</div>
+<p>The function-like entities described on this page are <a href="../ranges.html#Algorithm_function_objects" title="cpp/algorithm/ranges"><i>algorithm function objects</i></a> (informally known as <i>niebloids</i>), that is:
+</p>
+<ul><li> Explicit template argument lists cannot be specified when calling any of them.
+</li><li> None of them are visible to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> When any of them are found by <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">normal unqualified lookup</a> as the name to the left of the function-call operator, <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> is inhibited.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first1, last1
+</td>
+<td> -
+</td>
+<td> the first range of the elements
+</td></tr>
+<tr class="t-par">
+<td> first2, last2
+</td>
+<td> -
+</td>
+<td> the second range of the elements
+</td></tr>
+<tr class="t-par">
+<td> r1
+</td>
+<td> -
+</td>
+<td> the first range of the elements
+</td></tr>
+<tr class="t-par">
+<td> r2
+</td>
+<td> -
+</td>
+<td> the second range of the elements
+</td></tr>
+<tr class="t-par">
+<td> pred
+</td>
+<td> -
+</td>
+<td> predicate to apply to the projected elements
+</td></tr>
+<tr class="t-par">
+<td> proj1
+</td>
+<td> -
+</td>
+<td> projection to apply to the elements in the first range
+</td></tr>
+<tr class="t-par">
+<td> proj2
+</td>
+<td> -
+</td>
+<td> projection to apply to the elements in the second range
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first1</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last1</span></span><code>)</code></span> is a permutation of the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first2</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last2</span></span><code>)</code></span>.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>At most <span class="mjax" style="display:none">\(\scriptsize \mathcal{O}(N^2)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(N<sup>2</sup>)</span> applications of the predicate and each projection, or exactly <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> if the sequences are already equal, where <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../iterator/ranges/distance.html"><span class="kw3159">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span></span></span>.
+However if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../iterator/ranges/distance.html"><span class="kw3159">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>first1, last1<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <a href="../../iterator/ranges/distance.html"><span class="kw3159">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>first2, last2<span class="br0">)</span></span></span>, no applications of the predicate and projections are made.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The <i>permutation</i> relation is an <a href="#source-3" class="extiw" title="enwiki:equivalence relation">equivalence relation</a>.
+</p><p>The <code>ranges::is_permutation</code> can be used in testing, e.g. to check the correctness of rearranging algorithms such as sorting, shuffling, partitioning. If <code>p</code> is an original sequence and <code>q</code> is a "mutated" sequence, then <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>p, q<span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span></span></span> means that <code>q</code> consist of "the same" elements (maybe permuted) as <code>p</code>.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> is_permutation_fn
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../iterator/forward_iterator.html"><span class="kw2884">std::<span class="me2">forward_iterator</span></span></a> I1, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I1<span class="sy1">&gt;</span> S1,
+             <a href="../../iterator/forward_iterator.html"><span class="kw2884">std::<span class="me2">forward_iterator</span></span></a> I2, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I2<span class="sy1">&gt;</span> S2,
+             <span class="kw1">class</span> Proj1 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>, <span class="kw1">class</span> Proj2 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,
+             <a href="../../iterator/indirect_equivalence_relation.html"><span class="kw3140">std::<span class="me2">indirect_equivalence_relation</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I1, Proj1<span class="sy1">&gt;</span>,
+                                                std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I2, Proj2<span class="sy1">&gt;&gt;</span>
+                                                    Pred <span class="sy1">=</span> <a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>I1 first1, S1 last1, I2 first2, S2 last2,
+                              Pred pred <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj1 proj1 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj2 proj2 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="co1">// skip common prefix</span>
+        <span class="kw4">auto</span> ret <span class="sy1">=</span> std<span class="sy4">::</span><a href="mismatch.html"><span class="kw3033">ranges::<span class="me2">mismatch</span></span></a><span class="br0">(</span>first1, last1, first2, last2,
+                                         <a href="../../utility/functional/ref.html"><span class="kw1076">std::<span class="me2">ref</span></span></a><span class="br0">(</span>pred<span class="br0">)</span>, <a href="../../utility/functional/ref.html"><span class="kw1076">std::<span class="me2">ref</span></span></a><span class="br0">(</span>proj1<span class="br0">)</span>, <a href="../../utility/functional/ref.html"><span class="kw1076">std::<span class="me2">ref</span></span></a><span class="br0">(</span>proj2<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        first1 <span class="sy1">=</span> ret.<span class="me1">in1</span>, first2 <span class="sy1">=</span> ret.<span class="me1">in2</span><span class="sy4">;</span>
+
+        <span class="co1">// iterate over the rest, counting how many times each element</span>
+        <span class="co1">// from [first1, last1) appears in [first2, last2)</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> i <span class="br0">{</span>first1<span class="br0">}</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> last1<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw4">const</span> <span class="kw4">auto</span> i_proj <span class="br0">{</span><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj1, <span class="sy2">*</span>i<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+            <span class="kw4">auto</span> i_cmp <span class="sy1">=</span> <span class="br0">[</span><span class="sy3">&amp;</span><span class="br0">]</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span><span class="br0">(</span>T<span class="sy3">&amp;&amp;</span> t<span class="br0">)</span>
+            <span class="br0">{</span>
+                <span class="kw1">return</span> <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>pred, i_proj, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="br0">}</span><span class="sy4">;</span>
+
+            <span class="kw1">if</span> <span class="br0">(</span>i <span class="sy3">!</span><span class="sy1">=</span> <a href="find.html"><span class="kw3005">ranges::<span class="me2">find_if</span></span></a><span class="br0">(</span>first1, i, i_cmp, proj1<span class="br0">)</span><span class="br0">)</span>
+                <span class="kw1">continue</span><span class="sy4">;</span> <span class="co1">// this *i has been checked</span>
+
+            <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span> m <span class="br0">{</span><a href="count.html"><span class="kw2994">ranges::<span class="me2">count_if</span></span></a><span class="br0">(</span>first2, last2, i_cmp, proj2<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+                m <span class="sy1">==</span> <span class="nu0">0</span> or m <span class="sy3">!</span><span class="sy1">=</span> <a href="count.html"><span class="kw2994">ranges::<span class="me2">count_if</span></span></a><span class="br0">(</span>i, last1, i_cmp, proj1<span class="br0">)</span><span class="br0">)</span>
+                <span class="kw1">return</span> <span class="kw2">false</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">return</span> <span class="kw2">true</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../ranges/forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a> R1, <a href="../../ranges/forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a> R2,
+             <span class="kw1">class</span> Proj1 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>, <span class="kw1">class</span> Proj2 <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,
+             <a href="../../iterator/indirect_equivalence_relation.html"><span class="kw3140">std::<span class="me2">indirect_equivalence_relation</span></span></a><span class="sy1">&lt;</span>
+                 std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R1<span class="sy1">&gt;</span>, Proj1<span class="sy1">&gt;</span>,
+                 std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><a href="../../ranges/iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>R2<span class="sy1">&gt;</span>, Proj2<span class="sy1">&gt;&gt;</span>
+                     Pred <span class="sy1">=</span> <a href="#source-1"><span class="kw2859">ranges::<span class="me2">equal_to</span></span></a><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>R1<span class="sy3">&amp;&amp;</span> r1, R2<span class="sy3">&amp;&amp;</span> r2, Pred pred <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>,
+                              Proj1 proj1 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj2 proj2 <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r1<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r1<span class="br0">)</span>,
+                       <a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r2<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r2<span class="br0">)</span>,
+                       std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>pred<span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>proj1<span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>proj2<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> is_permutation_fn is_permutation <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+
+<span class="kw4">auto</span><span class="sy3">&amp;</span> operator<span class="sy1">&lt;&lt;</span><span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;</span> os, std<span class="sy4">::</span><a href="../../ranges/forward_range.html"><span class="kw2922">ranges::<span class="me2">forward_range</span></span></a> <span class="kw4">auto</span> <span class="kw4">const</span><span class="sy3">&amp;</span> v<span class="br0">)</span>
+<span class="br0">{</span>
+    os <span class="sy1">&lt;&lt;</span> <span class="st0">"{ "</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> e <span class="sy4">:</span> v<span class="br0">)</span>
+        os <span class="sy1">&lt;&lt;</span> e <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <span class="kw1">return</span> os <span class="sy1">&lt;&lt;</span> <span class="st0">"}"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> r1 <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> r2 <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">3</span>, <span class="nu0">5</span>, <span class="nu0">4</span>, <span class="nu0">1</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> r3 <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">3</span>, <span class="nu0">5</span>, <span class="nu0">4</span>, <span class="nu0">1</span>, <span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span>
+
+    static_assert<span class="br0">(</span>
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>r1, r1<span class="br0">)</span> <span class="sy3">&amp;&amp;</span>
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>r1, r2<span class="br0">)</span> <span class="sy3">&amp;&amp;</span>
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>r2, r1<span class="br0">)</span> <span class="sy3">&amp;&amp;</span>
+        std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>r1.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, r1.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, r2.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, r2.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>
+        <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"is_permutation("</span> <span class="sy1">&lt;&lt;</span> r1 <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> r2 <span class="sy1">&lt;&lt;</span> <span class="st0">"): "</span>
+        <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>r1, r2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"is_permutation("</span> <span class="sy1">&lt;&lt;</span> r1 <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span> <span class="sy1">&lt;&lt;</span> r3 <span class="sy1">&lt;&lt;</span> <span class="st0">"): "</span>
+        <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>r1, r3<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"is_permutation with custom predicate and projections: "</span>
+        <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">is_permutation</span><span class="br0">(</span>
+            <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> <span class="br0">{</span><span class="sy2">-</span><span class="nu0">14</span>, <span class="sy2">-</span><span class="nu0">11</span>, <span class="sy2">-</span><span class="nu0">13</span>, <span class="sy2">-</span><span class="nu0">15</span>, <span class="sy2">-</span><span class="nu0">12</span><span class="br0">}</span>,  <span class="co1">// 1st range</span>
+            <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> <span class="br0">{</span><span class="st0">'F'</span>, <span class="st0">'E'</span>, <span class="st0">'C'</span>, <span class="st0">'B'</span>, <span class="st0">'D'</span><span class="br0">}</span>,  <span class="co1">// 2nd range</span>
+            <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> x, <span class="kw4">int</span> y<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> abs<span class="br0">(</span>x<span class="br0">)</span> <span class="sy1">==</span> abs<span class="br0">(</span>y<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>, <span class="co1">// predicate</span>
+            <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> x <span class="sy2">+</span> <span class="nu0">10</span><span class="sy4">;</span> <span class="br0">}</span>,          <span class="co1">// projection for 1st range</span>
+            <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">char</span> y<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="kw4">int</span><span class="br0">(</span>y <span class="sy2">-</span> <span class="st0">'A'</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span>   <span class="co1">// projection for 2nd range</span>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">is_permutation({ 1 2 3 4 5 }, { 3 5 4 1 2 }): true
+is_permutation({ 1 2 3 4 5 }, { 3 5 4 1 1 }): false
+is_permutation with custom predicate and projections: true</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="next_permutation.html" title="cpp/algorithm/ranges/next permutation"> <span class="t-lines"><span>ranges::next_permutation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> generates the next greater lexicographic permutation of a range of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="prev_permutation.html" title="cpp/algorithm/ranges/prev permutation"> <span class="t-lines"><span>ranges::prev_permutation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> generates the next smaller lexicographic permutation of a range of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../is_permutation.html" title="cpp/algorithm/is permutation"> <span class="t-lines"><span>is_permutation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  determines if a sequence is a permutation of another sequence <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../next_permutation.html" title="cpp/algorithm/next permutation"> <span class="t-lines"><span>next_permutation</span></span></a></div></div>
+</td>
+<td>  generates the next greater lexicographic permutation of a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../prev_permutation.html" title="cpp/algorithm/prev permutation"> <span class="t-lines"><span>prev_permutation</span></span></a></div></div>
+</td>
+<td>  generates the next smaller lexicographic permutation of a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../concepts/equivalence_relation.html" title="cpp/concepts/equivalence relation"> <span class="t-lines"><span>equivalence_relation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a <a href="../../concepts/relation.html" title="cpp/concepts/relation"><code>relation</code></a> imposes an equivalence relation <br> <span class="t-mark">(concept)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/w/cpp/functional/ranges/equal_to.html</code></li><li id="source-2"><code>https://en.wikipedia.org/wiki/permutation</code></li><li id="source-3"><code>https://en.wikipedia.org/wiki/equivalence_relation</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/ranges/is_permutation&amp;oldid=171202</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/http/httptrace · example_test.go</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/http/httptrace · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package httptrace_test
+
+import (
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;net/http&quot;
+	&quot;net/http/httptrace&quot;
+)
+
+func Example() {
+	req, _ := http.NewRequest(&quot;GET&quot;, &quot;http://example.com&quot;, nil)
+	trace := &amp;httptrace.ClientTrace{
+		GotConn: func(connInfo httptrace.GotConnInfo) {
+			fmt.Printf(&quot;Got Conn: %+v\n&quot;, connInfo)
+		},
+		DNSDone: func(dnsInfo httptrace.DNSDoneInfo) {
+			fmt.Printf(&quot;DNS Info: %+v\n&quot;, dnsInfo)
+		},
+	}
+	req = req.WithContext(httptrace.WithClientTrace(req.Context(), trace))
+	_, err := http.DefaultTransport.RoundTrip(req)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

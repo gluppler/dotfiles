@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>os/user</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>os/user</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Group">Group</a></li><li><a href="#LookupGroup">LookupGroup</a></li><li><a href="#LookupGroupId">LookupGroupId</a></li><li><a href="#UnknownGroupError">UnknownGroupError</a></li><li><a href="#UnknownGroupError.Error">UnknownGroupError.Error</a></li><li><a href="#UnknownGroupIdError">UnknownGroupIdError</a></li><li><a href="#UnknownGroupIdError.Error">UnknownGroupIdError.Error</a></li><li><a href="#UnknownUserError">UnknownUserError</a></li><li><a href="#UnknownUserError.Error">UnknownUserError.Error</a></li><li><a href="#UnknownUserIdError">UnknownUserIdError</a></li><li><a href="#UnknownUserIdError.Error">UnknownUserIdError.Error</a></li><li><a href="#User">User</a></li><li><a href="#Current">Current</a></li><li><a href="#Lookup">Lookup</a></li><li><a href="#LookupId">LookupId</a></li><li><a href="#User.GroupIds">User.GroupIds</a></li></ul></details><pre>package user // import &quot;os/user&quot;
+
+Package user allows user account lookups by name or id.
+
+For most Unix systems, this package has two internal implementations of
+resolving user and group ids to names, and listing supplementary group IDs.
+One is written in pure Go and parses /etc/passwd and /etc/group. The other
+is cgo-based and relies on the standard C library (libc) routines such as
+getpwuid_r, getgrnam_r, and getgrouplist.
+
+When cgo is available, and the required routines are implemented in
+libc for a particular platform, cgo-based (libc-backed) code is used.
+This can be overridden by using osusergo build tag, which enforces the pure Go
+implementation.
+
+TYPES
+
+<span id="Group">type Group struct {</span>
+	Gid  string // group ID
+	Name string // group name
+}
+    Group represents a grouping of users.
+
+    On POSIX systems Gid contains a decimal number representing the group ID.
+
+<span id="LookupGroup">func LookupGroup(name string) (*Group, error)</span>
+    LookupGroup looks up a group by name. If the group cannot be found,
+    the returned error is of type UnknownGroupError.
+
+<span id="LookupGroupId">func LookupGroupId(gid string) (*Group, error)</span>
+    LookupGroupId looks up a group by groupid. If the group cannot be found,
+    the returned error is of type UnknownGroupIdError.
+
+<span id="UnknownGroupError">type UnknownGroupError string</span>
+    UnknownGroupError is returned by LookupGroup when a group cannot be found.
+
+<span id="UnknownGroupError.Error">func (e UnknownGroupError) Error() string</span>
+
+<span id="UnknownGroupIdError">type UnknownGroupIdError string</span>
+    UnknownGroupIdError is returned by LookupGroupId when a group cannot be
+    found.
+
+<span id="UnknownGroupIdError.Error">func (e UnknownGroupIdError) Error() string</span>
+
+<span id="UnknownUserError">type UnknownUserError string</span>
+    UnknownUserError is returned by Lookup when a user cannot be found.
+
+<span id="UnknownUserError.Error">func (e UnknownUserError) Error() string</span>
+
+<span id="UnknownUserIdError">type UnknownUserIdError int</span>
+    UnknownUserIdError is returned by LookupId when a user cannot be found.
+
+<span id="UnknownUserIdError.Error">func (e UnknownUserIdError) Error() string</span>
+
+<span id="User">type User struct {</span>
+	// Uid is the user ID.
+	// On POSIX systems, this is a decimal number representing the uid.
+	// On Windows, this is a security identifier (SID) in a string format.
+	// On Plan 9, this is the contents of /dev/user.
+	Uid string
+	// Gid is the primary group ID.
+	// On POSIX systems, this is a decimal number representing the gid.
+	// On Windows, this is a SID in a string format.
+	// On Plan 9, this is the contents of /dev/user.
+	Gid string
+	// Username is the login name.
+	Username string
+	// Name is the user&#x27;s real or display name.
+	// It might be blank.
+	// On POSIX systems, this is the first (or only) entry in the GECOS field
+	// list.
+	// On Windows, this is the user&#x27;s display name.
+	// On Plan 9, this is the contents of /dev/user.
+	Name string
+	// HomeDir is the path to the user&#x27;s home directory (if they have one).
+	HomeDir string
+}
+    User represents a user account.
+
+<span id="Current">func Current() (*User, error)</span>
+    Current returns the current user.
+
+    The first call will cache the current user information. Subsequent calls
+    will return the cached value and will not reflect changes to the current
+    user.
+
+<span id="Lookup">func Lookup(username string) (*User, error)</span>
+    Lookup looks up a user by username. If the user cannot be found, the
+    returned error is of type UnknownUserError.
+
+<span id="LookupId">func LookupId(uid string) (*User, error)</span>
+    LookupId looks up a user by userid. If the user cannot be found, the
+    returned error is of type UnknownUserIdError.
+
+<span id="User.GroupIds">func (u *User) GroupIds() ([]string, error)</span>
+    GroupIds returns the list of group IDs that the user is a member of.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::partial_ordering</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>partial_ordering</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/compare.html" title="cpp/header/compare">&lt;compare&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> partial_ordering<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class type <code>std::partial_ordering</code> is the result type of a <a href="../../language/operator_comparison.html#Three-way_comparison" title="cpp/language/operator comparison">three-way comparison</a> that:
+</p>
+<ul><li> Admits all six relational operators (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>).
+</li></ul>
+<ul><li> Does not imply substitutability: if <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span>a<span class="br0">)</span></span></span> may not be equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span>b<span class="br0">)</span></span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> denotes a function that reads only comparison-salient state that is accessible via the argument's public const members. In other words, equivalent values may be distinguishable.
+</li><li> <a href="#source-1" class="extiw" title="enwiki:Connected relation">Admits incomparable values</a>: <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&gt;</span> b</span></span> may all be <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Constants">Constants</span></h3>
+<p>The type <code>std::partial_ordering</code> has four valid values, implemented as const static data members of its type:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Name
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span><span class="t-dsc-small"><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw4">constexpr</span> std<span class="sy4">::</span><span class="me2">partial_ordering</span></span></span> less</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  a valid value indicating less-than (ordered before) relationship <br> <span class="t-mark">(public static member constant)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span><span class="t-dsc-small"><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw4">constexpr</span> std<span class="sy4">::</span><span class="me2">partial_ordering</span></span></span> equivalent</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  a valid value indicating equivalence (neither ordered before nor ordered after) <br> <span class="t-mark">(public static member constant)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span><span class="t-dsc-small"><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw4">constexpr</span> std<span class="sy4">::</span><span class="me2">partial_ordering</span></span></span> greater</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  a valid value indicating greater-than (ordered after) relationship <br> <span class="t-mark">(public static member constant)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span><span class="t-dsc-small"><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw4">constexpr</span> std<span class="sy4">::</span><span class="me2">partial_ordering</span></span></span> unordered</span></span></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  a valid value indicating relationship with an incomparable value <br> <span class="t-mark">(public static member constant)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Conversions">Conversions</span></h3>
+<p><code>std::partial_ordering</code> cannot be implicitly converted to other comparison category types, while both <span class="t-lc">std::strong_ordering</span> and <span class="t-lc">std::weak_ordering</span> are implicitly-convertible to <code>partial_ordering</code>.
+</p>
+<h3><span class="mw-headline" id="Comparisons">Comparisons</span></h3>
+<p>Comparison operators are defined between values of this type and literal <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>. This supports the expressions <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;=&gt;</span> b <span class="sy1">==</span> <span class="nu0">0</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;=&gt;</span> b <span class="sy1">&lt;</span> <span class="nu0">0</span></span></span> that can be used to convert the result of a three-way comparison operator to a boolean relationship; see  <a href="named_comparison_functions.html" title="cpp/utility/compare/named comparison functions"><tt>std::is_eq</tt></a>, <a href="named_comparison_functions.html" title="cpp/utility/compare/named comparison functions"><tt>std::is_lt</tt></a>, etc.
+</p><p>These functions are not visible to ordinary <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">unqualified</a> or <a href="../../language/qualified_lookup.html" title="cpp/language/qualified lookup">qualified lookup</a>, and can only be found by <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> when <code>std::partial_ordering</code> is an associated class of the arguments.
+</p><p>The behavior of a program that attempts to compare a <code>partial_ordering</code> with anything other than the integer literal <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> is undefined.
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><strong class="selflink"> <span class="t-lines"><span>operator==</span><span>operator&lt;</span><span>operator&gt;</span><span>operator&lt;=</span><span>operator&gt;=</span><span>operator&lt;=&gt;</span></span></strong></div></div>
+</td>
+<td>  compares with zero or a <code>partial_ordering</code> <br> <span class="t-mark">(function)</span>
+</td></tr>
+
+</table>
+<div class="t-member">
+<h2> <span class="mw-headline" id="operator.3D.3D">operator==</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span> partial_ordering v, <span class="coMULTI">/*unspecified*/</span> u <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span><br>
+    operator<span class="sy1">==</span><span class="br0">(</span> partial_ordering v, partial_ordering w <span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3> <span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v, w
+</td>
+<td> -
+</td>
+<td> <code>std::partial_ordering</code> values to check
+</td></tr>
+<tr class="t-par">
+<td> u
+</td>
+<td> -
+</td>
+<td> an unused parameter of any type that accepts literal zero argument
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>equivalent</code>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>less</code>, <code>greater</code>, or <code>unordered</code></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if both parameters hold the same value, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="operator.3C">operator&lt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&lt;</span><span class="br0">(</span> partial_ordering v, <span class="coMULTI">/*unspecified*/</span> u <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&lt;</span><span class="br0">(</span> <span class="coMULTI">/*unspecified*/</span> u, partial_ordering v <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3> <span class="mw-headline" id="Parameters_2">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> a <code>std::partial_ordering</code> value to check
+</td></tr>
+<tr class="t-par">
+<td> u
+</td>
+<td> -
+</td>
+<td> an unused parameter of any type that accepts literal zero argument
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value_2">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>less</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>greater</code>, <code>equivalent</code>, or <code>unordered</code></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>greater</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>less</code>, <code>equivalent</code>, or <code>unordered</code>
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="operator.3C.3D">operator&lt;=</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&lt;=</span><span class="br0">(</span> partial_ordering v, <span class="coMULTI">/*unspecified*/</span> u <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&lt;=</span><span class="br0">(</span> <span class="coMULTI">/*unspecified*/</span> u, partial_ordering v <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3> <span class="mw-headline" id="Parameters_3">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> a <code>std::partial_ordering</code> value to check
+</td></tr>
+<tr class="t-par">
+<td> u
+</td>
+<td> -
+</td>
+<td> an unused parameter of any type that accepts literal zero argument
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value_3">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>less</code> or <code>equivalent</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>greater</code> or <code>unordered</code></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>greater</code> or <code>equivalent</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>less</code> or <code>unordered</code>
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="operator.3E">operator&gt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&gt;</span><span class="br0">(</span> partial_ordering v, <span class="coMULTI">/*unspecified*/</span> u <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&gt;</span><span class="br0">(</span> <span class="coMULTI">/*unspecified*/</span> u, partial_ordering v <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3> <span class="mw-headline" id="Parameters_4">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> a <code>std::partial_ordering</code> value to check
+</td></tr>
+<tr class="t-par">
+<td> u
+</td>
+<td> -
+</td>
+<td> an unused parameter of any type that accepts literal zero argument
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value_4">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>greater</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>less</code>, <code>equivalent</code>, or <code>unordered</code></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>less</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>greater</code>, <code>equivalent</code>, or <code>unordered</code>
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="operator.3E.3D">operator&gt;=</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&gt;=</span><span class="br0">(</span> partial_ordering v, <span class="coMULTI">/*unspecified*/</span> u <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">&gt;=</span><span class="br0">(</span> <span class="coMULTI">/*unspecified*/</span> u, partial_ordering v <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3> <span class="mw-headline" id="Parameters_5">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> a <code>std::partial_ordering</code> value to check
+</td></tr>
+<tr class="t-par">
+<td> u
+</td>
+<td> -
+</td>
+<td> an unused parameter of any type that accepts literal zero argument
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value_5">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>greater</code> or <code>equivalent</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>less</code> or <code>unordered</code></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <code>v</code> is <code>less</code> or <code>equivalent</code>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if <code>v</code> is <code>greater</code> or <code>unordered</code>
+</div></div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="operator.3C.3D.3E">operator&lt;=&gt;</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> partial_ordering operator<span class="sy1">&lt;=&gt;</span><span class="br0">(</span> partial_ordering v, <span class="coMULTI">/*unspecified*/</span> u <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">constexpr</span> partial_ordering operator<span class="sy1">&lt;=&gt;</span><span class="br0">(</span> <span class="coMULTI">/*unspecified*/</span> u, partial_ordering v <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3> <span class="mw-headline" id="Parameters_6">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> a <code>std::partial_ordering</code> value to check
+</td></tr>
+<tr class="t-par">
+<td> u
+</td>
+<td> -
+</td>
+<td> an unused parameter of any type that accepts literal zero argument
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value_6">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> <code>greater</code> if <code>v</code> is <code>less</code>, <code>less</code> if <code>v</code> is <code>greater</code>, otherwise <code>v</code>.
+</div></div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The <a href="../../language/operator_comparison.html#Three-way_comparison" title="cpp/language/operator comparison">built-in <code>operator&lt;=&gt;</code></a> between floating-point values uses this ordering: the positive zero and the negative zero compare <code>equivalent</code>, but can be distinguished, and NaN values compare <code>unordered</code> with any other value.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strong_ordering.html" title="cpp/utility/compare/strong ordering"> <span class="t-lines"><span>strong_ordering</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  the result type of 3-way comparison that supports all 6 operators and is substitutable <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="weak_ordering.html" title="cpp/utility/compare/weak ordering"> <span class="t-lines"><span>weak_ordering</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  the result type of 3-way comparison that supports all 6 operators and is not substitutable <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Connected_relation</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/compare/partial_ordering&amp;oldid=173504</code></footer>
+</main>
+</body>
+</html>

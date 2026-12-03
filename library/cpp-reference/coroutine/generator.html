@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::generator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>generator</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/generator.html" title="cpp/header/generator">&lt;generator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><br>
+<p>    <span class="kw1">class</span> Ref,<br>
+    <span class="kw1">class</span> V <span class="sy1">=</span> <span class="kw4">void</span>,<br>
+    <span class="kw1">class</span> Allocator <span class="sy1">=</span> <span class="kw4">void</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> generator<br>
+</p>
+    <span class="sy4">:</span> <span class="kw1">public</span> <a href="../ranges/view_interface.html"><span class="kw3121">ranges::<span class="me2">view_interface</span></span></a><span class="sy1">&lt;</span>generator<span class="sy1">&lt;</span>Ref, V, Allocator<span class="sy1">&gt;&gt;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">namespace</span> pmr <span class="br0">{</span><br>
+<p>    <span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Ref, <span class="kw1">class</span> V <span class="sy1">=</span> <span class="kw4">void</span> <span class="sy1">&gt;</span><br>
+    <span class="kw1">using</span> generator <span class="sy1">=</span><br>
+        std<span class="sy4">::</span><span class="me2">generator</span><span class="sy1">&lt;</span>Ref, V, <a href="../memory/polymorphic_allocator.html"><span class="kw711">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">polymorphic_allocator</span></span></a><span class="sy1">&lt;&gt;&gt;</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The class template <code>std::generator</code> presents a <a href="../ranges/view.html" title="cpp/ranges/view"><code>view</code></a> of the elements yielded by the evaluation of a <a href="../language/coroutines.html" title="cpp/language/coroutines">coroutine</a>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Convenience alias template for the <code>generator</code> using the <a href="../memory/polymorphic_allocator.html" title="cpp/memory/polymorphic allocator">polymorphic allocator</a>.</div>
+<p>A <code>std::generator</code> generates a sequence of elements by repeatedly resuming the coroutine from which it was returned.
+Each time a <span class="mw-geshi cpp source-cpp">co_yield</span> statement is evaluated, the coroutine produces one element of the sequence.
+When the <span class="mw-geshi cpp source-cpp">co_yield</span> statement is of the form <span class="t-c"><span class="mw-geshi cpp source-cpp">co_yield ranges<span class="sy4">::</span><span class="me2">elements_of</span><span class="br0">(</span>rng<span class="br0">)</span></span></span>, each element of the <a href="../ranges/range.html" title="cpp/ranges/range"><code>range</code></a> <span class="t-c"><span class="mw-geshi cpp source-cpp">rng</span></span> is successively produced as an element of the sequence.
+</p><p><code>std::generator</code> models <a href="../ranges/view.html" title="cpp/ranges/view"><code>view</code></a> and <a href="../ranges/input_range.html" title="cpp/ranges/input range"><code>input_range</code></a>.
+</p><p>The behavior of a program that adds a specialization for <code>std::generator</code> is undefined.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> Ref
+</td>
+<td> -
+</td>
+<td> the reference type (<span class="t-lc">ranges::range_reference_t</span>) of the generator. If <code>V</code> is <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>, both the reference type and the value type are inferred from <code>Ref</code>
+</td></tr>
+<tr class="t-par">
+<td> V
+</td>
+<td> -
+</td>
+<td> the value type (<span class="t-lc">ranges::range_value_t</span>) of the generator, or <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td></tr>
+<tr class="t-par">
+<td> Allocator
+</td>
+<td> -
+</td>
+<td> an allocator type or <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td></tr></table>
+<p>If <code>Allocator</code> is not <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>, then the behavior is undefined if <code>Allocator</code> does not meet the <a href="../named_req/Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a> requirements.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code><i>value</i></code> <span class="t-mark">(private)</span>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../types/conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span><a href="../types/is_void.html"><span class="kw458">std::<span class="me2">is_void_v</span></span></a><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span>, <a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>Ref<span class="sy1">&gt;</span>, V<span class="sy1">&gt;</span><span class="sy4">;</span></span><br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member type*</span>)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code><i>reference</i></code> <span class="t-mark">(private)</span>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../types/conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span><a href="../types/is_void.html"><span class="kw458">std::<span class="me2">is_void_v</span></span></a><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span>, Ref<span class="sy3">&amp;&amp;</span>, Ref<span class="sy1">&gt;</span><span class="sy4">;</span></span><br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member type*</span>)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span id="yielded"></span><code>yielded</code>
+</td>
+<td> <span style="display: inline-block;"><span class="mw-geshi cpp source-cpp"><a href="../types/conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span><a href="../types/is_reference.html"><span class="kw488">std::<span class="me2">is_reference_v</span></span></a><span class="sy1">&lt;</span></span><code><i>reference</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&gt;</span>,</span><code> </code><code><i>reference</i></code><span class="mw-geshi cpp source-cpp">, <span class="kw4">const</span></span><code> </code><code><i>reference</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>
+</td></tr>
+
+</table>
+<table class="t-par-begin">
+
+
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><span class="mw-geshi cpp source-cpp"><a href="../memory/allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>Allocator<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">pointer</span></span> is a pointer type.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code><i>value</i></code> is a cv-unqualified object type.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code><i>reference</i></code> is either a reference type, or a cv-unqualified object type that models <a href="../concepts/copy_constructible.html" title="cpp/concepts/copy constructible"><code>copy_constructible</code></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div>Let <code><i>RRef</i></code> denote <span style="display: inline-block;"><span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span></span><code><i>reference</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span></span></span>, if <code><i>reference</i></code> is a reference type, and <code><i>reference</i></code> otherwise.
+<ul><li> <span style="display: inline-block;"><span class="mw-geshi cpp source-cpp"><a href="../concepts/common_reference_with.html"><span class="kw2954">std::<span class="me2">common_reference_with</span></span></a><span class="sy1">&lt;</span></span><code><i>reference</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span>,</span><code> </code><code><i>value</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> is modeled.
+</li><li> <span style="display: inline-block;"><span class="mw-geshi cpp source-cpp"><a href="../concepts/common_reference_with.html"><span class="kw2954">std::<span class="me2">common_reference_with</span></span></a><span class="sy1">&lt;</span></span><code><i>reference</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span>,</span><code> </code><code><i>RRef</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span></span></span> is modeled.
+</li><li> <span style="display: inline-block;"><span class="mw-geshi cpp source-cpp"><a href="../concepts/common_reference_with.html"><span class="kw2954">std::<span class="me2">common_reference_with</span></span></a><span class="sy1">&lt;</span></span><code><i>RRef</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;&amp;</span>, <span class="kw4">const</span></span><code> </code><code><i>value</i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> is modeled.
+</li></ul>
+</td></tr></table>
+<p>The program is ill-formed if any of these type requirements is not satisfied.
+</p>
+<h3><span class="mw-headline" id="Data_members">Data members</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span id="active"></span><span class="t-dsc-small"></span> <code><i>active_</i></code> <span class="t-mark">(private)</span>
+</td>
+<td>
+<p>Internally, each active instance of <code>std::generator</code> is associated with a stack (handled as if by object of type <span class="mw-geshi cpp source-cpp"><a href="../memory/unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span><a href="../container/stack.html"><span class="kw1305">std::<span class="me2">stack</span></span></a><span class="sy1">&lt;</span><a href="coroutine_handle.html"><span class="kw3228">std::<span class="me2">coroutine_handle</span></span></a><span class="sy1">&lt;&gt;&gt;&gt;</span></span>).
+</p>
+<ul><li> When <a href="generator/begin.html" title="cpp/coroutine/generator/begin"><code>begin</code></a> is called, a new stack is created and the generator is added to the stack.
+</li><li> When <span class="t-c"><span class="mw-geshi cpp source-cpp">co_yield ranges<span class="sy4">::</span><span class="me2">elements_of</span><span class="br0">(</span>rng<span class="br0">)</span></span></span> is evaluated in a generator body, <span class="t-c"><span class="mw-geshi cpp source-cpp">rng</span></span> is converted to a generator and added to the stack that contains the enclosing generator.
+</li><li> When a generator iterator is <a href="generator/iterator.html#increment" title="cpp/coroutine/generator/iterator">incremented</a>, the coroutine at the top of the associated stack is resumed.
+</li><li> When a generator finishes (i.e. when <a href="generator/promise_type/final_suspend.html" title="cpp/coroutine/generator/promise type/final suspend"><tt>promise_type::final_suspend</tt></a> is called), it is removed from the stack.<br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member object*</span>)</span>
+</li></ul>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span id="coroutine"></span><span class="t-dsc-small"></span> <code><i>coroutine_</i></code> <span class="t-mark">(private)</span>
+</td>
+<td> a handle of type <span class="mw-geshi cpp source-cpp"><a href="coroutine_handle.html"><span class="kw3228">std::<span class="me2">coroutine_handle</span></span></a><span class="sy1">&lt;</span>promise_type<span class="sy1">&gt;</span></span><br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member object*</span>)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="generator/generator.html" title="cpp/coroutine/generator/generator"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a <code>generator</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="generator/~generator.html" title="cpp/coroutine/generator/~generator"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  effectively destroys the entire stack of yielded <code>generator</code>s <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="generator/operator=.html" title="cpp/coroutine/generator/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  assigns a <code>generator</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="generator/begin.html" title="cpp/coroutine/generator/begin"> <span class="t-lines"><span>begin</span></span></a></div></div>
+</td>
+<td>  resumes the initially suspended coroutine and returns an iterator to its handle <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="generator/end.html" title="cpp/coroutine/generator/end"> <span class="t-lines"><span>end</span></span></a></div></div>
+</td>
+<td>  returns <span class="t-lc"><a href="../iterator/default_sentinel.html" title="cpp/iterator/default sentinel" class="mw-redirect">std::default_sentinel</a></span> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Inherited_from_std::ranges::view_interface"> Inherited from <span class="t-lc"><a href="../ranges/view_interface.html" title="cpp/ranges/view interface">std::ranges::view_interface</a></span> </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ranges/view_interface/empty.html" title="cpp/ranges/view interface/empty"> <span class="t-lines"><span>empty</span></span></a></div></div>
+</td>
+<td>  returns whether the derived view is empty. Provided if it satisfies <a href="../ranges/sized_range.html" title="cpp/ranges/sized range"><code>sized_range</code></a> or <a href="../ranges/forward_range.html" title="cpp/ranges/forward range"><code>forward_range</code></a>. <br> <span class="t-mark">(public member function of <code>std::ranges::view_interface&lt;D&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ranges/view_interface/cbegin.html" title="cpp/ranges/view interface/cbegin"> <span class="t-lines"><span>cbegin</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  returns a constant iterator to the beginning of the range. <br> <span class="t-mark">(public member function of <code>std::ranges::view_interface&lt;D&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ranges/view_interface/cend.html" title="cpp/ranges/view interface/cend"> <span class="t-lines"><span>cend</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  returns a sentinel for the constant iterator of the range. <br> <span class="t-mark">(public member function of <code>std::ranges::view_interface&lt;D&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../ranges/view_interface/operator_bool.html" title="cpp/ranges/view interface/operator bool"> <span class="t-lines"><span>operator bool</span></span></a></div></div>
+</td>
+<td>  returns whether the derived view is not empty. Provided if <span class="t-lc"><a href="../ranges/empty.html" title="cpp/ranges/empty">ranges::empty</a></span> is applicable to it. <br> <span class="t-mark">(public member function of <code>std::ranges::view_interface&lt;D&gt;</code>)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Nested_classes">Nested classes</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="generator/promise_type.html" title="cpp/coroutine/generator/promise type"> <span class="t-lines"><span>promise_type</span></span></a></div></div>
+</td>
+<td>  the promise type <br> <span class="t-mark">(public member class)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="generator/iterator.html" title="cpp/coroutine/generator/iterator"><i><span class="t-lines"><span>iterator</span></span></i></a></div></div>
+</td>
+<td> the iterator type<br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only member class*</span>)</span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_generator" title="cpp/feature test"><code>__cpp_lib_generator</code></a></td>
+<td><a href="../compiler_support/23.html#cpp_lib_generator_202207L" title="cpp/compiler support/23"><code>202207L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><a href="generator.html#top"><code>std::generator</code></a> – synchronous <a href="../coroutine.html" title="cpp/coroutine">coroutine</a> generator for <a href="../ranges.html" title="cpp/ranges">ranges</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;generator&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> Tree
+<span class="br0">{</span>
+    T value<span class="sy4">;</span>
+    Tree <span class="sy2">*</span>left<span class="br0">{</span><span class="br0">}</span>, <span class="sy2">*</span>right<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">generator</span><span class="sy1">&lt;</span><span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;</span> traverse_inorder<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>left<span class="br0">)</span>
+            co_yield std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">elements_of</span><span class="br0">(</span>left<span class="sy2">-</span><span class="sy1">&gt;</span>traverse_inorder<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+        co_yield value<span class="sy4">;</span>
+
+        <span class="kw1">if</span> <span class="br0">(</span>right<span class="br0">)</span>
+            co_yield std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">elements_of</span><span class="br0">(</span>right<span class="sy2">-</span><span class="sy1">&gt;</span>traverse_inorder<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Tree<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span> tree<span class="br0">[</span><span class="br0">]</span>
+    <span class="br0">{</span>
+                                    <span class="br0">{</span><span class="st0">'D'</span>, tree <span class="sy2">+</span> <span class="nu0">1</span>, tree <span class="sy2">+</span> <span class="nu0">2</span><span class="br0">}</span>,
+        <span class="co1">//                            │</span>
+        <span class="co1">//            ┌───────────────┴────────────────┐</span>
+        <span class="co1">//            │                                │</span>
+                    <span class="br0">{</span><span class="st0">'B'</span>, tree <span class="sy2">+</span> <span class="nu0">3</span>, tree <span class="sy2">+</span> <span class="nu0">4</span><span class="br0">}</span>,       <span class="br0">{</span><span class="st0">'F'</span>, tree <span class="sy2">+</span> <span class="nu0">5</span>, tree <span class="sy2">+</span> <span class="nu0">6</span><span class="br0">}</span>,
+        <span class="co1">//            │                                │</span>
+        <span class="co1">//  ┌─────────┴─────────────┐      ┌───────────┴─────────────┐</span>
+        <span class="co1">//  │                       │      │                         │</span>
+          <span class="br0">{</span><span class="st0">'A'</span><span class="br0">}</span>,                  <span class="br0">{</span><span class="st0">'C'</span><span class="br0">}</span>, <span class="br0">{</span><span class="st0">'E'</span><span class="br0">}</span>,                    <span class="br0">{</span><span class="st0">'G'</span><span class="br0">}</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> x <span class="sy4">:</span> tree<span class="sy2">-</span><span class="sy1">&gt;</span>traverse_inorder<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">A B C D E F G</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 26.8 Range generators [coro.generator]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="noop_coroutine.html" title="cpp/coroutine/noop coroutine"> <span class="t-lines"><span>noop_coroutine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  creates a coroutine handle that has no observable effects when resumed or destroyed <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/coroutine/generator&amp;oldid=178286</code></footer>
+</main>
+</body>
+</html>

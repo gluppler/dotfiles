@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>ftell</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>ftell</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../io.html" title="c/io"><tt>&lt;stdio.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="kw4">long</span> ftell<span class="br0">(</span> <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the file position indicator for the file stream <span class="t-c"><span class="mw-geshi c source-c">stream</span></span>.
+</p><p>If the stream is open in binary mode, the value obtained by this function is the number of bytes from the beginning of the file.
+</p><p>If the stream is open in text mode, the value returned by this function is unspecified and is only meaningful as the input to <span class="t-lc"><a href="fseek.html" title="c/io/fseek">fseek()</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> file stream to examine
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>File position indicator on success or <span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">-</span><span class="nu0">1L</span></span></span> if failure occurs.
+</p><p>On error, the <span class="t-c"><span class="mw-geshi c source-c"><span class="kw2">errno</span></span></span> variable is set to implementation-defined positive value.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On Windows, <a rel="nofollow" class="external text" href="#source-1"><code>_ftelli64</code></a> can be used to work with files larger than 2 GiB.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrates <code>ftell()</code> with error checking. Writes then reads a few floating-point (FP) values to/from a file.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+
+<span class="coMULTI">/* If the condition is not met then exit the program with error message. */</span>
+<span class="kw4">void</span> check<span class="br0">(</span>_Bool condition, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> func, <span class="kw4">int</span> line<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>condition<span class="br0">)</span>
+        <span class="kw1">return</span><span class="sy4">;</span>
+    <a href="perror.html"><span class="kw878">perror</span></a><span class="br0">(</span>func<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw852">fprintf</span></a><span class="br0">(</span><a href="std_streams.html"><span class="kw887">stderr</span></a>, <span class="st0">"%s failed in file %s at line # %d<span class="es1">\n</span>"</span>, func, __FILE__, line <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../program/exit.html"><span class="kw488">exit</span></a><span class="br0">(</span><a href="../program/EXIT_status.html"><span class="kw494">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="coMULTI">/* Prepare an array of FP values. */</span>
+    <span class="co2">#define SIZE 5</span>
+    <span class="kw4">double</span> A<span class="br0">[</span>SIZE<span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="nu16">1.1</span>, <span class="nu16">2.0</span>, <span class="nu16">3.0</span>, <span class="nu16">4.0</span>, <span class="nu16">5.0</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="coMULTI">/* Write array to a file. */</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> fname <span class="sy1">=</span> <span class="st0">"/tmp/test.bin"</span><span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> file <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span>fname, <span class="st0">"wb"</span><span class="br0">)</span><span class="sy4">;</span>
+    check<span class="br0">(</span>file <span class="sy3">!</span><span class="sy1">=</span> <a href="../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="st0">"fopen()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">int</span> write_count <span class="sy1">=</span> <a href="fwrite.html"><span class="kw826">fwrite</span></a><span class="br0">(</span>A, <span class="kw4">sizeof</span><span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, SIZE, file<span class="br0">)</span><span class="sy4">;</span>
+    check<span class="br0">(</span>write_count <span class="sy1">==</span> SIZE, <span class="st0">"fwrite()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="fclose.html"><span class="kw822">fclose</span></a><span class="br0">(</span>file<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="coMULTI">/* Read the FP values into array B. */</span>
+    <span class="kw4">double</span> B<span class="br0">[</span>SIZE<span class="br0">]</span><span class="sy4">;</span>
+    file <span class="sy1">=</span> <a href="fopen.html"><span class="kw819">fopen</span></a><span class="br0">(</span>fname, <span class="st0">"rb"</span><span class="br0">)</span><span class="sy4">;</span>
+    check<span class="br0">(</span>file <span class="sy3">!</span><span class="sy1">=</span> <a href="../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="st0">"fopen()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">long</span> <span class="kw4">int</span> pos <span class="sy1">=</span> ftell<span class="br0">(</span>file<span class="br0">)</span><span class="sy4">;</span> <span class="coMULTI">/* position indicator at start of file */</span>
+    check<span class="br0">(</span>pos <span class="sy3">!</span><span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1L</span>, <span class="st0">"ftell()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"pos: %ld<span class="es1">\n</span>"</span>, pos<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">int</span> read_count <span class="sy1">=</span> <a href="fread.html"><span class="kw825">fread</span></a><span class="br0">(</span>B, <span class="kw4">sizeof</span><span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>, <span class="nu0">1</span>, file<span class="br0">)</span><span class="sy4">;</span> <span class="coMULTI">/* read one FP value */</span>
+    check<span class="br0">(</span>read_count <span class="sy1">==</span> <span class="nu0">1</span>, <span class="st0">"fread()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+
+    pos <span class="sy1">=</span> ftell<span class="br0">(</span>file<span class="br0">)</span><span class="sy4">;</span> <span class="coMULTI">/* position indicator after reading one FP value */</span>
+    check<span class="br0">(</span>pos <span class="sy3">!</span><span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1L</span>, <span class="st0">"ftell()"</span>, __LINE__<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"pos: %ld<span class="es1">\n</span>"</span>, pos<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"B[0]: %.1f<span class="es1">\n</span>"</span>, B<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span> <span class="coMULTI">/* print one FP value */</span>
+
+    <span class="kw1">return</span> <a href="../program/EXIT_status.html"><span class="kw493">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">pos: 0
+pos: 8
+B[0]: 1.1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.21.9.4 The ftell function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.21.9.4 The ftell function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.21.9.4 The ftell function (p: 337-338)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.19.9.4 The ftell function (p: 303-304)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.9.9.4 The ftell function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetpos.html" title="c/io/fgetpos"> <span class="t-lines"><span>fgetpos</span></span></a></div></div>
+</td>
+<td>   gets the file position indicator <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fseek.html" title="c/io/fseek"> <span class="t-lines"><span>fseek</span></span></a></div></div>
+</td>
+<td>   moves the file position indicator to a specific location in a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fsetpos.html" title="c/io/fsetpos"> <span class="t-lines"><span>fsetpos</span></span></a></div></div>
+</td>
+<td>   moves the file position indicator to a specific location in a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/io/c/ftell.html" title="cpp/io/c/ftell">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>ftell</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/ftell-ftelli64</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/io/ftell&amp;oldid=178174</code></footer>
+</main>
+</body>
+</html>

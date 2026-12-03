@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::shared_ptr&lt;T&gt;::operator=</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::shared_ptr&lt;T&gt;::</span>operator=</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> shared_ptr<span class="sy3">&amp;</span> r <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Y <span class="sy1">&gt;</span> <br>
+shared_ptr<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> shared_ptr<span class="sy1">&lt;</span>Y<span class="sy1">&gt;</span><span class="sy3">&amp;</span> r <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> shared_ptr<span class="sy3">&amp;&amp;</span> r <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Y <span class="sy1">&gt;</span> <br>
+shared_ptr<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> shared_ptr<span class="sy1">&lt;</span>Y<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> r <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-until-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Y <span class="sy1">&gt;</span> <br>
+shared_ptr<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <a href="../auto_ptr.html"><span class="kw746">std::<span class="me2">auto_ptr</span></span></a><span class="sy1">&lt;</span>Y<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> r <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (5) </td>
+<td> <span class="t-mark">(deprecated in C++11)</span> <br><span class="t-mark-rev t-until-cxx17">(removed in C++17)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Y, <span class="kw1">class</span> Deleter <span class="sy1">&gt;</span> <br>
+shared_ptr<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <a href="../unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>Y, Deleter<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> r <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (6) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Replaces the managed object with the one managed by <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> already owns an object and it is the last <code>shared_ptr</code> owning it, and <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is not the same as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, the object is destroyed through the owned deleter.
+</p>
+<div class="t-li1"><span class="t-li">1,2)</span> Shares ownership of the object managed by <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>. If <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> manages no object, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> manages no object too. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>r<span class="br0">)</span>.<span class="me1">swap</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3,4)</span> Move-assigns a <code>shared_ptr</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>. After the assignment, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> contains a copy of the previous state of <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is empty. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span>.<span class="me1">swap</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">5)</span> Transfers the ownership of the object managed by <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>. If <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> manages no object, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> manages no object too. After the assignment, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> contains the pointer previously held by <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">use_count<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span></span></span>; also <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is empty. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>r<span class="br0">)</span>.<span class="me1">swap</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">6)</span> Transfers the ownership of the object managed by <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>. The deleter associated to <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is stored for future deletion of the managed object. <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> manages no object after the call. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">shared_ptr<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>r<span class="br0">)</span><span class="br0">)</span>.<span class="me1">swap</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> another smart pointer to share the ownership to or acquire the ownership from
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The implementation may meet the requirements without creating a temporary <code>shared_ptr</code> object.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">5,6)</span> May throw implementation-defined exceptions.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="reset.html" title="cpp/memory/shared ptr/reset"> <span class="t-lines"><span>reset</span></span></a></div></div>
+</td>
+<td>  replaces the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/shared_ptr/operator%3D&amp;oldid=157243</code></footer>
+</main>
+</body>
+</html>

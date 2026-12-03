@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Transactional memory (TM TS)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Transactional memory <span class="t-mark-rev t-since-tm-ts t-mark-ts">(TM TS)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Transactional memory is a concurrency synchronization mechanism that combines groups of statements in transactions, that are
+</p>
+<ul><li> atomic (either all statements occur, or nothing occurs)
+</li><li> isolated (statements in a transaction may not observe half-written writes made by another transaction, even if they execute in parallel)
+</li></ul>
+<p>Typical implementations use hardware transactional memory where supported and to the limits that it is available (e.g. until the changeset is saturated) and fall back to software transactional memory, usually implemented with optimistic concurrency: if another transaction updated some of the variables used by a transaction, it is silently retried. For that reason, retriable transactions ("atomic blocks") can only call transaction-safe functions.
+</p><p>Note that accessing a variable in a transaction and out of a transaction without other external synchronization is a data race.
+</p><p>If feature testing is supported, the features described here are indicated by the macro constant <span class="t-c"><span class="mw-geshi cpp source-cpp">__cpp_transactional_memory</span></span> with a value equal or greater <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">201505</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Synchronized_blocks">Synchronized blocks</span></h3>
+<p><code><b>synchronized</b></code> <span class="t-spar">compound-statement</span>
+</p><p>Executes the <a href="statements.html#Compound_statements" title="cpp/language/statements">compound statement</a> as if under a global lock: all outermost synchronized blocks in the program execute in a single total order. The end of each synchronized block synchronizes with the beginning of the next synchronized block in that order. Synchronized blocks that are nested within other synchronized blocks have no special semantics.
+</p><p>Synchronized blocks are not transactions (unlike the atomic blocks below) and may call transaction-unsafe functions.
+</p>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    synchronized <span class="br0">{</span> <span class="co1">// begin synchronized block</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">" -&gt; "</span><span class="sy4">;</span>
+        <span class="sy2">++</span>i<span class="sy4">;</span>       <span class="co1">// each call to f() obtains a unique value of i</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="kw1">return</span> i<span class="sy4">;</span>  <span class="co1">// end synchronized block</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><a href="../thread/thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a><span class="sy1">&gt;</span> v<span class="br0">(</span><span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;</span> t <span class="sy4">:</span> v<span class="br0">)</span>
+        t <span class="sy1">=</span> <a href="../thread/thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span> <span class="br0">{</span> <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> <span class="nu0">10</span><span class="sy4">;</span> <span class="sy2">++</span>n<span class="br0">)</span> f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;</span> t <span class="sy4">:</span> v<span class="br0">)</span>
+        t.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">0 -&gt; 1
+1 -&gt; 2
+2 -&gt; 3
+...
+99 -&gt; 100</pre></div></div>
+</div>
+<p>Leaving a synchronized block by any means (reaching the end, executing goto, break, continue, or return, or throwing an exception) exits the block and synchronizes-with the next block in the single total order if the exited block was an outer block. The behavior is undefined if <span class="t-lc"><a href="../utility/program/longjmp.html" title="cpp/utility/program/longjmp">std::longjmp</a></span> is used to exit a synchronized block.
+</p><p>Entering a synchronized block by goto or switch is not allowed.
+</p><p>Although synchronized blocks execute as-if under a global lock, the implementations are expected to examine the code within each block and use optimistic concurrency (backed up by hardware transactional memory where available) for transaction-safe code and minimal locking for non-transaction safe code. When a synchronized block makes a call to a non-inlined function, the compiler may have to drop out of speculative execution and hold a lock around the entire call unless the function is declared <code>transaction_safe</code> (see below) or the attribute <code>[[optimize_for_synchronized]]</code> (see below) is used.
+</p>
+<h3><span class="mw-headline" id="Atomic_blocks">Atomic blocks</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete </td></tr></table>
+<p><code><b>atomic_noexcept</b></code> <span class="t-spar">compound-statement</span>
+</p><p><code><b>atomic_cancel</b></code> <span class="t-spar">compound-statement</span>
+</p><p><code><b>atomic_commit</b></code> <span class="t-spar">compound-statement</span>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> If an exception is thrown, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/program/abort.html"><span class="kw970">std::<span class="me2">abort</span></span></a></span></span> is called.</div>
+<div class="t-li1"><span class="t-li">2)</span> If an exception is thrown, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/program/abort.html"><span class="kw970">std::<span class="me2">abort</span></span></a></span></span> is called, unless the exception is one of the exceptions used for transaction cancellation (see below) in which case the transaction is <i>cancelled</i>: the values of all memory locations in the program that were modified by side effects of the operations of the atomic block are restored to the values they had at the time the start of the atomic block was executed, and the exception continues stack unwinding as usual.</div>
+<div class="t-li1"><span class="t-li">3)</span> If an exception is thrown, the transaction is committed normally.</div>
+<p>The exceptions used for transaction cancellation in <code>atomic_cancel</code> blocks are <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span>, <span class="t-lc"><a href="../memory/new/bad_array_new_length.html" title="cpp/memory/new/bad array new length">std::bad_array_new_length</a></span>, <span class="t-lc"><a href="../types/bad_cast.html" title="cpp/types/bad cast">std::bad_cast</a></span>, <span class="t-lc"><a href="../types/bad_typeid.html" title="cpp/types/bad typeid">std::bad_typeid</a></span>, <span class="t-lc"><a href="../error/bad_exception.html" title="cpp/error/bad exception">std::bad_exception</a></span>, <span class="t-lc"><a href="../error/exception.html" title="cpp/error/exception">std::exception</a></span> and all standard library exceptions derived from it, and the special exception type <a href="../error/tx_exception.html" title="cpp/error/tx exception"><tt>std::tx_exception&lt;T&gt;</tt></a>.
+</p><p>The <span class="t-spar">compound-statement</span> in an atomic block is not allowed to execute any expression or statement or call any function that isn't <code>transaction_safe</code> (this is a compile time error).
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// each call to f() retrieves a unique value of i, even when done in parallel</span>
+<span class="kw4">int</span> f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    atomic_noexcept <span class="br0">{</span> <span class="co1">// begin transaction</span>
+<span class="co1">//  printf("before %d\n", i); // error: cannot call a non transaction-safe function</span>
+        <span class="sy2">++</span>i<span class="sy4">;</span>
+        <span class="kw1">return</span> i<span class="sy4">;</span> <span class="co1">// commit transaction</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Leaving an atomic block by any means other than exception (reaching the end, goto, break, continue, return) commits the transaction. The behavior is undefined if <span class="t-lc"><a href="../utility/program/longjmp.html" title="cpp/utility/program/longjmp">std::longjmp</a></span> is used to exit an atomic block.
+</p>
+<h3><span class="mw-headline" id="Transaction-safe_functions">Transaction-safe functions</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete </td></tr></table>
+<p>A function can be explicitly declared to be transaction-safe by using the keyword <span class="t-c"><span class="mw-geshi cpp source-cpp">transaction_safe</span></span> in its declaration.
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete </td></tr></table>
+<p>In a <a href="lambda.html" title="cpp/language/lambda">lambda</a> declaration, it appears either immediately after the capture list, or immediately after the (keyword <code>mutable</code> (if one is used).
+</p>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete </td></tr></table>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">extern</span> <span class="kw4">volatile</span> <span class="kw4">int</span> <span class="sy2">*</span> p <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="kw1">struct</span> S
+<span class="br0">{</span>
+    <span class="kw1">virtual</span> ~S<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+<span class="kw4">int</span> f<span class="br0">(</span><span class="br0">)</span> transaction_safe
+<span class="br0">{</span>
+    <span class="kw4">int</span> x <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>  <span class="co1">// ok: not volatile</span>
+    p <span class="sy1">=</span> <span class="sy3">&amp;</span>x<span class="sy4">;</span>     <span class="co1">// ok: the pointer is not volatile</span>
+    <span class="kw4">int</span> i <span class="sy1">=</span> <span class="sy2">*</span>p<span class="sy4">;</span> <span class="co1">// error: read through volatile glvalue</span>
+    S s<span class="sy4">;</span>        <span class="co1">// error: invocation of unsafe destructor</span>
+<span class="br0">}</span></pre></div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> f<span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="br0">{</span> <span class="co1">// implicitly transaction-safe</span>
+    <span class="kw1">if</span> <span class="br0">(</span>x <span class="sy1">&lt;=</span> <span class="nu0">0</span><span class="br0">)</span>
+        <span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">return</span> x <span class="sy2">+</span> f<span class="br0">(</span>x <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>If a function that is not transaction-safe is called through a reference or pointer to a transaction-safe function, the behavior is undefined.
+</p><p><br>
+Pointers to transaction-safe functions and pointers to transaction-safe member functions are implicitly convertible to pointers to functions and pointers to member functions respectively. It is unspecified if the resulting pointer compares equal to the original.
+</p>
+<h4><span class="mw-headline" id="Transaction-safe_virtual_functions">Transaction-safe virtual functions</span></h4>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete </td></tr></table>
+<p>If the final overrider of a <code>transaction_safe_dynamic</code> function is not declared <code>transaction_safe</code>, calling it in an atomic block is undefined behavior.
+</p>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>Besides introducing the new exception template <a href="../error/tx_exception.html" title="cpp/error/tx exception"><tt>std::tx_exception</tt></a>, the transactional memory technical specification makes the following changes to the standard library:
+</p>
+<ul><li> makes the following functions explicitly <code>transaction_safe</code>:
+</li></ul>
+<dl><dd><ul><li> <span class="t-lc"><a href="../utility/forward.html" title="cpp/utility/forward">std::forward</a></span>, <span class="t-lc">std::move</span>, <span class="t-lc"><a href="../utility/move_if_noexcept.html" title="cpp/utility/move if noexcept">std::move_if_noexcept</a></span>, <span class="t-lc"><a href="../memory/align.html" title="cpp/memory/align">std::align</a></span>, <span class="t-lc"><a href="../utility/program/abort.html" title="cpp/utility/program/abort">std::abort</a></span>, global default <span class="t-lc"><a href="../memory/new/operator_new.html" title="cpp/memory/new/operator new">operator new</a></span>, global default <span class="t-lc"><a href="../memory/new/operator_delete.html" title="cpp/memory/new/operator delete">operator delete</a></span>, <span class="t-lc"><a href="../memory/allocator/construct.html" title="cpp/memory/allocator/construct">std::allocator::construct</a></span> if the invoked constructor is transaction-safe, <span class="t-lc"><a href="../memory/allocator/destroy.html" title="cpp/memory/allocator/destroy">std::allocator::destroy</a></span> if the invoked destructor is transaction-safe, <span class="t-lc"><a href="../memory/get_temporary_buffer.html" title="cpp/memory/get temporary buffer">std::get_temporary_buffer</a></span>, <span class="t-lc"><a href="../memory/return_temporary_buffer.html" title="cpp/memory/return temporary buffer">std::return_temporary_buffer</a></span>, <span class="t-lc"><a href="../memory/addressof.html" title="cpp/memory/addressof">std::addressof</a></span>,  <span class="t-lc"><a href="../memory/pointer_traits/pointer_to.html" title="cpp/memory/pointer traits/pointer to">std::pointer_traits::pointer_to</a></span>, each non-virtual member function of all exception types that support transaction cancellation (see <code>atomic_cancel</code> above) <table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: there's more </td></tr></table>
+</li></ul>
+</dd></dl>
+<ul><li> makes the following functions explicitly <code>transaction_safe_dynamic</code>
+</li></ul>
+<dl><dd><ul><li> each virtual member function of all exception types that support transaction cancellation (see <code>atomic_cancel</code> above)
+</li></ul>
+</dd></dl>
+<ul><li> requires that all operations that are transaction-safe on an <a href="../named_req/Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a> X are transaction-safe on <code>X::rebind&lt;&gt;::other</code>
+</li></ul>
+<h3><span class="mw-headline" id="Attributes">Attributes</span></h3>
+<p>The attribute <code>[[<a href="attributes/optimize_for_synchronized.html" title="cpp/language/attributes/optimize for synchronized">optimize_for_synchronized</a>]]</code> may be applied to a declarator in a function declaration and must appear on the first declaration of the function.
+</p><p>If a function is declared <code>[[optimize_for_synchronized]]</code> in one translation unit and the same function is declared without <code>[[optimize_for_synchronized]]</code> in another translation unit, the program is ill-formed; no diagnostic required.
+</p><p>It indicates that a the function definition should be optimized for invocation from a <span class="t-c"><span class="mw-geshi cpp source-cpp">synchronized</span></span> statement. In particular, it avoids serializing synchronized blocks that make a call to a function that is transaction-safe for the majority of calls, but not for all calls (e.g. hash table insertion that may have to rehash, allocator that may have to request a new block, a simple function that may rarely log).
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><a href="../atomic/atomic.html"><span class="kw2083">std::<span class="me2">atomic</span></span></a><span class="sy1">&lt;</span><span class="kw4">bool</span><span class="sy1">&gt;</span> rehash<span class="br0">{</span><span class="kw2">false</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// maintenance thread runs this loop</span>
+<span class="kw4">void</span> maintenance_thread<span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">while</span> <span class="br0">(</span><span class="sy3">!</span>shutdown<span class="br0">)</span>
+    <span class="br0">{</span>
+        synchronized
+        <span class="br0">{</span>
+            <span class="kw1">if</span> <span class="br0">(</span>rehash<span class="br0">)</span>
+            <span class="br0">{</span>
+                hash.<span class="me1">rehash</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+                rehash <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+            <span class="br0">}</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="co1">// worker threads execute hundreds of thousands of calls to this function </span>
+<span class="co1">// every second. Calls to insert_key() from synchronized blocks in other</span>
+<span class="co1">// translation units will cause those blocks to serialize, unless insert_key()</span>
+<span class="co1">// is marked [[optimize_for_synchronized]]</span>
+<span class="br0">[</span><span class="br0">[</span>optimize_for_synchronized<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> insert_key<span class="br0">(</span><span class="kw4">char</span><span class="sy2">*</span> key, <span class="kw4">char</span><span class="sy2">*</span> value<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">bool</span> concern <span class="sy1">=</span> hash.<span class="me1">insert</span><span class="br0">(</span>key, value<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>concern<span class="br0">)</span>
+        rehash <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>GCC assembly without the attribute: the entire function is serialized
+</p>
+<pre>insert_key(char*, char*):
+	subq	$8, %rsp
+	movq	%rsi, %rdx
+	movq	%rdi, %rsi
+	movl	$hash, %edi
+	call	Hash::insert(char*, char*)
+	testb	%al, %al
+	je	.L20
+	movb	$1, rehash(%rip)
+	mfence
+.L20:
+	addq	$8, %rsp
+	ret
+</pre>
+<p>GCC assembly with the attribute:
+</p>
+<pre>transaction clone for insert_key(char*, char*):
+	subq	$8, %rsp
+	movq	%rsi, %rdx
+	movq	%rdi, %rsi
+	movl	$hash, %edi
+	call	transaction clone for Hash::insert(char*, char*)
+	testb	%al, %al
+	je	.L27
+	xorl	%edi, %edi
+	call	_ITM_changeTransactionMode # Note: this is the serialization point
+	movb	$1, rehash(%rip)
+	mfence
+.L27:
+	addq	$8, %rsp
+	ret
+</pre>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: check assembly with trunk, also show caller-side changes </td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: experience notes from Wyatt paper/talk </td></tr></table>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/atomic_cancel.html" title="cpp/keyword/atomic cancel"><tt>atomic_cancel</tt></a>,
+<a href="../keyword/atomic_commit.html" title="cpp/keyword/atomic commit"><tt>atomic_commit</tt></a>,
+<a href="../keyword/atomic_noexcept.html" title="cpp/keyword/atomic noexcept"><tt>atomic_noexcept</tt></a>,
+<a href="../keyword/synchronized.html" title="cpp/keyword/synchronized"><tt>synchronized</tt></a>,
+<a href="../keyword/transaction_safe.html" title="cpp/keyword/transaction safe"><tt>transaction_safe</tt></a>,
+<a href="../keyword/transaction_safe_dynamic.html" title="cpp/keyword/transaction safe dynamic"><tt>transaction_safe_dynamic</tt></a>
+</p>
+<h3><span class="mw-headline" id="Compiler_support">Compiler support</span></h3>
+<p>This technical specification is supported by GCC as of version 6.1 (requires <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span>fgnu<span class="sy2">-</span>tm</span></span> to enable). An older variant of this specification was <a rel="nofollow" class="external text" href="#source-1">supported in GCC</a> as of 4.7.
+</p>
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>http://www-users.cs.umn.edu/~boutcher/stm/</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/transactional_memory&amp;oldid=174915</code></footer>
+</main>
+</body>
+</html>

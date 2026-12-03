@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strcoll</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>strcoll</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstring.html" title="cpp/header/cstring">&lt;cstring&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> strcoll<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> lhs, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> rhs <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Compares two null-terminated byte strings according to the current locale as defined by the <span class="t-lc"><a href="../../locale/LC_categories.html" title="cpp/locale/LC categories">LC_COLLATE</a></span> category.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> lhs, rhs
+</td>
+<td> -
+</td>
+<td> pointers to the null-terminated byte strings to compare
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<ul><li> Negative value if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> is <i>less than</i> (precedes) <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> is <i>equal to</i> <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>.
+</li><li> Positive value if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> is <i>greater than</i> (follows) <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Collation order is the dictionary order: the position of the letter in the national alphabet (its <i>equivalence class</i>) has higher priority than its case or variant. Within an equivalence class, lowercase characters collate before their uppercase equivalents and locale-specific order may apply to the characters with diacritics. In some locales, groups of characters compare as single <i>collation units</i>. For example, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"ch"</span></span></span> in Czech follows <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"h"</span></span></span> and precedes <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"i"</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"dzs"</span></span></span> in Hungarian follows <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"dz"</span></span></span> and precedes <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"g"</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;clocale&gt;</span>
+<span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../locale/setlocale.html"><span class="kw2006">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw2010">LC_COLLATE</span></a>, <span class="st0">"cs_CZ.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// Alternatively, ISO-8859-2 (a.k.a. Latin-2)</span>
+    <span class="co1">// may also work on some OS:</span>
+    <span class="co1">// std::setlocale(LC_COLLATE, "cs_CZ.iso88592");</span>
+
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s1 <span class="sy1">=</span> <span class="st0">"hrnec"</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s2 <span class="sy1">=</span> <span class="st0">"chrt"</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"In the Czech locale: "</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">strcoll</span><span class="br0">(</span>s1, s2<span class="br0">)</span> <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s1 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> s2 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s2 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> s1 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"In lexicographical comparison: "</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="strcmp.html"><span class="kw1154">std::<span class="me2">strcmp</span></span></a><span class="br0">(</span>s1, s2<span class="br0">)</span> <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s1 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> s2 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s2 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> s1 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">In the Czech locale: hrnec before chrt
+In lexicographical comparison: chrt before hrnec</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/wcscoll.html" title="cpp/string/wide/wcscoll"> <span class="t-lines"><span>wcscoll</span></span></a></div></div>
+</td>
+<td>  compares two wide strings in accordance to the current locale <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../locale/collate/compare.html" title="cpp/locale/collate/compare"> <span class="t-lines"><span>do_compare</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  compares two strings using this facet's collation rules <br> <span class="t-mark">(virtual protected member function of <code>std::collate&lt;CharT&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strxfrm.html" title="cpp/string/byte/strxfrm"> <span class="t-lines"><span>strxfrm</span></span></a></div></div>
+</td>
+<td>  transform a string so that <code>strcmp</code> would produce the same result as <code>strcoll</code> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/byte/strcoll.html" title="c/string/byte/strcoll">C documentation</a></span> for <span class="t-dsc-see-tt"><span>strcoll</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/byte/strcoll&amp;oldid=160647</code></footer>
+</main>
+</body>
+</html>

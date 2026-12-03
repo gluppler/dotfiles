@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>bytes</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>bytes</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#MinRead">MinRead</a></li><li><a href="#ErrTooLarge">ErrTooLarge</a></li><li><a href="#Clone">Clone</a></li><li><a href="#Compare">Compare</a></li><li><a href="#Contains">Contains</a></li><li><a href="#ContainsAny">ContainsAny</a></li><li><a href="#ContainsFunc">ContainsFunc</a></li><li><a href="#ContainsRune">ContainsRune</a></li><li><a href="#Count">Count</a></li><li><a href="#Cut">Cut</a></li><li><a href="#CutLast">CutLast</a></li><li><a href="#CutPrefix">CutPrefix</a></li><li><a href="#CutSuffix">CutSuffix</a></li><li><a href="#Equal">Equal</a></li><li><a href="#EqualFold">EqualFold</a></li><li><a href="#Fields">Fields</a></li><li><a href="#FieldsFunc">FieldsFunc</a></li><li><a href="#FieldsFuncSeq">FieldsFuncSeq</a></li><li><a href="#FieldsSeq">FieldsSeq</a></li><li><a href="#HasPrefix">HasPrefix</a></li><li><a href="#HasSuffix">HasSuffix</a></li><li><a href="#Index">Index</a></li><li><a href="#IndexAny">IndexAny</a></li><li><a href="#IndexByte">IndexByte</a></li><li><a href="#IndexFunc">IndexFunc</a></li><li><a href="#IndexRune">IndexRune</a></li><li><a href="#Join">Join</a></li><li><a href="#LastIndex">LastIndex</a></li><li><a href="#LastIndexAny">LastIndexAny</a></li><li><a href="#LastIndexByte">LastIndexByte</a></li><li><a href="#LastIndexFunc">LastIndexFunc</a></li><li><a href="#Lines">Lines</a></li><li><a href="#Map">Map</a></li><li><a href="#Repeat">Repeat</a></li><li><a href="#Replace">Replace</a></li><li><a href="#ReplaceAll">ReplaceAll</a></li><li><a href="#Runes">Runes</a></li><li><a href="#Split">Split</a></li><li><a href="#SplitAfter">SplitAfter</a></li><li><a href="#SplitAfterN">SplitAfterN</a></li><li><a href="#SplitAfterSeq">SplitAfterSeq</a></li><li><a href="#SplitN">SplitN</a></li><li><a href="#SplitSeq">SplitSeq</a></li><li><a href="#Title">Title</a></li><li><a href="#ToLower">ToLower</a></li><li><a href="#ToLowerSpecial">ToLowerSpecial</a></li><li><a href="#ToTitle">ToTitle</a></li><li><a href="#ToTitleSpecial">ToTitleSpecial</a></li><li><a href="#ToUpper">ToUpper</a></li><li><a href="#ToUpperSpecial">ToUpperSpecial</a></li><li><a href="#ToValidUTF8">ToValidUTF8</a></li><li><a href="#Trim">Trim</a></li><li><a href="#TrimFunc">TrimFunc</a></li><li><a href="#TrimLeft">TrimLeft</a></li><li><a href="#TrimLeftFunc">TrimLeftFunc</a></li><li><a href="#TrimPrefix">TrimPrefix</a></li><li><a href="#TrimRight">TrimRight</a></li><li><a href="#TrimRightFunc">TrimRightFunc</a></li><li><a href="#TrimSpace">TrimSpace</a></li><li><a href="#TrimSuffix">TrimSuffix</a></li><li><a href="#Buffer">Buffer</a></li><li><a href="#NewBuffer">NewBuffer</a></li><li><a href="#NewBufferString">NewBufferString</a></li><li><a href="#Buffer.Available">Buffer.Available</a></li><li><a href="#Buffer.AvailableBuffer">Buffer.AvailableBuffer</a></li><li><a href="#Buffer.Bytes">Buffer.Bytes</a></li><li><a href="#Buffer.Cap">Buffer.Cap</a></li><li><a href="#Buffer.Grow">Buffer.Grow</a></li><li><a href="#Buffer.Len">Buffer.Len</a></li><li><a href="#Buffer.Next">Buffer.Next</a></li><li><a href="#Buffer.Peek">Buffer.Peek</a></li><li><a href="#Buffer.Read">Buffer.Read</a></li><li><a href="#Buffer.ReadByte">Buffer.ReadByte</a></li><li><a href="#Buffer.ReadBytes">Buffer.ReadBytes</a></li><li><a href="#Buffer.ReadFrom">Buffer.ReadFrom</a></li><li><a href="#Buffer.ReadRune">Buffer.ReadRune</a></li><li><a href="#Buffer.ReadString">Buffer.ReadString</a></li><li><a href="#Buffer.Reset">Buffer.Reset</a></li><li><a href="#Buffer.String">Buffer.String</a></li><li><a href="#Buffer.Truncate">Buffer.Truncate</a></li><li><a href="#Buffer.UnreadByte">Buffer.UnreadByte</a></li><li><a href="#Buffer.UnreadRune">Buffer.UnreadRune</a></li><li><a href="#Buffer.Write">Buffer.Write</a></li><li><a href="#Buffer.WriteByte">Buffer.WriteByte</a></li><li><a href="#Buffer.WriteRune">Buffer.WriteRune</a></li><li><a href="#Buffer.WriteString">Buffer.WriteString</a></li><li><a href="#Buffer.WriteTo">Buffer.WriteTo</a></li><li><a href="#Reader">Reader</a></li><li><a href="#NewReader">NewReader</a></li><li><a href="#Reader.Len">Reader.Len</a></li><li><a href="#Reader.Read">Reader.Read</a></li><li><a href="#Reader.ReadAt">Reader.ReadAt</a></li><li><a href="#Reader.ReadByte">Reader.ReadByte</a></li><li><a href="#Reader.ReadRune">Reader.ReadRune</a></li><li><a href="#Reader.Reset">Reader.Reset</a></li><li><a href="#Reader.Seek">Reader.Seek</a></li><li><a href="#Reader.Size">Reader.Size</a></li><li><a href="#Reader.UnreadByte">Reader.UnreadByte</a></li><li><a href="#Reader.UnreadRune">Reader.UnreadRune</a></li><li><a href="#Reader.WriteTo">Reader.WriteTo</a></li></ul></details><pre>package bytes // import &quot;bytes&quot;
+
+Package bytes implements functions for the manipulation of byte slices. It is
+analogous to the facilities of the strings package.
+
+CONSTANTS
+
+<span id="MinRead">const MinRead = 512</span>
+    MinRead is the minimum slice size passed to a Buffer.Read call by
+    Buffer.ReadFrom. As long as the Buffer has at least MinRead bytes beyond
+    what is required to hold the contents of r, Buffer.ReadFrom will not grow
+    the underlying buffer.
+
+
+VARIABLES
+
+<span id="ErrTooLarge">var ErrTooLarge = errors.New(&quot;bytes.Buffer: too large&quot;)</span>
+    ErrTooLarge is passed to panic if memory cannot be allocated to store data
+    in a buffer.
+
+
+FUNCTIONS
+
+<span id="Clone">func Clone(b []byte) []byte</span>
+    Clone returns a copy of b[:len(b)]. The result may have additional unused
+    capacity. Clone(nil) returns nil.
+
+<span id="Compare">func Compare(a, b []byte) int</span>
+    Compare returns an integer comparing two byte slices lexicographically.
+    The result will be 0 if a == b, -1 if a &lt; b, and +1 if a &gt; b. A nil argument
+    is equivalent to an empty slice.
+
+<span id="Contains">func Contains(b, subslice []byte) bool</span>
+    Contains reports whether subslice is within b.
+
+<span id="ContainsAny">func ContainsAny(b []byte, chars string) bool</span>
+    ContainsAny reports whether any of the UTF-8-encoded code points in chars
+    are within b.
+
+<span id="ContainsFunc">func ContainsFunc(b []byte, f func(rune) bool) bool</span>
+    ContainsFunc reports whether any of the UTF-8-encoded code points r within b
+    satisfy f(r). It stops as soon as a call to f returns true.
+
+<span id="ContainsRune">func ContainsRune(b []byte, r rune) bool</span>
+    ContainsRune reports whether the rune is contained in the UTF-8-encoded byte
+    slice b.
+
+<span id="Count">func Count(s, sep []byte) int</span>
+    Count counts the number of non-overlapping instances of sep in s. If sep is
+    an empty slice, Count returns 1 + the number of UTF-8-encoded code points in
+    s.
+
+<span id="Cut">func Cut(s, sep []byte) (before, after []byte, found bool)</span>
+    Cut slices s around the first instance of sep, returning the text before and
+    after sep. The found result reports whether sep appears in s. If sep does
+    not appear in s, cut returns s, nil, false.
+
+    Cut returns slices of the original slice s, not copies.
+
+<span id="CutLast">func CutLast(s, sep []byte) (before, after []byte, found bool)</span>
+    CutLast slices s around the last instance of sep, returning the text
+    before and after sep. The found result reports whether sep appears in s.
+    If sep does not appear in s, CutLast returns s, nil, false.
+
+    CutLast returns slices of the original slice s, not copies.
+
+<span id="CutPrefix">func CutPrefix(s, prefix []byte) (after []byte, found bool)</span>
+    CutPrefix returns s without the provided leading prefix byte slice and
+    reports whether it found the prefix. If s doesn&#x27;t start with prefix,
+    CutPrefix returns s, false. If prefix is the empty byte slice, CutPrefix
+    returns s, true.
+
+    CutPrefix returns slices of the original slice s, not copies.
+
+<span id="CutSuffix">func CutSuffix(s, suffix []byte) (before []byte, found bool)</span>
+    CutSuffix returns s without the provided ending suffix byte slice and
+    reports whether it found the suffix. If s doesn&#x27;t end with suffix, CutSuffix
+    returns s, false. If suffix is the empty byte slice, CutSuffix returns s,
+    true.
+
+    CutSuffix returns slices of the original slice s, not copies.
+
+<span id="Equal">func Equal(a, b []byte) bool</span>
+    Equal reports whether a and b are the same length and contain the same
+    bytes. A nil argument is equivalent to an empty slice.
+
+<span id="EqualFold">func EqualFold(s, t []byte) bool</span>
+    EqualFold reports whether s and t, interpreted as UTF-8 strings,
+    are equal under simple Unicode case-folding, which is a more general form of
+    case-insensitivity.
+
+<span id="Fields">func Fields(s []byte) [][]byte</span>
+    Fields interprets s as a sequence of UTF-8-encoded code points. It splits
+    the slice s around each instance of one or more consecutive white space
+    characters, as defined by unicode.IsSpace, returning a slice of subslices
+    of s or an empty slice if s contains only white space. Every element of
+    the returned slice is non-empty. Unlike Split, leading and trailing runs of
+    white space characters are discarded.
+
+<span id="FieldsFunc">func FieldsFunc(s []byte, f func(rune) bool) [][]byte</span>
+    FieldsFunc interprets s as a sequence of UTF-8-encoded code points.
+    It splits the slice s at each run of code points c satisfying f(c) and
+    returns a slice of subslices of s. If all code points in s satisfy f(c),
+    or len(s) == 0, an empty slice is returned. Every element of the returned
+    slice is non-empty. Unlike Split, leading and trailing runs of code points
+    satisfying f(c) are discarded.
+
+    FieldsFunc makes no guarantees about the order in which it calls f(c) and
+    assumes that f always returns the same value for a given c.
+
+<span id="FieldsFuncSeq">func FieldsFuncSeq(s []byte, f func(rune) bool) iter.Seq[[]byte]</span>
+    FieldsFuncSeq returns an iterator over subslices of s split around runs of
+    Unicode code points satisfying f(c). The iterator yields the same subslices
+    that would be returned by FieldsFunc(s), but without constructing a new
+    slice containing the subslices.
+
+<span id="FieldsSeq">func FieldsSeq(s []byte) iter.Seq[[]byte]</span>
+    FieldsSeq returns an iterator over subslices of s split around runs of
+    whitespace characters, as defined by unicode.IsSpace. The iterator yields
+    the same subslices that would be returned by Fields(s), but without
+    constructing a new slice containing the subslices.
+
+<span id="HasPrefix">func HasPrefix(s, prefix []byte) bool</span>
+    HasPrefix reports whether the byte slice s begins with prefix.
+
+<span id="HasSuffix">func HasSuffix(s, suffix []byte) bool</span>
+    HasSuffix reports whether the byte slice s ends with suffix.
+
+<span id="Index">func Index(s, sep []byte) int</span>
+    Index returns the index of the first instance of sep in s, or -1 if sep is
+    not present in s.
+
+<span id="IndexAny">func IndexAny(s []byte, chars string) int</span>
+    IndexAny interprets s as a sequence of UTF-8-encoded Unicode code points.
+    It returns the byte index of the first occurrence in s of any of the Unicode
+    code points in chars. It returns -1 if chars is empty or if there is no code
+    point in common.
+
+<span id="IndexByte">func IndexByte(b []byte, c byte) int</span>
+    IndexByte returns the index of the first instance of c in b, or -1 if c is
+    not present in b.
+
+<span id="IndexFunc">func IndexFunc(s []byte, f func(r rune) bool) int</span>
+    IndexFunc interprets s as a sequence of UTF-8-encoded code points. It
+    returns the byte index in s of the first Unicode code point satisfying f(c),
+    or -1 if none do.
+
+<span id="IndexRune">func IndexRune(s []byte, r rune) int</span>
+    IndexRune interprets s as a sequence of UTF-8-encoded code points.
+    It returns the byte index of the first occurrence in s of the given rune.
+    It returns -1 if rune is not present in s. If r is utf8.RuneError,
+    it returns the first instance of any invalid UTF-8 byte sequence.
+
+<span id="Join">func Join(s [][]byte, sep []byte) []byte</span>
+    Join concatenates the elements of s to create a new byte slice. The
+    separator sep is placed between elements in the resulting slice.
+
+<span id="LastIndex">func LastIndex(s, sep []byte) int</span>
+    LastIndex returns the index of the last instance of sep in s, or -1 if sep
+    is not present in s.
+
+<span id="LastIndexAny">func LastIndexAny(s []byte, chars string) int</span>
+    LastIndexAny interprets s as a sequence of UTF-8-encoded Unicode code
+    points. It returns the byte index of the last occurrence in s of any of the
+    Unicode code points in chars. It returns -1 if chars is empty or if there is
+    no code point in common.
+
+<span id="LastIndexByte">func LastIndexByte(s []byte, c byte) int</span>
+    LastIndexByte returns the index of the last instance of c in s, or -1 if c
+    is not present in s.
+
+<span id="LastIndexFunc">func LastIndexFunc(s []byte, f func(r rune) bool) int</span>
+    LastIndexFunc interprets s as a sequence of UTF-8-encoded code points. It
+    returns the byte index in s of the last Unicode code point satisfying f(c),
+    or -1 if none do.
+
+<span id="Lines">func Lines(s []byte) iter.Seq[[]byte]</span>
+    Lines returns an iterator over the newline-terminated lines in the byte
+    slice s. The lines yielded by the iterator include their terminating
+    newlines. If s is empty, the iterator yields no lines at all. If s does
+    not end in a newline, the final yielded line will not end in a newline.
+    It returns a single-use iterator.
+
+<span id="Map">func Map(mapping func(r rune) rune, s []byte) []byte</span>
+    Map returns a copy of the byte slice s with all its characters modified
+    according to the mapping function. If mapping returns a negative value, the
+    character is dropped from the byte slice with no replacement. The characters
+    in s and the output are interpreted as UTF-8-encoded code points.
+
+<span id="Repeat">func Repeat(b []byte, count int) []byte</span>
+    Repeat returns a new byte slice consisting of count copies of b.
+
+    It panics if count is negative or if the result of (len(b) * count)
+    overflows.
+
+<span id="Replace">func Replace(s, old, new []byte, n int) []byte</span>
+    Replace returns a copy of the slice s with the first n non-overlapping
+    instances of old replaced by new. If old is empty, it matches at the
+    beginning of the slice and after each UTF-8 sequence, yielding up to k+1
+    replacements for a k-rune slice. If n &lt; 0, there is no limit on the number
+    of replacements.
+
+<span id="ReplaceAll">func ReplaceAll(s, old, new []byte) []byte</span>
+    ReplaceAll returns a copy of the slice s with all non-overlapping instances
+    of old replaced by new. If old is empty, it matches at the beginning of the
+    slice and after each UTF-8 sequence, yielding up to k+1 replacements for a
+    k-rune slice.
+
+<span id="Runes">func Runes(s []byte) []rune</span>
+    Runes interprets s as a sequence of UTF-8-encoded code points. It returns a
+    slice of runes (Unicode code points) equivalent to s.
+
+<span id="Split">func Split(s, sep []byte) [][]byte</span>
+    Split slices s into all subslices separated by sep and returns a slice of
+    the subslices between those separators. If sep is empty, Split splits after
+    each UTF-8 sequence. It is equivalent to SplitN with a count of -1.
+
+    To split around the first instance of a separator, see Cut.
+
+<span id="SplitAfter">func SplitAfter(s, sep []byte) [][]byte</span>
+    SplitAfter slices s into all subslices after each instance of sep and
+    returns a slice of those subslices. If sep is empty, SplitAfter splits after
+    each UTF-8 sequence. It is equivalent to SplitAfterN with a count of -1.
+
+<span id="SplitAfterN">func SplitAfterN(s, sep []byte, n int) [][]byte</span>
+    SplitAfterN slices s into subslices after each instance of sep and returns
+    a slice of those subslices. If sep is empty, SplitAfterN splits after each
+    UTF-8 sequence. The count determines the number of subslices to return:
+      - n &gt; 0: at most n subslices; the last subslice will be the unsplit
+        remainder;
+      - n == 0: the result is nil (zero subslices);
+      - n &lt; 0: all subslices.
+
+<span id="SplitAfterSeq">func SplitAfterSeq(s, sep []byte) iter.Seq[[]byte]</span>
+    SplitAfterSeq returns an iterator over subslices of s split after each
+    instance of sep. The iterator yields the same subslices that would be
+    returned by SplitAfter(s, sep), but without constructing a new slice
+    containing the subslices. It returns a single-use iterator.
+
+<span id="SplitN">func SplitN(s, sep []byte, n int) [][]byte</span>
+    SplitN slices s into subslices separated by sep and returns a slice of the
+    subslices between those separators. If sep is empty, SplitN splits after
+    each UTF-8 sequence. The count determines the number of subslices to return:
+      - n &gt; 0: at most n subslices; the last subslice will be the unsplit
+        remainder;
+      - n == 0: the result is nil (zero subslices);
+      - n &lt; 0: all subslices.
+
+    To split around the first instance of a separator, see Cut.
+
+<span id="SplitSeq">func SplitSeq(s, sep []byte) iter.Seq[[]byte]</span>
+    SplitSeq returns an iterator over all subslices of s separated by sep.
+    The iterator yields the same subslices that would be returned by Split(s,
+    sep), but without constructing a new slice containing the subslices.
+    It returns a single-use iterator.
+
+<span id="Title">func Title(s []byte) []byte</span>
+    Title treats s as UTF-8-encoded bytes and returns a copy with all Unicode
+    letters that begin words mapped to their title case.
+
+    Deprecated: The rule Title uses for word boundaries does not handle Unicode
+    punctuation properly. Use golang.org/x/text/cases instead.
+
+<span id="ToLower">func ToLower(s []byte) []byte</span>
+    ToLower returns a copy of the byte slice s with all Unicode letters mapped
+    to their lower case.
+
+<span id="ToLowerSpecial">func ToLowerSpecial(c unicode.SpecialCase, s []byte) []byte</span>
+    ToLowerSpecial treats s as UTF-8-encoded bytes and returns a copy with
+    all the Unicode letters mapped to their lower case, giving priority to the
+    special casing rules.
+
+<span id="ToTitle">func ToTitle(s []byte) []byte</span>
+    ToTitle treats s as UTF-8-encoded bytes and returns a copy with all the
+    Unicode letters mapped to their title case.
+
+<span id="ToTitleSpecial">func ToTitleSpecial(c unicode.SpecialCase, s []byte) []byte</span>
+    ToTitleSpecial treats s as UTF-8-encoded bytes and returns a copy with
+    all the Unicode letters mapped to their title case, giving priority to the
+    special casing rules.
+
+<span id="ToUpper">func ToUpper(s []byte) []byte</span>
+    ToUpper returns a copy of the byte slice s with all Unicode letters mapped
+    to their upper case.
+
+<span id="ToUpperSpecial">func ToUpperSpecial(c unicode.SpecialCase, s []byte) []byte</span>
+    ToUpperSpecial treats s as UTF-8-encoded bytes and returns a copy with
+    all the Unicode letters mapped to their upper case, giving priority to the
+    special casing rules.
+
+<span id="ToValidUTF8">func ToValidUTF8(s, replacement []byte) []byte</span>
+    ToValidUTF8 treats s as UTF-8-encoded bytes and returns a copy with each run
+    of bytes representing invalid UTF-8 replaced with the bytes in replacement,
+    which may be empty.
+
+<span id="Trim">func Trim(s []byte, cutset string) []byte</span>
+    Trim returns a subslice of s by slicing off all leading and trailing
+    UTF-8-encoded code points contained in cutset.
+
+<span id="TrimFunc">func TrimFunc(s []byte, f func(r rune) bool) []byte</span>
+    TrimFunc returns a subslice of s by slicing off all leading and trailing
+    UTF-8-encoded code points c that satisfy f(c).
+
+<span id="TrimLeft">func TrimLeft(s []byte, cutset string) []byte</span>
+    TrimLeft returns a subslice of s by slicing off all leading UTF-8-encoded
+    code points contained in cutset.
+
+<span id="TrimLeftFunc">func TrimLeftFunc(s []byte, f func(r rune) bool) []byte</span>
+    TrimLeftFunc treats s as UTF-8-encoded bytes and returns a subslice of s by
+    slicing off all leading UTF-8-encoded code points c that satisfy f(c).
+
+<span id="TrimPrefix">func TrimPrefix(s, prefix []byte) []byte</span>
+    TrimPrefix returns s without the provided leading prefix string. If s
+    doesn&#x27;t start with prefix, s is returned unchanged.
+
+<span id="TrimRight">func TrimRight(s []byte, cutset string) []byte</span>
+    TrimRight returns a subslice of s by slicing off all trailing UTF-8-encoded
+    code points that are contained in cutset.
+
+<span id="TrimRightFunc">func TrimRightFunc(s []byte, f func(r rune) bool) []byte</span>
+    TrimRightFunc returns a subslice of s by slicing off all trailing
+    UTF-8-encoded code points c that satisfy f(c).
+
+<span id="TrimSpace">func TrimSpace(s []byte) []byte</span>
+    TrimSpace returns a subslice of s by slicing off all leading and trailing
+    white space, as defined by Unicode.
+
+<span id="TrimSuffix">func TrimSuffix(s, suffix []byte) []byte</span>
+    TrimSuffix returns s without the provided trailing suffix string. If s
+    doesn&#x27;t end with suffix, s is returned unchanged.
+
+
+TYPES
+
+<span id="Buffer">type Buffer struct {</span>
+	// Has unexported fields.
+}
+    A Buffer is a variable-sized buffer of bytes with Buffer.Read and
+    Buffer.Write methods. The zero value for Buffer is an empty buffer ready to
+    use.
+
+<span id="NewBuffer">func NewBuffer(buf []byte) *Buffer</span>
+    NewBuffer creates and initializes a new Buffer using buf as its initial
+    contents. The new Buffer takes ownership of buf, and the caller should not
+    use buf after this call. NewBuffer is intended to prepare a Buffer to read
+    existing data. It can also be used to set the initial size of the internal
+    buffer for writing. To do that, buf should have the desired capacity but a
+    length of zero.
+
+    In most cases, new(Buffer) (or just declaring a Buffer variable) is
+    sufficient to initialize a Buffer.
+
+<span id="NewBufferString">func NewBufferString(s string) *Buffer</span>
+    NewBufferString creates and initializes a new Buffer using string s as its
+    initial contents. It is intended to prepare a buffer to read an existing
+    string.
+
+    In most cases, new(Buffer) (or just declaring a Buffer variable) is
+    sufficient to initialize a Buffer.
+
+<span id="Buffer.Available">func (b *Buffer) Available() int</span>
+    Available returns how many bytes are unused in the buffer.
+
+<span id="Buffer.AvailableBuffer">func (b *Buffer) AvailableBuffer() []byte</span>
+    AvailableBuffer returns an empty buffer with b.Available() capacity. This
+    buffer is intended to be appended to and passed to an immediately succeeding
+    Buffer.Write call. The buffer is only valid until the next write operation
+    on b.
+
+<span id="Buffer.Bytes">func (b *Buffer) Bytes() []byte</span>
+    Bytes returns a slice of length b.Len() holding the unread portion of the
+    buffer. The slice is valid for use only until the next buffer modification
+    (that is, only until the next call to a method like Buffer.Read,
+    Buffer.Write, Buffer.Reset, or Buffer.Truncate). The slice aliases the
+    buffer content at least until the next buffer modification, so immediate
+    changes to the slice will affect the result of future reads.
+
+<span id="Buffer.Cap">func (b *Buffer) Cap() int</span>
+    Cap returns the capacity of the buffer&#x27;s underlying byte slice, that is,
+    the total space allocated for the buffer&#x27;s data.
+
+<span id="Buffer.Grow">func (b *Buffer) Grow(n int)</span>
+    Grow grows the buffer&#x27;s capacity, if necessary, to guarantee space for
+    another n bytes. After Grow(n), at least n bytes can be written to the
+    buffer without another allocation. If n is negative, Grow will panic.
+    If the buffer can&#x27;t grow it will panic with ErrTooLarge.
+
+<span id="Buffer.Len">func (b *Buffer) Len() int</span>
+    Len returns the number of bytes of the unread portion of the buffer; b.Len()
+    == len(b.Bytes()).
+
+<span id="Buffer.Next">func (b *Buffer) Next(n int) []byte</span>
+    Next returns a slice containing the next n bytes from the buffer,
+    advancing the buffer as if the bytes had been returned by Buffer.Read. If
+    there are fewer than n bytes in the buffer, Next returns the entire buffer.
+    The slice is only valid until the next call to a read or write method.
+
+<span id="Buffer.Peek">func (b *Buffer) Peek(n int) ([]byte, error)</span>
+    Peek returns the next n bytes without advancing the buffer. If Peek returns
+    fewer than n bytes, it also returns io.EOF. The slice is only valid until
+    the next call to a read or write method. The slice aliases the buffer
+    content at least until the next buffer modification, so immediate changes to
+    the slice will affect the result of future reads.
+
+<span id="Buffer.Read">func (b *Buffer) Read(p []byte) (n int, err error)</span>
+    Read reads the next len(p) bytes from the buffer or until the buffer is
+    drained. The return value n is the number of bytes read. If the buffer has
+    no data to return, err is io.EOF (unless len(p) is zero); otherwise it is
+    nil.
+
+<span id="Buffer.ReadByte">func (b *Buffer) ReadByte() (byte, error)</span>
+    ReadByte reads and returns the next byte from the buffer. If no byte is
+    available, it returns error io.EOF.
+
+<span id="Buffer.ReadBytes">func (b *Buffer) ReadBytes(delim byte) (line []byte, err error)</span>
+    ReadBytes reads until the first occurrence of delim in the input,
+    returning a slice containing the data up to and including the delimiter.
+    If ReadBytes encounters an error before finding a delimiter, it returns the
+    data read before the error and the error itself (often io.EOF). ReadBytes
+    returns err != nil if and only if the returned data does not end in delim.
+
+<span id="Buffer.ReadFrom">func (b *Buffer) ReadFrom(r io.Reader) (n int64, err error)</span>
+    ReadFrom reads data from r until EOF and appends it to the buffer, growing
+    the buffer as needed. The return value n is the number of bytes read.
+    Any error except io.EOF encountered during the read is also returned.
+    If the buffer becomes too large, ReadFrom will panic with ErrTooLarge.
+
+<span id="Buffer.ReadRune">func (b *Buffer) ReadRune() (r rune, size int, err error)</span>
+    ReadRune reads and returns the next UTF-8-encoded Unicode code point from
+    the buffer. If no bytes are available, the error returned is io.EOF. If the
+    bytes are an erroneous UTF-8 encoding, it consumes one byte and returns
+    U+FFFD, 1.
+
+<span id="Buffer.ReadString">func (b *Buffer) ReadString(delim byte) (line string, err error)</span>
+    ReadString reads until the first occurrence of delim in the input,
+    returning a string containing the data up to and including the delimiter.
+    If ReadString encounters an error before finding a delimiter, it returns the
+    data read before the error and the error itself (often io.EOF). ReadString
+    returns err != nil if and only if the returned data does not end in delim.
+
+<span id="Buffer.Reset">func (b *Buffer) Reset()</span>
+    Reset resets the buffer to be empty, but it retains the underlying storage
+    for use by future writes. Reset is the same as Buffer.Truncate(0).
+
+<span id="Buffer.String">func (b *Buffer) String() string</span>
+    String returns the contents of the unread portion of the buffer as a string.
+    If the Buffer is a nil pointer, it returns &quot;&lt;nil&gt;&quot;.
+
+    To build strings more efficiently, see the strings.Builder type.
+
+<span id="Buffer.Truncate">func (b *Buffer) Truncate(n int)</span>
+    Truncate discards all but the first n unread bytes from the buffer but
+    continues to use the same allocated storage. It panics if n is negative or
+    greater than the length of the buffer.
+
+<span id="Buffer.UnreadByte">func (b *Buffer) UnreadByte() error</span>
+    UnreadByte unreads the last byte returned by the most recent successful
+    read operation that read at least one byte. If a write has happened since
+    the last read, if the last read returned an error, or if the read read zero
+    bytes, UnreadByte returns an error.
+
+<span id="Buffer.UnreadRune">func (b *Buffer) UnreadRune() error</span>
+    UnreadRune unreads the last rune returned by Buffer.ReadRune. If the
+    most recent read or write operation on the buffer was not a successful
+    Buffer.ReadRune, UnreadRune returns an error. (In this regard it is stricter
+    than Buffer.UnreadByte, which will unread the last byte from any read
+    operation.)
+
+<span id="Buffer.Write">func (b *Buffer) Write(p []byte) (n int, err error)</span>
+    Write appends the contents of p to the buffer, growing the buffer as needed.
+    The return value n is the length of p; err is always nil. If the buffer
+    becomes too large, Write will panic with ErrTooLarge.
+
+<span id="Buffer.WriteByte">func (b *Buffer) WriteByte(c byte) error</span>
+    WriteByte appends the byte c to the buffer, growing the buffer as needed.
+    The returned error is always nil, but is included to match bufio.Writer&#x27;s
+    WriteByte. If the buffer becomes too large, WriteByte will panic with
+    ErrTooLarge.
+
+<span id="Buffer.WriteRune">func (b *Buffer) WriteRune(r rune) (n int, err error)</span>
+    WriteRune appends the UTF-8 encoding of Unicode code point r to the buffer,
+    returning the number of bytes written and a nil error. The nil error is
+    included to match bufio.Writer&#x27;s WriteRune. The buffer is grown as needed;
+    if it becomes too large, WriteRune will panic with ErrTooLarge.
+
+<span id="Buffer.WriteString">func (b *Buffer) WriteString(s string) (n int, err error)</span>
+    WriteString appends the contents of s to the buffer, growing the buffer as
+    needed. The return value n is the length of s; err is always nil. If the
+    buffer becomes too large, WriteString will panic with ErrTooLarge.
+
+<span id="Buffer.WriteTo">func (b *Buffer) WriteTo(w io.Writer) (n int64, err error)</span>
+    WriteTo writes data to w until the buffer is drained or an error occurs. The
+    return value n is the number of bytes written; it always fits into an int,
+    but it is int64 to match the io.WriterTo interface. Any error encountered
+    during the write is also returned.
+
+<span id="Reader">type Reader struct {</span>
+	// Has unexported fields.
+}
+    A Reader implements the io.Reader, io.ReaderAt, io.WriterTo, io.Seeker,
+    io.ByteScanner, and io.RuneScanner interfaces by reading from a byte slice.
+    Unlike a Buffer, a Reader is read-only and supports seeking. The zero value
+    for Reader operates like a Reader of an empty slice.
+
+<span id="NewReader">func NewReader(b []byte) *Reader</span>
+    NewReader returns a new Reader reading from b.
+
+<span id="Reader.Len">func (r *Reader) Len() int</span>
+    Len returns the number of bytes of the unread portion of the slice.
+
+<span id="Reader.Read">func (r *Reader) Read(b []byte) (n int, err error)</span>
+    Read implements the io.Reader interface.
+
+<span id="Reader.ReadAt">func (r *Reader) ReadAt(b []byte, off int64) (n int, err error)</span>
+    ReadAt implements the io.ReaderAt interface.
+
+<span id="Reader.ReadByte">func (r *Reader) ReadByte() (byte, error)</span>
+    ReadByte implements the io.ByteReader interface.
+
+<span id="Reader.ReadRune">func (r *Reader) ReadRune() (ch rune, size int, err error)</span>
+    ReadRune implements the io.RuneReader interface.
+
+<span id="Reader.Reset">func (r *Reader) Reset(b []byte)</span>
+    Reset resets the Reader to be reading from b.
+
+<span id="Reader.Seek">func (r *Reader) Seek(offset int64, whence int) (int64, error)</span>
+    Seek implements the io.Seeker interface.
+
+<span id="Reader.Size">func (r *Reader) Size() int64</span>
+    Size returns the original length of the underlying byte slice. Size is
+    the number of bytes available for reading via Reader.ReadAt. The result is
+    unaffected by any method calls except Reader.Reset.
+
+<span id="Reader.UnreadByte">func (r *Reader) UnreadByte() error</span>
+    UnreadByte complements Reader.ReadByte in implementing the io.ByteScanner
+    interface.
+
+<span id="Reader.UnreadRune">func (r *Reader) UnreadRune() error</span>
+    UnreadRune complements Reader.ReadRune in implementing the io.RuneScanner
+    interface.
+
+<span id="Reader.WriteTo">func (r *Reader) WriteTo(w io.Writer) (n int64, err error)</span>
+    WriteTo implements the io.WriterTo interface.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

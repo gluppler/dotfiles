@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::execution::scheduler</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::execution::</span>scheduler</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/execution.html" title="cpp/header/execution">&lt;execution&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Sch <span class="sy1">&gt;</span><br>
+<p>concept scheduler <span class="sy1">=</span><br>
+    <a href="../concepts/derived_from.html"><span class="kw2952">std::<span class="me2">derived_from</span></span></a><span class="sy1">&lt;</span><br>
+        <span class="kw1">typename</span> <a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>Sch<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">scheduler_concept</span>,<br>
+        scheduler_t<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <span class="coMULTI">/*queryable*/</span><span class="sy1">&lt;</span>Sch<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    requires<span class="br0">(</span>Sch<span class="sy3">&amp;&amp;</span> sch<span class="br0">)</span><br>
+    <span class="br0">{</span><br>
+        <span class="br0">{</span> <br>
+            std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">schedule</span><span class="br0">(</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Sch<span class="sy1">&gt;</span><span class="br0">(</span>sch<span class="br0">)</span><span class="br0">)</span><br>
+        <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">sender</span><span class="sy4">;</span><br>
+        <span class="br0">{</span><br>
+            <span class="kw4">auto</span><span class="br0">(</span><br>
+                std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">get_completion_scheduler</span><span class="sy1">&lt;</span><br>
+                    std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">set_value_t</span><span class="sy1">&gt;</span><span class="br0">(</span><br>
+                        std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">get_env</span><span class="br0">(</span><br>
+                            std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">schedule</span><span class="br0">(</span><br>
+                                <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Sch<span class="sy1">&gt;</span><span class="br0">(</span>sch<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><br>
+        <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>Sch<span class="sy1">&gt;&gt;</span><span class="sy4">;</span><br>
+    <span class="br0">}</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="../concepts/equality_comparable.html"><span class="kw2968">std::<span class="me2">equality_comparable</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>Sch<span class="sy1">&gt;&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="../concepts/copy_constructible.html"><span class="kw2967">std::<span class="me2">copy_constructible</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>Sch<span class="sy1">&gt;&gt;</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Helper tag type</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">struct</span> scheduler_t <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <code>scheduler</code> is modeled by types that are <i>schedulers</i>, that is, lightweight handlers to execution resources such as thread pools that work with the C++ execution library.
+</p>
+<h3><span class="mw-headline" id="Semantic_requirements">Semantic requirements</span></h3>
+<p>Given a scheduler of type <code>Sch</code> and execution environment of type <code>Env</code> such that <span class="t-c"><span class="mw-geshi cpp source-cpp">sender_in<span class="sy1">&lt;</span>schedule_result_t<span class="sy1">&lt;</span>Sch<span class="sy1">&gt;</span>, Env<span class="sy1">&gt;</span></span></span> is satisfied, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*sender-in-of*/</span><span class="sy1">&lt;</span>schedule_result_t<span class="sy1">&lt;</span>Sch<span class="sy1">&gt;</span>, Env<span class="sy1">&gt;</span></span></span> is modeled.
+</p><p>The scheduler's copy constructor, destructor, equality comparison, or swap member functions must be non-throwing.
+</p><p>All of those member functions as well as the scheduler type's <code>schedule</code> function must be thread-safe.
+</p><p>Two schedulers are equal only if they represent the same execution resource.
+</p><p>For a given scheduler <code>sch</code>, the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">get_completion_scheduler<span class="sy1">&lt;</span>set_value_t<span class="sy1">&gt;</span><span class="br0">(</span>get_env<span class="br0">(</span>schedule<span class="br0">(</span>sch<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span> compares equal to <code>sch</code>.
+</p><p>For a given scheduler <code>sch</code>, if the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">get_domain<span class="br0">(</span>sch<span class="br0">)</span></span></span> is well-formed, then the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">get_domain<span class="br0">(</span>get_env<span class="br0">(</span>schedule<span class="br0">(</span>sch<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span> is also well-formed and has the same type.
+</p><p>The destructor of a scheduler must not block pending completion of any receivers connected to the sender objects returned from schedule (the underlying resource may provide a separate API to wait for completion of submitted function objects)
+</p>
+<h3><span class="mw-headline" id="Examples">Examples</span></h3>
+<div class="t-example"><p>simple wrapper for <span class="t-lc">std::execution::run_loop</span> that constantly polls run_loop's queue on a single dedicated thread. Demo using draft reference implementation: <a rel="nofollow" class="external free" href="#source-1">https://godbolt.org/z/146fY4Y91</a></p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;execution&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+
+<span class="kw1">class</span> single_thread_context
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">run_loop</span> loop_<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../thread/jthread.html"><span class="kw3258">std::<span class="me2">jthread</span></span></a> thread_<span class="sy4">;</span>
+
+<span class="kw1">public</span><span class="sy4">:</span>
+    single_thread_context<span class="br0">(</span><span class="br0">)</span>
+        <span class="sy4">:</span> thread_<span class="br0">(</span><span class="br0">[</span>this<span class="br0">]</span> <span class="br0">{</span> loop_.<span class="me1">run</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span>
+    <span class="br0">{</span><span class="br0">}</span>
+    single_thread_context<span class="br0">(</span>single_thread_context<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+
+    ~single_thread_context<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        loop_.<span class="me1">finish</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">scheduler</span> <span class="kw4">auto</span> get_scheduler<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> loop_.<span class="me1">get_scheduler</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    single_thread_context ctx<span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">sender</span> <span class="kw4">auto</span> snd <span class="sy1">=</span>
+        std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">schedule</span><span class="br0">(</span>ctx.<span class="me1">get_scheduler</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <span class="sy3">|</span> std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">then</span><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span>
+            <span class="br0">{</span>
+                <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Hello world! Have an int.<span class="es1">\n</span>"</span><span class="sy4">;</span>
+                <span class="kw1">return</span> <span class="nu8">015</span><span class="sy4">;</span>
+            <span class="br0">}</span><span class="br0">)</span>
+        <span class="sy3">|</span> std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">then</span><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> arg<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> arg <span class="sy2">+</span> <span class="nu0">42</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> <span class="br0">[</span>i<span class="br0">]</span> <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sync_wait</span><span class="br0">(</span>snd<span class="br0">)</span>.<span class="me1">value</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Back in the main thread, result is "</span> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Hello world! Have an int.
+Back in the main thread, result is 55</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="schedule.html" title="cpp/execution/schedule"> <span class="t-lines"><span>execution::schedule</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td> prepares a task graph for execution on a given scheduler<br><span class="t-mark">(customization point object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://godbolt.org/z/146fY4Y91</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/execution/scheduler&amp;oldid=177026</code></footer>
+</main>
+</body>
+</html>

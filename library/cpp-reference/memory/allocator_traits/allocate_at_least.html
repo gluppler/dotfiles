@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::allocator_traits&lt;Alloc&gt;::allocate_at_least</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::allocator_traits&lt;Alloc&gt;::</span>allocate_at_least</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> <span class="kw4">constexpr</span> <a href="../allocation_result.html"><span class="kw3411">std::<span class="me2">allocation_result</span></span></a><span class="sy1">&lt;</span>pointer, size_type<span class="sy1">&gt;</span><br>
+    allocate_at_least<span class="br0">(</span> Alloc<span class="sy3">&amp;</span> a, size_type n <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>allocate_at_least</code> calls <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">allocate_at_least</span><span class="br0">(</span>n<span class="br0">)</span></span></span> and returns its result if the call is well-formed, otherwise, it is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <span class="br0">{</span>a.<span class="me1">allocate</span><span class="br0">(</span>n<span class="br0">)</span>, n<span class="br0">}</span><span class="sy4">;</span></span></span>.
+</p><p><code>allocator_at_least</code> tries to allocate a storage for at least <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> <code>value_type</code> objects, and provides a fallback mechanism that allocates a storage for exact <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> objects.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> a
+</td>
+<td> -
+</td>
+<td> an allocator used for allocating storage
+</td></tr>
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> the lower bound of number of objects to allocate storage for
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">allocate_at_least</span><span class="br0">(</span>n<span class="br0">)</span></span></span> if it is well-formed.
+</p><p>Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../allocation_result.html"><span class="kw3411">std::<span class="me2">allocation_result</span></span></a><span class="sy1">&lt;</span>pointer, size_type<span class="sy1">&gt;</span><span class="br0">{</span>a.<span class="me1">allocate</span><span class="br0">(</span>n<span class="br0">)</span>, n<span class="br0">}</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws what and when the selected allocation function throws.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The <code>allocate_at_least</code> member function of <a href="../../named_req/Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a> types are mainly provided for contiguous containers, e.g. <span class="t-lc"><a href="../../container/vector.html" title="cpp/container/vector">std::vector</a></span> and <span class="t-lc"><a href="../../string/basic_string.html" title="cpp/string/basic string">std::basic_string</a></span>, in order to reduce reallocation by making their capacity match the actually allocated size when possible. Because <code>allocate_at_least</code> provides a fallback mechanism, it can be directly used where appropriate.
+</p><p>Given an allocator object <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> of type <code>Alloc</code>, let <span class="t-c"><span class="mw-geshi cpp source-cpp">result</span></span> denote the value returned from <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>Alloc<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">allocate_at_least</span><span class="br0">(</span>a, n<span class="br0">)</span></span></span>, the storage should be deallocated by <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">deallocate</span><span class="br0">(</span>result.<span class="me1">ptr</span>, m<span class="br0">)</span></span></span> (typically called via <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../allocator_traits.html"><span class="kw705">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>Alloc<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">deallocate</span><span class="br0">(</span>a, result.<span class="me1">ptr</span>, m<span class="br0">)</span></span></span>) in order to avoid memory leak.
+</p><p>The argument <span class="t-c"><span class="mw-geshi cpp source-cpp">m</span></span> used in deallocation must be not less than <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> and not greater than <span class="t-c"><span class="mw-geshi cpp source-cpp">result.<span class="me1">count</span></span></span>, otherwise, the behavior is undefined. Note that <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> is always equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">result.<span class="me1">count</span></span></span> if the allocator does not provide <code>allocate_at_least</code>, which means that <span class="t-c"><span class="mw-geshi cpp source-cpp">m</span></span> is required to be equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_allocate_at_least" title="cpp/feature test"><code>__cpp_lib_allocate_at_least</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_allocate_at_least_202302L" title="cpp/compiler support/23"><code>202302L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><a href="allocate_at_least.html#top"><code>allocate_at_least</code></a> etc.
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../allocator/allocate_at_least.html" title="cpp/memory/allocator/allocate at least"> <span class="t-lines"><span>allocate_at_least</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  allocates uninitialized storage at least as large as requested size <br> <span class="t-mark">(public member function of <code>std::allocator&lt;T&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/allocator_traits/allocate_at_least&amp;oldid=173015</code></footer>
+</main>
+</body>
+</html>

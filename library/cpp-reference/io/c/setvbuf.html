@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::setvbuf</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>setvbuf</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> setvbuf<span class="br0">(</span> <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream, <span class="kw4">char</span><span class="sy2">*</span> buffer, <span class="kw4">int</span> mode, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> size <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Changes the buffering mode of the given file stream <span class="t-c"><span class="mw-geshi cpp source-cpp">stream</span></span> as indicated by the argument <span class="t-c"><span class="mw-geshi cpp source-cpp">mode</span></span>. In addition,
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">buffer</span></span> is a null pointer, resizes the internal buffer to <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">buffer</span></span> is not a null pointer, instructs the stream to use the user-provided buffer of size <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span> beginning at <span class="t-c"><span class="mw-geshi cpp source-cpp">buffer</span></span>. The stream must be closed (with <span class="t-lc"><a href="fclose.html" title="cpp/io/c/fclose">std::fclose</a></span>) before the <a href="../../language/lifetime.html" title="cpp/language/lifetime">lifetime</a> of the array pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">buffer</span></span> ends. The contents of the array after a successful call to <span class="t-lc"><strong class="selflink">std::setvbuf</strong></span> are indeterminate and any attempt to use it is undefined behavior.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> the file stream to set the buffer to
+</td></tr>
+<tr class="t-par">
+<td> buffer
+</td>
+<td> -
+</td>
+<td> pointer to a buffer for the stream to use or null pointer to change size and mode only
+</td></tr>
+<tr class="t-par">
+<td> mode
+</td>
+<td> -
+</td>
+<td> buffering mode to use. It can be one of the following values:
+<table class="wikitable">
+
+<tr>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../c.html"><span class="kw1902">_IOFBF</span></a></span>
+</td>
+<td> full buffering
+</td></tr>
+<tr>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../c.html"><span class="kw1903">_IOLBF</span></a></span>
+</td>
+<td> line buffering
+</td></tr>
+<tr>
+<td> <span class="mw-geshi cpp source-cpp"><a href="../c.html"><span class="kw1904">_IONBF</span></a></span>
+</td>
+<td> no buffering
+</td></tr></table>
+</td></tr>
+<tr class="t-par">
+<td> size
+</td>
+<td> -
+</td>
+<td> size of the buffer
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> on success or nonzero on failure.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function may only be used after <span class="t-c"><span class="mw-geshi cpp source-cpp">stream</span></span> has been associated with an open file, but before any other operation (other than a failed call to <span class="t-lc"><a href="setbuf.html" title="cpp/io/c/setbuf">std::setbuf</a></span>/<code>std::setvbuf</code>).
+</p><p>Not all <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span> bytes will necessarily be used for buffering: the actual buffer size is usually rounded down to a multiple of 2, a multiple of page size, etc.
+</p><p>On many implementations, line buffering is only available for terminal input streams.
+</p><p>A common error is setting the buffer of <code>stdin</code> or <code>stdout</code> to an array whose lifetime ends before the program terminates:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> buf<span class="br0">[</span><a href="../c.html"><span class="kw1901">BUFSIZ</span></a><span class="br0">]</span><span class="sy4">;</span>
+    <a href="setbuf.html"><span class="kw1834">std::<span class="me2">setbuf</span></span></a><span class="br0">(</span><span class="kw2">stdin</span>, buf<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span> <span class="co1">// lifetime of buf ends, undefined behavior</span></pre></div></div>
+<p>The default buffer size <span class="t-lc"><a href="../c.html" title="cpp/io/c">BUFSIZ</a></span> is expected to be the most efficient buffer size for file I/O on the implementation, but POSIX <a rel="nofollow" class="external text" href="#source-1"><code>fstat</code></a> often provides a better estimate.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>One use case for changing buffer size is when a better size is known.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sys/stat.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> fp <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span><span class="st0">"/tmp/test.txt"</span>, <span class="st0">"w+"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>fp<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"fopen"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">struct</span> stat stats<span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>fstat<span class="br0">(</span>fileno<span class="br0">(</span>fp<span class="br0">)</span>, <span class="sy3">&amp;</span>stats<span class="br0">)</span> <span class="sy1">==</span> <span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span> <span class="co1">// POSIX only</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"fstat"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"BUFSIZ is "</span> <span class="sy1">&lt;&lt;</span> <a href="../c.html"><span class="kw1901">BUFSIZ</span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">", but optimal block size is "</span>
+              <span class="sy1">&lt;&lt;</span> stats.<span class="me1">st_blksize</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">setvbuf</span><span class="br0">(</span>fp, nullptr, <a href="../c.html"><span class="kw1902">_IOFBF</span></a>, stats.<span class="me1">st_blksize</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"setvbuf failed"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// POSIX version sets errno</span>
+        <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="co1">// Read entire file: use truss/strace to observe the read(2) syscalls used</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> ch<span class="sy4">;</span> <span class="br0">(</span>ch <span class="sy1">=</span> <a href="fgetc.html"><span class="kw1837">std::<span class="me2">fgetc</span></span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <a href="../c.html"><span class="kw1898">EOF</span></a><span class="sy4">;</span><span class="br0">)</span>
+    <span class="br0">{</span><span class="br0">}</span>
+
+    <a href="fclose.html"><span class="kw1833">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">BUFSIZ is 8192, but optimal block size is 65536</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="setbuf.html" title="cpp/io/c/setbuf"> <span class="t-lines"><span>setbuf</span></span></a></div></div>
+</td>
+<td>  sets the buffer for a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_filebuf/setbuf.html" title="cpp/io/basic filebuf/setbuf"> <span class="t-lines"><span>setbuf</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  provides user-supplied buffer or turns this filebuf unbuffered <br> <span class="t-mark">(virtual protected member function of <code>std::basic_filebuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/setvbuf.html" title="c/io/setvbuf">C documentation</a></span> for <span class="t-dsc-see-tt"><span>setvbuf</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/fstat.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/setvbuf&amp;oldid=158998</code></footer>
+</main>
+</body>
+</html>

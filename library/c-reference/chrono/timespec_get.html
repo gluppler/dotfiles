@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>timespec_get</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>timespec_get</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../chrono.html" title="c/chrono"><tt>&lt;time.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> timespec_get<span class="br0">(</span> <span class="kw1">struct</span> timespec <span class="sy2">*</span>ts, <span class="kw4">int</span> base <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define TIME_UTC /* implementation-defined */</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Modifies the <span class="t-lc">timespec</span> object pointed to by <span class="t-c"><span class="mw-geshi c source-c">ts</span></span> to hold the current calendar time in the time base <span class="t-c"><span class="mw-geshi c source-c">base</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Expands to a value suitable for use as the <span class="t-c"><span class="mw-geshi c source-c">base</span></span> argument of <code>timespec_get</code></div>
+<p>Other macro constants beginning with <code>TIME_</code> may be provided by the implementation to indicate additional time bases
+</p><p>If <span class="t-c"><span class="mw-geshi c source-c">base</span></span> is <code>TIME_UTC</code>, then
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi c source-c">ts<span class="sy2">-</span><span class="sy1">&gt;</span>tv_sec</span></span> is set to the number of seconds since an implementation defined epoch, truncated to a whole value
+</li><li> <span class="t-c"><span class="mw-geshi c source-c">ts<span class="sy2">-</span><span class="sy1">&gt;</span>tv_nsec</span></span> member is set to the integral number of nanoseconds, rounded to the resolution of the system clock
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ts
+</td>
+<td> -
+</td>
+<td> pointer to an object of type <span class="mw-geshi c source-c"><span class="kw1">struct</span> timespec</span>
+</td></tr>
+<tr class="t-par">
+<td> base
+</td>
+<td> -
+</td>
+<td> <code>TIME_UTC</code> or another nonzero integer value indicating the time base
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The value of <span class="t-c"><span class="mw-geshi c source-c">base</span></span> if successful, zero otherwise.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The POSIX function <a rel="nofollow" class="external text" href="#source-1"><code>clock_gettime(CLOCK_REALTIME, ts)</code></a> may also be used to populate a <code>timespec</code> with the time since the Epoch.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;time.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">struct</span> timespec ts<span class="sy4">;</span>
+    timespec_get<span class="br0">(</span><span class="sy3">&amp;</span>ts, TIME_UTC<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">char</span> buff<span class="br0">[</span><span class="nu0">100</span><span class="br0">]</span><span class="sy4">;</span>
+    <a href="strftime.html"><span class="kw517">strftime</span></a><span class="br0">(</span>buff, <span class="kw4">sizeof</span> buff, <span class="st0">"%D %T"</span>, <a href="gmtime.html"><span class="kw519">gmtime</span></a><span class="br0">(</span><span class="sy3">&amp;</span>ts.<span class="me1">tv_sec</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"Current time: %s.%09ld UTC<span class="es1">\n</span>"</span>, buff, ts.<span class="me1">tv_nsec</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Current time: 02/18/15 14:34:03.048508855 UTC</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.27.2.5 The timespec_get function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.27.2.5 The timespec_get function (p: 286)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.27.2.5 The timespec_get function (p: 390)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="timespec.html" title="c/chrono/timespec"> <span class="t-lines"><span>timespec</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>  time in seconds and nanoseconds <br><span class="t-mark">(struct)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="timespec_getres.html" title="c/chrono/timespec getres"> <span class="t-lines"><span>timespec_getres</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c23">(C23)</span></span></span></div></div>
+</td>
+<td>   returns the resolution of calendar time based on a given time base  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="time.html" title="c/chrono/time"> <span class="t-lines"><span>time</span></span></a></div></div>
+</td>
+<td>   returns the current calendar time of the system as time since epoch <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/chrono/c/timespec_get.html" title="cpp/chrono/c/timespec get">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>timespec_get</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9799919799/functions/clock_getres.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/chrono/timespec_get&amp;oldid=180263</code></footer>
+</main>
+</body>
+</html>

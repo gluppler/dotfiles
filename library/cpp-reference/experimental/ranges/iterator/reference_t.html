@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::reference_t, std::experimental::ranges::rvalue_reference_t, std::experimental::ranges::iter_common_reference_t</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>reference_t, <span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>rvalue_reference_t, <span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>iter_common_reference_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/iterator.html" title="cpp/header/experimental/ranges/iterator">&lt;experimental/ranges/iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+concept <span class="kw4">bool</span> <span class="coMULTI">/*dereferenceable*/</span> <span class="sy1">=</span> requires<span class="br0">(</span>T<span class="sy3">&amp;</span> t<span class="br0">)</span> <span class="br0">{</span> <span class="br0">{</span><span class="sy2">*</span>t<span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="kw4">auto</span><span class="sy3">&amp;&amp;</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/*dereferenceable*/</span> T <span class="sy1">&gt;</span> <br>
+<span class="kw1">using</span> reference_t <span class="sy1">=</span> decltype<span class="br0">(</span><span class="sy2">*</span>declval<span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/*dereferenceable*/</span> T <span class="sy1">&gt;</span><br>
+<p>    requires requires<span class="br0">(</span>T<span class="sy3">&amp;</span> t<span class="br0">)</span> <span class="br0">{</span> <span class="br0">{</span> <a href="../../../iterator/ranges/iter_move.html"><span class="kw3158">ranges::<span class="me2">iter_move</span></span></a><span class="br0">(</span>t<span class="br0">)</span> <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="kw4">auto</span><span class="sy3">&amp;&amp;</span><span class="sy4">;</span> <span class="br0">}</span><br>
+</p>
+<span class="kw1">using</span> rvalue_reference_t <span class="sy1">=</span> decltype<span class="br0">(</span><a href="../../../iterator/ranges/iter_move.html"><span class="kw3158">ranges::<span class="me2">iter_move</span></span></a><span class="br0">(</span>declval<span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> Readable T <span class="sy1">&gt;</span> <br>
+<p><span class="kw1">using</span> iter_common_reference_t <span class="sy1">=</span> <a href="../type_traits/common_reference.html"><span class="kw2837">ranges::<span class="me2">common_reference_t</span></span></a><span class="sy1">&lt;</span>ranges<span class="sy4">::</span><span class="me2">reference_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>,<br>
+</p>
+                                                           ranges<span class="sy4">::</span><span class="me2">value_type_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Obtain the <i>reference type</i> of a dereferenceable type <code>T</code>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Obtain the <i>rvalue reference type</i> of a dereferenceable type <code>T</code>, that is, the return type of <span class="t-lc"><a href="../../../iterator/ranges/iter_move.html" title="cpp/iterator/ranges/iter move">ranges::iter_move</a></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Compute a <a href="Readable.html" title="cpp/experimental/ranges/iterator/Readable"><code>Readable</code></a> type's <i>common reference type</i>. This is the common reference type of its reference type and an lvalue reference to its value type.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span><span class="sy1">&gt;</span> <span class="kw4">auto</span><span class="sy3">&amp;&amp;</span></span></span> constraint checks that the type of the expression is not <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span></span>.
+</p>
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/iterator/reference_t&amp;oldid=156896</code></footer>
+</main>
+</body>
+</html>

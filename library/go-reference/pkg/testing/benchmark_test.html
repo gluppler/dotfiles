@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>testing · benchmark_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>testing · benchmark_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2013 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package testing_test
+
+import (
+	&quot;bytes&quot;
+	&quot;cmp&quot;
+	&quot;context&quot;
+	&quot;errors&quot;
+	&quot;internal/asan&quot;
+	&quot;internal/msan&quot;
+	&quot;internal/race&quot;
+	&quot;internal/testenv&quot;
+	&quot;runtime&quot;
+	&quot;slices&quot;
+	&quot;strings&quot;
+	&quot;sync/atomic&quot;
+	&quot;testing&quot;
+	&quot;text/template&quot;
+	&quot;time&quot;
+)
+
+var prettyPrintTests = []struct {
+	v        float64
+	expected string
+}{
+	{0, &quot;         0 x&quot;},
+	{1234.1, &quot;      1234 x&quot;},
+	{-1234.1, &quot;     -1234 x&quot;},
+	{999.950001, &quot;      1000 x&quot;},
+	{999.949999, &quot;       999.9 x&quot;},
+	{99.9950001, &quot;       100.0 x&quot;},
+	{99.9949999, &quot;        99.99 x&quot;},
+	{-99.9949999, &quot;       -99.99 x&quot;},
+	{0.000999950001, &quot;         0.001000 x&quot;},
+	{0.000999949999, &quot;         0.0009999 x&quot;}, // smallest case
+	{0.0000999949999, &quot;         0.0001000 x&quot;},
+}
+
+func TestPrettyPrint(t *testing.T) {
+	for _, tt := range prettyPrintTests {
+		buf := new(strings.Builder)
+		testing.PrettyPrint(buf, tt.v, &quot;x&quot;)
+		if tt.expected != buf.String() {
+			t.Errorf(&quot;prettyPrint(%v): expected %q, actual %q&quot;, tt.v, tt.expected, buf.String())
+		}
+	}
+}
+
+func TestResultString(t *testing.T) {
+	// Test fractional ns/op handling
+	r := testing.BenchmarkResult{
+		N: 100,
+		T: 240 * time.Nanosecond,
+	}
+	if r.NsPerOp() != 2 {
+		t.Errorf(&quot;NsPerOp: expected 2, actual %v&quot;, r.NsPerOp())
+	}
+	if want, got := &quot;     100\t         2.400 ns/op&quot;, r.String(); want != got {
+		t.Errorf(&quot;String: expected %q, actual %q&quot;, want, got)
+	}
+
+	// Test sub-1 ns/op (issue #31005)
+	r.T = 40 * time.Nanosecond
+	if want, got := &quot;     100\t         0.4000 ns/op&quot;, r.String(); want != got {
+		t.Errorf(&quot;String: expected %q, actual %q&quot;, want, got)
+	}
+
+	// Test 0 ns/op
+	r.T = 0
+	if want, got := &quot;     100&quot;, r.String(); want != got {
+		t.Errorf(&quot;String: expected %q, actual %q&quot;, want, got)
+	}
+}
+
+func TestRunParallel(t *testing.T) {
+	if testing.Short() {
+		t.Skip(&quot;skipping in short mode&quot;)
+	}
+	testing.Benchmark(func(b *testing.B) {
+		procs := uint32(0)
+		iters := uint64(0)
+		b.SetParallelism(3)
+		b.RunParallel(func(pb *testing.PB) {
+			atomic.AddUint32(&amp;procs, 1)
+			for pb.Next() {
+				atomic.AddUint64(&amp;iters, 1)
+			}
+		})
+		if want := uint32(3 * runtime.GOMAXPROCS(0)); procs != want {
+			t.Errorf(&quot;got %v procs, want %v&quot;, procs, want)
+		}
+		if iters != uint64(b.N) {
+			t.Errorf(&quot;got %v iters, want %v&quot;, iters, b.N)
+		}
+	})
+}
+
+func TestRunParallelFail(t *testing.T) {
+	testing.Benchmark(func(b *testing.B) {
+		b.RunParallel(func(pb *testing.PB) {
+			// The function must be able to log/abort
+			// w/o crashing/deadlocking the whole benchmark.
+			b.Log(&quot;log&quot;)
+			b.Error(&quot;error&quot;)
+		})
+	})
+}
+
+func TestRunParallelFatal(t *testing.T) {
+	testing.Benchmark(func(b *testing.B) {
+		b.RunParallel(func(pb *testing.PB) {
+			for pb.Next() {
+				if b.N &gt; 1 {
+					b.Fatal(&quot;error&quot;)
+				}
+			}
+		})
+	})
+}
+
+func TestRunParallelSkipNow(t *testing.T) {
+	testing.Benchmark(func(b *testing.B) {
+		b.RunParallel(func(pb *testing.PB) {
+			for pb.Next() {
+				if b.N &gt; 1 {
+					b.SkipNow()
+				}
+			}
+		})
+	})
+}
+
+func TestBenchmarkContext(t *testing.T) {
+	testing.Benchmark(func(b *testing.B) {
+		ctx := b.Context()
+		if err := ctx.Err(); err != nil {
+			b.Fatalf(&quot;expected non-canceled context, got %v&quot;, err)
+		}
+
+		var innerCtx context.Context
+		b.Run(&quot;inner&quot;, func(b *testing.B) {
+			innerCtx = b.Context()
+			if err := innerCtx.Err(); err != nil {
+				b.Fatalf(&quot;expected inner benchmark to not inherit canceled context, got %v&quot;, err)
+			}
+		})
+		b.Run(&quot;inner2&quot;, func(b *testing.B) {
+			if !errors.Is(innerCtx.Err(), context.Canceled) {
+				t.Fatal(&quot;expected context of sibling benchmark to be canceled after its test function finished&quot;)
+			}
+		})
+
+		t.Cleanup(func() {
+			if !errors.Is(ctx.Err(), context.Canceled) {
+				t.Fatal(&quot;expected context canceled before cleanup&quot;)
+			}
+		})
+	})
+}
+
+// Some auxiliary functions for measuring allocations in a b.Loop benchmark below,
+// where in this case mid-stack inlining allows stack allocation of a slice.
+// This is based on the example in go.dev/issue/73137.
+
+func newX() []byte {
+	out := make([]byte, 8)
+	return use1(out)
+}
+
+//go:noinline
+func use1(out []byte) []byte {
+	return out
+}
+
+// An auxiliary function for measuring allocations with a simple function argument
+// in the b.Loop body.
+
+//go:noinline
+func use2(x any) {}
+
+func TestBenchmarkBLoopAllocs(t *testing.T) {
+	testenv.SkipIfOptimizationOff(t)
+	if race.Enabled || asan.Enabled || msan.Enabled {
+		t.Skip(&quot;skipping in case sanitizers alter allocation behavior&quot;)
+	}
+
+	t.Run(&quot;call-result&quot;, func(t *testing.T) {
+		bRet := testing.Benchmark(func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				newX()
+			}
+		})
+		if bRet.N == 0 {
+			t.Fatalf(&quot;benchmark reported 0 iterations&quot;)
+		}
+		if bRet.AllocsPerOp() != 0 {
+			t.Errorf(&quot;want 0 allocs, got %d&quot;, bRet.AllocsPerOp())
+		}
+	})
+
+	t.Run(&quot;call-arg&quot;, func(t *testing.T) {
+		bRet := testing.Benchmark(func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				use2(make([]byte, 1000))
+			}
+		})
+		if bRet.N == 0 {
+			t.Fatalf(&quot;benchmark reported 0 iterations&quot;)
+		}
+		if bRet.AllocsPerOp() != 0 {
+			t.Errorf(&quot;want 0 allocs, got %d&quot;, bRet.AllocsPerOp())
+		}
+	})
+}
+
+func ExampleB_RunParallel() {
+	// Parallel benchmark for text/template.Template.Execute on a single object.
+	testing.Benchmark(func(b *testing.B) {
+		templ := template.Must(template.New(&quot;test&quot;).Parse(&quot;Hello, {{.}}!&quot;))
+		// RunParallel will create GOMAXPROCS goroutines
+		// and distribute work among them.
+		b.RunParallel(func(pb *testing.PB) {
+			// Each goroutine has its own bytes.Buffer.
+			var buf bytes.Buffer
+			for pb.Next() {
+				// The loop body is executed b.N times total across all goroutines.
+				buf.Reset()
+				templ.Execute(&amp;buf, &quot;World&quot;)
+			}
+		})
+	})
+}
+
+func TestReportMetric(t *testing.T) {
+	res := testing.Benchmark(func(b *testing.B) {
+		b.ReportMetric(12345, &quot;ns/op&quot;)
+		b.ReportMetric(0.2, &quot;frobs/op&quot;)
+	})
+	// Test built-in overriding.
+	if res.NsPerOp() != 12345 {
+		t.Errorf(&quot;NsPerOp: expected %v, actual %v&quot;, 12345, res.NsPerOp())
+	}
+	// Test stringing.
+	res.N = 1 // Make the output stable
+	want := &quot;       1\t     12345 ns/op\t         0.2000 frobs/op&quot;
+	if want != res.String() {
+		t.Errorf(&quot;expected %q, actual %q&quot;, want, res.String())
+	}
+}
+
+func ExampleB_ReportMetric() {
+	// This reports a custom benchmark metric relevant to a
+	// specific algorithm (in this case, sorting).
+	testing.Benchmark(func(b *testing.B) {
+		var compares int64
+		for b.Loop() {
+			s := []int{5, 4, 3, 2, 1}
+			slices.SortFunc(s, func(a, b int) int {
+				compares++
+				return cmp.Compare(a, b)
+			})
+		}
+		// This metric is per-operation, so divide by b.N and
+		// report it as a &quot;/op&quot; unit.
+		b.ReportMetric(float64(compares)/float64(b.N), &quot;compares/op&quot;)
+		// This metric is per-time, so divide by b.Elapsed and
+		// report it as a &quot;/ns&quot; unit.
+		b.ReportMetric(float64(compares)/float64(b.Elapsed().Nanoseconds()), &quot;compares/ns&quot;)
+	})
+}
+
+func ExampleB_ReportMetric_parallel() {
+	// This reports a custom benchmark metric relevant to a
+	// specific algorithm (in this case, sorting) in parallel.
+	testing.Benchmark(func(b *testing.B) {
+		var compares atomic.Int64
+		b.RunParallel(func(pb *testing.PB) {
+			for pb.Next() {
+				s := []int{5, 4, 3, 2, 1}
+				slices.SortFunc(s, func(a, b int) int {
+					// Because RunParallel runs the function many
+					// times in parallel, we must increment the
+					// counter atomically to avoid racing writes.
+					compares.Add(1)
+					return cmp.Compare(a, b)
+				})
+			}
+		})
+
+		// NOTE: Report each metric once, after all of the parallel
+		// calls have completed.
+
+		// This metric is per-operation, so divide by b.N and
+		// report it as a &quot;/op&quot; unit.
+		b.ReportMetric(float64(compares.Load())/float64(b.N), &quot;compares/op&quot;)
+		// This metric is per-time, so divide by b.Elapsed and
+		// report it as a &quot;/ns&quot; unit.
+		b.ReportMetric(float64(compares.Load())/float64(b.Elapsed().Nanoseconds()), &quot;compares/ns&quot;)
+	})
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Standard library header &lt;expected&gt; (C++23)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">Standard library header</span> &lt;expected&gt; <span class="t-mark-rev t-since-cxx23">(C++23)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>This header is part of the <a href="../utility.html" title="cpp/utility">general utility</a> library.
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Classes"> Classes</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/expected.html" title="cpp/utility/expected"> <span class="t-lines"><span>expected</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  a wrapper that contains either an expected or error value <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/expected/unexpected.html" title="cpp/utility/expected/unexpected"> <span class="t-lines"><span>unexpected</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  represented as an unexpected value <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/expected/bad_expected_access.html" title="cpp/utility/expected/bad expected access"> <span class="t-lines"><span>bad_expected_access</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  exception indicating checked access to an <code>expected</code> that contains an unexpected value <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../utility/expected/unexpect_t.html" title="cpp/utility/expected/unexpect t"> <span class="t-lines"><span>unexpect</span><span>unexpect_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td> in-place construction tag for unexpected value in <code>expected</code><br><span class="t-mark">(tag)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Synopsis">Synopsis</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="co1">// class template unexpected</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E<span class="sy1">&gt;</span> <span class="kw1">class</span> unexpected<span class="sy4">;</span>
+
+  <span class="co1">// class template bad_expected_access</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E<span class="sy1">&gt;</span> <span class="kw1">class</span> bad_expected_access<span class="sy4">;</span>
+
+  <span class="co1">// specialization of bad_expected_access for void</span>
+  <span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw1">class</span> bad_expected_access<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+  <span class="co1">// in-place construction of unexpected values</span>
+  <span class="kw1">struct</span> unexpect_t <span class="br0">{</span>
+    <span class="kw1">explicit</span> unexpect_t<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+  <span class="kw1">inline</span> <span class="kw4">constexpr</span> unexpect_t unexpect<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="co1">// class template expected</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> E<span class="sy1">&gt;</span> <span class="kw1">class</span> expected<span class="sy4">;</span>
+
+  <span class="co1">// partial specialization of expected for void types</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> E<span class="sy1">&gt;</span> requires is_void_v<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="kw1">class</span> expected<span class="sy1">&lt;</span>T, E<span class="sy1">&gt;</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::unexpected">Class template <span class="t-lc">std::unexpected</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> unexpected <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="co1">// constructors</span>
+    <span class="kw4">constexpr</span> unexpected<span class="br0">(</span><span class="kw4">const</span> unexpected<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> unexpected<span class="br0">(</span>unexpected<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> unexpected<span class="br0">(</span>in_place_t, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> unexpected<span class="br0">(</span>in_place_t, initializer_list<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span>, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Err <span class="sy1">=</span> E<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> unexpected<span class="br0">(</span>Err<span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// assignment</span>
+    <span class="kw4">constexpr</span> unexpected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> unexpected<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> unexpected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>unexpected<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+
+    <span class="co1">// observer</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> E<span class="sy3">&amp;&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> E<span class="sy3">&amp;&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="co1">// swap</span>
+    <span class="kw4">constexpr</span> <span class="kw4">void</span> swap<span class="br0">(</span>unexpected<span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">void</span> swap<span class="br0">(</span>unexpected<span class="sy3">&amp;</span> x, unexpected<span class="sy3">&amp;</span> y<span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span>x.<span class="me1">swap</span><span class="br0">(</span>y<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// equality operator</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E2<span class="sy1">&gt;</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> unexpected<span class="sy3">&amp;</span>, <span class="kw4">const</span> unexpected<span class="sy1">&lt;</span>E2<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">private</span><span class="sy4">:</span>
+    E unex<span class="sy4">;</span>    <span class="co1">// exposition only</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E<span class="sy1">&gt;</span>
+    unexpected<span class="br0">(</span>E<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> unexpected<span class="sy1">&lt;</span>E<span class="sy1">&gt;</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::bad_expected_access">Class template <span class="t-lc">std::bad_expected_access</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> bad_expected_access <span class="sy4">:</span> <span class="kw1">public</span> bad_expected_access<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span> <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+
+    <span class="co1">// explicit constructor</span>
+    <span class="kw1">explicit</span> bad_expected_access<span class="br0">(</span>E<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// observers</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> what<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> override<span class="sy4">;</span>
+    E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">const</span> E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    E<span class="sy3">&amp;&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">const</span> E<span class="sy3">&amp;&amp;</span>  error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+  <span class="kw1">private</span><span class="sy4">:</span>
+    E unex<span class="sy4">;</span>              <span class="co1">// exposition only</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_specialization_std::bad_expected_access.3Cvoid.3E">Class template specialization <span class="t-lc">std::bad_expected_access&lt;void&gt;</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+  <span class="kw1">class</span> bad_expected_access<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span> <span class="sy4">:</span> <span class="kw1">public</span> exception <span class="br0">{</span>
+  <span class="kw1">protected</span><span class="sy4">:</span>
+    <span class="co1">// constructors</span>
+    bad_expected_access<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    bad_expected_access<span class="br0">(</span><span class="kw4">const</span> bad_expected_access<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    bad_expected_access<span class="br0">(</span>bad_expected_access<span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    bad_expected_access<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> bad_expected_access<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    bad_expected_access<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>bad_expected_access<span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    ~bad_expected_access<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> what<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> override<span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::expected">Class template <span class="t-lc">std::expected</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> E<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> expected <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> value_type <span class="sy1">=</span> T<span class="sy4">;</span>
+    <span class="kw1">using</span> error_type <span class="sy1">=</span> E<span class="sy4">;</span>
+    <span class="kw1">using</span> unexpected_type <span class="sy1">=</span> unexpected<span class="sy1">&lt;</span>E<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U<span class="sy1">&gt;</span>
+    <span class="kw1">using</span> rebind <span class="sy1">=</span> expected<span class="sy1">&lt;</span>U, error_type<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="co1">// constructors</span>
+    <span class="kw4">constexpr</span> expected<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span>
+      expected<span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span>
+      expected<span class="br0">(</span>expected<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span> expected<span class="br0">(</span><span class="kw4">const</span> expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span> expected<span class="br0">(</span>expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U <span class="sy1">=</span> T<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span> expected<span class="br0">(</span>U<span class="sy3">&amp;&amp;</span> v<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="br0">(</span><span class="kw4">const</span> unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="br0">(</span>unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span>in_place_t, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span>in_place_t, initializer_list<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span>, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span>unexpect_t, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span>unexpect_t, initializer_list<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span>, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// destructor</span>
+    <span class="kw4">constexpr</span> ~expected<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// assignment</span>
+    <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>expected<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U <span class="sy1">=</span> T<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>U<span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> T<span class="sy3">&amp;</span> emplace<span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> T<span class="sy3">&amp;</span> emplace<span class="br0">(</span>initializer_list<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span>, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="co1">// swap</span>
+    <span class="kw4">constexpr</span> <span class="kw4">void</span> swap<span class="br0">(</span>expected<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">void</span> swap<span class="br0">(</span>expected<span class="sy3">&amp;</span>, expected<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// observers</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> T<span class="sy2">*</span> operator<span class="sy2">-</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> T<span class="sy2">*</span> operator<span class="sy2">-</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> T<span class="sy3">&amp;</span> operator<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> T<span class="sy3">&amp;</span> operator<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> T<span class="sy3">&amp;&amp;</span> operator<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> T<span class="sy3">&amp;&amp;</span> operator<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span> operator <span class="kw4">bool</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> has_value<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> T<span class="sy3">&amp;</span> value<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> T<span class="sy3">&amp;</span> value<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> T<span class="sy3">&amp;&amp;</span> value<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> T<span class="sy3">&amp;&amp;</span> value<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> E<span class="sy3">&amp;&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> E<span class="sy3">&amp;&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> T value_or<span class="br0">(</span>U<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> T value_or<span class="br0">(</span>U<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G <span class="sy1">=</span> E<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> E error_or<span class="br0">(</span>G<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G <span class="sy1">=</span> E<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> E error_or<span class="br0">(</span>G<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+
+    <span class="co1">// monadic operations</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+
+    <span class="co1">// equality operators</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T2, <span class="kw1">class</span> E2<span class="sy1">&gt;</span> requires <span class="br0">(</span><span class="sy3">!</span>is_void_v<span class="sy1">&lt;</span>T2<span class="sy1">&gt;</span><span class="br0">)</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span> x, <span class="kw4">const</span> expected<span class="sy1">&lt;</span>T2, E2<span class="sy1">&gt;</span><span class="sy3">&amp;</span> y<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T2<span class="sy1">&gt;</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span>, <span class="kw4">const</span> T2<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E2<span class="sy1">&gt;</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span>, <span class="kw4">const</span> unexpected<span class="sy1">&lt;</span>E2<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">private</span><span class="sy4">:</span>
+    <span class="kw4">bool</span> has_val<span class="sy4">;</span>       <span class="co1">// exposition only</span>
+    <span class="kw1">union</span> <span class="br0">{</span>
+      T val<span class="sy4">;</span>            <span class="co1">// exposition only</span>
+      E unex<span class="sy4">;</span>           <span class="co1">// exposition only</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Partial_specialization_of_std::expected_for_void_types">Partial specialization of <span class="t-lc">std::expected</span> for <span class="t-lc">void</span> types</span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> E<span class="sy1">&gt;</span> requires is_void_v<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>
+  <span class="kw1">class</span> expected<span class="sy1">&lt;</span>T, E<span class="sy1">&gt;</span> <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> value_type <span class="sy1">=</span> T<span class="sy4">;</span>
+    <span class="kw1">using</span> error_type <span class="sy1">=</span> E<span class="sy4">;</span>
+    <span class="kw1">using</span> unexpected_type <span class="sy1">=</span> unexpected<span class="sy1">&lt;</span>E<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U<span class="sy1">&gt;</span>
+    <span class="kw1">using</span> rebind <span class="sy1">=</span> expected<span class="sy1">&lt;</span>U, error_type<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="co1">// constructors</span>
+    <span class="kw4">constexpr</span> expected<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span>
+      expected<span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span>
+      expected<span class="br0">(</span>expected<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span> expected<span class="br0">(</span><span class="kw4">const</span> expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span> expected<span class="br0">(</span>expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="br0">(</span><span class="kw4">const</span> unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="br0">(</span>unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span>in_place_t<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span>unexpect_t, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span>unexpect_t, initializer_list<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span>, Args<span class="sy3">&amp;&amp;</span>...<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// destructor</span>
+    <span class="kw4">constexpr</span> ~expected<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// assignment</span>
+    <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>expected<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G<span class="sy1">&gt;</span>
+      <span class="kw4">constexpr</span> expected<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>unexpected<span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">void</span> emplace<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="co1">// swap</span>
+    <span class="kw4">constexpr</span> <span class="kw4">void</span> swap<span class="br0">(</span>expected<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">void</span> swap<span class="br0">(</span>expected<span class="sy3">&amp;</span>, expected<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see description */</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// observers</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span> operator <span class="kw4">bool</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">bool</span> has_value<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">void</span> operator<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">void</span> value<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">void</span> value<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> E<span class="sy3">&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> E<span class="sy3">&amp;&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> E<span class="sy3">&amp;&amp;</span> error<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G <span class="sy1">=</span> E<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> E error_or<span class="br0">(</span>G<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> G <span class="sy1">=</span> E<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> E error_or<span class="br0">(</span>G<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+
+    <span class="co1">// monadic operations</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> and_then<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> or_else<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> F<span class="sy1">&gt;</span> <span class="kw4">constexpr</span> <span class="kw4">auto</span> transform_error<span class="br0">(</span>F<span class="sy3">&amp;&amp;</span> f<span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>
+
+    <span class="co1">// equality operators</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T2, <span class="kw1">class</span> E2<span class="sy1">&gt;</span> requires is_void_v<span class="sy1">&lt;</span>T2<span class="sy1">&gt;</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span> x, <span class="kw4">const</span> expected<span class="sy1">&lt;</span>T2, E2<span class="sy1">&gt;</span><span class="sy3">&amp;</span> y<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E2<span class="sy1">&gt;</span>
+      <span class="kw1">friend</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> expected<span class="sy3">&amp;</span>, <span class="kw4">const</span> unexpected<span class="sy1">&lt;</span>E2<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw1">private</span><span class="sy4">:</span>
+    <span class="kw4">bool</span> has_val<span class="sy4">;</span>        <span class="co1">// exposition only</span>
+    <span class="kw1">union</span> <span class="br0">{</span>
+      E unex<span class="sy4">;</span>            <span class="co1">// exposition only</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/expected&amp;oldid=163945</code></footer>
+</main>
+</body>
+</html>

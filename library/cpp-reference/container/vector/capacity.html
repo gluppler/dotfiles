@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::vector&lt;T,Allocator&gt;::capacity</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::vector&lt;T,Allocator&gt;::</span>capacity</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">size_type capacity<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(noexcept since C++11)</span><br><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the number of elements that the container has currently allocated space for.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Capacity of the currently allocated storage.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Constant.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> sz <span class="sy1">=</span> <span class="nu0">100</span><span class="sy4">;</span>
+    <a href="../vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+
+    <span class="kw4">auto</span> cap <span class="sy1">=</span> v.<span class="me1">capacity</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Initial size: "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">", capacity: "</span> <span class="sy1">&lt;&lt;</span> cap <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>Demonstrate the capacity's growth policy."</span>
+                 <span class="st0">"<span class="es1">\n</span>Size:  Capacity:  Ratio:<span class="es1">\n</span>"</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/left.html"><span class="kw1796">std::<span class="me2">left</span></span></a><span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span>sz<span class="sy2">--</span> <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        v.<span class="me1">push_back</span><span class="br0">(</span>sz<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>cap <span class="sy3">!</span><span class="sy1">=</span> v.<span class="me1">capacity</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span> <span class="nu0">7</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span>
+                      <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">11</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">capacity</span><span class="br0">(</span><span class="br0">)</span>
+                      <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">10</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">capacity</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">float</span><span class="sy1">&gt;</span><span class="br0">(</span>cap<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+            cap <span class="sy1">=</span> v.<span class="me1">capacity</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>Final size: "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">", capacity: "</span> <span class="sy1">&lt;&lt;</span> v.<span class="me1">capacity</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Initial size: 0, capacity: 0
+
+Demonstrate the capacity's growth policy.
+Size:  Capacity:  Ratio:
+1      1          inf
+2      2          2
+3      4          2
+5      8          2
+9      16         2
+17     32         2
+33     64         2
+65     128        2
+
+Final size: 100, capacity: 128</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="size.html" title="cpp/container/vector/size"> <span class="t-lines"><span>size</span></span></a></div></div>
+</td>
+<td>  returns the number of elements <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="reserve.html" title="cpp/container/vector/reserve"> <span class="t-lines"><span>reserve</span></span></a></div></div>
+</td>
+<td>  reserves storage <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/vector/capacity&amp;oldid=94075</code></footer>
+</main>
+</body>
+</html>

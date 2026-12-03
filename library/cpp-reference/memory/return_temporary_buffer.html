@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::return_temporary_buffer</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>return_temporary_buffer</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> return_temporary_buffer<span class="br0">(</span> T<span class="sy2">*</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark">(deprecated in C++17)</span> <br><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Deallocates the storage referenced by <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is not a pointer value returned by an earlier call to <span class="t-lc"><a href="get_temporary_buffer.html" title="cpp/memory/get temporary buffer">std::get_temporary_buffer</a></span>, or has been invalidated by an intervening <code>std::return_temporary_buffer</code> call, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> the pointer referring to the storage to be declloated
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws nothing.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a> s<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="st0">"string"</span>, <span class="st0">"1"</span>, <span class="st0">"test"</span>, <span class="st0">"..."</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> p <span class="sy1">=</span> <a href="get_temporary_buffer.html"><span class="kw735">std::<span class="me2">get_temporary_buffer</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// requires that p.first is passed to return_temporary_buffer</span>
+    <span class="co1">// (beware of early exit points and exceptions), or better use:</span>
+    <a href="unique_ptr.html"><span class="kw736">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a>, <span class="kw4">void</span><span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span><span class="br0">)</span><span class="sy1">&gt;</span> on_exit<span class="br0">(</span>p.<span class="me1">first</span>,
+    <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span> p<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"returning temporary buffer...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        std<span class="sy4">::</span><span class="me2">return_temporary_buffer</span><span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../algorithm/copy.html"><span class="kw1593">std::<span class="me2">copy</span></span></a><span class="br0">(</span>s, s <span class="sy2">+</span> p.<span class="me1">second</span>,
+              <a href="raw_storage_iterator.html"><span class="kw734">std::<span class="me2">raw_storage_iterator</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span>, <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>p.<span class="me1">first</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// has same effect as: std::uninitialized_copy(s, s + p.second, p.first);</span>
+    <span class="co1">// requires that each string in p is individually destroyed</span>
+    <span class="co1">// (beware of early exit points and exceptions)</span>
+
+    <a href="../algorithm/copy.html"><span class="kw1593">std::<span class="me2">copy</span></span></a><span class="br0">(</span>p.<span class="me1">first</span>, p.<span class="me1">first</span> <span class="sy2">+</span> p.<span class="me1">second</span>,
+              <a href="../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">{</span><a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a>, <span class="st0">"<span class="es1">\n</span>"</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../algorithm/for_each.html"><span class="kw1579">std::<span class="me2">for_each</span></span></a><span class="br0">(</span>p.<span class="me1">first</span>, p.<span class="me1">first</span> <span class="sy2">+</span> p.<span class="me1">second</span>, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        e.~basic_string<span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// same as: std::destroy(p.first, p.first + p.second);</span>
+
+    <span class="co1">// manually reclaim memory if unique_ptr-like technique is not used:</span>
+    <span class="co1">// std::return_temporary_buffer(p.first);</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">string
+1
+test
+...
+returning temporary buffer...</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2072</a>
+</td>
+<td>C++98
+</td>
+<td>the storage allocated by <span class="t-lc"><a href="get_temporary_buffer.html" title="cpp/memory/get temporary buffer">std::get_temporary_buffer</a></span><br>could be deallocated multiple times
+</td>
+<td>the behavior is<br>undefined in this case
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get_temporary_buffer.html" title="cpp/memory/get temporary buffer"> <span class="t-lines"><span>get_temporary_buffer</span></span></a></div><div><span class="t-lines"><span><span class="t-mark">(deprecated in C++17)</span></span><span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span></span></div></div>
+</td>
+<td>  obtains uninitialized storage <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2072</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/return_temporary_buffer&amp;oldid=156973</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_string_view&lt;CharT,Traits&gt;::contains</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_string_view&lt;CharT,Traits&gt;::</span>contains</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> contains<span class="br0">(</span> basic_string_view sv <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> contains<span class="br0">(</span> CharT c <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> contains<span class="br0">(</span> <span class="kw4">const</span> CharT<span class="sy2">*</span> s <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if the string view contains the given substring, where
+</p>
+<div class="t-li1"><span class="t-li">1)</span> the substring is a string view.</div>
+<div class="t-li1"><span class="t-li">2)</span> the substring is a single character.</div>
+<div class="t-li1"><span class="t-li">3)</span> the substring is a null-terminated character string.</div>
+<p>All three overloads are equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> find<span class="br0">(</span>x<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> npos<span class="sy4">;</span></span></span>, where <code>x</code> is the parameter.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> sv
+</td>
+<td> -
+</td>
+<td> a string view
+</td></tr>
+<tr class="t-par">
+<td> c
+</td>
+<td> -
+</td>
+<td> a single character
+</td></tr>
+<tr class="t-par">
+<td> s
+</td>
+<td> -
+</td>
+<td> a null-terminated character string
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the string view contains the provided substring, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_string_contains" title="cpp/feature test"><code>__cpp_lib_string_contains</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_string_contains_202011L" title="cpp/compiler support/23"><code>202011L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><code>contains</code> functions
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;string_view&gt;</span>
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+
+static_assert
+<span class="br0">(</span>
+    <span class="co1">// bool contains(basic_string_view x) const noexcept;</span>
+    <span class="st0">"https://cppreference.com"</span>sv.<span class="me1">contains</span><span class="br0">(</span><span class="st0">"cpp"</span>sv<span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span> and
+    <span class="st0">"https://cppreference.com"</span>sv.<span class="me1">contains</span><span class="br0">(</span><span class="st0">"php"</span>sv<span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span> and
+
+    <span class="co1">// bool contains(CharT x) const noexcept;</span>
+    <span class="st0">"C++23"</span>sv.<span class="me1">contains</span><span class="br0">(</span><span class="st0">'+'</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span> and
+    <span class="st0">"C++23"</span>sv.<span class="me1">contains</span><span class="br0">(</span><span class="st0">'-'</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span> and
+
+    <span class="co1">// bool contains(const CharT* x) const;</span>
+    <a href="../basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="br0">(</span><span class="st0">"basic_string_view"</span><span class="br0">)</span>.<span class="me1">contains</span><span class="br0">(</span><span class="st0">"string"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span> and
+    <a href="../basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="br0">(</span><span class="st0">"basic_string_view"</span><span class="br0">)</span>.<span class="me1">contains</span><span class="br0">(</span><span class="st0">"String"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span>
+<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="starts_with.html" title="cpp/string/basic string view/starts with"> <span class="t-lines"><span>starts_with</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  checks if the string view starts with the given prefix <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ends_with.html" title="cpp/string/basic string view/ends with"> <span class="t-lines"><span>ends_with</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  checks if the string view ends with the given suffix <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="find.html" title="cpp/string/basic string view/find"> <span class="t-lines"><span>find</span></span></a></div></div>
+</td>
+<td>  find characters in the view <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="substr.html" title="cpp/string/basic string view/substr"> <span class="t-lines"><span>substr</span></span></a></div></div>
+</td>
+<td>  returns a substring <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/contains.html" title="cpp/string/basic string/contains"> <span class="t-lines"><span>contains</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  checks if the string contains the given substring or character <br> <span class="t-mark">(public member function of <code>std::basic_string&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/basic_string_view/contains&amp;oldid=153327</code></footer>
+</main>
+</body>
+</html>

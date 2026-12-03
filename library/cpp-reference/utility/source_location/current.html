@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::source_location::current</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::source_location::</span>current</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> consteval source_location current<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a new <code>source_location</code> object corresponding to the location of the call site.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value"> Return value </span></h3>
+<p>If <code>current()</code> is invoked directly (via a function call that names <code>current()</code>),  it returns a <code>source_location</code> object with implementation-defined values representing the location of the call. The values should be affected by the <a href="../../preprocessor/line.html" title="cpp/preprocessor/line"><code>#line</code> preprocessor directive</a> in the same manner as the predefined macros <span class="t-c"><span class="mw-geshi cpp source-cpp">__LINE__</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">__FILE__</span></span>.
+</p><p>If <code>current()</code> is used in a <a href="../../language/data_members.html#Member_initialization" title="cpp/language/data members">default member initializer</a>, the return value corresponds to the location of the constructor definition or <a href="../../language/aggregate_initialization.html" title="cpp/language/aggregate initialization">aggregate initialization</a> that initializes the data member.
+</p><p>If <code>current()</code> is used in a default argument, the return value corresponds to the location of the call to <code>current()</code> at the call site.
+</p><p>If <code>current()</code> is invoked in any other manner, the return value is unspecified.
+</p>
+<h3><span class="mw-headline" id="Notes"> Notes </span></h3>
+<p><code>std::source_location::current</code> typically requires compiler's built-in implementation.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;source_location&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> src_rec <span class="br0">{</span>
+    <a href="../source_location.html"><span class="kw3634">std::<span class="me2">source_location</span></span></a> srcl <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">source_location</span><span class="sy4">::</span><span class="me2">current</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">int</span> dummy <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+
+    src_rec<span class="br0">(</span><a href="../source_location.html"><span class="kw3634">std::<span class="me2">source_location</span></span></a> loc <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">source_location</span><span class="sy4">::</span><span class="me2">current</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy4">:</span>
+        srcl<span class="br0">(</span>loc<span class="br0">)</span>    <span class="co1">// values of member refer to the location of the calling function</span>
+    <span class="br0">{</span><span class="br0">}</span>
+    src_rec<span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span> <span class="sy4">:</span> <span class="co1">// values of member refer to this location</span>
+        dummy<span class="br0">(</span>i<span class="br0">)</span>
+    <span class="br0">{</span><span class="br0">}</span>
+    src_rec<span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>  <span class="co1">// values of member refer to this location</span>
+    <span class="br0">{</span><span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<a href="../source_location.html"><span class="kw3634">std::<span class="me2">source_location</span></span></a> src_clone<span class="br0">(</span><a href="../source_location.html"><span class="kw3634">std::<span class="me2">source_location</span></span></a> a <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">source_location</span><span class="sy4">::</span><span class="me2">current</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> a<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<a href="../source_location.html"><span class="kw3634">std::<span class="me2">source_location</span></span></a> src_make<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../source_location.html"><span class="kw3634">std::<span class="me2">source_location</span></span></a> b <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">source_location</span><span class="sy4">::</span><span class="me2">current</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> b<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    src_rec srec0<span class="sy4">;</span>
+    src_rec srec1<span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    src_rec srec2<span class="br0">(</span><span class="nu16">0.0</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> s0 <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">source_location</span><span class="sy4">::</span><span class="me2">current</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> s1 <span class="sy1">=</span> src_clone<span class="br0">(</span>s0<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> s2 <span class="sy1">=</span> src_clone<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> s3 <span class="sy1">=</span> src_make<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>
+        <span class="sy1">&lt;&lt;</span> srec0.<span class="me1">srcl</span>.<span class="me1">line</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> srec0.<span class="me1">srcl</span>.<span class="me1">function_name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> srec1.<span class="me1">srcl</span>.<span class="me1">line</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> srec1.<span class="me1">srcl</span>.<span class="me1">function_name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> srec2.<span class="me1">srcl</span>.<span class="me1">line</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> srec2.<span class="me1">srcl</span>.<span class="me1">function_name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> s0.<span class="me1">line</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> s0.<span class="me1">function_name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> s1.<span class="me1">line</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> s1.<span class="me1">function_name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> s2.<span class="me1">line</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> s2.<span class="me1">function_name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> s3.<span class="me1">line</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> s3.<span class="me1">function_name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">31 int main()
+12 src_rec::src_rec(int)
+15 src_rec::src_rec(double)
+34 int main()
+34 int main()
+36 int main()
+25 std::source_location src_make()</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="source_location.html" title="cpp/utility/source location/source location"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a new <code>source_location</code> with implementation-defined values <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_stacktrace/current.html" title="cpp/utility/basic stacktrace/current"> <span class="t-lines"><span>current</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  obtains the current stacktrace or its given part <br> <span class="t-mark">(public static member function of <code>std::basic_stacktrace&lt;Allocator&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/source_location/current&amp;oldid=150205</code></footer>
+</main>
+</body>
+</html>

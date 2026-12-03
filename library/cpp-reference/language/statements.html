@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Statements</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Statements</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p><i>Statements</i> are fragments of the C++ program that are executed in sequence. The body of any function is a sequence of statements. For example:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>                        <span class="co1">// declaration statement</span>
+    n <span class="sy1">=</span> n <span class="sy2">+</span> <span class="nu0">1</span><span class="sy4">;</span>                        <span class="co1">// expression statement</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"n = "</span> <span class="sy1">&lt;&lt;</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="co1">// expression statement</span>
+    <span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span>                         <span class="co1">// return statement</span>
+<span class="br0">}</span></pre></div></div>
+<p>C++ includes the following types of statements:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> labeled statements;</div>
+<div class="t-li1"><span class="t-li">2)</span> expression statements;</div>
+<div class="t-li1"><span class="t-li">3)</span> compound statements;</div>
+<div class="t-li1"><span class="t-li">4)</span> selection statements;</div>
+<div class="t-li1"><span class="t-li">5)</span> iteration statements;</div>
+<div class="t-li1"><span class="t-li">6)</span> jump statements;</div>
+<div class="t-li1"><span class="t-li">7)</span> declaration statements;</div>
+<div class="t-li1"><span class="t-li">8)</span> try blocks;</div>
+<div class="t-li1"><span class="t-li">9)</span> atomic and synchronized blocks <span class="t-mark-rev t-since-tm-ts t-mark-ts">(TM TS)</span>.</div>
+<h3><span class="mw-headline" id="Labeled_statements">Labeled statements</span></h3>
+<p>A labeled statement labels a statement for control flow purposes.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">label statement</span>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">label</span>
+</td>
+<td> -
+</td>
+<td> the label applied to the statement (defined below)
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">statement</span>
+</td>
+<td> -
+</td>
+<td> the statement which the label applies to, it can be a labeled statement itself, allowing multiple labels
+</td></tr></table>
+<h4><span class="mw-headline" id="Labels">Labels</span></h4>
+<p><span class="t-spar">label</span> is defined as
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">identifier</span> <code><b>:</b></code>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>case</b></code> <span class="t-spar">constexpr</span> <code><b>:</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>default:</b></code>
+</td>
+<td> (3)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> target for <a href="goto.html" title="cpp/language/goto">goto</a>;</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="mw-geshi cpp source-cpp"><span class="kw1">case</span></span> label in a <a href="switch.html" title="cpp/language/switch">switch</a> statement;</div>
+<div class="t-li1"><span class="t-li">3)</span> <span class="mw-geshi cpp source-cpp"><span class="kw1">default</span></span> label in a <a href="switch.html" title="cpp/language/switch">switch</a> statement.</div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>An <a href="attributes.html" title="cpp/language/attributes">attribute</a> sequence <span class="t-spar">attr</span> may appear just at the beginning of the label (in which case it applies to the label), or just before any statement itself, in which case it applies to the entire statement.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<p>A label with an identifier declared inside a function matches all goto statements with the same identifier in that function, in all nested blocks, before and after its own declaration.
+</p><p>Two labels in a function must not have the same identifier.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<p>Besides being added to a statement, labels can also be used anywhere in <a href="statements.html#Compound_statements">compound statements</a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<p>Labels are not found by <a href="unqualified_lookup.html" title="cpp/language/unqualified lookup">unqualified lookup</a>: a label can have the same name as any other entity in the program.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">{</span>
+        <span class="kw1">goto</span> label<span class="sy4">;</span> <span class="co1">// label in scope even though declared later</span>
+        label<span class="sy4">:</span>      <span class="co1">// label can appear at the end of a block standalone since C++23</span>
+    <span class="br0">}</span>
+    <span class="kw1">goto</span> label<span class="sy4">;</span> <span class="co1">// label ignores block scope</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">goto</span> label<span class="sy4">;</span> <span class="co1">// error: label not in scope in g()</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Control-flow-limited_statements">Control-flow-limited statements</span></h4>
+<p>The following statements are <i>control-flow-limited statements</i> ﻿:
+</p>
+<ul><li> The <span class="t-spar">compound-statement</span> of a <a href="try.html" title="cpp/language/try"><span class="mw-geshi cpp source-cpp"><span class="kw1">try</span></span> block</a>.
+</li><li> The <span class="t-spar">compound-statement</span> of a <a href="catch.html" title="cpp/language/catch">handler</a>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> All <a href="statements.html#Substatements">substatements</a> of a <a href="if.html#Constexpr_if" title="cpp/language/if">constexpr <span class="mw-geshi cpp source-cpp"><span class="kw1">if</span></span> statement</a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> All substatements of a <a href="if.html#Consteval_if" title="cpp/language/if">consteval <span class="mw-geshi cpp source-cpp"><span class="kw1">if</span></span> statement</a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<p>For each control-flow-limited statement <code>S</code>:
+</p>
+<ul><li> All <span class="mw-geshi cpp source-cpp"><span class="kw1">goto</span></span> target labels delcared in <code>S</code> can only be referred to by statements in <code>S</code>.
+</li><li> Each <span class="mw-geshi cpp source-cpp"><span class="kw1">case</span></span> or <span class="mw-geshi cpp source-cpp"><span class="kw1">default</span></span> label appearing within <code>S</code> can only be associated with a <a href="switch.html" title="cpp/language/switch"><span class="mw-geshi cpp source-cpp"><span class="kw1">switch</span></span> statement</a> within <code>S</code>.
+</li></ul>
+<h3><span class="mw-headline" id="Expression_statements">Expression statements</span></h3>
+<p>An expression statement is an expression followed by a semicolon.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">expression</span> ﻿<span class="t-mark">(optional)</span> <code><b>;</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">attr</span>
+</td>
+<td> -
+</td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> optional sequence of any number of <a href="attributes.html" title="cpp/language/attributes">attributes</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">expression</span>
+</td>
+<td> -
+</td>
+<td> an <a href="expressions.html" title="cpp/language/expressions">expression</a>
+</td></tr></table>
+<p>Most statements in a typical C++ program are expression statements, such as assignments or function calls.
+</p><p>An expression statement without an expression is called a <i>null statement</i>. It is often used to provide an empty body to a <a href="for.html" title="cpp/language/for">for</a> or <a href="while.html" title="cpp/language/while">while</a> loop. <span class="t-rev-inl t-until-cxx23"><span>It can also be used to carry a label in the end of a compound statement.</span><span><span class="t-mark-rev t-until-cxx23">(until C++23)</span></span></span>
+</p>
+<h3><span class="mw-headline" id="Compound_statements">Compound statements</span></h3>
+<p>A compound statement or <i>block</i> groups a sequence of statements into a single statement.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>{</b></code> <span class="t-spar">statement...</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">label...</span> ﻿<span class="t-mark">(optional)</span><span class="t-mark-rev t-since-cxx23">(since C++23)</span> <code><b>}</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>When one statement is expected, but multiple statements need to be executed in sequence (for example, in an <a href="if.html" title="cpp/language/if">if</a> statement or a loop), a compound statement may be used:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">if</span> <span class="br0">(</span>x <span class="sy1">&gt;</span> <span class="nu0">5</span><span class="br0">)</span>          <span class="co1">// start of if statement</span>
+<span class="br0">{</span>                   <span class="co1">// start of block</span>
+    <span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>      <span class="co1">// declaration statement</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> n<span class="sy4">;</span> <span class="co1">// expression statement</span>
+<span class="br0">}</span>                   <span class="co1">// end of block, end of if statement</span></pre></div></div>
+<p>Each compound statement introduces its own block <a href="scope.html" title="cpp/language/scope">scope</a>; variables declared inside a block are destroyed at the closing brace in reverse order:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span> <span class="co1">// start of outer block</span>
+    <span class="br0">{</span>                                <span class="co1">// start of inner block</span>
+        <a href="../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a> f<span class="br0">(</span><span class="st0">"test.txt"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// declaration statement</span>
+        f <span class="sy1">&lt;&lt;</span> <span class="st0">"abc<span class="es1">\n</span>"</span><span class="sy4">;</span>                <span class="co1">// expression statement</span>
+    <span class="br0">}</span>                                <span class="co1">// end of inner block, f is flushed and closed</span>
+    <a href="../io/basic_ifstream.html"><span class="kw1749">std::<span class="me2">ifstream</span></span></a> f<span class="br0">(</span><span class="st0">"test.txt"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// declaration statement</span>
+    <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> str<span class="sy4">;</span>             <span class="co1">// declaration statement</span>
+    f <span class="sy1">&gt;&gt;</span> str<span class="sy4">;</span>                    <span class="co1">// expression statement</span>
+<span class="br0">}</span> <span class="co1">// end of outer block, str is destroyed, f is closed</span></pre></div></div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<p>A <a href="statements.html#Labeled_statements">label</a> at the end of a compound statement is treated as if it were followed by a null statement.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Selection_statements">Selection statements</span></h3>
+<p>A selection statement chooses between one of several control flows.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>if constexpr</b></code><span class="t-mark">(optional)</span> <code><b>(</b></code> <span class="t-spar">init-statement</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">condition</span> <code><b>)</b></code> <span class="t-spar">statement</span>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>if constexpr</b></code><span class="t-mark">(optional)</span> <code><b>(</b></code> <span class="t-spar">init-statement</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">condition</span> <code><b>)</b></code> <span class="t-spar">statement</span><br><code>    </code><code><b>else</b></code> <span class="t-spar">statement</span>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>switch (</b></code> <span class="t-spar">init-statement</span> ﻿<span class="t-mark">(optional)</span> <span class="t-spar">condition</span> <code><b>)</b></code> <span class="t-spar">statement</span>
+</td>
+<td> (3)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>if !</b></code><span class="t-mark">(optional)</span> <code><b>consteval</b></code> <span class="t-spar">compound-statement</span>
+</td>
+<td> (4)
+</td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>if !</b></code><span class="t-mark">(optional)</span> <code><b>consteval</b></code> <span class="t-spar">compound-statement</span> <code><b>else</b></code> <span class="t-spar">statement</span>
+</td>
+<td> (5)
+</td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> <a href="if.html" title="cpp/language/if">if</a> statement;</div>
+<div class="t-li1"><span class="t-li">2)</span> <a href="if.html" title="cpp/language/if">if</a> statement with an else clause;</div>
+<div class="t-li1"><span class="t-li">3)</span> <a href="switch.html" title="cpp/language/switch">switch</a> statement;</div>
+<div class="t-li1"><span class="t-li">4)</span> <a href="if.html#Consteval_if" title="cpp/language/if">consteval if</a> statement;</div>
+<div class="t-li1"><span class="t-li">5)</span> <a href="if.html#Consteval_if" title="cpp/language/if">consteval if</a> statement with an else clause.</div>
+<h3><span class="mw-headline" id="Iteration_statements">Iteration statements</span></h3>
+<p>An iteration statement repeatedly executes some code.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>while (</b></code> <span class="t-spar">condition</span> <code><b>)</b></code> <span class="t-spar">statement</span>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>do</b></code> <span class="t-spar">statement</span> <code><b>while (</b></code> <span class="t-spar">expression</span> <code><b>)</b></code> <code><b>;</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>for (</b></code> <span class="t-spar">init-statement condition</span> ﻿<span class="t-mark">(optional)</span> <code><b>;</b></code> <span class="t-spar">expression</span> ﻿<span class="t-mark">(optional)</span> <code><b>)</b></code> <span class="t-spar">statement</span>
+</td>
+<td> (3)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>for</b></code><br><code>    </code><code><b>(</b></code> <span class="t-spar">init-statement</span> ﻿<span class="t-mark">(optional)</span><span class="t-mark-rev t-since-cxx20">(since C++20)</span> <span class="t-spar">for-range-decl</span> <code><b>:</b></code> <span class="t-spar">for-range-init</span> <code><b>)</b></code> <span class="t-spar">statement</span>
+</td>
+<td> (4)
+</td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> <a href="while.html" title="cpp/language/while">while</a> loop;</div>
+<div class="t-li1"><span class="t-li">2)</span> <a href="do.html" title="cpp/language/do">do-while</a> loop;</div>
+<div class="t-li1"><span class="t-li">3)</span> <a href="for.html" title="cpp/language/for">for</a> loop;</div>
+<div class="t-li1"><span class="t-li">4)</span> <a href="range-for.html" title="cpp/language/range-for">range for</a> loop.</div>
+<h3><span class="mw-headline" id="Jump_statements">Jump statements</span></h3>
+<p>A jump statement unconditionally transfers control flow.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>break;</b></code>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>continue;</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>return</b></code> <span class="t-spar">expression</span> ﻿<span class="t-mark">(optional)</span> <code><b>;</b></code>
+</td>
+<td> (3)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>return</b></code> <span class="t-spar">braced-init-list</span> <code><b>;</b></code>
+</td>
+<td> (4)
+</td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>goto</b></code> <span class="t-spar">identifier</span> <code><b>;</b></code>
+</td>
+<td> (5)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> <a href="break.html" title="cpp/language/break">break</a> statement;</div>
+<div class="t-li1"><span class="t-li">2)</span> <a href="continue.html" title="cpp/language/continue">continue</a> statement;</div>
+<div class="t-li1"><span class="t-li">3)</span> <a href="return.html" title="cpp/language/return">return</a> statement with an optional expression;</div>
+<div class="t-li1"><span class="t-li">4)</span> <a href="return.html" title="cpp/language/return">return</a> statement using <a href="list_initialization.html" title="cpp/language/list initialization">list initialization</a>;</div>
+<div class="t-li1"><span class="t-li">5)</span> <a href="goto.html" title="cpp/language/goto">goto</a> statement.</div>
+<p>Note: for all jump statements, transfer out of a loop, out of a block, or back past an initialized variable with automatic storage duration involves the destruction of objects with automatic storage duration that are in scope at the point transferred from but not at the point transferred to. If multiple objects were initialized, the order of destruction is the opposite of the order of initialization.
+</p>
+<h3><span class="mw-headline" id="Declaration_statements">Declaration statements</span></h3>
+<p>A declaration statement introduces one or more identifiers into a block.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">block-declaration</span>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> See <a href="declarations.html" title="cpp/language/declarations">Declarations</a> and <a href="initialization.html" title="cpp/language/initialization">Initialization</a> for details.</div>
+<h3><span class="mw-headline" id="try_blocks"><span class="mw-geshi cpp source-cpp"><span class="kw1">try</span></span> blocks</span></h3>
+<p>A <span class="mw-geshi cpp source-cpp"><span class="kw1">try</span></span> block catches exceptions thrown when executing other statements.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">attr</span> ﻿<span class="t-mark">(optional)</span> <code><b>try</b></code> <span class="t-spar">compound-statement handler-sequence</span>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> See <a href="try.html" title="cpp/language/try"><span class="mw-geshi cpp source-cpp"><span class="kw1">try</span></span> block</a> for details.</div>
+<p><br>
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-tm_ts"><td>
+<h3> <span class="mw-headline" id="Atomic_and_synchronized_blocks">Atomic and synchronized blocks</span></h3>
+<p>An atomic and synchronized block provides <a href="transactional_memory.html" title="cpp/language/transactional memory">transactional memory</a>.
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>synchronized</b></code> <span class="t-spar">compound-statement</span>
+</td>
+<td> (1)
+</td>
+<td> <span class="t-mark-rev t-since-tm-ts t-mark-ts">(TM TS)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>atomic_noexcept</b></code> <span class="t-spar">compound-statement</span>
+</td>
+<td> (2)
+</td>
+<td> <span class="t-mark-rev t-since-tm-ts t-mark-ts">(TM TS)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>atomic_cancel</b></code> <span class="t-spar">compound-statement</span>
+</td>
+<td> (3)
+</td>
+<td> <span class="t-mark-rev t-since-tm-ts t-mark-ts">(TM TS)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>atomic_commit</b></code> <span class="t-spar">compound-statement</span>
+</td>
+<td> (4)
+</td>
+<td> <span class="t-mark-rev t-since-tm-ts t-mark-ts">(TM TS)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> <a href="transactional_memory.html#Synchronized_blocks" title="cpp/language/transactional memory">synchronized block</a>, executed in single total order with all synchronized blocks;</div>
+<div class="t-li1"><span class="t-li">2)</span> <a href="transactional_memory.html#Atomic_blocks" title="cpp/language/transactional memory">atomic block</a> that aborts on exceptions;</div>
+<div class="t-li1"><span class="t-li">3)</span> <a href="transactional_memory.html#Atomic_blocks" title="cpp/language/transactional memory">atomic block</a> that rolls back on exceptions;</div>
+<div class="t-li1"><span class="t-li">4)</span> <a href="transactional_memory.html#Atomic_blocks" title="cpp/language/transactional memory">atomic block</a> that commits on exceptions.</div>
+</td>
+<td><span class="t-mark-rev t-since-tm-ts t-mark-ts">(TM TS)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Substatements">Substatements</span></h3>
+<p>A <i>substatement</i> of a statement is one of the following:
+</p>
+<ul><li> For a <a href="statements.html#Labeled_statements">labeled statement</a>, its <span class="t-spar">statement</span> ﻿.
+</li><li> For a <a href="statements.html#Compound_statements">compound statement</a>, any statement of its <span class="t-spar">statement...</span> ﻿.
+</li><li> For a <a href="statements.html#Selection_statements">selection statement</a>, any of its <span class="t-spar">statement</span> ﻿<span class="t-rev-inl t-since-cxx23"><span> or <span class="t-spar">compound-statement</span> ﻿</span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span>.
+</li><li> For an <a href="statements.html#Iteration_statements">iteration statement</a>, its <span class="t-spar">statement</span> ﻿.
+</li></ul>
+<p>A statement <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span> <i>encloses</i> a statement <span class="t-c"><span class="mw-geshi cpp source-cpp">S2</span></span> if any of the following conditions is satisfied:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">S2</span></span> is a substatement of <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span> is a selection statement or iteration statement, and <span class="t-c"><span class="mw-geshi cpp source-cpp">S2</span></span> is the <span class="t-spar">init-statement</span> of <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span> is a <a href="try.html" title="cpp/language/try"><span class="mw-geshi cpp source-cpp"><span class="kw1">try</span></span> block</a>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">S2</span></span> is either its <span class="t-spar">compound-statement</span> or the <span class="t-spar">compound-statement</span> of any <a href="catch.html" title="cpp/language/catch">handler</a> in its <span class="t-spar">handler-seq</span> ﻿.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span> encloses a statement <span class="t-c"><span class="mw-geshi cpp source-cpp">S3</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">S3</span></span> encloses <span class="t-c"><span class="mw-geshi cpp source-cpp">S2</span></span>.
+</li></ul>
+<p>A statement <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span> is <i>enclosed by</i> a statement <span class="t-c"><span class="mw-geshi cpp source-cpp">S2</span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">S2</span></span> encloses <span class="t-c"><span class="mw-geshi cpp source-cpp">S1</span></span>.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/statements.html" title="c/language/statements">C documentation</a></span> for <span class=""><span>Statements</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/statements&amp;oldid=179323</code></footer>
+</main>
+</body>
+</html>

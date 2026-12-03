@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::iter_move</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>iter_move</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw1">namespace</span> <span class="coMULTI">/* unspecified */</span> <span class="br0">{</span><br>
+<p>    <span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="coMULTI">/* unspecified */</span> iter_move <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> <br><span class="t-mark">(customization point object)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* see below */</span><br>
+</p>
+<span class="kw4">constexpr</span> decltype<span class="br0">(</span><span class="kw4">auto</span><span class="br0">)</span> iter_move<span class="br0">(</span> T<span class="sy3">&amp;&amp;</span> t <span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see below */</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Obtains an rvalue reference or a prvalue temporary from a given iterator.
+</p><p>A <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">iter_move</span><span class="br0">(</span>t<span class="br0">)</span></span></span> is <a href="../../language/expressions.html#Expression-equivalence" title="cpp/language/expressions">expression-equivalent</a> to:
+</p>
+<ol><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">iter_move<span class="br0">(</span>t<span class="br0">)</span></span></span>, if <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> has a class or enumeration type and the expression is well-formed when treated as an <a href="../../language/expressions.html#Potentially-evaluated_expressions" title="cpp/language/expressions">unevaluated operand</a>, where the <a href="../../language/overload_resolution.html" title="cpp/language/overload resolution">overload resolution</a> of <code>iter_move</code> is performed only with the candidates found by <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">*</span>t<span class="br0">)</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>t</span></span> is well-formed and is an lvalue.
+</li><li> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>t</span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>t</span></span> is well-formed and is an rvalue.
+</li></ol>
+<p>In all other cases, a call to <code>ranges::iter_move</code> is ill-formed, which can result in <a href="../../language/sfinae.html" title="cpp/language/sfinae">substitution failure</a> when <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">iter_move</span><span class="br0">(</span>e<span class="br0">)</span></span></span> appears in the immediate context of a template instantiation.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">iter_move</span><span class="br0">(</span>e<span class="br0">)</span></span></span> is not equal to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>e</span></span>, the program is ill-formed, no diagnostic required.
+</p>
+<h3> <span class="mw-headline" id="Customization_point_objects">Customization point objects</span></h3>
+<p>The name <code>ranges::iter_move</code> denotes a <i>customization point object</i>, which is a const <a href="../../named_req/FunctionObject.html" title="cpp/named req/FunctionObject">function object</a> of a <a href="../../named_req/LiteralType.html" title="cpp/named req/LiteralType">literal</a> <a href="../../concepts/semiregular.html" title="cpp/concepts/semiregular"><code>semiregular</code></a> class type. For exposition purposes, the cv-unqualified version of its type is denoted as <code><i>__iter_move_fn</i></code>.
+</p><p>All instances of <code><i>__iter_move_fn</i></code> are equal. The effects of invoking different instances of type <code><i>__iter_move_fn</i></code> on the same arguments are equivalent, regardless of whether the expression denoting the instance is an lvalue or rvalue, and is const-qualified or not (however, a volatile-qualified instance is not required to be invocable). Thus, <code>ranges::iter_move</code> can be copied freely and its copies can be used interchangeably.
+</p><p>Given a set of types <code>Args...</code>, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>...</span></span> meet the requirements for arguments to <code>ranges::iter_move</code> above, <code><i>__iter_move_fn</i></code> models<br>
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__iter_move_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __iter_move_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__iter_move_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>, and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __iter_move_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>.<br>
+</li></ul>
+<p>Otherwise, no function call operator of <code><i>__iter_move_fn</i></code> participates in overload resolution.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../reverse_iterator/iter_move.html" title="cpp/iterator/reverse iterator/iter move"> <span class="t-lines"><span>iter_move</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  casts the result of dereferencing the adjusted underlying iterator to its associated rvalue reference type <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../move_iterator/iter_move.html" title="cpp/iterator/move iterator/iter move"> <span class="t-lines"><span>iter_move</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  casts the result of dereferencing the underlying iterator to its associated rvalue reference type <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/ranges/iter_move&amp;oldid=151410</code></footer>
+</main>
+</body>
+</html>

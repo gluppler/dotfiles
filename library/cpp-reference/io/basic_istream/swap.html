@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_istream&lt;CharT,Traits&gt;::swap</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_istream&lt;CharT,Traits&gt;::</span>swap</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw4">void</span> swap<span class="br0">(</span> basic_istream<span class="sy3">&amp;</span> rhs <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Calls <span class="t-c"><span class="mw-geshi cpp source-cpp">basic_ios<span class="sy4">::</span><span class="me2">swap</span><span class="br0">(</span>rhs<span class="br0">)</span></span></span> to swap all data members of the base class except for <a href="../basic_ios/rdbuf.html" title="cpp/io/basic ios/rdbuf"><tt>rdbuf()</tt></a>, and swaps the values of the <a href="gcount.html" title="cpp/io/basic istream/gcount"><code>gcount()</code></a> counters between <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>. This swap function is protected: it is called by the swap functions of the swappable input stream classes <span class="t-lc"><a href="../basic_ifstream.html" title="cpp/io/basic ifstream">std::basic_ifstream</a></span> and <span class="t-lc"><a href="../basic_istringstream.html" title="cpp/io/basic istringstream">std::basic_istringstream</a></span>, which know how to correctly swap the associated streambuffers.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> rhs
+</td>
+<td> -
+</td>
+<td> different <code>basic_istream</code> object of the same type to swap with
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a> s1<span class="br0">(</span><span class="st0">"hello"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a> s2<span class="br0">(</span><span class="st0">"bye"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    s1.<span class="me1">swap</span><span class="br0">(</span>s2<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK, istringstream has a public swap()</span>
+    <a href="../../algorithm/swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="br0">(</span>s1, s2<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK, calls s1.swap(s2)</span>
+<span class="co1">//  std::cin.swap(s2); // ERROR: swap is a protected member</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s1.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">hello</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_istream/swap&amp;oldid=160611</code></footer>
+</main>
+</body>
+</html>

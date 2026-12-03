@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Standard library header &lt;condition_variable&gt; (C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">Standard library header</span> &lt;condition_variable&gt; <span class="t-mark-rev t-since-cxx11">(C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>This header is part of the <a href="../atomic.html" title="cpp/thread">thread support</a> library.
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Classes">Classes</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/condition_variable.html" title="cpp/thread/condition variable"> <span class="t-lines"><span>condition_variable</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  provides a condition variable associated with a <span class="t-lc"><a href="../thread/unique_lock.html" title="cpp/thread/unique lock">std::unique_lock</a></span> <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/condition_variable_any.html" title="cpp/thread/condition variable any"> <span class="t-lines"><span>condition_variable_any</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  provides a condition variable associated with any lock type <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/cv_status.html" title="cpp/thread/cv status"> <span class="t-lines"><span>cv_status</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  lists the possible results of timed waits on condition variables <br> <span class="t-mark">(enum)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Functions">Functions</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/notify_all_at_thread_exit.html" title="cpp/thread/notify all at thread exit"> <span class="t-lines"><span>notify_all_at_thread_exit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  schedules a call to <code>notify_all</code> to be invoked when this thread is completely finished <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Synopsis">Synopsis</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">class</span> condition_variable<span class="sy4">;</span>
+  <span class="kw1">class</span> condition_variable_any<span class="sy4">;</span>
+
+  <span class="kw4">void</span> notify_all_at_thread_exit<span class="br0">(</span>condition_variable<span class="sy3">&amp;</span> cond, unique_lock<span class="sy1">&lt;</span>mutex<span class="sy1">&gt;</span> lk<span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="kw2">enum</span> <span class="kw1">class</span> cv_status <span class="br0">{</span> no_timeout, timeout <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_std::condition_variable">Class <span class="t-lc"><a href="../thread/condition_variable.html" title="cpp/thread/condition variable">std::condition_variable</a></span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">class</span> condition_variable <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    condition_variable<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    ~condition_variable<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    condition_variable<span class="br0">(</span><span class="kw4">const</span> condition_variable<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+    condition_variable<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> condition_variable<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+
+    <span class="kw4">void</span> notify_one<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">void</span> notify_all<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">void</span> wait<span class="br0">(</span>unique_lock<span class="sy1">&lt;</span>mutex<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lock<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">void</span> wait<span class="br0">(</span>unique_lock<span class="sy1">&lt;</span>mutex<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lock, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration<span class="sy1">&gt;</span>
+      cv_status wait_until<span class="br0">(</span>unique_lock<span class="sy1">&lt;</span>mutex<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lock,
+                           <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">time_point</span><span class="sy1">&lt;</span>Clock, Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> abs_time<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> wait_until<span class="br0">(</span>unique_lock<span class="sy1">&lt;</span>mutex<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lock,
+                      <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">time_point</span><span class="sy1">&lt;</span>Clock, Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> abs_time, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Rep, <span class="kw1">class</span> Period<span class="sy1">&gt;</span>
+      cv_status wait_for<span class="br0">(</span>unique_lock<span class="sy1">&lt;</span>mutex<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lock,
+                         <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">duration</span><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rel_time<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Rep, <span class="kw1">class</span> Period, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> wait_for<span class="br0">(</span>unique_lock<span class="sy1">&lt;</span>mutex<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lock,
+                    <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">duration</span><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rel_time, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> native_handle_type <span class="sy1">=</span> <span class="coMULTI">/* implementation-defined */</span><span class="sy4">;</span>
+    native_handle_type native_handle<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_std::condition_variable_any">Class <span class="t-lc"><a href="../thread/condition_variable_any.html" title="cpp/thread/condition variable any">std::condition_variable_any</a></span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">class</span> condition_variable_any <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    condition_variable_any<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    ~condition_variable_any<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    condition_variable_any<span class="br0">(</span><span class="kw4">const</span> condition_variable_any<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+    condition_variable_any<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> condition_variable_any<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+
+    <span class="kw4">void</span> notify_one<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">void</span> notify_all<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="co1">// noninterruptible waits</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock<span class="sy1">&gt;</span>
+      <span class="kw4">void</span> wait<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">void</span> wait<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration<span class="sy1">&gt;</span>
+      cv_status wait_until<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock,
+                           <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">time_point</span><span class="sy1">&lt;</span>Clock, Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> abs_time<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> wait_until<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock, <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">time_point</span><span class="sy1">&lt;</span>Clock, Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> abs_time,
+                      Pred pred<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Rep, <span class="kw1">class</span> Period<span class="sy1">&gt;</span>
+      cv_status wait_for<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock, <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">duration</span><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rel_time<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Rep, <span class="kw1">class</span> Period, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> wait_for<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock, <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">duration</span><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rel_time, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// interruptible waits</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> wait<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock, stop_token stoken, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Clock, <span class="kw1">class</span> Duration, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> wait_until<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock, stop_token stoken,
+                      <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">time_point</span><span class="sy1">&lt;</span>Clock, Duration<span class="sy1">&gt;</span><span class="sy3">&amp;</span> abs_time, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Lock, <span class="kw1">class</span> Rep, <span class="kw1">class</span> Period, <span class="kw1">class</span> Pred<span class="sy1">&gt;</span>
+      <span class="kw4">bool</span> wait_for<span class="br0">(</span>Lock<span class="sy3">&amp;</span> lock, stop_token stoken,
+                    <span class="kw4">const</span> chrono<span class="sy4">::</span><span class="me2">duration</span><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rel_time, Pred pred<span class="br0">)</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/condition_variable&amp;oldid=170024</code></footer>
+</main>
+</body>
+</html>

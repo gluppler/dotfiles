@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::exception_ptr</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>exception_ptr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/exception.html" title="cpp/header/exception">&lt;exception&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">using</span> exception_ptr <span class="sy1">=</span> <span class="coMULTI">/*unspecified*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::exception_ptr</code> is a nullable pointer-like type that manages an exception object which has been thrown and captured with <span class="t-lc"><a href="current_exception.html" title="cpp/error/current exception">std::current_exception</a></span>. An instance of <code>std::exception_ptr</code> may be passed to another function, possibly on another thread, where the exception may be rethrown and handled with a <span class="mw-geshi cpp source-cpp"><span class="kw1">catch</span></span> clause.
+</p><p>A default-constructed <code>std::exception_ptr</code> is a null pointer; it does not point to an exception object.
+</p><p>Two instances of <code>std::exception_ptr</code> compare equal only if they are both null or both point at the same exception object.
+</p><p><code>std::exception_ptr</code> is not implicitly convertible to any arithmetic, enumeration, or pointer type. It is contextually convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, and will evaluate to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if it is null, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> otherwise.
+</p><p>The exception object referenced by an <code>std::exception_ptr</code> remains valid as long as there remains at least one <code>std::exception_ptr</code> that is referencing it: <code>std::exception_ptr</code> is a shared-ownership smart pointer (note: this is in addition to the usual <a href="../language/throw.html" title="cpp/language/throw">exception object lifetime rules</a>).
+</p><p><code>std::exception_ptr</code> meets the requirements of <a href="../named_req/NullablePointer.html" title="cpp/named req/NullablePointer"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;exception&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">void</span> handle_eptr<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">exception_ptr</span> eptr<span class="br0">)</span> <span class="co1">// passing by value is OK</span>
+<span class="br0">{</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>eptr<span class="br0">)</span>
+            <a href="rethrow_exception.html"><span class="kw782">std::<span class="me2">rethrow_exception</span></span></a><span class="br0">(</span>eptr<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span><span class="br0">(</span><span class="kw4">const</span> <a href="exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Caught exception: '"</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"'<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">exception_ptr</span> eptr<span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="br0">[</span><span class="br0">[</span>maybe_unused<span class="br0">]</span><span class="br0">]</span>
+        <span class="kw4">char</span> ch <span class="sy1">=</span> <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="br0">(</span><span class="br0">)</span>.<span class="me1">at</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// this generates a std::out_of_range</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span><span class="br0">(</span>...<span class="br0">)</span>
+    <span class="br0">{</span>
+        eptr <span class="sy1">=</span> <a href="current_exception.html"><span class="kw781">std::<span class="me2">current_exception</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// capture</span>
+    <span class="br0">}</span>
+
+    handle_eptr<span class="br0">(</span>eptr<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="br0">}</span> <span class="co1">// destructor for std::out_of_range called here, when the eptr is destructed</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Caught exception: 'basic_string::at: __n (which is 1) &gt;= this-&gt;size() (which is 0)'</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="make_exception_ptr.html" title="cpp/error/make exception ptr"> <span class="t-lines"><span>make_exception_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  creates an <span class="t-lc"><strong class="selflink">std::exception_ptr</strong></span> from an exception object <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="current_exception.html" title="cpp/error/current exception"> <span class="t-lines"><span>current_exception</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  captures the current exception in a <span class="t-lc"><strong class="selflink">std::exception_ptr</strong></span> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="rethrow_exception.html" title="cpp/error/rethrow exception"> <span class="t-lines"><span>rethrow_exception</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  throws the exception from an <span class="t-lc"><strong class="selflink">std::exception_ptr</strong></span> <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/exception_ptr&amp;oldid=177877</code></footer>
+</main>
+</body>
+</html>

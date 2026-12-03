@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::ConvertibleTo</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>ConvertibleTo</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/concepts.html" title="cpp/header/experimental/ranges/concepts">&lt;experimental/ranges/concepts&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> From, <span class="kw1">class</span> To <span class="sy1">&gt;</span><br>
+<p>concept <span class="kw4">bool</span> ConvertibleTo <span class="sy1">=</span><br>
+    <a href="../../../types/is_convertible.html"><span class="kw597">std::<span class="me2">is_convertible</span></span></a><span class="sy1">&lt;</span>From, To<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span><br>
+    requires<span class="br0">(</span>From <span class="br0">(</span><span class="sy3">&amp;</span>f<span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span><br>
+        <span class="kw1">static_cast</span><span class="sy1">&lt;</span>To<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span><br>
+</p>
+    <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <span class="t-c"><span class="mw-geshi cpp source-cpp">ConvertibleTo<span class="sy1">&lt;</span>From, To<span class="sy1">&gt;</span></span></span> specifies that an expression of the type and value category specified by <code>From</code> can be implicitly and explicitly converted to the type <code>To</code>, and the two forms of conversion are equivalent.
+</p><p>Specifically, <span class="t-c"><span class="mw-geshi cpp source-cpp">ConvertibleTo<span class="sy1">&lt;</span>From, To<span class="sy1">&gt;</span></span></span> is satisfied only if, given the invented function
+<span class="t-c"><span class="mw-geshi cpp source-cpp">To test<span class="br0">(</span>From <span class="br0">(</span><span class="sy3">&amp;</span>f<span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span></span></span> and a function <code>f</code> of type <span class="t-c"><span class="mw-geshi cpp source-cpp">From <span class="br0">(</span><span class="br0">)</span></span></span> such that the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span><span class="br0">)</span></span></span> is equality-preserving (see below),
+</p>
+<ul><li> Either
+<ul><li> <code>To</code> is neither an object type nor a reference-to-object type, or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>To<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> is equal to <code>test(f)</code>, and
+</li></ul>
+</li></ul>
+<ul><li> One of the following is true:
+<ul><li> <code>From</code> is not a reference-to-object type, or
+</li><li> <code>From</code> is an rvalue reference to a non-const-qualified type, and the resulting state of the object referenced by <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span><span class="br0">)</span></span></span> is valid but unspecified after either expression above; or
+</li><li> the object referred to by <code>f()</code> is not modified by either expression above.
+</li></ul>
+</li></ul>
+<p>There need not be any subsumption relationship between <span class="t-c"><span class="mw-geshi cpp source-cpp">ConvertibleTo<span class="sy1">&lt;</span>From, To<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../types/is_convertible.html"><span class="kw597">std::<span class="me2">is_convertible</span></span></a><span class="sy1">&lt;</span>From, To<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Equality_preservation"> Equality preservation </span></h3>
+<p>An expression is <i>equality preserving</i> if it results in equal outputs given equal inputs.
+</p>
+<ul><li> The inputs to an expression consist of its operands.
+</li><li> The outputs of an expression consist of its result and all operands modified by the expression (if any).
+</li></ul>
+<p>Every expression required to be equality preserving is further required to be <i>stable</i>: two evaluations of such an expression with the same input objects must have equal outputs absent any explicit intervening modification of those input objects.
+</p><p>Unless noted otherwise, every expression used in a <i>requires-expression</i> is required to be equality preserving and stable, and the evaluation of the expression may only modify its non-constant operands. Operands that are constant must not be modified.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../../types/is_convertible.html" title="cpp/types/is convertible"> <span class="t-lines"><span>is_convertible</span><span>is_nothrow_convertible</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>   checks if a type can be converted to the other type  <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/concepts/ConvertibleTo&amp;oldid=155297</code></footer>
+</main>
+</body>
+</html>

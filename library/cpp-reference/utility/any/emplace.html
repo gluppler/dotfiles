@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::any::emplace</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::any::</span>emplace</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ValueType, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span><span class="sy3">&amp;</span> emplace<span class="br0">(</span> Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ValueType, <span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span><span class="sy3">&amp;</span> emplace<span class="br0">(</span> <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> il, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Changes the contained object to one of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span></span></span> constructed from the arguments.
+</p><p>First destroys the current contained object (if any) by <span class="t-lc"><a href="reset.html" title="cpp/utility/any/reset">reset()</a></span>, then:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> constructs an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span></span></span>, <a href="../../language/direct_initialization.html" title="cpp/language/direct initialization">direct-non-list-initialized</a> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>, as the contained object.
+<ul><li> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span>, Args...<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw540">std::<span class="me2">is_copy_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">2)</span> constructs an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span></span></span>, <a href="../../language/direct_initialization.html" title="cpp/language/direct initialization">direct-non-list-initialized</a> from <span class="t-c"><span class="mw-geshi cpp source-cpp">il, <a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>, as the contained object.
+<ul><li> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;</span>, <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw540">std::<span class="me2">is_copy_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ValueType<span class="sy1">&gt;&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>. </li></ul></div>
+
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ValueType
+</td>
+<td> -
+</td>
+<td> contained value type
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>std::decay_t&lt;ValueType&gt;</code> must meet the requirements of <a href="../../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A reference to the new contained object.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws any exception thrown by <code>T</code>'s constructor. If an exception is thrown, the previously contained object (if any) has been destroyed, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> does not contain a value.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;any&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">class</span> Star
+<span class="br0">{</span>
+    <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> name<span class="sy4">;</span>
+    <span class="kw4">int</span> id<span class="sy4">;</span>
+
+<span class="kw1">public</span><span class="sy4">:</span>
+    Star<span class="br0">(</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> name, <span class="kw4">int</span> id<span class="br0">)</span> <span class="sy4">:</span> name<span class="br0">{</span>name<span class="br0">}</span>, id<span class="br0">{</span>id<span class="br0">}</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Star::Star(string, int)<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">void</span> print<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Star{<span class="es1">\"</span>"</span> <span class="sy1">&lt;&lt;</span> name <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span> : "</span> <span class="sy1">&lt;&lt;</span> id <span class="sy1">&lt;&lt;</span> <span class="st0">"};<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../any.html"><span class="kw1078">std::<span class="me2">any</span></span></a> celestial<span class="sy4">;</span>
+    <span class="co1">// (1) emplace(Args&amp;&amp;... args);</span>
+    celestial.<span class="me1">emplace</span><span class="sy1">&lt;</span>Star<span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">"Procyon"</span>, <span class="nu0">2943</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span><span class="sy2">*</span> star <span class="sy1">=</span> <a href="any_cast.html"><span class="kw1079">std::<span class="me2">any_cast</span></span></a><span class="sy1">&lt;</span>Star<span class="sy1">&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>celestial<span class="br0">)</span><span class="sy4">;</span>
+    star<span class="sy2">-</span><span class="sy1">&gt;</span>print<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../any.html"><span class="kw1078">std::<span class="me2">any</span></span></a> av<span class="sy4">;</span>
+    <span class="co1">// (2) emplace(std::initializer_list&lt;U&gt; il, Args&amp;&amp;... args);</span>
+    av.<span class="me1">emplace</span><span class="sy1">&lt;</span><a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;&gt;</span><span class="br0">(</span><span class="br0">{</span><span class="st0">'C'</span>, <span class="st0">'+'</span>, <span class="st0">'+'</span>, <span class="st0">'1'</span>, <span class="st0">'7'</span><span class="br0">}</span> <span class="coMULTI">/* no args */</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> av.<span class="me1">type</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">name</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span><span class="sy2">*</span> va <span class="sy1">=</span> <a href="any_cast.html"><span class="kw1079">std::<span class="me2">any_cast</span></span></a><span class="sy1">&lt;</span><a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>av<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../algorithm/for_each.html"><span class="kw1580">std::<span class="me2">for_each</span></span></a><span class="br0">(</span>va<span class="sy2">-</span><span class="sy1">&gt;</span>cbegin<span class="br0">(</span><span class="br0">)</span>, va<span class="sy2">-</span><span class="sy1">&gt;</span>cend<span class="br0">(</span><span class="br0">)</span>, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">char</span> <span class="kw4">const</span><span class="sy3">&amp;</span> c<span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Star::Star(string, int)
+Star{"Procyon" : 2943};
+St6vectorIcSaIcEE
+C++17</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="any.html" title="cpp/utility/any/any"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs an <code>any</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="reset.html" title="cpp/utility/any/reset"> <span class="t-lines"><span>reset</span></span></a></div></div>
+</td>
+<td>  destroys contained object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/any/emplace&amp;oldid=160596</code></footer>
+</main>
+</body>
+</html>

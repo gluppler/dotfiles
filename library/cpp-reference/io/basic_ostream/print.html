@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::print(std::ostream)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>print<span style="font-size:0.7em; line-height:130%">(std::ostream)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/ostream.html" title="cpp/header/ostream">&lt;ostream&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> print<span class="br0">(</span> <a href="../basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> os, <a href="../../utility/format/basic_format_string.html"><span class="kw3644">std::<span class="me2">format_string</span></span></a><span class="sy1">&lt;</span>Args...<span class="sy1">&gt;</span> fmt, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Formats <span class="t-c"><span class="mw-geshi cpp source-cpp">args</span></span> according to the format string <span class="t-c"><span class="mw-geshi cpp source-cpp">fmt</span></span>, and inserts the result into <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> stream.
+</p><p>If the <a href="../../language/charset.html#Code_unit_and_literal_encoding" title="cpp/language/charset">ordinary literal encoding</a> is UTF-8, equivalent to:
+</p>
+<ul><li> <span class="t-c"><a href="vprint_unicode.html" title="cpp/io/basic ostream/vprint unicode"><tt>std::vprint_unicode</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>os, fmt.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span>, <a href="../../utility/format/make_format_args.html"><span class="kw3180">std::<span class="me2">make_format_args</span></span></a><span class="br0">(</span>args...<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span>. Otherwise,
+</li><li> <span class="t-c"><a href="vprint_nonunicode.html" title="cpp/io/basic ostream/vprint nonunicode"><tt>std::vprint_nonunicode</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>os, fmt.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span>, <a href="../../utility/format/make_format_args.html"><span class="kw3180">std::<span class="me2">make_format_args</span></span></a><span class="br0">(</span>args...<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span>.
+</li></ul>
+<p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/format/formatter.html"><span class="kw3172">std::<span class="me2">formatter</span></span></a><span class="sy1">&lt;</span>Ti, <span class="kw4">char</span><span class="sy1">&gt;</span></span></span> does not meet the <a href="../../named_req/BasicFormatter.html" title="cpp/named req/BasicFormatter"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BasicFormatter</span></a> requirements for any <code>Ti</code> in <code>Args</code> (as required by <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/format/make_format_args.html"><span class="kw3180">std::<span class="me2">make_format_args</span></span></a></span></span>).
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> os
+</td>
+<td> -
+</td>
+<td> output stream to insert data into
+</td></tr>
+<tr class="t-par">
+<td> fmt
+</td>
+<td> -
+</td>
+<td> <div class="t-template-editlink" style="">
+</div>an object that represents the format string. The format string consists of
+<ul><li> ordinary characters (except <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">{</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">}</span></span></span>), which are copied unchanged to the output,
+</li><li> escape sequences <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">{</span><span class="br0">{</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">}</span><span class="br0">}</span></span></span>, which are replaced with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">{</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">}</span></span></span> respectively in the output, and
+</li><li> replacement fields.
+</li></ul>
+<p>Each replacement field has the following format:
+</p>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>{</b></code> <span class="t-spar">arg-id</span> <span class="t-mark">(optional)</span> <code><b>}</b></code>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>{</b></code> <span class="t-spar">arg-id</span> <span class="t-mark">(optional)</span> <code><b>:</b></code> <span class="t-spar">format-spec</span> <code><b>}</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> replacement field without a format specification</div>
+<div class="t-li1"><span class="t-li">2)</span> replacement field with a format specification</div>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">arg-id</span>
+</td>
+<td> -
+</td>
+<td> specifies the index of the argument in <code>args</code> whose value is to be used for formatting; if it is omitted, the arguments are used in order.
+<p>The <span class="t-spar">arg-id</span> ﻿s in a format string must all be present or all be omitted. Mixing manual and automatic indexing is an error.
+</p>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">format-spec</span>
+</td>
+<td> -
+</td>
+<td> the format specification defined by the <span class="t-lc"><a href="../../utility/format/formatter.html" title="cpp/utility/format/formatter">std::formatter</a></span> specialization for the corresponding argument. Cannot start with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">}</span></span></span>.
+</td></tr></table>
+<p><span id="Format_specifications"></span>
+</p>
+<ul><li> For basic types and standard string types, the format specification is interpreted as <a href="../../utility/format/spec.html" title="cpp/utility/format/spec">standard format specification</a>.
+</li><li> For chrono types, the format specification is interpreted as <a href="../../chrono/system_clock/formatter.html#Format_specification" title="cpp/chrono/system clock/formatter">chrono format specification</a>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> For range types, the format specification is interpreted as <a href="../../utility/format/range_formatter.html#Range_format_specification" title="cpp/utility/format/range formatter">range format specification</a>.
+</li><li> For <span class="t-lc"><a href="../../utility/pair.html" title="cpp/utility/pair">std::pair</a></span> and <span class="t-lc"><a href="../../utility/tuple.html" title="cpp/utility/tuple">std::tuple</a></span>, the format specification is interpreted as <a href="../../utility/format/tuple_formatter.html#Format_specification" title="cpp/utility/format/tuple formatter">tuple format specification</a>.
+</li><li> For <span class="t-lc"><a href="../../thread/thread/id.html" title="cpp/thread/thread/id">std::thread::id</a></span> and <a href="../../utility/stacktrace_entry.html" title="cpp/utility/stacktrace entry"><tt>std::stacktrace_entry</tt></a>, see <a href="../../thread/thread/id/formatter.html#Format_specification" title="cpp/thread/thread/id/formatter">thread id format specification</a> and <a href="../../utility/stacktrace_entry/formatter.html#Format_specification" title="cpp/utility/stacktrace entry/formatter">stacktrace entry format specification</a>.
+</li><li> For <a href="../../utility/basic_stacktrace.html" title="cpp/utility/basic stacktrace"><tt>std::basic_stacktrace</tt></a>, no format specifier is allowed.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx26"><td>
+<ul><li> For <a href="../../filesystem/path.html" title="cpp/filesystem/path"><tt>std::filesystem::path</tt></a>, see <a href="../../filesystem/path/formatter.html#Format_specification" title="cpp/filesystem/path/formatter">path format specification</a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<ul><li> For other formattable types, the format specification is determined by user-defined <code>formatter</code> specializations.
+</li></ul>
+</td></tr>
+<tr class="t-par">
+<td> args...
+</td>
+<td> -
+</td>
+<td> arguments to be formatted
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<ul><li> <span class="t-lc"><a href="../../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> on allocation failure.
+</li><li> Propagate any exception thrown by any <a href="../../utility/format/formatter.html" title="cpp/utility/format/formatter">formatter</a>, e.g. <span class="t-lc"><a href="../../utility/format/format_error.html" title="cpp/utility/format/format error">std::format_error</a></span>, without regard to the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">exceptions</span><span class="br0">(</span><span class="br0">)</span></span></span> and without turning on <span class="t-lc"><a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate">ios_base::badbit</a></span> in the error state of <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>.
+</li><li> May throw <span class="t-lc"><a href="../ios_base/failure.html" title="cpp/io/ios base/failure">ios_base::failure</a></span> caused by <span class="t-c"><span class="mw-geshi cpp source-cpp">os.<span class="me1">setstate</span><span class="br0">(</span>ios_base<span class="sy4">::</span><span class="me2">badbit</span><span class="br0">)</span></span></span> which is called if an insertion into <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> fails.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_print" title="cpp/feature test"><code>__cpp_lib_print</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_print_202207L" title="cpp/compiler support/23"><code>202207L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td>Formatted output
+</td></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_format" title="cpp/feature test"><code>__cpp_lib_format</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_format_202207L" title="cpp/compiler support/23"><code>202207L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td>Exposing <span class="t-lc">std::basic_format_string</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;cctype&gt;</span>
+<span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;format&gt;</span>
+<span class="co2">#include &lt;numbers&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="nu0">24</span><span class="sy1">&gt;</span> buf<span class="sy4">;</span>
+    <a href="../../utility/format/format_to.html"><span class="kw3166">std::<span class="me2">format_to</span></span></a><span class="br0">(</span>buf.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="st0">"{:.15f}"</span>, <a href="../../numeric/constants.html"><span class="kw3347">std::<span class="me2">numbers</span><span class="sy4">::</span><span class="me2">sqrt2</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">unsigned</span> num<span class="br0">{</span><span class="br0">}</span>, sum<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> v <span class="sy1">=</span> buf
+           <span class="sy3">|</span> std<span class="sy4">::</span><a href="../../ranges/filter_view.html"><span class="kw2938">views::<span class="me2">filter</span></span></a><span class="br0">(</span>isdigit<span class="br0">)</span>
+           <span class="sy3">|</span> std<span class="sy4">::</span><a href="../../ranges/transform_view.html"><span class="kw2940">views::<span class="me2">transform</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">char</span> x<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> x <span class="sy2">-</span> <span class="st0">'0'</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span>
+           <span class="sy3">|</span> std<span class="sy4">::</span><a href="../../ranges/take_while_view.html"><span class="kw2944">views::<span class="me2">take_while</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="sy3">&amp;</span>sum<span class="br0">]</span><span class="br0">(</span><span class="kw4">char</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> sum <span class="sy1">&lt;</span> <span class="nu0">42</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> n <span class="sy4">:</span> v<span class="br0">)</span>
+        sum <span class="sy2">+</span><span class="sy1">=</span> n, <span class="sy2">++</span>num<span class="sy4">;</span>
+
+    <a href="../basic_stringstream.html"><span class="kw1754">std::<span class="me2">stringstream</span></span></a> stream<span class="sy4">;</span>
+
+<span class="co2">#ifdef __cpp_lib_print</span>
+    <a href="../print.html"><span class="kw3401">std::<span class="me2">print</span></span></a><span class="br0">(</span>stream,
+<span class="co2">#else</span>
+    stream <span class="sy1">&lt;&lt;</span> <a href="../../utility/format/format.html"><span class="kw3165">std::<span class="me2">format</span></span></a><span class="br0">(</span>
+<span class="co2">#endif</span>
+        <span class="st0">"√2 = {}...<span class="es1">\n</span>"</span>
+        <span class="st0">"The sum of its first {} digits is {}{}"</span>,
+        <a href="../../numeric/constants.html"><span class="kw3347">std::<span class="me2">numbers</span><span class="sy4">::</span><span class="me2">sqrt2</span></span></a>, num, sum, <span class="st0">'.'</span>
+    <span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../c/puts.html"><span class="kw1847">std::<span class="me2">puts</span></span></a><span class="br0">(</span>stream.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">√2 = 1.4142135623730951...
+The sum of its first 13 digits is 42.</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="println.html" title="cpp/io/basic ostream/println"> <span class="t-lines"><span>println<span class="t-dsc-small">(std::ostream)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  outputs <a href="../../utility/format.html" title="cpp/utility/format">formatted</a> representation of the arguments with appended <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">'<span class="es1">\n</span>'</span></span></span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../print.html" title="cpp/io/print"> <span class="t-lines"><span>print</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  prints to <span class="t-lc"><a href="../c/std_streams.html" title="cpp/io/c/std streams">stdout</a></span> or a file stream using <a href="../../utility/format.html" title="cpp/utility/format">formatted</a> representation of the arguments <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../utility/format/format.html" title="cpp/utility/format/format"> <span class="t-lines"><span>format</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  stores formatted representation of the arguments in a new string <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ostream/print&amp;oldid=171843</code></footer>
+</main>
+</body>
+</html>

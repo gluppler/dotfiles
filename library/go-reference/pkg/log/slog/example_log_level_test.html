@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>log/slog · example_log_level_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>log/slog · example_log_level_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2023 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package slog_test
+
+import (
+	&quot;log&quot;
+	&quot;log/slog&quot;
+	&quot;os&quot;
+)
+
+// This example shows how to use slog.SetLogLoggerLevel to change the minimal level
+// of the internal default handler for slog package before calling slog.SetDefault.
+func ExampleSetLogLoggerLevel_log() {
+	defer log.SetFlags(log.Flags()) // revert changes after the example
+	log.SetFlags(0)
+	defer log.SetOutput(log.Writer()) // revert changes after the example
+	log.SetOutput(os.Stdout)
+
+	// Default logging level is slog.LevelInfo.
+	log.Print(&quot;log debug&quot;) // log debug
+	slog.Debug(&quot;debug&quot;)    // no output
+	slog.Info(&quot;info&quot;)      // INFO info
+
+	// Set the default logging level to slog.LevelDebug.
+	currentLogLevel := slog.SetLogLoggerLevel(slog.LevelDebug)
+	defer slog.SetLogLoggerLevel(currentLogLevel) // revert changes after the example
+
+	log.Print(&quot;log debug&quot;) // log debug
+	slog.Debug(&quot;debug&quot;)    // DEBUG debug
+	slog.Info(&quot;info&quot;)      // INFO info
+
+	// Output:
+	// log debug
+	// INFO info
+	// log debug
+	// DEBUG debug
+	// INFO info
+}
+
+// This example shows how to use slog.SetLogLoggerLevel to change the minimal level
+// of the internal writer that uses the custom handler for log package after
+// calling slog.SetDefault.
+func ExampleSetLogLoggerLevel_slog() {
+	// Set the default logging level to slog.LevelError.
+	currentLogLevel := slog.SetLogLoggerLevel(slog.LevelError)
+	defer slog.SetLogLoggerLevel(currentLogLevel) // revert changes after the example
+
+	defer slog.SetDefault(slog.Default()) // revert changes after the example
+	removeTime := func(groups []string, a slog.Attr) slog.Attr {
+		if a.Key == slog.TimeKey &amp;&amp; len(groups) == 0 {
+			return slog.Attr{}
+		}
+		return a
+	}
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &amp;slog.HandlerOptions{ReplaceAttr: removeTime})))
+
+	log.Print(&quot;error&quot;) // level=ERROR msg=error
+
+	// Output:
+	// level=ERROR msg=error
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/hpke · hpke_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/hpke · hpke_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2024 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package hpke
+
+import (
+	&quot;bytes&quot;
+	&quot;crypto/ecdh&quot;
+	&quot;crypto/mlkem&quot;
+	&quot;crypto/mlkem/mlkemtest&quot;
+	&quot;crypto/sha3&quot;
+	&quot;encoding/hex&quot;
+	&quot;encoding/json&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;os&quot;
+	&quot;testing&quot;
+)
+
+func Example() {
+	// In this example, we use MLKEM768-X25519 as the KEM, HKDF-SHA256 as the
+	// KDF, and AES-256-GCM as the AEAD to encrypt a single message from a
+	// sender to a recipient using the one-shot API.
+
+	kem, kdf, aead := MLKEM768X25519(), HKDFSHA256(), AES256GCM()
+
+	// Recipient side
+	var (
+		recipientPrivateKey PrivateKey
+		publicKeyBytes      []byte
+	)
+	{
+		k, err := kem.GenerateKey()
+		if err != nil {
+			panic(err)
+		}
+		recipientPrivateKey = k
+		publicKeyBytes = k.PublicKey().Bytes()
+	}
+
+	// Sender side
+	var ciphertext []byte
+	{
+		publicKey, err := kem.NewPublicKey(publicKeyBytes)
+		if err != nil {
+			panic(err)
+		}
+
+		message := []byte(&quot;|-()-|&quot;)
+		ct, err := Seal(publicKey, kdf, aead, []byte(&quot;example&quot;), message)
+		if err != nil {
+			panic(err)
+		}
+
+		ciphertext = ct
+	}
+
+	// Recipient side
+	{
+		plaintext, err := Open(recipientPrivateKey, kdf, aead, []byte(&quot;example&quot;), ciphertext)
+		if err != nil {
+			panic(err)
+		}
+		fmt.Printf(&quot;Decrypted message: %s\n&quot;, plaintext)
+	}
+
+	// Output:
+	// Decrypted message: |-()-|
+}
+
+func TestRoundTrip(t *testing.T) {
+	kems := []KEM{
+		DHKEM(ecdh.P256()),
+		DHKEM(ecdh.P384()),
+		DHKEM(ecdh.P521()),
+		DHKEM(ecdh.X25519()),
+		MLKEM768(),
+		MLKEM1024(),
+		MLKEM768P256(),
+		MLKEM1024P384(),
+		MLKEM768X25519(),
+	}
+	kdfs := []KDF{
+		HKDFSHA256(),
+		HKDFSHA384(),
+		HKDFSHA512(),
+		SHAKE128(),
+		SHAKE256(),
+	}
+	aeads := []AEAD{
+		AES128GCM(),
+		AES256GCM(),
+		ChaCha20Poly1305(),
+	}
+
+	for _, kem := range kems {
+		t.Run(fmt.Sprintf(&quot;KEM_%04x&quot;, kem.ID()), func(t *testing.T) {
+			k, err := kem.GenerateKey()
+			if err != nil {
+				t.Fatal(err)
+			}
+			kb, err := k.Bytes()
+			if err != nil {
+				t.Fatal(err)
+			}
+			kk, err := kem.NewPrivateKey(kb)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, err := kk.Bytes(); err != nil {
+				t.Fatal(err)
+			} else if !bytes.Equal(got, kb) {
+				t.Errorf(&quot;re-serialized key mismatch: got %x, want %x&quot;, got, kb)
+			}
+			pk, err := kem.NewPublicKey(k.PublicKey().Bytes())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := pk.Bytes(); !bytes.Equal(got, k.PublicKey().Bytes()) {
+				t.Errorf(&quot;re-serialized public key mismatch: got %x, want %x&quot;, got, k.PublicKey().Bytes())
+			}
+
+			for _, kdf := range kdfs {
+				t.Run(fmt.Sprintf(&quot;KDF_%04x&quot;, kdf.ID()), func(t *testing.T) {
+					for _, aead := range aeads {
+						t.Run(fmt.Sprintf(&quot;AEAD_%04x&quot;, aead.ID()), func(t *testing.T) {
+							c, err := Seal(pk, kdf, aead, []byte(&quot;info&quot;), []byte(&quot;plaintext&quot;))
+							if err != nil {
+								t.Fatal(err)
+							}
+							p, err := Open(kk, kdf, aead, []byte(&quot;info&quot;), c)
+							if err != nil {
+								t.Fatal(err)
+							}
+							if !bytes.Equal(p, []byte(&quot;plaintext&quot;)) {
+								t.Errorf(&quot;unexpected plaintext: got %x, want %x&quot;, p, []byte(&quot;plaintext&quot;))
+							}
+
+							p, err = Open(kk, kdf, aead, []byte(&quot;wrong&quot;), c)
+							if err == nil {
+								t.Errorf(&quot;expected error when opening with wrong info, got plaintext %x&quot;, p)
+							}
+							c[len(c)-1] ^= 0xFF
+							p, err = Open(kk, kdf, aead, []byte(&quot;info&quot;), c)
+							if err == nil {
+								t.Errorf(&quot;expected error when opening with corrupted ciphertext, got plaintext %x&quot;, p)
+							}
+
+							c, err = Seal(k.PublicKey(), kdf, aead, nil, nil)
+							if err != nil {
+								t.Fatal(err)
+							}
+							p, err = Open(k, kdf, aead, nil, c)
+							if err != nil {
+								t.Fatal(err)
+							}
+							if len(p) != 0 {
+								t.Errorf(&quot;unexpected plaintext: got %x, want empty&quot;, p)
+							}
+
+							// Test that Seal and Open don&#x27;t modify the excess capacity of input
+							// slices. This is a regression test for a bug where decap would
+							// append to the enc slice, corrupting the ciphertext if they shared
+							// a backing array.
+							padSlice := func(b []byte) []byte {
+								s := make([]byte, len(b), len(b)+2000)
+								copy(s, b)
+								for i := len(b); i &lt; cap(s); i++ {
+									s[:cap(s)][i] = 0xAA
+								}
+								return s[:len(b)]
+							}
+							checkSlice := func(name string, s []byte) {
+								for i := len(s); i &lt; cap(s); i++ {
+									if s[:cap(s)][i] != 0xAA {
+										t.Errorf(&quot;%s: modified byte at index %d beyond slice length&quot;, name, i)
+										return
+									}
+								}
+							}
+
+							infoS := padSlice([]byte(&quot;info&quot;))
+							plaintextS := padSlice([]byte(&quot;plaintext&quot;))
+							c, err = Seal(pk, kdf, aead, infoS, plaintextS)
+							if err != nil {
+								t.Fatal(err)
+							}
+							checkSlice(&quot;Seal info&quot;, infoS)
+							checkSlice(&quot;Seal plaintext&quot;, plaintextS)
+
+							infoO := padSlice([]byte(&quot;info&quot;))
+							ciphertextO := padSlice(c)
+							p, err = Open(kk, kdf, aead, infoO, ciphertextO)
+							if err != nil {
+								t.Fatalf(&quot;Open with large capacity slices failed: %v&quot;, err)
+							}
+							if !bytes.Equal(p, []byte(&quot;plaintext&quot;)) {
+								t.Errorf(&quot;unexpected plaintext: got %x, want %x&quot;, p, []byte(&quot;plaintext&quot;))
+							}
+							checkSlice(&quot;Open info&quot;, infoO)
+							checkSlice(&quot;Open ciphertext&quot;, ciphertextO)
+
+							// Also test the Sender.Seal and Recipient.Open methods.
+							infoSender := padSlice([]byte(&quot;info&quot;))
+							enc, sender, err := NewSender(pk, kdf, aead, infoSender)
+							if err != nil {
+								t.Fatal(err)
+							}
+							checkSlice(&quot;NewSender info&quot;, infoSender)
+
+							aadSeal := padSlice([]byte(&quot;aad&quot;))
+							plaintextSeal := padSlice([]byte(&quot;plaintext&quot;))
+							ct, err := sender.Seal(aadSeal, plaintextSeal)
+							if err != nil {
+								t.Fatal(err)
+							}
+							checkSlice(&quot;Sender.Seal aad&quot;, aadSeal)
+							checkSlice(&quot;Sender.Seal plaintext&quot;, plaintextSeal)
+
+							infoRecipient := padSlice([]byte(&quot;info&quot;))
+							encPadded := padSlice(enc)
+							recipient, err := NewRecipient(encPadded, kk, kdf, aead, infoRecipient)
+							if err != nil {
+								t.Fatal(err)
+							}
+							checkSlice(&quot;NewRecipient info&quot;, infoRecipient)
+							checkSlice(&quot;NewRecipient enc&quot;, encPadded)
+
+							aadOpen := padSlice([]byte(&quot;aad&quot;))
+							ctPadded := padSlice(ct)
+							p, err = recipient.Open(aadOpen, ctPadded)
+							if err != nil {
+								t.Fatalf(&quot;Recipient.Open failed: %v&quot;, err)
+							}
+							if !bytes.Equal(p, []byte(&quot;plaintext&quot;)) {
+								t.Errorf(&quot;unexpected plaintext: got %x, want %x&quot;, p, []byte(&quot;plaintext&quot;))
+							}
+							checkSlice(&quot;Recipient.Open aad&quot;, aadOpen)
+							checkSlice(&quot;Recipient.Open ciphertext&quot;, ctPadded)
+						})
+					}
+				})
+			}
+		})
+	}
+}
+
+func mustDecodeHex(t *testing.T, in string) []byte {
+	t.Helper()
+	b, err := hex.DecodeString(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func TestVectors(t *testing.T) {
+	t.Run(&quot;rfc9180&quot;, func(t *testing.T) {
+		testVectors(t, &quot;rfc9180&quot;)
+	})
+	t.Run(&quot;hpke-pq&quot;, func(t *testing.T) {
+		testVectors(t, &quot;hpke-pq&quot;)
+	})
+}
+
+func testVectors(t *testing.T, name string) {
+	vectorsJSON, err := os.ReadFile(&quot;testdata/&quot; + name + &quot;.json&quot;)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vectors []struct {
+		Mode        uint16 `json:&quot;mode&quot;`
+		KEM         uint16 `json:&quot;kem_id&quot;`
+		KDF         uint16 `json:&quot;kdf_id&quot;`
+		AEAD        uint16 `json:&quot;aead_id&quot;`
+		Info        string `json:&quot;info&quot;`
+		IkmE        string `json:&quot;ikmE&quot;`
+		IkmR        string `json:&quot;ikmR&quot;`
+		SkRm        string `json:&quot;skRm&quot;`
+		PkRm        string `json:&quot;pkRm&quot;`
+		Enc         string `json:&quot;enc&quot;`
+		Encryptions []struct {
+			Aad   string `json:&quot;aad&quot;`
+			Ct    string `json:&quot;ct&quot;`
+			Nonce string `json:&quot;nonce&quot;`
+			Pt    string `json:&quot;pt&quot;`
+		} `json:&quot;encryptions&quot;`
+		Exports []struct {
+			Context string `json:&quot;exporter_context&quot;`
+			L       int    `json:&quot;L&quot;`
+			Value   string `json:&quot;exported_value&quot;`
+		} `json:&quot;exports&quot;`
+
+		// Instead of checking in a very large rfc9180.json, we computed
+		// alternative accumulated values.
+		AccEncryptions string `json:&quot;encryptions_accumulated&quot;`
+		AccExports     string `json:&quot;exports_accumulated&quot;`
+	}
+	if err := json.Unmarshal(vectorsJSON, &amp;vectors); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, vector := range vectors {
+		name := fmt.Sprintf(&quot;mode %04x kem %04x kdf %04x aead %04x&quot;,
+			vector.Mode, vector.KEM, vector.KDF, vector.AEAD)
+		t.Run(name, func(t *testing.T) {
+			if vector.Mode != 0 {
+				t.Skip(&quot;only mode 0 (base) is supported&quot;)
+			}
+			if vector.KEM == 0x0021 {
+				t.Skip(&quot;KEM 0x0021 (DHKEM(X448)) not supported&quot;)
+			}
+			if vector.KEM == 0x0040 {
+				t.Skip(&quot;KEM 0x0040 (ML-KEM-512) not supported&quot;)
+			}
+			if vector.KDF == 0x0012 || vector.KDF == 0x0013 {
+				t.Skipf(&quot;TurboSHAKE KDF not supported&quot;)
+			}
+
+			kdf, err := NewKDF(vector.KDF)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kdf.ID() != vector.KDF {
+				t.Errorf(&quot;unexpected KDF ID: got %04x, want %04x&quot;, kdf.ID(), vector.KDF)
+			}
+
+			aead, err := NewAEAD(vector.AEAD)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if aead.ID() != vector.AEAD {
+				t.Errorf(&quot;unexpected AEAD ID: got %04x, want %04x&quot;, aead.ID(), vector.AEAD)
+			}
+
+			kem, err := NewKEM(vector.KEM)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kem.ID() != vector.KEM {
+				t.Errorf(&quot;unexpected KEM ID: got %04x, want %04x&quot;, kem.ID(), vector.KEM)
+			}
+
+			pubKeyBytes := mustDecodeHex(t, vector.PkRm)
+			kemSender, err := kem.NewPublicKey(pubKeyBytes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kemSender.KEM() != kem {
+				t.Errorf(&quot;unexpected KEM from sender: got %04x, want %04x&quot;, kemSender.KEM().ID(), kem.ID())
+			}
+			if !bytes.Equal(kemSender.Bytes(), pubKeyBytes) {
+				t.Errorf(&quot;unexpected KEM bytes: got %x, want %x&quot;, kemSender.Bytes(), pubKeyBytes)
+			}
+
+			ikmE := mustDecodeHex(t, vector.IkmE)
+			setupDerandomizedEncap(t, ikmE, kemSender)
+
+			info := mustDecodeHex(t, vector.Info)
+			encap, sender, err := NewSender(kemSender, kdf, aead, info)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(encap) != kem.encSize() {
+				t.Errorf(&quot;unexpected encapsulated key size: got %d, want %d&quot;, len(encap), kem.encSize())
+			}
+
+			expectedEncap := mustDecodeHex(t, vector.Enc)
+			if !bytes.Equal(encap, expectedEncap) {
+				t.Errorf(&quot;unexpected encapsulated key, got: %x, want %x&quot;, encap, expectedEncap)
+			}
+
+			privKeyBytes := mustDecodeHex(t, vector.SkRm)
+			kemRecipient, err := kem.NewPrivateKey(privKeyBytes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kemRecipient.KEM() != kem {
+				t.Errorf(&quot;unexpected KEM from recipient: got %04x, want %04x&quot;, kemRecipient.KEM().ID(), kem.ID())
+			}
+			kemRecipientBytes, err := kemRecipient.Bytes()
+			if err != nil {
+				t.Fatal(err)
+			}
+			// X25519 serialized keys must be clamped, so the bytes might not match.
+			if !bytes.Equal(kemRecipientBytes, privKeyBytes) &amp;&amp; vector.KEM != DHKEM(ecdh.X25519()).ID() {
+				t.Errorf(&quot;unexpected KEM bytes: got %x, want %x&quot;, kemRecipientBytes, privKeyBytes)
+			}
+			if vector.KEM == DHKEM(ecdh.X25519()).ID() {
+				kem2, err := kem.NewPrivateKey(kemRecipientBytes)
+				if err != nil {
+					t.Fatal(err)
+				}
+				kemRecipientBytes2, err := kem2.Bytes()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !bytes.Equal(kemRecipientBytes2, kemRecipientBytes) {
+					t.Errorf(&quot;X25519 re-serialized key differs: got %x, want %x&quot;, kemRecipientBytes2, kemRecipientBytes)
+				}
+				if !bytes.Equal(kem2.PublicKey().Bytes(), pubKeyBytes) {
+					t.Errorf(&quot;X25519 re-derived public key differs: got %x, want %x&quot;, kem2.PublicKey().Bytes(), pubKeyBytes)
+				}
+			}
+			if !bytes.Equal(kemRecipient.PublicKey().Bytes(), pubKeyBytes) {
+				t.Errorf(&quot;unexpected KEM sender bytes: got %x, want %x&quot;, kemRecipient.PublicKey().Bytes(), pubKeyBytes)
+			}
+
+			ikm := mustDecodeHex(t, vector.IkmR)
+			derivRecipient, err := kem.DeriveKeyPair(ikm)
+			if err != nil {
+				t.Fatal(err)
+			}
+			derivRecipientBytes, err := derivRecipient.Bytes()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(derivRecipientBytes, privKeyBytes) &amp;&amp; vector.KEM != DHKEM(ecdh.X25519()).ID() {
+				t.Errorf(&quot;unexpected KEM bytes from seed: got %x, want %x&quot;, derivRecipientBytes, privKeyBytes)
+			}
+			if !bytes.Equal(derivRecipient.PublicKey().Bytes(), pubKeyBytes) {
+				t.Errorf(&quot;unexpected KEM sender bytes from seed: got %x, want %x&quot;, derivRecipient.PublicKey().Bytes(), pubKeyBytes)
+			}
+
+			recipient, err := NewRecipient(encap, kemRecipient, kdf, aead, info)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if aead != ExportOnly() &amp;&amp; len(vector.AccEncryptions) != 0 {
+				source, sink := sha3.NewSHAKE128(), sha3.NewSHAKE128()
+				for range 1000 {
+					aad, plaintext := drawRandomInput(t, source), drawRandomInput(t, source)
+					ciphertext, err := sender.Seal(aad, plaintext)
+					if err != nil {
+						t.Fatal(err)
+					}
+					sink.Write(ciphertext)
+					got, err := recipient.Open(aad, ciphertext)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !bytes.Equal(got, plaintext) {
+						t.Errorf(&quot;unexpected plaintext: got %x want %x&quot;, got, plaintext)
+					}
+				}
+				encryptions := make([]byte, 16)
+				sink.Read(encryptions)
+				expectedEncryptions := mustDecodeHex(t, vector.AccEncryptions)
+				if !bytes.Equal(encryptions, expectedEncryptions) {
+					t.Errorf(&quot;unexpected accumulated encryptions, got: %x, want %x&quot;, encryptions, expectedEncryptions)
+				}
+			} else if aead != ExportOnly() {
+				for _, enc := range vector.Encryptions {
+					aad := mustDecodeHex(t, enc.Aad)
+					plaintext := mustDecodeHex(t, enc.Pt)
+					expectedCiphertext := mustDecodeHex(t, enc.Ct)
+
+					ciphertext, err := sender.Seal(aad, plaintext)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !bytes.Equal(ciphertext, expectedCiphertext) {
+						t.Errorf(&quot;unexpected ciphertext, got: %x, want %x&quot;, ciphertext, expectedCiphertext)
+					}
+
+					got, err := recipient.Open(aad, ciphertext)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !bytes.Equal(got, plaintext) {
+						t.Errorf(&quot;unexpected plaintext: got %x want %x&quot;, got, plaintext)
+					}
+				}
+			} else {
+				if _, err := sender.Seal(nil, nil); err == nil {
+					t.Error(&quot;expected error from Seal with export-only AEAD&quot;)
+				}
+				if _, err := recipient.Open(nil, nil); err == nil {
+					t.Error(&quot;expected error from Open with export-only AEAD&quot;)
+				}
+			}
+
+			if len(vector.AccExports) != 0 {
+				source, sink := sha3.NewSHAKE128(), sha3.NewSHAKE128()
+				for l := range 1000 {
+					context := string(drawRandomInput(t, source))
+					value, err := sender.Export(context, l)
+					if err != nil {
+						t.Fatal(err)
+					}
+					sink.Write(value)
+					got, err := recipient.Export(context, l)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !bytes.Equal(got, value) {
+						t.Errorf(&quot;recipient: unexpected exported secret: got %x want %x&quot;, got, value)
+					}
+				}
+				exports := make([]byte, 16)
+				sink.Read(exports)
+				expectedExports := mustDecodeHex(t, vector.AccExports)
+				if !bytes.Equal(exports, expectedExports) {
+					t.Errorf(&quot;unexpected accumulated exports, got: %x, want %x&quot;, exports, expectedExports)
+				}
+			} else {
+				for _, exp := range vector.Exports {
+					context := string(mustDecodeHex(t, exp.Context))
+					expectedValue := mustDecodeHex(t, exp.Value)
+
+					value, err := sender.Export(context, exp.L)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !bytes.Equal(value, expectedValue) {
+						t.Errorf(&quot;unexpected exported value, got: %x, want %x&quot;, value, expectedValue)
+					}
+
+					got, err := recipient.Export(context, exp.L)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !bytes.Equal(got, value) {
+						t.Errorf(&quot;recipient: unexpected exported secret: got %x want %x&quot;, got, value)
+					}
+				}
+			}
+		})
+	}
+}
+
+func drawRandomInput(t *testing.T, r io.Reader) []byte {
+	t.Helper()
+	l := make([]byte, 1)
+	if _, err := r.Read(l); err != nil {
+		t.Fatal(err)
+	}
+	n := int(l[0])
+	b := make([]byte, n)
+	if _, err := r.Read(b); err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func setupDerandomizedEncap(t *testing.T, randBytes []byte, pk PublicKey) {
+	t.Cleanup(func() {
+		testingOnlyGenerateKey = nil
+		testingOnlyEncapsulate = nil
+	})
+	switch pk.KEM() {
+	case DHKEM(ecdh.P256()), DHKEM(ecdh.P384()), DHKEM(ecdh.P521()), DHKEM(ecdh.X25519()):
+		r, err := pk.KEM().DeriveKeyPair(randBytes)
+		if err != nil {
+			t.Fatal(err)
+		}
+		testingOnlyGenerateKey = func() *ecdh.PrivateKey {
+			return r.(*dhKEMPrivateKey).priv.(*ecdh.PrivateKey)
+		}
+	case mlkem768:
+		pq := pk.(*mlkemPublicKey).pq.(*mlkem.EncapsulationKey768)
+		testingOnlyEncapsulate = func() ([]byte, []byte) {
+			ss, ct, err := mlkemtest.Encapsulate768(pq, randBytes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return ss, ct
+		}
+	case mlkem1024:
+		pq := pk.(*mlkemPublicKey).pq.(*mlkem.EncapsulationKey1024)
+		testingOnlyEncapsulate = func() ([]byte, []byte) {
+			ss, ct, err := mlkemtest.Encapsulate1024(pq, randBytes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return ss, ct
+		}
+	case mlkem768X25519:
+		pqRand, tRand := randBytes[:32], randBytes[32:]
+		pq := pk.(*hybridPublicKey).pq.(*mlkem.EncapsulationKey768)
+		k, err := ecdh.X25519().NewPrivateKey(tRand)
+		if err != nil {
+			t.Fatal(err)
+		}
+		testingOnlyGenerateKey = func() *ecdh.PrivateKey {
+			return k
+		}
+		testingOnlyEncapsulate = func() ([]byte, []byte) {
+			ss, ct, err := mlkemtest.Encapsulate768(pq, pqRand)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return ss, ct
+		}
+	case mlkem768P256:
+		// The rest of randBytes are the following candidates for rejection
+		// sampling, but they are never reached.
+		pqRand, tRand := randBytes[:32], randBytes[32:64]
+		pq := pk.(*hybridPublicKey).pq.(*mlkem.EncapsulationKey768)
+		k, err := ecdh.P256().NewPrivateKey(tRand)
+		if err != nil {
+			t.Fatal(err)
+		}
+		testingOnlyGenerateKey = func() *ecdh.PrivateKey {
+			return k
+		}
+		testingOnlyEncapsulate = func() ([]byte, []byte) {
+			ss, ct, err := mlkemtest.Encapsulate768(pq, pqRand)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return ss, ct
+		}
+	case mlkem1024P384:
+		pqRand, tRand := randBytes[:32], randBytes[32:]
+		pq := pk.(*hybridPublicKey).pq.(*mlkem.EncapsulationKey1024)
+		k, err := ecdh.P384().NewPrivateKey(tRand)
+		if err != nil {
+			t.Fatal(err)
+		}
+		testingOnlyGenerateKey = func() *ecdh.PrivateKey {
+			return k
+		}
+		testingOnlyEncapsulate = func() ([]byte, []byte) {
+			ss, ct, err := mlkemtest.Encapsulate1024(pq, pqRand)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return ss, ct
+		}
+	default:
+		t.Fatalf(&quot;unsupported KEM %04x&quot;, pk.KEM().ID())
+	}
+}
+
+func TestSingletons(t *testing.T) {
+	if HKDFSHA256() != HKDFSHA256() {
+		t.Error(&quot;HKDFSHA256() != HKDFSHA256()&quot;)
+	}
+	if HKDFSHA384() != HKDFSHA384() {
+		t.Error(&quot;HKDFSHA384() != HKDFSHA384()&quot;)
+	}
+	if HKDFSHA512() != HKDFSHA512() {
+		t.Error(&quot;HKDFSHA512() != HKDFSHA512()&quot;)
+	}
+	if AES128GCM() != AES128GCM() {
+		t.Error(&quot;AES128GCM() != AES128GCM()&quot;)
+	}
+	if AES256GCM() != AES256GCM() {
+		t.Error(&quot;AES256GCM() != AES256GCM()&quot;)
+	}
+	if ChaCha20Poly1305() != ChaCha20Poly1305() {
+		t.Error(&quot;ChaCha20Poly1305() != ChaCha20Poly1305()&quot;)
+	}
+	if ExportOnly() != ExportOnly() {
+		t.Error(&quot;ExportOnly() != ExportOnly()&quot;)
+	}
+	if DHKEM(ecdh.P256()) != DHKEM(ecdh.P256()) {
+		t.Error(&quot;DHKEM(P-256) != DHKEM(P-256)&quot;)
+	}
+	if DHKEM(ecdh.P384()) != DHKEM(ecdh.P384()) {
+		t.Error(&quot;DHKEM(P-384) != DHKEM(P-384)&quot;)
+	}
+	if DHKEM(ecdh.P521()) != DHKEM(ecdh.P521()) {
+		t.Error(&quot;DHKEM(P-521) != DHKEM(P-521)&quot;)
+	}
+	if DHKEM(ecdh.X25519()) != DHKEM(ecdh.X25519()) {
+		t.Error(&quot;DHKEM(X25519) != DHKEM(X25519)&quot;)
+	}
+	if MLKEM768() != MLKEM768() {
+		t.Error(&quot;MLKEM768() != MLKEM768()&quot;)
+	}
+	if MLKEM1024() != MLKEM1024() {
+		t.Error(&quot;MLKEM1024() != MLKEM1024()&quot;)
+	}
+	if MLKEM768X25519() != MLKEM768X25519() {
+		t.Error(&quot;MLKEM768X25519() != MLKEM768X25519()&quot;)
+	}
+	if MLKEM768P256() != MLKEM768P256() {
+		t.Error(&quot;MLKEM768P256() != MLKEM768P256()&quot;)
+	}
+	if MLKEM1024P384() != MLKEM1024P384() {
+		t.Error(&quot;MLKEM1024P384() != MLKEM1024P384()&quot;)
+	}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

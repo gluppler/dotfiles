@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::timed_mutex::try_lock_for</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::timed_mutex::</span>try_lock_for</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Rep, <span class="kw1">class</span> Period <span class="sy1">&gt;</span><br>
+<span class="kw4">bool</span> try_lock_for<span class="br0">(</span> <span class="kw4">const</span> <a href="../../chrono/duration.html"><span class="kw997">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration</span></span></a><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> timeout_duration <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Tries to lock the mutex. Blocks until the specified duration <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_duration</span></span> has elapsed (timeout) or the lock is acquired (owns the mutex), whichever comes first. On successful lock acquisition returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, otherwise returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_duration</span></span> is less or equal <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_duration.<span class="me1">zero</span><span class="br0">(</span><span class="br0">)</span></span></span>, the function behaves like <span class="t-lc"><a href="try_lock.html" title="cpp/thread/timed mutex/try lock">try_lock()</a></span>.
+</p><p>This function may block for longer than <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_duration</span></span> due to scheduling or resource contention delays.
+</p><p>The standard recommends that a <span class="t-lc">std::steady_clock</span> is used to measure the duration. If an implementation uses a <span class="t-lc">std::system_clock</span> instead, the wait time may also be sensitive to clock adjustments.
+</p><p>As with <span class="t-lc"><a href="try_lock.html" title="cpp/thread/timed mutex/try lock">try_lock()</a></span>, this function is allowed to fail spuriously and return <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> even if the mutex was not locked by any other thread at some point during <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_duration</span></span>.
+</p><p>Prior <span class="t-lc"><a href="unlock.html" title="cpp/thread/timed mutex/unlock">unlock()</a></span> operation on the same mutex <i>synchronizes-with</i> (as defined in <span class="t-lc"><a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>) this operation if it returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p><p>If <code>try_lock_for</code> is called by a thread that already owns the mutex, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> timeout_duration
+</td>
+<td> -
+</td>
+<td> minimum duration to block for
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the lock was acquired successfully, otherwise <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any exception thrown by <span class="t-c"><span class="mw-geshi cpp source-cpp">timeout_duration</span></span> (durations provided by the standard library never throw).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;mutex&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono_literals</span><span class="sy4">;</span>
+
+<a href="../mutex.html"><span class="kw2175">std::<span class="me2">mutex</span></span></a> cout_mutex<span class="sy4">;</span> <span class="co1">// control access to std::cout</span>
+<a href="../timed_mutex.html"><span class="kw2177">std::<span class="me2">timed_mutex</span></span></a> mutex<span class="sy4">;</span>
+
+<span class="kw4">void</span> job<span class="br0">(</span><span class="kw4">int</span> id<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/basic_ostringstream.html"><span class="kw1753">std::<span class="me2">ostringstream</span></span></a> stream<span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> <span class="nu0">3</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>mutex.<span class="me1">try_lock_for</span><span class="br0">(</span>100ms<span class="br0">)</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            stream <span class="sy1">&lt;&lt;</span> <span class="st0">"success "</span><span class="sy4">;</span>
+            <a href="../sleep_for.html"><span class="kw2170">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>100ms<span class="br0">)</span><span class="sy4">;</span>
+            mutex.<span class="me1">unlock</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">else</span>
+            stream <span class="sy1">&lt;&lt;</span> <span class="st0">"failed "</span><span class="sy4">;</span>
+
+        <a href="../sleep_for.html"><span class="kw2170">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>100ms<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../lock_guard.html"><span class="kw2187">std::<span class="me2">lock_guard</span></span></a><span class="sy1">&lt;</span><a href="../mutex.html"><span class="kw2175">std::<span class="me2">mutex</span></span></a><span class="sy1">&gt;</span> lock<span class="br0">{</span>cout_mutex<span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'['</span> <span class="sy1">&lt;&lt;</span> id <span class="sy1">&lt;&lt;</span> <span class="st0">"] "</span> <span class="sy1">&lt;&lt;</span> stream.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><a href="../thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a><span class="sy1">&gt;</span> threads<span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> <span class="nu0">4</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        threads.<span class="me1">emplace_back</span><span class="br0">(</span>job, i<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;</span> th <span class="sy4">:</span> threads<span class="br0">)</span>
+        th.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">[0] failed failed failed
+[3] failed failed success
+[2] failed success failed
+[1] success failed success</pre></div></div>
+</div>
+<h3> <span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2093</a>
+</td>
+<td>C++11
+</td>
+<td><code>try_lock_for</code> threw nothing
+</td>
+<td>throws timeout-related exceptions
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="lock.html" title="cpp/thread/timed mutex/lock"> <span class="t-lines"><span>lock</span></span></a></div></div>
+</td>
+<td>  locks the mutex, blocks if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="try_lock.html" title="cpp/thread/timed mutex/try lock"> <span class="t-lines"><span>try_lock</span></span></a></div></div>
+</td>
+<td>  tries to lock the mutex, returns if the mutex is not available <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="try_lock_until.html" title="cpp/thread/timed mutex/try lock until"> <span class="t-lines"><span>try_lock_until</span></span></a></div></div>
+</td>
+<td>  tries to lock the mutex, returns if the mutex has been<br>unavailable until specified time point has been reached <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unlock.html" title="cpp/thread/timed mutex/unlock"> <span class="t-lines"><span>unlock</span></span></a></div></div>
+</td>
+<td>  unlocks the mutex <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2093</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/timed_mutex/try_lock_for&amp;oldid=51452</code></footer>
+</main>
+</body>
+</html>

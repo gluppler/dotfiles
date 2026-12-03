@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::inout_ptr_t&lt;Smart,Pointer,Args...&gt;::~inout_ptr_t</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::inout_ptr_t&lt;Smart,Pointer,Args...&gt;::</span>~inout_ptr_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp">~inout_ptr_t<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Resets the adapted <code>Smart</code> object by the value of modified <code>Pointer</code> object (or the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span> object if <span class="t-c"><span class="mw-geshi cpp source-cpp">operator <span class="kw4">void</span><span class="sy2">**</span><span class="br0">(</span><span class="br0">)</span></span></span> has been called) and the captured arguments. <span class="t-c"><span class="mw-geshi cpp source-cpp">release<span class="br0">(</span><span class="br0">)</span></span></span> may be called on the adapted <code>Smart</code> object if it is not called by the constructor.
+</p><p>Let
+</p>
+<ul><li> <code>s</code> denotes the adapted <code>Smart</code> object,
+</li><li> <code>args...</code> denotes the captured arguments,
+</li><li> <code>p</code> denotes the value of stored <code>Pointer</code>, or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>Pointer<span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>operator <span class="kw4">void</span><span class="sy2">**</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">operator <span class="kw4">void</span><span class="sy2">**</span></span></span> has been called,
+</li><li> <code>SP</code> be
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">Smart<span class="sy4">::</span><span class="me2">pointer</span></span></span>, if it is valid and denotes a type, otherwise,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">Smart<span class="sy4">::</span><span class="me2">element_type</span><span class="sy2">*</span></span></span>, if <span class="t-c"><span class="mw-geshi cpp source-cpp">Smart<span class="sy4">::</span><span class="me2">element_type</span></span></span> is valid and denotes a type, otherwise,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../pointer_traits.html"><span class="kw760">std::<span class="me2">pointer_traits</span></span></a><span class="sy1">&lt;</span>Smart<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">element_type</span><span class="sy2">*</span></span></span>, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../pointer_traits.html"><span class="kw760">std::<span class="me2">pointer_traits</span></span></a><span class="sy1">&lt;</span>Smart<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">element_type</span></span></span> is valid and denotes a type, otherwise,
+</li><li> <code>Pointer</code>,
+</li></ul>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*do-release*/</span></span></span> denotes <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">release</span><span class="br0">(</span><span class="br0">)</span></span></span> if the <a href="inout_ptr_t.html" title="cpp/memory/inout ptr t/inout ptr t">constructor</a> does not call <span class="t-c"><span class="mw-geshi cpp source-cpp">release<span class="br0">(</span><span class="br0">)</span></span></span>, empty otherwise.
+</li></ul>
+<p>If <code>Smart</code> is a pointer type, the destructor performs
+</p>
+<dl><dd><span class="t-c"><span class="mw-geshi cpp source-cpp">s <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span>Smart<span class="sy1">&gt;</span><span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span></span></span>, and the program is ill-formed if <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>Args<span class="br0">)</span> <span class="sy1">&gt;</span> <span class="nu0">0</span></span></span>;
+</dd></dl>
+<p>otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">s.<span class="me1">reset</span><span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span>SP<span class="sy1">&gt;</span><span class="br0">(</span>p<span class="br0">)</span>, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span></span></span> is well-formed, the destructor performs
+</p>
+<dl><dd><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*do-release*/</span><span class="sy4">;</span> <span class="kw1">if</span> <span class="br0">(</span>p<span class="br0">)</span> <span class="br0">{</span> s.<span class="me1">reset</span><span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span>SP<span class="sy1">&gt;</span><span class="br0">(</span>p<span class="br0">)</span>, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span></span></span>;
+</dd></dl>
+<p>otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>Smart, SP, Args...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, the destructor performs
+</p>
+<dl><dd><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*do-release*/</span><span class="sy4">;</span> <span class="kw1">if</span> <span class="br0">(</span>p<span class="br0">)</span> <span class="br0">{</span> s <span class="sy1">=</span> Smart<span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span>SP<span class="sy1">&gt;</span><span class="br0">(</span>p<span class="br0">)</span>, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span></span></span>;
+</dd></dl>
+<p>otherwise, the program is ill-formed.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The implementation may allocate the storage for the data structure needed for <code>Smart</code> (e.g. a control block) on construction, in order to leave non-throwing works to the destructor.
+</p><p>Arguments captured by value are destroyed after resetting.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3897</a>
+</td>
+<td>C++23
+</td>
+<td>the destructor did not update a raw pointer to the null value
+</td>
+<td>it does
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3897</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/inout_ptr_t/%7Einout_ptr_t&amp;oldid=162838</code></footer>
+</main>
+</body>
+</html>

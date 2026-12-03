@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::owner_less</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>owner_less</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(1)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11 t-until-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> owner_less<span class="sy4">;</span> <span class="coMULTI">/* undefined */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-until-cxx17">(until C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">=</span> <span class="kw4">void</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> owner_less<span class="sy4">;</span> <span class="coMULTI">/* undefined */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> owner_less<span class="sy1">&lt;</span><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> owner_less<span class="sy1">&lt;</span><a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;&gt;</span><br>
+<span class="kw1">struct</span> owner_less<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>This function object provides owner-based (as opposed to value-based) mixed-type ordering of both <span class="t-lc"><a href="weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span> and <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span>. The order is such that two smart pointers compare equivalent only if they are both empty or if they share ownership, even if the values of the raw pointers obtained by <code>get()</code> are different (e.g. because they point at different subobjects within the same object).
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Owner-based mixed-type ordering is not provided for types other than <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> and <span class="t-lc"><a href="weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> The owner-based mixed-type ordering of <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span>.</div>
+<div class="t-li1"><span class="t-li"></span> It is the preferred comparison predicate when building associative containers with <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> as keys, that is, <span class="mw-geshi cpp source-cpp"><a href="../container/map.html"><span class="kw1288">std::<span class="me2">map</span></span></a><span class="sy1">&lt;</span><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>, U, std<span class="sy4">::</span><span class="me2">owner_less</span><span class="sy1">&lt;</span><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;&gt;</span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> The owner-based mixed-type ordering of <span class="t-lc"><a href="weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span>.</div>
+<div class="t-li1"><span class="t-li"></span> It is the preferred comparison predicate when building associative containers with <span class="t-lc"><a href="weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span> as keys, that is, <span class="mw-geshi cpp source-cpp"><a href="../container/map.html"><span class="kw1288">std::<span class="me2">map</span></span></a><span class="sy1">&lt;</span><a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>, U, std<span class="sy4">::</span><span class="me2">owner_less</span><span class="sy1">&lt;</span><a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;&gt;</span></span>.</div>
+<div class="t-li1"><span class="t-li">4)</span> The <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> specialization deduces the parameter types from the arguments.</div>
+<p>The default <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;</span></span> is not defined for weak pointers, and may wrongly consider two shared pointers for the same object non-equivalent (see <a href="shared_ptr/owner_before.html" title="cpp/memory/shared ptr/owner before"><tt>std::shared_ptr::owner_before</tt></a>).
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<h3> <span class="mw-headline" id="Specializations">Specializations</span></h3>
+<p>The standard library provides a specialization of <code>std::owner_less</code> when <code>T</code> is not specified. In this case, the parameter types are deduced from the arguments (each of which must still be either a <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> or a <span class="t-lc"><a href="weak_ptr.html" title="cpp/memory/weak ptr">std::weak_ptr</a></span>).
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="owner_less_void.html" title="cpp/memory/owner less void"> <span class="t-lines"><span>owner_less<span class="t-dsc-small">&lt;void&gt;</span></span></span></a></div></div>
+</td>
+<td>   function object providing mixed-type owner-based ordering of shared and weak pointers, regardless of the type of the pointee <br> <span class="t-mark">(class template specialization)</span> </td></tr>
+</table>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<p><br>
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<h3> <span class="mw-headline" id="Nested_types">Nested types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Nested type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>result_type</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span>
+</td>
+<td> <span class="t-v">(2,3)</span> <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>first_argument_type</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span>
+</td>
+<td> <span class="t-v">(2)</span> <span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span><br><span class="t-v">(3)</span> <span class="mw-geshi cpp source-cpp"><a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>second_argument_type</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span>
+</td>
+<td> <span class="t-v">(2)</span> <span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span><br><span class="t-v">(3)</span> <span class="mw-geshi cpp source-cpp"><a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span>
+</td></tr>
+
+</table>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><strong class="selflink"> <span class="t-lines"><span>operator()</span></span></strong></div></div>
+</td>
+<td>  compares its arguments using owner-based semantics <br> <span class="t-mark">(function)</span>
+</td></tr>
+
+</table>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::owner_less::operator.28.29"><span style="font-size:0.7em; line-height:130%">std::owner_less::</span>operator()</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl-h">
+<td> <div>member only of specialization <span class="t-v">(2)</span></div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> <span class="kw4">const</span> <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lhs, <br>
+                 <span class="kw4">const</span> <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>member only of specialization <span class="t-v">(3)</span></div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> <span class="kw4">const</span> <a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lhs, <br>
+                 <span class="kw4">const</span> <a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>member of both template specializations</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> <span class="kw4">const</span> <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lhs, <br>
+                 <span class="kw4">const</span> <a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span> <span class="kw4">const</span> <a href="weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> lhs, <br>
+                 <span class="kw4">const</span> <a href="shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> rhs <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Compares <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> using owner-based semantics. Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs.<span class="me1">owner_before</span><span class="br0">(</span>rhs<span class="br0">)</span></span></span>.
+</p><p>The ordering is strict weak ordering relation.
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> are equivalent only if they are both empty or share ownership.
+</p>
+<h3> <span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> lhs, rhs
+</td>
+<td> -
+</td>
+<td> shared-ownership pointers to compare
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> is <i>less than</i> <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> as determined by the owner-based ordering, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2873</a>
+</td>
+<td>C++11
+</td>
+<td><span class="mw-geshi cpp source-cpp">operator<span class="br0">(</span><span class="br0">)</span></span> was not required to be noexcept
+</td>
+<td>required to be noexcept
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="shared_ptr/owner_before.html" title="cpp/memory/shared ptr/owner before"> <span class="t-lines"><span>owner_before</span></span></a></div></div>
+</td>
+<td>  provides owner-based ordering of shared pointers <br> <span class="t-mark">(public member function of <code>std::shared_ptr&lt;T&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="weak_ptr/owner_before.html" title="cpp/memory/weak ptr/owner before"> <span class="t-lines"><span>owner_before</span></span></a></div></div>
+</td>
+<td>  provides owner-based ordering of weak pointers <br> <span class="t-mark">(public member function of <code>std::weak_ptr&lt;T&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2873</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/owner_less&amp;oldid=164269</code></footer>
+</main>
+</body>
+</html>

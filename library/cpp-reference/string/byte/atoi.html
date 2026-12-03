@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::atoi, std::atol, std::atoll</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>atoi, <span style="font-size:0.7em; line-height:130%">std::</span>atol, <span style="font-size:0.7em; line-height:130%">std::</span>atoll</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span>       atoi<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">long</span>      atol<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">long</span> atoll<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Interprets an integer value in a byte string pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>. The implied radix is always 10.
+</p><p>Discards any whitespace characters until the first non-whitespace character is found, then takes as many characters as possible to form a valid integer number representation and converts them to an integer value. The valid integer value consists of the following parts:
+</p>
+<ul><li> <span class="t-mark">(optional)</span> plus or minus sign
+</li><li> numeric digits
+</li></ul>
+<p>If the value of the result cannot be represented, i.e. the converted value falls out of range of the corresponding return type, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated byte string to be interpreted
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Integer value corresponding to the contents of <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> on success.
+</p><p>If no conversion can be performed, <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> is returned.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+T atoi_impl<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">while</span> <span class="br0">(</span><a href="isspace.html"><span class="kw3610">std::<span class="me2">isspace</span></span></a><span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>str<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+        <span class="sy2">++</span>str<span class="sy4">;</span>
+
+    <span class="kw4">bool</span> negative <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy2">*</span>str <span class="sy1">==</span> <span class="st0">'+'</span><span class="br0">)</span>
+        <span class="sy2">++</span>str<span class="sy4">;</span>
+    <span class="kw1">else</span> <span class="kw1">if</span> <span class="br0">(</span><span class="sy2">*</span>str <span class="sy1">==</span> <span class="st0">'-'</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="sy2">++</span>str<span class="sy4">;</span>
+        negative <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    T result <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> <a href="isdigit.html"><span class="kw3605">std::<span class="me2">isdigit</span></span></a><span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>str<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>str<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">int</span> digit <span class="sy1">=</span> <span class="sy2">*</span>str <span class="sy2">-</span> <span class="st0">'0'</span><span class="sy4">;</span>
+        result <span class="sy2">*</span><span class="sy1">=</span> <span class="nu0">10</span><span class="sy4">;</span>
+        result <span class="sy2">-</span><span class="sy1">=</span> digit<span class="sy4">;</span> <span class="co1">// calculate in negatives to support INT_MIN, LONG_MIN,..</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">return</span> negative <span class="sy4">?</span> result <span class="sy4">:</span> <span class="sy2">-</span>result<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> atoi<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> atoi_impl<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span>str<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">long</span> atol<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> atoi_impl<span class="sy1">&lt;</span><span class="kw4">long</span><span class="sy1">&gt;</span><span class="br0">(</span>str<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">long</span> <span class="kw4">long</span> atoll<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> atoi_impl<span class="sy1">&lt;</span><span class="kw4">long</span> <span class="kw4">long</span><span class="sy1">&gt;</span><span class="br0">(</span>str<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<p>Actual C++ library implementations fall back to C library implementations of <code>atoi</code>, <code>atoil</code>, and <code>atoll</code>, which either implement it directly (as in <a rel="nofollow" class="external text" href="#source-1">MUSL libc</a>) or delegate to <span class="t-lc"><a href="strtol.html" title="cpp/string/byte/strtol">strtol</a></span>/<span class="t-lc"><a href="strtol.html" title="cpp/string/byte/strtol">strtoll</a></span> (as in <a rel="nofollow" class="external text" href="#source-2">GNU libc</a>).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> data <span class="sy1">=</span>
+    <span class="br0">{</span>
+        <span class="st0">"42"</span>,
+        <span class="st0">"0x2A"</span>, <span class="co1">// treated as "0" and junk "x2A", not as hexadecimal</span>
+        <span class="st0">"3.14159"</span>,
+        <span class="st0">"31337 with words"</span>,
+        <span class="st0">"words and 2"</span>,
+        <span class="st0">"-012345"</span>,
+        <span class="st0">"10000000000"</span> <span class="co1">// note: out of int32_t range</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s <span class="sy4">:</span> data<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">const</span> <span class="kw4">int</span> i<span class="br0">{</span>std<span class="sy4">::</span><span class="me2">atoi</span><span class="br0">(</span>s<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+        <a href="../../io/cout.html"><span class="kw1772">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"std::atoi('"</span> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">"') is "</span> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">long</span> <span class="kw4">long</span> ll<span class="br0">{</span>std<span class="sy4">::</span><span class="me2">atoll</span><span class="br0">(</span>s<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> ll<span class="br0">)</span>
+            <a href="../../io/cout.html"><span class="kw1772">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"std::atoll('"</span> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">"') is "</span> <span class="sy1">&lt;&lt;</span> ll <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">std::atoi('42') is 42
+std::atoi('0x2A') is 0
+std::atoi('3.14159') is 3
+std::atoi('31337 with words') is 31337
+std::atoi('words and 2') is 0
+std::atoi('-012345') is -12345
+std::atoi('10000000000') is 1410065408
+std::atoll('10000000000') is 10000000000</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/stol.html" title="cpp/string/basic string/stol"> <span class="t-lines"><span>stoi</span><span>stol</span><span>stoll</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a string to a signed integer <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string/stoul.html" title="cpp/string/basic string/stoul"> <span class="t-lines"><span>stoul</span><span>stoull</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a string to an unsigned integer <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strtol.html" title="cpp/string/byte/strtol"> <span class="t-lines"><span>strtol</span><span>strtoll</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a byte string to an integer value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strtoul.html" title="cpp/string/byte/strtoul"> <span class="t-lines"><span>strtoul</span><span>strtoull</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a byte string to an unsigned integer value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strtoimax.html" title="cpp/string/byte/strtoimax"> <span class="t-lines"><span>strtoimax</span><span>strtoumax</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a byte string to <span class="t-lc"><a href="../../types/integer.html" title="cpp/types/integer">std::intmax_t</a></span> or <span class="t-lc"><a href="../../types/integer.html" title="cpp/types/integer">std::uintmax_t</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../utility/from_chars.html" title="cpp/utility/from chars"> <span class="t-lines"><span>from_chars</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  converts a character sequence to an integer or floating-point value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/byte/atoi.html" title="c/string/byte/atoi">C documentation</a></span> for <span class="t-dsc-see-tt"><span>atoi</span>, <span>atol</span>, <span>atoll</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/bminor/musl/blob/master/src/stdlib/atoi.c</code></li><li id="source-2"><code>https://github.com/bminor/glibc/blob/master/stdlib/atoi.c</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/byte/atoi&amp;oldid=152810</code></footer>
+</main>
+</body>
+</html>

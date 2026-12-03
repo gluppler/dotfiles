@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/scanner · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/scanner · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package scanner_test
+
+import (
+	&quot;fmt&quot;
+	&quot;go/scanner&quot;
+	&quot;go/token&quot;
+)
+
+func ExampleScanner_Scan() {
+	// src is the input that we want to tokenize.
+	src := []byte(&quot;cos(x) + 1i*sin(x) // Euler&quot;)
+
+	// Initialize the scanner.
+	var s scanner.Scanner
+	fset := token.NewFileSet()                      // positions are relative to fset
+	file := fset.AddFile(&quot;&quot;, fset.Base(), len(src)) // register input &quot;file&quot;
+	s.Init(file, src, nil /* no error handler */, scanner.ScanComments)
+
+	// Repeated calls to Scan yield the token sequence found in the input.
+	for {
+		pos, tok, lit := s.Scan()
+		if tok == token.EOF {
+			break
+		}
+		fmt.Printf(&quot;%s\t%s\t%q\n&quot;, fset.Position(pos), tok, lit)
+	}
+
+	// output:
+	// 1:1	IDENT	&quot;cos&quot;
+	// 1:4	(	&quot;&quot;
+	// 1:5	IDENT	&quot;x&quot;
+	// 1:6	)	&quot;&quot;
+	// 1:8	+	&quot;&quot;
+	// 1:10	IMAG	&quot;1i&quot;
+	// 1:12	*	&quot;&quot;
+	// 1:13	IDENT	&quot;sin&quot;
+	// 1:16	(	&quot;&quot;
+	// 1:17	IDENT	&quot;x&quot;
+	// 1:18	)	&quot;&quot;
+	// 1:20	COMMENT	&quot;// Euler&quot;
+	// 1:28	;	&quot;\n&quot;
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

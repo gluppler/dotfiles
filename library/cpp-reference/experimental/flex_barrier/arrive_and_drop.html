@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::flex_barrier::arrive_and_drop</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::flex_barrier::</span>arrive_and_drop</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-concurrency">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> arrive_and_drop<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-concurrency-ts t-mark-ts">(concurrency TS)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Arrive at the <code>flex_barrier</code>'s synchronization point and remove the current thread from the set of participating threads. It is unspecified whether this function blocks until the completion phase has ended. If the function blocks, the calling thread may be chosen to execute the completion phase.
+</p><p>The behavior is undefined if the calling thread is not in the set of participating threads of this <code>flex_barrier</code>.
+</p><p>Calls to <code>arrive_and_drop</code> synchronizes with the start of the completion phase of the <code>flex_barrier</code>. If the call blocks, then the completion of the completion phase synchronizes with the return from the call.
+</p><p>Calls to <code>arrive_and_drop</code> and <code>arrive_and_wait</code> never introduce data races with themselves or each other.
+</p>
+<h3><span class="mw-headline" id="Exceptions"> Exceptions </span></h3>
+<p>Throws nothing.
+</p>
+<h3><span class="mw-headline" id="Notes"> Notes </span></h3>
+<p>The completion phase will be executed even if every participating thread calls <code>arrive_and_drop</code>.
+</p><p>After a thread calls <code>arrive_and_drop</code> on a <code>flex_barrier</code>, it cannot call any member function on that barrier except for the destructor, even if the function object invoked by the completion phase returns a positive value.
+</p>
+<h3><span class="mw-headline" id="See_also"> See also </span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="arrive_and_wait.html" title="cpp/experimental/flex barrier/arrive and wait"> <span class="t-lines"><span>arrive_and_wait</span></span></a></div></div>
+</td>
+<td>  arrive at the synchronization point and block <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/flex_barrier/arrive_and_drop&amp;oldid=98605</code></footer>
+</main>
+</body>
+</html>

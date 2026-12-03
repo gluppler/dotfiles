@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::absolute</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>absolute</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp">path absolute<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp">path absolute<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p, <a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns a path referencing the same file system location as <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>, for which <a href="path/is_absrel.html" title="cpp/filesystem/path/is absrel"><tt>filesystem::path::is_absolute()</tt></a> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+<div class="t-li1"><span class="t-li">2)</span> This non-throwing overload returns default-constructed path if an error occurs.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> path to convert to absolute form
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Returns an absolute (although not necessarily canonical) pathname referencing the same file as <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws <span class="t-lc"><a href="filesystem_error.html" title="cpp/filesystem/filesystem error">std::filesystem::filesystem_error</a></span> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> as the first path argument and the OS error code as the error code argument.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Implementations are encouraged to not consider <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> not existing to be an error.
+</p><p>For POSIX-based operating systems, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">absolute</span><span class="br0">(</span>p<span class="br0">)</span></span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="current_path.html"><span class="kw2291">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">current_path</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> p</span></span> except for when <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is the empty path.
+</p><p>For Windows, <code>std::filesystem::absolute</code> may be implemented as a call to <a rel="nofollow" class="external text" href="#source-1"><code>GetFullPathNameW</code></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a> p <span class="sy1">=</span> <span class="st0">"foo.c"</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Current path is "</span> <span class="sy1">&lt;&lt;</span> <a href="current_path.html"><span class="kw2291">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">current_path</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Absolute path for "</span> <span class="sy1">&lt;&lt;</span> p <span class="sy1">&lt;&lt;</span> <span class="st0">" is "</span> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">absolute</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Current path is "/tmp/1666297965.0051296"
+Absolute path for "foo.c" is "/tmp/1666297965.0051296/foo.c"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="canonical.html" title="cpp/filesystem/canonical"> <span class="t-lines"><span>canonical</span><span>weakly_canonical</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  composes a canonical path <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="relative.html" title="cpp/filesystem/relative"> <span class="t-lines"><span>relative</span><span>proximate</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  composes a relative path <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getfullpathnamew</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/absolute&amp;oldid=157936</code></footer>
+</main>
+</body>
+</html>

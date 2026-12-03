@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>ATOMIC_FLAG_INIT</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>ATOMIC_FLAG_INIT</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/atomic.html" title="cpp/header/atomic">&lt;atomic&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="co2">#define ATOMIC_FLAG_INIT /* implementation-defined */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Defines the initializer which can be used to initialize <span class="t-lc"><a href="atomic_flag.html" title="cpp/atomic/atomic flag">std::atomic_flag</a></span> to clear (false) state in the form <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="atomic_flag.html"><span class="kw2109">std::<span class="me2">atomic_flag</span></span></a> v <span class="sy1">=</span> ATOMIC_FLAG_INIT<span class="sy4">;</span></span></span>. It is unspecified if it can be used with other initialization contexts.
+</p><p>If the flag has is a <a href="../language/objects.html#Subobjects" title="cpp/language/object">complete object</a> with <a href="../language/storage_duration.html#Static_storage_duration" title="cpp/language/storage duration">static storage duration</a>, this <a href="../language/initialization.html#Static_initialization" title="cpp/language/initialization">initialization is static</a>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>This is the only way to initialize <span class="t-lc"><a href="atomic_flag.html" title="cpp/atomic/atomic flag">std::atomic_flag</a></span> to a definite value: the value held after any other initialization is unspecified.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>This macro is no longer needed since default constructor of <span class="t-lc"><a href="atomic_flag.html" title="cpp/atomic/atomic flag">std::atomic_flag</a></span> initializes it to clear state. It is kept for the compatibility with C.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;atomic&gt;</span>
+
+<a href="atomic_flag.html"><span class="kw2109">std::<span class="me2">atomic_flag</span></span></a> static_flag <span class="sy1">=</span> ATOMIC_FLAG_INIT<span class="sy4">;</span> <span class="co1">// static initialization,</span>
+<span class="co1">// guaranteed to be available during dynamic initialization of static objects.</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="atomic_flag.html"><span class="kw2109">std::<span class="me2">atomic_flag</span></span></a> automatic_flag <span class="sy1">=</span> ATOMIC_FLAG_INIT<span class="sy4">;</span> <span class="co1">// guaranteed to work</span>
+<span class="co1">//    std::atomic_flag another_flag(ATOMIC_FLAG_INIT); // unspecified</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2159</a>
+</td>
+<td>C++11
+</td>
+<td>it was unclear whether <code>ATOMIC_FLAG_INIT</code><br>can be used with other initialization contexts
+</td>
+<td>other usages are<br>not guaranteed
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3659</a>
+</td>
+<td>C++20
+</td>
+<td><code>ATOMIC_FLAG_INIT</code> was deprecated, but needed in C on some platforms
+</td>
+<td>it is undeprecated
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="atomic_flag.html" title="cpp/atomic/atomic flag"> <span class="t-lines"><span>atomic_flag</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  the lock-free boolean atomic type <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/atomic/ATOMIC_FLAG_INIT.html" title="c/atomic/ATOMIC FLAG INIT">C documentation</a></span> for <span class="t-dsc-see-tt"><span>ATOMIC_FLAG_INIT</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2159</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3659</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/atomic/ATOMIC_FLAG_INIT&amp;oldid=177107</code></footer>
+</main>
+</body>
+</html>

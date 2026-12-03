@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::legendre, std::legendref, std::legendrel</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>legendre, <span style="font-size:0.7em; line-height:130%">std::</span>legendref, <span style="font-size:0.7em; line-height:130%">std::</span>legendrel</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">double</span>      legendre<span class="br0">(</span> <span class="kw4">unsigned</span> <span class="kw4">int</span> n, <span class="kw4">double</span> x <span class="br0">)</span><span class="sy4">;</span><br>
+<p><span class="kw4">double</span>      legendre<span class="br0">(</span> <span class="kw4">unsigned</span> <span class="kw4">int</span> n, <span class="kw4">float</span> x <span class="br0">)</span><span class="sy4">;</span><br>
+<span class="kw4">double</span>      legendre<span class="br0">(</span> <span class="kw4">unsigned</span> <span class="kw4">int</span> n, <span class="kw4">long</span> <span class="kw4">double</span> x <span class="br0">)</span><span class="sy4">;</span><br>
+<span class="kw4">float</span>       legendref<span class="br0">(</span> <span class="kw4">unsigned</span> <span class="kw4">int</span> n, <span class="kw4">float</span> x <span class="br0">)</span><span class="sy4">;</span><br>
+</p>
+<span class="kw4">long</span> <span class="kw4">double</span> legendrel<span class="br0">(</span> <span class="kw4">unsigned</span> <span class="kw4">int</span> n, <span class="kw4">long</span> <span class="kw4">double</span> x <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">double</span>      legendre<span class="br0">(</span> <span class="kw4">unsigned</span> <span class="kw4">int</span> n, IntegralType x <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Computes the unassociated <a href="#source-1" class="extiw" title="enwiki:Legendre polynomials">Legendre polynomials</a> of the degree <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> and argument <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> A set of overloads or a function template accepting an argument of any <a href="../../types/is_integral.html" title="cpp/types/is integral">integral type</a>. Equivalent to <span class="t-v">(1)</span> after casting the argument to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">double</span></span></span>.</div>
+<p>As all special functions, <code>legendre</code> is only guaranteed to be available in <code>&lt;cmath&gt;</code> if <code>__STDCPP_MATH_SPEC_FUNCS__</code> is defined by the implementation to a value at least 201003L and if the user defines <code>__STDCPP_WANT_MATH_SPEC_FUNCS__</code> before including any standard library headers.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> the degree of the polynomial
+</td></tr>
+<tr class="t-par">
+<td> x
+</td>
+<td> -
+</td>
+<td> the argument, a value of a floating-point or integral type
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+If no errors occur, value of the order-<code>n</code> unassociated Legendre polynomial of <code>x</code>, that is <span class="texhtml" style="white-space: nowrap;"><span class="t-mfrac"><table><tr><td>1</td></tr><tr><td>2<span class="t-su">n<br></span>n!</td></tr></table></span><span class="t-mfrac"><table><tr><td>d<span class="t-su">n<br></span></td></tr><tr><td>dx<span class="t-su">n<br></span></td></tr></table></span>(x<span class="t-su">2<br></span> - 1)<span class="t-su">n<br></span></span>, is returned.
+<h3><span class="mw-headline" id="Error_handling">Error handling</span></h3>
+<p>Errors may be reported as specified in <span class="t-lc"><a href="../../numeric/math/math_errhandling.html" title="cpp/numeric/math/math errhandling">math_errhandling</a></span>.
+</p>
+<ul><li> If the argument is NaN, NaN is returned and domain error is not reported.
+</li><li> The function is not required to be defined for <span class="texhtml" style="white-space: nowrap;">|x| &gt; 1</span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> is greater or equal than 128, the behavior is implementation-defined.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Implementations that do not support TR 29124 but support TR 19768, provide this function in the header <code>tr1/cmath</code> and namespace <code>std::tr1</code>.
+</p><p>An implementation of this function is also <a rel="nofollow" class="external text" href="#source-2">available in boost.math</a>.
+</p><p>The first few Legendre polynomials are:
+</p>
+<ul><li> legendre(0, x) = <span class="texhtml" style="white-space: nowrap;">1</span>.
+</li><li> legendre(1, x) = <span class="texhtml" style="white-space: nowrap;">x</span>.
+</li><li> legendre(2, x) = <span class="texhtml" style="white-space: nowrap;"><span class="t-mfrac"><table><tr><td>1</td></tr><tr><td>2</td></tr></table></span>(3x<span class="t-su">2<br></span> - 1)</span>.
+</li><li> legendre(3, x) = <span class="texhtml" style="white-space: nowrap;"><span class="t-mfrac"><table><tr><td>1</td></tr><tr><td>2</td></tr></table></span>(5x<span class="t-su">3<br></span> - 3x)</span>.
+</li><li> legendre(4, x) = <span class="texhtml" style="white-space: nowrap;"><span class="t-mfrac"><table><tr><td>1</td></tr><tr><td>8</td></tr></table></span>(35x<span class="t-su">4<br></span> - 30x<span class="t-su">2<br></span> + 3)</span>.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>(works as shown with gcc 6.0)</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#define __STDCPP_WANT_MATH_SPEC_FUNCS__ 1</span>
+<span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">double</span> P3<span class="br0">(</span><span class="kw4">double</span> x<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <span class="nu16">0.5</span> <span class="sy2">*</span> <span class="br0">(</span><span class="nu0">5</span> <span class="sy2">*</span> <a href="../../numeric/math/pow.html"><span class="kw1340">std::<span class="me2">pow</span></span></a><span class="br0">(</span>x, <span class="nu0">3</span><span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">3</span> <span class="sy2">*</span> x<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">double</span> P4<span class="br0">(</span><span class="kw4">double</span> x<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <span class="nu16">0.125</span> <span class="sy2">*</span> <span class="br0">(</span><span class="nu0">35</span> <span class="sy2">*</span> <a href="../../numeric/math/pow.html"><span class="kw1340">std::<span class="me2">pow</span></span></a><span class="br0">(</span>x, <span class="nu0">4</span><span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">30</span> <span class="sy2">*</span> x <span class="sy2">*</span> x <span class="sy2">+</span> <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// spot-checks</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../numeric/special_functions/legendre.html"><span class="kw1440">std::<span class="me2">legendre</span></span></a><span class="br0">(</span><span class="nu0">3</span>, <span class="nu16">0.25</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'='</span> <span class="sy1">&lt;&lt;</span> P3<span class="br0">(</span><span class="nu16">0.25</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <a href="../../numeric/special_functions/legendre.html"><span class="kw1440">std::<span class="me2">legendre</span></span></a><span class="br0">(</span><span class="nu0">4</span>, <span class="nu16">0.25</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'='</span> <span class="sy1">&lt;&lt;</span> P4<span class="br0">(</span><span class="nu16">0.25</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">-0.335938=-0.335938
+0.157715=0.157715</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="laguerre.html" title="cpp/experimental/special functions/laguerre"> <span class="t-lines"><span>laguerre</span><span>laguerref</span><span>laguerrel</span></span></a></div></div>
+</td>
+<td>  Laguerre polynomials <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="hermite.html" title="cpp/experimental/special functions/hermite"> <span class="t-lines"><span>hermite</span><span>hermitef</span><span>hermitel</span></span></a></div></div>
+</td>
+<td>  Hermite polynomials <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="External_links">External links</span></h3>
+<table style="border-top:solid 1px;border-bottom:none;border-left:none;border-right:none;">
+
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">Weisstein, Eric W. "Legendre Polynomial."</a> From MathWorld — A Wolfram Web Resource.
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Legendre_polynomials</code></li><li id="source-2"><code>https://www.boost.org/doc/libs/release/libs/math/doc/html/math_toolkit/sf_poly/legendre.html</code></li><li id="source-3"><code>https://mathworld.wolfram.com/LegendrePolynomial.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/special_functions/legendre&amp;oldid=158801</code></footer>
+</main>
+</body>
+</html>

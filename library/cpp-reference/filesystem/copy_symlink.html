@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::copy_symlink</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>copy_symlink</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> copy_symlink<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> from,<br>
+                   <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> to<span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> copy_symlink<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> from,<br>
+<p>                   <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> to,<br>
+</p>
+                   <a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Copies a symlink to another location.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span>read_symlink<span class="br0">(</span>from<span class="br0">)</span>, to<span class="br0">)</span></span></span> where <code>f</code> is <a href="create_symlink.html" title="cpp/filesystem/create symlink"><tt>create_symlink</tt></a> or <a href="create_symlink.html" title="cpp/filesystem/create symlink"><tt>create_directory_symlink</tt></a> depending on whether <code>from</code> resolves to a file or directory.</div>
+<div class="t-li1"><span class="t-li">2)</span> Effectively calls <span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span>read_symlink<span class="br0">(</span>from, ec<span class="br0">)</span>, to, ec<span class="br0">)</span></span></span> where <code>f</code> is <a href="create_symlink.html" title="cpp/filesystem/create symlink"><tt>create_symlink</tt></a> or <a href="create_symlink.html" title="cpp/filesystem/create symlink"><tt>create_directory_symlink</tt></a> depending on whether <code>from</code> resolves to a file or directory.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> from
+</td>
+<td> -
+</td>
+<td> path to a symbolic link to copy
+</td></tr>
+<tr class="t-par">
+<td> to
+</td>
+<td> -
+</td>
+<td> destination path of the new symlink
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws <span class="t-lc"><a href="filesystem_error.html" title="cpp/filesystem/filesystem error">std::filesystem::filesystem_error</a></span> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span> as the first path argument, <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span> as the second path argument, and the OS error code as the error code argument.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy.html" title="cpp/filesystem/copy"> <span class="t-lines"><span>copy</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  copies files or directories <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="copy_file.html" title="cpp/filesystem/copy file"> <span class="t-lines"><span>copy_file</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  copies file contents <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="create_symlink.html" title="cpp/filesystem/create symlink"> <span class="t-lines"><span>create_symlink</span><span>create_directory_symlink</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  creates a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="read_symlink.html" title="cpp/filesystem/read symlink"> <span class="t-lines"><span>read_symlink</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  obtains the target of a symbolic link <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/copy_symlink&amp;oldid=157939</code></footer>
+</main>
+</body>
+</html>

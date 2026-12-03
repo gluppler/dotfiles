@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Static assertion (since C11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Static assertion <span class="t-mark-rev t-since-c11">(since C11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>_Static_assert</b></code> <code><b>(</b></code> <span class="t-spar">expression</span> <code><b>,</b></code> <span class="t-spar">message</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span><span class="t-mark-rev t-deprecated-c23">(deprecated in C23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>static_assert</b></code> <code><b>(</b></code> <span class="t-spar">expression</span> <code><b>,</b></code>  <span class="t-spar">message</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>_Static_assert</b></code> <code><b>(</b></code> <span class="t-spar">expression</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span><span class="t-mark-rev t-deprecated-c23">(deprecated in C23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>static_assert</b></code> <code><b>(</b></code> <span class="t-spar">expression</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">expression</span>
+</td>
+<td> -
+</td>
+<td> any <a href="constant_expression.html" title="c/language/constant expression">integer constant expression</a>
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">message</span>
+</td>
+<td> -
+</td>
+<td> any <a href="string_literal.html" title="c/language/string literal">string literal</a>
+</td></tr></table>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-c23"><td>
+<p>This keyword is also available as convenience macro <a href="../error/static_assert.html" title="c/error/static assert"><tt>static_assert</tt></a>, available in the header <a href="../error.html" title="c/error"><tt>&lt;assert.h&gt;</tt></a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-c23">(until C23)</span></td></tr>
+<tr class="t-rev t-since-c23"><td>
+<p>Both of <code>static_assert</code> and <code>_Static_assert</code> have the same effects. <code>_Static_assert</code> is a deprecated spelling that is kept for compatibility.
+</p><p>An implementation may also define <code>static_assert</code> and/or <code>_Static_assert</code> as predefined macros, and <code>static_assert</code> is no longer provided by <a href="../error.html" title="c/error"><tt>&lt;assert.h&gt;</tt></a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-c23">(since C23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The constant expression is evaluated at compile time and compared to zero. If it compares equal to zero, a compile-time error occurs and the compiler <span class="t-rev-inl t-until-c23"><span>must display <span class="t-spar">message</span> as part of the error message (except that characters not in <a href="charset.html" title="c/language/charset">basic character set</a> are not required to be displayed)</span><span><span class="t-mark-rev t-until-c23">(until C23)</span></span></span><span class="t-rev-inl t-since-c23"><span>should display <span class="t-spar">message</span> (if provided) as part of the error message</span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span>.
+</p><p>Otherwise, if <span class="t-spar">expression</span> does not equal zero, nothing happens; no code is emitted.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/_Static_assert.html" title="c/keyword/ Static assert"><tt>_Static_assert</tt></a>, <a href="../keyword/static_assert.html" title="c/keyword/static assert"><tt>static_assert</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;assert.h&gt; // no longer needed since C23</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Test if math works, C23:</span>
+    static_assert<span class="br0">(</span><span class="br0">(</span><span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span><span class="br0">)</span> <span class="sy2">%</span> <span class="nu0">3</span> <span class="sy1">==</span> <span class="nu0">1</span>, <span class="st0">"Whoa dude, you knew!"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// Pre-C23 alternative:</span>
+    _Static_assert<span class="br0">(</span><span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy2">*</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">6</span>, <span class="st0">"Lucky guess!?"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// This will produce an error at compile time.</span>
+    <span class="co1">// static_assert(sizeof(int) &lt; sizeof(char), "Unmet condition!");</span>
+
+    constexpr <span class="kw4">int</span> _42 <span class="sy1">=</span> <span class="nu0">2</span> <span class="sy2">*</span> <span class="nu0">3</span> <span class="sy2">*</span> <span class="nu0">2</span> <span class="sy2">*</span> <span class="nu0">3</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy2">*</span> <span class="nu0">3</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>_42 <span class="sy1">==</span> <span class="nu0">42</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// the message string can be omitted.</span>
+
+    <span class="co1">// const int _13 = 13;</span>
+    <span class="co1">// Compile time error - not an integer constant expression:</span>
+    <span class="co1">// static_assert(_13 == 13);</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 6.7.11 Static assertions (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 6.7.10 Static assertions (p: 105)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.2 Diagnostics &lt;assert.h&gt; (p: 135)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 6.7.10 Static assertions (p: 145)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.2 Diagnostics &lt;assert.h&gt; (p: 186-187)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../error/assert.html" title="c/error/assert"> <span class="t-lines"><span>assert</span></span></a></div></div>
+</td>
+<td>   aborts the program if the user-specified condition is not <span class="t-c"><span class="mw-geshi c source-c"><span class="kw2">true</span></span></span>. May be disabled for release builds <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/language/static_assert.html" title="cpp/language/static assert">C++ documentation</a></span> for <span class=""><span><code>static_assert</code> declaration</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/language/_Static_assert&amp;oldid=180000</code></footer>
+</main>
+</body>
+</html>

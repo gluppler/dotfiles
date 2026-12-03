@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SIG_DFL, SIG_IGN</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>SIG_DFL, SIG_IGN</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../program.html" title="c/program"><tt>&lt;signal.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="co2">#define SIG_DFL /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="co2">#define SIG_IGN /*implementation defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <span class="t-lc"><strong class="selflink">SIG_DFL</strong></span> and <span class="t-lc"><strong class="selflink">SIG_IGN</strong></span> macros expand into integral expressions that are not equal to an address of any function. The macros define signal handling strategies for <span class="t-c"><span class="mw-geshi c source-c"><a href="signal.html"><span class="kw497">signal</span></a><span class="br0">(</span><span class="br0">)</span></span></span> function.
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td>  Constant
+</td>
+<td>  Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>SIG_DFL</code>
+</td>
+<td>  default signal handling
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <code>SIG_IGN</code>
+</td>
+<td>  signal is ignored
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;signal.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="coMULTI">/* using the default signal handler */</span>
+    <a href="raise.html"><span class="kw498">raise</span></a><span class="br0">(</span><a href="SIG_types.html"><span class="kw506">SIGTERM</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"Exit main()<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>   <span class="coMULTI">/* never reached */</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">(none)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Example_2">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;signal.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="coMULTI">/* ignoring the signal */</span>
+    <a href="signal.html"><span class="kw497">signal</span></a><span class="br0">(</span><a href="SIG_types.html"><span class="kw506">SIGTERM</span></a>, SIG_IGN<span class="br0">)</span><span class="sy4">;</span>
+    <a href="raise.html"><span class="kw498">raise</span></a><span class="br0">(</span><a href="SIG_types.html"><span class="kw506">SIGTERM</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"Exit main()<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Exit main()</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.14/3 Signal handling &lt;signal.h&gt; (p: 193)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.14/3 Signal handling &lt;signal.h&gt; (p: 265)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.14/3 Signal handling &lt;signal.h&gt; (p: 246)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.7 SIGNAL HANDLING &lt;signal.h&gt;
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/utility/program/SIG_strategies.html" title="cpp/utility/program/SIG strategies">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>SIG_DFL</span>, <span>SIG_IGN</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/program/SIG_strategies&amp;oldid=140329</code></footer>
+</main>
+</body>
+</html>

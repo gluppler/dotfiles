@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/xml · example_text_marshaling_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/xml · example_text_marshaling_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2018 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package xml_test
+
+import (
+	&quot;encoding/xml&quot;
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;strings&quot;
+)
+
+type Size int
+
+const (
+	Unrecognized Size = iota
+	Small
+	Large
+)
+
+func (s *Size) UnmarshalText(text []byte) error {
+	switch strings.ToLower(string(text)) {
+	default:
+		*s = Unrecognized
+	case &quot;small&quot;:
+		*s = Small
+	case &quot;large&quot;:
+		*s = Large
+	}
+	return nil
+}
+
+func (s Size) MarshalText() ([]byte, error) {
+	var name string
+	switch s {
+	default:
+		name = &quot;unrecognized&quot;
+	case Small:
+		name = &quot;small&quot;
+	case Large:
+		name = &quot;large&quot;
+	}
+	return []byte(name), nil
+}
+
+func Example_textMarshalXML() {
+	blob := `
+	&lt;sizes&gt;
+		&lt;size&gt;small&lt;/size&gt;
+		&lt;size&gt;regular&lt;/size&gt;
+		&lt;size&gt;large&lt;/size&gt;
+		&lt;size&gt;unrecognized&lt;/size&gt;
+		&lt;size&gt;small&lt;/size&gt;
+		&lt;size&gt;normal&lt;/size&gt;
+		&lt;size&gt;small&lt;/size&gt;
+		&lt;size&gt;large&lt;/size&gt;
+	&lt;/sizes&gt;`
+	var inventory struct {
+		Sizes []Size `xml:&quot;size&quot;`
+	}
+	if err := xml.Unmarshal([]byte(blob), &amp;inventory); err != nil {
+		log.Fatal(err)
+	}
+
+	counts := make(map[Size]int)
+	for _, size := range inventory.Sizes {
+		counts[size] += 1
+	}
+
+	fmt.Printf(&quot;Inventory Counts:\n* Small:        %d\n* Large:        %d\n* Unrecognized: %d\n&quot;,
+		counts[Small], counts[Large], counts[Unrecognized])
+
+	// Output:
+	// Inventory Counts:
+	// * Small:        3
+	// * Large:        2
+	// * Unrecognized: 3
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

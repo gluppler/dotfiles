@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>cmd/gofmt</title>
+<link rel="stylesheet" href="../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Go reference</a><a href="../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>cmd/gofmt</h1>
+<pre>Gofmt formats Go programs. It uses tabs for indentation and blanks for
+alignment. Alignment assumes that an editor is using a fixed-width font.
+
+Without an explicit path, it processes the standard input. Given a file, it
+operates on that file; given a directory, it operates on all .go files in that
+directory, recursively. (Files starting with a period are ignored.) By default,
+gofmt prints the reformatted sources to standard output.
+
+Usage:
+
+    gofmt [flags] [path ...]
+
+The flags are:
+
+    -d
+    	Do not print reformatted sources to standard output.
+    	If a file&#x27;s formatting is different than gofmt&#x27;s, print diffs
+    	to standard output.
+    -e
+    	Print all (including spurious) errors.
+    -l
+    	Do not print reformatted sources to standard output.
+    	If a file&#x27;s formatting is different from gofmt&#x27;s, print its name
+    	to standard output.
+    -r rule
+    	Apply the rewrite rule to the source before reformatting.
+    -s
+    	Try to simplify code (after applying the rewrite rule, if any).
+    -w
+    	Do not print reformatted sources to standard output.
+    	If a file&#x27;s formatting is different from gofmt&#x27;s, overwrite it
+    	with gofmt&#x27;s version. If an error occurred during overwriting,
+    	the original file is restored from an automatic backup.
+
+Debugging support:
+
+    -cpuprofile filename
+    	Write cpu profile to the specified file.
+
+The rewrite rule specified with the -r flag must be a string of the form:
+
+    pattern -&gt; replacement
+
+Both pattern and replacement must be valid Go expressions. In the pattern,
+single-character lowercase identifiers serve as wildcards matching arbitrary
+sub-expressions; those expressions will be substituted for the same identifiers
+in the replacement.
+
+When gofmt reads from standard input, it accepts either a full Go program or a
+program fragment. A program fragment must be a syntactically valid declaration
+list, statement list, or expression. When formatting such a fragment,
+gofmt preserves leading indentation as well as leading and trailing spaces,
+so that individual sections of a Go program can be formatted by piping them
+through gofmt.
+
+# Examples
+
+To check files for unnecessary parentheses:
+
+    gofmt -r &#x27;(a) -&gt; a&#x27; -l *.go
+
+To remove the parentheses:
+
+    gofmt -r &#x27;(a) -&gt; a&#x27; -w *.go
+
+To convert the package tree from explicit slice upper bounds to implicit ones:
+
+    gofmt -r &#x27;α[β:len(α)] -&gt; α[β:]&#x27; -w $GOROOT/src
+
+# The simplify command
+
+When invoked with -s gofmt will make the following source transformations where
+possible.
+
+    An array, slice, or map composite literal of the form:
+    	[]T{T{}, T{}}
+    will be simplified to:
+    	[]T{{}, {}}
+
+    A slice expression of the form:
+    	s[a:len(s)]
+    will be simplified to:
+    	s[a:]
+
+    A range of the form:
+    	for x, _ = range v {...}
+    will be simplified to:
+    	for x = range v {...}
+
+    A range of the form:
+    	for _ = range v {...}
+    will be simplified to:
+    	for range v {...}
+
+This may result in changes that are incompatible with earlier versions of Go.
+
+BUG: The implementation of -r is a bit slow.
+
+BUG: If -w fails, the restored original file may not have some of the
+original file attributes.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

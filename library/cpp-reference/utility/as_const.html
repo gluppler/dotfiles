@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::as_const</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>as_const</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/utility.html" title="cpp/header/utility">&lt;utility&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <a href="../types/add_cv.html"><span class="kw609">std::<span class="me2">add_const_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> as_const<span class="br0">(</span> T<span class="sy3">&amp;</span> t <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> as_const<span class="br0">(</span> <span class="kw4">const</span> T<span class="sy3">&amp;&amp;</span> <span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Forms lvalue reference to const type of <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> const rvalue reference overload is deleted to disallow rvalue arguments.</div>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <a href="../types/add_cv.html"><span class="kw609">std::<span class="me2">add_const_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> as_const<span class="br0">(</span>T<span class="sy3">&amp;</span> t<span class="br0">)</span> <span class="kw1">noexcept</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> t<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_as_const" title="cpp/feature test"><code>__cpp_lib_as_const</code></a></td>
+<td><a href="../compiler_support/17.html#cpp_lib_as_const_201510L" title="cpp/compiler support/17"><code>201510L</code></a></td>
+<td><span class="t-mark">(C++17)</span></td>
+<td><a href="as_const.html"><code>std::as_const</code></a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a> mutableString <span class="sy1">=</span> <span class="st0">"Hello World!"</span><span class="sy4">;</span>
+    <span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> constRef <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">as_const</span><span class="br0">(</span>mutableString<span class="br0">)</span><span class="sy4">;</span>
+
+    mutableString.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+<span class="co1">//  constRef.clear(); // Error: 'constRef' is 'const' qualified,</span>
+                      <span class="co1">//        but 'clear' is not marked const</span>
+
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span><span class="sy3">&amp;</span>constRef <span class="sy1">==</span> <span class="sy3">&amp;</span>mutableString<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span><span class="sy3">&amp;</span>std<span class="sy4">::</span><span class="me2">as_const</span><span class="br0">(</span>mutableString<span class="br0">)</span> <span class="sy1">==</span> <span class="sy3">&amp;</span>mutableString<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> ExprType <span class="sy1">=</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">as_const</span><span class="br0">(</span>mutableString<span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cv.html"><span class="kw603">std::<span class="me2">remove_const_t</span></span></a><span class="sy1">&lt;</span>ExprType<span class="sy1">&gt;</span>, <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span>,
+                  <span class="st0">"ExprType should be some kind of string."</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><span class="sy3">!</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>ExprType, <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span>,
+                  <span class="st0">"ExprType shouldn't be a mutable string."</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/is_const.html" title="cpp/types/is const"> <span class="t-lines"><span>is_const</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   checks if a type is const-qualified  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/add_cv.html" title="cpp/types/add cv"> <span class="t-lines"><span>add_cv</span><span>add_const</span><span>add_volatile</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  adds <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span></span> and/or <span class="mw-geshi cpp source-cpp"><span class="kw4">volatile</span></span> specifiers to the given type <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/remove_cv.html" title="cpp/types/remove cv"> <span class="t-lines"><span>remove_cv</span><span>remove_const</span><span>remove_volatile</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  removes <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span></span> and/or <span class="mw-geshi cpp source-cpp"><span class="kw4">volatile</span></span> specifiers from the given type <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../ranges/as_const_view.html" title="cpp/ranges/as const view"> <span class="t-lines"><span>ranges::as_const_view</span><span>views::as_const</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td> converts a <a href="../ranges/view.html" title="cpp/ranges/view"><code>view</code></a> into a <a href="../ranges/constant_range.html" title="cpp/ranges/constant range"><code>constant_range</code></a><br><span class="t-mark">(class template)</span> <span class="t-mark">(range adaptor object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/as_const&amp;oldid=151976</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_string&lt;CharT,Traits,Allocator&gt;::at</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_string&lt;CharT,Traits,Allocator&gt;::</span>at</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp">CharT<span class="sy3">&amp;</span> at<span class="br0">(</span> size_type pos <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> CharT<span class="sy3">&amp;</span> at<span class="br0">(</span> size_type pos <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns a reference to the character at specified location <span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span>. Bounds checking is performed, exception of type <span class="t-lc"><a href="../../error/out_of_range.html" title="cpp/error/out of range">std::out_of_range</a></span> will be thrown on invalid access.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> pos
+</td>
+<td> -
+</td>
+<td> position of the character to return
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Reference to the requested character.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws <span class="t-lc"><a href="../../error/out_of_range.html" title="cpp/error/out of range">std::out_of_range</a></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">pos <span class="sy1">&gt;=</span> size<span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>If an exception is thrown for any reason, these functions have no effect (<a href="../../language/exceptions.html#Exception_safety" title="cpp/language/exceptions">strong exception safety guarantee</a>).
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Constant.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s<span class="br0">(</span><span class="st0">"message"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// for capacity</span>
+
+    s <span class="sy1">=</span> <span class="st0">"abc"</span><span class="sy4">;</span>
+    s.<span class="me1">at</span><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span> <span class="sy1">=</span> <span class="st0">'x'</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"string size = "</span> <span class="sy1">&lt;&lt;</span> s.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"string capacity = "</span> <span class="sy1">&lt;&lt;</span> s.<span class="me1">capacity</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="co1">// This will throw since the requested offset is greater than the current size.</span>
+        s.<span class="me1">at</span><span class="br0">(</span><span class="nu0">3</span><span class="br0">)</span> <span class="sy1">=</span> <span class="st0">'x'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><a href="../../error/out_of_range.html"><span class="kw772">std::<span class="me2">out_of_range</span></span></a> <span class="kw4">const</span><span class="sy3">&amp;</span> exc<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> exc.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">abx
+string size = 3
+string capacity = 7
+basic_string::at</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 847</a>
+</td>
+<td>C++98
+</td>
+<td>there was no exception safety guarantee
+</td>
+<td>added strong exception safety guarantee
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2207</a>
+</td>
+<td>C++98
+</td>
+<td>the behavior was undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">pos <span class="sy1">&gt;=</span> size<span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td>
+<td>always throws an exception in this case
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="operator_at.html" title="cpp/string/basic string/operator at"> <span class="t-lines"><span>operator[]</span></span></a></div></div>
+</td>
+<td>  accesses the specified character <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string_view/at.html" title="cpp/string/basic string view/at"> <span class="t-lines"><span>at</span></span></a></div></div>
+</td>
+<td>  accesses the specified character with bounds checking <br> <span class="t-mark">(public member function of <code>std::basic_string_view&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue847</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2207</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/basic_string/at&amp;oldid=178320</code></footer>
+</main>
+</body>
+</html>

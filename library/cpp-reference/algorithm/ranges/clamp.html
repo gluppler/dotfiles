@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::clamp</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>clamp</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,<br>
+<p>          <a href="../../iterator/indirect_strict_weak_order.html"><span class="kw3150">std::<span class="me2">indirect_strict_weak_order</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><span class="kw4">const</span> T<span class="sy2">*</span>, Proj<span class="sy1">&gt;&gt;</span> Comp <span class="sy1">=</span><br>
+              <a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">const</span> T<span class="sy3">&amp;</span><br>
+</p>
+    clamp<span class="br0">(</span> <span class="kw4">const</span> T<span class="sy3">&amp;</span> v, <span class="kw4">const</span> T<span class="sy3">&amp;</span> lo, <span class="kw4">const</span> T<span class="sy3">&amp;</span> hi, Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is within <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">lo</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">hi</span></span><code>]</code></span>, returns <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>; otherwise returns the nearest boundary.
+</p><p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">lo</span></span> is greater than <span class="t-c"><span class="mw-geshi cpp source-cpp">hi</span></span>.
+</p><p>The function-like entities described on this page are <a href="../ranges.html#Algorithm_function_objects" title="cpp/algorithm/ranges"><i>algorithm function objects</i></a> (informally known as <i>niebloids</i>), that is:
+</p>
+<ul><li> Explicit template argument lists cannot be specified when calling any of them.
+</li><li> None of them are visible to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> When any of them are found by <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">normal unqualified lookup</a> as the name to the left of the function-call operator, <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> is inhibited.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> the value to clamp
+</td></tr>
+<tr class="t-par">
+<td> lo, hi
+</td>
+<td> -
+</td>
+<td> the boundaries to clamp <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> to
+</td></tr>
+<tr class="t-par">
+<td> comp
+</td>
+<td> -
+</td>
+<td> the comparison to apply to the projected elements
+</td></tr>
+<tr class="t-par">
+<td> proj
+</td>
+<td> -
+</td>
+<td> the projection to apply to <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">lo</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">hi</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Reference to <span class="t-c"><span class="mw-geshi cpp source-cpp">lo</span></span> if the projected value of <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is less than the projected value of <span class="t-c"><span class="mw-geshi cpp source-cpp">lo</span></span>, reference to <span class="t-c"><span class="mw-geshi cpp source-cpp">hi</span></span> if the projected value of <span class="t-c"><span class="mw-geshi cpp source-cpp">hi</span></span> is less than the projected value of <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>, otherwise reference to <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>At most two comparisons and three applications of the projection.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> clamp_fn
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a>,
+             <a href="../../iterator/indirect_strict_weak_order.html"><span class="kw3150">std::<span class="me2">indirect_strict_weak_order</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><a href="../../iterator/projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span><span class="kw4">const</span> T<span class="sy2">*</span>, Proj<span class="sy1">&gt;&gt;</span>
+                 Comp <span class="sy1">=</span> std<span class="sy4">::</span><a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a><span class="sy1">&gt;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> T<span class="sy3">&amp;</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">const</span> T<span class="sy3">&amp;</span> v, <span class="kw4">const</span> T<span class="sy3">&amp;</span> lo, <span class="kw4">const</span> T<span class="sy3">&amp;</span> hi,
+                                  Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> pv <span class="sy1">=</span> <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, v<span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="kw1">if</span> <span class="br0">(</span><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>comp, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>pv<span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span>pv<span class="br0">)</span>, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, lo<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <span class="kw1">return</span> lo<span class="sy4">;</span>
+
+        <span class="kw1">if</span> <span class="br0">(</span><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>comp, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, hi<span class="br0">)</span>, <a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>pv<span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span>pv<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <span class="kw1">return</span> hi<span class="sy4">;</span>
+
+        <span class="kw1">return</span> v<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> clamp_fn clamp<span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<div class="t-template-editlink" style="">
+</div>Capturing the result of <code>std::ranges::clamp</code> by reference produces a dangling reference if one of the parameters is a temporary and that parameter is returned:
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> n <span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1</span><span class="sy4">;</span>
+<span class="kw4">const</span> <span class="kw4">int</span><span class="sy3">&amp;</span> r <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">clamp</span><span class="br0">(</span>n, <span class="nu0">0</span>, <span class="nu0">255</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// r is dangling</span></pre></div></div>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> compares equivalent to either bound, returns a reference to <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>, not the bound.
+</p><p>This function should not be used with both a projection the returns by value and comparator that takes arguments by value unless a move from the projection result type to the comparator parameter type is equivalent to a copy. If the comparison via <span class="t-lc"><a href="../../utility/functional/invoke.html" title="cpp/utility/functional/invoke">std::invoke</a></span> would change the result of projection, the behavior is undefined due to <a href="../../concepts/invocable.html" title="cpp/concepts/invocable">the semantic requirements of <code>std::regular_invocable</code></a> (subsumed by <span class="t-lc"><a href="../../iterator/indirect_strict_weak_order.html" title="cpp/iterator/indirect strict weak order">std::indirect_strict_weak_order</a></span>).
+</p><p>The standard requires that the value category of the result of the projection be preserved, and <span class="t-c"><span class="mw-geshi cpp source-cpp">proj</span></span> can only be called on <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> once, which means that a projection result that is a prvalue has to be cached and moved from twice for the two calls to the comparator.
+</p>
+<ul><li> <a rel="nofollow" class="external text" href="#source-2">libstdc++</a> does not conform to this and always passes the projection result as an lvalue.
+</li><li> <a rel="nofollow" class="external text" href="#source-3">libc++</a> used to run the projection twice, which was corrected in Clang 18.
+</li><li> <a rel="nofollow" class="external text" href="#source-4">MSVC STL</a> used to run the projection twice, which was corrected in VS 2022 17.2.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;cstdint&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+<span class="kw1">namespace</span> ranges <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"[raw] ["</span> <span class="sy1">&lt;&lt;</span> <a href="../../types/integer.html"><span class="kw141">INT8_MIN</span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">','</span> <span class="sy1">&lt;&lt;</span> <a href="../../types/integer.html"><span class="kw155">INT8_MAX</span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"] "</span>
+                 <span class="st0">"[0"</span> <span class="sy1">&lt;&lt;</span> <span class="st0">','</span> <span class="sy1">&lt;&lt;</span> <a href="../../types/integer.html"><span class="kw169">UINT8_MAX</span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"]<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> <span class="kw4">const</span> v <span class="sy4">:</span> <span class="br0">{</span><span class="sy2">-</span><span class="nu0">129</span>, <span class="sy2">-</span><span class="nu0">128</span>, <span class="sy2">-</span><span class="nu0">1</span>, <span class="nu0">0</span>, <span class="nu0">42</span>, <span class="nu0">127</span>, <span class="nu0">128</span>, <span class="nu0">255</span>, <span class="nu0">256</span><span class="br0">}</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> v
+                  <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">11</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> ranges<span class="sy4">::</span><span class="me2">clamp</span><span class="br0">(</span>v, <a href="../../types/integer.html"><span class="kw141">INT8_MIN</span></a>, <a href="../../types/integer.html"><span class="kw155">INT8_MAX</span></a><span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">8</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> ranges<span class="sy4">::</span><span class="me2">clamp</span><span class="br0">(</span>v, <span class="nu0">0</span>, <a href="../../types/integer.html"><span class="kw169">UINT8_MAX</span></a><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">(</span><span class="nu0">23</span>, <span class="st0">'-'</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// Projection function</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> stoi <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <a href="../../string/basic_string/stol.html"><span class="kw1265">std::<span class="me2">stoi</span></span></a><span class="br0">(</span>s<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="co1">// Same as above, but with strings</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> <span class="kw4">const</span> v <span class="sy4">:</span> <span class="br0">{</span><span class="st0">"-129"</span>, <span class="st0">"-128"</span>, <span class="st0">"-1"</span>, <span class="st0">"0"</span>, <span class="st0">"42"</span>,
+                                <span class="st0">"127"</span>, <span class="st0">"128"</span>, <span class="st0">"255"</span>, <span class="st0">"256"</span><span class="br0">}</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> v
+                  <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">11</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> ranges<span class="sy4">::</span><span class="me2">clamp</span><span class="br0">(</span>v, <span class="st0">"-128"</span>s, <span class="st0">"127"</span>s, <span class="br0">{</span><span class="br0">}</span>, stoi<span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">8</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> ranges<span class="sy4">::</span><span class="me2">clamp</span><span class="br0">(</span>v, <span class="st0">"0"</span>s, <span class="st0">"255"</span>s, <span class="br0">{</span><span class="br0">}</span>, stoi<span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">[raw] [-128,127] [0,255]
+-129       -128       0
+-128       -128       0
+  -1         -1       0
+   0          0       0
+  42         42      42
+ 127        127     127
+ 128        127     128
+ 255        127     255
+ 256        127     255
+-----------------------
+-129       -128       0
+-128       -128       0
+  -1         -1       0
+   0          0       0
+  42         42      42
+ 127        127     127
+ 128        127     128
+ 255        127     255
+ 256        127     255</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="min.html" title="cpp/algorithm/ranges/min"> <span class="t-lines"><span>ranges::min</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns the smaller of the given values<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="max.html" title="cpp/algorithm/ranges/max"> <span class="t-lines"><span>ranges::max</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns the greater of the given values<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../utility/in_range.html" title="cpp/utility/in range"> <span class="t-lines"><span>in_range</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  checks if an integer value is in the range of a given integer type <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../clamp.html" title="cpp/algorithm/clamp"> <span class="t-lines"><span>clamp</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  clamps a value between a pair of boundary values <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/w/cpp/functional/ranges/less.html</code></li><li id="source-2"><code>https://github.com/gcc-mirror/gcc/blob/f3169941996c76ecbfae9c37709d2b57652be555/libstdc%2B%2B-v3/include/bits/ranges_algo.h#L3196-L3218</code></li><li id="source-3"><code>https://github.com/llvm/llvm-project/issues/64717</code></li><li id="source-4"><code>https://github.com/microsoft/STL/issues/1893</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/ranges/clamp&amp;oldid=171821</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::slice</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>slice</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/valarray.html" title="cpp/header/valarray">&lt;valarray&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> slice<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::slice</code> is the selector class that identifies a subset of <span class="t-lc"><a href="../valarray.html" title="cpp/numeric/valarray">std::valarray</a></span> similar to <a href="#source-1" class="extiw" title="enwiki:BLAS">BLAS</a> slice. An object of type <code>std::slice</code> holds three values: the starting index, the stride, and the total number of values in the subset. Objects of type <code>std::slice</code> can be used as indices with valarray's <span class="mw-geshi cpp source-cpp">operator<span class="br0">[</span><span class="br0">]</span></span>.
+</p>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><strong class="selflink"> <span class="t-lines"><span>(constructor)</span></span></strong></div></div>
+</td>
+<td>  constructs a slice <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><strong class="selflink"> <span class="t-lines"><span>start</span><span>size</span><span>stride</span></span></strong></div></div>
+</td>
+<td>  returns the parameters of the slice <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+</table>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::slice::slice"><span style="font-size:0.7em; line-height:130%">std::slice::</span>slice</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">slice<span class="br0">(</span><span class="br0">)</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">slice<span class="br0">(</span> <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> start, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> size, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> stride <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">slice<span class="br0">(</span> <span class="kw4">const</span> slice<span class="sy3">&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a new slice.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Default constructor. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">slice<span class="br0">(</span><span class="nu0">0</span>, <span class="nu0">0</span>, <span class="nu0">0</span><span class="br0">)</span></span></span>. This constructor exists only to allow construction of arrays of slices.</div>
+<div class="t-li1"><span class="t-li">2)</span> Constructs a new slice with parameters <span class="t-c"><span class="mw-geshi cpp source-cpp">start</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">stride</span></span>. This slice will refer to <span class="t-c"><span class="mw-geshi cpp source-cpp">size</span></span> number of elements, each with the position:</div>
+<div class="t-li2"><span class="t-li"></span> <span class="texhtml" style="white-space: nowrap;">start + 0 * stride</span></div>
+<div class="t-li2"><span class="t-li"></span> <span class="texhtml" style="white-space: nowrap;">start + 1 * stride</span></div>
+<div class="t-li2"><span class="t-li"></span> <span class="texhtml" style="white-space: nowrap;">...</span></div>
+<div class="t-li2"><span class="t-li"></span> <span class="texhtml" style="white-space: nowrap;">start + (size - 1) * stride</span></div>
+<div class="t-li1"><span class="t-li">3)</span> Constructs a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span>.</div>
+<h3> <span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> start
+</td>
+<td> -
+</td>
+<td> the position of the first element
+</td></tr>
+<tr class="t-par">
+<td> size
+</td>
+<td> -
+</td>
+<td> the number of elements in the slice
+</td></tr>
+<tr class="t-par">
+<td> stride
+</td>
+<td> -
+</td>
+<td> the number of positions between successive elements in the slice
+</td></tr>
+<tr class="t-par">
+<td> other
+</td>
+<td> -
+</td>
+<td> another slice to copy
+</td></tr></table>
+</div>
+<div class="t-member">
+<h2> <span class="mw-headline" id="std::slice::start.2C_size.2C_stride"><span style="font-size:0.7em; line-height:130%">std::slice::</span>start, size, stride</span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> start<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> size<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> stride<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the parameters passed to the slice on construction - start, size and stride respectively.
+</p>
+<h3> <span class="mw-headline" id="Parameters_2">Parameters</span></h3>
+<p>(none)
+</p>
+<h3> <span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The parameters of the slice -- start, size and stride respectively.
+</p>
+<h3> <span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Constant.
+</p>
+</div>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><strong class="selflink"> <span class="t-lines"><span>operator==<span class="t-dsc-small">(std::slice)</span></span></span></strong></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  checks if two slices are equal <br> <span class="t-mark">(function)</span>
+</td></tr>
+
+</table>
+<div class="t-member">
+<h2> <span class="mw-headline" id="operator.3D.3D.28std::slice.29">operator==<small>(std::slice)</small></span></h2>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">friend</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span> <span class="kw4">const</span> slice<span class="sy3">&amp;</span> lhs, <span class="kw4">const</span> slice<span class="sy3">&amp;</span> rhs <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if the parameters of <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> - start, size and stride are equal respectively.
+</p><p>This function  is not visible to ordinary <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">unqualified</a> or <a href="../../language/qualified_lookup.html" title="cpp/language/qualified lookup">qualified lookup</a>, and can only be found by <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> when std::slice is an associated class of the arguments.
+</p><p>The <code>!=</code> operator is <a href="../../language/default_comparisons.html" title="cpp/language/default comparisons">synthesized</a> from <code>operator==</code>.
+</p>
+<h3> <span class="mw-headline" id="Parameters_3">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> lhs, rhs
+</td>
+<td> -
+</td>
+<td> slices to compare
+</td></tr></table>
+<h3> <span class="mw-headline" id="Return_value_2">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">lhs.<span class="me1">start</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> rhs.<span class="me1">start</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> lhs.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> rhs.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> lhs.<span class="me1">stride</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> rhs.<span class="me1">stride</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</p>
+</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Barebones valarray-backed Matrix class with a <a href="#source-2" class="extiw" title="enwiki:Trace (linear algebra)">trace</a> calculating function.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;valarray&gt;</span>
+
+<span class="kw1">class</span> Matrix
+<span class="br0">{</span>
+    <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> data<span class="sy4">;</span>
+    <span class="kw4">int</span> dim<span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    Matrix<span class="br0">(</span><span class="kw4">int</span> r, <span class="kw4">int</span> c<span class="br0">)</span> <span class="sy4">:</span> data<span class="br0">(</span>r<span class="sy2">*</span>c<span class="br0">)</span>, dim<span class="br0">(</span>c<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    <span class="kw4">int</span><span class="sy3">&amp;</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">int</span> r, <span class="kw4">int</span> c<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> data<span class="br0">[</span>r <span class="sy2">*</span> dim <span class="sy2">+</span> c<span class="br0">]</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">int</span> trace<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <span class="kw1">return</span> data<span class="br0">[</span>std<span class="sy4">::</span><span class="me2">slice</span><span class="br0">(</span><span class="nu0">0</span>, dim, dim <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="br0">]</span>.<span class="me1">sum</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Matrix m<span class="br0">(</span><span class="nu0">3</span>, <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> r <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> r <span class="sy1">&lt;</span> <span class="nu0">3</span><span class="sy4">;</span> <span class="sy2">++</span>r<span class="br0">)</span>
+       <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> c <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> c <span class="sy1">&lt;</span> <span class="nu0">3</span><span class="sy4">;</span> <span class="sy2">++</span>c<span class="br0">)</span>
+           m<span class="br0">(</span>r, c<span class="br0">)</span> <span class="sy1">=</span> <span class="sy2">++</span>n<span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Trace of the matrix (1,2,3) (4,5,6) (7,8,9) is "</span> <span class="sy1">&lt;&lt;</span> m.<span class="me1">trace</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Trace of the matrix (1,2,3) (4,5,6) (7,8,9) is 15</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 543</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether a default constructed slice is usable
+</td>
+<td>it is usable (as an empty subset)
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="operator_at.html" title="cpp/numeric/valarray/operator at"> <span class="t-lines"><span>operator[]</span></span></a></div></div>
+</td>
+<td>  get/set valarray element, slice, or mask <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="gslice.html" title="cpp/numeric/valarray/gslice"> <span class="t-lines"><span>gslice</span></span></a></div></div>
+</td>
+<td>  generalized slice of a valarray: starting index, set of lengths, set of strides <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="slice_array.html" title="cpp/numeric/valarray/slice array"> <span class="t-lines"><span>slice_array</span></span></a></div></div>
+</td>
+<td>  proxy to a subset of a valarray after applying a slice <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../container/mdspan.html" title="cpp/container/mdspan"> <span class="t-lines"><span>mdspan</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  a multi-dimensional non-owning array view <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/BLAS</code></li><li id="source-2"><code>https://en.wikipedia.org/wiki/Trace_(linear_algebra)</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue543</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/valarray/slice&amp;oldid=178689</code></footer>
+</main>
+</body>
+</html>

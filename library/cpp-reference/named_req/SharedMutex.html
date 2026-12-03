@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: SharedMutex (since C++17)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SharedMutex</span> <span class="t-mark-rev t-since-cxx17">(since C++17)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>The <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SharedMutex</span></strong> requirements extend the <a href="Mutex.html" title="cpp/named req/Mutex"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Mutex</span></a> requirements to include shared lock ownership mode.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<ul><li> <a href="Mutex.html" title="cpp/named req/Mutex"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Mutex</span></a>
+</li></ul>
+<p>Additionally, an object <code><b>m</b></code> of <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SharedMutex</span> type supports another mode of ownership: shared. Multiple threads (or, more generally, execution agents) can simultaneously own this mutex in shared mode, but no thread may obtain shared ownership if there is a thread that owns it in exclusive mode and no thread may obtain exclusive ownership if there is a thread that owns it in shared mode. If more than implementation-defined number of threads (no less than 10000) hold a shared lock, another attempt to acquire the mutex in shared mode blocks until the number of shared owners drops down below that threshold.
+</p>
+<ul><li> The expression <span class="t-c"><span class="mw-geshi cpp source-cpp">m.<span class="me1">lock_shared</span><span class="br0">(</span><span class="br0">)</span></span></span> has the following properties:
+</li></ul>
+<dl><dd><ul><li> Behaves as an atomic operation.
+</li><li> Blocks the calling thread until shared ownership of the mutex can be obtained.
+</li><li> Prior <span class="t-c"><span class="mw-geshi cpp source-cpp">m.<span class="me1">unlock</span><span class="br0">(</span><span class="br0">)</span></span></span> operations on the same mutex <i>synchronize-with</i> this lock operation (equivalent to release-acquire <span class="t-lc"><a href="../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>).
+</li><li> The behavior is undefined if the calling thread already owns the mutex in any mode.
+</li><li> If an exception is thrown, the shared lock is not acquired.
+</li></ul>
+</dd></dl>
+<ul><li> The expression <span class="t-c"><span class="mw-geshi cpp source-cpp">m.<span class="me1">try_lock_shared</span><span class="br0">(</span><span class="br0">)</span></span></span> has the following properties:
+</li></ul>
+<dl><dd><ul><li> Behaves as an atomic operation.
+</li><li> Attempts to obtain shared ownership of the mutex for the calling thread without blocking. If ownership is not obtained, returns immediately. The function is allowed to spuriously fail and return even if the mutex is not currently owned by any threads in any mode.
+</li><li> If <code>try_lock_shared()</code> succeeds, prior <code>unlock()</code> operations on the same object <i>synchronize-with</i> this operation (equivalent to release-acquire <span class="t-lc"><a href="../atomic/memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>).
+</li><li> The behavior is undefined if the calling thread already owns the mutex in any mode.
+</li></ul>
+</dd></dl>
+<ul><li> The expression <span class="t-c"><span class="mw-geshi cpp source-cpp">m.<span class="me1">unlock_shared</span><span class="br0">(</span><span class="br0">)</span></span></span> has the following properties:
+</li></ul>
+<dl><dd><ul><li> Behaves as an atomic operation.
+</li><li> Releases the calling thread's ownership of the mutex and <i>synchronizes-with</i> the subsequent successful lock operations on the same object.
+</li><li> The behavior is undefined if the calling thread does not own the mutex.
+</li></ul>
+</dd></dl>
+<ul><li> All lock and unlock operations on a single mutex occur in a single total order.
+</li></ul>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library types satisfy <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SharedMutex</span> requirements:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/shared_mutex.html" title="cpp/thread/shared mutex"> <span class="t-lines"><span>shared_mutex</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  provides shared mutual exclusion facility <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/shared_timed_mutex.html" title="cpp/thread/shared timed mutex"> <span class="t-lines"><span>shared_timed_mutex</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span></span></div></div>
+</td>
+<td>  provides shared mutual exclusion facility and implements locking with a timeout <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="../atomic.html" title="cpp/thread">Thread support library</a>
+</li><li> <a href="Mutex.html" title="cpp/named req/Mutex"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Mutex</span></a>
+</li><li> <a href="TimedMutex.html" title="cpp/named req/TimedMutex"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TimedMutex</span></a>
+</li><li> <a href="SharedTimedMutex.html" title="cpp/named req/SharedTimedMutex"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SharedTimedMutex</span></a>
+</li></ul>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/SharedMutex&amp;oldid=177790</code></footer>
+</main>
+</body>
+</html>

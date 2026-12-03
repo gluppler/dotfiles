@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>log/syslog</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>log/syslog</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, solaris/amd64, wasip1/wasm (cgo=0)</a></li><li><a href="plan9-386-cgo0.html">plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#NewLogger">NewLogger</a></li><li><a href="#Priority">Priority</a></li><li><a href="#Writer">Writer</a></li><li><a href="#Dial">Dial</a></li><li><a href="#New">New</a></li><li><a href="#Writer.Alert">Writer.Alert</a></li><li><a href="#Writer.Close">Writer.Close</a></li><li><a href="#Writer.Crit">Writer.Crit</a></li><li><a href="#Writer.Debug">Writer.Debug</a></li><li><a href="#Writer.Emerg">Writer.Emerg</a></li><li><a href="#Writer.Err">Writer.Err</a></li><li><a href="#Writer.Info">Writer.Info</a></li><li><a href="#Writer.Notice">Writer.Notice</a></li><li><a href="#Writer.Warning">Writer.Warning</a></li><li><a href="#Writer.Write">Writer.Write</a></li></ul></details><pre>package syslog // import &quot;log/syslog&quot;
+
+Package syslog provides a simple interface to the system log service. It can
+send messages to the syslog daemon using UNIX domain sockets, UDP or TCP.
+
+Only one call to Dial is necessary. On write failures, the syslog client will
+attempt to reconnect to the server and write again.
+
+The syslog package is frozen and is not accepting new features. Some external
+packages provide more functionality. See:
+
+    https://godoc.org/?q=syslog
+
+FUNCTIONS
+
+<span id="NewLogger">func NewLogger(p Priority, logFlag int) (*log.Logger, error)</span>
+    NewLogger creates a log.Logger whose output is written to the system log
+    service with the specified priority, a combination of the syslog facility
+    and severity. The logFlag argument is the flag set passed through to log.New
+    to create the Logger.
+
+
+TYPES
+
+<span id="Priority">type Priority int</span>
+    The Priority is a combination of the syslog facility and severity.
+    For example, LOG_ALERT | LOG_FTP sends an alert severity message from the
+    FTP facility. The default severity is LOG_EMERG; the default facility is
+    LOG_KERN.
+
+const (
+
+	// From /usr/include/sys/syslog.h.
+	// These are the same on Linux, BSD, and OS X.
+	LOG_EMERG Priority = iota
+	LOG_ALERT
+	LOG_CRIT
+	LOG_ERR
+	LOG_WARNING
+	LOG_NOTICE
+	LOG_INFO
+	LOG_DEBUG
+)
+const (
+
+	// From /usr/include/sys/syslog.h.
+	// These are the same up to LOG_FTP on Linux, BSD, and OS X.
+	LOG_KERN Priority = iota &lt;&lt; 3
+	LOG_USER
+	LOG_MAIL
+	LOG_DAEMON
+	LOG_AUTH
+	LOG_SYSLOG
+	LOG_LPR
+	LOG_NEWS
+	LOG_UUCP
+	LOG_CRON
+	LOG_AUTHPRIV
+	LOG_FTP
+
+	LOG_LOCAL0
+	LOG_LOCAL1
+	LOG_LOCAL2
+	LOG_LOCAL3
+	LOG_LOCAL4
+	LOG_LOCAL5
+	LOG_LOCAL6
+	LOG_LOCAL7
+)
+<span id="Writer">type Writer struct {</span>
+	// Has unexported fields.
+}
+    A Writer is a connection to a syslog server.
+
+<span id="Dial">func Dial(network, raddr string, priority Priority, tag string) (*Writer, error)</span>
+    Dial establishes a connection to a log daemon by connecting to address raddr
+    on the specified network. Each write to the returned writer sends a log
+    message with the facility and severity (from priority) and tag. If tag is
+    empty, the os.Args[0] is used. If network is empty, Dial will connect to the
+    local syslog server. Otherwise, see the documentation for net.Dial for valid
+    values of network and raddr.
+
+<span id="New">func New(priority Priority, tag string) (*Writer, error)</span>
+    New establishes a new connection to the system log daemon. Each write to the
+    returned writer sends a log message with the given priority (a combination
+    of the syslog facility and severity) and prefix tag. If tag is empty,
+    the os.Args[0] is used.
+
+<span id="Writer.Alert">func (w *Writer) Alert(m string) error</span>
+    Alert logs a message with severity LOG_ALERT, ignoring the severity passed
+    to New.
+
+<span id="Writer.Close">func (w *Writer) Close() error</span>
+    Close closes a connection to the syslog daemon.
+
+<span id="Writer.Crit">func (w *Writer) Crit(m string) error</span>
+    Crit logs a message with severity LOG_CRIT, ignoring the severity passed to
+    New.
+
+<span id="Writer.Debug">func (w *Writer) Debug(m string) error</span>
+    Debug logs a message with severity LOG_DEBUG, ignoring the severity passed
+    to New.
+
+<span id="Writer.Emerg">func (w *Writer) Emerg(m string) error</span>
+    Emerg logs a message with severity LOG_EMERG, ignoring the severity passed
+    to New.
+
+<span id="Writer.Err">func (w *Writer) Err(m string) error</span>
+    Err logs a message with severity LOG_ERR, ignoring the severity passed to
+    New.
+
+<span id="Writer.Info">func (w *Writer) Info(m string) error</span>
+    Info logs a message with severity LOG_INFO, ignoring the severity passed to
+    New.
+
+<span id="Writer.Notice">func (w *Writer) Notice(m string) error</span>
+    Notice logs a message with severity LOG_NOTICE, ignoring the severity passed
+    to New.
+
+<span id="Writer.Warning">func (w *Writer) Warning(m string) error</span>
+    Warning logs a message with severity LOG_WARNING, ignoring the severity
+    passed to New.
+
+<span id="Writer.Write">func (w *Writer) Write(b []byte) (int, error)</span>
+    Write sends a log message to the syslog daemon.
+
+
+BUG: This package is not implemented on Windows. As the
+syslog package is frozen, Windows users are encouraged to
+use a package outside of the standard library. For background,
+see https://golang.org/issue/1108.
+
+BUG: This package is not implemented on Plan 9.
+
+BUG: As of Darwin&#x27;s macOS 12.X (Monterey), Apple&#x27;s syslog daemon no
+longer listens on a UNIX domain socket and instead now uses their proprietary
+Apple Unified Logging (AUL) system, hence this package will no longer work.
+Please see https://developer.apple.com/documentation/os/logging.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

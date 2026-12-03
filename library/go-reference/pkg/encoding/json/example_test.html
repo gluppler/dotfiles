@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/json · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/json · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2011 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build !goexperiment.jsonv2
+
+package json_test
+
+import (
+	&quot;bytes&quot;
+	&quot;encoding/json&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;os&quot;
+	&quot;strings&quot;
+)
+
+func ExampleMarshal() {
+	type ColorGroup struct {
+		ID     int
+		Name   string
+		Colors []string
+	}
+	group := ColorGroup{
+		ID:     1,
+		Name:   &quot;Reds&quot;,
+		Colors: []string{&quot;Crimson&quot;, &quot;Red&quot;, &quot;Ruby&quot;, &quot;Maroon&quot;},
+	}
+	b, err := json.Marshal(group)
+	if err != nil {
+		fmt.Println(&quot;error:&quot;, err)
+	}
+	os.Stdout.Write(b)
+	// Output:
+	// {&quot;ID&quot;:1,&quot;Name&quot;:&quot;Reds&quot;,&quot;Colors&quot;:[&quot;Crimson&quot;,&quot;Red&quot;,&quot;Ruby&quot;,&quot;Maroon&quot;]}
+}
+
+func ExampleUnmarshal() {
+	var jsonBlob = []byte(`[
+	{&quot;Name&quot;: &quot;Platypus&quot;, &quot;Order&quot;: &quot;Monotremata&quot;},
+	{&quot;Name&quot;: &quot;Quoll&quot;,    &quot;Order&quot;: &quot;Dasyuromorphia&quot;}
+]`)
+	type Animal struct {
+		Name  string
+		Order string
+	}
+	var animals []Animal
+	err := json.Unmarshal(jsonBlob, &amp;animals)
+	if err != nil {
+		fmt.Println(&quot;error:&quot;, err)
+	}
+	fmt.Printf(&quot;%+v&quot;, animals)
+	// Output:
+	// [{Name:Platypus Order:Monotremata} {Name:Quoll Order:Dasyuromorphia}]
+}
+
+// This example uses a Decoder to decode a stream of distinct JSON values.
+func ExampleDecoder() {
+	const jsonStream = `
+	{&quot;Name&quot;: &quot;Ed&quot;, &quot;Text&quot;: &quot;Knock knock.&quot;}
+	{&quot;Name&quot;: &quot;Sam&quot;, &quot;Text&quot;: &quot;Who&#x27;s there?&quot;}
+	{&quot;Name&quot;: &quot;Ed&quot;, &quot;Text&quot;: &quot;Go fmt.&quot;}
+	{&quot;Name&quot;: &quot;Sam&quot;, &quot;Text&quot;: &quot;Go fmt who?&quot;}
+	{&quot;Name&quot;: &quot;Ed&quot;, &quot;Text&quot;: &quot;Go fmt yourself!&quot;}
+`
+	type Message struct {
+		Name, Text string
+	}
+	dec := json.NewDecoder(strings.NewReader(jsonStream))
+	for {
+		var m Message
+		if err := dec.Decode(&amp;m); err == io.EOF {
+			break
+		} else if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf(&quot;%s: %s\n&quot;, m.Name, m.Text)
+	}
+	// Output:
+	// Ed: Knock knock.
+	// Sam: Who&#x27;s there?
+	// Ed: Go fmt.
+	// Sam: Go fmt who?
+	// Ed: Go fmt yourself!
+}
+
+// This example uses a Decoder to decode a stream of distinct JSON values.
+func ExampleDecoder_Token() {
+	const jsonStream = `
+	{&quot;Message&quot;: &quot;Hello&quot;, &quot;Array&quot;: [1, 2, 3], &quot;Null&quot;: null, &quot;Number&quot;: 1.234}
+`
+	dec := json.NewDecoder(strings.NewReader(jsonStream))
+	for {
+		t, err := dec.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf(&quot;%T: %v&quot;, t, t)
+		if dec.More() {
+			fmt.Printf(&quot; (more)&quot;)
+		}
+		fmt.Printf(&quot;\n&quot;)
+	}
+	// Output:
+	// json.Delim: { (more)
+	// string: Message (more)
+	// string: Hello (more)
+	// string: Array (more)
+	// json.Delim: [ (more)
+	// float64: 1 (more)
+	// float64: 2 (more)
+	// float64: 3
+	// json.Delim: ] (more)
+	// string: Null (more)
+	// &lt;nil&gt;: &lt;nil&gt; (more)
+	// string: Number (more)
+	// float64: 1.234
+	// json.Delim: }
+}
+
+// This example uses a Decoder to decode a streaming array of JSON objects.
+func ExampleDecoder_Decode_stream() {
+	const jsonStream = `
+	[
+		{&quot;Name&quot;: &quot;Ed&quot;, &quot;Text&quot;: &quot;Knock knock.&quot;},
+		{&quot;Name&quot;: &quot;Sam&quot;, &quot;Text&quot;: &quot;Who&#x27;s there?&quot;},
+		{&quot;Name&quot;: &quot;Ed&quot;, &quot;Text&quot;: &quot;Go fmt.&quot;},
+		{&quot;Name&quot;: &quot;Sam&quot;, &quot;Text&quot;: &quot;Go fmt who?&quot;},
+		{&quot;Name&quot;: &quot;Ed&quot;, &quot;Text&quot;: &quot;Go fmt yourself!&quot;}
+	]
+`
+	type Message struct {
+		Name, Text string
+	}
+	dec := json.NewDecoder(strings.NewReader(jsonStream))
+
+	// read open bracket
+	t, err := dec.Token()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%T: %v\n&quot;, t, t)
+
+	// while the array contains values
+	for dec.More() {
+		var m Message
+		// decode an array value (Message)
+		err := dec.Decode(&amp;m)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		fmt.Printf(&quot;%v: %v\n&quot;, m.Name, m.Text)
+	}
+
+	// read closing bracket
+	t, err = dec.Token()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%T: %v\n&quot;, t, t)
+
+	// Output:
+	// json.Delim: [
+	// Ed: Knock knock.
+	// Sam: Who&#x27;s there?
+	// Ed: Go fmt.
+	// Sam: Go fmt who?
+	// Ed: Go fmt yourself!
+	// json.Delim: ]
+}
+
+// This example uses RawMessage to delay parsing part of a JSON message.
+func ExampleRawMessage_unmarshal() {
+	type Color struct {
+		Space string
+		Point json.RawMessage // delay parsing until we know the color space
+	}
+	type RGB struct {
+		R uint8
+		G uint8
+		B uint8
+	}
+	type YCbCr struct {
+		Y  uint8
+		Cb int8
+		Cr int8
+	}
+
+	var j = []byte(`[
+	{&quot;Space&quot;: &quot;YCbCr&quot;, &quot;Point&quot;: {&quot;Y&quot;: 255, &quot;Cb&quot;: 0, &quot;Cr&quot;: -10}},
+	{&quot;Space&quot;: &quot;RGB&quot;,   &quot;Point&quot;: {&quot;R&quot;: 98, &quot;G&quot;: 218, &quot;B&quot;: 255}}
+]`)
+	var colors []Color
+	err := json.Unmarshal(j, &amp;colors)
+	if err != nil {
+		log.Fatalln(&quot;error:&quot;, err)
+	}
+
+	for _, c := range colors {
+		var dst any
+		switch c.Space {
+		case &quot;RGB&quot;:
+			dst = new(RGB)
+		case &quot;YCbCr&quot;:
+			dst = new(YCbCr)
+		}
+		err := json.Unmarshal(c.Point, dst)
+		if err != nil {
+			log.Fatalln(&quot;error:&quot;, err)
+		}
+		fmt.Println(c.Space, dst)
+	}
+	// Output:
+	// YCbCr &amp;{255 0 -10}
+	// RGB &amp;{98 218 255}
+}
+
+// This example uses RawMessage to use a precomputed JSON during marshal.
+func ExampleRawMessage_marshal() {
+	h := json.RawMessage(`{&quot;precomputed&quot;: true}`)
+
+	c := struct {
+		Header *json.RawMessage `json:&quot;header&quot;`
+		Body   string           `json:&quot;body&quot;`
+	}{Header: &amp;h, Body: &quot;Hello Gophers!&quot;}
+
+	b, err := json.MarshalIndent(&amp;c, &quot;&quot;, &quot;\t&quot;)
+	if err != nil {
+		fmt.Println(&quot;error:&quot;, err)
+	}
+	os.Stdout.Write(b)
+
+	// Output:
+	// {
+	// 	&quot;header&quot;: {
+	// 		&quot;precomputed&quot;: true
+	// 	},
+	// 	&quot;body&quot;: &quot;Hello Gophers!&quot;
+	// }
+}
+
+func ExampleIndent() {
+	type Road struct {
+		Name   string
+		Number int
+	}
+	roads := []Road{
+		{&quot;Diamond Fork&quot;, 29},
+		{&quot;Sheep Creek&quot;, 51},
+	}
+
+	b, err := json.Marshal(roads)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var out bytes.Buffer
+	json.Indent(&amp;out, b, &quot;=&quot;, &quot;\t&quot;)
+	out.WriteTo(os.Stdout)
+	// Output:
+	// [
+	// =	{
+	// =		&quot;Name&quot;: &quot;Diamond Fork&quot;,
+	// =		&quot;Number&quot;: 29
+	// =	},
+	// =	{
+	// =		&quot;Name&quot;: &quot;Sheep Creek&quot;,
+	// =		&quot;Number&quot;: 51
+	// =	}
+	// =]
+}
+
+func ExampleMarshalIndent() {
+	data := map[string]int{
+		&quot;a&quot;: 1,
+		&quot;b&quot;: 2,
+	}
+
+	b, err := json.MarshalIndent(data, &quot;&lt;prefix&gt;&quot;, &quot;&lt;indent&gt;&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(string(b))
+	// Output:
+	// {
+	// &lt;prefix&gt;&lt;indent&gt;&quot;a&quot;: 1,
+	// &lt;prefix&gt;&lt;indent&gt;&quot;b&quot;: 2
+	// &lt;prefix&gt;}
+}
+
+func ExampleValid() {
+	goodJSON := `{&quot;example&quot;: 1}`
+	badJSON := `{&quot;example&quot;:2:]}}`
+
+	fmt.Println(json.Valid([]byte(goodJSON)), json.Valid([]byte(badJSON)))
+	// Output:
+	// true false
+}
+
+func ExampleHTMLEscape() {
+	var out bytes.Buffer
+	json.HTMLEscape(&amp;out, []byte(`{&quot;Name&quot;:&quot;&lt;b&gt;HTML content&lt;/b&gt;&quot;}`))
+	out.WriteTo(os.Stdout)
+	// Output:
+	//{&quot;Name&quot;:&quot;\u003cb\u003eHTML content\u003c/b\u003e&quot;}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

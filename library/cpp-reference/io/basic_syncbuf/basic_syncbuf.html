@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_syncbuf&lt;CharT,Traits,Allocator&gt;::basic_syncbuf</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_syncbuf&lt;CharT,Traits,Allocator&gt;::</span>basic_syncbuf</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">basic_syncbuf<span class="br0">(</span><span class="br0">)</span><br>
+    <span class="sy4">:</span> basic_syncbuf<span class="br0">(</span> nullptr <span class="br0">)</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">explicit</span> basic_syncbuf<span class="br0">(</span> streambuf_type<span class="sy2">*</span> obuf <span class="br0">)</span><br>
+    <span class="sy4">:</span> basic_syncbuf<span class="br0">(</span> obuf, Allocator<span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">basic_syncbuf<span class="br0">(</span> streambuf_type<span class="sy2">*</span> obuf, <span class="kw4">const</span> Allocator<span class="sy3">&amp;</span> a <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">basic_syncbuf<span class="br0">(</span> basic_syncbuf<span class="sy3">&amp;&amp;</span> rhs <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Default constructor: creates an instance of <code>std::basic_syncbuf</code> with emit-on-sync policy set to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, wrapped streambuffer set to <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span>, and using default-constructed <code>Allocator</code> as the allocator for temporary storage.</div>
+<div class="t-li1"><span class="t-li">2,3)</span> Creates an instance of <code>std::basic_syncbuf</code> with emit-on-sync policy set to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, wrapped streambuffer set to <span class="t-c"><span class="mw-geshi cpp source-cpp">obuf</span></span>, and using <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> as the allocator for temporary storage.</div>
+<div class="t-li1"><span class="t-li">4)</span> Move constructor: move-constructs a <code>std::basic_syncbuf</code> object by moving all contents from another <code>std::basic_syncbuf</code> object <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>, including the temporary storage, the wrapped stream pointer, policy, and all other state (such as the mutex pointer). After move, <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> is not associated with a stream, and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs.<span class="me1">get_wrapped</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> nullptr</span></span>. The put area member pointers of the base class <span class="t-lc"><a href="../basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span> of <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> are guaranteed to be null. Destroying a moved-from <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span> will not produce any output.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> obuf
+</td>
+<td> -
+</td>
+<td> pointer to the <span class="t-lc"><a href="../basic_streambuf.html" title="cpp/io/basic streambuf">std::basic_streambuf</a></span> to wrap
+</td></tr>
+<tr class="t-par">
+<td> a
+</td>
+<td> -
+</td>
+<td> the allocator to use for temporary storage
+</td></tr>
+<tr class="t-par">
+<td> rhs
+</td>
+<td> -
+</td>
+<td> another <code>std::basic_syncbuf</code> to move from
+</td></tr></table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">2,3)</span> May throw <span class="t-lc"><a href="../../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> from the constructor of the internal temporary storage or <span class="t-lc"><a href="../../error/system_error.html" title="cpp/error/system error">std::system_error</a></span> from the mutex construction.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Typically called by the appropriate constructors of <span class="t-lc">std::basic_osyncstream</span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/pubsync.html" title="cpp/io/basic streambuf/pubsync"> <span class="t-lines"><span>sync</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  synchronizes the buffers with the associated character sequence <br> <span class="t-mark">(virtual protected member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="emit.html" title="cpp/io/basic syncbuf/emit"> <span class="t-lines"><span>emit</span></span></a></div></div>
+</td>
+<td>  atomically transmits the entire internal buffer to the wrapped streambuf <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_syncbuf/basic_syncbuf&amp;oldid=144217</code></footer>
+</main>
+</body>
+</html>

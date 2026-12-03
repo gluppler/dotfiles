@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_string&lt;CharT,Traits,Allocator&gt;::resize</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_string&lt;CharT,Traits,Allocator&gt;::</span>resize</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> resize<span class="br0">(</span> size_type count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> resize<span class="br0">(</span> size_type count, CharT ch <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Resizes the string to contain <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> characters.
+</p><p>If the current size is less than <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>, additional characters are appended:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Initializes appended characters to <span class="t-c"><span class="mw-geshi cpp source-cpp">CharT<span class="br0">(</span><span class="br0">)</span></span></span> (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">'<span class="es5">\0</span>'</span></span></span> if <code>CharT</code> is <span class="mw-geshi cpp source-cpp"><span class="kw4">char</span></span>).</div>
+<div class="t-li1"><span class="t-li">2)</span> Initializes appended characters to <span class="t-c"><span class="mw-geshi cpp source-cpp">ch</span></span>.</div>
+<p>If the current size is greater than <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>, the string is reduced to its first <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> elements.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> new size of the string
+</td></tr>
+<tr class="t-par">
+<td> ch
+</td>
+<td> -
+</td>
+<td> character to initialize the new characters with
+</td></tr></table>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p><span class="t-lc"><a href="../../error/length_error.html" title="cpp/error/length error">std::length_error</a></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">&gt;</span> max_size<span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+Any exceptions thrown by corresponding <code>Allocator</code>.
+</p><p>If an exception is thrown for any reason, this function has no effect (<a href="../../language/exceptions.html#Exception_safety" title="cpp/language/exceptions">strong exception safety guarantee</a>).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">unsigned</span> desired_length<span class="br0">{</span><span class="nu0">8</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> long_string<span class="br0">(</span><span class="st0">"Where is the end?"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> short_string<span class="br0">(</span><span class="st0">"H"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Basic functionality:<span class="es1">\n</span>"</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"Shorten:<span class="es1">\n</span>"</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"1. Before: "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>long_string<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    long_string.<span class="me1">resize</span><span class="br0">(</span>desired_length<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"2. After:  "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>long_string<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Lengthen with a given value 'a':<span class="es1">\n</span>"</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"3. Before: "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>short_string<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    short_string.<span class="me1">resize</span><span class="br0">(</span>desired_length, <span class="st0">'a'</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"4. After:  "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>short_string<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Lengthen with char() == "</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="kw4">char</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"5. Before: "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>short_string<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    short_string.<span class="me1">resize</span><span class="br0">(</span>desired_length <span class="sy2">+</span> <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"6. After:  <span class="es1">\"</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> c <span class="sy4">:</span> short_string<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>c <span class="sy1">==</span> <span class="kw4">char</span><span class="br0">(</span><span class="br0">)</span> <span class="sy4">?</span> <span class="st0">'@'</span> <span class="sy4">:</span> c<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\"</span><span class="es1">\n</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Errors:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s<span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="co1">// size is OK, no length_error</span>
+        <span class="co1">// (may throw bad_alloc)</span>
+        s.<span class="me1">resize</span><span class="br0">(</span>s.<span class="me1">max_size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span>, <span class="st0">'x'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="../../memory/new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a><span class="sy3">&amp;</span> ex<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"1. Exception: "</span> <span class="sy1">&lt;&lt;</span> ex.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="co1">// size is OK, no length_error</span>
+        <span class="co1">// (may throw bad_alloc)</span>
+        s.<span class="me1">resize</span><span class="br0">(</span>s.<span class="me1">max_size</span><span class="br0">(</span><span class="br0">)</span>, <span class="st0">'x'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="../../memory/new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a><span class="sy3">&amp;</span> ex<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"2. Exception: "</span> <span class="sy1">&lt;&lt;</span> ex.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="co1">// size is BAD, throw length_error</span>
+        s.<span class="me1">resize</span><span class="br0">(</span>s.<span class="me1">max_size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">1</span>, <span class="st0">'x'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="../../error/length_error.html"><span class="kw771">std::<span class="me2">length_error</span></span></a><span class="sy3">&amp;</span> ex<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"3. Length error: "</span> <span class="sy1">&lt;&lt;</span> ex.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Basic functionality:
+Shorten:
+1. Before: "Where is the end?"
+2. After:  "Where is"
+Lengthen with a given value 'a':
+3. Before: "H"
+4. After:  "Haaaaaaa"
+Lengthen with char() == 0
+5. Before: "Haaaaaaa"
+6. After:  "Haaaaaaa@@@"
+
+Errors:
+1. Exception: std::bad_alloc
+2. Exception: std::bad_alloc
+3. Length error: basic_string::_M_replace_aux</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 847</a>
+</td>
+<td>C++98
+</td>
+<td>there was no exception safety guarantee
+</td>
+<td>added strong exception safety guarantee
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2250</a>
+</td>
+<td>C++98
+</td>
+<td>the behavior was undefined if<br><span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">&gt;</span> max_size<span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td>
+<td>always throws an exception in this case
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="size.html" title="cpp/string/basic string/size"> <span class="t-lines"><span>size</span><span>length</span></span></a></div></div>
+</td>
+<td>  returns the number of characters <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="reserve.html" title="cpp/string/basic string/reserve"> <span class="t-lines"><span>reserve</span></span></a></div></div>
+</td>
+<td>  reserves storage <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="shrink_to_fit.html" title="cpp/string/basic string/shrink to fit"> <span class="t-lines"><span>shrink_to_fit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark">(<span title="not available in libstdc++ C++98 mode">DR*</span>)</span></span></span></div></div>
+</td>
+<td>  reduces memory usage by freeing unused memory <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue847</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2250</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/basic_string/resize&amp;oldid=178347</code></footer>
+</main>
+</body>
+</html>

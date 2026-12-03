@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::unique_ptr</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>unique_ptr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><br>
+<p>    <span class="kw1">class</span> T,<br>
+    <span class="kw1">class</span> Deleter <span class="sy1">=</span> <a href="default_delete.html"><span class="kw749">std::<span class="me2">default_delete</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><br>
+</p>
+<span class="sy1">&gt;</span> <span class="kw1">class</span> unique_ptr<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span> <span class="sy1">&lt;</span><br>
+<p>    <span class="kw1">class</span> T,<br>
+    <span class="kw1">class</span> Deleter<br>
+</p>
+<span class="sy1">&gt;</span> <span class="kw1">class</span> unique_ptr<span class="sy1">&lt;</span>T<span class="br0">[</span><span class="br0">]</span>, Deleter<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::unique_ptr</code> is a smart pointer that owns (is responsible for) and manages another object via a pointer and subsequently disposes of that object when the <code>unique_ptr</code> goes out of scope.
+</p><p>The object is disposed of, using the associated deleter, when either of the following happens:
+</p>
+<ul><li> the managing <code>unique_ptr</code> object is destroyed.
+</li><li> the managing <code>unique_ptr</code> object is assigned another pointer via <span class="t-lc"><a href="unique_ptr/operator=.html" title="cpp/memory/unique ptr/operator=">operator=</a></span> or <span class="t-lc"><a href="unique_ptr/reset.html" title="cpp/memory/unique ptr/reset">reset()</a></span>.
+</li></ul>
+<p>The object is disposed of, using a potentially user-supplied deleter, by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">get_deleter<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>ptr<span class="br0">)</span></span></span>. The default deleter (<code>std::default_delete</code>) uses the <span class="t-c"><span class="mw-geshi cpp source-cpp">delete</span></span> operator, which destroys the object and deallocates the memory.
+</p><p>A <code>unique_ptr</code> may alternatively own no object, in which case it is described as <i>empty</i>.
+</p><p>There are two versions of <code>std::unique_ptr</code>:
+</p>
+<ol><li> Manages a single object (e.g., allocated with <span class="t-c"><span class="mw-geshi cpp source-cpp">new</span></span>).
+</li><li> Manages a dynamically-allocated array of objects (e.g., allocated with <span class="t-c"><span class="mw-geshi cpp source-cpp">new<span class="br0">[</span><span class="br0">]</span></span></span>).
+</li></ol>
+<p>The class satisfies the requirements of <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a> and <a href="../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a>, but of neither <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a> nor <a href="../named_req/CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>.
+</p>
+<table class="t-par-begin">
+
+
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>Deleter</code> must be <a href="../named_req/FunctionObject.html" title="cpp/named req/FunctionObject"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span></a> or lvalue reference to a <a href="../named_req/FunctionObject.html" title="cpp/named req/FunctionObject"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span></a> or lvalue reference to function, callable with an argument of type <span class="t-c"><span class="mw-geshi cpp source-cpp">unique_ptr<span class="sy1">&lt;</span>T, Deleter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">pointer</span></span></span>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Only non-const <code>unique_ptr</code> can transfer the ownership of the managed object to another <code>unique_ptr</code>. If an object's lifetime is managed by a <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> std<span class="sy4">::</span><span class="me2">unique_ptr</span></span></span>, it is limited to the scope in which the pointer was created.
+</p><p><code>std::unique_ptr</code> is commonly used to manage the lifetime of objects, including:
+</p>
+<ul><li> providing exception safety to classes and functions that handle objects with dynamic lifetime, by guaranteeing deletion on both normal exit and exit through exception.
+</li></ul>
+<ul><li> passing ownership of uniquely-owned objects with dynamic lifetime into functions.
+</li></ul>
+<ul><li> acquiring ownership of uniquely-owned objects with dynamic lifetime from functions.
+</li></ul>
+<ul><li> as the element type in move-aware containers, such as <span class="t-lc"><a href="../container/vector.html" title="cpp/container/vector">std::vector</a></span>, which hold pointers to dynamically-allocated objects (e.g. if polymorphic behavior is desired).
+</li></ul>
+<p><code>std::unique_ptr</code> may be constructed for an <a href="../language/incomplete_type.html" title="cpp/language/incomplete type" class="mw-redirect">incomplete type</a> <code>T</code>, such as to facilitate the use as a handle in the <a href="../language/pimpl.html" title="cpp/language/pimpl">pImpl idiom</a>. If the default deleter is used, <code>T</code> must be complete at the point in code where the deleter is invoked, which happens in the destructor, move assignment operator, and <code>reset</code> member function of <code>std::unique_ptr</code>. (In contrast,  <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> can't be constructed from a raw pointer to incomplete type, but can be destroyed where <code>T</code> is incomplete). Note that if <code>T</code> is a class template specialization, use of <code>unique_ptr</code> as an operand, e.g. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>p</span></span> requires <code>T</code>'s parameters to be complete due to <a href="../language/adl.html" title="cpp/language/adl">ADL</a>.
+</p><p>If <code>T</code> is a <a href="../language/derived_class.html" title="cpp/language/derived class">derived class</a> of some base <code>B</code>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> is <a href="unique_ptr/unique_ptr.html" title="cpp/memory/unique ptr/unique ptr">implicitly convertible</a> to <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>B<span class="sy1">&gt;</span></span></span>. The default deleter of the resulting <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>B<span class="sy1">&gt;</span></span></span> will use <a href="new/operator_delete.html" title="cpp/memory/new/operator delete">operator delete</a> for <code>B</code>, leading to <a href="../language/destructor.html#Virtual_destructors" title="cpp/language/destructor">undefined behavior</a> unless the destructor of <code>B</code> is <a href="../language/virtual.html" title="cpp/language/virtual">virtual</a>. Note that <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> behaves differently: <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="shared_ptr.html"><span class="kw737">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>B<span class="sy1">&gt;</span></span></span> will use the <a href="new/operator_delete.html" title="cpp/memory/new/operator delete">operator delete</a> for the type <code>T</code> and the owned object will be deleted correctly even if the destructor of <code>B</code> is not <a href="../language/virtual.html" title="cpp/language/virtual">virtual</a>.
+</p><p>Unlike <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span>, <code>std::unique_ptr</code> may manage an object through any custom handle type that satisfies <a href="../named_req/NullablePointer.html" title="cpp/named req/NullablePointer"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span></a>. This allows, for example, managing objects located in shared memory, by supplying a <code>Deleter</code> that defines <code>typedef <a rel="nofollow" class="external text" href="#source-1">boost::offset_ptr</a> pointer;</code> or another <a href="../named_req/Allocator.html#Fancy_pointers" title="cpp/named req/Allocator">fancy pointer</a>.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_constexpr_memory" title="cpp/feature test"><code>__cpp_lib_constexpr_memory</code></a></td>
+<td><a href="../compiler_support/23.html#cpp_lib_constexpr_memory_202202L" title="cpp/compiler support/23"><code>202202L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> <a href="unique_ptr.html#top"><code>std::unique_ptr</code></a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="mw-geshi cpp source-cpp">pointer</span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw611">std::<span class="me2">remove_reference</span></span></a><span class="sy1">&lt;</span>Deleter<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy4">::</span><span class="me2">pointer</span></span></span> if that type exists, otherwise <code>T*</code>. Must satisfy <a href="../named_req/NullablePointer.html" title="cpp/named req/NullablePointer"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span></a>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="mw-geshi cpp source-cpp">element_type</span>
+</td>
+<td> <code>T</code>, the type of the object managed by this <code>unique_ptr</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="mw-geshi cpp source-cpp">deleter_type</span>
+</td>
+<td> <code>Deleter</code>, the function object or lvalue reference to function or to function object, to be called from the destructor
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="unique_ptr/unique_ptr.html" title="cpp/memory/unique ptr/unique ptr"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a new <code>unique_ptr</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="unique_ptr/~unique_ptr.html" title="cpp/memory/unique ptr/~unique ptr"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destructs the managed object if such is present <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/operator=.html" title="cpp/memory/unique ptr/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  assigns the <code>unique_ptr</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Modifiers"> Modifiers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/release.html" title="cpp/memory/unique ptr/release"> <span class="t-lines"><span>release</span></span></a></div></div>
+</td>
+<td>  returns a pointer to the managed object and releases the ownership <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/reset.html" title="cpp/memory/unique ptr/reset"> <span class="t-lines"><span>reset</span></span></a></div></div>
+</td>
+<td>  replaces the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/swap.html" title="cpp/memory/unique ptr/swap"> <span class="t-lines"><span>swap</span></span></a></div></div>
+</td>
+<td>  swaps the managed objects <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Observers"> Observers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/get.html" title="cpp/memory/unique ptr/get"> <span class="t-lines"><span>get</span></span></a></div></div>
+</td>
+<td>  returns a pointer to the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/get_deleter.html" title="cpp/memory/unique ptr/get deleter"> <span class="t-lines"><span>get_deleter</span></span></a></div></div>
+</td>
+<td>  returns the deleter that is used for destruction of the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/operator_bool.html" title="cpp/memory/unique ptr/operator bool"> <span class="t-lines"><span>operator bool</span></span></a></div></div>
+</td>
+<td>  checks if there is an associated managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Single-object_version.2C_unique_ptr.3CT.3E"> Single-object version, <code>unique_ptr&lt;T&gt;</code> </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/operator_star_.html" title="cpp/memory/unique ptr/operator*"> <span class="t-lines"><span>operator*</span><span>operator-&gt;</span></span></a></div></div>
+</td>
+<td>  dereferences pointer to the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Array_version.2C_unique_ptr.3CT.5B.5D.3E"> Array version, <code>unique_ptr&lt;T[]&gt;</code> </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/operator_at.html" title="cpp/memory/unique ptr/operator at"> <span class="t-lines"><span>operator[]</span></span></a></div></div>
+</td>
+<td>  provides indexed access to the managed array <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/make_unique.html" title="cpp/memory/unique ptr/make unique"> <span class="t-lines"><span>make_unique</span><span>make_unique_for_overwrite</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  creates a unique pointer that manages a new object <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/operator_cmp.html" title="cpp/memory/unique ptr/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator!=</span><span>operator&lt;</span><span>operator&lt;=</span><span>operator&gt;</span><span>operator&gt;=</span><span>operator&lt;=&gt;</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span><span></span><span></span><span></span><span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  compares to another <code>unique_ptr</code> or with <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/operator_ltlt.html" title="cpp/memory/unique ptr/operator ltlt"> <span class="t-lines"><span>operator&lt;&lt;<span class="t-dsc-small">(std::unique_ptr)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  outputs the value of the managed pointer to an output stream <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/swap2.html" title="cpp/memory/unique ptr/swap2"> <span class="t-lines"><span>std::swap<span class="t-dsc-small">(std::unique_ptr)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  specializes the <span class="t-lc"><a href="../utility/swap.html" title="cpp/algorithm/swap">std::swap</a></span> algorithm <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Helper_classes">Helper classes</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique_ptr/hash.html" title="cpp/memory/unique ptr/hash"> <span class="t-lines"><span>std::hash<span class="t-dsc-small">&lt;std::unique_ptr&gt;</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  hash support for <strong class="selflink"><tt>std::unique_ptr</tt></strong> <br> <span class="t-mark">(class template specialization)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+
+<span class="co1">// helper class for runtime polymorphism demo below</span>
+<span class="kw1">struct</span> B
+<span class="br0">{</span>
+    <span class="kw1">virtual</span> ~B<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+
+    <span class="kw1">virtual</span> <span class="kw4">void</span> bar<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"B::bar<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> D <span class="sy4">:</span> B
+<span class="br0">{</span>
+    D<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"D::D<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    ~D<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"D::~D<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+
+    <span class="kw4">void</span> bar<span class="br0">(</span><span class="br0">)</span> override <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"D::bar<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// a function consuming a unique_ptr can take it by value or by rvalue reference</span>
+std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span> pass_through<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span> p<span class="br0">)</span>
+<span class="br0">{</span>
+    p<span class="sy2">-</span><span class="sy1">&gt;</span>bar<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> p<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// helper function for the custom deleter demo below</span>
+<span class="kw4">void</span> close_file<span class="br0">(</span><a href="../io/c/FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> fp<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/c/fclose.html"><span class="kw1832">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>fp<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// unique_ptr-based linked list demo</span>
+<span class="kw1">struct</span> List
+<span class="br0">{</span>
+    <span class="kw1">struct</span> Node
+    <span class="br0">{</span>
+        <span class="kw4">int</span> data<span class="sy4">;</span>
+        std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span> next<span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span> head<span class="sy4">;</span>
+
+    ~List<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// destroy list nodes sequentially in a loop, the default destructor</span>
+        <span class="co1">// would have invoked its `next`'s destructor recursively, which would</span>
+        <span class="co1">// cause stack overflow for sufficiently large lists.</span>
+        <span class="kw1">while</span> <span class="br0">(</span>head<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw4">auto</span> next <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>head<span class="sy2">-</span><span class="sy1">&gt;</span>next<span class="br0">)</span><span class="sy4">;</span>
+            head <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>next<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">void</span> push<span class="br0">(</span><span class="kw4">int</span> data<span class="br0">)</span>
+    <span class="br0">{</span>
+        head <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span><span class="br0">(</span>new Node<span class="br0">{</span>data, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>head<span class="br0">)</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"1) Unique ownership semantics demo<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        <span class="co1">// Create a (uniquely owned) resource</span>
+        std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span> p <span class="sy1">=</span> <a href="unique_ptr/make_unique.html"><span class="kw738">std::<span class="me2">make_unique</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="co1">// Transfer ownership to `pass_through`,</span>
+        <span class="co1">// which in turn transfers ownership back through the return value</span>
+        std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span> q <span class="sy1">=</span> pass_through<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>p<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="co1">// p is now in a moved-from 'empty' state, equal to nullptr</span>
+        <a href="../error/assert.html"><span class="kw777">assert</span></a><span class="br0">(</span><span class="sy3">!</span>p<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"2) Runtime polymorphism demo<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        <span class="co1">// Create a derived resource and point to it via base type</span>
+        std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>B<span class="sy1">&gt;</span> p <span class="sy1">=</span> <a href="unique_ptr/make_unique.html"><span class="kw738">std::<span class="me2">make_unique</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="co1">// Dynamic dispatch works as expected</span>
+        p<span class="sy2">-</span><span class="sy1">&gt;</span>bar<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"3) Custom deleter demo<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../io/basic_ofstream.html"><span class="kw1749">std::<span class="me2">ofstream</span></span></a><span class="br0">(</span><span class="st0">"demo.txt"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'x'</span><span class="sy4">;</span> <span class="co1">// prepare the file to read</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> unique_file_t <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span><a href="../io/c/FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a>, decltype<span class="br0">(</span><span class="sy3">&amp;</span>close_file<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+        unique_file_t fp<span class="br0">(</span><a href="../io/c/fopen.html"><span class="kw1829">std::<span class="me2">fopen</span></span></a><span class="br0">(</span><span class="st0">"demo.txt"</span>, <span class="st0">"r"</span><span class="br0">)</span>, <span class="sy3">&amp;</span>close_file<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>fp<span class="br0">)</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="kw4">char</span><span class="br0">(</span><a href="../io/c/fgetc.html"><span class="kw1837">std::<span class="me2">fgetc</span></span></a><span class="br0">(</span>fp.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// `close_file()` called here (if `fp` is not null)</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"4) Custom lambda-expression deleter and exception safety demo<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>D, <span class="kw4">void</span><span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span>D<span class="sy2">*</span><span class="br0">)</span><span class="sy1">&gt;</span> p<span class="br0">(</span>new D, <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span>D<span class="sy2">*</span> ptr<span class="br0">)</span>
+        <span class="br0">{</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"destroying from a custom deleter...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+            delete ptr<span class="sy4">;</span>
+        <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="kw1">throw</span> <a href="../error/runtime_error.html"><span class="kw773">std::<span class="me2">runtime_error</span></span></a><span class="br0">(</span><span class="st0">""</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// `p` would leak here if it were a plain pointer</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="../error/exception.html"><span class="kw767">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Caught exception<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"5) Array form of unique_ptr demo<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        std<span class="sy4">::</span><span class="me2">unique_ptr</span><span class="sy1">&lt;</span>D<span class="br0">[</span><span class="br0">]</span><span class="sy1">&gt;</span> p<span class="br0">(</span>new D<span class="br0">[</span><span class="nu0">3</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// `D::~D()` is called 3 times</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span> <span class="st0">"6) Linked list demo<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        List wall<span class="sy4">;</span>
+        <span class="kw4">const</span> <span class="kw4">int</span> enough<span class="br0">{</span><span class="nu0">1</span><span class="st0">'000'</span><span class="nu8">000</span><span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> beer <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> beer <span class="sy3">!</span><span class="sy1">=</span> enough<span class="sy4">;</span> <span class="sy2">++</span>beer<span class="br0">)</span>
+            wall.<span class="me1">push</span><span class="br0">(</span>beer<span class="br0">)</span><span class="sy4">;</span>
+
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span><a href="../locale/locale.html"><span class="kw1910">std::<span class="me2">locale</span></span></a><span class="br0">(</span><span class="st0">"en_US.UTF-8"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> enough <span class="sy1">&lt;&lt;</span> <span class="st0">" bottles of beer on the wall...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span> <span class="co1">// destroys all the beers</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1) Unique ownership semantics demo
+D::D
+D::bar
+D::~D
+
+2) Runtime polymorphism demo
+D::D
+D::bar
+D::~D
+
+3) Custom deleter demo
+x
+
+4) Custom lambda-expression deleter and exception safety demo
+D::D
+destroying from a custom deleter...
+D::~D
+Caught exception
+
+5) Array form of unique_ptr demo
+D::D
+D::D
+D::D
+D::~D
+D::~D
+D::~D
+
+6) Linked list demo
+1,000,000 bottles of beer on the wall...</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="shared_ptr.html" title="cpp/memory/shared ptr"> <span class="t-lines"><span>shared_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  smart pointer with shared object ownership semantics <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="weak_ptr.html" title="cpp/memory/weak ptr"> <span class="t-lines"><span>weak_ptr</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  weak reference to an object managed by <span class="t-lc"><a href="shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.boost.org/doc/libs/release/doc/html/boost/interprocess/offset_ptr.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/unique_ptr&amp;oldid=176625</code></footer>
+</main>
+</body>
+</html>

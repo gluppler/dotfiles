@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>unicode · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>unicode · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2015 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package unicode_test
+
+import (
+	&quot;fmt&quot;
+	&quot;unicode&quot;
+)
+
+// Functions starting with &quot;Is&quot; can be used to inspect which table of range a
+// rune belongs to. Note that runes may fit into more than one range.
+func Example_is() {
+
+	// constant with mixed type runes
+	const mixed = &quot;\b5Ὂg̀9! ℃ᾭG&quot;
+	for _, c := range mixed {
+		fmt.Printf(&quot;For %q:\n&quot;, c)
+		if unicode.IsControl(c) {
+			fmt.Println(&quot;\tis control rune&quot;)
+		}
+		if unicode.IsDigit(c) {
+			fmt.Println(&quot;\tis digit rune&quot;)
+		}
+		if unicode.IsGraphic(c) {
+			fmt.Println(&quot;\tis graphic rune&quot;)
+		}
+		if unicode.IsLetter(c) {
+			fmt.Println(&quot;\tis letter rune&quot;)
+		}
+		if unicode.IsLower(c) {
+			fmt.Println(&quot;\tis lower case rune&quot;)
+		}
+		if unicode.IsMark(c) {
+			fmt.Println(&quot;\tis mark rune&quot;)
+		}
+		if unicode.IsNumber(c) {
+			fmt.Println(&quot;\tis number rune&quot;)
+		}
+		if unicode.IsPrint(c) {
+			fmt.Println(&quot;\tis printable rune&quot;)
+		}
+		if !unicode.IsPrint(c) {
+			fmt.Println(&quot;\tis not printable rune&quot;)
+		}
+		if unicode.IsPunct(c) {
+			fmt.Println(&quot;\tis punct rune&quot;)
+		}
+		if unicode.IsSpace(c) {
+			fmt.Println(&quot;\tis space rune&quot;)
+		}
+		if unicode.IsSymbol(c) {
+			fmt.Println(&quot;\tis symbol rune&quot;)
+		}
+		if unicode.IsTitle(c) {
+			fmt.Println(&quot;\tis title case rune&quot;)
+		}
+		if unicode.IsUpper(c) {
+			fmt.Println(&quot;\tis upper case rune&quot;)
+		}
+	}
+
+	// Output:
+	// For &#x27;\b&#x27;:
+	// 	is control rune
+	// 	is not printable rune
+	// For &#x27;5&#x27;:
+	// 	is digit rune
+	// 	is graphic rune
+	// 	is number rune
+	// 	is printable rune
+	// For &#x27;Ὂ&#x27;:
+	// 	is graphic rune
+	// 	is letter rune
+	// 	is printable rune
+	// 	is upper case rune
+	// For &#x27;g&#x27;:
+	// 	is graphic rune
+	// 	is letter rune
+	// 	is lower case rune
+	// 	is printable rune
+	// For &#x27;̀&#x27;:
+	// 	is graphic rune
+	// 	is mark rune
+	// 	is printable rune
+	// For &#x27;9&#x27;:
+	// 	is digit rune
+	// 	is graphic rune
+	// 	is number rune
+	// 	is printable rune
+	// For &#x27;!&#x27;:
+	// 	is graphic rune
+	// 	is printable rune
+	// 	is punct rune
+	// For &#x27; &#x27;:
+	// 	is graphic rune
+	// 	is printable rune
+	// 	is space rune
+	// For &#x27;℃&#x27;:
+	// 	is graphic rune
+	// 	is printable rune
+	// 	is symbol rune
+	// For &#x27;ᾭ&#x27;:
+	// 	is graphic rune
+	// 	is letter rune
+	// 	is printable rune
+	// 	is title case rune
+	// For &#x27;G&#x27;:
+	// 	is graphic rune
+	// 	is letter rune
+	// 	is printable rune
+	// 	is upper case rune
+}
+
+func ExampleSimpleFold() {
+	fmt.Printf(&quot;%#U\n&quot;, unicode.SimpleFold(&#x27;A&#x27;))      // &#x27;a&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.SimpleFold(&#x27;a&#x27;))      // &#x27;A&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.SimpleFold(&#x27;K&#x27;))      // &#x27;k&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.SimpleFold(&#x27;k&#x27;))      // &#x27;\u212A&#x27; (Kelvin symbol, K)
+	fmt.Printf(&quot;%#U\n&quot;, unicode.SimpleFold(&#x27;\u212A&#x27;)) // &#x27;K&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.SimpleFold(&#x27;1&#x27;))      // &#x27;1&#x27;
+
+	// Output:
+	// U+0061 &#x27;a&#x27;
+	// U+0041 &#x27;A&#x27;
+	// U+006B &#x27;k&#x27;
+	// U+212A &#x27;K&#x27;
+	// U+004B &#x27;K&#x27;
+	// U+0031 &#x27;1&#x27;
+}
+
+func ExampleTo() {
+	const lcG = &#x27;g&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.To(unicode.UpperCase, lcG))
+	fmt.Printf(&quot;%#U\n&quot;, unicode.To(unicode.LowerCase, lcG))
+	fmt.Printf(&quot;%#U\n&quot;, unicode.To(unicode.TitleCase, lcG))
+
+	const ucG = &#x27;G&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.To(unicode.UpperCase, ucG))
+	fmt.Printf(&quot;%#U\n&quot;, unicode.To(unicode.LowerCase, ucG))
+	fmt.Printf(&quot;%#U\n&quot;, unicode.To(unicode.TitleCase, ucG))
+
+	// Output:
+	// U+0047 &#x27;G&#x27;
+	// U+0067 &#x27;g&#x27;
+	// U+0047 &#x27;G&#x27;
+	// U+0047 &#x27;G&#x27;
+	// U+0067 &#x27;g&#x27;
+	// U+0047 &#x27;G&#x27;
+}
+
+func ExampleToLower() {
+	const ucG = &#x27;G&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.ToLower(ucG))
+
+	// Output:
+	// U+0067 &#x27;g&#x27;
+}
+func ExampleToTitle() {
+	const ucG = &#x27;g&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.ToTitle(ucG))
+
+	// Output:
+	// U+0047 &#x27;G&#x27;
+}
+
+func ExampleToUpper() {
+	const ucG = &#x27;g&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, unicode.ToUpper(ucG))
+
+	// Output:
+	// U+0047 &#x27;G&#x27;
+}
+
+func ExampleSpecialCase() {
+	t := unicode.TurkishCase
+
+	const lci = &#x27;i&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, t.ToLower(lci))
+	fmt.Printf(&quot;%#U\n&quot;, t.ToTitle(lci))
+	fmt.Printf(&quot;%#U\n&quot;, t.ToUpper(lci))
+
+	const uci = &#x27;İ&#x27;
+	fmt.Printf(&quot;%#U\n&quot;, t.ToLower(uci))
+	fmt.Printf(&quot;%#U\n&quot;, t.ToTitle(uci))
+	fmt.Printf(&quot;%#U\n&quot;, t.ToUpper(uci))
+
+	// Output:
+	// U+0069 &#x27;i&#x27;
+	// U+0130 &#x27;İ&#x27;
+	// U+0130 &#x27;İ&#x27;
+	// U+0069 &#x27;i&#x27;
+	// U+0130 &#x27;İ&#x27;
+	// U+0130 &#x27;İ&#x27;
+}
+
+func ExampleIsDigit() {
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsDigit(&#x27;৩&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsDigit(&#x27;A&#x27;))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleIsNumber() {
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsNumber(&#x27;Ⅷ&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsNumber(&#x27;A&#x27;))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleIsLetter() {
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsLetter(&#x27;A&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsLetter(&#x27;7&#x27;))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleIsLower() {
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsLower(&#x27;a&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsLower(&#x27;A&#x27;))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleIsUpper() {
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsUpper(&#x27;A&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsUpper(&#x27;a&#x27;))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleIsTitle() {
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsTitle(&#x27;ǅ&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsTitle(&#x27;a&#x27;))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleIsSpace() {
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsSpace(&#x27; &#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsSpace(&#x27;\n&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsSpace(&#x27;\t&#x27;))
+	fmt.Printf(&quot;%t\n&quot;, unicode.IsSpace(&#x27;a&#x27;))
+	// Output:
+	// true
+	// true
+	// true
+	// false
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

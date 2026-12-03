@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ctime</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>ctime</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/ctime.html" title="cpp/header/ctime">&lt;ctime&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">char</span><span class="sy2">*</span> ctime<span class="br0">(</span> <span class="kw4">const</span> <a href="time_t.html"><span class="kw1030">std::<span class="me2">time_t</span></span></a><span class="sy2">*</span> time <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Converts given time since epoch to a calendar local time and then to a textual representation, as if by calling <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="asctime.html"><span class="kw1022">std::<span class="me2">asctime</span></span></a><span class="br0">(</span><a href="localtime.html"><span class="kw1026">std::<span class="me2">localtime</span></span></a><span class="br0">(</span>time<span class="br0">)</span><span class="br0">)</span></span></span>. The resulting string has the following format:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">Www Mmm dd hh<span class="sy4">:</span>mm<span class="sy4">:</span>ss yyyy\n</pre></div></div>
+<ul><li> <code>Www</code> - the day of the week (one of <code>Mon</code>, <code>Tue</code>, <code>Wed</code>, <code>Thu</code>, <code>Fri</code>, <code>Sat</code>, <code>Sun</code>).
+</li><li> <code>Mmm</code> - the month (one of <code>Jan</code>, <code>Feb</code>, <code>Mar</code>, <code>Apr</code>, <code>May</code>, <code>Jun</code>, <code>Jul</code>, <code>Aug</code>, <code>Sep</code>, <code>Oct</code>, <code>Nov</code>, <code>Dec</code>).
+</li><li> <code>dd</code> - the day of the month.
+</li><li> <code>hh</code> - hours.
+</li><li> <code>mm</code> - minutes.
+</li><li> <code>ss</code> - seconds.
+</li><li> <code>yyyy</code> - years.
+</li></ul>
+<p>The function does not support localization.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> time
+</td>
+<td> -
+</td>
+<td> pointer to a <span class="t-lc"><a href="time_t.html" title="cpp/chrono/c/time t">std::time_t</a></span> object specifying the time to print
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Pointer to a static null-terminated character string holding the textual representation of date and time. The string may be shared between <span class="t-lc"><a href="asctime.html" title="cpp/chrono/c/asctime">std::asctime</a></span> and <code>std::ctime</code>, and may be overwritten on each invocation of any of those functions.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function returns a pointer to static data and is not thread-safe. In addition, it modifies the static <span class="t-lc"><a href="tm.html" title="cpp/chrono/c/tm">std::tm</a></span> object which may be shared with <span class="t-lc"><a href="gmtime.html" title="cpp/chrono/c/gmtime">std::gmtime</a></span> and <span class="t-lc"><a href="localtime.html" title="cpp/chrono/c/localtime">std::localtime</a></span>. POSIX marks this function obsolete and recommends <span class="t-lc"><a href="strftime.html" title="cpp/chrono/c/strftime">std::strftime</a></span> instead.
+</p><p>The behavior may be undefined for the values of <span class="t-lc"><a href="time_t.html" title="cpp/chrono/c/time t">std::time_t</a></span> that result in the string longer than 25 characters (e.g. year 10000).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;ctime&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="time_t.html"><span class="kw1030">std::<span class="me2">time_t</span></span></a> result <span class="sy1">=</span> <a href="time.html"><span class="kw1018">std::<span class="me2">time</span></span></a><span class="br0">(</span>nullptr<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">ctime</span><span class="br0">(</span><span class="sy3">&amp;</span>result<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">char</span> buffer<span class="br0">[</span><span class="nu0">32</span><span class="br0">]</span><span class="sy4">;</span>
+    <a href="../../string/byte/strncpy.html"><span class="kw1148">std::<span class="me2">strncpy</span></span></a><span class="br0">(</span>buffer, std<span class="sy4">::</span><span class="me2">ctime</span><span class="br0">(</span><span class="sy3">&amp;</span>result<span class="br0">)</span>, <span class="nu0">26</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span><span class="st0">'<span class="es1">\n</span>'</span> <span class="sy1">==</span> buffer<span class="br0">[</span><a href="../../string/byte/strlen.html"><span class="kw1152">std::<span class="me2">strlen</span></span></a><span class="br0">(</span>buffer<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> buffer<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Mon Oct 11 17:10:55 2021
+Mon Oct 11 17:10:55 2021</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="asctime.html" title="cpp/chrono/c/asctime"> <span class="t-lines"><span>asctime</span></span></a></div></div>
+</td>
+<td>  converts a <span class="t-lc"><a href="tm.html" title="cpp/chrono/c/tm">std::tm</a></span> object to a textual representation <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strftime.html" title="cpp/chrono/c/strftime"> <span class="t-lines"><span>strftime</span></span></a></div></div>
+</td>
+<td>  converts a <span class="t-lc"><a href="tm.html" title="cpp/chrono/c/tm">std::tm</a></span> object to custom textual representation <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../io/manip/put_time.html" title="cpp/io/manip/put time"> <span class="t-lines"><span>put_time</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  formats and outputs a date/time value according to the specified format <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/chrono/ctime.html" title="c/chrono/ctime">C documentation</a></span> for <span class="t-dsc-see-tt"><span>ctime</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/c/ctime&amp;oldid=157047</code></footer>
+</main>
+</body>
+</html>

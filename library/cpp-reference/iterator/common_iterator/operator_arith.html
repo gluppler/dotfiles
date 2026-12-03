@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::common_iterator&lt;I,S&gt;::operator++</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::common_iterator&lt;I,S&gt;::</span>operator++</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> common_iterator<span class="sy3">&amp;</span> operator<span class="sy2">++</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> decltype<span class="br0">(</span><span class="kw4">auto</span><span class="br0">)</span> operator<span class="sy2">++</span><span class="br0">(</span> <span class="kw4">int</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Helper types</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">class</span> <span class="coMULTI">/*postfix_proxy*/</span> <span class="br0">{</span><br>
+<p>    <a href="../iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> keep_<span class="sy4">;</span><br>
+    <span class="kw4">constexpr</span> postfix_proxy<span class="br0">(</span><a href="../iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> x<span class="br0">)</span><br>
+        <span class="sy4">:</span> keep_<span class="br0">(</span><a href="../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span><a href="../iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><span class="br0">(</span>x<span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span><br>
+<span class="kw1">public</span><span class="sy4">:</span><br>
+    <span class="kw4">constexpr</span> <span class="kw4">const</span> <a href="../iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy3">&amp;</span> operator<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span><br>
+        <span class="kw1">return</span> keep_<span class="sy4">;</span><br>
+    <span class="br0">}</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Increments the underlying iterator.
+</p><p>The behavior is undefined if the underlying <span class="t-lc"><a href="../../utility/variant.html" title="cpp/utility/variant">std::variant</a></span> member object <code><i>var</i></code> does not hold an object of type <code>I</code>, i.e. <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/variant/holds_alternative.html"><span class="kw1095">std::<span class="me2">holds_alternative</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span>var<span class="br0">)</span></span></span> is equal to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p><p>Let <code>it</code> denote the iterator of type <code>I</code> held by <code><i>var</i></code>, that is <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span>var<span class="br0">)</span></span></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Pre-increments by one. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>it<span class="sy4">;</span> <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Post-increments by one:
+<ul><li> Equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span> tmp <span class="sy1">=</span> <span class="sy2">*</span>this<span class="sy4">;</span> <span class="sy2">++*</span>this<span class="sy4">;</span> <span class="kw1">return</span> tmp<span class="sy4">;</span></span></span>, if <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span> models <a href="../forward_iterator.html" title="cpp/iterator/forward iterator"><code>forward_iterator</code></a>.
+</li><li> Equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> it<span class="sy2">++</span><span class="sy4">;</span></span></span>, if the variable definition <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> ref <span class="sy1">=</span> <span class="sy2">*</span>it<span class="sy2">++</span><span class="sy4">;</span></span></span> is well-formed, or either
+</li></ul>
+<dl><dd><ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../indirectly_readable.html"><span class="kw2875">std::<span class="me2">indirectly_readable</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/constructible_from.html"><span class="kw2964">std::<span class="me2">constructible_from</span></span></a><span class="sy1">&lt;</span><a href="../iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span>, <a href="../iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span></span></span> or
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/move_constructible.html"><span class="kw2966">std::<span class="me2">move_constructible</span></span></a><span class="sy1">&lt;</span><a href="../iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span></span></span>
+</li></ul>
+<dl><dd> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</dd></dl>
+</dd></dl>
+<ul><li> Equivalent to: <span class="t-c"><span class="mw-geshi cpp source-cpp">postfix_proxy p<span class="br0">(</span><span class="sy2">**</span>this<span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++*</span>this<span class="sy4">;</span> <span class="kw1">return</span> p<span class="sy4">;</span></span></span> otherwise, where <code><i>postfix_proxy</i></code> is an exposition only helper type <span class="t-v">(3)</span>.</li></ul></div>
+
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span></div>
+<div class="t-li1"><span class="t-li">2)</span> A copy of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> that was made before the change, or a result of post-increment of the underlying iterator, or a proxy keeping the value of the current element, as described above.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;initializer_list&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> il <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">6</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> CI <span class="sy1">=</span> <a href="../common_iterator.html"><span class="kw3138">std::<span class="me2">common_iterator</span></span></a><span class="sy1">&lt;</span>
+                   <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span><a href="../../utility/initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span>,
+                   <a href="../default_sentinel.html"><span class="kw2896">std::<span class="me2">default_sentinel_t</span></span></a>
+                   <span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    CI first<span class="br0">{</span><a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="br0">{</span><a href="../begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>il<span class="br0">)</span>, <a href="../size.html"><span class="kw3163">std::<span class="me2">ssize</span></span></a><span class="br0">(</span>il<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">2</span><span class="br0">}</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> <a href="../default_sentinel.html"><span class="kw2897">std::<span class="me2">default_sentinel</span></span></a><span class="sy4">;</span> <span class="sy2">++</span>first<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>first <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1 2 3 4</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">P2259R1</a>
+</td>
+<td>C++20
+</td>
+<td>post increment might discard its result in more situations
+</td>
+<td>a proxy class is used to keep the result
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3546</a>
+</td>
+<td>C++20
+</td>
+<td>initialization of the proxy object was sometimes ill-formed
+</td>
+<td>situation and definition adjusted
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 3574</a>
+</td>
+<td>C++20
+</td>
+<td><code>variant</code> was fully constexpr (P2231R1) but <code>common_iterator</code> was not
+</td>
+<td>also made constexpr
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 3595</a>
+</td>
+<td>C++20
+</td>
+<td>functions of the proxy type lacked constexpr and noexcept
+</td>
+<td>added
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="operator-.html" title="cpp/iterator/common iterator/operator-"> <span class="t-lines"><span>operator-</span></span></a></div></div>
+</td>
+<td>  computes the distance between two iterator adaptors <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P2259R1</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3546</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue3574</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue3595</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/common_iterator/operator_arith&amp;oldid=159811</code></footer>
+</main>
+</body>
+</html>

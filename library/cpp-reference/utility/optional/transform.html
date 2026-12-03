@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::optional&lt;T&gt;::transform</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::optional&lt;T&gt;::</span>transform</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> transform<span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> contains a value, invokes <code>f</code> with the contained value as an argument, and returns an <code>std::optional</code> that contains the result of that invocation; otherwise, returns an empty <code>std::optional</code>.
+</p><p>The type of contained value in the result (denoted by <code>U</code> below) must be a non-array object type, and must not be <span class="t-lc"><a href="../in_place.html" title="cpp/utility/in place">std::in_place_t</a></span> or <span class="t-lc"><a href="nullopt_t.html" title="cpp/utility/optional/nullopt t">std::nullopt_t</a></span>). Otherwise, the program is ill-formed.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Let <code>U</code> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><a href="../../types/result_of.html"><span class="kw3240">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F, T<span class="sy3">&amp;</span><span class="sy1">&gt;&gt;</span></span></span>. If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> contains a value, returns a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> whose contained value is <a href="../../language/direct_initialization.html" title="cpp/language/direct initialization">direct-initialized</a> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span>, <span class="sy2">**</span>this<span class="br0">)</span></span></span> (unlike <a href="and_then.html" title="cpp/utility/optional/and then"><code>and_then()</code></a>, which must return an <span class="t-lc"><a href="../optional.html" title="cpp/utility/optional">std::optional</a></span> directly). Otherwise, returns an empty <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span>.<br>The program is ill-formed if the variable definition <span class="t-c"><span class="mw-geshi cpp source-cpp">U x<span class="br0">(</span><a href="../functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span>, <span class="sy2">**</span>this<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span> is ill-formed.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, except that <code>U</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><a href="../../types/result_of.html"><span class="kw3240">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F, <span class="kw4">const</span> T<span class="sy3">&amp;</span><span class="sy1">&gt;&gt;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Let <code>U</code> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><a href="../../types/result_of.html"><span class="kw3240">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F, T<span class="sy1">&gt;&gt;</span></span></span>. If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> contains a value, returns a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> whose contained value is direct-initialized from <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">**</span>this<span class="br0">)</span><span class="br0">)</span></span></span>. Otherwise, returns an empty <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span>.<br>The program is ill-formed if the variable definition <span class="t-c"><span class="mw-geshi cpp source-cpp">U x<span class="br0">(</span><a href="../functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">**</span>this<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span> is ill-formed.</div>
+<div class="t-li1"><span class="t-li">4)</span> Same as <span class="t-v">(3)</span>, except that <code>U</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cv.html"><span class="kw602">std::<span class="me2">remove_cv_t</span></span></a><span class="sy1">&lt;</span><a href="../../types/result_of.html"><span class="kw3240">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F, <span class="kw4">const</span> T<span class="sy1">&gt;&gt;</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  f
+</td>
+<td> -
+</td>
+<td>  a suitable function or <a href="../../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> object whose call signature returns a non-reference type
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>An <span class="t-lc"><a href="../optional.html" title="cpp/utility/optional">std::optional</a></span> containing the result of <code>f</code> or an empty <span class="t-lc"><a href="../optional.html" title="cpp/utility/optional">std::optional</a></span>, as described above.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Because <code>transform</code> directly constructs a <code>U</code> object at the right location, rather than passing it to a constructor, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw546">std::<span class="me2">is_move_constructible_v</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> can be <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p><p>As the callable <code>f</code> can't return a reference type, it cannot be a <a href="../../language/pointer.html#Pointers_to_data_members" title="cpp/language/pointer">pointer to data member</a>.
+</p><p>Some languages call this operation <a href="#source-1" class="extiw" title="enwiki:Map (higher-order function)"><i>map</i></a>.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_optional" title="cpp/feature test"><code>__cpp_lib_optional</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_optional_202110L" title="cpp/compiler support/23"><code>202110L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><a href="../optional.html#Monadic_operations" title="cpp/utility/optional">Monadic operations</a> in <span class="t-lc"><a href="../optional.html" title="cpp/utility/optional">std::optional</a></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;optional&gt;</span>
+
+<span class="kw1">struct</span> A <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="kw1">struct</span> B <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="kw1">struct</span> C <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="kw1">struct</span> D <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">auto</span> A_to_B<span class="br0">(</span>A<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> B <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"A =&gt; B <span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="kw1">return</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="kw4">auto</span> B_to_C<span class="br0">(</span>B<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> C <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"B =&gt; C <span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="kw1">return</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="kw4">auto</span> C_to_D<span class="br0">(</span>C<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> D <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"C =&gt; D <span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="kw1">return</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw4">void</span> try_transform_A_to_D<span class="br0">(</span><a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>A<span class="sy1">&gt;</span> o_A<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>o_A <span class="sy4">?</span> <span class="st0">"o_A has a value<span class="es1">\n</span>"</span> <span class="sy4">:</span> <span class="st0">"o_A is empty<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span> o_D <span class="sy1">=</span> o_A.<span class="me1">transform</span><span class="br0">(</span>A_to_B<span class="br0">)</span>
+                              .<span class="me1">transform</span><span class="br0">(</span>B_to_C<span class="br0">)</span>
+                              .<span class="me1">transform</span><span class="br0">(</span>C_to_D<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>o_D <span class="sy4">?</span> <span class="st0">"o_D has a value<span class="es1">\n</span><span class="es1">\n</span>"</span> <span class="sy4">:</span> <span class="st0">"o_D is empty<span class="es1">\n</span><span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    try_transform_A_to_D<span class="br0">(</span> A<span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span>
+    try_transform_A_to_D<span class="br0">(</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">o_A has a value
+A =&gt; B
+B =&gt; C
+C =&gt; D
+o_D has a value
+
+o_A is empty
+o_D is empty</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="value_or.html" title="cpp/utility/optional/value or"> <span class="t-lines"><span>value_or</span></span></a></div></div>
+</td>
+<td>  returns the contained value if available, another value otherwise <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="and_then.html" title="cpp/utility/optional/and then"> <span class="t-lines"><span>and_then</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  returns the result of the given function on the contained value if it exists, or an empty <code>optional</code> otherwise <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="or_else.html" title="cpp/utility/optional/or else"> <span class="t-lines"><span>or_else</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  returns the <code>optional</code> itself if it contains a value, or the result of the given function otherwise <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Map_(higher-order_function)</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/optional/transform&amp;oldid=155606</code></footer>
+</main>
+</body>
+</html>

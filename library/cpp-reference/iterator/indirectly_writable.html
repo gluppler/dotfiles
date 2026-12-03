@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::indirectly_writable</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>indirectly_writable</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Out, <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>    concept indirectly_writable <span class="sy1">=</span><br>
+        requires<span class="br0">(</span>Out<span class="sy3">&amp;&amp;</span> o, T<span class="sy3">&amp;&amp;</span> t<span class="br0">)</span> <span class="br0">{</span><br>
+            <span class="sy2">*</span>o <span class="sy1">=</span> <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span><br>
+            <span class="sy2">*</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="br0">(</span>o<span class="br0">)</span> <span class="sy1">=</span> <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span><br>
+            <span class="kw1">const_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="iter_t.html"><span class="kw2890">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>o<span class="br0">)</span> <span class="sy1">=</span> <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span><br>
+            <span class="kw1">const_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="iter_t.html"><span class="kw2890">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span><a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span><span class="br0">(</span>o<span class="br0">)</span><span class="br0">)</span> <span class="sy1">=</span><br>
+                <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span><br>
+        <span class="br0">}</span><span class="sy4">;</span><br>
+</p>
+        <span class="coMULTI">/* none of the four expressions above are required to be equality-preserving */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <span class="t-c"><span class="mw-geshi cpp source-cpp">indirectly_writable<span class="sy1">&lt;</span>Out, T<span class="sy1">&gt;</span></span></span> specifies the requirements for writing a value whose type and value category are encoded by <code>T</code> into an iterator <code>Out</code>'s referenced object.
+</p>
+<h3><span class="mw-headline" id="Semantic_requirements">Semantic requirements</span></h3>
+<p>Let <code>e</code> be an expression such that <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="br0">(</span>e<span class="br0">)</span><span class="br0">)</span></span></span> is <code>T</code>, and <code>o</code> be a dereferenceable object of type <code>Out</code>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">indirectly_writable<span class="sy1">&lt;</span>Out, T<span class="sy1">&gt;</span></span></span> is modeled only if:
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="indirectly_readable.html"><span class="kw2875">std::<span class="me2">indirectly_readable</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span></span></span> is modeled and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2889">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>Out<span class="sy1">&gt;</span></span></span> is the same type as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>o</span></span> after any above assignment is equal to the value of <code>e</code> before the assignment.
+</li></ul>
+<p><code>o</code> is not required to be dereferenceable after evaluating any of the assignment expressions above. If <code>e</code> is an xvalue, the resulting state of the object it denotes is valid but unspecified.
+</p>
+<h3><span class="mw-headline" id="Equality_preservation">Equality preservation</span></h3>
+<p>Expressions declared in <a href="../language/requires.html" title="cpp/language/requires"><span class="mw-geshi cpp source-cpp">requires</span> expressions</a> of the standard library concepts are required to be <a href="../concepts.html#Equality_preservation" title="cpp/concepts">equality-preserving</a> (except where stated otherwise).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The only valid use of <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy2">*</span></span></span> is on the left side of an assignment expression. Assignment through the same value of an indirectly writable type may happen only once.
+</p><p>The required expressions with <code>const_cast</code> prevent <a href="indirectly_readable.html" title="cpp/iterator/indirectly readable"><code>indirectly_readable</code></a> objects with prvalue <code>reference</code> types from satisfying the syntactic requirements of <code>indirectly_writable</code> by accident, while permitting proxy references to continue to work as long as their constness is shallow. See <a rel="nofollow" class="external text" href="#source-1">Ranges TS issue 381</a>.
+</p>
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/ericniebler/stl2/issues/381</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/indirectly_writable&amp;oldid=159909</code></footer>
+</main>
+</body>
+</html>

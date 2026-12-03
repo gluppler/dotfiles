@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::weak_ptr&lt;T&gt;::~weak_ptr</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::weak_ptr&lt;T&gt;::</span>~weak_ptr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp">~weak_ptr<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Destroys the <code>weak_ptr</code> object. Results in no effect to the managed object.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The program shows the effect of "non-breaking" the cycle of <span class="t-lc"><a href="../shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span>s.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;variant&gt;</span>
+
+<span class="kw1">class</span> Node
+<span class="br0">{</span>
+    <span class="kw4">char</span> id<span class="sy4">;</span>
+    <a href="../../utility/variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><a href="../weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span>, <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;&gt;</span> ptr<span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    Node<span class="br0">(</span><span class="kw4">char</span> id<span class="br0">)</span> <span class="sy4">:</span> id<span class="br0">{</span>id<span class="br0">}</span> <span class="br0">{</span><span class="br0">}</span>
+    ~Node<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"  '"</span> <span class="sy1">&lt;&lt;</span> id <span class="sy1">&lt;&lt;</span> <span class="st0">"' reclaimed<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="coMULTI">/*...*/</span>
+    <span class="kw4">void</span> assign<span class="br0">(</span><a href="../weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span> p<span class="br0">)</span> <span class="br0">{</span> ptr <span class="sy1">=</span> p<span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">void</span> assign<span class="br0">(</span><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span> p<span class="br0">)</span> <span class="br0">{</span> ptr <span class="sy1">=</span> p<span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw2">enum</span> <span class="kw1">class</span> shared <span class="br0">{</span> all, some <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> test_cyclic_graph<span class="br0">(</span><span class="kw4">const</span> shared x<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> A <span class="sy1">=</span> <a href="../shared_ptr/make_shared.html"><span class="kw740">std::<span class="me2">make_shared</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">'A'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> B <span class="sy1">=</span> <a href="../shared_ptr/make_shared.html"><span class="kw740">std::<span class="me2">make_shared</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">'B'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> C <span class="sy1">=</span> <a href="../shared_ptr/make_shared.html"><span class="kw740">std::<span class="me2">make_shared</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span><span class="br0">(</span><span class="st0">'C'</span><span class="br0">)</span><span class="sy4">;</span>
+
+    A<span class="sy2">-</span><span class="sy1">&gt;</span>assign<span class="br0">(</span>B<span class="br0">)</span><span class="sy4">;</span>
+    B<span class="sy2">-</span><span class="sy1">&gt;</span>assign<span class="br0">(</span>C<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>shared<span class="sy4">::</span><span class="me2">all</span> <span class="sy1">==</span> x<span class="br0">)</span>
+    <span class="br0">{</span>
+        C<span class="sy2">-</span><span class="sy1">&gt;</span>assign<span class="br0">(</span>A<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"All links are shared pointers"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">else</span>
+    <span class="br0">{</span>
+        C<span class="sy2">-</span><span class="sy1">&gt;</span>assign<span class="br0">(</span><a href="../weak_ptr.html"><span class="kw745">std::<span class="me2">weak_ptr</span></span></a><span class="sy1">&lt;</span>Node<span class="sy1">&gt;</span><span class="br0">(</span>A<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"One link is a weak_ptr"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="coMULTI">/*...*/</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>Leaving...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    test_cyclic_graph<span class="br0">(</span>shared<span class="sy4">::</span><span class="me2">some</span><span class="br0">)</span><span class="sy4">;</span>
+    test_cyclic_graph<span class="br0">(</span>shared<span class="sy4">::</span><span class="me2">all</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// produces a memory leak</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">One link is a weak_ptr
+Leaving...
+  'A' reclaimed
+  'B' reclaimed
+  'C' reclaimed
+All links are shared pointers
+Leaving...</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="../shared_ptr/~shared_ptr.html" title="cpp/memory/shared ptr/~shared ptr"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destructs the owned object if no more <code>shared_ptr</code>s link to it <br> <span class="t-mark">(public member function of <code>std::shared_ptr&lt;T&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/weak_ptr/%7Eweak_ptr&amp;oldid=153996</code></footer>
+</main>
+</body>
+</html>

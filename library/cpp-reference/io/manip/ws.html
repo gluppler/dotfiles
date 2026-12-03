@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ws</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>ws</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/istream.html" title="cpp/header/istream">&lt;istream&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CharT, <span class="kw1">class</span> Traits <span class="sy1">&gt;</span><br>
+<a href="../basic_istream.html"><span class="kw1730">std::<span class="me2">basic_istream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> ws<span class="br0">(</span> <a href="../basic_istream.html"><span class="kw1730">std::<span class="me2">basic_istream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy3">&amp;</span> is <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Discards leading whitespace from an input stream.
+</p><p>Behaves as an <a href="../../named_req/UnformattedInputFunction.html" title="cpp/named req/UnformattedInputFunction"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UnformattedInputFunction</span></a>, except that <span class="t-c"><span class="mw-geshi cpp source-cpp">is.<span class="me1">gcount</span><span class="br0">(</span><span class="br0">)</span></span></span> is not modified. After constructing and checking the sentry object, extracts characters from the stream and discards them until any one of the following conditions occurs:
+</p>
+<ul><li> end of file condition occurs in the input sequence (in which case the function calls <span class="t-c"><span class="mw-geshi cpp source-cpp">setstate<span class="br0">(</span>eofbit<span class="br0">)</span></span></span> but does not set <code>failbit</code>; this does not apply if the <code>eofbit</code> is already set on <span class="t-c"><span class="mw-geshi cpp source-cpp">is</span></span> prior to the call to <code>ws</code>, in which case the construction of the sentry object would set <code>failbit</code>).
+</li></ul>
+<ul><li> the next available character <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> in the input sequence is not whitespace as determined by <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../string/byte/isspace.html"><span class="kw3612">std::<span class="me2">isspace</span></span></a><span class="br0">(</span>c, is.<span class="me1">getloc</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>. The non-whitespace character is not extracted.
+</li></ul>
+<p>This is an input-only I/O manipulator, it may be called with an expression such as <span class="t-c"><span class="mw-geshi cpp source-cpp">in <span class="sy1">&gt;&gt;</span> std<span class="sy4">::</span><span class="me2">ws</span></span></span> for any <span class="t-c"><span class="mw-geshi cpp source-cpp">in</span></span> of type <span class="t-lc"><a href="../basic_istream.html" title="cpp/io/basic istream">std::basic_istream</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> is
+</td>
+<td> -
+</td>
+<td> reference to input stream
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">is</span></span> (reference to the stream after extraction of consecutive whitespace).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If <code>eofbit</code> is set on the stream prior to the call, the construction of the sentry object will set <code>failbit</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;istream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> str <span class="sy4">:</span> <span class="br0">{</span><span class="st0">"     #1 test"</span>, <span class="st0">"<span class="es1">\t</span> #2 test"</span>, <span class="st0">"#3 test"</span><span class="br0">}</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> line<span class="sy4">;</span>
+        <a href="../../string/basic_string/getline.html"><span class="kw1264">std::<span class="me2">getline</span></span></a><span class="br0">(</span><a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a><span class="br0">{</span>str<span class="br0">}</span>, line<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"getline returns:<span class="es1">\t</span>"</span> <span class="sy1">&lt;&lt;</span> <a href="quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>line<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+        <a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a> iss<span class="br0">{</span>str<span class="br0">}</span><span class="sy4">;</span>
+        <a href="../../string/basic_string/getline.html"><span class="kw1264">std::<span class="me2">getline</span></span></a><span class="br0">(</span>iss <span class="sy1">&gt;&gt;</span> std<span class="sy4">::</span><span class="me2">ws</span>, line<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"ws + getline returns:<span class="es1">\t</span>"</span> <span class="sy1">&lt;&lt;</span> <a href="quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>line<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">getline returns:	"     #1 test"
+ws + getline returns:	"#1 test"
+getline returns:	"	 #2 test"
+ws + getline returns:	"#2 test"
+getline returns:	"#3 test"
+ws + getline returns:	"#3 test"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 415</a>
+</td>
+<td>C++98
+</td>
+<td>calling <code>std::ws</code> might not construct the sentry<br>object (insonsistent with other input functions)
+</td>
+<td>required to construct<br>the sentry object
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_istream/ignore.html" title="cpp/io/basic istream/ignore"> <span class="t-lines"><span>ignore</span></span></a></div></div>
+</td>
+<td>  extracts and discards characters until the given character is found <br> <span class="t-mark">(public member function of <code>std::basic_istream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue415</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/manip/ws&amp;oldid=159630</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>compress/lzw</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>compress/lzw</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#NewReader">NewReader</a></li><li><a href="#NewWriter">NewWriter</a></li><li><a href="#Order">Order</a></li><li><a href="#Reader">Reader</a></li><li><a href="#Reader.Close">Reader.Close</a></li><li><a href="#Reader.Read">Reader.Read</a></li><li><a href="#Reader.Reset">Reader.Reset</a></li><li><a href="#Writer">Writer</a></li><li><a href="#Writer.Close">Writer.Close</a></li><li><a href="#Writer.Reset">Writer.Reset</a></li><li><a href="#Writer.Write">Writer.Write</a></li></ul></details><pre>package lzw // import &quot;compress/lzw&quot;
+
+Package lzw implements the Lempel-Ziv-Welch compressed data format, described
+in T. A. Welch, “A Technique for High-Performance Data Compression”, Computer,
+17(6) (June 1984), pp 8-19.
+
+In particular, it implements LZW as used by the GIF and PDF file formats, which
+means variable-width codes up to 12 bits and the first two non-literal codes are
+a clear code and an EOF code.
+
+The TIFF file format uses a similar but incompatible version of the LZW
+algorithm. See the golang.org/x/image/tiff/lzw package for an implementation.
+
+FUNCTIONS
+
+<span id="NewReader">func NewReader(r io.Reader, order Order, litWidth int) io.ReadCloser</span>
+    NewReader creates a new io.ReadCloser. Reads from the returned io.ReadCloser
+    read and decompress data from r. If r does not also implement io.ByteReader,
+    the decompressor may read more data than necessary from r. It is the
+    caller&#x27;s responsibility to call Close on the ReadCloser when finished
+    reading. The number of bits to use for literal codes, litWidth, must be in
+    the range [2,8] and is typically 8. It must equal the litWidth used during
+    compression.
+
+    It is guaranteed that the underlying type of the returned io.ReadCloser is a
+    *Reader.
+
+<span id="NewWriter">func NewWriter(w io.Writer, order Order, litWidth int) io.WriteCloser</span>
+    NewWriter creates a new io.WriteCloser. Writes to the returned
+    io.WriteCloser are compressed and written to w. It is the caller&#x27;s
+    responsibility to call Close on the WriteCloser when finished writing.
+    The number of bits to use for literal codes, litWidth, must be in the range
+    [2,8] and is typically 8. Input bytes must be less than 1&lt;&lt;litWidth.
+
+    It is guaranteed that the underlying type of the returned io.WriteCloser is
+    a *Writer.
+
+
+TYPES
+
+<span id="Order">type Order int</span>
+    Order specifies the bit ordering in an LZW data stream.
+
+const (
+	// LSB means Least Significant Bits first, as used in the GIF file format.
+	LSB Order = iota
+	// MSB means Most Significant Bits first, as used in the TIFF and PDF
+	// file formats.
+	MSB
+)
+<span id="Reader">type Reader struct {</span>
+	// Has unexported fields.
+}
+    Reader is an io.Reader which can be used to read compressed data in the LZW
+    format.
+
+<span id="Reader.Close">func (r *Reader) Close() error</span>
+    Close closes the Reader and returns an error for any future read operation.
+    It does not close the underlying io.Reader.
+
+<span id="Reader.Read">func (r *Reader) Read(b []byte) (int, error)</span>
+    Read implements io.Reader, reading uncompressed bytes from its underlying
+    reader.
+
+<span id="Reader.Reset">func (r *Reader) Reset(src io.Reader, order Order, litWidth int)</span>
+    Reset clears the Reader&#x27;s state and allows it to be reused again as a new
+    Reader.
+
+<span id="Writer">type Writer struct {</span>
+	// Has unexported fields.
+}
+    Writer is an LZW compressor. It writes the compressed form of the data to an
+    underlying writer (see NewWriter).
+
+<span id="Writer.Close">func (w *Writer) Close() error</span>
+    Close closes the Writer, flushing any pending output. It does not close w&#x27;s
+    underlying writer.
+
+<span id="Writer.Reset">func (w *Writer) Reset(dst io.Writer, order Order, litWidth int)</span>
+    Reset clears the Writer&#x27;s state and allows it to be reused again as a new
+    Writer.
+
+<span id="Writer.Write">func (w *Writer) Write(p []byte) (n int, err error)</span>
+    Write writes a compressed representation of p to w&#x27;s underlying writer.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

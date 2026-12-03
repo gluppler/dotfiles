@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::subrange&lt;I,S,K&gt;::size</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::subrange&lt;I,S,K&gt;::</span>size</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="coMULTI">/*make-unsigned-like-t*/</span><span class="sy1">&lt;</span><a href="../../iterator/iter_t.html"><span class="kw2893">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span> size<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><br>
+    requires <span class="br0">(</span>K <span class="sy1">==</span> ranges<span class="sy4">::</span><span class="me2">subrange_kind</span><span class="sy4">::</span><span class="me2">sized</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Obtains the number of elements in the <a href="../subrange.html" title="cpp/ranges/subrange"><code>subrange</code></a>:
+</p>
+<ul><li> If <span class="t-c"><code><i><a href="../subrange.html" title="cpp/ranges/subrange">StoreSize</a></i></code></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, returns <span class="t-c"><code><i><a href="../subrange.html#size" title="cpp/ranges/subrange">size_</a></i></code></span>.
+</li><li> Otherwise, returns <span class="t-c"><code><i><a href="../../ranges.html#to-unsigned-like" title="cpp/ranges">to-unsigned-like</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">(</span></span><code><i><a href="../subrange.html#end" title="cpp/ranges/subrange">end_</a></i></code><code> </code><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span></span><code> </code><code><i><a href="../subrange.html#begin" title="cpp/ranges/subrange">begin_</a></i></code> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">)</span></span></span>.
+</li></ul>
+<p>For the definition of <span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*make-unsigned-like-t*/</span></span>, see <code><i><a href="../../ranges.html#make-unsigned-like-t" title="cpp/ranges">make-unsigned-like-t</a></i></code> ﻿.
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>As described above.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> v <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">2</span>, <span class="nu0">2</span>, <span class="nu0">2</span>, <span class="nu0">7</span>, <span class="nu0">1</span>, <span class="nu0">1</span>, <span class="nu0">1</span>, <span class="nu0">1</span>, <span class="nu0">8</span>, <span class="nu0">2</span>, <span class="nu0">2</span>, <span class="nu0">2</span>, <span class="nu0">2</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="co1">// the value type of views::chunk_by is the ranges::subrange</span>
+
+    <span class="kw4">auto</span> to_pair <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span> sub<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <a href="../../utility/pair/make_pair.html"><span class="kw1105">std::<span class="me2">make_pair</span></span></a><span class="br0">(</span>sub<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, sub.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+                                                                 <span class="coMULTI">/* ^^^^ */</span>
+    <span class="kw4">auto</span> pairs <span class="sy1">=</span> v <span class="sy3">|</span> std<span class="sy4">::</span><a href="../chunk_by_view.html"><span class="kw3689">views::<span class="me2">chunk_by</span></span></a><span class="br0">(</span><a href="../../utility/functional/equal_to.html"><span class="kw1042">std::<span class="me2">equal_to</span></span></a><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span>
+                   <span class="sy3">|</span> std<span class="sy4">::</span><a href="../transform_view.html"><span class="kw2940">views::<span class="me2">transform</span></span></a><span class="br0">(</span>to_pair<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> x <span class="sy4">:</span> pairs bitor std<span class="sy4">::</span><a href="../keys_view.html"><span class="kw3135">views::<span class="me2">keys</span></span></a><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> x <span class="sy4">:</span> pairs bitor std<span class="sy4">::</span><a href="../values_view.html"><span class="kw3137">views::<span class="me2">values</span></span></a><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">2 7 1 8 2
+3 1 4 1 5</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="empty.html" title="cpp/ranges/subrange/empty"> <span class="t-lines"><span>empty</span></span></a></div></div>
+</td>
+<td>  checks whether the <code>subrange</code> is empty <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../iterator/size.html" title="cpp/iterator/size"> <span class="t-lines"><span>size</span><span>ssize</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  returns the size of a container or array <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../size.html" title="cpp/ranges/size"> <span class="t-lines"><span>ranges::size</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns an integer equal to the size of a range<br><span class="t-mark">(customization point object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/subrange/size&amp;oldid=176909</code></footer>
+</main>
+</body>
+</html>

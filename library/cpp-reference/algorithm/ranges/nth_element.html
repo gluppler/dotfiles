@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::nth_element</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>nth_element</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/random_access_iterator.html"><span class="kw2886">std::<span class="me2">random_access_iterator</span></span></a> I, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> S,<br>
+<p>          <span class="kw1">class</span> Comp <span class="sy1">=</span> <a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a>, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a> <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/sortable.html"><span class="kw3155">std::<span class="me2">sortable</span></span></a><span class="sy1">&lt;</span>I, Comp, Proj<span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> I<br>
+</p>
+    nth_element<span class="br0">(</span> I first, I nth, S last, Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/random_access_range.html"><span class="kw2924">ranges::<span class="me2">random_access_range</span></span></a> R,<br>
+<p>          <span class="kw1">class</span> Comp <span class="sy1">=</span> <a href="#source-1"><span class="kw2862">ranges::<span class="me2">less</span></span></a>, <span class="kw1">class</span> Proj <span class="sy1">=</span> <a href="../../utility/functional/identity.html"><span class="kw2741">std::<span class="me2">identity</span></span></a> <span class="sy1">&gt;</span><br>
+requires <a href="../../iterator/sortable.html"><span class="kw3155">std::<span class="me2">sortable</span></span></a><span class="sy1">&lt;</span>iterator_t<span class="sy1">&lt;</span>R<span class="sy1">&gt;</span>, Comp, Proj<span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><br>
+</p>
+    nth_element<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, iterator_t<span class="sy1">&lt;</span>R<span class="sy1">&gt;</span> nth, Comp comp <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span>, Proj proj <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reorders the elements in <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> such that:
+</p>
+<ul><li> The element pointed at by <span class="t-c"><span class="mw-geshi cpp source-cpp">nth</span></span> is changed to whatever element would occur in that position if <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> were sorted with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">proj</span></span>.
+</li><li> All of the elements before this new <code><b>nth</b></code> element are <i>less than or equal to</i> the elements after the new <span class="t-c"><span class="mw-geshi cpp source-cpp">nth</span></span> element. That is, for every iterator <i>i</i>, <i>j</i> in the ranges <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">nth</span></span><code>)</code></span>, <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">nth</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> respectively, the expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>comp, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>j<span class="br0">)</span>, <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>proj, <span class="sy2">*</span>i<span class="br0">)</span><span class="br0">)</span></span></span> evaluates to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">nth <span class="sy1">==</span> last</span></span> then the function has no effect.
+</li></ul>
+<div class="t-li1"><span class="t-li">1)</span> Elements are compared using the given binary comparison function object <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span> and projection object <span class="t-c"><span class="mw-geshi cpp source-cpp">proj</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but uses <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> as the range, as if using <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.</div>
+<p>The function-like entities described on this page are <a href="../ranges.html#Algorithm_function_objects" title="cpp/algorithm/ranges"><i>algorithm function objects</i></a> (informally known as <i>niebloids</i>), that is:
+</p>
+<ul><li> Explicit template argument lists cannot be specified when calling any of them.
+</li><li> None of them are visible to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> When any of them are found by <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">normal unqualified lookup</a> as the name to the left of the function-call operator, <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> is inhibited.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of elements to reorder
+</td></tr>
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> the range of elements to reorder
+</td></tr>
+<tr class="t-par">
+<td> nth
+</td>
+<td> -
+</td>
+<td> the iterator defining the partition point
+</td></tr>
+<tr class="t-par">
+<td> comp
+</td>
+<td> -
+</td>
+<td> comparator used to compare the projected elements
+</td></tr>
+<tr class="t-par">
+<td> proj
+</td>
+<td> -
+</td>
+<td> projection to apply to the elements
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> An iterator equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> is an lvalue or of a <a href="../../ranges/borrowed_range.html" title="cpp/ranges/borrowed range"><code>borrowed_range</code></a> type. Otherwise returns <span class="t-lc"><a href="../../ranges/dangling.html" title="cpp/ranges/dangling">std::ranges::dangling</a></span>.</div>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../iterator/ranges/distance.html"><span class="kw3159">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span> on average.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The algorithm used is typically <a href="#source-2" class="extiw" title="enwiki:Introselect">introselect</a> although other <a href="#source-3" class="extiw" title="enwiki:Selection algorithm">selection algorithms</a> with suitable average-case complexity are allowed.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<p>See also the implementation in <a rel="nofollow" class="external text" href="#source-4">msvc stl</a>, <a rel="nofollow" class="external text" href="#source-5">libstdc++</a>, and libc++: <a rel="nofollow" class="external text" href="#source-6">(1)</a> / <a rel="nofollow" class="external text" href="#source-7">(2)</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+
+<span class="kw4">void</span> print<span class="br0">(</span><a href="../../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> rem, std<span class="sy4">::</span><a href="../../ranges/input_range.html"><span class="kw2920">ranges::<span class="me2">input_range</span></span></a> <span class="kw4">auto</span> <span class="kw4">const</span><span class="sy3">&amp;</span> a<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> rem<span class="sy4">;</span> <span class="kw4">const</span> <span class="kw4">auto</span> e <span class="sy4">:</span> a<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> e <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> v<span class="br0">{</span><span class="nu0">5</span>, <span class="nu0">6</span>, <span class="nu0">4</span>, <span class="nu0">3</span>, <span class="nu0">2</span>, <span class="nu0">6</span>, <span class="nu0">7</span>, <span class="nu0">9</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"Before nth_element: "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">nth_element</span><span class="br0">(</span>v, v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"After nth_element:  "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The median is: "</span> <span class="sy1">&lt;&lt;</span> v<span class="br0">[</span>v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> <span class="nu0">2</span><span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">nth_element</span><span class="br0">(</span>v, v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">1</span>, <a href="../../utility/functional/greater.html"><span class="kw1044">std::<span class="me2">greater</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"After nth_element:  "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The second largest element is: "</span> <span class="sy1">&lt;&lt;</span> v<span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The largest element is: "</span> <span class="sy1">&lt;&lt;</span> v<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> names
+    <span class="br0">{</span>
+        <span class="st0">"Diva"</span>sv, <span class="st0">"Cornelius"</span>sv, <span class="st0">"Munro"</span>sv, <span class="st0">"Rhod"</span>sv,
+        <span class="st0">"Zorg"</span>sv, <span class="st0">"Korben"</span>sv, <span class="st0">"Bender"</span>sv, <span class="st0">"Leeloo"</span>sv,
+    <span class="br0">}</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"Before nth_element: "</span>, names<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> fifth_element<span class="br0">{</span>std<span class="sy4">::</span><a href="../../iterator/ranges/next.html"><span class="kw3160">ranges::<span class="me2">next</span></span></a><span class="br0">(</span>names.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">4</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">nth_element</span><span class="br0">(</span>names, fifth_element<span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"After nth_element:  "</span>, names<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The 5th element is: "</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>fifth_element <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Before nth_element: 5 6 4 3 2 6 7 9 3
+After nth_element:  2 3 3 4 5 6 6 7 9
+The median is: 5
+After nth_element:  9 7 6 6 5 4 3 3 2
+The second largest element is: 7
+The largest element is: 9
+
+Before nth_element: Diva Cornelius Munro Rhod Zorg Korben Bender Leeloo
+After nth_element:  Diva Cornelius Bender Korben Leeloo Rhod Munro Zorg
+The 5th element is: Leeloo</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="max_element.html" title="cpp/algorithm/ranges/max element"> <span class="t-lines"><span>ranges::max_element</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns the largest element in a range<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="min_element.html" title="cpp/algorithm/ranges/min element"> <span class="t-lines"><span>ranges::min_element</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns the smallest element in a range<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="partition.html" title="cpp/algorithm/ranges/partition"> <span class="t-lines"><span>ranges::partition</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> divides a range of elements into two groups<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="partial_sort.html" title="cpp/algorithm/ranges/partial sort"> <span class="t-lines"><span>ranges::partial_sort</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> sorts the first N elements of a range<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../nth_element.html" title="cpp/algorithm/nth element"> <span class="t-lines"><span>nth_element</span></span></a></div></div>
+</td>
+<td>  partially sorts the given range making sure that it is partitioned by the given element <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/w/cpp/functional/ranges/less.html</code></li><li id="source-2"><code>https://en.wikipedia.org/wiki/Introselect</code></li><li id="source-3"><code>https://en.wikipedia.org/wiki/Selection_algorithm</code></li><li id="source-4"><code>https://github.com/microsoft/STL/blob/e97bb2b50a12816ce68cc5147b7a3a21fb68bfa3/stl/inc/algorithm#L8896-L8969</code></li><li id="source-5"><code>https://github.com/gcc-mirror/gcc/blob/a87819b8f1b890d36a3f05bd9de80be20e9525dd/libstdc%2B%2B-v3/include/bits/ranges_algo.h#L2016-L2044</code></li><li id="source-6"><code>https://github.com/llvm/llvm-project/blob/ed2d3644abee9535eb07333beb1562a651001281/libcxx/include/__algorithm/ranges_nth_element.h</code></li><li id="source-7"><code>https://github.com/llvm/llvm-project/blob/ed2d364/libcxx/include/__algorithm/nth_element.h</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/ranges/nth_element&amp;oldid=159525</code></footer>
+</main>
+</body>
+</html>

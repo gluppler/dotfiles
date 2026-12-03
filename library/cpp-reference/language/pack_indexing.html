@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Pack indexing (since C++26)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Pack indexing <span class="t-mark-rev t-since-cxx26">(since C++26)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Accesses the element of a <a href="parameter_pack.html" title="cpp/language/pack">pack</a> at a specified index.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">id-expression</span> <code><b>...[</b></code> <span class="t-spar">expression</span> <code><b>]</b></code>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <span class="t-spar">typedef-name</span> <code><b>...[</b></code> <span class="t-spar">expression</span> <code><b>]</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> Pack indexing expression</div>
+<div class="t-li1"><span class="t-li">2)</span> Pack indexing specifier</div>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">typedef-name</span>
+</td>
+<td> -
+</td>
+<td> an <a href="name.html" title="cpp/language/identifiers">identifier</a> or a <a href="templates.html#template-id" title="cpp/language/templates">simple-template-id</a> that names a pack
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">id-expression</span>
+</td>
+<td> -
+</td>
+<td> an <a href="expressions.html#Primary_expressions" title="cpp/language/expressions">id-expression</a> that names a pack
+</td></tr>
+<tr class="t-par">
+<td> <span class="t-spar">expression</span>
+</td>
+<td> -
+</td>
+<td> a <a href="constant_expression.html" title="cpp/language/constant expression">converted constant expression</a> <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span> of type <span class="mw-geshi cpp source-cpp"><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a></span> designated as index where <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span> is within the range <span style="display: inline-block;"><code>[</code><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span><code>, </code><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>P<span class="br0">)</span></span><code>)</code></span> for some pack <span class="t-c"><span class="mw-geshi cpp source-cpp">P</span></span> in pack indexing
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>Pack indexing is a <i>pack expansion</i> of the unexpanded pack followed by an ellipsis and index inside the subscript. There are two kinds of pack indexing: pack indexing expression and pack indexing specifier.
+</p><p>Let <code>P</code> be a non-empty pack containing <code>P<sub>0</sub>, P<sub>1</sub>, ..., P<sub>n-1</sub></code> and <code>I</code> be a valid index, the instantiation of the expansion <code>P...[I]</code> yields the pack element <code>P<sub>I</sub></code> of <code>P</code>.
+</p><p>Indexing a pack with non-constant expression index <code>I</code> is not allowed.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> runtime_idx<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> bar<span class="br0">(</span><span class="kw4">auto</span>... <span class="me1">args</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> a <span class="sy1">=</span> args...<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> n <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> b <span class="sy1">=</span> args...<span class="br0">[</span>n<span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw4">int</span> m <span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> c <span class="sy1">=</span> args...<span class="br0">[</span>m<span class="br0">]</span><span class="sy4">;</span> <span class="co1">// error: 'm' is not a constant expression</span>
+    <span class="kw4">auto</span> d <span class="sy1">=</span> args...<span class="br0">[</span>runtime_idx<span class="br0">(</span><span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// error: 'runtime_idx()' is not a constant expression</span>
+<span class="br0">}</span></pre></div></div>
+<p>Indexing a pack of template template parameters is not possible.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>...<span class="sy1">&gt;</span> <span class="kw1">typename</span>... <span class="me1">Temps</span><span class="sy1">&gt;</span>
+<span class="kw1">using</span> A <span class="sy1">=</span> Temps...<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="sy1">&lt;&gt;</span><span class="sy4">;</span> <span class="co1">// error: 'Temps' is a pack of template template parameters</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>...<span class="sy1">&gt;</span> <span class="kw1">typename</span>... <span class="me1">Temps</span><span class="sy1">&gt;</span>
+<span class="kw1">using</span> B <span class="sy1">=</span> Temps<span class="sy1">&lt;&gt;</span>...<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// error: 'Temps&lt;&gt;' doesn't denote pack name </span>
+                         <span class="co1">// although it is a simple-template-id</span></pre></div></div>
+<h3><span class="mw-headline" id="Pack_indexing_expression">Pack indexing expression</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">id-expression</span> <code><b>...[</b></code> <span class="t-spar">expression</span> <code><b>]</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>Pack indexing expression denotes the <i>id-expression</i>, the expression of pack element <code>P<sub>I</sub></code>. The <span class="t-spar">id-expression</span> shall be introduced by the declaration of:
+</p>
+<ul><li> <a href="parameter_pack.html" title="cpp/language/pack">non-type template parameter pack</a>,
+</li><li> <a href="parameter_pack.html" title="cpp/language/pack">function parameter pack</a>,
+</li><li> <a href="lambda.html#Lambda_capture" title="cpp/language/lambda">lambda init-capture pack</a>, or
+</li><li> <a href="structured_binding.html" title="cpp/language/structured binding">structured binding pack</a>.
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I, <span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> element_at<span class="br0">(</span>Ts... <span class="me1">args</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// 'args' introduced in function parameter pack declaration</span>
+    <span class="kw1">return</span> args...<span class="br0">[</span>I<span class="br0">]</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+static_assert<span class="br0">(</span>element_at<span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">3</span>, <span class="nu0">5</span>, <span class="nu0">9</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>element_at<span class="sy1">&lt;</span><span class="nu0">2</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">3</span>, <span class="nu0">5</span>, <span class="nu0">9</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">9</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>element_at<span class="sy1">&lt;</span><span class="nu0">3</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">3</span>, <span class="nu0">5</span>, <span class="nu0">9</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// error:  out of bounds</span>
+static_assert<span class="br0">(</span>element_at<span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// error: out of bounds, empty pack</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I, <span class="kw1">typename</span> Tup<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> structured_binding_element_at<span class="br0">(</span>Tup tup<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> <span class="br0">[</span>...<span class="me1">elems</span><span class="br0">]</span> <span class="sy1">=</span> tup<span class="sy4">;</span>
+    <span class="co1">// 'elems' introduced in structured binding pack declaration</span>
+    <span class="kw1">return</span> elems...<span class="br0">[</span>I<span class="br0">]</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw1">struct</span> A <span class="br0">{</span> <span class="kw4">bool</span> a<span class="sy4">;</span> <span class="kw4">int</span> b<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+static_assert<span class="br0">(</span>structured_binding_element_at<span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span>A <span class="br0">{</span><span class="kw2">true</span>, <span class="nu0">4</span><span class="br0">}</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>structured_binding_element_at<span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span>A <span class="br0">{</span><span class="kw2">true</span>, <span class="nu0">4</span><span class="br0">}</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// 'Vals' introduced in non-type template parameter pack declaration</span>
+<span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a>... <span class="me1">Vals</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> double_at <span class="sy1">=</span> Vals...<span class="br0">[</span>I<span class="br0">]</span> <span class="sy2">*</span> <span class="nu0">2</span><span class="sy4">;</span> <span class="co1">// OK</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I, <span class="kw1">typename</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> foo<span class="br0">(</span>Args... <span class="me1">args</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <span class="br0">[</span>...<span class="me1">members</span> <span class="sy1">=</span> args<span class="br0">]</span><span class="br0">(</span>Args...<span class="br0">[</span>I<span class="br0">]</span> op<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// 'members' introduced in lambda init-capture pack</span>
+        <span class="kw1">return</span> members...<span class="br0">[</span>I<span class="br0">]</span> <span class="sy2">+</span> op<span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+static_assert<span class="br0">(</span>foo<span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">4</span>, <span class="st0">"Hello"</span>, <span class="kw2">true</span><span class="br0">)</span><span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">9</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>foo<span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">3</span>, <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">(</span><span class="st0">"C++"</span><span class="br0">)</span><span class="br0">)</span><span class="br0">(</span><span class="st0">"26"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"C++26"</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>Indexing pack of complex expressions other than id-expression is not allowed.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I, <span class="kw4">auto</span>... <span class="me1">Vals</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> identity_at <span class="sy1">=</span> <span class="br0">(</span>Vals<span class="br0">)</span>...<span class="br0">[</span>I<span class="br0">]</span><span class="sy4">;</span> <span class="co1">// error</span>
+<span class="co1">// use 'Vals...[I]' instead</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a>... <span class="me1">Vals</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> triple_at <span class="sy1">=</span> <span class="br0">(</span>Vals <span class="sy2">*</span> <span class="nu0">3</span><span class="br0">)</span>...<span class="br0">[</span>I<span class="br0">]</span><span class="sy4">;</span> <span class="co1">// error</span>
+<span class="co1">// use 'Vals...[I] * 3' instead</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> I, <span class="kw1">typename</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> decltype<span class="br0">(</span><span class="kw4">auto</span><span class="br0">)</span> get<span class="br0">(</span>Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <a href="../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">[</span>I<span class="br0">]</span><span class="sy4">;</span> <span class="co1">// error</span>
+    <span class="co1">// use 'std::forward&lt;Args...[I]&gt;(args...[I])' instead</span>
+<span class="br0">}</span></pre></div></div>
+<p>Applying <a href="decltype.html" title="cpp/language/decltype"><code>decltype</code></a> to pack indexing expression is the same as applying <a href="decltype.html" title="cpp/language/decltype"><code>decltype</code></a> to id-expression.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span>... <span class="me1">args</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> T0 <span class="sy1">=</span> decltype<span class="br0">(</span>args...<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// 'T0' is 'double'</span>
+        <span class="kw1">using</span> T1 <span class="sy1">=</span> decltype<span class="br0">(</span><span class="br0">(</span>args...<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// 'T1' is 'double&amp;'</span>
+    <span class="br0">}</span><span class="br0">(</span><span class="nu16">3.14</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Pack_indexing_specifier">Pack indexing specifier</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <span class="t-spar">typedef-name</span> <code><b>...[</b></code> <span class="t-spar">expression</span> <code><b>]</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>Pack indexing specifier denotes the <i>computed-type-specifier</i>, the type of pack element <code>P<sub>I</sub></code>. The <span class="t-spar">typedef-name</span> shall be introduced by the declaration of <a href="parameter_pack.html" title="cpp/language/pack">type template parameter pack</a>.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw1">using</span> last_type_t <span class="sy1">=</span> Ts...<span class="br0">[</span>sizeof...<span class="br0">(</span>Ts<span class="br0">)</span> <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">]</span><span class="sy4">;</span>
+
+static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>last_type_t<span class="sy1">&lt;&gt;</span>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// error: out of bounds</span>
+static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>last_type_t<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>last_type_t<span class="sy1">&lt;</span><span class="kw4">bool</span>, <span class="kw4">char</span><span class="sy1">&gt;</span>, <span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>last_type_t<span class="sy1">&lt;</span><span class="kw4">float</span>, <span class="kw4">int</span>, <span class="kw4">bool</span><span class="sy2">*</span><span class="sy1">&gt;</span>, <span class="kw4">bool</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>Pack indexing specifier can appear as:
+</p>
+<ul><li> a <a href="declarations.html#Specifiers" title="cpp/language/declarations">simple type specifier</a>,
+</li><li> a <a href="derived_class.html" title="cpp/language/derived class">base class specifier</a>,
+</li><li> a <a href="name.html#Qualified_identifiers" title="cpp/language/identifiers">nested name specifier</a>, or
+</li><li> the <a href="name.html#Unqualified_identifiers" title="cpp/language/identifiers">type of an explicit destructor call</a>.
+</li></ul>
+<p>Pack indexing specifier can be used in function or constructor parameter list to establish <a href="template_argument_deduction.html#Non-deduced_contexts" title="cpp/language/template argument deduction">non-deduced contexts</a> in template argument deduction.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>...<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> type_seq <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw4">auto</span> f<span class="br0">(</span>Ts...<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span> arg, type_seq<span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> arg<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// OK: "Hello" is implicitly converted to 'std::string_view'</span>
+<a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="sy1">&gt;</span> <span class="kw4">auto</span> a <span class="sy1">=</span> f<span class="br0">(</span><span class="st0">"Hello"</span>, type_seq<span class="sy1">&lt;</span><a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a><span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Error: "Ok" is not convertible to 'int'</span>
+<a href="../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> <span class="kw4">auto</span> b <span class="sy1">=</span> f<span class="br0">(</span><span class="st0">"Ok"</span>, type_seq<span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Before C++26, <span class="t-c"><span class="mw-geshi cpp source-cpp">Ts...<span class="br0">[</span>N<span class="br0">]</span></span></span> was a valid syntax for declaring function parameter pack of unnamed arrays of size <span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span>, where the parameter types were further adjusted to pointers. Since C++26, <span class="t-c"><span class="mw-geshi cpp source-cpp">Ts...<span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span></span></span> is interpreted as a pack indexing specifier which would change the behavior below to #2. To preserve the first behavior, the function parameter pack must be named, or manually adjusted to a pack of pointer types.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> f<span class="br0">(</span>Ts... <span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> g<span class="br0">(</span>Ts... <span class="me1">args</span><span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> h<span class="br0">(</span>Ts<span class="sy2">*</span>...<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// clearer but more permissive: Ts... can contain cv void or function types</span>
+
+<span class="kw4">void</span> foo<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    f<span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="kw4">bool</span><span class="sy1">&gt;</span><span class="br0">(</span>nullptr, nullptr<span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// behavior #1 (before C++26):</span>
+    <span class="co1">//  calls void 'f&lt;char, bool&gt;(char*, bool*)' (aka 'f&lt;char, bool&gt;(char[1], bool[1])')</span>
+    <span class="co1">// behavior #2 (since C++26): </span>
+    <span class="co1">//  error: supposedly called 'void f&lt;char, bool&gt;(bool)'</span>
+    <span class="co1">//  but provided with 2 arguments instead of 1</span>
+
+    g<span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="kw4">bool</span><span class="sy1">&gt;</span><span class="br0">(</span>nullptr, nullptr<span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// calls 'g&lt;char, bool&gt;(char*, bool*)' (aka 'g&lt;char, bool&gt;(char[1], bool[1])')</span>
+
+    h<span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="kw4">bool</span><span class="sy1">&gt;</span><span class="br0">(</span>nullptr, nullptr<span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// calls 'h&lt;char, bool&gt;(char*, bool*)'</span>
+<span class="br0">}</span></pre></div></div>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th>Feature-test macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_pack_indexing" title="cpp/feature test"><code>__cpp_pack_indexing</code></a></td>
+<td><a href="../compiler_support/26.html#cpp_pack_indexing_202311L" title="cpp/compiler support/26"><code>202311L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><a href="pack_indexing.html#top">Pack indexing</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;tuple&gt;</span>
+
+<span class="kw1">template</span> <span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a>... <span class="me1">Indices</span>, <span class="kw1">typename</span> Decomposable<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">auto</span> splice<span class="br0">(</span>Decomposable d<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> <span class="br0">[</span>...<span class="me1">elems</span><span class="br0">]</span> <span class="sy1">=</span> d<span class="sy4">;</span>
+    <span class="kw1">return</span> <a href="../utility/tuple/make_tuple.html"><span class="kw1120">std::<span class="me2">make_tuple</span></span></a><span class="br0">(</span>elems...<span class="br0">[</span>Indices<span class="br0">]</span>...<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw1">struct</span> Point
+<span class="br0">{</span>
+    <span class="kw4">int</span> x<span class="sy4">;</span>
+    <span class="kw4">int</span> y<span class="sy4">;</span>
+    <span class="kw4">int</span> z<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> Point p <span class="br0">{</span> .<span class="me1">x</span> <span class="sy1">=</span> <span class="nu0">1</span>, .<span class="me1">y</span> <span class="sy1">=</span> <span class="nu0">4</span>, .<span class="me1">z</span> <span class="sy1">=</span> <span class="nu0">3</span> <span class="br0">}</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>splice<span class="sy1">&lt;</span><span class="nu0">2</span>, <span class="nu0">1</span>, <span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy1">==</span> <a href="../utility/tuple/make_tuple.html"><span class="kw1120">std::<span class="me2">make_tuple</span></span></a><span class="br0">(</span><span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span>splice<span class="sy1">&lt;</span><span class="nu0">1</span>, <span class="nu0">1</span>, <span class="nu0">0</span>, <span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span>p<span class="br0">)</span> <span class="sy1">==</span> <a href="../utility/tuple/make_tuple.html"><span class="kw1120">std::<span class="me2">make_tuple</span></span></a><span class="br0">(</span><span class="nu0">4</span>, <span class="nu0">4</span>, <span class="nu0">1</span>, <span class="nu0">1</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/pack_indexing&amp;oldid=178140</code></footer>
+</main>
+</body>
+</html>

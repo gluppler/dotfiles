@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FILE</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>FILE</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../io.html" title="c/io"><tt>&lt;stdio.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="kw1">typedef</span> <span class="coMULTI">/* unspecified */</span> FILE<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Each <code>FILE</code> object denotes a C stream.
+</p><p>C standard does not specify whether <code>FILE</code> is a complete object type. While it may be possible to copy a valid <code>FILE</code>, using a pointer to such a copy as an argument for an I/O function invokes unspecified behavior. In other words, <code>FILE</code> may be semantically non-copyable.
+</p><p>I/O streams can be used for both unformatted and formatted input and output. Furthermore, the functions that handle input and output can also be locale-sensitive, such that wide/multibyte conversions are performed as necessary.
+</p>
+<h3><span class="mw-headline" id="Stream_state">Stream state</span></h3>
+<p>Besides the system-specific information necessary to access the device (<i>e.g.,</i> a POSIX file descriptor), each <code>FILE</code> object directly or indirectly holds the following:
+</p>
+<ol><li> <span class="t-mark-rev t-since-c95">(C95)</span> Character width: unset, narrow, or wide.
+</li><li> <span class="t-mark-rev t-since-c95">(C95)</span> Parse state for conversions between multibyte and wide characters (an object of type <span class="t-lc"><a href="../string/multibyte/mbstate_t.html" title="c/string/multibyte/mbstate t">mbstate_t</a></span>)
+</li><li> Buffering state: unbuffered, line-buffered, fully buffered.
+</li><li> The buffer, which may be replaced by an external, user-provided buffer.
+</li><li> I/O mode: input, output, or update (both input and output).
+</li><li> Binary/text mode indicator.
+</li><li> End-of-file status indicator.
+</li><li> Error status indicator.
+</li><li> File position indicator, accessible as an object of type <span class="t-lc"><a href="fpos_t.html" title="c/io/fpos t">fpos_t</a></span>, which, for wide streams, includes parse state.
+</li><li> <span class="t-mark-rev t-since-c11">(C11)</span> Reentrant lock used to prevent data races when multiple threads read, write, position, or query the position of a stream.
+</li></ol>
+<h4><span class="mw-headline" id="Narrow_and_wide_orientation">Narrow and wide orientation</span></h4>
+<p>A newly opened stream has no orientation. The first call to <span class="t-lc">fwide</span> or to any I/O function establishes the orientation: a wide I/O function makes the stream wide-oriented; a narrow I/O function makes the stream narrow-oriented. Once set, the orientation can be changed with only <span class="t-lc"><a href="freopen.html" title="c/io/freopen">freopen</a></span>. Narrow I/O functions cannot be called on a wide-oriented stream; wide I/O functions cannot be called on a narrow-oriented stream. Wide I/O functions convert between wide and multibyte characters as if by calling <span class="t-lc"><a href="../string/multibyte/mbrtowc.html" title="c/string/multibyte/mbrtowc">mbrtowc</a></span> or <span class="t-lc"><a href="../string/multibyte/wcrtomb.html" title="c/string/multibyte/wcrtomb">wcrtomb</a></span> with the conversion state as described by the stream. Unlike the multibyte character strings that are valid in a program, multibyte character sequences in the file may contain embedded nulls and do not have to begin or end in the initial shift state.
+</p><p>The conversion state of a stream with wide orientation is established by the C locale that is installed at the time the stream's orientation is set.
+</p>
+<h4><span class="mw-headline" id="Binary_and_text_modes">Binary and text modes</span></h4>
+<p>A <i>text stream</i> is an ordered sequence of characters that can be composed into lines; a line can be decomposed into zero or more characters plus a terminating <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span> (“newline”) character. Whether the last line requires a terminating <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span> is implementation-defined. Furthermore, characters may have to be added, altered, or deleted on input and output to conform to the conventions for representing text in the OS (in particular, C streams on Windows OS convert <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span> to <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\r</span><span class="es1">\n</span>'</span></span></span> on output, and convert <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\r</span><span class="es1">\n</span>'</span></span></span> to <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span> on input).
+</p><p>Data read in from a text stream is guaranteed to compare equal to the data that were earlier written out to that stream only if each of the following is true:
+</p>
+<ul><li> The data consist of only printing characters and/or the control characters <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\t</span>'</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span> (in particular, on Windows OS, the character <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es5">\0</span>x1A'</span></span></span> terminates input).
+</li><li> No <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span> character is immediately preceded by space characters (such space characters may disappear when such output is later read as input).
+</li><li> The last character is <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span>.
+</li></ul>
+<p>A <i>binary stream</i> is an ordered sequence of characters that can transparently record internal data. Data read in from a binary stream always equal the data that were earlier written out to that stream, except that an implementation is allowed to append an indeterminate number of null characters to the end of the stream. A wide binary stream doesn't need to end in the initial shift state.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>POSIX explicitly requires that the <code>LC_CTYPE</code> facet of the currently installed C locale be stored within the <code>FILE</code> object the moment the stream's orientation becomes wide; POSIX requires that this <code>LC_CTYPE</code> facet be used for all future I/O on this stream until the orientation is changed, regardless of any subsequent call to <span class="t-lc"><a href="../locale/setlocale.html" title="c/locale/setlocale">setlocale</a></span>.
+</p><p>It is intended that each line of text be composed of data that are essentially human-readable. POSIX implementations do not distinguish between text and binary streams (there is no special mapping for <span class="t-c"><span class="mw-geshi c source-c"><span class="st0">'<span class="es1">\n</span>'</span></span></span> or any other characters).
+</p>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.21 Input/output &lt;stdio.h&gt; (p: 217-247)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.29 Extended multibyte and wide character utilities &lt;wchar.h&gt; (p: 295-325)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.21 Input/output &lt;stdio.h&gt; (p: 296-339)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.29 Extended multibyte and wide character utilities &lt;wchar.h&gt; (p: 402-446)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.19 Input/output &lt;stdio.h&gt; (p: 262-305)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> 7.24 Extended multibyte and wide character utilities &lt;wchar.h&gt; (p: 348-392)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.9 INPUT/OUTPUT &lt;stdio.h&gt;
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="std_streams.html" title="c/io/std streams"> <span class="t-lines"><span>stdin</span><span>stdout</span><span>stderr</span></span></a></div></div>
+</td>
+<td>  expression of type <span class="mw-geshi c source-c">FILE<span class="sy2">*</span></span> associated with the input stream<br>expression of type <span class="mw-geshi c source-c">FILE<span class="sy2">*</span></span> associated with the output stream<br>expression of type <span class="mw-geshi c source-c">FILE<span class="sy2">*</span></span> associated with the error output stream <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/io/c/FILE.html" title="cpp/io/c/FILE">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>FILE</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/io/FILE&amp;oldid=151194</code></footer>
+</main>
+</body>
+</html>

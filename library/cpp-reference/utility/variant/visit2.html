@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::visit</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>visit</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/variant.html" title="cpp/header/variant">&lt;variant&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Visitor, <span class="kw1">class</span>... <span class="me1">Variants</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="coMULTI">/* see below */</span> visit<span class="br0">(</span> Visitor<span class="sy3">&amp;&amp;</span> v, Variants<span class="sy3">&amp;&amp;</span>... <span class="me1">values</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> R, <span class="kw1">class</span> Visitor, <span class="kw1">class</span>... <span class="me1">Variants</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> R visit<span class="br0">(</span> Visitor<span class="sy3">&amp;&amp;</span> v, Variants<span class="sy3">&amp;&amp;</span>... <span class="me1">values</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Ts</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> as<span class="sy2">-</span>variant<span class="br0">(</span> <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="sy3">&amp;</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Ts</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> as<span class="sy2">-</span>variant<span class="br0">(</span> <span class="kw4">const</span> <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="sy3">&amp;</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Ts</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> as<span class="sy2">-</span>variant<span class="br0">(</span> <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (5) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Ts</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> as<span class="sy2">-</span>variant<span class="br0">(</span> <span class="kw4">const</span> <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (6) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Applies the visitor <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> (a <a href="../../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> that can be called with any combination of types from Variants) to the Variants <span class="t-c"><span class="mw-geshi cpp source-cpp">values</span></span>.
+</p><p>Given <code>VariantBases</code> as <span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span></span><code><i>as-variant</i></code><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Variants<span class="sy1">&gt;</span><span class="br0">(</span>values<span class="br0">)</span><span class="br0">)</span>...</span> (a pack of <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>Variants<span class="br0">)</span></span></span> types):
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Invokes <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> as if by
+<p><span class="t-c"><a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE</i></tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Visitor<span class="sy1">&gt;</span><span class="br0">(</span>v<span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">       std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>indices<span class="sy1">&gt;</span><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>VariantBases<span class="sy1">&gt;</span><span class="br0">(</span>values<span class="br0">)</span><span class="br0">)</span>...<span class="br0">)</span></span></span>,
+</p>
+where <span class="t-c"><span class="mw-geshi cpp source-cpp">indices</span></span> is <span class="t-c"><code><i>as-variant</i></code><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>values<span class="br0">)</span>.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span>...</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Invokes <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> as if by
+<p><span class="t-c"><a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE&lt;R&gt;</i></tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Visitor<span class="sy1">&gt;</span><span class="br0">(</span>v<span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">          std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span>indices<span class="sy1">&gt;</span><span class="br0">(</span><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>VariantBases<span class="sy1">&gt;</span><span class="br0">(</span>values<span class="br0">)</span><span class="br0">)</span>...<span class="br0">)</span></span></span>,
+</p>
+where <span class="t-c"><span class="mw-geshi cpp source-cpp">indices</span></span> is <span class="t-c"><code><i>as-variant</i></code><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>values<span class="br0">)</span>.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span>...</span></span>.</div>
+<p>These overloads participate in overload resolution only if every type in <code>VariantBases</code> is a valid type. If the expression denoted by <a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE</i></tt></a><span class="t-rev-inl t-since-cxx20"><span> or <a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE&lt;R&gt;</i></tt></a></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span> is invalid, or the results of <a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE</i></tt></a><span class="t-rev-inl t-since-cxx20"><span> or <a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE&lt;R&gt;</i></tt></a></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span> have different types or value categories for different <span class="t-c"><span class="mw-geshi cpp source-cpp">indices</span></span>, the program is ill-formed.
+</p>
+<div class="t-li1"><span class="t-li">3-6)</span> The exposition-only <code><i>as-variant</i></code> function templates accept a value whose type can be <a href="../../language/template_argument_deduction.html" title="cpp/language/template argument deduction">deduced</a> for <span class="mw-geshi cpp source-cpp"><a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span></span> (i.e., either <span class="mw-geshi cpp source-cpp"><a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span></span> or a type derived from <span class="mw-geshi cpp source-cpp"><a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span></span>), and return the <span class="t-lc"><a href="../variant.html" title="cpp/utility/variant">std::variant</a></span> value with the same const-qualification and value category.</div>
+<div class="t-li2"><span class="t-li">3,4)</span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span>.</div>
+<div class="t-li2"><span class="t-li">5,6)</span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>value<span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> a <a href="../../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> that accepts every possible alternative from every variant in <span class="t-c"><span class="mw-geshi cpp source-cpp">Variants</span></span>
+</td></tr>
+<tr class="t-par">
+<td> values
+</td>
+<td> -
+</td>
+<td> list of variants to pass to the visitor
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> The result of the <a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE</i></tt></a> operation. The return type is the type obtained from applying <a href="../../language/decltype.html" title="cpp/language/decltype"><tt>decltype</tt></a> to the result.</div>
+<div class="t-li1"><span class="t-li">2)</span> Nothing if <code>R</code> is (possibly cv-qualified) <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>; otherwise the result of the <a href="../functional.html" title="cpp/utility/functional"><tt><i>INVOKE&lt;R&gt;</i></tt></a> operation.</div>
+<div class="t-li1"><span class="t-li">3-6)</span> A <span class="t-lc"><a href="../variant.html" title="cpp/utility/variant">std::variant</a></span> value converted from <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span>.</div>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws <span class="t-lc"><a href="bad_variant_access.html" title="cpp/utility/variant/bad variant access">std::bad_variant_access</a></span> if <span class="t-c"><code><i>as-variant</i></code><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>value_i<span class="br0">)</span>.<span class="me1">valueless_by_exception</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for any variant <span class="t-c"><span class="mw-geshi cpp source-cpp">value_i</span></span> in <span class="t-c"><span class="mw-geshi cpp source-cpp">values</span></span>.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>When the number of variants is zero or one, the invocation of the callable object is implemented in constant time; i.e., it does not depend on the number of types can be stored in the variant.
+</p><p>If the number of variants is larger than one, the invocation of the callable object has no complexity requirements.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="nu0">1</span> <span class="sy2">*</span> ... <span class="sy2">*</span> <a href="variant_size.html"><span class="kw1100">std::<span class="me2">variant_size_v</span></span></a><span class="sy1">&lt;</span><a href="../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>VariantBases<span class="sy1">&gt;&gt;</span><span class="br0">)</span></span></span>, implementations usually generate a table equivalent to an (possibly multidimensional) array of <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> function pointers for every specialization of <code>std::visit</code>, which is similar to the implementation of <a href="../../language/virtual.html" title="cpp/language/virtual">virtual functions</a>.
+</p><p>Implementations may also generate a <a href="../../language/switch.html" title="cpp/language/switch">switch statement</a> with <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> branches for <code>std::visit</code> (e.g., the MSVC STL implementation uses a switch statement when <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> is not greater than 256).
+</p><p>On typical implementations, the time complexity of the invocation of <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> can be considered equal to that of access to an element in an (possibly multidimensional) array or execution of a switch statement.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_variant" title="cpp/feature test"><code>__cpp_lib_variant</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_variant_202102L" title="cpp/compiler support/23"><code>202102L</code></a></td>
+<td><span class="t-mark">(C++23)</span><br><span class="t-mark">(DR17)</span></td>
+<td><code>std::visit</code> for classes derived from <span class="t-lc"><a href="../variant.html" title="cpp/utility/variant">std::variant</a></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+<span class="co2">#include &lt;variant&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="co1">// the variant to visit</span>
+<span class="kw1">using</span> value_t <span class="sy1">=</span> <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">long</span>, <span class="kw4">double</span>, <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+<span class="co1">// helper type for the visitor #4</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> overloaded <span class="sy4">:</span> Ts... <span class="br0">{</span> <span class="kw1">using</span> Ts<span class="sy4">::</span><span class="me2">operator</span><span class="br0">(</span><span class="br0">)</span>...<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="co1">// explicit deduction guide (not needed as of C++20)</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+overloaded<span class="br0">(</span>Ts...<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> overloaded<span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span>value_t<span class="sy1">&gt;</span> vec <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">10</span>, <span class="nu0">15l</span>, <span class="nu16">1.5</span>, <span class="st0">"hello"</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;</span> v<span class="sy4">:</span> vec<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// 1. void visitor, only called for side-effects (here, for I/O)</span>
+        <a href="visit.html"><span class="kw1094">std::<span class="me2">visit</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> arg<span class="br0">)</span><span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> arg<span class="sy4">;</span> <span class="br0">}</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="co1">// 2. value-returning visitor, demonstrates the idiom of returning another variant</span>
+        value_t w <span class="sy1">=</span> <a href="visit.html"><span class="kw1094">std::<span class="me2">visit</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> arg<span class="br0">)</span> <span class="sy2">-</span><span class="sy1">&gt;</span> value_t <span class="br0">{</span> <span class="kw1">return</span> arg <span class="sy2">+</span> arg<span class="sy4">;</span> <span class="br0">}</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+        <span class="co1">// 3. type-matching visitor: a lambda that handles each type differently</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">". After doubling, variant holds "</span><span class="sy4">;</span>
+        <a href="visit.html"><span class="kw1094">std::<span class="me2">visit</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> arg<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">using</span> T <span class="sy1">=</span> <a href="../../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>arg<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+            <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span>
+                <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"int with value "</span> <span class="sy1">&lt;&lt;</span> arg <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+            <span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">long</span><span class="sy1">&gt;</span><span class="br0">)</span>
+                <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"long with value "</span> <span class="sy1">&lt;&lt;</span> arg <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+            <span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">)</span>
+                <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"double with value "</span> <span class="sy1">&lt;&lt;</span> arg <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+            <span class="kw1">else</span> <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>T, <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">)</span>
+                <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"std::string with value "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>arg<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+            <span class="kw1">else</span>
+                static_assert<span class="br0">(</span><span class="kw2">false</span>, <span class="st0">"non-exhaustive visitor!"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>, w<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;</span> v<span class="sy4">:</span> vec<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// 4. another type-matching visitor: a class with 3 overloaded operator()'s</span>
+        <span class="co1">// Note: The `(auto arg)` template operator() will bind to `int` and `long`</span>
+        <span class="co1">//       in this case, but in its absence the `(double arg)` operator()</span>
+        <span class="co1">//       *will also* bind to `int` and `long` because both are implicitly</span>
+        <span class="co1">//       convertible to double. When using this form, care has to be taken</span>
+        <span class="co1">//       that implicit conversions are handled correctly.</span>
+        <a href="visit.html"><span class="kw1094">std::<span class="me2">visit</span></span></a><span class="br0">(</span>overloaded<span class="br0">{</span>
+            <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span> arg<span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> arg <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span> <span class="br0">}</span>,
+            <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">double</span> arg<span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/fixed.html"><span class="kw1801">std::<span class="me2">fixed</span></span></a> <span class="sy1">&lt;&lt;</span> arg <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span> <span class="br0">}</span>,
+            <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">const</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> arg<span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>arg<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span> <span class="br0">}</span>
+        <span class="br0">}</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">10. After doubling, variant holds int with value 20
+15. After doubling, variant holds long with value 30
+1.5. After doubling, variant holds double with value 3
+hello. After doubling, variant holds std::string with value "hellohello"
+10 15 1.500000 "hello"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2970</a>
+</td>
+<td>C++17
+</td>
+<td>the return type of overload <span class="t-v">(1)</span> did not preserve the<br>value category of the result of the <code><i>INVOKE</i></code> operation
+</td>
+<td>preserves
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3052</a><br>(<a rel="nofollow" class="external text" href="#source-3">P2162R2</a>)
+</td>
+<td>C++17
+</td>
+<td>the effects were unspecified if any type<br>in <code>Variants</code> is not a <span class="t-lc"><a href="../variant.html" title="cpp/utility/variant">std::variant</a></span>
+</td>
+<td>specified
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="visit.html" title="cpp/utility/variant/visit"> <span class="t-lines"><span>visit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  calls the provided functor with the argument held by the <code>variant</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="swap.html" title="cpp/utility/variant/swap"> <span class="t-lines"><span>swap</span></span></a></div></div>
+</td>
+<td>  swaps with another <code>variant</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2970</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3052</code></li><li id="source-3"><code>https://wg21.link/P2162R2</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/variant/visit2&amp;oldid=180131</code></footer>
+</main>
+</body>
+</html>

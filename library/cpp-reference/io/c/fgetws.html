@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::fgetws</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>fgetws</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cwchar.html" title="cpp/header/cwchar">&lt;cwchar&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">wchar_t</span><span class="sy2">*</span> fgetws<span class="br0">(</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> str, <span class="kw4">int</span> count, <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reads at most <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy2">-</span> <span class="nu0">1</span></span></span> wide characters from the given file stream and stores them in <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>. The produced wide string is always null-terminated. Parsing stops if end-of-file occurs or a newline wide character is found, in which case <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> will contain that wide newline character.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> wide string to read the characters to
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> the length of <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>
+</td></tr>
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> file stream to read the data from
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> on success, a null pointer on an error.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;clocale&gt;</span>
+<span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;cwchar&gt;</span>
+<span class="co2">#include &lt;cwctype&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;span&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">void</span> dump<span class="br0">(</span><a href="../../container/span.html"><span class="kw2647">std::<span class="me2">span</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy1">&gt;</span> sp, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> width <span class="sy1">=</span> <span class="nu0">14</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">wchar_t</span> wc <span class="sy4">:</span> sp<span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span><a href="../../string/wide/iswprint.html"><span class="kw1198">std::<span class="me2">iswprint</span></span></a><span class="br0">(</span>wc<span class="br0">)</span> <span class="sy4">?</span> wc <span class="sy4">:</span> L<span class="st0">'.'</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../string/basic_string.html"><span class="kw1240">std::<span class="me2">wstring</span></span></a><span class="br0">(</span>width <span class="sy1">&gt;</span> sp.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy4">?</span> width <span class="sy2">-</span> sp.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy4">:</span> <span class="nu0">1</span>, L<span class="st0">' '</span><span class="br0">)</span>
+               <span class="sy1">&lt;&lt;</span> <a href="../manip/hex.html"><span class="kw1799">std::<span class="me2">hex</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../manip/uppercase.html"><span class="kw1791">std::<span class="me2">uppercase</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../manip/setfill.html"><span class="kw1812">std::<span class="me2">setfill</span></span></a><span class="br0">(</span>L<span class="st0">'0'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">wchar_t</span> wc <span class="sy4">:</span> sp<span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span>sizeof wc<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span><span class="sy1">&gt;</span><span class="br0">(</span>wc<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// Create temp file that contains wide characters</span>
+    <a href="../../locale/setlocale.html"><span class="kw2006">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw2009">LC_ALL</span></a>, <span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> tmpf <span class="sy1">=</span> <a href="tmpfile.html"><span class="kw1891">std::<span class="me2">tmpfile</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> text <span class="sy4">:</span> <span class="br0">{</span>
+        L<span class="st0">"Tétraèdre"</span>    L<span class="st0">"<span class="es1">\n</span>"</span>,
+        L<span class="st0">"Cube"</span>         L<span class="st0">"<span class="es1">\n</span>"</span>,
+        L<span class="st0">"Octaèdre"</span>     L<span class="st0">"<span class="es1">\n</span>"</span>,
+        L<span class="st0">"Icosaèdre"</span>    L<span class="st0">"<span class="es1">\n</span>"</span>,
+        L<span class="st0">"Dodécaèdre"</span>   L<span class="st0">"<span class="es1">\n</span>"</span>
+        <span class="br0">}</span><span class="br0">)</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">int</span> rc <span class="sy1">=</span> <a href="fputws.html"><span class="kw1851">std::<span class="me2">fputws</span></span></a><span class="br0">(</span>text, tmpf<span class="br0">)</span><span class="sy4">;</span> rc <span class="sy1">==</span> <a href="../c.html"><span class="kw1898">EOF</span></a><span class="br0">)</span>
+        <span class="br0">{</span>
+            <a href="perror.html"><span class="kw1889">std::<span class="me2">perror</span></span></a><span class="br0">(</span><span class="st0">"fputws()"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// POSIX requires that errno is set</span>
+            <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span>
+        <span class="br0">}</span>
+
+    <a href="rewind.html"><span class="kw1885">std::<span class="me2">rewind</span></span></a><span class="br0">(</span>tmpf<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span>, <span class="nu0">12</span><span class="sy1">&gt;</span> buf<span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">fgetws</span><span class="br0">(</span>buf.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span>, buf.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span>, tmpf<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr<span class="br0">)</span>
+        dump<span class="br0">(</span><a href="../../container/span.html"><span class="kw2647">std::<span class="me2">span</span></span></a><span class="br0">(</span>buf.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span>, buf.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> <a href="../../utility/program/EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Tétraèdre...  0054 00E9 0074 0072 0061 00E8 0064 0072 0065 000A 0000 0000
+Cube..dre...  0043 0075 0062 0065 000A 0000 0064 0072 0065 000A 0000 0000
+Octaèdre....  004F 0063 0074 0061 00E8 0064 0072 0065 000A 0000 0000 0000
+Icosaèdre...  0049 0063 006F 0073 0061 00E8 0064 0072 0065 000A 0000 0000
+Dodécaèdre..  0044 006F 0064 00E9 0063 0061 00E8 0064 0072 0065 000A 0000</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fwscanf.html" title="cpp/io/c/fwscanf"> <span class="t-lines"><span>wscanf</span><span>fwscanf</span><span>swscanf</span></span></a></div></div>
+</td>
+<td>  reads formatted wide character input from <span class="t-lc"><a href="std_streams.html" title="cpp/io/c/std streams">stdin</a></span>, a file stream or a buffer <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fgetwc.html" title="cpp/io/c/fgetwc"> <span class="t-lines"><span>fgetwc</span><span>getwc</span></span></a></div></div>
+</td>
+<td>  gets a wide character from a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fputws.html" title="cpp/io/c/fputws"> <span class="t-lines"><span>fputws</span></span></a></div></div>
+</td>
+<td>  writes a wide string to a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/fgetws.html" title="c/io/fgetws">C documentation</a></span> for <span class="t-dsc-see-tt"><span>fgetws</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/fgetws&amp;oldid=160021</code></footer>
+</main>
+</body>
+</html>

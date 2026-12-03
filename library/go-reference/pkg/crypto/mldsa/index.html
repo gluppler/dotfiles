@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/mldsa</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/mldsa</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Verify">Verify</a></li><li><a href="#Options">Options</a></li><li><a href="#Options.HashFunc">Options.HashFunc</a></li><li><a href="#Parameters">Parameters</a></li><li><a href="#MLDSA44">MLDSA44</a></li><li><a href="#MLDSA65">MLDSA65</a></li><li><a href="#MLDSA87">MLDSA87</a></li><li><a href="#Parameters.PublicKeySize">Parameters.PublicKeySize</a></li><li><a href="#Parameters.SignatureSize">Parameters.SignatureSize</a></li><li><a href="#Parameters.String">Parameters.String</a></li><li><a href="#PrivateKey">PrivateKey</a></li><li><a href="#GenerateKey">GenerateKey</a></li><li><a href="#NewPrivateKey">NewPrivateKey</a></li><li><a href="#PrivateKey.Bytes">PrivateKey.Bytes</a></li><li><a href="#PrivateKey.Equal">PrivateKey.Equal</a></li><li><a href="#PrivateKey.Public">PrivateKey.Public</a></li><li><a href="#PrivateKey.PublicKey">PrivateKey.PublicKey</a></li><li><a href="#PrivateKey.Sign">PrivateKey.Sign</a></li><li><a href="#PrivateKey.SignDeterministic">PrivateKey.SignDeterministic</a></li><li><a href="#PublicKey">PublicKey</a></li><li><a href="#NewPublicKey">NewPublicKey</a></li><li><a href="#PublicKey.Bytes">PublicKey.Bytes</a></li><li><a href="#PublicKey.Equal">PublicKey.Equal</a></li><li><a href="#PublicKey.Parameters">PublicKey.Parameters</a></li></ul></details><pre>package mldsa // import &quot;crypto/mldsa&quot;
+
+Package mldsa implements the post-quantum ML-DSA signature scheme specified in
+FIPS 204.
+
+This package is unavailable if using the FIPS 140-3 Go Cryptographic Module
+v1.0.0, in which case GenerateKey, NewPrivateKey, NewPublicKey, and Verify will
+return an error. It is available if using v1.26.0 or later.
+
+[FIPS 204]: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf
+[FIPS 140-3 Go Cryptographic Module]: https://go.dev/doc/security/fips140
+
+CONSTANTS
+
+const (
+	PrivateKeySize = 32
+
+	MLDSA44PublicKeySize = 1312
+	MLDSA65PublicKeySize = 1952
+	MLDSA87PublicKeySize = 2592
+
+	MLDSA44SignatureSize = 2420
+	MLDSA65SignatureSize = 3309
+	MLDSA87SignatureSize = 4627
+)
+
+FUNCTIONS
+
+<span id="Verify">func Verify(pk *PublicKey, message []byte, signature []byte, opts *Options) error</span>
+    Verify reports whether signature is a valid signature of message by pk.
+    If opts is nil, it&#x27;s equivalent to the zero value of Options.
+
+
+TYPES
+
+<span id="Options">type Options struct {</span>
+	// Context can be used to distinguish signatures created for different
+	// purposes. It must be at most 255 bytes long, and it is empty by default.
+	//
+	// The same context must be used when signing and verifying a signature.
+	Context string
+}
+    Options contains additional options for signing and verifying ML-DSA
+    signatures.
+
+<span id="Options.HashFunc">func (opts *Options) HashFunc() crypto.Hash</span>
+    HashFunc returns zero, to implement the crypto.SignerOpts interface.
+
+<span id="Parameters">type Parameters struct {</span>
+	// Has unexported fields.
+}
+    Parameters represents one of the fixed parameter sets defined in FIPS 204.
+
+    Most applications should use MLDSA44.
+
+    Multiple invocations of MLDSA44, MLDSA65, or MLDSA87 will return the
+    same respective value, which can be used for equality checks and switch
+    statements. The returned value is safe for concurrent use.
+
+<span id="MLDSA44">func MLDSA44() Parameters</span>
+    MLDSA44 returns the ML-DSA-44 parameter set defined in FIPS 204.
+
+<span id="MLDSA65">func MLDSA65() Parameters</span>
+    MLDSA65 returns the ML-DSA-65 parameter set defined in FIPS 204.
+
+<span id="MLDSA87">func MLDSA87() Parameters</span>
+    MLDSA87 returns the ML-DSA-87 parameter set defined in FIPS 204.
+
+<span id="Parameters.PublicKeySize">func (params Parameters) PublicKeySize() int</span>
+    PublicKeySize returns the size of public keys for this parameter set,
+    in bytes.
+
+<span id="Parameters.SignatureSize">func (params Parameters) SignatureSize() int</span>
+    SignatureSize returns the size of signatures for this parameter set,
+    in bytes.
+
+<span id="Parameters.String">func (params Parameters) String() string</span>
+    String returns the name of the parameter set, e.g. &quot;ML-DSA-44&quot;.
+
+<span id="PrivateKey">type PrivateKey struct {</span>
+	// Has unexported fields.
+}
+    PrivateKey is an in-memory ML-DSA private key. It implements crypto.Signer
+    and the informal extended crypto.PrivateKey interface.
+
+    A PrivateKey is safe for concurrent use.
+
+<span id="GenerateKey">func GenerateKey(params Parameters) (*PrivateKey, error)</span>
+    GenerateKey generates a new random ML-DSA private key.
+
+<span id="NewPrivateKey">func NewPrivateKey(params Parameters, seed []byte) (*PrivateKey, error)</span>
+    NewPrivateKey decodes an ML-DSA private key from the given seed.
+
+    The seed must be exactly PrivateKeySize bytes long.
+
+<span id="PrivateKey.Bytes">func (sk *PrivateKey) Bytes() []byte</span>
+    Bytes returns the private key seed.
+
+<span id="PrivateKey.Equal">func (sk *PrivateKey) Equal(x crypto.PrivateKey) bool</span>
+    Equal reports whether sk and x are the same key (i.e. they are derived from
+    the same seed).
+
+    If x is not a *PrivateKey, Equal returns false.
+
+<span id="PrivateKey.Public">func (sk *PrivateKey) Public() crypto.PublicKey</span>
+    Public returns the corresponding PublicKey for this private key.
+
+    It implements the crypto.Signer interface.
+
+<span id="PrivateKey.PublicKey">func (sk *PrivateKey) PublicKey() *PublicKey</span>
+    PublicKey returns the corresponding PublicKey for this private key.
+
+<span id="PrivateKey.Sign">func (sk *PrivateKey) Sign(_ io.Reader, message []byte, opts crypto.SignerOpts) (signature []byte, err error)</span>
+    Sign returns a signature of the given message using this private key.
+
+    If opts is nil or opts.HashFunc returns zero, the message is signed
+    directly. If opts.HashFunc returns crypto.MLDSAMu, the provided message
+    must be a pre-hashed μ message representative. opts can be of type *Options
+    if a context string is desired along with a directly-signed message.
+    The io.Reader argument is ignored.
+
+[pre-hashed μ message representative]: https://www.rfc-editor.org/rfc/rfc9881.html#externalmu
+
+<span id="PrivateKey.SignDeterministic">func (sk *PrivateKey) SignDeterministic(message []byte, opts crypto.SignerOpts) (signature []byte, err error)</span>
+    SignDeterministic works like PrivateKey.Sign, but the signature is
+    deterministic.
+
+<span id="PublicKey">type PublicKey struct {</span>
+	// Has unexported fields.
+}
+    PublicKey is an ML-DSA public key. It implements the informal extended
+    crypto.PublicKey interface.
+
+    A PublicKey is safe for concurrent use.
+
+<span id="NewPublicKey">func NewPublicKey(params Parameters, encoding []byte) (*PublicKey, error)</span>
+    NewPublicKey creates a new ML-DSA public key from the given encoding.
+
+<span id="PublicKey.Bytes">func (pk *PublicKey) Bytes() []byte</span>
+    Bytes returns the public key encoding.
+
+<span id="PublicKey.Equal">func (pk *PublicKey) Equal(x crypto.PublicKey) bool</span>
+    Equal reports whether pk and x are the same key (i.e. they have the same
+    encoding).
+
+    If x is not a *PublicKey, Equal returns false.
+
+<span id="PublicKey.Parameters">func (pk *PublicKey) Parameters() Parameters</span>
+    Parameters returns the parameters associated with this public key.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

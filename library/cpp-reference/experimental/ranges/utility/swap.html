@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::ranges::swap</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::ranges::</span>swap</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../../header/experimental/ranges/utility.html" title="cpp/header/experimental/ranges/utility">&lt;experimental/ranges/utility&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-ranges">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">namespace</span> <span class="br0">{</span><br>
+<p>    <span class="kw4">constexpr</span> <span class="coMULTI">/* unspecified */</span> swap <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-ranges-ts t-mark-ts">(ranges TS)</span> <br><span class="t-mark">(customization point object)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* see below */</span><br>
+</p>
+<span class="kw4">void</span> swap<span class="br0">(</span> T<span class="sy3">&amp;&amp;</span> t, U<span class="sy3">&amp;&amp;</span> u <span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see below */</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Exchanges the values referenced by <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">u</span></span>.
+</p><p>A call to <code>ranges::swap</code> is equivalent to:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>swap<span class="br0">(</span><a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span>, <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="br0">(</span>u<span class="br0">)</span><span class="br0">)</span></span></span>, if that expression is valid, where the <a href="../../../language/overload_resolution.html" title="cpp/language/overload resolution">overload resolution</a> is performed with the following candidates:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span> <span class="kw4">void</span> swap<span class="br0">(</span>T<span class="sy3">&amp;</span>, T<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <a href="../../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> N<span class="sy1">&gt;</span> <span class="kw4">void</span> swap<span class="br0">(</span>T<span class="br0">(</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="br0">[</span>N<span class="br0">]</span>, T<span class="br0">(</span><span class="sy3">&amp;</span><span class="br0">)</span><span class="br0">[</span>N<span class="br0">]</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span></span></span>
+</li><li> any declarations of <code>swap</code> found by <a href="../../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li"></span> If the function selected by overload resolution does not exchange the values referenced by <span class="t-c"><span class="mw-geshi cpp source-cpp">t</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">u</span></span>, the program is ill-formed; no diagnostic required.</div>
+<div class="t-li1"><span class="t-li">2)</span> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span><a href="../../../algorithm/ranges/swap_ranges.html"><span class="kw3087">ranges::<span class="me2">swap_ranges</span></span></a><span class="br0">(</span>t, u<span class="br0">)</span></span></span>, if <code>T</code> and <code>U</code> are lvalue references to array types of equal extent (but possibly different element types) and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="swap.html"><span class="kw2874">ranges::<span class="me2">swap</span></span></a><span class="br0">(</span><span class="sy2">*</span>t, <span class="sy2">*</span>u<span class="br0">)</span></span></span> is a valid expression.</div>
+<div class="t-li1"><span class="t-li">3)</span> Otherwise, if <code>T</code> and <code>U</code> are both <code>V&amp;</code> for some type <code>V</code> that meets the syntactic requirements of <span class="t-c"><span class="mw-geshi cpp source-cpp">MoveConstructible<span class="sy1">&lt;</span>V<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">Assignable<span class="sy1">&lt;</span>V<span class="sy3">&amp;</span>, V<span class="sy1">&gt;</span></span></span>, exchanges the referenced values as if by <span class="t-c"><span class="mw-geshi cpp source-cpp">V v<span class="br0">{</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span> t <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>u<span class="br0">)</span><span class="sy4">;</span> u <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>v<span class="br0">)</span><span class="sy4">;</span></span></span>. If the semantic requirements of either concept are not satisfied, the program is ill-formed; no diagnostic required.</div>
+<div class="t-li1"><span class="t-li">4)</span> In all other cases, a call to <code>ranges::swap</code> is ill-formed.</div>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="swap.html"><span class="kw2874">ranges::<span class="me2">swap</span></span></a></span></span> can be used in a constant expression if every function it calls (as specified above) can be so used.
+</p>
+<h3><span class="mw-headline" id="Customization_point_objects"> Customization point objects </span></h3>
+<p>The name <code>ranges::swap</code> denotes a <i>customization point object</i>, which is a <a href="../../../named_req/FunctionObject.html" title="cpp/named req/FunctionObject">function object</a> of a <a href="../../../named_req/LiteralType.html" title="cpp/named req/LiteralType">literal</a> <a href="../concepts/Semiregular.html" title="cpp/experimental/ranges/concepts/Semiregular"><code>Semiregular</code></a> class type (denoted, for exposition purposes, as <code>SwapT</code>). All instances of <code>SwapT</code> are equal. Thus, <code>ranges::swap</code> can be copied freely and its copies can be used interchangeably.
+</p><p>Given a set of types <code>Args...</code>, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>...</span></span> meet the requirements for arguments to <code>ranges::swap</code> above, <code>SwapT</code> will satisfy <span class="t-c"><span class="mw-geshi cpp source-cpp">ranges<span class="sy4">::</span><span class="me2">Invocable</span><span class="sy1">&lt;</span><span class="kw4">const</span> SwapT, Args...<span class="sy1">&gt;</span></span></span>. Otherwise, no function call operator of <code>SwapT</code> participates in overload resolution.
+</p><p>In every translation unit in which <code>ranges::swap</code> is defined, it refers to the same instance of the customization point object. (This means that it can be used freely in things like inline functions and function templates without violating the <a href="../../../language/definition.html#One_Definition_Rule" title="cpp/language/definition">one-definition rule</a>.)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <div class="t-noexcept-full"><a href="../../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span><span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>swap<span class="br0">(</span><a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span>, <a href="../../../utility/forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>u<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span></div></div>, where <code>swap</code> is found as described above.</div>
+<div class="t-li1"><span class="t-li">2)</span> <div class="t-noexcept-full"><a href="../../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><span class="kw1">noexcept</span><span class="br0">(</span><a href="swap.html"><span class="kw2874">ranges::<span class="me2">swap</span></span></a><span class="br0">(</span><span class="sy2">*</span>t, <span class="sy2">*</span>u<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span></div></div></div>
+<div class="t-li1"><span class="t-li">3)</span> <div class="t-noexcept-full"><a href="../../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><a href="../../../types/is_move_constructible.html"><span class="kw549">std::<span class="me2">is_nothrow_move_constructible</span></span></a><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span><br>
+         <a href="../../../types/is_move_assignable.html"><span class="kw567">std::<span class="me2">is_nothrow_move_assignable</span></span></a><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="br0">)</span></span></span></div></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../../utility/swap.html" title="cpp/algorithm/swap"> <span class="t-lines"><span>swap</span></span></a></div></div>
+</td>
+<td>  swaps the values of two objects <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/ranges/utility/swap&amp;oldid=155626</code></footer>
+</main>
+</body>
+</html>

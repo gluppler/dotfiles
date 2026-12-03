@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>strings</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>strings</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Clone">Clone</a></li><li><a href="#Compare">Compare</a></li><li><a href="#Contains">Contains</a></li><li><a href="#ContainsAny">ContainsAny</a></li><li><a href="#ContainsFunc">ContainsFunc</a></li><li><a href="#ContainsRune">ContainsRune</a></li><li><a href="#Count">Count</a></li><li><a href="#Cut">Cut</a></li><li><a href="#CutLast">CutLast</a></li><li><a href="#CutPrefix">CutPrefix</a></li><li><a href="#CutSuffix">CutSuffix</a></li><li><a href="#EqualFold">EqualFold</a></li><li><a href="#Fields">Fields</a></li><li><a href="#FieldsFunc">FieldsFunc</a></li><li><a href="#FieldsFuncSeq">FieldsFuncSeq</a></li><li><a href="#FieldsSeq">FieldsSeq</a></li><li><a href="#HasPrefix">HasPrefix</a></li><li><a href="#HasSuffix">HasSuffix</a></li><li><a href="#Index">Index</a></li><li><a href="#IndexAny">IndexAny</a></li><li><a href="#IndexByte">IndexByte</a></li><li><a href="#IndexFunc">IndexFunc</a></li><li><a href="#IndexRune">IndexRune</a></li><li><a href="#Join">Join</a></li><li><a href="#LastIndex">LastIndex</a></li><li><a href="#LastIndexAny">LastIndexAny</a></li><li><a href="#LastIndexByte">LastIndexByte</a></li><li><a href="#LastIndexFunc">LastIndexFunc</a></li><li><a href="#Lines">Lines</a></li><li><a href="#Map">Map</a></li><li><a href="#Repeat">Repeat</a></li><li><a href="#Replace">Replace</a></li><li><a href="#ReplaceAll">ReplaceAll</a></li><li><a href="#Split">Split</a></li><li><a href="#SplitAfter">SplitAfter</a></li><li><a href="#SplitAfterN">SplitAfterN</a></li><li><a href="#SplitAfterSeq">SplitAfterSeq</a></li><li><a href="#SplitN">SplitN</a></li><li><a href="#SplitSeq">SplitSeq</a></li><li><a href="#Title">Title</a></li><li><a href="#ToLower">ToLower</a></li><li><a href="#ToLowerSpecial">ToLowerSpecial</a></li><li><a href="#ToTitle">ToTitle</a></li><li><a href="#ToTitleSpecial">ToTitleSpecial</a></li><li><a href="#ToUpper">ToUpper</a></li><li><a href="#ToUpperSpecial">ToUpperSpecial</a></li><li><a href="#ToValidUTF8">ToValidUTF8</a></li><li><a href="#Trim">Trim</a></li><li><a href="#TrimFunc">TrimFunc</a></li><li><a href="#TrimLeft">TrimLeft</a></li><li><a href="#TrimLeftFunc">TrimLeftFunc</a></li><li><a href="#TrimPrefix">TrimPrefix</a></li><li><a href="#TrimRight">TrimRight</a></li><li><a href="#TrimRightFunc">TrimRightFunc</a></li><li><a href="#TrimSpace">TrimSpace</a></li><li><a href="#TrimSuffix">TrimSuffix</a></li><li><a href="#Builder">Builder</a></li><li><a href="#Builder.Cap">Builder.Cap</a></li><li><a href="#Builder.Grow">Builder.Grow</a></li><li><a href="#Builder.Len">Builder.Len</a></li><li><a href="#Builder.Reset">Builder.Reset</a></li><li><a href="#Builder.String">Builder.String</a></li><li><a href="#Builder.Write">Builder.Write</a></li><li><a href="#Builder.WriteByte">Builder.WriteByte</a></li><li><a href="#Builder.WriteRune">Builder.WriteRune</a></li><li><a href="#Builder.WriteString">Builder.WriteString</a></li><li><a href="#Reader">Reader</a></li><li><a href="#NewReader">NewReader</a></li><li><a href="#Reader.Len">Reader.Len</a></li><li><a href="#Reader.Read">Reader.Read</a></li><li><a href="#Reader.ReadAt">Reader.ReadAt</a></li><li><a href="#Reader.ReadByte">Reader.ReadByte</a></li><li><a href="#Reader.ReadRune">Reader.ReadRune</a></li><li><a href="#Reader.Reset">Reader.Reset</a></li><li><a href="#Reader.Seek">Reader.Seek</a></li><li><a href="#Reader.Size">Reader.Size</a></li><li><a href="#Reader.UnreadByte">Reader.UnreadByte</a></li><li><a href="#Reader.UnreadRune">Reader.UnreadRune</a></li><li><a href="#Reader.WriteTo">Reader.WriteTo</a></li><li><a href="#Replacer">Replacer</a></li><li><a href="#NewReplacer">NewReplacer</a></li><li><a href="#Replacer.Replace">Replacer.Replace</a></li><li><a href="#Replacer.WriteString">Replacer.WriteString</a></li></ul></details><pre>package strings // import &quot;strings&quot;
+
+Package strings implements simple functions to manipulate UTF-8 encoded strings.
+
+For information about UTF-8 strings in Go, see https://blog.golang.org/strings.
+
+FUNCTIONS
+
+<span id="Clone">func Clone(s string) string</span>
+    Clone returns a fresh copy of s. It guarantees to make a copy of s into a
+    new allocation, which can be important when retaining only a small substring
+    of a much larger string. Using Clone can help such programs use less memory.
+    Of course, since using Clone makes a copy, overuse of Clone can make
+    programs use more memory. Clone should typically be used only rarely,
+    and only when profiling indicates that it is needed. For strings of length
+    zero the string &quot;&quot; will be returned and no allocation is made.
+
+<span id="Compare">func Compare(a, b string) int</span>
+    Compare returns an integer comparing two strings lexicographically.
+    The result will be 0 if a == b, -1 if a &lt; b, and +1 if a &gt; b.
+
+    Use Compare when you need to perform a three-way comparison (with
+    slices.SortFunc, for example). It is usually clearer and always faster to
+    use the built-in string comparison operators ==, &lt;, &gt;, and so on.
+
+<span id="Contains">func Contains(s, substr string) bool</span>
+    Contains reports whether substr is within s.
+
+<span id="ContainsAny">func ContainsAny(s, chars string) bool</span>
+    ContainsAny reports whether any Unicode code points in chars are within s.
+
+<span id="ContainsFunc">func ContainsFunc(s string, f func(rune) bool) bool</span>
+    ContainsFunc reports whether any Unicode code points r within s satisfy
+    f(r). It stops as soon as a call to f returns true.
+
+<span id="ContainsRune">func ContainsRune(s string, r rune) bool</span>
+    ContainsRune reports whether the Unicode code point r is within s.
+
+<span id="Count">func Count(s, substr string) int</span>
+    Count counts the number of non-overlapping instances of substr in s.
+    If substr is an empty string, Count returns 1 + the number of Unicode code
+    points in s.
+
+<span id="Cut">func Cut(s, sep string) (before, after string, found bool)</span>
+    Cut slices s around the first instance of sep, returning the text before and
+    after sep. The found result reports whether sep appears in s. If sep does
+    not appear in s, cut returns s, &quot;&quot;, false.
+
+<span id="CutLast">func CutLast(s, sep string) (before, after string, found bool)</span>
+    CutLast slices s around the last instance of sep, returning the text
+    before and after sep. The found result reports whether sep appears in s.
+    If sep does not appear in s, CutLast returns s, &quot;&quot;, false.
+
+<span id="CutPrefix">func CutPrefix(s, prefix string) (after string, found bool)</span>
+    CutPrefix returns s without the provided leading prefix string and reports
+    whether it found the prefix. If s doesn&#x27;t start with prefix, CutPrefix
+    returns s, false. If prefix is the empty string, CutPrefix returns s, true.
+
+<span id="CutSuffix">func CutSuffix(s, suffix string) (before string, found bool)</span>
+    CutSuffix returns s without the provided ending suffix string and reports
+    whether it found the suffix. If s doesn&#x27;t end with suffix, CutSuffix returns
+    s, false. If suffix is the empty string, CutSuffix returns s, true.
+
+<span id="EqualFold">func EqualFold(s, t string) bool</span>
+    EqualFold reports whether s and t, interpreted as UTF-8 strings,
+    are equal under simple Unicode case-folding, which is a more general form of
+    case-insensitivity.
+
+<span id="Fields">func Fields(s string) []string</span>
+    Fields splits the string s around each instance of one or more consecutive
+    white space characters, as defined by unicode.IsSpace, returning a slice
+    of substrings of s or an empty slice if s contains only white space.
+    Every element of the returned slice is non-empty. Unlike Split, leading and
+    trailing runs of white space characters are discarded.
+
+<span id="FieldsFunc">func FieldsFunc(s string, f func(rune) bool) []string</span>
+    FieldsFunc splits the string s at each run of Unicode code points c
+    satisfying f(c) and returns an array of slices of s. If all code points
+    in s satisfy f(c) or the string is empty, an empty slice is returned.
+    Every element of the returned slice is non-empty. Unlike Split, leading and
+    trailing runs of code points satisfying f(c) are discarded.
+
+    FieldsFunc makes no guarantees about the order in which it calls f(c) and
+    assumes that f always returns the same value for a given c.
+
+<span id="FieldsFuncSeq">func FieldsFuncSeq(s string, f func(rune) bool) iter.Seq[string]</span>
+    FieldsFuncSeq returns an iterator over substrings of s split around runs of
+    Unicode code points satisfying f(c). The iterator yields the same strings
+    that would be returned by FieldsFunc(s), but without constructing the slice.
+
+<span id="FieldsSeq">func FieldsSeq(s string) iter.Seq[string]</span>
+    FieldsSeq returns an iterator over substrings of s split around runs
+    of whitespace characters, as defined by unicode.IsSpace. The iterator
+    yields the same strings that would be returned by Fields(s), but without
+    constructing the slice.
+
+<span id="HasPrefix">func HasPrefix(s, prefix string) bool</span>
+    HasPrefix reports whether the string s begins with prefix.
+
+<span id="HasSuffix">func HasSuffix(s, suffix string) bool</span>
+    HasSuffix reports whether the string s ends with suffix.
+
+<span id="Index">func Index(s, substr string) int</span>
+    Index returns the index of the first instance of substr in s, or -1 if
+    substr is not present in s.
+
+<span id="IndexAny">func IndexAny(s, chars string) int</span>
+    IndexAny returns the index of the first instance of any Unicode code point
+    from chars in s, or -1 if no Unicode code point from chars is present in s.
+
+<span id="IndexByte">func IndexByte(s string, c byte) int</span>
+    IndexByte returns the index of the first instance of c in s, or -1 if c is
+    not present in s.
+
+<span id="IndexFunc">func IndexFunc(s string, f func(rune) bool) int</span>
+    IndexFunc returns the index into s of the first Unicode code point
+    satisfying f(c), or -1 if none do.
+
+<span id="IndexRune">func IndexRune(s string, r rune) int</span>
+    IndexRune returns the index of the first instance of the Unicode code point
+    r, or -1 if rune is not present in s. If r is utf8.RuneError, it returns the
+    first instance of any invalid UTF-8 byte sequence.
+
+<span id="Join">func Join(elems []string, sep string) string</span>
+    Join concatenates the elements of its first argument to create a single
+    string. The separator string sep is placed between elements in the resulting
+    string.
+
+<span id="LastIndex">func LastIndex(s, substr string) int</span>
+    LastIndex returns the index of the last instance of substr in s, or -1 if
+    substr is not present in s.
+
+<span id="LastIndexAny">func LastIndexAny(s, chars string) int</span>
+    LastIndexAny returns the index of the last instance of any Unicode code
+    point from chars in s, or -1 if no Unicode code point from chars is present
+    in s.
+
+<span id="LastIndexByte">func LastIndexByte(s string, c byte) int</span>
+    LastIndexByte returns the index of the last instance of c in s, or -1 if c
+    is not present in s.
+
+<span id="LastIndexFunc">func LastIndexFunc(s string, f func(rune) bool) int</span>
+    LastIndexFunc returns the index into s of the last Unicode code point
+    satisfying f(c), or -1 if none do.
+
+<span id="Lines">func Lines(s string) iter.Seq[string]</span>
+    Lines returns an iterator over the newline-terminated lines in the string s.
+    The lines yielded by the iterator include their terminating newlines.
+    If s is empty, the iterator yields no lines at all. If s does not end in
+    a newline, the final yielded line will not end in a newline. It returns a
+    single-use iterator.
+
+<span id="Map">func Map(mapping func(rune) rune, s string) string</span>
+    Map returns a copy of the string s with all its characters modified
+    according to the mapping function. If mapping returns a negative value,
+    the character is dropped from the string with no replacement.
+
+<span id="Repeat">func Repeat(s string, count int) string</span>
+    Repeat returns a new string consisting of count copies of the string s.
+
+    It panics if count is negative or if the result of (len(s) * count)
+    overflows.
+
+<span id="Replace">func Replace(s, old, new string, n int) string</span>
+    Replace returns a copy of the string s with the first n non-overlapping
+    instances of old replaced by new. If old is empty, it matches at the
+    beginning of the string and after each UTF-8 sequence, yielding up to k+1
+    replacements for a k-rune string. If n &lt; 0, there is no limit on the number
+    of replacements.
+
+<span id="ReplaceAll">func ReplaceAll(s, old, new string) string</span>
+    ReplaceAll returns a copy of the string s with all non-overlapping instances
+    of old replaced by new. If old is empty, it matches at the beginning of the
+    string and after each UTF-8 sequence, yielding up to k+1 replacements for a
+    k-rune string.
+
+<span id="Split">func Split(s, sep string) []string</span>
+    Split slices s into all substrings separated by sep and returns a slice of
+    the substrings between those separators.
+
+    If s does not contain sep and sep is not empty, Split returns a slice of
+    length 1 whose only element is s.
+
+    If sep is empty, Split splits after each UTF-8 sequence. If both s and sep
+    are empty, Split returns an empty slice.
+
+    It is equivalent to SplitN with a count of -1.
+
+    To split around the first instance of a separator, see Cut.
+
+<span id="SplitAfter">func SplitAfter(s, sep string) []string</span>
+    SplitAfter slices s into all substrings after each instance of sep and
+    returns a slice of those substrings.
+
+    If s does not contain sep and sep is not empty, SplitAfter returns a slice
+    of length 1 whose only element is s.
+
+    If sep is empty, SplitAfter splits after each UTF-8 sequence. If both s and
+    sep are empty, SplitAfter returns an empty slice.
+
+    It is equivalent to SplitAfterN with a count of -1.
+
+<span id="SplitAfterN">func SplitAfterN(s, sep string, n int) []string</span>
+    SplitAfterN slices s into substrings after each instance of sep and returns
+    a slice of those substrings.
+
+    The count determines the number of substrings to return:
+      - n &gt; 0: at most n substrings; the last substring will be the unsplit
+        remainder;
+      - n == 0: the result is nil (zero substrings);
+      - n &lt; 0: all substrings.
+
+    Edge cases for s and sep (for example, empty strings) are handled as
+    described in the documentation for SplitAfter.
+
+<span id="SplitAfterSeq">func SplitAfterSeq(s, sep string) iter.Seq[string]</span>
+    SplitAfterSeq returns an iterator over substrings of s split after each
+    instance of sep. The iterator yields the same strings that would be returned
+    by SplitAfter(s, sep), but without constructing the slice. It returns a
+    single-use iterator.
+
+<span id="SplitN">func SplitN(s, sep string, n int) []string</span>
+    SplitN slices s into substrings separated by sep and returns a slice of the
+    substrings between those separators.
+
+    The count determines the number of substrings to return:
+      - n &gt; 0: at most n substrings; the last substring will be the unsplit
+        remainder;
+      - n == 0: the result is nil (zero substrings);
+      - n &lt; 0: all substrings.
+
+    Edge cases for s and sep (for example, empty strings) are handled as
+    described in the documentation for Split.
+
+    To split around the first instance of a separator, see Cut.
+
+<span id="SplitSeq">func SplitSeq(s, sep string) iter.Seq[string]</span>
+    SplitSeq returns an iterator over all substrings of s separated by sep.
+    The iterator yields the same strings that would be returned by Split(s,
+    sep), but without constructing the slice. It returns a single-use iterator.
+
+<span id="Title">func Title(s string) string</span>
+    Title returns a copy of the string s with all Unicode letters that begin
+    words mapped to their Unicode title case.
+
+    Deprecated: The rule Title uses for word boundaries does not handle Unicode
+    punctuation properly. Use golang.org/x/text/cases instead.
+
+<span id="ToLower">func ToLower(s string) string</span>
+    ToLower returns s with all Unicode letters mapped to their lower case.
+
+<span id="ToLowerSpecial">func ToLowerSpecial(c unicode.SpecialCase, s string) string</span>
+    ToLowerSpecial returns a copy of the string s with all Unicode letters
+    mapped to their lower case using the case mapping specified by c.
+
+<span id="ToTitle">func ToTitle(s string) string</span>
+    ToTitle returns a copy of the string s with all Unicode letters mapped to
+    their Unicode title case.
+
+<span id="ToTitleSpecial">func ToTitleSpecial(c unicode.SpecialCase, s string) string</span>
+    ToTitleSpecial returns a copy of the string s with all Unicode letters
+    mapped to their Unicode title case, giving priority to the special casing
+    rules.
+
+<span id="ToUpper">func ToUpper(s string) string</span>
+    ToUpper returns s with all Unicode letters mapped to their upper case.
+
+<span id="ToUpperSpecial">func ToUpperSpecial(c unicode.SpecialCase, s string) string</span>
+    ToUpperSpecial returns a copy of the string s with all Unicode letters
+    mapped to their upper case using the case mapping specified by c.
+
+<span id="ToValidUTF8">func ToValidUTF8(s, replacement string) string</span>
+    ToValidUTF8 returns a copy of the string s with each run of invalid UTF-8
+    byte sequences replaced by the replacement string, which may be empty.
+
+<span id="Trim">func Trim(s, cutset string) string</span>
+    Trim returns a slice of the string s with all leading and trailing Unicode
+    code points contained in cutset removed.
+
+<span id="TrimFunc">func TrimFunc(s string, f func(rune) bool) string</span>
+    TrimFunc returns a slice of the string s with all leading and trailing
+    Unicode code points c satisfying f(c) removed.
+
+<span id="TrimLeft">func TrimLeft(s, cutset string) string</span>
+    TrimLeft returns a slice of the string s with all leading Unicode code
+    points contained in cutset removed.
+
+    To remove a prefix, use TrimPrefix instead.
+
+<span id="TrimLeftFunc">func TrimLeftFunc(s string, f func(rune) bool) string</span>
+    TrimLeftFunc returns a slice of the string s with all leading Unicode code
+    points c satisfying f(c) removed.
+
+<span id="TrimPrefix">func TrimPrefix(s, prefix string) string</span>
+    TrimPrefix returns s without the provided leading prefix string. If s
+    doesn&#x27;t start with prefix, s is returned unchanged.
+
+<span id="TrimRight">func TrimRight(s, cutset string) string</span>
+    TrimRight returns a slice of the string s, with all trailing Unicode code
+    points contained in cutset removed.
+
+    To remove a suffix, use TrimSuffix instead.
+
+<span id="TrimRightFunc">func TrimRightFunc(s string, f func(rune) bool) string</span>
+    TrimRightFunc returns a slice of the string s with all trailing Unicode code
+    points c satisfying f(c) removed.
+
+<span id="TrimSpace">func TrimSpace(s string) string</span>
+    TrimSpace returns a slice (substring) of the string s, with all leading and
+    trailing white space removed, as defined by Unicode.
+
+<span id="TrimSuffix">func TrimSuffix(s, suffix string) string</span>
+    TrimSuffix returns s without the provided trailing suffix string. If s
+    doesn&#x27;t end with suffix, s is returned unchanged.
+
+
+TYPES
+
+<span id="Builder">type Builder struct {</span>
+	// Has unexported fields.
+}
+    A Builder is used to efficiently build a string using Builder.Write methods.
+    It minimizes memory copying. The zero value is ready to use. Do not copy a
+    non-zero Builder.
+
+<span id="Builder.Cap">func (b *Builder) Cap() int</span>
+    Cap returns the capacity of the builder&#x27;s underlying byte slice. It is the
+    total space allocated for the string being built and includes any bytes
+    already written.
+
+<span id="Builder.Grow">func (b *Builder) Grow(n int)</span>
+    Grow grows b&#x27;s capacity, if necessary, to guarantee space for another n
+    bytes. After Grow(n), at least n bytes can be written to b without another
+    allocation. If n is negative, Grow panics.
+
+<span id="Builder.Len">func (b *Builder) Len() int</span>
+    Len returns the number of accumulated bytes; b.Len() == len(b.String()).
+
+<span id="Builder.Reset">func (b *Builder) Reset()</span>
+    Reset resets the Builder to be empty.
+
+<span id="Builder.String">func (b *Builder) String() string</span>
+    String returns the accumulated string.
+
+<span id="Builder.Write">func (b *Builder) Write(p []byte) (int, error)</span>
+    Write appends the contents of p to b&#x27;s buffer. Write always returns len(p),
+    nil.
+
+<span id="Builder.WriteByte">func (b *Builder) WriteByte(c byte) error</span>
+    WriteByte appends the byte c to b&#x27;s buffer. The returned error is always
+    nil.
+
+<span id="Builder.WriteRune">func (b *Builder) WriteRune(r rune) (int, error)</span>
+    WriteRune appends the UTF-8 encoding of Unicode code point r to b&#x27;s buffer.
+    It returns the number of bytes written and a nil error.
+
+<span id="Builder.WriteString">func (b *Builder) WriteString(s string) (int, error)</span>
+    WriteString appends the contents of s to b&#x27;s buffer. It returns the length
+    of s and a nil error.
+
+<span id="Reader">type Reader struct {</span>
+	// Has unexported fields.
+}
+    A Reader implements the io.Reader, io.ReaderAt, io.ByteReader,
+    io.ByteScanner, io.RuneReader, io.RuneScanner, io.Seeker, and io.WriterTo
+    interfaces by reading from a string. The zero value for Reader operates like
+    a Reader of an empty string.
+
+<span id="NewReader">func NewReader(s string) *Reader</span>
+    NewReader returns a new Reader reading from s. It is similar to
+    bytes.NewBufferString but more efficient and non-writable.
+
+<span id="Reader.Len">func (r *Reader) Len() int</span>
+    Len returns the number of bytes of the unread portion of the string.
+
+<span id="Reader.Read">func (r *Reader) Read(b []byte) (n int, err error)</span>
+    Read implements the io.Reader interface.
+
+<span id="Reader.ReadAt">func (r *Reader) ReadAt(b []byte, off int64) (n int, err error)</span>
+    ReadAt implements the io.ReaderAt interface.
+
+<span id="Reader.ReadByte">func (r *Reader) ReadByte() (byte, error)</span>
+    ReadByte implements the io.ByteReader interface.
+
+<span id="Reader.ReadRune">func (r *Reader) ReadRune() (ch rune, size int, err error)</span>
+    ReadRune implements the io.RuneReader interface.
+
+<span id="Reader.Reset">func (r *Reader) Reset(s string)</span>
+    Reset resets the Reader to be reading from s.
+
+<span id="Reader.Seek">func (r *Reader) Seek(offset int64, whence int) (int64, error)</span>
+    Seek implements the io.Seeker interface.
+
+<span id="Reader.Size">func (r *Reader) Size() int64</span>
+    Size returns the original length of the underlying string. Size is the
+    number of bytes available for reading via Reader.ReadAt. The returned value
+    is always the same and is not affected by calls to any other method.
+
+<span id="Reader.UnreadByte">func (r *Reader) UnreadByte() error</span>
+    UnreadByte implements the io.ByteScanner interface.
+
+<span id="Reader.UnreadRune">func (r *Reader) UnreadRune() error</span>
+    UnreadRune implements the io.RuneScanner interface.
+
+<span id="Reader.WriteTo">func (r *Reader) WriteTo(w io.Writer) (n int64, err error)</span>
+    WriteTo implements the io.WriterTo interface.
+
+<span id="Replacer">type Replacer struct {</span>
+	// Has unexported fields.
+}
+    Replacer replaces a list of strings with replacements. It is safe for
+    concurrent use by multiple goroutines.
+
+<span id="NewReplacer">func NewReplacer(oldnew ...string) *Replacer</span>
+    NewReplacer returns a new Replacer from a list of old, new string pairs.
+    Replacements are performed in the order they appear in the target string,
+    without overlapping matches. The old string comparisons are done in argument
+    order.
+
+    NewReplacer panics if given an odd number of arguments.
+
+<span id="Replacer.Replace">func (r *Replacer) Replace(s string) string</span>
+    Replace returns a copy of s with all replacements performed.
+
+<span id="Replacer.WriteString">func (r *Replacer) WriteString(w io.Writer, s string) (n int, err error)</span>
+    WriteString writes s to w with all replacements performed.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

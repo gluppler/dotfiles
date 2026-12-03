@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::exchange</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>exchange</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/utility.html" title="cpp/header/utility">&lt;utility&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx14">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">=</span> T <span class="sy1">&gt;</span><br>
+T exchange<span class="br0">(</span> T<span class="sy3">&amp;</span> obj, U<span class="sy3">&amp;&amp;</span> new_value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx14">(since C++14)</span> <br><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span><br><span class="t-mark">(conditionally noexcept since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Replaces the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> with <span class="t-c"><span class="mw-geshi cpp source-cpp">new_value</span></span> and returns the old value of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> obj
+</td>
+<td> -
+</td>
+<td> object whose value to replace
+</td></tr>
+<tr class="t-par">
+<td> new_value
+</td>
+<td> -
+</td>
+<td> the value to assign to <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>T</code> must meet the requirements of <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>. Also, it must be possible to move-assign objects of type <code>U</code> to objects of type <code>T</code>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The old value of <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx23"><td>
+<p>(none)
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx23">(until C++23)</span></td></tr>
+<tr class="t-rev t-since-cxx23"><td>
+<div class="t-noexcept-full"><a href="../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><br>
+<p>    <a href="../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="../types/is_assignable.html"><span class="kw556">std::<span class="me2">is_nothrow_assignable_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span>, U<span class="sy1">&gt;</span><br>
+</p>
+<span class="br0">)</span></span></span></div></div>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">=</span> T<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">// Since C++20</span>
+T exchange<span class="br0">(</span>T<span class="sy3">&amp;</span> obj, U<span class="sy3">&amp;&amp;</span> new_value<span class="br0">)</span>
+    <span class="kw1">noexcept</span><span class="br0">(</span> <span class="co1">// Since C++23</span>
+        <a href="../types/is_move_constructible.html"><span class="kw549">std::<span class="me2">is_nothrow_move_constructible</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+        <a href="../types/is_assignable.html"><span class="kw555">std::<span class="me2">is_nothrow_assignable</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span>, U<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span>
+    <span class="br0">)</span>
+<span class="br0">{</span>
+    T old_value <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>obj<span class="br0">)</span><span class="sy4">;</span>
+    obj <span class="sy1">=</span> <a href="forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="br0">(</span>new_value<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> old_value<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>std::exchange</code> can be used when implementing <a href="../language/move_operator.html" title="cpp/language/move assignment">move assignment operators</a> and <a href="../language/move_constructor.html" title="cpp/language/move constructor">move constructors</a>:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> S
+<span class="br0">{</span>
+    <span class="kw4">int</span> n<span class="sy4">;</span>
+
+    S<span class="br0">(</span>S<span class="sy3">&amp;&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span> <span class="sy4">:</span> n<span class="br0">{</span>std<span class="sy4">::</span><span class="me2">exchange</span><span class="br0">(</span>other.<span class="me1">n</span>, <span class="nu0">0</span><span class="br0">)</span><span class="br0">}</span> <span class="br0">{</span><span class="br0">}</span>
+
+    S<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>S<span class="sy3">&amp;&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        n <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">exchange</span><span class="br0">(</span>other.<span class="me1">n</span>, <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Move n, while leaving zero in other.n</span>
+                                       <span class="co1">// (note: in self-move-assignment, n is unchanged)</span>
+        <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_exchange_function" title="cpp/feature test"><code>__cpp_lib_exchange_function</code></a></td>
+<td><a href="../compiler_support/14.html#cpp_lib_exchange_function_201304L" title="cpp/compiler support/14"><code>201304L</code></a></td>
+<td><span class="t-mark">(C++14)</span></td>
+<td><a href="exchange.html"><code>std::exchange</code></a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">class</span> stream
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> flags_type <span class="sy1">=</span> <span class="kw4">int</span><span class="sy4">;</span>
+
+<span class="kw1">public</span><span class="sy4">:</span>
+    flags_type flags<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <span class="kw1">return</span> flags_<span class="sy4">;</span> <span class="br0">}</span>
+
+    <span class="co1">// Replaces flags_ by newf, and returns the old value.</span>
+    flags_type flags<span class="br0">(</span>flags_type newf<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">exchange</span><span class="br0">(</span>flags_, newf<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw1">private</span><span class="sy4">:</span>
+    flags_type flags_ <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"f()"</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    stream s<span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s.<span class="me1">flags</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s.<span class="me1">flags</span><span class="br0">(</span><span class="nu0">12</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s.<span class="me1">flags</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+
+    <span class="co1">// Since the second template parameter has a default value, it is possible</span>
+    <span class="co1">// to use a braced-init-list as second argument. The expression below</span>
+    <span class="co1">// is equivalent to std::exchange(v, std::vector&lt;int&gt;{1, 2, 3, 4});</span>
+
+    std<span class="sy4">::</span><span class="me2">exchange</span><span class="br0">(</span>v, <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../algorithm/copy.html"><span class="kw1593">std::<span class="me2">copy</span></span></a><span class="br0">(</span>begin<span class="br0">(</span>v<span class="br0">)</span>, end<span class="br0">(</span>v<span class="br0">)</span>, <a href="../iterator/ostream_iterator.html"><span class="kw675">std::<span class="me2">ostream_iterator</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a>, <span class="st0">", "</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <span class="kw4">void</span> <span class="br0">(</span><span class="sy2">*</span>fun<span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// The default value of template parameter also makes possible to use a</span>
+    <span class="co1">// normal function as second argument. The expression below is equivalent to</span>
+    <span class="co1">// std::exchange(fun, static_cast&lt;void(*)()&gt;(f))</span>
+    std<span class="sy4">::</span><span class="me2">exchange</span><span class="br0">(</span>fun, f<span class="br0">)</span><span class="sy4">;</span>
+    fun<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span><span class="es1">\n</span>Fibonacci sequence: "</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> a<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span>, b<span class="br0">{</span><span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span> a <span class="sy1">&lt;</span> <span class="nu0">100</span><span class="sy4">;</span> a <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">exchange</span><span class="br0">(</span>b, a <span class="sy2">+</span> b<span class="br0">)</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> a <span class="sy1">&lt;&lt;</span> <span class="st0">", "</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">0
+0
+12
+
+1, 2, 3, 4,
+
+f()
+
+Fibonacci sequence: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, ...</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="swap.html" title="cpp/algorithm/swap"> <span class="t-lines"><span>swap</span></span></a></div></div>
+</td>
+<td>  swaps the values of two objects <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../atomic/atomic_exchange.html" title="cpp/atomic/atomic exchange"> <span class="t-lines"><span>atomic_exchange</span><span>atomic_exchange_explicit</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  atomically replaces the value of the atomic object with non-atomic argument and returns the old value of the atomic <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/exchange&amp;oldid=176391</code></footer>
+</main>
+</body>
+</html>

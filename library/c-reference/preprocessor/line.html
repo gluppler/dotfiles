@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Filename and line information</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Filename and line information</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Changes the current line number and file name in the preprocessor.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>#line</b></code> <span class="t-spar">lineno</span>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>#line</b></code> <span class="t-spar">lineno</span> <code><b>"</b></code><span class="t-spar">filename</span><code><b>"</b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> Changes the current preprocessor line number to <span class="t-spar">lineno</span>. Occurrences of the macro <span class="t-lc">__LINE__</span> beyond this point will expand to <span class="t-spar">lineno</span> plus the number of actual source code lines encountered since.</div>
+<div class="t-li1"><span class="t-li">2)</span> Also changes the current preprocessor file name to <span class="t-spar">filename</span>. Occurrences of the macro <span class="t-lc">__FILE__</span> beyond this point will produce <span class="t-spar">filename</span>.</div>
+<p>Any preprocessing tokens (macro constants or expressions) are permitted as arguments to <span class="t-c"><span class="mw-geshi c source-c"><span class="co2">#line</span></span></span> as long as they expand to a valid decimal integer optionally following a valid character string.
+</p><p><span class="t-spar">lineno</span> must be a sequence of at least one decimal digit (the program is ill-formed, otherwise) and is always interpreted as decimal (even if it starts with <code>0</code>).
+</p><p>If <span class="t-spar">lineno</span> is <code>0</code> or greater than <span class="t-rev-inl t-until-c99"><span><code>32767</code></span><span><span class="t-mark-rev t-until-c99">(until C99)</span></span></span><span class="t-rev-inl t-since-c99"><span><code>2147483647</code></span><span><span class="t-mark-rev t-since-c99">(since C99)</span></span></span>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This directive is used by some automatic code generation tools which produce C source files from a file written in another language. In that case, <span class="t-c"><span class="mw-geshi c source-c"><span class="co2">#line</span></span></span> directives may be inserted in the generated C file referencing line numbers and the file name of the original (human-editable) source file.
+</p><p>The line number following the directive <span class="t-c"><span class="mw-geshi c source-c"><span class="co2">#line __LINE__</span></span></span> is unspecified (there are two possible values that <span class="t-lc">__LINE__</span> can expand to in this case: number of endlines seen so far, or number of endlines seen so far plus the endline that ends the <span class="t-c"><span class="mw-geshi c source-c"><span class="co2">#line</span></span></span> directive). This is the result of <a rel="nofollow" class="external text" href="#source-1">DR 464</a>, which applies retroactively.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;assert.h&gt;</span>
+<span class="co2">#define FNAME "test.c"</span>
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+<span class="co2">#line 777 FNAME</span>
+        <a href="../error/assert.html"><span class="kw407">assert</span></a><span class="br0">(</span><span class="nu0">2</span><span class="sy2">+</span><span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">test: test.c:777: int main(): Assertion `2+2 == 5' failed.</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 6.10.4 Line control (p: 126)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> J.1 Unspecified behavior
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 6.10.4 Line control (p: 173)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 6.10.4 Line control (p: 158)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 3.8.4 Line control
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/preprocessor/line.html" title="cpp/preprocessor/line">C++ documentation</a></span> for <span class=""><span>Filename and line information</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2257.htm#dr_464</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/preprocessor/line&amp;oldid=139846</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/json/jsontext · example_test.go</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/json/jsontext · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2023 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build goexperiment.jsonv2
+
+package jsontext_test
+
+import (
+	&quot;bytes&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;strings&quot;
+
+	&quot;encoding/json/jsontext&quot;
+	&quot;encoding/json/v2&quot;
+)
+
+// This example demonstrates the use of the [Encoder] and [Decoder] to
+// parse and modify JSON without unmarshaling it into a concrete Go type.
+func Example_stringReplace() {
+	// Example input with non-idiomatic use of &quot;Golang&quot; instead of &quot;Go&quot;.
+	const input = `{
+		&quot;title&quot;: &quot;Golang version 1 is released&quot;,
+		&quot;author&quot;: &quot;Andrew Gerrand&quot;,
+		&quot;date&quot;: &quot;2012-03-28&quot;,
+		&quot;text&quot;: &quot;Today marks a major milestone in the development of the Golang programming language.&quot;,
+		&quot;otherArticles&quot;: [
+			&quot;Twelve Years of Golang&quot;,
+			&quot;The Laws of Reflection&quot;,
+			&quot;Learn Golang from your browser&quot;
+		]
+	}`
+
+	// Using a Decoder and Encoder, we can parse through every token,
+	// check and modify the token if necessary, and
+	// write the token to the output.
+	var replacements []jsontext.Pointer
+	in := strings.NewReader(input)
+	dec := jsontext.NewDecoder(in)
+	out := new(bytes.Buffer)
+	enc := jsontext.NewEncoder(out, jsontext.Multiline(true)) // expand for readability
+	for {
+		// Read a token from the input.
+		tok, err := dec.ReadToken()
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			log.Fatal(err)
+		}
+
+		// Check whether the token contains the string &quot;Golang&quot; and
+		// replace each occurrence with &quot;Go&quot; instead.
+		if tok.Kind() == &#x27;&quot;&#x27; &amp;&amp; strings.Contains(tok.String(), &quot;Golang&quot;) {
+			replacements = append(replacements, dec.StackPointer())
+			tok = jsontext.String(strings.ReplaceAll(tok.String(), &quot;Golang&quot;, &quot;Go&quot;))
+		}
+
+		// Write the (possibly modified) token to the output.
+		if err := enc.WriteToken(tok); err != nil {
+			log.Fatal(err)
+		}
+	}
+
+	// Print the list of replacements and the adjusted JSON output.
+	if len(replacements) &gt; 0 {
+		fmt.Println(`Replaced &quot;Golang&quot; with &quot;Go&quot; in:`)
+		for _, where := range replacements {
+			fmt.Println(&quot;\t&quot; + where)
+		}
+		fmt.Println()
+	}
+	fmt.Println(&quot;Result:&quot;, out.String())
+
+	// Output:
+	// Replaced &quot;Golang&quot; with &quot;Go&quot; in:
+	// 	/title
+	// 	/text
+	// 	/otherArticles/0
+	// 	/otherArticles/2
+	//
+	// Result: {
+	// 	&quot;title&quot;: &quot;Go version 1 is released&quot;,
+	// 	&quot;author&quot;: &quot;Andrew Gerrand&quot;,
+	// 	&quot;date&quot;: &quot;2012-03-28&quot;,
+	// 	&quot;text&quot;: &quot;Today marks a major milestone in the development of the Go programming language.&quot;,
+	// 	&quot;otherArticles&quot;: [
+	// 		&quot;Twelve Years of Go&quot;,
+	// 		&quot;The Laws of Reflection&quot;,
+	// 		&quot;Learn Go from your browser&quot;
+	// 	]
+	// }
+}
+
+// Directly embedding JSON within HTML requires special handling for safety.
+// Escape certain runes to prevent JSON directly treated as HTML
+// from being able to perform &lt;script&gt; injection.
+//
+// This example shows how to obtain equivalent behavior provided by the
+// v1 [encoding/json] package that is no longer directly supported by this package.
+// Newly written code that intermix JSON and HTML should instead be using the
+// [github.com/google/safehtml] module for safety purposes.
+func ExampleEscapeForHTML() {
+	page := struct {
+		Title string
+		Body  string
+	}{
+		Title: &quot;Example Embedded Javascript&quot;,
+		Body:  `&lt;script&gt; console.log(&quot;Hello, world!&quot;); &lt;/script&gt;`,
+	}
+
+	b, err := json.Marshal(&amp;page,
+		// Escape certain runes within a JSON string so that
+		// JSON will be safe to directly embed inside HTML.
+		jsontext.EscapeForHTML(true),
+		jsontext.EscapeForJS(true),
+		jsontext.Multiline(true)) // expand for readability
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(b))
+
+	// Output:
+	// {
+	// 	&quot;Title&quot;: &quot;Example Embedded Javascript&quot;,
+	// 	&quot;Body&quot;: &quot;\u003cscript\u003e console.log(\&quot;Hello, world!\&quot;); \u003c/script\u003e&quot;
+	// }
+}
+
+func ExampleMultiline() {
+	type Pet struct {
+		Name    string
+		Species string
+		Breed   string
+	}
+
+	p := Pet{
+		Name:    &quot;Oliver&quot;,
+		Species: &quot;Dog&quot;,
+		Breed:   &quot;Goldendoodle&quot;,
+	}
+
+	b, err := json.Marshal(p, jsontext.Multiline(true))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(string(b))
+	// Output:
+	// {
+	// 	&quot;Name&quot;: &quot;Oliver&quot;,
+	// 	&quot;Species&quot;: &quot;Dog&quot;,
+	// 	&quot;Breed&quot;: &quot;Goldendoodle&quot;
+	// }
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

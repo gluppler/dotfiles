@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::variant&lt;Types...&gt;::valueless_by_exception</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::variant&lt;Types...&gt;::</span>valueless_by_exception</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> valueless_by_exception<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if and only if the variant holds a value.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A variant may become valueless when initializing the contained value in the following situations:
+</p>
+<ul><li> (guaranteed) an exception is thrown during <a href="operator=.html" title="cpp/utility/variant/operator=">move assignment</a>
+</li><li> (optional) an exception is thrown during <a href="operator=.html" title="cpp/utility/variant/operator=">copy assignment</a>
+</li><li> (optional) an exception is thrown during a type-changing <a href="operator=.html" title="cpp/utility/variant/operator=">assignment</a>
+</li><li> (optional) an exception is thrown during a type-changing <a href="emplace.html" title="cpp/utility/variant/emplace"><code>emplace</code></a>
+</li></ul>
+<p>Since variant is never permitted to allocate dynamic memory, the previous value cannot be retained and, therefore, restored in these situations. The "optional" cases can avoid throwing an exception if the type provides non-throwing moves and the implementation first constructs the new value on the stack and then moves it into the variant.
+</p><p>This applies even to variants of non-class types:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> S
+<span class="br0">{</span>
+    operator <span class="kw4">int</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">throw</span> <span class="nu0">42</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+<a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><span class="kw4">float</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="br0">{</span><span class="nu0">12</span>.<span class="me1">f</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// OK</span>
+v.<span class="me1">emplace</span><span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span>S<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// v may be valueless</span></pre></div></div>
+<p>A variant that is <i>valueless by exception</i> — that is, has no value due to a previous exception from one of the situations listed above — is treated as being in an invalid state:
+</p>
+<ul><li> <a href="index.html" title="cpp/utility/variant/index"><code>index</code></a> returns <a href="variant_npos.html" title="cpp/utility/variant/variant npos"><code>variant_npos</code></a>
+</li><li> <a href="get.html" title="cpp/utility/variant/get"><code>get</code></a> throws <a href="bad_variant_access.html" title="cpp/utility/variant/bad variant access"><code>bad_variant_access</code></a>
+</li><li> <a href="visit2.html" title="cpp/utility/variant/visit2"><code>visit</code></a> and <span class="t-rev-inl t-since-cxx26"><span> member-<a href="visit.html" title="cpp/utility/variant/visit"><code>visit</code></a></span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span> throw <a href="bad_variant_access.html" title="cpp/utility/variant/bad variant access"><code>bad_variant_access</code></a>
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;variant&gt;</span>
+
+<span class="kw1">struct</span> Demo
+<span class="br0">{</span>
+    Demo<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    Demo<span class="br0">(</span><span class="kw4">const</span> Demo<span class="sy3">&amp;</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">throw</span> <a href="../../error/domain_error.html"><span class="kw770">std::<span class="me2">domain_error</span></span></a><span class="br0">(</span><span class="st0">"copy ctor"</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+    Demo<span class="sy3">&amp;</span> operator<span class="sy1">=</span> <span class="br0">(</span><span class="kw4">const</span> Demo<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../variant.html"><span class="kw1093">std::<span class="me2">variant</span></span></a><span class="sy1">&lt;</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a>, Demo<span class="sy1">&gt;</span> var<span class="br0">{</span><span class="st0">"str"</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>var.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span>var<span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"str"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>var.<span class="me1">valueless_by_exception</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        var <span class="sy1">=</span> Demo<span class="br0">{</span><span class="nu0">555</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="../../error/domain_error.html"><span class="kw770">std::<span class="me2">domain_error</span></span></a><span class="sy3">&amp;</span> ex<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"1) Exception: "</span> <span class="sy1">&lt;&lt;</span> ex.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>var.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <a href="variant_npos.html"><span class="kw1098">std::<span class="me2">variant_npos</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>var.<span class="me1">valueless_by_exception</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// Now the var is "valueless" which is an invalid state caused</span>
+    <span class="co1">// by an exception raised in the process of type-changing assignment.</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">(</span>var<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="bad_variant_access.html"><span class="kw1097">std::<span class="me2">bad_variant_access</span></span></a><span class="sy3">&amp;</span> ex<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"2) Exception: "</span> <span class="sy1">&lt;&lt;</span> ex.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    var <span class="sy1">=</span> <span class="st0">"str2"</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>var.<span class="me1">index</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">get</span><span class="sy1">&lt;</span><span class="nu0">0</span><span class="sy1">&gt;</span><span class="br0">(</span>var<span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"str2"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>var.<span class="me1">valueless_by_exception</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1) Exception: copy ctor
+2) Exception: std::get: variant is valueless</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="get.html" title="cpp/utility/variant/get"> <span class="t-lines"><span>get<span class="t-dsc-small">(std::variant)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  reads the value of the variant given the index or the type (if the type is unique), throws on error <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="index.html" title="cpp/utility/variant/index"> <span class="t-lines"><span>index</span></span></a></div></div>
+</td>
+<td>  returns the zero-based index of the alternative held by the <code>variant</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="bad_variant_access.html" title="cpp/utility/variant/bad variant access"> <span class="t-lines"><span>bad_variant_access</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  exception thrown on invalid accesses to the value of a <code>variant</code> <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/variant/valueless_by_exception&amp;oldid=180177</code></footer>
+</main>
+</body>
+</html>

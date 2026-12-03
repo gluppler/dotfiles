@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: Container</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span> is an object used to store other objects and taking care of the management of the memory used by the objects it contains.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>Given the following types and values:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>T</code>
+</td>
+<td> an object type
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>C</code>
+</td>
+<td> a container class containing objects of type <code>T</code>
+</td></tr>
+
+
+<tr class="t-dsc-hitem">
+<td> Value
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">u</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>
+</td>
+<td> values of type <code>C</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> C</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">mv</span></span>
+</td>
+<td> a value of type <code>C</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">cv</span></span>
+</td>
+<td> a value of type <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> C</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>
+</td>
+<td> lvalues of type <code>C</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span>
+</td>
+<td> values of type <code>C::iterator</code> or <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> C<span class="sy4">::</span><span class="me2">iterator</span></span>
+</td></tr>
+
+</table>
+<p><code>C</code> satisfies the requirements of <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Container</span> if the following types, statements, and expressions are well-formed and have the specified semantics:
+</p>
+<h4><span class="mw-headline" id="Types">Types</span></h4>
+<table class="wikitable">
+<tr>
+<th>Type
+</th>
+<th>Definition
+</th>
+<th>Requirements
+</th></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> C<span class="sy4">::</span><span class="me2">value_type</span></span>
+</td>
+<td><code>T</code>
+</td>
+<td><code>T</code> is <span class="t-rev-inl t-until-cxx11"><span><a href="CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><a href="Erasable.html" title="cpp/named req/Erasable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Erasable</span></a> from <code>C</code></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.
+</td></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> C<span class="sy4">::</span><span class="me2">reference</span></span>
+</td>
+<td><code>T&amp;</code>
+</td>
+<td rowspan="2" style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>No explicit requirement</small>
+</td></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> C<span class="sy4">::</span><span class="me2">const_reference</span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T<span class="sy3">&amp;</span></span>
+</td></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> C<span class="sy4">::</span><span class="me2">iterator</span></span>
+</td>
+<td>an iterator type
+</td>
+<td>
+<ul><li> <code>C::iterator</code> is a <a href="ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>, and its <a href="../iterator.html#Types_and_writability" title="cpp/iterator">value type</a> is <code>T</code>.
+</li><li> <code>C::iterator</code> is convertible to <code>C::const_iterator</code>.
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> C<span class="sy4">::</span><span class="me2">const_iterator</span></span>
+</td>
+<td>a constant iterator type
+</td>
+<td><code>C::const_iterator</code> is a <a href="ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>, and its <a href="../iterator.html#Types_and_writability" title="cpp/iterator">value type</a> is <code>T</code>.
+</td></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> C<span class="sy4">::</span><span class="me2">difference_type</span></span>
+</td>
+<td>a signed integer type
+</td>
+<td><code>C::difference_type</code> is the same as the <a href="../iterator.html#Types_and_writability" title="cpp/iterator">difference type</a> of <code>C::iterator</code> and <code>C::const_iterator</code>.
+</td></tr>
+<tr>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> C<span class="sy4">::</span><span class="me2">size_type</span></span>
+</td>
+<td>an unsigned integer type
+</td>
+<td><code>C::size_type</code> is large enough to represent all non-negative values of <code>C::difference_type</code>.
+</td></tr></table>
+<h4><span class="mw-headline" id="Statements">Statements</span></h4>
+<table class="wikitable">
+<tr>
+<th>Statement
+</th>
+<th colspan="2">Semantics
+</th>
+<th> Complexity
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">C c<span class="sy4">;</span></span></span>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">C c <span class="sy1">=</span> C<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>
+</p>
+</td>
+<td>Postcondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">c.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">C c<span class="br0">(</span>v<span class="br0">)</span><span class="sy4">;</span></span></span>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">C c <span class="sy1">=</span> C<span class="br0">(</span>v<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p>
+</td>
+<td>Precondition
+</td>
+<td><table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is not an rvalue of type <code>C</code>, <code>T</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>C</code>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+</td>
+<td rowspan="2">linear<sup id="cite_ref-1" class="reference"><a href="Container.html#cite_note-1">[1]</a></sup>
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an lvalue, <span class="t-c"><span class="mw-geshi cpp source-cpp">c <span class="sy1">==</span> v</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an rvalue<span class="t-rev-inl t-since-cxx11"><span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> do not refer to the same object</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> is equal to the value that <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> had before this construction.
+</li></ul>
+</td></tr>
+<tr>
+<th colspan="4">Notes
+</th></tr>
+<tr>
+<td colspan="4"><ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="Container.html#cite_ref-1">↑</a></span> <span class="reference-text">If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an rvalue of type <code>C</code>, and <code>C</code> is not a specialization of <span class="t-lc"><a href="../container/array.html" title="cpp/container/array">std::array</a></span> or <a href="../container/inplace_vector.html" title="cpp/container/inplace vector"><tt>std::inplace_vector</tt></a>, the complexity is constant.</span>
+</li>
+</ol>
+</td></tr></table>
+<h4><span class="mw-headline" id="Expressions">Expressions</span></h4>
+<div style="max-height: 80vh; overflow-y: scroll;">
+<table class="wikitable">
+<tr>
+<th>Expression
+</th>
+<th>Type
+</th>
+<th colspan="2" style="min-width: 480px;">Semantics
+</th>
+<th> Complexity
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">C<span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>C</code>
+</td>
+<td>Postcondition
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">C<span class="br0">(</span><span class="br0">)</span>.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">C<span class="br0">(</span>v<span class="br0">)</span></span></span>
+</td>
+<td rowspan="2"><code>C</code>
+</td>
+<td>Precondition
+</td>
+<td><table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is not an rvalue of type <code>C</code>, <code>T</code> is <a href="CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> into <code>C</code>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+</td>
+<td rowspan="2">constant<sup id="cite_ref-2" class="reference"><a href="Container.html#cite_note-2">[1]</a></sup>
+</td></tr>
+<tr>
+<td>Postcondition
+</td>
+<td>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an lvalue, <span class="t-c"><span class="mw-geshi cpp source-cpp">C<span class="br0">(</span>v<span class="br0">)</span> <span class="sy1">==</span> v</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an rvalue<span class="t-rev-inl t-since-cxx11"><span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">C<span class="br0">(</span>v<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> do not refer to the same object</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">C<span class="br0">(</span>v<span class="br0">)</span></span></span> is equal to the value that <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> had before this construction.
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">lhs <span class="sy1">=</span> v</span></span>
+</td>
+<td><code>C&amp;</code>
+</td>
+<td>Postcondition
+</td>
+<td>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an lvalue, <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs <span class="sy1">==</span> v</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an rvalue<span class="t-rev-inl t-since-cxx11"><span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">lv</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> do not refer to the same object</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> is equal to the value that <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> had before this assignment.
+</li></ul>
+</td>
+<td>linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">v.~C<span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td>Effect
+</td>
+<td>Destroys all elements of <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> and deallocates all memory obtained.
+</td>
+<td>linear
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">mv.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>C::iterator</code>
+</td>
+<td>Effect
+</td>
+<td>Returns an iterator pointing to the first element of <span class="t-c"><span class="mw-geshi cpp source-cpp">mv</span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">cv.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>C::const_iterator</code>
+</td>
+<td>Effect
+</td>
+<td>Returns an iterator pointing to the first element of <span class="t-c"><span class="mw-geshi cpp source-cpp">cv</span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">mv.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>C::iterator</code>
+</td>
+<td>Effect
+</td>
+<td>Returns the past-the-end iterator of <span class="t-c"><span class="mw-geshi cpp source-cpp">mv</span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">cv.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>C::const_iterator</code>
+</td>
+<td>Effect
+</td>
+<td>Returns the past-the-end iterator of <span class="t-c"><span class="mw-geshi cpp source-cpp">cv</span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">v.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span></span></span><br><span class="t-mark-rev t-since-cxx11">(since C++11)</span>
+</td>
+<td><code>C::const_iterator</code>
+</td>
+<td>Effect
+</td>
+<td>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">const_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> C<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>v<span class="br0">)</span>.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">v.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span></span></span><br><span class="t-mark-rev t-since-cxx11">(since C++11)</span>
+</td>
+<td><code>C::const_iterator</code>
+</td>
+<td>Effect
+</td>
+<td>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">const_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> C<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>v<span class="br0">)</span>.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">&lt;=&gt;</span> j</span></span><br><span class="t-mark-rev t-since-cxx20">(since C++20)</span>
+</td>
+<td><a href="../utility/compare/strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>
+</td>
+<td>Constraint
+</td>
+<td>This expression is only required to be well-formed if <code>C::iterator</code> satisfies the random access iterator requirements.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy1">==</span> v</span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td>
+<td>Effect
+</td>
+<td>Returns <table class="t-rev-begin">
+<tr class="t-rev t-until-cxx14"><td><span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span></span><br><span class="mw-geshi cpp source-cpp">    <a href="../algorithm/equal.html"><span class="kw1585">std::<span class="me2">equal</span></span></a><span class="br0">(</span>u.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">         u.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span></td>
+<td><span class="t-mark-rev t-until-cxx14">(until C++14)</span></td></tr>
+<tr class="t-rev t-since-cxx14"><td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../algorithm/equal.html"><span class="kw1585">std::<span class="me2">equal</span></span></a><span class="br0">(</span>u.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, u.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>,</span><br><span class="mw-geshi cpp source-cpp">           v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span></td>
+<td><span class="t-mark-rev t-since-cxx14">(since C++14)</span></td></tr>
+</table>.
+</td>
+<td>linear<sup id="cite_ref-3" class="reference"><a href="Container.html#cite_note-3">[2]</a></sup>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy3">!</span><span class="sy1">=</span> v</span></span>
+</td>
+<td>
+</td>
+<td>Effect
+</td>
+<td>Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>u <span class="sy1">==</span> v<span class="br0">)</span></span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">lhs.<span class="me1">swap</span><span class="br0">(</span>rhs<span class="br0">)</span></span></span>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">swap<span class="br0">(</span>lhs, rhs<span class="br0">)</span></span></span>
+</p>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td>Effect
+</td>
+<td>Exchanges the contents of <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>.
+</td>
+<td>constant<sup id="cite_ref-4" class="reference"><a href="Container.html#cite_note-4">[3]</a></sup>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>C::size_type</code>
+</td>
+<td>Effect
+</td>
+<td>Returns the number of elements<sup id="cite_ref-5" class="reference"><a href="Container.html#cite_note-5">[4]</a></sup> of <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">v.<span class="me1">max_size</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>C::size_type</code>
+</td>
+<td>Effect
+</td>
+<td>Returns the number of elements of the largest possible container of type <code>C</code>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">v.<span class="me1">empty</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td>
+<td>Effect
+</td>
+<td>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp">v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</td>
+<td>constant
+</td></tr>
+<tr>
+<th colspan="5">Optional container requirements<span id="Optional_container_requirements"></span><br><span style="font-weight: normal;"><span style="font-size:0.7em; line-height:130%">(only provided for some types of containers)</span></span>
+</th></tr>
+<tr>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy1">&lt;=&gt;</span> v</span></span><br><span class="t-mark-rev t-since-cxx20">(since C++20)</span>
+</td>
+<td rowspan="2"><a href="../standard_library/synth-three-way.html" title="cpp/standard library/synth-three-way"><tt><i>synth-three-way-result</i></tt></a><br><code>    </code><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;</span>C<span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;</span></span>
+</td>
+<td>Precondition
+</td>
+<td>Either <code>T</code> models <a href="../utility/compare/three_way_comparable.html" title="cpp/utility/compare/three way comparable"><code>three_way_comparable</code></a>, or <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;</span></span> is a total ordering relationship defined for values of type <code>T</code> and <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span>.
+</td>
+<td rowspan="2">linear
+</td></tr>
+<tr>
+<td>Effect
+</td>
+<td>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../algorithm/lexicographical_compare_three_way.html"><span class="kw3261">std::<span class="me2">lexicographical_compare_three_way</span></span></a></span><br><code>    </code><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>u.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, u.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>,</span><br><code>     </code><span class="mw-geshi cpp source-cpp">v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>,</span><br><code>     </code><a href="../standard_library/synth-three-way.html" title="cpp/standard library/synth-three-way"><tt><i>synth-three-way</i></tt></a> ﻿<span class="mw-geshi cpp source-cpp"><span class="br0">)</span></span></span><sup id="cite_ref-6" class="reference"><a href="Container.html#cite_note-6">[5]</a></sup>.
+</td></tr>
+<tr>
+<th colspan="5">Notes
+</th></tr>
+<tr>
+<td colspan="5"><ol class="references">
+<li id="cite_note-2"><span class="mw-cite-backlink"><a href="Container.html#cite_ref-2">↑</a></span> <span class="reference-text">If <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span> is an rvalue of type <code>C</code>, and <code>C</code> is a specialization of <span class="t-lc"><a href="../container/array.html" title="cpp/container/array">std::array</a></span> or <a href="../container/inplace_vector.html" title="cpp/container/inplace vector"><tt>std::inplace_vector</tt></a>, the complexity is linear.</span>
+</li>
+<li id="cite_note-3"><span class="mw-cite-backlink"><a href="Container.html#cite_ref-3">↑</a></span> <span class="reference-text">If <span class="t-c"><span class="mw-geshi cpp source-cpp">u.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> v.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, the complexity is constant.</span>
+</li>
+<li id="cite_note-4"><span class="mw-cite-backlink"><a href="Container.html#cite_ref-4">↑</a></span> <span class="reference-text">If <code>C</code> is a specialization of <span class="t-lc"><a href="../container/array.html" title="cpp/container/array">std::array</a></span> or <a href="../container/inplace_vector.html" title="cpp/container/inplace vector"><tt>std::inplace_vector</tt></a>, the complexity is linear.</span>
+</li>
+<li id="cite_note-5"><span class="mw-cite-backlink"><a href="Container.html#cite_ref-5">↑</a></span> <span class="reference-text">The number of elements is defined by the rules of constructors, inserts, and erases. It is equal to the value of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>.</span>
+</li>
+<li id="cite_note-6"><span class="mw-cite-backlink"><a href="Container.html#cite_ref-6">↑</a></span> <span class="reference-text">If the iterators passed to <span class="t-lc"><a href="../algorithm/lexicographical_compare_three_way.html" title="cpp/algorithm/lexicographical compare three way">std::lexicographical_compare_three_way</a></span> are <a href="ConstexprIterator.html" title="cpp/named req/ConstexprIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">ConstexprIterator</span>s</a>, the operation is implemented by <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> functions.</span>
+</li>
+</ol>
+</td></tr></table>
+</div>
+<p>In the expressions <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">==</span> j</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy3">!</span><span class="sy1">=</span> j</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">&lt;</span> j</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">&lt;=</span> j</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">&gt;=</span> j</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">&gt;</span> j</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy2">-</span> j</span></span>, if <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> and/or <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> are replaced by iterators of type <code>C::const_iterator</code> pointing to the same element respectively, the semantics remain the same.
+</p>
+<h3><span class="mw-headline" id="Container_data_races">Container data races</span></h3>
+<p>See <a href="../container.html#Thread_safety" title="cpp/container">container thread safety</a>.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 179</a>
+</td>
+<td>C++98
+</td>
+<td><code>iterator</code> and <code>const_iterator</code> types might be incomparable
+</td>
+<td>required to be comparable
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 276</a>
+</td>
+<td>C++98
+</td>
+<td><code>T</code> was required to be <a href="CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>
+</td>
+<td><code>T</code> is required to be<br><a href="CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 322</a>
+</td>
+<td>C++98
+</td>
+<td>the value types of <code>iterator</code> and <code>const_iterator</code> were not specified
+</td>
+<td>specified as <code>T</code>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 774</a>
+</td>
+<td>C++98
+</td>
+<td>there was no requirement on <span class="t-c"><span class="mw-geshi cpp source-cpp">swap<span class="br0">(</span>a, b<span class="br0">)</span></span></span>
+</td>
+<td>added
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">LWG 883</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">swap</span><span class="br0">(</span>b<span class="br0">)</span></span></span> was defined as <span class="t-c"><span class="mw-geshi cpp source-cpp">swap<span class="br0">(</span>a, b<span class="br0">)</span></span></span>,<br>resulted in circular definition
+</td>
+<td>defined as exchanging<br>the values of <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-6">LWG 1319</a>
+</td>
+<td>C++98
+</td>
+<td><code>iterator</code> and <code>const_iterator</code><br>might not have multipass guarantee
+</td>
+<td>they are required to satisfy<br>the requirements of<br><a href="ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-7">LWG 2114</a><br>(<a rel="nofollow" class="external text" href="#source-8">P2167R3</a>)
+</td>
+<td>C++98
+</td>
+<td>non-<span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> return types of some functions were allowed
+</td>
+<td>disallowed
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-9">LWG 2182</a>
+</td>
+<td>C++98
+</td>
+<td>the types deonted by <code>reference</code> and<br><code>const_reference</code> were poorly specified
+</td>
+<td>improved wording
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-10">LWG 2257</a>
+</td>
+<td>C++98
+</td>
+<td>two containers required linear time to compare<br>equal even if they have different sizes
+</td>
+<td>only requires constant<br>time in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-11">LWG 2263</a>
+</td>
+<td>C++11
+</td>
+<td>the resolution of <a rel="nofollow" class="external text" href="#source-1">LWG issue 179</a> was accidentally dropped in C++11
+</td>
+<td>restored
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-12">LWG 2839</a>
+</td>
+<td>C++11
+</td>
+<td>self move assignment of standard containers was not allowed
+</td>
+<td>allowed but the<br>result is unspecified
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-13">N3346</a>
+</td>
+<td>C++11
+</td>
+<td><code>C::value_type</code> was required to be <a href="Destructible.html" title="cpp/named req/Destructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Destructible</span></a>
+</td>
+<td>required to be <a href="Erasable.html" title="cpp/named req/Erasable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Erasable</span></a> from <code>C</code>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../container.html" title="cpp/container">C++ documentation</a></span> for <span class=""><span>Containers library</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue179</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue276</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue322</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue774</code></li><li id="source-5"><code>https://cplusplus.github.io/LWG/issue883</code></li><li id="source-6"><code>https://cplusplus.github.io/LWG/issue1319</code></li><li id="source-7"><code>https://cplusplus.github.io/LWG/issue2114</code></li><li id="source-8"><code>https://wg21.link/P2167R3</code></li><li id="source-9"><code>https://cplusplus.github.io/LWG/issue2182</code></li><li id="source-10"><code>https://cplusplus.github.io/LWG/issue2257</code></li><li id="source-11"><code>https://cplusplus.github.io/LWG/issue2263</code></li><li id="source-12"><code>https://cplusplus.github.io/LWG/issue2839</code></li><li id="source-13"><code>https://wg21.link/N3346</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/Container&amp;oldid=177547</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>path/filepath</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>path/filepath</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li><li><a href="example_unix_test.html">example_unix_test.go</a></li><li><a href="example_unix_walk_test.html">example_unix_walk_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#ErrBadPattern">ErrBadPattern</a></li><li><a href="#SkipAll">SkipAll</a></li><li><a href="#SkipDir">SkipDir</a></li><li><a href="#Abs">Abs</a></li><li><a href="#Base">Base</a></li><li><a href="#Clean">Clean</a></li><li><a href="#Dir">Dir</a></li><li><a href="#EvalSymlinks">EvalSymlinks</a></li><li><a href="#Ext">Ext</a></li><li><a href="#FromSlash">FromSlash</a></li><li><a href="#Glob">Glob</a></li><li><a href="#HasPrefix">HasPrefix</a></li><li><a href="#IsAbs">IsAbs</a></li><li><a href="#IsLocal">IsLocal</a></li><li><a href="#Join">Join</a></li><li><a href="#Localize">Localize</a></li><li><a href="#Match">Match</a></li><li><a href="#Rel">Rel</a></li><li><a href="#Split">Split</a></li><li><a href="#SplitList">SplitList</a></li><li><a href="#ToSlash">ToSlash</a></li><li><a href="#VolumeName">VolumeName</a></li><li><a href="#Walk">Walk</a></li><li><a href="#WalkDir">WalkDir</a></li><li><a href="#WalkFunc">WalkFunc</a></li></ul></details><pre>package filepath // import &quot;path/filepath&quot;
+
+Package filepath implements utility routines for manipulating filename paths in
+a way compatible with the target operating system-defined file paths.
+
+The filepath package uses either forward slashes or backslashes, depending on
+the operating system. To process paths such as URLs that always use forward
+slashes regardless of the operating system, see the path package.
+
+CONSTANTS
+
+const (
+	Separator     = os.PathSeparator
+	ListSeparator = os.PathListSeparator
+)
+
+VARIABLES
+
+<span id="ErrBadPattern">var ErrBadPattern = errors.New(&quot;syntax error in pattern&quot;)</span>
+    ErrBadPattern indicates a pattern was malformed.
+
+<span id="SkipAll">var SkipAll error = fs.SkipAll</span>
+    SkipAll is used as a return value from WalkFunc to indicate that all
+    remaining files and directories are to be skipped. It is not returned as an
+    error by any function.
+
+<span id="SkipDir">var SkipDir error = fs.SkipDir</span>
+    SkipDir is used as a return value from WalkFunc to indicate that the
+    directory named in the call is to be skipped. It is not returned as an error
+    by any function.
+
+
+FUNCTIONS
+
+<span id="Abs">func Abs(path string) (string, error)</span>
+    Abs returns an absolute representation of path. If the path is not absolute
+    it will be joined with the current working directory to turn it into an
+    absolute path. The absolute path name for a given file is not guaranteed to
+    be unique. Abs calls Clean on the result.
+
+<span id="Base">func Base(path string) string</span>
+    Base returns the last element of path. Trailing path separators are removed
+    before extracting the last element. If the path is empty, Base returns &quot;.&quot;.
+    If the path consists entirely of separators, Base returns a single
+    separator.
+
+<span id="Clean">func Clean(path string) string</span>
+    Clean returns the shortest path name equivalent to path by purely lexical
+    processing. It applies the following rules iteratively until no further
+    processing can be done:
+
+     1. Replace multiple Separator elements with a single one.
+     2. Eliminate each . path name element (the current directory).
+     3. Eliminate each inner .. path name element (the parent directory) along
+        with the non-.. element that precedes it.
+     4. Eliminate .. elements that begin a rooted path: that is, replace &quot;/..&quot;
+        by &quot;/&quot; at the beginning of a path, assuming Separator is &#x27;/&#x27;.
+
+    The returned path ends in a slash only if it represents a root directory,
+    such as &quot;/&quot; on Unix or `C:\` on Windows.
+
+    Finally, any occurrences of slash are replaced by Separator.
+
+    If the result of this process is an empty string, Clean returns the string
+    &quot;.&quot;.
+
+    On Windows, Clean does not modify the volume name other than to replace
+    occurrences of &quot;/&quot; with `\`. For example, Clean(&quot;//host/share/../x&quot;) returns
+    `\\host\share\x`.
+
+    See also Rob Pike, “Lexical File Names in Plan 9 or Getting Dot-Dot Right,”
+    https://9p.io/sys/doc/lexnames.html
+
+<span id="Dir">func Dir(path string) string</span>
+    Dir returns all but the last element of path, typically the path&#x27;s
+    directory. After dropping the final element, Dir calls Clean on the path and
+    trailing slashes are removed. If the path is empty, Dir returns &quot;.&quot;. If the
+    path consists entirely of separators, Dir returns a single separator. The
+    returned path does not end in a separator unless it is the root directory.
+
+    On Windows, given a volume-only name such as &quot;C:&quot;, Dir returns &quot;C:.&quot;,
+    the current directory on drive C. To obtain the drive&#x27;s root &quot;C:\&quot;,
+    use VolumeName combined with a separator.
+
+<span id="EvalSymlinks">func EvalSymlinks(path string) (string, error)</span>
+    EvalSymlinks returns the path name after the evaluation of any symbolic
+    links. If path is relative the result will be relative to the current
+    directory, unless one of the components is an absolute symbolic link.
+    EvalSymlinks calls Clean on the result.
+
+<span id="Ext">func Ext(path string) string</span>
+    Ext returns the file name extension used by path. The extension is the
+    suffix beginning at the final dot in the final element of path; it is empty
+    if there is no dot.
+
+<span id="FromSlash">func FromSlash(path string) string</span>
+    FromSlash returns the result of replacing each slash (&#x27;/&#x27;) character in
+    path with a separator character. Multiple slashes are replaced by multiple
+    separators.
+
+    See also the Localize function, which converts a slash-separated path as
+    used by the io/fs package to an operating system path.
+
+<span id="Glob">func Glob(pattern string) (matches []string, err error)</span>
+    Glob returns the names of all files matching pattern or nil if there
+    is no matching file. The syntax of patterns is the same as in Match.
+    The pattern may describe hierarchical names such as /usr/*/bin/ed (assuming
+    the Separator is &#x27;/&#x27;).
+
+    Glob ignores file system errors such as I/O errors reading directories. The
+    only possible returned error is ErrBadPattern, when pattern is malformed.
+
+<span id="HasPrefix">func HasPrefix(p, prefix string) bool</span>
+    HasPrefix exists for historical compatibility and should not be used.
+
+    Deprecated: HasPrefix does not respect path boundaries and does not ignore
+    case when required.
+
+<span id="IsAbs">func IsAbs(path string) bool</span>
+    IsAbs reports whether the path is absolute.
+
+<span id="IsLocal">func IsLocal(path string) bool</span>
+    IsLocal reports whether path, using lexical analysis only, has all of these
+    properties:
+
+      - is within the subtree rooted at the directory in which path is evaluated
+      - is not an absolute path
+      - is not empty
+      - on Windows, is not a reserved name such as &quot;NUL&quot;
+
+    If IsLocal(path) returns true, then Join(base, path) will always produce a
+    path contained within base and Clean(path) will always produce an unrooted
+    path with no &quot;..&quot; path elements.
+
+    IsLocal is a purely lexical operation. In particular, it does not account
+    for the effect of any symbolic links that may exist in the filesystem.
+
+<span id="Join">func Join(elem ...string) string</span>
+    Join joins any number of path elements into a single path, separating them
+    with an OS specific Separator. Empty elements are ignored. The result is
+    Cleaned. However, if the argument list is empty or all its elements are
+    empty, Join returns an empty string. On Windows, the result will only be a
+    UNC path if the first non-empty element is a UNC path.
+
+<span id="Localize">func Localize(path string) (string, error)</span>
+    Localize converts a slash-separated path into an operating system path.
+    The input path must be a valid path as reported by io/fs.ValidPath.
+
+    Localize returns an error if the path cannot be represented by the operating
+    system. For example, the path a\b is rejected on Windows, on which \ is a
+    separator character and cannot be part of a filename.
+
+    The path returned by Localize will always be local, as reported by IsLocal.
+
+<span id="Match">func Match(pattern, name string) (matched bool, err error)</span>
+    Match reports whether name matches the shell file name pattern. The pattern
+    syntax is:
+
+        pattern:
+        	{ term }
+        term:
+        	&#x27;*&#x27;         matches any sequence of non-Separator characters
+        	&#x27;?&#x27;         matches any single non-Separator character
+        	&#x27;[&#x27; [ &#x27;^&#x27; ] { character-range } &#x27;]&#x27;
+        	            character class (must be non-empty)
+        	c           matches character c (c != &#x27;*&#x27;, &#x27;?&#x27;, &#x27;\\&#x27;, &#x27;[&#x27;)
+        	&#x27;\\&#x27; c      matches character c (except on Windows)
+
+        character-range:
+        	c           matches character c (c != &#x27;\\&#x27;, &#x27;-&#x27;, &#x27;]&#x27;)
+        	&#x27;\\&#x27; c      matches character c (except on Windows)
+        	lo &#x27;-&#x27; hi   matches character c for lo &lt;= c &lt;= hi
+
+    Path segments in the pattern must be separated by Separator.
+
+    Match requires pattern to match all of name, not just a substring. The only
+    possible returned error is ErrBadPattern, when pattern is malformed.
+
+    On Windows, escaping is disabled. Instead, &#x27;\\&#x27; is treated as path
+    separator.
+
+<span id="Rel">func Rel(basePath, targPath string) (string, error)</span>
+    Rel returns a relative path that is lexically equivalent to targPath when
+    joined to basePath with an intervening separator. That is, Join(basePath,
+    Rel(basePath, targPath)) is equivalent to targPath itself.
+
+    The returned path will always be relative to basePath, even if basePath and
+    targPath share no elements. Rel calls Clean on the result.
+
+    An error is returned if targPath can&#x27;t be made relative to basePath or if
+    knowing the current working directory would be necessary to compute it.
+
+<span id="Split">func Split(path string) (dir, file string)</span>
+    Split splits path immediately following the final Separator, separating it
+    into a directory and file name component. If there is no Separator in path,
+    Split returns an empty dir and file set to path. The returned values have
+    the property that path = dir+file.
+
+<span id="SplitList">func SplitList(path string) []string</span>
+    SplitList splits a list of paths joined by the OS-specific ListSeparator,
+    usually found in PATH or GOPATH environment variables. Unlike strings.Split,
+    SplitList returns an empty slice when passed an empty string.
+
+<span id="ToSlash">func ToSlash(path string) string</span>
+    ToSlash returns the result of replacing each separator character in path
+    with a slash (&#x27;/&#x27;) character. Multiple separators are replaced by multiple
+    slashes.
+
+<span id="VolumeName">func VolumeName(path string) string</span>
+    VolumeName returns leading volume name. Given &quot;C:\foo\bar&quot; it returns &quot;C:&quot;
+    on Windows. Given &quot;\\host\share\foo&quot; it returns &quot;\\host\share&quot;. On other
+    platforms it returns &quot;&quot;.
+
+<span id="Walk">func Walk(root string, fn WalkFunc) error</span>
+    Walk walks the file tree rooted at root, calling fn for each file or
+    directory in the tree, including root.
+
+    All errors that arise visiting files and directories are filtered by fn:
+    see the WalkFunc documentation for details.
+
+    The files are walked in lexical order, which makes the output deterministic
+    but requires Walk to read an entire directory into memory before proceeding
+    to walk that directory.
+
+    Walk does not follow symbolic links.
+
+    Walk is less efficient than WalkDir, introduced in Go 1.16, which avoids
+    calling os.Lstat on every visited file or directory.
+
+<span id="WalkDir">func WalkDir(root string, fn fs.WalkDirFunc) error</span>
+    WalkDir walks the file tree rooted at root, calling fn for each file or
+    directory in the tree, including root.
+
+    All errors that arise visiting files and directories are filtered by fn:
+    see the fs.WalkDirFunc documentation for details.
+
+    The files are walked in lexical order, which makes the output deterministic
+    but requires WalkDir to read an entire directory into memory before
+    proceeding to walk that directory.
+
+    WalkDir does not follow symbolic links.
+
+    WalkDir calls fn with paths that use the separator character appropriate for
+    the operating system. This is unlike io/fs.WalkDir, which always uses slash
+    separated paths.
+
+
+TYPES
+
+<span id="WalkFunc">type WalkFunc func(path string, info fs.FileInfo, err error) error</span>
+    WalkFunc is the type of the function called by Walk to visit each file or
+    directory.
+
+    The path argument contains the argument to Walk as a prefix. That is,
+    if Walk is called with root argument &quot;dir&quot; and finds a file named &quot;a&quot; in
+    that directory, the walk function will be called with argument &quot;dir/a&quot;.
+
+    The directory and file are joined with Join, which may clean the directory
+    name: if Walk is called with the root argument &quot;x/../dir&quot; and finds a file
+    named &quot;a&quot; in that directory, the walk function will be called with argument
+    &quot;dir/a&quot;, not &quot;x/../dir/a&quot;.
+
+    The info argument is the fs.FileInfo for the named path.
+
+    The error result returned by the function controls how Walk continues.
+    If the function returns the special value SkipDir, Walk skips the current
+    directory (path if info.IsDir() is true, otherwise path&#x27;s parent directory).
+    If the function returns the special value SkipAll, Walk skips all remaining
+    files and directories. Otherwise, if the function returns a non-nil error,
+    Walk stops entirely and returns that error.
+
+    The err argument reports an error related to path, signaling that Walk will
+    not walk into that directory. The function can decide how to handle that
+    error; as described earlier, returning the error will cause Walk to stop
+    walking the entire tree.
+
+    Walk calls the function with a non-nil err argument in two cases.
+
+    First, if an os.Lstat on the root directory or any directory or file in
+    the tree fails, Walk calls the function with path set to that directory or
+    file&#x27;s path, info set to nil, and err set to the error from os.Lstat.
+
+    Second, if a directory&#x27;s Readdirnames method fails, Walk calls the
+    function with path set to the directory&#x27;s path, info, set to an fs.FileInfo
+    describing the directory, and err set to the error from Readdirnames.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

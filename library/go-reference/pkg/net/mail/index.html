@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/mail</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/mail</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#ErrHeaderNotPresent">ErrHeaderNotPresent</a></li><li><a href="#ParseDate">ParseDate</a></li><li><a href="#Address">Address</a></li><li><a href="#ParseAddress">ParseAddress</a></li><li><a href="#ParseAddressList">ParseAddressList</a></li><li><a href="#Address.String">Address.String</a></li><li><a href="#AddressParser">AddressParser</a></li><li><a href="#AddressParser.Parse">AddressParser.Parse</a></li><li><a href="#AddressParser.ParseList">AddressParser.ParseList</a></li><li><a href="#Header">Header</a></li><li><a href="#Header.AddressList">Header.AddressList</a></li><li><a href="#Header.Date">Header.Date</a></li><li><a href="#Header.Get">Header.Get</a></li><li><a href="#Message">Message</a></li><li><a href="#ReadMessage">ReadMessage</a></li></ul></details><pre>package mail // import &quot;net/mail&quot;
+
+Package mail implements parsing of mail messages.
+
+For the most part, this package follows the syntax as specified by RFC 5322 and
+extended by RFC 6532. Notable divergences:
+  - Obsolete address formats are not parsed, including addresses with embedded
+    route information.
+  - The full range of spacing (the CFWS syntax element) is not supported,
+    such as breaking addresses across lines.
+  - No unicode normalization is performed.
+  - A leading From line is permitted, as in mbox format (RFC 4155).
+
+VARIABLES
+
+<span id="ErrHeaderNotPresent">var ErrHeaderNotPresent = errors.New(&quot;mail: header not in message&quot;)</span>
+
+FUNCTIONS
+
+<span id="ParseDate">func ParseDate(date string) (time.Time, error)</span>
+    ParseDate parses an RFC 5322 date string.
+
+
+TYPES
+
+<span id="Address">type Address struct {</span>
+	Name    string // Proper name; may be empty.
+	Address string // user@domain
+}
+    Address represents a single mail address. An address such as &quot;Barry Gibbs
+    &lt;bg@example.com&gt;&quot; is represented as Address{Name: &quot;Barry Gibbs&quot;, Address:
+    &quot;bg@example.com&quot;}.
+
+<span id="ParseAddress">func ParseAddress(address string) (*Address, error)</span>
+    ParseAddress parses a single RFC 5322 address, e.g. &quot;Barry Gibbs
+    &lt;bg@example.com&gt;&quot;
+
+<span id="ParseAddressList">func ParseAddressList(list string) ([]*Address, error)</span>
+    ParseAddressList parses the given string as a list of addresses.
+
+<span id="Address.String">func (a *Address) String() string</span>
+    String formats the address as a valid RFC 5322 address. If the address&#x27;s
+    name contains non-ASCII characters the name will be rendered according to
+    RFC 2047.
+
+<span id="AddressParser">type AddressParser struct {</span>
+	// WordDecoder optionally specifies a decoder for RFC 2047 encoded-words.
+	WordDecoder *mime.WordDecoder
+}
+    An AddressParser is an RFC 5322 address parser.
+
+<span id="AddressParser.Parse">func (p *AddressParser) Parse(address string) (*Address, error)</span>
+    Parse parses a single RFC 5322 address of the form &quot;Gogh Fir
+    &lt;gf@example.com&gt;&quot; or &quot;foo@example.com&quot;.
+
+<span id="AddressParser.ParseList">func (p *AddressParser) ParseList(list string) ([]*Address, error)</span>
+    ParseList parses the given string as a list of comma-separated addresses of
+    the form &quot;Gogh Fir &lt;gf@example.com&gt;&quot; or &quot;foo@example.com&quot;.
+
+<span id="Header">type Header map[string][]string</span>
+    A Header represents the key-value pairs in a mail message header.
+
+<span id="Header.AddressList">func (h Header) AddressList(key string) ([]*Address, error)</span>
+    AddressList parses the named header field as a list of addresses.
+
+<span id="Header.Date">func (h Header) Date() (time.Time, error)</span>
+    Date parses the Date header field.
+
+<span id="Header.Get">func (h Header) Get(key string) string</span>
+    Get gets the first value associated with the given key. It is case
+    insensitive; CanonicalMIMEHeaderKey is used to canonicalize the provided
+    key. If there are no values associated with the key, Get returns &quot;&quot;.
+    To access multiple values of a key, or to use non-canonical keys, access the
+    map directly.
+
+<span id="Message">type Message struct {</span>
+	Header Header
+	Body   io.Reader
+}
+    A Message represents a parsed mail message.
+
+<span id="ReadMessage">func ReadMessage(r io.Reader) (msg *Message, err error)</span>
+    ReadMessage reads a message from r. The headers are parsed, and the body of
+    the message will be available for reading from msg.Body.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

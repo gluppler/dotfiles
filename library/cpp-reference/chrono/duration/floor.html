@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::floor(std::chrono::duration)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::</span>floor<span style="font-size:0.7em; line-height:130%">(std::chrono::duration)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/chrono.html" title="cpp/header/chrono">&lt;chrono&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ToDuration, <span class="kw1">class</span> Rep, <span class="kw1">class</span> Period <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> ToDuration floor<span class="br0">(</span> <span class="kw4">const</span> <a href="../duration.html"><span class="kw997">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration</span></span></a><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> d <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the greatest duration <code>t</code> representable in <code>ToDuration</code> that is less or equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">d</span></span>.
+</p><p>The function does not participate in the overload resolution unless <code>ToDuration</code> is a specialization of <span class="t-lc"><a href="../duration.html" title="cpp/chrono/duration">std::chrono::duration</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> d
+</td>
+<td> -
+</td>
+<td> duration to convert
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">d</span></span> rounded down to a duration of type <code>ToDuration</code>.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> detail
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span><span class="sy1">&gt;</span> <span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_duration_v <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Rep, <span class="kw1">class</span> Period<span class="sy1">&gt;</span> <span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> is_duration_v<span class="sy1">&lt;</span>
+        <a href="../duration.html"><span class="kw997">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration</span></span></a><span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;&gt;</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> To, <span class="kw1">class</span> Rep, <span class="kw1">class</span> Period,
+         <span class="kw1">class</span> <span class="sy1">=</span> <a href="../../types/enable_if.html"><span class="kw636">std::<span class="me2">enable_if_t</span></span></a><span class="sy1">&lt;</span>detail<span class="sy4">::</span><span class="me2">is_duration_v</span><span class="sy1">&lt;</span>To<span class="sy1">&gt;&gt;&gt;</span>
+<span class="kw4">constexpr</span> To floor<span class="br0">(</span><span class="kw4">const</span> duration<span class="sy1">&lt;</span>Rep, Period<span class="sy1">&gt;</span><span class="sy3">&amp;</span> d<span class="br0">)</span>
+<span class="br0">{</span>
+    To t <span class="sy1">=</span> <a href="duration_cast.html"><span class="kw1008">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration_cast</span></span></a><span class="sy1">&lt;</span>To<span class="sy1">&gt;</span><span class="br0">(</span>d<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>t <span class="sy1">&gt;</span> d<span class="br0">)</span>
+        <span class="kw1">return</span> t <span class="sy2">-</span> To<span class="br0">{</span><span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">return</span> t<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono_literals</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Duration<span class="es1">\t</span>Floor<span class="es1">\t</span>Round<span class="es1">\t</span>Ceil<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw1">using</span> Sec <span class="sy1">=</span> <a href="../duration.html"><span class="kw1001">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">seconds</span></span></a><span class="sy4">;</span>
+        <span class="kw4">auto</span> <span class="kw4">const</span> d <span class="sy4">:</span> <span class="br0">{</span><span class="sy2">+</span>4999ms, <span class="sy2">+</span>5000ms, <span class="sy2">+</span>5001ms, <span class="sy2">+</span>5499ms, <span class="sy2">+</span>5500ms, <span class="sy2">+</span>5999ms,
+                        <span class="sy2">-</span>4999ms, <span class="sy2">-</span>5000ms, <span class="sy2">-</span>5001ms, <span class="sy2">-</span>5499ms, <span class="sy2">-</span>5500ms, <span class="sy2">-</span>5999ms<span class="br0">}</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/showpos.html"><span class="kw1787">std::<span class="me2">showpos</span></span></a> <span class="sy1">&lt;&lt;</span> d <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\t</span><span class="es1">\t</span>"</span>
+                  <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">chrono</span><span class="sy4">::</span><span class="me2">floor</span><span class="sy1">&lt;</span>Sec<span class="sy1">&gt;</span><span class="br0">(</span>d<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\t</span>'</span>
+                  <span class="sy1">&lt;&lt;</span> <a href="round.html"><span class="kw3320">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">round</span></span></a><span class="sy1">&lt;</span>Sec<span class="sy1">&gt;</span><span class="br0">(</span>d<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\t</span>'</span>
+                  <span class="sy1">&lt;&lt;</span> <a href="ceil.html"><span class="kw3308">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">ceil</span></span></a> <span class="sy1">&lt;</span>Sec<span class="sy1">&gt;</span><span class="br0">(</span>d<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Duration	Floor	Round	Ceil
++4999ms		+4s	+5s	+5s
++5000ms		+5s	+5s	+5s
++5001ms		+5s	+5s	+6s
++5499ms		+5s	+5s	+6s
++5500ms		+5s	+6s	+6s
++5999ms		+5s	+6s	+6s
+-4999ms		-5s	-5s	-4s
+-5000ms		-5s	-5s	-5s
+-5001ms		-6s	-5s	-5s
+-5499ms		-6s	-5s	-5s
+-5500ms		-6s	-6s	-5s
+-5999ms		-6s	-6s	-5s</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="duration_cast.html" title="cpp/chrono/duration/duration cast"> <span class="t-lines"><span>duration_cast</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  converts a duration to another, with a different tick interval <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="ceil.html" title="cpp/chrono/duration/ceil"> <span class="t-lines"><span>ceil<span class="t-dsc-small">(std::chrono::duration)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  converts a duration to another, rounding up <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="round.html" title="cpp/chrono/duration/round"> <span class="t-lines"><span>round<span class="t-dsc-small">(std::chrono::duration)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  converts a duration to another, rounding to nearest, ties to even <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../time_point/floor.html" title="cpp/chrono/time point/floor"> <span class="t-lines"><span>floor<span class="t-dsc-small">(std::chrono::time_point)</span></span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  converts a time_point to another, rounding down <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../numeric/math/floor.html" title="cpp/numeric/math/floor"> <span class="t-lines"><span>floor</span><span>floorf</span><span>floorl</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  nearest integer not greater than the given value <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/duration/floor&amp;oldid=157075</code></footer>
+</main>
+</body>
+</html>

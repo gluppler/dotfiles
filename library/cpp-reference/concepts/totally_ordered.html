@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::totally_ordered, std::totally_ordered_with</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>totally_ordered, <span style="font-size:0.7em; line-height:130%">std::</span>totally_ordered_with</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/concepts.html" title="cpp/header/concepts">&lt;concepts&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<p>concept totally_ordered <span class="sy1">=</span><br>
+</p>
+    <a href="equality_comparable.html"><span class="kw2968">std::<span class="me2">equality_comparable</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> __PartiallyOrderedWith<span class="sy1">&lt;</span>T, T<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<p>concept totally_ordered_with <span class="sy1">=</span><br>
+    std<span class="sy4">::</span><span class="me2">totally_ordered</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    std<span class="sy4">::</span><span class="me2">totally_ordered</span><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="equality_comparable.html"><span class="kw2969">std::<span class="me2">equality_comparable_with</span></span></a><span class="sy1">&lt;</span>T, U<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    std<span class="sy4">::</span><span class="me2">totally_ordered</span><span class="sy1">&lt;</span><br>
+        <a href="../types/common_reference.html"><span class="kw2728">std::<span class="me2">common_reference_t</span></span></a><span class="sy1">&lt;</span><br>
+            <span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span>,<br>
+            <span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+</p>
+    __PartiallyOrderedWith<span class="sy1">&lt;</span>T, U<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Helper concepts</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<p>concept __PartiallyOrderedWith <span class="sy1">=</span><br>
+    requires<span class="br0">(</span><span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> t,<br>
+             <span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span> u<span class="br0">)</span> <span class="br0">{</span><br>
+        <span class="br0">{</span> t <span class="sy1">&lt;</span>  u <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+        <span class="br0">{</span> t <span class="sy1">&gt;</span>  u <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+        <span class="br0">{</span> t <span class="sy1">&lt;=</span> u <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+        <span class="br0">{</span> t <span class="sy1">&gt;=</span> u <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+        <span class="br0">{</span> u <span class="sy1">&lt;</span>  t <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+        <span class="br0">{</span> u <span class="sy1">&gt;</span>  t <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+        <span class="br0">{</span> u <span class="sy1">&lt;=</span> t <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+        <span class="br0">{</span> u <span class="sy1">&gt;=</span> t <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="boolean-testable.html"><span class="kw101">boolean-testable</span></a><span class="sy4">;</span><br>
+</p>
+    <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> The concept <code>std::totally_ordered</code> specifies that the comparison operators <code>==,!=,&lt;,&gt;,&lt;=,&gt;=</code> on a type yield results consistent with a <a href="#source-1" class="extiw" title="enwiki:Total order">strict total order</a> on the type.</div>
+<div class="t-li1"><span class="t-li">2)</span> The concept <code>std::totally_ordered_with</code> specifies that the comparison operators <code>==,!=,&lt;,&gt;,&lt;=,&gt;=</code> on (possibly mixed) <code>T</code> and <code>U</code> operands yield results consistent with a strict total order. Comparing mixed operands yields results equivalent to comparing the operands converted to their common type.</div>
+<div class="t-li1"><span class="t-li">3)</span> The exposition-only concept <code><i>__PartiallyOrderedWith</i></code> specifies that a value of type <code>T</code> and a value of type <code>U</code> can be compared in a partial order with each other (in either order) using <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, and <code>&gt;=</code>, and the results of the comparisons are consistent.</div>
+<h3><span class="mw-headline" id="Semantic_requirements">Semantic requirements</span></h3>
+<p>These concepts are modeled only if they are satisfied and all concepts they subsume are modeled.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">totally_ordered</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> is modeled only if, given lvalues <code>a</code>, <code>b</code> and <code>c</code> of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>:
+<ul><li> Exactly one of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&lt;</span> b<span class="br0">)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&gt;</span> b<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">==</span> b<span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>;
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&lt;</span> b<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>b <span class="sy1">&lt;</span> c<span class="br0">)</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&lt;</span> c<span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>;
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&gt;</span> b<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>b <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&gt;=</span> b<span class="br0">)</span> <span class="sy1">==</span> <span class="sy3">!</span><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&lt;</span> b<span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>a <span class="sy1">&lt;=</span> b<span class="br0">)</span> <span class="sy1">==</span> <span class="sy3">!</span><span class="kw4">bool</span><span class="br0">(</span>b <span class="sy1">&lt;</span> a<span class="br0">)</span></span></span></li></ul></div>
+
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">totally_ordered_with</span><span class="sy1">&lt;</span>T, U<span class="sy1">&gt;</span></span></span> is modeled only if, given
+<ul><li> <code>t</code> and <code>t2</code>, lvalues denoting distinct equal objects of types <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> respectively, and
+</li><li> <code>u</code> and <code>u2</code>, lvalues denoting distinct equal objects of types <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> respectively,
+</li></ul>
+<p>let <code>C</code> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/common_reference.html"><span class="kw2728">std::<span class="me2">common_reference_t</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span>, <span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>, and, given an expression <code>E</code> and a type <code>C</code>, let <span class="t-c"><span class="mw-geshi cpp source-cpp">CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>E<span class="br0">)</span></span></span> be:
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx23"><td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span><a href="../utility/as_const.html"><span class="kw1129">std::<span class="me2">as_const</span></span></a><span class="br0">(</span>E<span class="br0">)</span><span class="br0">)</span></span></span>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx23">(until C++23)</span></td></tr>
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> C<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../utility/as_const.html"><span class="kw1129">std::<span class="me2">as_const</span></span></a><span class="br0">(</span>E<span class="br0">)</span><span class="br0">)</span></span></span> if that is a valid expression,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> C<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>E<span class="br0">)</span><span class="br0">)</span></span></span> otherwise.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<p>the following are true:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&lt;</span> u<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span> <span class="sy1">&lt;</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&gt;</span> u<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span> <span class="sy1">&gt;</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&lt;=</span> u<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span> <span class="sy1">&lt;=</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&gt;=</span> u<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span> <span class="sy1">&gt;=</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&lt;</span> t<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span> <span class="sy1">&lt;</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&gt;</span> t<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span> <span class="sy1">&gt;</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&lt;=</span> t<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span> <span class="sy1">&lt;=</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span><span class="br0">)</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&gt;=</span> t<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>u2<span class="br0">)</span> <span class="sy1">&gt;=</span> CONVERT_TO<span class="sy1">&lt;</span>C<span class="sy1">&gt;</span><span class="br0">(</span>t2<span class="br0">)</span><span class="br0">)</span></span></span></li></ul></div>
+
+<div class="t-li1"><span class="t-li">3)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">__PartiallyOrderedWith<span class="sy1">&lt;</span>T, U<span class="sy1">&gt;</span></span></span> is modeled only if given
+<ul><li> any lvalue <code>t</code> of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>, and
+</li><li> any lvalue <code>u</code> of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span>,
+</li></ul>
+<p>the following are true:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">t <span class="sy1">&lt;</span> u</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">t <span class="sy1">&lt;=</span> u</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">t <span class="sy1">&gt;</span> u</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">t <span class="sy1">&gt;=</span> u</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy1">&lt;</span> t</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy1">&lt;=</span> t</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy1">&gt;</span> t</span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">u <span class="sy1">&gt;=</span> t</span></span> have the same domain;
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&lt;</span> u<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&gt;</span> t<span class="br0">)</span></span></span>;
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&lt;</span> t<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&gt;</span> u<span class="br0">)</span></span></span>;
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&lt;=</span> u<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&gt;=</span> t<span class="br0">)</span></span></span>; and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>u <span class="sy1">&lt;=</span> t<span class="br0">)</span> <span class="sy1">==</span> <span class="kw4">bool</span><span class="br0">(</span>t <span class="sy1">&gt;=</span> u<span class="br0">)</span></span></span>.</li></ul></div>
+
+<h3><span class="mw-headline" id="Equality_preservation">Equality preservation</span></h3>
+<p>Expressions declared in <a href="../language/requires.html" title="cpp/language/requires"><span class="mw-geshi cpp source-cpp">requires</span> expressions</a> of the standard library concepts are required to be <a href="../concepts.html#Equality_preservation" title="cpp/concepts">equality-preserving</a> (except where stated otherwise).
+</p>
+<h3><span class="mw-headline" id="Implicit_expression_variations">Implicit expression variations</span></h3>
+<p>A <a href="../language/requires.html" title="cpp/language/requires"><span class="mw-geshi cpp source-cpp">requires</span> expression</a> that uses an expression that is non-modifying for some constant lvalue operand also requires <a href="../concepts.html#Implicit_expression_variations" title="cpp/concepts">implicit expression variations</a>.
+</p>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 18.5.5 Concept <code>totally_ordered</code> [concept.totallyordered]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 18.5.4 Concept <code>totally_ordered</code> [concept.totallyordered]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/compare/three_way_comparable.html" title="cpp/utility/compare/three way comparable"> <span class="t-lines"><span>three_way_comparable</span><span>three_way_comparable_with</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that operator <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">&lt;=&gt;</span></span></span> produces consistent result on given types <br> <span class="t-mark">(concept)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Total_order#Strict_and_non-strict_total_orders</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/concepts/totally_ordered&amp;oldid=177895</code></footer>
+</main>
+</body>
+</html>

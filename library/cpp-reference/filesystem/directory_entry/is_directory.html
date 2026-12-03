@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::directory_entry::is_directory</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::directory_entry::</span>is_directory</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> is_directory<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> is_directory<span class="br0">(</span> <a href="../../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks whether the pointed-to object is a directory. Effectively returns:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../is_directory.html"><span class="kw2311">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">is_directory</span></span></a><span class="br0">(</span>status<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>,</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../is_directory.html"><span class="kw2311">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">is_directory</span></span></a><span class="br0">(</span>status<span class="br0">(</span>ec<span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the referred-to filesystem object is a directory, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws <span class="t-lc"><a href="../filesystem_error.html" title="cpp/filesystem/filesystem error">std::filesystem::filesystem_error</a></span> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> as the first path argument and the OS error code as the error code argument.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> check_directory<span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">directory_entry</span> <span class="kw4">const</span><span class="sy3">&amp;</span> d, <a href="../../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> rem <span class="sy1">=</span> <span class="st0">""</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"is_directory("</span> <span class="sy1">&lt;&lt;</span> d <span class="sy1">&lt;&lt;</span> <span class="st0">"): "</span> <span class="sy1">&lt;&lt;</span> d.<span class="me1">is_directory</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> rem <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    fs<span class="sy4">::</span><span class="me2">directory_entry</span> d1<span class="br0">(</span><span class="st0">"."</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">directory_entry</span> d2<span class="br0">(</span><span class="st0">"file.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">directory_entry</span> d3<span class="br0">(</span><span class="st0">"new_dir"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a><span class="sy4">;</span>
+
+    check_directory<span class="br0">(</span>d1<span class="br0">)</span><span class="sy4">;</span>
+    check_directory<span class="br0">(</span>d2<span class="br0">)</span><span class="sy4">;</span>
+    check_directory<span class="br0">(</span>d3, <span class="st0">" (has not been created yet)."</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../create_directory.html"><span class="kw2288">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">create_directory</span></span></a><span class="br0">(</span><span class="st0">"new_dir"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    check_directory<span class="br0">(</span>d3, <span class="st0">" (before refresh)."</span><span class="br0">)</span><span class="sy4">;</span>
+    d3.<span class="me1">refresh</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    check_directory<span class="br0">(</span>d3, <span class="st0">" (after refresh)."</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">is_directory("."): true
+is_directory("file.txt"): false
+is_directory("new_dir"): false (has not been created yet).
+is_directory("new_dir"): false (before refresh).
+is_directory("new_dir"): true (after refresh).</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../is_directory.html" title="cpp/filesystem/is directory"> <span class="t-lines"><span>is_directory</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  checks whether the given path refers to a directory <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/directory_entry/is_directory&amp;oldid=158266</code></footer>
+</main>
+</body>
+</html>

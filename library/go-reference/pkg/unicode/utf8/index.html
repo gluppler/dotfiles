@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>unicode/utf8</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>unicode/utf8</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#AppendRune">AppendRune</a></li><li><a href="#DecodeLastRune">DecodeLastRune</a></li><li><a href="#DecodeLastRuneInString">DecodeLastRuneInString</a></li><li><a href="#DecodeRune">DecodeRune</a></li><li><a href="#DecodeRuneInString">DecodeRuneInString</a></li><li><a href="#EncodeRune">EncodeRune</a></li><li><a href="#FullRune">FullRune</a></li><li><a href="#FullRuneInString">FullRuneInString</a></li><li><a href="#RuneCount">RuneCount</a></li><li><a href="#RuneCountInString">RuneCountInString</a></li><li><a href="#RuneLen">RuneLen</a></li><li><a href="#RuneStart">RuneStart</a></li><li><a href="#Valid">Valid</a></li><li><a href="#ValidRune">ValidRune</a></li><li><a href="#ValidString">ValidString</a></li></ul></details><pre>package utf8 // import &quot;unicode/utf8&quot;
+
+Package utf8 implements functions and constants to support text encoded
+in UTF-8. It includes functions to translate between runes and UTF-8 byte
+sequences. See https://en.wikipedia.org/wiki/UTF-8
+
+CONSTANTS
+
+const (
+	RuneError = &#x27;\uFFFD&#x27;     // the &quot;error&quot; Rune or &quot;Unicode replacement character&quot;
+	RuneSelf  = 0x80         // characters below RuneSelf are represented as themselves in a single byte.
+	MaxRune   = &#x27;\U0010FFFF&#x27; // Maximum valid Unicode code point.
+	UTFMax    = 4            // maximum number of bytes of a UTF-8 encoded Unicode character.
+)
+    Numbers fundamental to the encoding.
+
+
+FUNCTIONS
+
+<span id="AppendRune">func AppendRune(p []byte, r rune) []byte</span>
+    AppendRune appends the UTF-8 encoding of r to the end of p and returns the
+    extended buffer. If the rune is out of range, it appends the encoding of
+    RuneError.
+
+<span id="DecodeLastRune">func DecodeLastRune(p []byte) (r rune, size int)</span>
+    DecodeLastRune unpacks the last UTF-8 encoding in p and returns the rune
+    and its width in bytes. If p is empty it returns (RuneError, 0). Otherwise,
+    if the encoding is invalid, it returns (RuneError, 1). Both are impossible
+    results for correct, non-empty UTF-8.
+
+    An encoding is invalid if it is incorrect UTF-8, encodes a rune that is out
+    of range, or is not the shortest possible UTF-8 encoding for the value.
+    No other validation is performed.
+
+<span id="DecodeLastRuneInString">func DecodeLastRuneInString(s string) (r rune, size int)</span>
+    DecodeLastRuneInString is like DecodeLastRune but its input is a string.
+    If s is empty it returns (RuneError, 0). Otherwise, if the encoding is
+    invalid, it returns (RuneError, 1). Both are impossible results for correct,
+    non-empty UTF-8.
+
+    An encoding is invalid if it is incorrect UTF-8, encodes a rune that is out
+    of range, or is not the shortest possible UTF-8 encoding for the value.
+    No other validation is performed.
+
+<span id="DecodeRune">func DecodeRune(p []byte) (r rune, size int)</span>
+    DecodeRune unpacks the first UTF-8 encoding in p and returns the rune and
+    its width in bytes. If p is empty it returns (RuneError, 0). Otherwise,
+    if the encoding is invalid, it returns (RuneError, 1). Both are impossible
+    results for correct, non-empty UTF-8.
+
+    An encoding is invalid if it is incorrect UTF-8, encodes a rune that is out
+    of range, or is not the shortest possible UTF-8 encoding for the value.
+    No other validation is performed.
+
+<span id="DecodeRuneInString">func DecodeRuneInString(s string) (r rune, size int)</span>
+    DecodeRuneInString is like DecodeRune but its input is a string. If s is
+    empty it returns (RuneError, 0). Otherwise, if the encoding is invalid,
+    it returns (RuneError, 1). Both are impossible results for correct,
+    non-empty UTF-8.
+
+    An encoding is invalid if it is incorrect UTF-8, encodes a rune that is out
+    of range, or is not the shortest possible UTF-8 encoding for the value.
+    No other validation is performed.
+
+<span id="EncodeRune">func EncodeRune(p []byte, r rune) int</span>
+    EncodeRune writes into p (which must be large enough) the UTF-8 encoding of
+    the rune. If the rune is out of range, it writes the encoding of RuneError.
+    It returns the number of bytes written.
+
+<span id="FullRune">func FullRune(p []byte) bool</span>
+    FullRune reports whether the bytes in p begin with a full UTF-8 encoding of
+    a rune. An invalid encoding is considered a full Rune since it will convert
+    as a width-1 error rune.
+
+<span id="FullRuneInString">func FullRuneInString(s string) bool</span>
+    FullRuneInString is like FullRune but its input is a string.
+
+<span id="RuneCount">func RuneCount(p []byte) int</span>
+    RuneCount returns the number of runes in p. Erroneous and short encodings
+    are treated as single runes of width 1 byte.
+
+<span id="RuneCountInString">func RuneCountInString(s string) (n int)</span>
+    RuneCountInString is like RuneCount but its input is a string.
+
+<span id="RuneLen">func RuneLen(r rune) int</span>
+    RuneLen returns the number of bytes in the UTF-8 encoding of the rune.
+    It returns -1 if the rune is not a valid value to encode in UTF-8.
+
+<span id="RuneStart">func RuneStart(b byte) bool</span>
+    RuneStart reports whether the byte could be the first byte of an encoded,
+    possibly invalid rune. Second and subsequent bytes always have the top two
+    bits set to 10.
+
+<span id="Valid">func Valid(p []byte) bool</span>
+    Valid reports whether p consists entirely of valid UTF-8-encoded runes.
+
+<span id="ValidRune">func ValidRune(r rune) bool</span>
+    ValidRune reports whether r can be legally encoded as UTF-8. Code points
+    that are out of range or a surrogate half are illegal.
+
+<span id="ValidString">func ValidString(s string) bool</span>
+    ValidString reports whether s consists entirely of valid UTF-8-encoded
+    runes.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

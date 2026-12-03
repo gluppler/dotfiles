@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::search</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>search</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2 <span class="sy1">&gt;</span><br>
+<p>ForwardIt1 search<span class="br0">(</span> ForwardIt1 first, ForwardIt1 last,<br>
+</p>
+                   ForwardIt2 s_first, ForwardIt2 s_last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy, <span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2 <span class="sy1">&gt;</span><br>
+<p>ForwardIt1 search<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+                   ForwardIt1 first, ForwardIt1 last,<br>
+</p>
+                   ForwardIt2 s_first, ForwardIt2 s_last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_3"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2, <span class="kw1">class</span> BinaryPred <span class="sy1">&gt;</span><br>
+<p>ForwardIt1 search<span class="br0">(</span> ForwardIt1 first, ForwardIt1 last,<br>
+                   ForwardIt2 s_first, ForwardIt2 s_last,<br>
+</p>
+                   BinaryPred p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy,<br>
+<p>          <span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2, <span class="kw1">class</span> BinaryPred <span class="sy1">&gt;</span><br>
+ForwardIt1 search<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+                   ForwardIt1 first, ForwardIt1 last,<br>
+                   ForwardIt2 s_first, ForwardIt2 s_last,<br>
+</p>
+                   BinaryPred p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ForwardIt, <span class="kw1">class</span> Searcher <span class="sy1">&gt;</span><br>
+<p>ForwardIt search<span class="br0">(</span> ForwardIt first, ForwardIt last,<br>
+</p>
+                  <span class="kw4">const</span> Searcher<span class="sy3">&amp;</span> searcher <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (5) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> <br><span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1-4)</span> Searches for the first occurrence of the sequence of elements <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_last</span></span><code>)</code></span> in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>.</div>
+<div class="t-li2"><span class="t-li">1)</span> Elements are compared using <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span>.</div>
+<div class="t-li2"><span class="t-li">3)</span> Elements are compared using the given binary predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.</div>
+<div class="t-li2"><span class="t-li">2,4)</span> Same as <span class="t-v">(1,3)</span>, but executed according to <span class="t-c"><span class="mw-geshi cpp source-cpp">policy</span></span>.</div>
+<div class="t-li2"><span class="t-li"></span> These overloads participate in overload resolution only if all following conditions are satisfied:
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="is_execution_policy.html"><span class="kw1576">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2660">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table></div>
+<div class="t-li1"><span class="t-li">5)</span> Searches the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> for the pattern specified in the constructor of <span class="t-c"><span class="mw-geshi cpp source-cpp">searcher</span></span>.</div>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<p>The standard library provides the following searchers:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/default_searcher.html" title="cpp/utility/functional/default searcher"> <span class="t-lines"><span>default_searcher</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  standard C++ library search algorithm implementation <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/boyer_moore_searcher.html" title="cpp/utility/functional/boyer moore searcher"> <span class="t-lines"><span>boyer_moore_searcher</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  Boyer-Moore search algorithm implementation <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/boyer_moore_horspool_searcher.html" title="cpp/utility/functional/boyer moore horspool searcher"> <span class="t-lines"><span>boyer_moore_horspool_searcher</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  Boyer-Moore-Horspool search algorithm implementation <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of elements to examine
+</td></tr>
+<tr class="t-par">
+<td> s_first, s_last
+</td>
+<td> -
+</td>
+<td> the range of elements to search for
+</td></tr>
+<tr class="t-par">
+<td> policy
+</td>
+<td> -
+</td>
+<td> the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">execution policy</a> to use
+</td></tr>
+<tr class="t-par">
+<td> searcher
+</td>
+<td> -
+</td>
+<td> the searcher encapsulating the search algorithm and the pattern to look for
+</td></tr>
+<tr class="t-par">
+<td>   p
+</td>
+<td> -
+</td>
+<td>  binary predicate which returns ​<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>  if the elements should be treated as equal. <br>
+<p>The signature of the predicate function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"> <span class="kw4">bool</span> pred<span class="br0">(</span><span class="kw4">const</span> Type1 <span class="sy3">&amp;</span>a, <span class="kw4">const</span> Type2 <span class="sy3">&amp;</span>b<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>While the signature does not need to have <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>, the function must not modify the objects passed to it and must be able to accept all values of type (possibly const) <code>Type1</code> and <code>Type2</code> regardless of <a href="../language/value_category.html" title="cpp/language/value category">value category</a> (thus, <span class="t-c"><span class="mw-geshi cpp source-cpp">Type1 <span class="sy3">&amp;</span></span></span> is not allowed<span class="t-rev-inl t-since-cxx11"><span>, nor is <span class="t-c"><span class="mw-geshi cpp source-cpp">Type1</span></span> unless for <code>Type1</code> a move is equivalent to a copy</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>).<br>
+The types <span class="mw-geshi cpp source-cpp">Type1</span> and <span class="mw-geshi cpp source-cpp">Type2</span> must be such that objects of types <span class="mw-geshi cpp source-cpp">ForwardIt1</span> and <span class="mw-geshi cpp source-cpp">ForwardIt2</span> can be dereferenced and then implicitly converted to <span class="mw-geshi cpp source-cpp">Type1</span> and <span class="mw-geshi cpp source-cpp">Type2</span> respectively.
+​
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>ForwardIt1, ForwardIt2</code> must meet the requirements of <a href="../named_req/ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>BinaryPred</code> must meet the requirements of <a href="../named_req/BinaryPredicate.html" title="cpp/named req/BinaryPredicate"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BinaryPredicate</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1-4)</span> Iterator to the beginning of first occurrence of the sequence <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_last</span></span><code>)</code></span> in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>. If no such occurrence is found, <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span> is returned.</div>
+<div class="t-li1"><span class="t-li"></span> If <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_last</span></span><code>)</code></span> is empty, <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> is returned.</div>
+<div class="t-li1"><span class="t-li">5)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">searcher<span class="br0">(</span>first, last<span class="br0">)</span>.<span class="me1">first</span></span></span>.</div>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<div class="t-li1"><span class="t-li">1-4)</span> Given <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span> and <span class="mjax" style="display:none">\(\scriptsize S\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">S</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>s_first, s_last<span class="br0">)</span></span></span>:</div>
+<div class="t-li2"><span class="t-li">1,2)</span> At most <span class="mjax" style="display:none">\(\scriptsize N\cdot S\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N·S</span> comparisons using <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span>.</div>
+<div class="t-li2"><span class="t-li">3,4)</span> At most <span class="mjax" style="display:none">\(\scriptsize N\cdot S\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N·S</span> applications of the predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.</div>
+<div class="t-li1"><span class="t-li">5)</span> Depends on <span class="t-c"><span class="mw-geshi cpp source-cpp">searcher</span></span>.</div>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>The overloads with a template parameter named <code>ExecutionPolicy</code> report errors as follows:
+</p>
+<ul><li> If execution of a function invoked as part of the algorithm throws an exception and <code>ExecutionPolicy</code> is one of the <a href="execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">standard policies</a>, <span class="t-lc"><a href="../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called. For any other <code>ExecutionPolicy</code>, the behavior is implementation-defined.
+</li><li> If the algorithm fails to allocate memory, <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> is thrown.
+</li></ul>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="search.html#Version_1">search (1)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+ForwardIt1 search<span class="br0">(</span>ForwardIt1 first, ForwardIt1 last,
+                  ForwardIt2 s_first, ForwardIt2 s_last<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">while</span> <span class="br0">(</span><span class="kw2">true</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        ForwardIt1 it <span class="sy1">=</span> first<span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span>ForwardIt2 s_it <span class="sy1">=</span> s_first<span class="sy4">;</span> <span class="sy4">;</span> <span class="sy2">++</span>it, <span class="sy2">++</span>s_it<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">if</span> <span class="br0">(</span>s_it <span class="sy1">==</span> s_last<span class="br0">)</span>
+                <span class="kw1">return</span> first<span class="sy4">;</span>
+            <span class="kw1">if</span> <span class="br0">(</span>it <span class="sy1">==</span> last<span class="br0">)</span>
+                <span class="kw1">return</span> last<span class="sy4">;</span>
+            <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span><span class="br0">(</span><span class="sy2">*</span>it <span class="sy1">==</span> <span class="sy2">*</span>s_it<span class="br0">)</span><span class="br0">)</span>
+                <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="sy2">++</span>first<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="search.html#Version_3">search (3)</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> ForwardIt1, <span class="kw1">class</span> ForwardIt2, <span class="kw1">class</span> BinaryPred<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="co1">//&lt; since C++20</span>
+ForwardIt1 search<span class="br0">(</span>ForwardIt1 first, ForwardIt1 last,
+                  ForwardIt2 s_first, ForwardIt2 s_last, BinaryPred p<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">while</span> <span class="br0">(</span><span class="kw2">true</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        ForwardIt1 it <span class="sy1">=</span> first<span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span>ForwardIt2 s_it <span class="sy1">=</span> s_first<span class="sy4">;</span> <span class="sy4">;</span> <span class="sy2">++</span>it, <span class="sy2">++</span>s_it<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">if</span> <span class="br0">(</span>s_it <span class="sy1">==</span> s_last<span class="br0">)</span>
+                <span class="kw1">return</span> first<span class="sy4">;</span>
+            <span class="kw1">if</span> <span class="br0">(</span>it <span class="sy1">==</span> last<span class="br0">)</span>
+                <span class="kw1">return</span> last<span class="sy4">;</span>
+            <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>p<span class="br0">(</span><span class="sy2">*</span>it, <span class="sy2">*</span>s_it<span class="br0">)</span><span class="br0">)</span>
+                <span class="kw1">break</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="sy2">++</span>first<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">literals</span><span class="sy4">;</span>
+
+<span class="kw4">bool</span> contains<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> cont, <a href="../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> s<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// str.find() (or str.contains(), since C++23) can be used as well</span>
+    <span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">search</span><span class="br0">(</span>cont.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, cont.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> cont.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> str<span class="br0">{</span><span class="st0">"why waste time learning, when ignorance is instantaneous?"</span>sv<span class="br0">}</span><span class="sy4">;</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>contains<span class="br0">(</span>str, <span class="st0">"learning"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>not contains<span class="br0">(</span>str, <span class="st0">"lemming"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a> vec<span class="br0">(</span>str.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, str.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>contains<span class="br0">(</span>vec, <span class="st0">"learning"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>not contains<span class="br0">(</span>vec, <span class="st0">"leaning"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// The C++17 overload with searchers demo:</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> quote
+    <span class="br0">{</span>
+        <span class="st0">"Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed "</span>
+        <span class="st0">"do eiusmod tempor incididunt ut labore et dolore magna aliqua"</span>sv
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span> word <span class="sy4">:</span> <span class="br0">{</span><span class="st0">"pisci"</span>sv, <span class="st0">"Pisci"</span>sv<span class="br0">}</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The string "</span> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/quoted.html"><span class="kw1818">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>word<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+        <span class="kw4">const</span> <a href="../utility/functional/boyer_moore_searcher.html"><span class="kw1073">std::<span class="me2">boyer_moore_searcher</span></span></a> searcher<span class="br0">(</span>word.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, word.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw4">const</span> <span class="kw4">auto</span> it <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">search</span><span class="br0">(</span>quote.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, quote.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, searcher<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>it <span class="sy1">==</span> quote.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"not found<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">else</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"found at offset "</span> <span class="sy1">&lt;&lt;</span> <a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>quote.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, it<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">The string "pisci" found at offset 43
+The string "Pisci" not found</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 1205</a>
+</td>
+<td>C++98
+</td>
+<td>the return value was unclear if <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">s_last</span></span><code>)</code></span> is empty
+</td>
+<td>returns <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 1338</a>
+</td>
+<td>C++98
+</td>
+<td>the resolution of <a rel="nofollow" class="external text" href="#source-1">LWG issue 1205</a> was incorrectly applied,<br>making <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> to be returned if no occurence is found
+</td>
+<td>returns <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span> in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2150</a>
+</td>
+<td>C++98
+</td>
+<td>the condition of “sequence occurence” was incorrect
+</td>
+<td>corrected
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="find_end.html" title="cpp/algorithm/find end"> <span class="t-lines"><span>find_end</span></span></a></div></div>
+</td>
+<td>  finds the last sequence of elements in a certain range <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="includes.html" title="cpp/algorithm/includes"> <span class="t-lines"><span>includes</span></span></a></div></div>
+</td>
+<td>  returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if one sequence is a subsequence of another <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="equal.html" title="cpp/algorithm/equal"> <span class="t-lines"><span>equal</span></span></a></div></div>
+</td>
+<td>  determines if two sets of elements are the same <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="find.html" title="cpp/algorithm/find"> <span class="t-lines"><span>find</span><span>find_if</span><span>find_if_not</span></span></a></div><div><span class="t-lines"><span></span><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  finds the first element satisfying specific criteria <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="lexicographical_compare.html" title="cpp/algorithm/lexicographical compare"> <span class="t-lines"><span>lexicographical_compare</span></span></a></div></div>
+</td>
+<td>  returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if one range is lexicographically less than another <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="mismatch.html" title="cpp/algorithm/mismatch"> <span class="t-lines"><span>mismatch</span></span></a></div></div>
+</td>
+<td>  finds the first position where two ranges differ <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="search_n.html" title="cpp/algorithm/search n"> <span class="t-lines"><span>search_n</span></span></a></div></div>
+</td>
+<td>  searches for the first occurrence of a number consecutive copies of an element in a range <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/default_searcher.html" title="cpp/utility/functional/default searcher"> <span class="t-lines"><span>default_searcher</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  standard C++ library search algorithm implementation <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/boyer_moore_searcher.html" title="cpp/utility/functional/boyer moore searcher"> <span class="t-lines"><span>boyer_moore_searcher</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  Boyer-Moore search algorithm implementation <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/functional/boyer_moore_horspool_searcher.html" title="cpp/utility/functional/boyer moore horspool searcher"> <span class="t-lines"><span>boyer_moore_horspool_searcher</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  Boyer-Moore-Horspool search algorithm implementation <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/search.html" title="cpp/algorithm/ranges/search"> <span class="t-lines"><span>ranges::search</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> searches for  the first occurrence of a range of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue1205</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue1338</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2150</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/search&amp;oldid=170396</code></footer>
+</main>
+</body>
+</html>

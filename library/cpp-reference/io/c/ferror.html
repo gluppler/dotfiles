@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ferror</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>ferror</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> ferror<span class="br0">(</span> <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks the given stream for errors.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> the file stream to check
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Nonzero value if the file stream has errors occurred, <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;clocale&gt;</span>
+<span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;cwchar&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span>fname <span class="sy1">=</span> <a href="tmpnam.html"><span class="kw1892">std::<span class="me2">tmpnam</span></span></a><span class="br0">(</span>nullptr<span class="br0">)</span><span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> f <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span>fname, <span class="st0">"wb"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw1843">std::<span class="me2">fputs</span></span></a><span class="br0">(</span><span class="st0">"<span class="es2">\xff</span><span class="es2">\xff</span><span class="es1">\n</span>"</span>, f<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// not a valid UTF-8 character sequence</span>
+    <a href="fclose.html"><span class="kw1833">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>f<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../locale/setlocale.html"><span class="kw2006">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw2009">LC_ALL</span></a>, <span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+    f <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span>fname, <span class="st0">"rb"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../string/wide.html"><span class="kw3619">std::<span class="me2">wint_t</span></span></a> ch<span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span><span class="br0">(</span>ch<span class="sy1">=</span><a href="fgetwc.html"><span class="kw1849">std::<span class="me2">fgetwc</span></span></a><span class="br0">(</span>f<span class="br0">)</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> WEOF<span class="br0">)</span> <span class="co1">// attempt to read as UTF-8</span>
+        <a href="fprintf.html"><span class="kw1862">std::<span class="me2">printf</span></span></a><span class="br0">(</span><span class="st0">"%#x "</span>, ch<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><a href="feof.html"><span class="kw1888">std::<span class="me2">feof</span></span></a><span class="br0">(</span>f<span class="br0">)</span><span class="br0">)</span>
+        puts<span class="br0">(</span><span class="st0">"EOF indicator set"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">ferror</span><span class="br0">(</span>f<span class="br0">)</span><span class="br0">)</span>
+        puts<span class="br0">(</span><span class="st0">"Error indicator set"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Error indicator set</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="clearerr.html" title="cpp/io/c/clearerr"> <span class="t-lines"><span>clearerr</span></span></a></div></div>
+</td>
+<td>  clears errors <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="feof.html" title="cpp/io/c/feof"> <span class="t-lines"><span>feof</span></span></a></div></div>
+</td>
+<td>  checks for the end-of-file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_ios/fail.html" title="cpp/io/basic ios/fail"> <span class="t-lines"><span>fail</span></span></a></div></div>
+</td>
+<td>  checks if an error has occurred <br> <span class="t-mark">(public member function of <code>std::basic_ios&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/ferror.html" title="c/io/ferror">C documentation</a></span> for <span class="t-dsc-see-tt"><span>ferror</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/ferror&amp;oldid=158665</code></footer>
+</main>
+</body>
+</html>

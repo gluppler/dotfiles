@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::strstreambuf::pbackfail</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::strstreambuf::</span>pbackfail</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw1">virtual</span> int_type pbackfail<span class="br0">(</span> int_type c <span class="sy1">=</span> <a href="../c.html"><span class="kw1899">EOF</span></a> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark">(deprecated in C++98)</span> <br><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>This protected virtual function is called by the public functions <a href="../basic_streambuf/sungetc.html" title="cpp/io/basic streambuf/sungetc"><tt>basic_streambuf::sungetc</tt></a> and <a href="../basic_streambuf/sputbackc.html" title="cpp/io/basic streambuf/sputbackc"><tt>basic_streambuf::sputbackc</tt></a> (which, in turn, are called by <a href="../basic_istream/unget.html" title="cpp/io/basic istream/unget"><tt>basic_istream::unget</tt></a> and <a href="../basic_istream/putback.html" title="cpp/io/basic istream/putback"><tt>basic_istream::putback</tt></a>).
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The caller is requesting that the get area is backed up by one character (<code>pbackfail()</code> is called with no arguments or with <span class="t-lc"><a href="../c.html" title="cpp/io/c">EOF</a></span> as the argument)</div>
+<div class="t-li2"><span class="t-li">a)</span> First, checks if there is a putback position, and if there really isn't, fails (<code>strstreambuf</code> has no external character source to re-read).</div>
+<div class="t-li2"><span class="t-li">b)</span> If the caller was wrong and the putback position is in fact available, simply decrements <a href="../basic_streambuf/gptr.html" title="cpp/io/basic streambuf/gptr"><tt>basic_streambuf::gptr()</tt></a>, e.g. by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">gbump<span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> The caller attempts to putback a different character from the one retrieved earlier (<code>pbackfail()</code> is called with the character that needs to be put back), in which case</div>
+<div class="t-li2"><span class="t-li">a)</span> First, checks if there is a putback position, and if there isn't, fails.</div>
+<div class="t-li2"><span class="t-li">b)</span> Then checks what character is in the putback position. If the character held there is already equal to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">char</span><span class="br0">)</span>c</span></span>, then simply decrements <a href="../basic_streambuf/gptr.html" title="cpp/io/basic streambuf/gptr"><tt>basic_streambuf::gptr()</tt></a>.</div>
+<div class="t-li2"><span class="t-li">c)</span> Otherwise, if the buffer is unmodifiable (this strstreambuf was constructed with a string literal or some other <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span></span></span> array), fails.</div>
+<div class="t-li2"><span class="t-li">d)</span> Otherwise, decrements <a href="../basic_streambuf/gptr.html" title="cpp/io/basic streambuf/gptr"><tt>basic_streambuf::gptr()</tt></a> and writes <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> to the location pointed to <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span></span></span> after adjustment.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> c
+</td>
+<td> -
+</td>
+<td> the character to put back, or <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> to indicate that backing up of the get area is requested
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> on success except if <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> was <span class="t-lc"><a href="../c.html" title="cpp/io/c">EOF</a></span>, in which case unspecified value other than <span class="t-lc"><a href="../c.html" title="cpp/io/c">EOF</a></span> is returned.
+</p><p><span class="t-lc"><a href="../c.html" title="cpp/io/c">EOF</a></span> on failure.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/pbackfail.html" title="cpp/io/basic streambuf/pbackfail"> <span class="t-lines"><span>pbackfail</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  puts a character back into the input sequence, possibly modifying the input sequence <br> <span class="t-mark">(virtual protected member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/sungetc.html" title="cpp/io/basic streambuf/sungetc"> <span class="t-lines"><span>sungetc</span></span></a></div></div>
+</td>
+<td>  moves the next pointer in the input sequence back by one <br> <span class="t-mark">(public member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/sputbackc.html" title="cpp/io/basic streambuf/sputbackc"> <span class="t-lines"><span>sputbackc</span></span></a></div></div>
+</td>
+<td>  puts one character back in the input sequence <br> <span class="t-mark">(public member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_istream/unget.html" title="cpp/io/basic istream/unget"> <span class="t-lines"><span>unget</span></span></a></div></div>
+</td>
+<td>  unextracts a character <br> <span class="t-mark">(public member function of <code>std::basic_istream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_istream/putback.html" title="cpp/io/basic istream/putback"> <span class="t-lines"><span>putback</span></span></a></div></div>
+</td>
+<td>  puts a character into input stream <br> <span class="t-mark">(public member function of <code>std::basic_istream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/strstreambuf/pbackfail&amp;oldid=170650</code></footer>
+</main>
+</body>
+</html>

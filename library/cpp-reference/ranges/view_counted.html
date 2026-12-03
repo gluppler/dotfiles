@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::views::counted</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::views::</span>counted</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/ranges.html" title="cpp/header/ranges">&lt;ranges&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="coMULTI">/*unspecified*/</span> counted <span class="sy1">=</span> <span class="coMULTI">/*unspecified*/</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Iterator, <span class="kw1">class</span> DifferenceType <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* see below */</span><br>
+</p>
+<span class="kw4">constexpr</span> <span class="coMULTI">/*span-or-subrange*/</span> counted<span class="br0">(</span> Iterator<span class="sy3">&amp;&amp;</span> it, DifferenceType<span class="sy3">&amp;&amp;</span> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>A counted view presents a <a href="view.html" title="cpp/ranges/view"><code>view</code></a> of the elements of the <i>counted range</i> <span style="display: inline-block;"><code>[</code>i<code>, </code>n<code>)</code></span> for some iterator <code>i</code> and non-negative integer <code>n</code>.
+</p><p>A counted range <span style="display: inline-block;"><code>[</code>i<code>, </code>n<code>)</code></span> is the <code>n</code> elements starting with the element pointed to by <code>i</code> and up to but not including the element, if any, pointed to by the result of <code>n</code> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>i</span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">n <span class="sy1">==</span> <span class="nu0">0</span></span></span>, the counted range is valid and empty. Otherwise, the counted range is only valid if <code>n</code> is positive, <code>i</code> is dereferenceable, and <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>i</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">--</span>n</span></span><code>)</code></span> is a valid counted range.
+</p><p>Formally, if <span class="t-c"><span class="mw-geshi cpp source-cpp">it</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> are expressions, <code>T</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span><span class="br0">(</span>it<span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span></span></span>, and <code>D</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/iter_t.html"><span class="kw2893">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>, then
+</p>
+<dl><dd> if <code>T</code> models <a href="../iterator/input_or_output_iterator.html" title="cpp/iterator/input or output iterator"><code>input_or_output_iterator</code></a> and <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="br0">(</span>count<span class="br0">)</span><span class="br0">)</span></span></span> models <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/convertible_to.html"><span class="kw2953">std::<span class="me2">convertible_to</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span></span></span>,
+<ul><li> if <code>T</code> models <a href="../iterator/contiguous_iterator.html" title="cpp/iterator/contiguous iterator"><code>contiguous_iterator</code></a>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="counted_view.html"><span class="kw2933">views::<span class="me2">counted</span></span></a><span class="br0">(</span>it, count<span class="br0">)</span></span></span> is <a href="../language/expressions.html#Expression-equivalence" title="cpp/language/expressions">expression-equivalent</a> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../container/span.html"><span class="kw2648">std::<span class="me2">span</span></span></a><span class="br0">(</span><a href="../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span>it<span class="br0">)</span>, <span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span><span class="br0">(</span>count<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span></span></span>,
+</li><li> otherwise, if <code>T</code> models <a href="../iterator/random_access_iterator.html" title="cpp/iterator/random access iterator"><code>random_access_iterator</code></a>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="counted_view.html"><span class="kw2933">views::<span class="me2">counted</span></span></a><span class="br0">(</span>it, count<span class="br0">)</span></span></span> is <a href="../language/expressions.html#Expression-equivalence" title="cpp/language/expressions">expression-equivalent</a> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="subrange.html"><span class="kw2928">ranges::<span class="me2">subrange</span></span></a><span class="br0">(</span>it, it <span class="sy2">+</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span>D<span class="sy1">&gt;</span><span class="br0">(</span>count<span class="br0">)</span><span class="br0">)</span></span></span>,
+</li><li> otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="counted_view.html"><span class="kw2933">views::<span class="me2">counted</span></span></a><span class="br0">(</span>it, count<span class="br0">)</span></span></span> is <a href="../language/expressions.html#Expression-equivalence" title="cpp/language/expressions">expression-equivalent</a> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="subrange.html"><span class="kw2928">ranges::<span class="me2">subrange</span></span></a><span class="br0">(</span><a href="../iterator/counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="br0">(</span>it, count<span class="br0">)</span>, <a href="../iterator/default_sentinel.html"><span class="kw2897">std::<span class="me2">default_sentinel</span></span></a><span class="br0">)</span></span></span>.
+</li></ul>
+</dd><dd> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="counted_view.html"><span class="kw2933">views::<span class="me2">counted</span></span></a><span class="br0">(</span>it, count<span class="br0">)</span></span></span> is ill-formed.
+</dd></dl>
+<h3> <span class="mw-headline" id="Customization_point_objects">Customization point objects</span></h3>
+<p>The name <code>views::counted</code> denotes a <i>customization point object</i>, which is a const <a href="../named_req/FunctionObject.html" title="cpp/named req/FunctionObject">function object</a> of a <a href="../named_req/LiteralType.html" title="cpp/named req/LiteralType">literal</a> <a href="../concepts/semiregular.html" title="cpp/concepts/semiregular"><code>semiregular</code></a> class type. For exposition purposes, the cv-unqualified version of its type is denoted as <code><i>__counted_fn</i></code>.
+</p><p>All instances of <code><i>__counted_fn</i></code> are equal. The effects of invoking different instances of type <code><i>__counted_fn</i></code> on the same arguments are equivalent, regardless of whether the expression denoting the instance is an lvalue or rvalue, and is const-qualified or not (however, a volatile-qualified instance is not required to be invocable). Thus, <code>views::counted</code> can be copied freely and its copies can be used interchangeably.
+</p><p>Given a set of types <code>Args...</code>, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>...</span></span> meet the requirements for arguments to <code>views::counted</code> above, <code><i>__counted_fn</i></code> models<br>
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__counted_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __counted_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__counted_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>, and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __counted_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>.<br>
+</li></ul>
+<p>Otherwise, no function call operator of <code><i>__counted_fn</i></code> participates in overload resolution.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a href="counted_view.html#top"><code>views::counted</code></a> does not check if the range is long enough to provide all <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> elements: use <span class="mw-geshi cpp source-cpp"><a href="take_view.html"><span class="kw2942">views::<span class="me2">take</span></span></a></span> if that check is necessary.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> a<span class="br0">[</span><span class="br0">]</span><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">6</span>, <span class="nu0">7</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy4">:</span> std<span class="sy4">::</span><a href="counted_view.html"><span class="kw2933">views::<span class="me2">counted</span></span></a><span class="br0">(</span>a, <span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">auto</span> il <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy4">:</span> std<span class="sy4">::</span><a href="counted_view.html"><span class="kw2933">views::<span class="me2">counted</span></span></a><span class="br0">(</span>il.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">+</span> <span class="nu0">1</span>, <span class="nu0">3</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">1 2 3
+2 3 4</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">P2393R1</a>
+</td>
+<td>C++20
+</td>
+<td>implicit conversion from an integer-class type to <span class="mw-geshi cpp source-cpp"><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a></span> might be invalid
+</td>
+<td>made explicit
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="take_view.html" title="cpp/ranges/take view"> <span class="t-lines"><span>ranges::take_view</span><span>views::take</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> a <a href="view.html" title="cpp/ranges/view"><code>view</code></a> consisting of the first N elements of another <a href="view.html" title="cpp/ranges/view"><code>view</code></a><br><span class="t-mark">(class template)</span> <span class="t-mark">(range adaptor object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="subrange.html" title="cpp/ranges/subrange"> <span class="t-lines"><span>ranges::subrange</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  combines an iterator-sentinel pair into a <a href="view.html" title="cpp/ranges/view"><code>view</code></a> <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator/counted_iterator.html" title="cpp/iterator/counted iterator"> <span class="t-lines"><span>counted_iterator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  iterator adaptor that tracks the distance to the end of the range <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../algorithm/ranges/count.html" title="cpp/algorithm/ranges/count"> <span class="t-lines"><span>ranges::count</span><span>ranges::count_if</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> returns the number of elements satisfying specific criteria<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P2393R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/view_counted&amp;oldid=160989</code></footer>
+</main>
+</body>
+</html>

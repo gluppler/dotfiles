@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>delete expression</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>delete expression</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Destroys object(s) previously allocated by the <a href="new.html" title="cpp/language/new">new-expression</a> and releases obtained memory area.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>::</b></code><span class="t-mark">(optional)</span> <code><b>delete  </b></code> <span class="t-spar">expression</span>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>::</b></code><span class="t-mark">(optional)</span> <code><b>delete[]</b></code> <span class="t-spar">expression</span>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> <span class="t-spar">expression</span>
+</td>
+<td> -
+</td>
+<td> one of the following:
+<ul><li> an expression of class type <a href="implicit_cast.html" title="cpp/language/implicit conversion">contextually implicitly convertible</a> to a pointer to object type
+</li><li> a prvalue of pointer to object type
+</li></ul>
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> Destroys one non-array object created by a <a href="new.html" title="cpp/language/new">new-expression</a>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Destroys an array created by a <a href="new.html" title="cpp/language/new">new[]-expression</a>.</div>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>Given the pointer evaluated from <span class="t-spar">expression</span> (after possible conversions) as <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> must be one of
+<ul><li> a null pointer,
+</li><li> a pointer to a non-array object created by a <a href="new.html" title="cpp/language/new">new-expression</a>, or
+</li><li> a pointer to a base subobject of a non-array object created by a <a href="new.html" title="cpp/language/new">new-expression</a>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li"></span> The pointed-to type of <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> must be <a href="implicit_cast.html#Similar_types" title="cpp/language/implicit conversion">similar</a> to the type of the object (or of a base subobject). If <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> is anything else, including if it is a pointer obtained by the array form of <a href="new.html" title="cpp/language/new">new-expression</a>, the behavior is <a href="ub.html" title="cpp/language/ub">undefined</a>.</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> must be a null pointer or a pointer whose value is previously obtained by an array form of <a href="new.html" title="cpp/language/new">new-expression</a> whose <a href="../memory/new/operator_new.html" title="cpp/memory/new/operator new">allocation function</a> was not a non-allocating form (i.e. overload <span class="t-v">(10)</span>).</div>
+<div class="t-li1"><span class="t-li"></span> The pointed-to type of <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> must be <a href="implicit_cast.html#Similar_types" title="cpp/language/implicit conversion">similar</a> to the element type of the array object. If <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> is anything else, including if it is a pointer obtained by the non-array form of <a href="new.html" title="cpp/language/new">new-expression</a>, the behavior is <a href="ub.html" title="cpp/language/ub">undefined</a>.</div>
+<p>The result of the delete-expression always has type <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>.
+</p><p>If the object being deleted has incomplete class type at the point of deletion, <span class="t-rev-inl t-until-cxx26"><span>and the complete class has a non-trivial destructor or a deallocation function, the behavior is undefined</span><span><span class="t-mark-rev t-until-cxx26">(until C++26)</span></span></span><span class="t-rev-inl t-since-cxx26"><span>the program is ill-formed</span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> is not a null pointer<span class="t-rev-inl t-since-cxx20"><span> and the <a href="../memory/new/operator_delete.html" title="cpp/memory/new/operator delete">deallocation function</a> is not a destroying delete</span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>, the delete-expression invokes the <a href="destructor.html" title="cpp/language/destructor">destructor</a> (if any) for the object that is being destroyed, or for every element of the array being destroyed (proceeding from the last element to the first element of the array). The destructor must be <a href="access.html" title="cpp/language/access">accessible</a> from the point where the delete-expression appears.
+</p><p>After that, whether or not an exception was thrown by any destructor, the delete-expression invokes the <a href="../memory/new/operator_delete.html" title="cpp/memory/new/operator delete">deallocation function</a>: either <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/new/operator_delete.html"><span class="kw694">operator delete</span></a></span></span> (first version) or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/new/operator_delete.html"><span class="kw694">operator delete</span></a><span class="br0">[</span><span class="br0">]</span></span></span> (second version)<span class="t-rev-inl t-since-cxx14"><span>, unless the matching new-expression was combined with another new-expression</span><span><span class="t-mark-rev t-since-cxx14">(since C++14)</span></span></span>.
+</p><p>The deallocation function's name is <a href="lookup.html" title="cpp/language/lookup">looked up</a> in the scope of the dynamic type of the object pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span>, which means class-specific deallocation functions, if present, are found before the global ones. If <code><b>::</b></code> is present in the delete-expression, only the global namespace is examined by this lookup. In any case, any declarations other than of usual deallocation functions are discarded.
+</p><p>If any deallocation function is found, the function to be called is selected as follows (see <a href="../memory/new/operator_delete.html" title="cpp/memory/new/operator delete">deallocation function</a> for a more detailed description of these functions and their effects):
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<ul><li> If at least one of the deallocation functions is a destroying delete, all non-destroying deletes are ignored.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> If the type's alignment requirement exceeds <code>__STDCPP_DEFAULT_NEW_ALIGNMENT__</code>, alignment-aware deallocation functions (with a parameter of type <span class="t-lc"><a href="../memory/new/align_val_t.html" title="cpp/memory/new/align val t">std::align_val_t</a></span>) are  preferred. For other types, the alignment-unaware deallocation functions (without a  parameter of type <span class="t-lc"><a href="../memory/new/align_val_t.html" title="cpp/memory/new/align val t">std::align_val_t</a></span>) are preferred.
+</li></ul>
+<dl><dd><ul><li> If more than one preferred functions are found, only preferred functions are considered in the next step.
+</li><li> If no preferred functions are found, the non-preferred ones are considered in the next step.
+</li></ul>
+</dd></dl>
+<ul><li> If only one function is left, that function is selected.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<ul><li> If the deallocation functions that were found are class-specific, size-unaware class-specific deallocation function (without a parameter of type <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>) is preferred over size-aware class-specific deallocation function (with a parameter of type <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>).
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx14"><td>
+<ul><li> Otherwise, lookup reached global scope, and:
+</li></ul>
+<dl><dd><ul><li> If the type is complete and if, for the array form only, the operand is a pointer to a class type with a non-trivial destructor or a (possibly multi-dimensional) array thereof, the global size-aware global function (with a parameter of type <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>) is selected.
+</li><li> Otherwise, it is unspecified whether the global size-aware deallocation function (with a parameter of type <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>) or the global size-unaware deallocation function (without a parameter of type <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>) is selected.
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx14">(since C++14)</span></td></tr>
+</table>
+<p>The selected deallocation function must be <a href="access.html" title="cpp/language/access">accessible</a> from the point where the delete-expression appears, unless the deallocation function is selected at the point of definition of the <a href="type-id.html#Dynamic_type" title="cpp/language/type">dynamic type</a>’s <a href="virtual.html#Virtual_destructor" title="cpp/language/virtual">virtual destructor</a>.
+</p><p>The pointer to the block of storage to be reclaimed is passed to the <a href="../memory/new/operator_delete.html" title="cpp/memory/new/operator delete">deallocation function</a> that was selected by the process above as the first argument. The size of the block is passed as the optional <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span> argument. <span class="t-rev-inl t-since-cxx17"><span>The alignment requirement is passed as the optional <span class="t-lc"><a href="../memory/new/align_val_t.html" title="cpp/memory/new/align val t">std::align_val_t</a></span> argument.</span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> is a null pointer value, no destructors are called, and
+the deallocation function may or may not be called (it's unspecified), but the default deallocation functions are guaranteed to do nothing when passed a null pointer.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> is a pointer to a base class subobject of the object that was allocated with <a href="new.html" title="cpp/language/new">new</a>, the destructor of the base class must be <a href="virtual.html" title="cpp/language/virtual">virtual</a>, otherwise the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A pointer to <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> cannot be deleted because it is not a pointer to an object type.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>Because a pair of brackets following the keyword <span class="mw-geshi cpp source-cpp">delete</span> is always interpreted as the array form of a delete-expression, a <a href="lambda.html" title="cpp/language/lambda">lambda-expression</a> with an empty capture list immediately after <span class="mw-geshi cpp source-cpp">delete</span> must be enclosed in parentheses.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// delete []{ return new int; }(); // parse error</span>
+delete <span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">{</span> <span class="kw1">return</span> new <span class="kw4">int</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// OK</span></pre></div></div>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/delete.html" title="cpp/keyword/delete"><tt>delete</tt></a>
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 288</a>
+</td>
+<td>C++98
+</td>
+<td>for the first form, the static type of the<br>operand was compared with its dynamic type
+</td>
+<td>compare the static type of the object<br>to be deleted with its dynamic type
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 353</a>
+</td>
+<td>C++98
+</td>
+<td>whether the deallocation function will be invoked if<br>the destructor throws an exception was unspecified
+</td>
+<td>always invoked
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 599</a>
+</td>
+<td>C++98
+</td>
+<td>the first form could take a null pointer of<br>any type, including function pointers
+</td>
+<td>except pointers to object types,<br>all other pointer types are rejected
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">CWG 1642</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-spar">expression</span> could be a pointer lvalue
+</td>
+<td>not allowed
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-5">CWG 2474</a>
+</td>
+<td>C++98
+</td>
+<td>deleting a pointer to an object of a similar but<br>different type resulted in undefined behavior
+</td>
+<td>made well-defined
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-6">CWG 2624</a>
+</td>
+<td>C++98
+</td>
+<td>pointers obtained from non-allocating<br><span class="mw-geshi cpp source-cpp"><a href="../memory/new/operator_new.html"><span class="kw692">operator new</span></a><span class="br0">[</span><span class="br0">]</span></span> could be passed to <span class="mw-geshi cpp source-cpp">delete<span class="br0">[</span><span class="br0">]</span></span>
+</td>
+<td>prohibited
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-7">CWG 2758</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear how access control was done for<br>the deallocation function and the destructor
+</td>
+<td>made clear
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="new.html" title="cpp/language/new">new</a>
+</li></ul>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/288.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/353.html</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/599.html</code></li><li id="source-4"><code>https://cplusplus.github.io/CWG/issues/1642.html</code></li><li id="source-5"><code>https://cplusplus.github.io/CWG/issues/2474.html</code></li><li id="source-6"><code>https://cplusplus.github.io/CWG/issues/2624.html</code></li><li id="source-7"><code>https://cplusplus.github.io/CWG/issues/2758.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/delete&amp;oldid=173711</code></footer>
+</main>
+</body>
+</html>

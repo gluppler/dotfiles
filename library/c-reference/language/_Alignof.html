@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>_Alignof (since C11)(deprecated in C23), alignof (since C23) operator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>_Alignof <span class="t-mark-rev t-since-c11">(since C11)</span><span class="t-mark-rev t-deprecated-c23">(deprecated in C23)</span>, alignof <span class="t-mark-rev t-since-c23">(since C23)</span> operator</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Queries the alignment requirement of its operand type.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>_Alignof(</b></code> <span class="t-spar">type-name</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span><span class="t-mark-rev t-deprecated-c23">(deprecated in C23)</span>
+</td></tr>
+
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b>alignof(</b></code> <span class="t-spar">type-name</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span>
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-c23"><td>
+<p>This operator is typically used through the convenience macro <a href="../types.html" title="c/types"><tt>alignof</tt></a>, which is provided in the header <a href="../types.html" title="c/types"><tt>&lt;stdalign.h&gt;</tt></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-until-c23">(until C23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>Returns the <a href="object.html#Alignment" title="c/language/object">alignment requirement</a> of the type <a href="compatible_type.html#Type_names" title="c/language/type">named</a> by <span class="t-spar">type-name</span>. If <span class="t-spar">type-name</span> is an array type, the result is the alignment requirement of the array element type. The <span class="t-spar">type-name</span> cannot be function type or an incomplete type.
+</p><p>The result is an integer constant of type <span class="t-lc"><a href="../types/size_t.html" title="c/types/size t">size_t</a></span>.
+</p><p>The operand is not evaluated (so external identifiers used in the operand do not have to be defined).
+</p><p>If <span class="t-spar">type-name</span> is a <a href="array.html" title="c/language/array">VLA</a> type, its size expression is not evaluated.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The use of <span class="t-rev-inl t-until-c23"><span><code>_Alignof</code></span><span><span class="t-mark-rev t-until-c23">(until C23)</span></span></span><span class="t-rev-inl t-since-c23"><span><code>alignof</code></span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span> with expressions is allowed by some C compilers as a non-standard extension.
+</p>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/alignof.html" title="c/keyword/alignof"><tt>alignof</tt></a>,
+<a href="../keyword/_Alignof.html" title="c/keyword/ Alignof"><tt>_Alignof</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdalign.h&gt;</span>
+<span class="co2">#include &lt;stddef.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"Alignment of char = %zu<span class="es1">\n</span>"</span>, alignof<span class="br0">(</span><span class="kw4">char</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"Alignment of max_align_t = %zu<span class="es1">\n</span>"</span>, alignof<span class="br0">(</span><a href="../types/max_align_t.html"><span class="kw104">max_align_t</span></a><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"alignof(float[10]) = %zu<span class="es1">\n</span>"</span>, alignof<span class="br0">(</span><span class="kw4">float</span><span class="br0">[</span><span class="nu0">10</span><span class="br0">]</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"alignof(struct{char c; int n;}) = %zu<span class="es1">\n</span>"</span>,
+            alignof<span class="br0">(</span><span class="kw1">struct</span> <span class="br0">{</span><span class="kw4">char</span> c<span class="sy4">;</span> <span class="kw4">int</span> n<span class="sy4">;</span><span class="br0">}</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Alignment of char = 1
+Alignment of max_align_t = 16
+alignof(float[10]) = 4
+alignof(struct{char c; int n;}) = 4</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">DR 494</a>
+</td>
+<td>C11
+</td>
+<td>whether the size expression in a VLA is evaluated in <code>_Alignof</code> was unspecified
+</td>
+<td>it is unevaluated
+</td></tr></table>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 6.5.3.4 The sizeof and alignof operators (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 6.5.3.4 The sizeof and _Alignof operators (p: 64-65)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 6.5.3.4 The sizeof and _Alignof operators (p: 90-91)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/max_align_t.html" title="c/types/max align t"> <span class="t-lines"><span>max_align_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   a type with alignment requirement as great as any other scalar type  <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <span class="t-rev-inl t-until-c23"><span><a href="alignas.html" title="c/language/ Alignas"><tt>_Alignas</tt></a></span><span><span class="t-mark-rev t-until-c23">(until C23)</span></span></span><span class="t-rev-inl t-since-c23"><span><a href="alignas.html" title="c/language/ Alignas"><tt>alignas</tt></a></span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span>
+</td>
+<td> sets alignment requirements of an object<br><span class="t-dsc-small"><span class="t-mark">(specifier)</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/language/alignof.html" title="cpp/language/alignof">C++ documentation</a></span> for <span class=""><span><code>alignof</code> operator</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_494</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/language/_Alignof&amp;oldid=180142</code></footer>
+</main>
+</body>
+</html>

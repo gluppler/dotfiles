@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::getenv</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>getenv</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">char</span><span class="sy2">*</span> getenv<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> env_var <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Searches the <i>environment list</i> provided by the host environment (the OS), for a string that matches the C string pointed to by <code>env_var</code> and returns a pointer to the C string that is associated with the matched environment list member.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx11"><td>
+<p>This function is not required to be thread-safe. Another call to <code>getenv</code>, as well as a call to the POSIX functions <a rel="nofollow" class="external text" href="#source-1"><code>setenv()</code></a>, <a rel="nofollow" class="external text" href="#source-2"><code>unsetenv()</code></a>, and <a rel="nofollow" class="external text" href="#source-3"><code>putenv()</code></a> may invalidate the pointer returned by a previous call or modify the string obtained from a previous call.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<p>This function is thread-safe (calling it from multiple threads does not introduce a data race) as long as no other function modifies the host environment. In particular, the POSIX functions <a rel="nofollow" class="external text" href="#source-1"><code>setenv()</code></a>, <a rel="nofollow" class="external text" href="#source-2"><code>unsetenv()</code></a>, and <a rel="nofollow" class="external text" href="#source-3"><code>putenv()</code></a> would introduce a data race if called without synchronization.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<p>Modifying the string returned by <code>getenv</code> invokes undefined behavior.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> env_var
+</td>
+<td> -
+</td>
+<td> null-terminated character string identifying the name of the environmental variable to look for
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Character string identifying the value of the environmental variable or null pointer if such variable is not found.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On POSIX systems, the <a rel="nofollow" class="external text" href="#source-4">environment variables</a> are also accessible through the global variable <code>environ</code>, declared as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">extern</span> <span class="kw4">char</span><span class="sy2">**</span> environ<span class="sy4">;</span></span></span> in <tt>&lt;unistd.h&gt;</tt>, and through the optional third argument, <code>envp</code>, of <a href="../../language/main_function.html" title="cpp/language/main function">the main function</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> env_p <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">getenv</span><span class="br0">(</span><span class="st0">"PATH"</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Your PATH is: "</span> <span class="sy1">&lt;&lt;</span> env_p <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Your PATH is: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/program/getenv.html" title="c/program/getenv">C documentation</a></span> for <span class="t-dsc-see-tt"><span>getenv</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/setenv.html</code></li><li id="source-2"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/unsetenv.html</code></li><li id="source-3"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/putenv.html</code></li><li id="source-4"><code>https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html#tag_08</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/program/getenv&amp;oldid=160651</code></footer>
+</main>
+</body>
+</html>

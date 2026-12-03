@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/netip</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/netip</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Addr">Addr</a></li><li><a href="#AddrFrom16">AddrFrom16</a></li><li><a href="#AddrFrom4">AddrFrom4</a></li><li><a href="#AddrFromSlice">AddrFromSlice</a></li><li><a href="#IPv4Unspecified">IPv4Unspecified</a></li><li><a href="#IPv6LinkLocalAllNodes">IPv6LinkLocalAllNodes</a></li><li><a href="#IPv6LinkLocalAllRouters">IPv6LinkLocalAllRouters</a></li><li><a href="#IPv6Loopback">IPv6Loopback</a></li><li><a href="#IPv6Unspecified">IPv6Unspecified</a></li><li><a href="#MustParseAddr">MustParseAddr</a></li><li><a href="#ParseAddr">ParseAddr</a></li><li><a href="#Addr.AppendBinary">Addr.AppendBinary</a></li><li><a href="#Addr.AppendText">Addr.AppendText</a></li><li><a href="#Addr.AppendTo">Addr.AppendTo</a></li><li><a href="#Addr.As16">Addr.As16</a></li><li><a href="#Addr.As4">Addr.As4</a></li><li><a href="#Addr.AsSlice">Addr.AsSlice</a></li><li><a href="#Addr.BitLen">Addr.BitLen</a></li><li><a href="#Addr.Compare">Addr.Compare</a></li><li><a href="#Addr.Is4">Addr.Is4</a></li><li><a href="#Addr.Is4In6">Addr.Is4In6</a></li><li><a href="#Addr.Is6">Addr.Is6</a></li><li><a href="#Addr.IsGlobalUnicast">Addr.IsGlobalUnicast</a></li><li><a href="#Addr.IsInterfaceLocalMulticast">Addr.IsInterfaceLocalMulticast</a></li><li><a href="#Addr.IsLinkLocalMulticast">Addr.IsLinkLocalMulticast</a></li><li><a href="#Addr.IsLinkLocalUnicast">Addr.IsLinkLocalUnicast</a></li><li><a href="#Addr.IsLoopback">Addr.IsLoopback</a></li><li><a href="#Addr.IsMulticast">Addr.IsMulticast</a></li><li><a href="#Addr.IsPrivate">Addr.IsPrivate</a></li><li><a href="#Addr.IsUnspecified">Addr.IsUnspecified</a></li><li><a href="#Addr.IsValid">Addr.IsValid</a></li><li><a href="#Addr.Less">Addr.Less</a></li><li><a href="#Addr.MarshalBinary">Addr.MarshalBinary</a></li><li><a href="#Addr.MarshalText">Addr.MarshalText</a></li><li><a href="#Addr.Next">Addr.Next</a></li><li><a href="#Addr.Prefix">Addr.Prefix</a></li><li><a href="#Addr.Prev">Addr.Prev</a></li><li><a href="#Addr.String">Addr.String</a></li><li><a href="#Addr.StringExpanded">Addr.StringExpanded</a></li><li><a href="#Addr.Unmap">Addr.Unmap</a></li><li><a href="#Addr.UnmarshalBinary">Addr.UnmarshalBinary</a></li><li><a href="#Addr.UnmarshalText">Addr.UnmarshalText</a></li><li><a href="#Addr.WithZone">Addr.WithZone</a></li><li><a href="#Addr.Zone">Addr.Zone</a></li><li><a href="#AddrPort">AddrPort</a></li><li><a href="#AddrPortFrom">AddrPortFrom</a></li><li><a href="#MustParseAddrPort">MustParseAddrPort</a></li><li><a href="#ParseAddrPort">ParseAddrPort</a></li><li><a href="#AddrPort.Addr">AddrPort.Addr</a></li><li><a href="#AddrPort.AppendBinary">AddrPort.AppendBinary</a></li><li><a href="#AddrPort.AppendText">AddrPort.AppendText</a></li><li><a href="#AddrPort.AppendTo">AddrPort.AppendTo</a></li><li><a href="#AddrPort.Compare">AddrPort.Compare</a></li><li><a href="#AddrPort.IsValid">AddrPort.IsValid</a></li><li><a href="#AddrPort.MarshalBinary">AddrPort.MarshalBinary</a></li><li><a href="#AddrPort.MarshalText">AddrPort.MarshalText</a></li><li><a href="#AddrPort.Port">AddrPort.Port</a></li><li><a href="#AddrPort.String">AddrPort.String</a></li><li><a href="#AddrPort.UnmarshalBinary">AddrPort.UnmarshalBinary</a></li><li><a href="#AddrPort.UnmarshalText">AddrPort.UnmarshalText</a></li><li><a href="#Prefix">Prefix</a></li><li><a href="#MustParsePrefix">MustParsePrefix</a></li><li><a href="#ParsePrefix">ParsePrefix</a></li><li><a href="#PrefixFrom">PrefixFrom</a></li><li><a href="#Prefix.Addr">Prefix.Addr</a></li><li><a href="#Prefix.AppendBinary">Prefix.AppendBinary</a></li><li><a href="#Prefix.AppendText">Prefix.AppendText</a></li><li><a href="#Prefix.AppendTo">Prefix.AppendTo</a></li><li><a href="#Prefix.Bits">Prefix.Bits</a></li><li><a href="#Prefix.Compare">Prefix.Compare</a></li><li><a href="#Prefix.Contains">Prefix.Contains</a></li><li><a href="#Prefix.IsSingleIP">Prefix.IsSingleIP</a></li><li><a href="#Prefix.IsValid">Prefix.IsValid</a></li><li><a href="#Prefix.MarshalBinary">Prefix.MarshalBinary</a></li><li><a href="#Prefix.MarshalText">Prefix.MarshalText</a></li><li><a href="#Prefix.Masked">Prefix.Masked</a></li><li><a href="#Prefix.Overlaps">Prefix.Overlaps</a></li><li><a href="#Prefix.String">Prefix.String</a></li><li><a href="#Prefix.UnmarshalBinary">Prefix.UnmarshalBinary</a></li><li><a href="#Prefix.UnmarshalText">Prefix.UnmarshalText</a></li></ul></details><pre>package netip // import &quot;net/netip&quot;
+
+Package netip defines an IP address type that&#x27;s a small value type. Building on
+that Addr type, the package also defines AddrPort (an IP address and a port) and
+Prefix (an IP address and a bit length prefix).
+
+Compared to the net.IP type, Addr type takes less memory, is immutable, and is
+comparable (supports == and being a map key).
+
+TYPES
+
+<span id="Addr">type Addr struct {</span>
+	// Has unexported fields.
+}
+    Addr represents an IPv4 or IPv6 address (with or without a scoped addressing
+    zone), similar to net.IP or net.IPAddr.
+
+    Unlike net.IP or net.IPAddr, Addr is a comparable value type (it supports ==
+    and can be a map key) and is immutable.
+
+    The zero Addr is not a valid IP address. Addr{} is distinct from both
+    0.0.0.0 and ::.
+
+<span id="AddrFrom16">func AddrFrom16(addr [16]byte) Addr</span>
+    AddrFrom16 returns the IPv6 address given by the bytes in addr.
+    An IPv4-mapped IPv6 address is left as an IPv6 address. (Use Addr.Unmap to
+    convert them if needed.)
+
+<span id="AddrFrom4">func AddrFrom4(addr [4]byte) Addr</span>
+    AddrFrom4 returns the address of the IPv4 address given by the bytes in
+    addr.
+
+<span id="AddrFromSlice">func AddrFromSlice(slice []byte) (ip Addr, ok bool)</span>
+    AddrFromSlice parses the 4- or 16-byte byte slice as an IPv4 or IPv6
+    address. Note that a net.IP can be passed directly as the []byte argument.
+    If slice&#x27;s length is not 4 or 16, AddrFromSlice returns Addr{}, false.
+
+<span id="IPv4Unspecified">func IPv4Unspecified() Addr</span>
+    IPv4Unspecified returns the IPv4 unspecified address &quot;0.0.0.0&quot;.
+
+<span id="IPv6LinkLocalAllNodes">func IPv6LinkLocalAllNodes() Addr</span>
+    IPv6LinkLocalAllNodes returns the IPv6 link-local all nodes multicast
+    address ff02::1.
+
+<span id="IPv6LinkLocalAllRouters">func IPv6LinkLocalAllRouters() Addr</span>
+    IPv6LinkLocalAllRouters returns the IPv6 link-local all routers multicast
+    address ff02::2.
+
+<span id="IPv6Loopback">func IPv6Loopback() Addr</span>
+    IPv6Loopback returns the IPv6 loopback address ::1.
+
+<span id="IPv6Unspecified">func IPv6Unspecified() Addr</span>
+    IPv6Unspecified returns the IPv6 unspecified address &quot;::&quot;.
+
+<span id="MustParseAddr">func MustParseAddr(s string) Addr</span>
+    MustParseAddr calls ParseAddr(s) and panics on error. It is intended for use
+    in tests with hard-coded strings.
+
+<span id="ParseAddr">func ParseAddr(s string) (Addr, error)</span>
+    ParseAddr parses s as an IP address, returning the result. The string s can
+    be in dotted decimal (&quot;192.0.2.1&quot;), IPv6 (&quot;2001:db8::68&quot;), or IPv6 with a
+    scoped addressing zone (&quot;fe80::1cc0:3e8c:119f:c2e1%ens18&quot;).
+
+<span id="Addr.AppendBinary">func (ip Addr) AppendBinary(b []byte) ([]byte, error)</span>
+    AppendBinary implements the encoding.BinaryAppender interface.
+
+<span id="Addr.AppendText">func (ip Addr) AppendText(b []byte) ([]byte, error)</span>
+    AppendText implements the encoding.TextAppender interface. The encoding is
+    the same as returned by Addr.AppendTo.
+
+<span id="Addr.AppendTo">func (ip Addr) AppendTo(b []byte) []byte</span>
+    AppendTo appends a text encoding of ip, as generated by Addr.MarshalText,
+    to b and returns the extended buffer.
+
+<span id="Addr.As16">func (ip Addr) As16() (a16 [16]byte)</span>
+    As16 returns the IP address in its 16-byte representation. IPv4 addresses
+    are returned as IPv4-mapped IPv6 addresses. IPv6 addresses with zones are
+    returned without their zone (use the Addr.Zone method to get it). The ip
+    zero value returns all zeroes.
+
+<span id="Addr.As4">func (ip Addr) As4() (a4 [4]byte)</span>
+    As4 returns an IPv4 or IPv4-in-IPv6 address in its 4-byte representation.
+    If ip is the zero Addr or an IPv6 address, As4 panics. Note that 0.0.0.0 is
+    not the zero Addr.
+
+<span id="Addr.AsSlice">func (ip Addr) AsSlice() []byte</span>
+    AsSlice returns an IPv4 or IPv6 address in its respective 4-byte or 16-byte
+    representation.
+
+<span id="Addr.BitLen">func (ip Addr) BitLen() int</span>
+    BitLen returns the number of bits in the IP address: 128 for IPv6, 32 for
+    IPv4, and 0 for the zero Addr.
+
+    Note that IPv4-mapped IPv6 addresses are considered IPv6 addresses and
+    therefore have bit length 128.
+
+<span id="Addr.Compare">func (ip Addr) Compare(ip2 Addr) int</span>
+    Compare returns an integer comparing two IPs. The result will be 0 if ip ==
+    ip2, -1 if ip &lt; ip2, and +1 if ip &gt; ip2. The definition of &quot;less than&quot; is
+    the same as the Addr.Less method.
+
+<span id="Addr.Is4">func (ip Addr) Is4() bool</span>
+    Is4 reports whether ip is an IPv4 address.
+
+    It returns false for IPv4-mapped IPv6 addresses. See Addr.Unmap.
+
+<span id="Addr.Is4In6">func (ip Addr) Is4In6() bool</span>
+    Is4In6 reports whether ip is an &quot;IPv4-mapped IPv6 address&quot; as defined by RFC
+    4291. That is, it reports whether ip is in ::ffff:0:0/96.
+
+<span id="Addr.Is6">func (ip Addr) Is6() bool</span>
+    Is6 reports whether ip is an IPv6 address, including IPv4-mapped IPv6
+    addresses.
+
+<span id="Addr.IsGlobalUnicast">func (ip Addr) IsGlobalUnicast() bool</span>
+    IsGlobalUnicast reports whether ip is a global unicast address.
+
+    It returns true for IPv6 addresses which fall outside of the current
+    IANA-allocated 2000::/3 global unicast space, with the exception of the
+    link-local address space. It also returns true even if ip is in the IPv4
+    private address space or IPv6 unique local address space. It returns false
+    for the zero Addr.
+
+    For reference, see RFC 1122, RFC 4291, and RFC 4632.
+
+<span id="Addr.IsInterfaceLocalMulticast">func (ip Addr) IsInterfaceLocalMulticast() bool</span>
+    IsInterfaceLocalMulticast reports whether ip is an IPv6 interface-local
+    multicast address.
+
+<span id="Addr.IsLinkLocalMulticast">func (ip Addr) IsLinkLocalMulticast() bool</span>
+    IsLinkLocalMulticast reports whether ip is a link-local multicast address.
+
+<span id="Addr.IsLinkLocalUnicast">func (ip Addr) IsLinkLocalUnicast() bool</span>
+    IsLinkLocalUnicast reports whether ip is a link-local unicast address.
+
+<span id="Addr.IsLoopback">func (ip Addr) IsLoopback() bool</span>
+    IsLoopback reports whether ip is a loopback address.
+
+<span id="Addr.IsMulticast">func (ip Addr) IsMulticast() bool</span>
+    IsMulticast reports whether ip is a multicast address.
+
+<span id="Addr.IsPrivate">func (ip Addr) IsPrivate() bool</span>
+    IsPrivate reports whether ip is a private address, according to RFC 1918
+    (IPv4 addresses) and RFC 4193 (IPv6 addresses). That is, it reports whether
+    ip is in 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, or fc00::/7. This is the
+    same as net.IP.IsPrivate.
+
+    IsPrivate does not describe a security property of addresses, and should not
+    be used for access control.
+
+<span id="Addr.IsUnspecified">func (ip Addr) IsUnspecified() bool</span>
+    IsUnspecified reports whether ip is an unspecified address, either the IPv4
+    address &quot;0.0.0.0&quot; or the IPv6 address &quot;::&quot;.
+
+    Note that the zero Addr is not an unspecified address.
+
+<span id="Addr.IsValid">func (ip Addr) IsValid() bool</span>
+    IsValid reports whether the Addr is an initialized address (not the zero
+    Addr).
+
+    Note that &quot;0.0.0.0&quot; and &quot;::&quot; are both valid values.
+
+<span id="Addr.Less">func (ip Addr) Less(ip2 Addr) bool</span>
+    Less reports whether ip sorts before ip2. IP addresses sort first by length,
+    then their address. IPv6 addresses with zones sort just after the same
+    address without a zone.
+
+<span id="Addr.MarshalBinary">func (ip Addr) MarshalBinary() ([]byte, error)</span>
+    MarshalBinary implements the encoding.BinaryMarshaler interface. It returns
+    a zero-length slice for the zero Addr, the 4-byte form for an IPv4 address,
+    and the 16-byte form with zone appended for an IPv6 address.
+
+<span id="Addr.MarshalText">func (ip Addr) MarshalText() ([]byte, error)</span>
+    MarshalText implements the encoding.TextMarshaler interface. The encoding is
+    the same as returned by Addr.String, with one exception: If ip is the zero
+    Addr, the encoding is the empty string.
+
+<span id="Addr.Next">func (ip Addr) Next() Addr</span>
+    Next returns the address following ip. If there is none, it returns the zero
+    Addr.
+
+<span id="Addr.Prefix">func (ip Addr) Prefix(b int) (Prefix, error)</span>
+    Prefix keeps only the top b bits of IP, producing a Prefix of the specified
+    length. If ip is a zero Addr, Prefix always returns a zero Prefix and a nil
+    error. Otherwise, if bits is less than zero or greater than ip.BitLen(),
+    Prefix returns an error.
+
+<span id="Addr.Prev">func (ip Addr) Prev() Addr</span>
+    Prev returns the IP before ip. If there is none, it returns the IP zero
+    value.
+
+<span id="Addr.String">func (ip Addr) String() string</span>
+    String returns the string form of the IP address ip. It returns one of 5
+    forms:
+
+      - &quot;invalid IP&quot;, if ip is the zero Addr
+      - IPv4 dotted decimal (&quot;192.0.2.1&quot;)
+      - IPv6 (&quot;2001:db8::1&quot;)
+      - &quot;::ffff:1.2.3.4&quot; (if Addr.Is4In6)
+      - IPv6 with zone (&quot;fe80:db8::1%eth0&quot;)
+
+    Note that unlike package net&#x27;s IP.String method, IPv4-mapped IPv6 addresses
+    format with a &quot;::ffff:&quot; prefix before the dotted quad.
+
+<span id="Addr.StringExpanded">func (ip Addr) StringExpanded() string</span>
+    StringExpanded is like Addr.String but IPv6 addresses are expanded with
+    leading zeroes and no &quot;::&quot; compression. For example, &quot;2001:db8::1&quot; becomes
+    &quot;2001:0db8:0000:0000:0000:0000:0000:0001&quot;.
+
+<span id="Addr.Unmap">func (ip Addr) Unmap() Addr</span>
+    Unmap returns ip with any IPv4-mapped IPv6 address prefix removed.
+
+    That is, if ip is an IPv6 address wrapping an IPv4 address, it returns the
+    wrapped IPv4 address. Otherwise it returns ip unmodified.
+
+<span id="Addr.UnmarshalBinary">func (ip *Addr) UnmarshalBinary(b []byte) error</span>
+    UnmarshalBinary implements the encoding.BinaryUnmarshaler interface.
+    It expects data in the form generated by Addr.MarshalBinary.
+
+<span id="Addr.UnmarshalText">func (ip *Addr) UnmarshalText(text []byte) error</span>
+    UnmarshalText implements the encoding.TextUnmarshaler interface. The IP
+    address is expected in a form accepted by ParseAddr.
+
+    If text is empty, UnmarshalText sets *ip to the zero Addr and returns no
+    error.
+
+<span id="Addr.WithZone">func (ip Addr) WithZone(zone string) Addr</span>
+    WithZone returns an IP that&#x27;s the same as ip but with the provided zone.
+    If zone is empty, the zone is removed. If ip is an IPv4 address, WithZone is
+    a no-op and returns ip unchanged.
+
+<span id="Addr.Zone">func (ip Addr) Zone() string</span>
+    Zone returns ip&#x27;s IPv6 scoped addressing zone, if any.
+
+<span id="AddrPort">type AddrPort struct {</span>
+	// Has unexported fields.
+}
+    AddrPort is an IP and a port number.
+
+<span id="AddrPortFrom">func AddrPortFrom(ip Addr, port uint16) AddrPort</span>
+    AddrPortFrom returns an AddrPort with the provided IP and port. It does not
+    allocate.
+
+<span id="MustParseAddrPort">func MustParseAddrPort(s string) AddrPort</span>
+    MustParseAddrPort calls ParseAddrPort(s) and panics on error. It is intended
+    for use in tests with hard-coded strings.
+
+<span id="ParseAddrPort">func ParseAddrPort(s string) (AddrPort, error)</span>
+    ParseAddrPort parses s as an AddrPort.
+
+    It doesn&#x27;t do any name resolution: both the address and the port must be
+    numeric.
+
+<span id="AddrPort.Addr">func (p AddrPort) Addr() Addr</span>
+    Addr returns p&#x27;s IP address.
+
+<span id="AddrPort.AppendBinary">func (p AddrPort) AppendBinary(b []byte) ([]byte, error)</span>
+    AppendBinary implements the encoding.BinaryAppender interface. It returns
+    Addr.AppendBinary with an additional two bytes appended containing the port
+    in little-endian.
+
+<span id="AddrPort.AppendText">func (p AddrPort) AppendText(b []byte) ([]byte, error)</span>
+    AppendText implements the encoding.TextAppender interface. The encoding is
+    the same as returned by AddrPort.AppendTo.
+
+<span id="AddrPort.AppendTo">func (p AddrPort) AppendTo(b []byte) []byte</span>
+    AppendTo appends a text encoding of p, as generated by AddrPort.MarshalText,
+    to b and returns the extended buffer.
+
+<span id="AddrPort.Compare">func (p AddrPort) Compare(p2 AddrPort) int</span>
+    Compare returns an integer comparing two AddrPorts. The result will be 0 if
+    p == p2, -1 if p &lt; p2, and +1 if p &gt; p2. AddrPorts sort first by IP address,
+    then port.
+
+<span id="AddrPort.IsValid">func (p AddrPort) IsValid() bool</span>
+    IsValid reports whether p.Addr() is valid. All ports are valid, including
+    zero.
+
+<span id="AddrPort.MarshalBinary">func (p AddrPort) MarshalBinary() ([]byte, error)</span>
+    MarshalBinary implements the encoding.BinaryMarshaler interface. It returns
+    Addr.MarshalBinary with an additional two bytes appended containing the port
+    in little-endian.
+
+<span id="AddrPort.MarshalText">func (p AddrPort) MarshalText() ([]byte, error)</span>
+    MarshalText implements the encoding.TextMarshaler interface. The encoding is
+    the same as returned by AddrPort.String, with one exception: If p.Addr() is
+    the zero Addr, the encoding is the empty string.
+
+<span id="AddrPort.Port">func (p AddrPort) Port() uint16</span>
+    Port returns p&#x27;s port.
+
+<span id="AddrPort.String">func (p AddrPort) String() string</span>
+
+<span id="AddrPort.UnmarshalBinary">func (p *AddrPort) UnmarshalBinary(b []byte) error</span>
+    UnmarshalBinary implements the encoding.BinaryUnmarshaler interface.
+    It expects data in the form generated by AddrPort.MarshalBinary.
+
+<span id="AddrPort.UnmarshalText">func (p *AddrPort) UnmarshalText(text []byte) error</span>
+    UnmarshalText implements the encoding.TextUnmarshaler interface. The
+    AddrPort is expected in a form generated by AddrPort.MarshalText or accepted
+    by ParseAddrPort.
+
+<span id="Prefix">type Prefix struct {</span>
+	// Has unexported fields.
+}
+    Prefix is an IP address prefix (CIDR) representing an IP network.
+
+    The first Prefix.Bits() of Addr() are specified. The remaining bits match
+    any address. The range of Bits() is [0,32] for IPv4 or [0,128] for IPv6.
+
+<span id="MustParsePrefix">func MustParsePrefix(s string) Prefix</span>
+    MustParsePrefix calls ParsePrefix(s) and panics on error. It is intended for
+    use in tests with hard-coded strings.
+
+<span id="ParsePrefix">func ParsePrefix(s string) (Prefix, error)</span>
+    ParsePrefix parses s as an IP address prefix. The string can be in the form
+    &quot;192.168.1.0/24&quot; or &quot;2001:db8::/32&quot;, the CIDR notation defined in RFC 4632
+    and RFC 4291. IPv6 zones are not permitted in prefixes, and an error will be
+    returned if a zone is present.
+
+    Note that masked address bits are not zeroed. Use Masked for that.
+
+<span id="PrefixFrom">func PrefixFrom(ip Addr, bits int) Prefix</span>
+    PrefixFrom returns a Prefix with the provided IP address and bit prefix
+    length.
+
+    It does not allocate. Unlike Addr.Prefix, PrefixFrom does not mask off the
+    host bits of ip.
+
+    If bits is less than zero or greater than ip.BitLen, Prefix.Bits will return
+    an invalid value -1.
+
+<span id="Prefix.Addr">func (p Prefix) Addr() Addr</span>
+    Addr returns p&#x27;s IP address.
+
+<span id="Prefix.AppendBinary">func (p Prefix) AppendBinary(b []byte) ([]byte, error)</span>
+    AppendBinary implements the encoding.BinaryAppender interface. It returns
+    Addr.AppendBinary with an additional byte appended containing the prefix
+    bits.
+
+<span id="Prefix.AppendText">func (p Prefix) AppendText(b []byte) ([]byte, error)</span>
+    AppendText implements the encoding.TextAppender interface. It is the same as
+    Prefix.AppendTo.
+
+<span id="Prefix.AppendTo">func (p Prefix) AppendTo(b []byte) []byte</span>
+    AppendTo appends a text encoding of p, as generated by Prefix.MarshalText,
+    to b and returns the extended buffer.
+
+<span id="Prefix.Bits">func (p Prefix) Bits() int</span>
+    Bits returns p&#x27;s prefix length.
+
+    It reports -1 if invalid.
+
+<span id="Prefix.Compare">func (p Prefix) Compare(p2 Prefix) int</span>
+    Compare returns an integer comparing two prefixes. The result will be 0 if
+    p == p2, -1 if p &lt; p2, and +1 if p &gt; p2. Prefixes sort first by validity
+    (invalid before valid), then address family (IPv4 before IPv6), then masked
+    prefix address, then prefix length, then unmasked address.
+
+<span id="Prefix.Contains">func (p Prefix) Contains(ip Addr) bool</span>
+    Contains reports whether the network p includes ip.
+
+    An IPv4 address will not match an IPv6 prefix. An IPv4-mapped IPv6 address
+    will not match an IPv4 prefix. A zero-value IP will not match any prefix. If
+    ip has an IPv6 zone, Contains returns false, because Prefixes strip zones.
+
+<span id="Prefix.IsSingleIP">func (p Prefix) IsSingleIP() bool</span>
+    IsSingleIP reports whether p contains exactly one IP.
+
+<span id="Prefix.IsValid">func (p Prefix) IsValid() bool</span>
+    IsValid reports whether p.Bits() has a valid range for p.Addr(). If p.Addr()
+    is the zero Addr, IsValid returns false. Note that if p is the zero Prefix,
+    then p.IsValid() == false.
+
+<span id="Prefix.MarshalBinary">func (p Prefix) MarshalBinary() ([]byte, error)</span>
+    MarshalBinary implements the encoding.BinaryMarshaler interface. It returns
+    Addr.MarshalBinary with an additional byte appended containing the prefix
+    bits.
+
+<span id="Prefix.MarshalText">func (p Prefix) MarshalText() ([]byte, error)</span>
+    MarshalText implements the encoding.TextMarshaler interface. The encoding is
+    the same as returned by Prefix.String, with one exception: If p is the zero
+    Prefix, the encoding is the empty string.
+
+<span id="Prefix.Masked">func (p Prefix) Masked() Prefix</span>
+    Masked returns p in its canonical form, with all but the high p.Bits() bits
+    of p.Addr() masked off.
+
+    If p is zero or otherwise invalid, Masked returns the zero Prefix.
+
+<span id="Prefix.Overlaps">func (p Prefix) Overlaps(o Prefix) bool</span>
+    Overlaps reports whether p and o contain any IP addresses in common.
+
+    If p and o are of different address families or either have a zero IP,
+    it reports false. Like the Contains method, a prefix with an IPv4-mapped
+    IPv6 address is still treated as an IPv6 mask.
+
+<span id="Prefix.String">func (p Prefix) String() string</span>
+    String returns the CIDR notation of p: &quot;&lt;ip&gt;/&lt;bits&gt;&quot;.
+
+<span id="Prefix.UnmarshalBinary">func (p *Prefix) UnmarshalBinary(b []byte) error</span>
+    UnmarshalBinary implements the encoding.BinaryUnmarshaler interface.
+    It expects data in the form generated by Prefix.MarshalBinary.
+
+<span id="Prefix.UnmarshalText">func (p *Prefix) UnmarshalText(text []byte) error</span>
+    UnmarshalText implements the encoding.TextUnmarshaler interface. The IP
+    address is expected in a form accepted by ParsePrefix or generated by
+    Prefix.MarshalText.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>image/gif</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>image/gif</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Decode">Decode</a></li><li><a href="#DecodeConfig">DecodeConfig</a></li><li><a href="#Encode">Encode</a></li><li><a href="#EncodeAll">EncodeAll</a></li><li><a href="#GIF">GIF</a></li><li><a href="#DecodeAll">DecodeAll</a></li><li><a href="#Options">Options</a></li></ul></details><pre>package gif // import &quot;image/gif&quot;
+
+Package gif implements a GIF image decoder and encoder.
+
+The GIF specification is at https://www.w3.org/Graphics/GIF/spec-gif89a.txt.
+
+When decoding untrusted input, read dimensions with DecodeConfig before calling
+Decode or DecodeAll; see those functions and the &quot;Security Considerations&quot;
+section in the image package documentation.
+
+CONSTANTS
+
+const (
+	DisposalNone       = 0x01
+	DisposalBackground = 0x02
+	DisposalPrevious   = 0x03
+)
+    Disposal Methods.
+
+
+FUNCTIONS
+
+<span id="Decode">func Decode(r io.Reader) (image.Image, error)</span>
+    Decode reads a GIF image from r and returns the first embedded image as an
+    image.Image.
+
+    When decoding images from untrusted sources, it is safest to first call
+    DecodeConfig and check the image size so that unexpectedly large memory
+    allocations may be safely avoided.
+
+<span id="DecodeConfig">func DecodeConfig(r io.Reader) (image.Config, error)</span>
+    DecodeConfig returns the global color model and dimensions of a GIF image
+    without decoding the entire image.
+
+    It reads the logical screen descriptor and global color table only; it does
+    not allocate pixel buffers for frames. Use it to check width and height
+    before calling Decode or DecodeAll.
+
+<span id="Encode">func Encode(w io.Writer, m image.Image, o *Options) error</span>
+    Encode writes the Image m to w in GIF format.
+
+<span id="EncodeAll">func EncodeAll(w io.Writer, g *GIF) error</span>
+    EncodeAll writes the images in g to w in GIF format with the given loop
+    count and delay between frames.
+
+
+TYPES
+
+<span id="GIF">type GIF struct {</span>
+	Image []*image.Paletted // The successive images.
+	Delay []int             // The successive delay times, one per frame, in 100ths of a second.
+	// LoopCount controls the number of times an animation will be
+	// restarted during display.
+	// A LoopCount of 0 means to loop forever.
+	// A LoopCount of -1 means to show each frame only once.
+	// Otherwise, the animation is looped LoopCount+1 times.
+	LoopCount int
+	// Disposal is the successive disposal methods, one per frame. For
+	// backwards compatibility, a nil Disposal is valid to pass to EncodeAll,
+	// and implies that each frame&#x27;s disposal method is 0 (no disposal
+	// specified).
+	Disposal []byte
+	// Config is the global color table (palette), width and height. A nil or
+	// empty-color.Palette Config.ColorModel means that each frame has its own
+	// color table and there is no global color table. Each frame&#x27;s bounds must
+	// be within the rectangle defined by the two points (0, 0) and
+	// (Config.Width, Config.Height).
+	//
+	// For backwards compatibility, a zero-valued Config is valid to pass to
+	// EncodeAll, and implies that the overall GIF&#x27;s width and height equals
+	// the first frame&#x27;s bounds&#x27; Rectangle.Max point.
+	Config image.Config
+	// BackgroundIndex is the background index in the global color table, for
+	// use with the DisposalBackground disposal method.
+	BackgroundIndex byte
+}
+    GIF represents the possibly multiple images stored in a GIF file.
+
+<span id="DecodeAll">func DecodeAll(r io.Reader) (*GIF, error)</span>
+    DecodeAll reads a GIF image from r and returns the sequential frames and
+    timing information.
+
+    Like Decode, this allocates a paletted buffer per frame from width and
+    height in the image descriptors. DecodeAll retains every decoded frame in
+    memory. For untrusted input, call DecodeConfig first to verify the logical
+    screen size and reject inputs that would require excessive memory.
+
+<span id="Options">type Options struct {</span>
+	// NumColors is the maximum number of colors used in the image.
+	// It ranges from 1 to 256.
+	NumColors int
+
+	// Quantizer is used to produce a palette with size NumColors.
+	// palette.Plan9 is used in place of a nil Quantizer.
+	Quantizer draw.Quantizer
+
+	// Drawer is used to convert the source image to the desired palette.
+	// draw.FloydSteinberg is used in place of a nil Drawer.
+	Drawer draw.Drawer
+}
+    Options are the encoding parameters.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

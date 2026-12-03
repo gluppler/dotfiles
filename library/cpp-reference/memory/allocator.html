@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::allocator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>allocator</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> allocator<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-until-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;&gt;</span><br>
+<span class="kw1">struct</span> allocator<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark">(deprecated in C++17)</span> <br><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>std::allocator</code> class template is the default <a href="../named_req/Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a> used by all standard library containers if no user-specified allocator is provided. The default allocator is stateless, that is, all instances of the given allocator are interchangeable, compare equal and can deallocate memory allocated by any other instance of the same allocator type.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>The explicit specialization for <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> lacks the member typedefs <code>reference</code>, <code>const_reference</code>, <code>size_type</code> and <code>difference_type</code>. This specialization declares no member functions.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<p>The default allocator satisfies <a href="../named_req/Allocator.html#Allocator_completeness_requirements" title="cpp/named req/Allocator">allocator completeness requirements</a>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>value_type</code>
+</td>
+<td> <code>T</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>pointer</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span>
+</td>
+<td> <code>T*</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>const_pointer</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T<span class="sy2">*</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>reference</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span>
+</td>
+<td> <code>T&amp;</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>const_reference</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span>
+</td>
+<td> <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T<span class="sy3">&amp;</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>size_type</code>
+</td>
+<td> <span class="t-lc"><a href="../types/size_t.html" title="cpp/types/size t">std::size_t</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>difference_type</code>
+</td>
+<td> <span class="t-lc"><a href="../types/ptrdiff_t.html" title="cpp/types/ptrdiff t">std::ptrdiff_t</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>propagate_on_container_move_assignment</code> <span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td> <span class="t-lc"><a href="../types/integral_constant.html" title="cpp/types/integral constant">std::true_type</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>rebind</code> <span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">&gt;</span><br>
+<p><span class="kw1">struct</span> rebind<br>
+<span class="br0">{</span><br>
+    <span class="kw1">typedef</span> allocator<span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> other<span class="sy4">;</span><br>
+<span class="br0">}</span><span class="sy4">;</span></p></span></span>
+
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>is_always_equal</code> <span class="t-mark-rev t-since-cxx11">(C++11)</span><span class="t-mark-rev t-deprecated-cxx23">(deprecated in C++23)</span><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span>
+</td>
+<td> <span class="t-lc"><a href="../types/integral_constant.html" title="cpp/types/integral constant">std::true_type</a></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="allocator/allocator.html" title="cpp/memory/allocator/allocator"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  creates a new allocator instance <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="allocator/~allocator.html" title="cpp/memory/allocator/~allocator"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destructs an allocator instance <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/address.html" title="cpp/memory/allocator/address"> <span class="t-lines"><span>address</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span></div></div>
+</td>
+<td>  obtains the address of an object, even if <span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;</span></span> is overloaded <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/allocate.html" title="cpp/memory/allocator/allocate"> <span class="t-lines"><span>allocate</span></span></a></div></div>
+</td>
+<td>  allocates uninitialized storage <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/allocate_at_least.html" title="cpp/memory/allocator/allocate at least"> <span class="t-lines"><span>allocate_at_least</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  allocates uninitialized storage at least as large as requested size <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/deallocate.html" title="cpp/memory/allocator/deallocate"> <span class="t-lines"><span>deallocate</span></span></a></div></div>
+</td>
+<td>  deallocates storage <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/max_size.html" title="cpp/memory/allocator/max size"> <span class="t-lines"><span>max_size</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span></div></div>
+</td>
+<td>  returns the largest supported allocation size <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/construct.html" title="cpp/memory/allocator/construct"> <span class="t-lines"><span>construct</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span></div></div>
+</td>
+<td>  constructs an object in allocated storage <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/destroy.html" title="cpp/memory/allocator/destroy"> <span class="t-lines"><span>destroy</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span></div></div>
+</td>
+<td>  destructs an object in allocated storage <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator/operator_cmp.html" title="cpp/memory/allocator/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator!=</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span></span></div></div>
+</td>
+<td>  compares two allocator instances <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The member template class <code>rebind</code> provides a way to obtain an allocator for a different type. For example, <span class="mw-geshi cpp source-cpp"><a href="../container/list.html"><span class="kw1282">std::<span class="me2">list</span></span></a><span class="sy1">&lt;</span>T, A<span class="sy1">&gt;</span></span> allocates nodes of some internal type <code>Node&lt;T&gt;</code>, using the allocator <span class="t-rev-inl t-until-cxx11"><span><code>A::rebind&lt;Node&lt;T&gt;&gt;::other</code></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><span class="mw-geshi cpp source-cpp"><a href="allocator_traits.html"><span class="kw704">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>A<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">rebind_alloc</span><span class="sy1">&lt;</span>Node<span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span></span>, which is implemented in terms of <code>A::rebind&lt;Node&lt;T&gt;&gt;::other</code> if A is an <code>std::allocator</code></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.
+</p><p>Member type <code>is_always_equal</code> is deprecated via <a rel="nofollow" class="external text" href="#source-1">LWG issue 3170</a>, because it makes custom allocators derived from <code>std::allocator</code> treated as always equal by default. <span class="mw-geshi cpp source-cpp"><a href="allocator_traits.html"><span class="kw704">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><span class="me2">allocator</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">is_always_equal</span></span> is not deprecated and its member constant <code>value</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> for any <code>T</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// default allocator for ints</span>
+    std<span class="sy4">::</span><span class="me2">allocator</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> alloc1<span class="sy4">;</span>
+
+    <span class="co1">// demonstrating the few directly usable members</span>
+    static_assert<span class="br0">(</span><a href="../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, decltype<span class="br0">(</span>alloc1<span class="br0">)</span><span class="sy4">::</span><span class="me2">value_type</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">int</span><span class="sy2">*</span> p1 <span class="sy1">=</span> alloc1.<span class="me1">allocate</span><span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// space for one int</span>
+    alloc1.<span class="me1">deallocate</span><span class="br0">(</span>p1, <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>     <span class="co1">// and it is gone</span>
+
+    <span class="co1">// Even those can be used through traits though, so no need</span>
+    <span class="kw1">using</span> traits_t1 <span class="sy1">=</span> <a href="allocator_traits.html"><span class="kw704">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>alloc1<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span> <span class="co1">// The matching trait</span>
+    p1 <span class="sy1">=</span> traits_t1<span class="sy4">::</span><span class="me2">allocate</span><span class="br0">(</span>alloc1, <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    traits_t1<span class="sy4">::</span><span class="me2">construct</span><span class="br0">(</span>alloc1, p1, <span class="nu0">7</span><span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// construct the int</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>p1 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    traits_t1<span class="sy4">::</span><span class="me2">deallocate</span><span class="br0">(</span>alloc1, p1, <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// deallocate space for one int</span>
+
+    <span class="co1">// default allocator for strings</span>
+    std<span class="sy4">::</span><span class="me2">allocator</span><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> alloc2<span class="sy4">;</span>
+    <span class="co1">// matching traits</span>
+    <span class="kw1">using</span> traits_t2 <span class="sy1">=</span> <a href="allocator_traits.html"><span class="kw704">std::<span class="me2">allocator_traits</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>alloc2<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="co1">// Rebinding the allocator using the trait for strings gets the same type</span>
+    traits_t2<span class="sy4">::</span><span class="me2">rebind_alloc</span><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span> alloc_ <span class="sy1">=</span> alloc2<span class="sy4">;</span>
+
+    <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span> p2 <span class="sy1">=</span> traits_t2<span class="sy4">::</span><span class="me2">allocate</span><span class="br0">(</span>alloc2, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// space for 2 strings</span>
+
+    traits_t2<span class="sy4">::</span><span class="me2">construct</span><span class="br0">(</span>alloc2, p2, <span class="st0">"foo"</span><span class="br0">)</span><span class="sy4">;</span>
+    traits_t2<span class="sy4">::</span><span class="me2">construct</span><span class="br0">(</span>alloc2, p2 <span class="sy2">+</span> <span class="nu0">1</span>, <span class="st0">"bar"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> p2<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span> <span class="sy1">&lt;&lt;</span> p2<span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    traits_t2<span class="sy4">::</span><span class="me2">destroy</span><span class="br0">(</span>alloc2, p2 <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    traits_t2<span class="sy4">::</span><span class="me2">destroy</span><span class="br0">(</span>alloc2, p2<span class="br0">)</span><span class="sy4">;</span>
+    traits_t2<span class="sy4">::</span><span class="me2">deallocate</span><span class="br0">(</span>alloc2, p2, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">7
+foo bar</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2103</a>
+</td>
+<td>C++11
+</td>
+<td>redundant comparison between <code>allocator</code> might be required
+</td>
+<td><code>propagate_on_container_move_assignment</code> provided
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2108</a>
+</td>
+<td>C++11
+</td>
+<td>there was no way to show <code>allocator</code> is stateless
+</td>
+<td><code>is_always_equal</code> provided
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="allocator_traits.html" title="cpp/memory/allocator traits"> <span class="t-lines"><span>allocator_traits</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  provides information about allocator types <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="scoped_allocator_adaptor.html" title="cpp/memory/scoped allocator adaptor"> <span class="t-lines"><span>scoped_allocator_adaptor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  implements multi-level allocator for multi-level containers <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="uses_allocator.html" title="cpp/memory/uses allocator"> <span class="t-lines"><span>uses_allocator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  checks if the specified type supports uses-allocator construction <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3170</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2103</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2108</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/allocator&amp;oldid=163381</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::wcsxfrm</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>wcsxfrm</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cwchar.html" title="cpp/header/cwchar">&lt;cwchar&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> wcsxfrm<span class="br0">(</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> dest, <span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> src, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Transforms the null-terminated wide string pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">src</span></span> into the implementation-defined form such that comparing two transformed strings with <span class="t-lc"><a href="wcscmp.html" title="cpp/string/wide/wcscmp">std::wcscmp</a></span> gives the same result as comparing the original strings with <span class="t-lc"><a href="wcscoll.html" title="cpp/string/wide/wcscoll">std::wcscoll</a></span>, in the current C locale.
+</p><p>The first <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> characters of the transformed string are written to destination, including the terminating null character, and the length of the full transformed string is returned, excluding the terminating null character.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">dest</span></span> is allowed to be a null pointer.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The correct length of the buffer that can receive the entire transformed string is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span> <span class="sy2">+</span> std<span class="sy4">::</span><span class="me2">wcsxfrm</span><span class="br0">(</span>nullptr, src, <span class="nu0">0</span><span class="br0">)</span></span></span>.
+</p><p>This function is used when making multiple locale-dependent comparisons using the same wide string or set of wide strings, because it is more efficient to use <code>std::wcsxfrm</code> to transform all the strings just once, and subsequently compare the transformed wide strings with <span class="t-lc"><a href="wcscmp.html" title="cpp/string/wide/wcscmp">std::wcscmp</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> dest
+</td>
+<td> -
+</td>
+<td> pointer to the first element of a wide null-terminated string to write the transformed string to
+</td></tr>
+<tr class="t-par">
+<td> src
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated wide character string to transform
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> maximum number of characters to output
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The length of the transformed wide string, not including the terminating null-character.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cwchar&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../locale/setlocale.html"><span class="kw2006">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw2009">LC_ALL</span></a>, <span class="st0">"sv_SE.utf8"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../basic_string.html"><span class="kw1239">std::<span class="me2">wstring</span></span></a> in1 <span class="sy1">=</span> L<span class="st0">"<span class="es3">\u00e5</span>r"</span><span class="sy4">;</span>
+    <a href="../basic_string.html"><span class="kw1239">std::<span class="me2">wstring</span></span></a> out1<span class="br0">(</span><span class="nu0">1</span> <span class="sy2">+</span> std<span class="sy4">::</span><span class="me2">wcsxfrm</span><span class="br0">(</span>nullptr, in1.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">0</span><span class="br0">)</span>, L<span class="st0">' '</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../basic_string.html"><span class="kw1239">std::<span class="me2">wstring</span></span></a> in2 <span class="sy1">=</span> L<span class="st0">"<span class="es3">\u00e4</span>ngel"</span><span class="sy4">;</span>
+    <a href="../basic_string.html"><span class="kw1239">std::<span class="me2">wstring</span></span></a> out2<span class="br0">(</span><span class="nu0">1</span> <span class="sy2">+</span> std<span class="sy4">::</span><span class="me2">wcsxfrm</span><span class="br0">(</span>nullptr, in2.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">0</span><span class="br0">)</span>, L<span class="st0">' '</span><span class="br0">)</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">wcsxfrm</span><span class="br0">(</span><span class="sy3">&amp;</span>out1<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, in1.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span>, out1.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">wcsxfrm</span><span class="br0">(</span><span class="sy3">&amp;</span>out2<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, in2.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span>, out2.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"In the Swedish locale: "</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>out1 <span class="sy1">&lt;</span> out2<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> in1 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> in2 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> in2 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> in1 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"In lexicographical comparison: "</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>in1 <span class="sy1">&lt;</span> in2<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> in1 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> in2 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> in2 <span class="sy1">&lt;&lt;</span> <span class="st0">" before "</span> <span class="sy1">&lt;&lt;</span> in1 <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">In the Swedish locale: år before ängel
+In lexicographical comparison: ängel before år</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../byte/strxfrm.html" title="cpp/string/byte/strxfrm"> <span class="t-lines"><span>strxfrm</span></span></a></div></div>
+</td>
+<td>  transform a string so that <code>strcmp</code> would produce the same result as <code>strcoll</code> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../locale/collate/transform.html" title="cpp/locale/collate/transform"> <span class="t-lines"><span>do_transform</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  transforms a string so that collation can be replaced by comparison <br> <span class="t-mark">(virtual protected member function of <code>std::collate&lt;CharT&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="wcscoll.html" title="cpp/string/wide/wcscoll"> <span class="t-lines"><span>wcscoll</span></span></a></div></div>
+</td>
+<td>  compares two wide strings in accordance to the current locale <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/wide/wcsxfrm.html" title="c/string/wide/wcsxfrm">C documentation</a></span> for <span class="t-dsc-see-tt"><span>wcsxfrm</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/wide/wcsxfrm&amp;oldid=153124</code></footer>
+</main>
+</body>
+</html>

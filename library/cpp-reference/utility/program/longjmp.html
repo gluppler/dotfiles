@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::longjmp</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>longjmp</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/csetjmp.html" title="cpp/header/csetjmp">&lt;csetjmp&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp">             <span class="kw4">void</span> longjmp<span class="br0">(</span> <a href="jmp_buf.html"><span class="kw993">std::<span class="me2">jmp_buf</span></span></a> env, <span class="kw4">int</span> status <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-cxx17">(until C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> longjmp<span class="br0">(</span> <a href="jmp_buf.html"><span class="kw993">std::<span class="me2">jmp_buf</span></span></a> env, <span class="kw4">int</span> status <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Loads the execution context <span class="t-c"><span class="mw-geshi cpp source-cpp">env</span></span> saved by a previous call to <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span>. This function does not return. Control is transferred to the call site of the macro <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span> that set up <span class="t-c"><span class="mw-geshi cpp source-cpp">env</span></span>. That <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span> then returns the value, passed as the <span class="t-c"><span class="mw-geshi cpp source-cpp">status</span></span>.
+</p><p>If the function that called <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span> has exited, the behavior is undefined (in other words, only long jumps up the call stack are allowed).
+</p>
+<h3><span class="mw-headline" id="Extra_restrictions_in_C.2B.2B">Extra restrictions in C++</span></h3>
+<p>On top of C <a href="../../../c-reference/program/longjmp.html" title="c/program/longjmp"><tt>longjmp</tt></a>, C++ <code>std::longjmp</code> has more restricted behavior.
+</p><p>If replacing <code>std::longjmp</code> with <span class="mw-geshi cpp source-cpp"><span class="kw1">throw</span></span> and <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span> with <span class="mw-geshi cpp source-cpp"><span class="kw1">catch</span></span> would invoke a <a href="../../language/destructor.html#Trivial_destructor" title="cpp/language/destructor">non-trivial destructor</a> for any automatic object, the behavior of such <code>std::longjmp</code> is undefined.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<p>The behavior is undefined if <code>std::longjmp</code> is called in a <a href="../../language/coroutines.html" title="cpp/language/coroutines">coroutine</a> in a place where the <span class="mw-geshi cpp source-cpp">co_await</span> operator may be used.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> env
+</td>
+<td> -
+</td>
+<td> variable referring to the execution state of the program saved by <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span>
+</td></tr>
+<tr class="t-par">
+<td> status
+</td>
+<td> -
+</td>
+<td> the value to return from <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span>. If it is equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span></span> is used instead
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>std::longjmp</code> is the mechanism used in C to handle unexpected error conditions where the function cannot return meaningfully. C++ generally uses <a href="../../language/exceptions.html" title="cpp/language/exceptions">exception handling</a> for this purpose.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;csetjmp&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;format&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<a href="jmp_buf.html"><span class="kw993">std::<span class="me2">jmp_buf</span></span></a> solver_error_handler<span class="sy4">;</span>
+
+<a href="../../container/array.html"><span class="kw1275">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span>, <span class="nu0">2</span><span class="sy1">&gt;</span> solve_quadratic_equation<span class="br0">(</span><span class="kw4">double</span> a, <span class="kw4">double</span> b, <span class="kw4">double</span> c<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">double</span> discriminant <span class="sy1">=</span> b <span class="sy2">*</span> b <span class="sy2">-</span> <span class="nu16">4.0</span> <span class="sy2">*</span> a <span class="sy2">*</span> c<span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>discriminant <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        std<span class="sy4">::</span><span class="me2">longjmp</span><span class="br0">(</span>solver_error_handler, <span class="kw2">true</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Go to error handler</span>
+
+    <span class="kw4">const</span> <span class="kw4">double</span> delta <span class="sy1">=</span> <a href="../../numeric/math/sqrt.html"><span class="kw1336">std::<span class="me2">sqrt</span></span></a><span class="br0">(</span>discriminant<span class="br0">)</span> <span class="sy2">/</span> <span class="br0">(</span><span class="nu16">2.0</span> <span class="sy2">*</span> a<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">double</span> argmin <span class="sy1">=</span> <span class="sy2">-</span>b <span class="sy2">/</span> <span class="br0">(</span><span class="nu16">2.0</span> <span class="sy2">*</span> a<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> <span class="br0">{</span>argmin <span class="sy2">-</span> delta, argmin <span class="sy2">+</span> delta<span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> show_quadratic_equation_solution<span class="br0">(</span><span class="kw4">double</span> a, <span class="kw4">double</span> b, <span class="kw4">double</span> c<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../format/format.html"><span class="kw3164">std::<span class="me2">format</span></span></a><span class="br0">(</span><span class="st0">"Solving {}x² + {}x + {} = 0...<span class="es1">\n</span>"</span>, a, b, c<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> <span class="br0">[</span>x_0, x_1<span class="br0">]</span> <span class="sy1">=</span> solve_quadratic_equation<span class="br0">(</span>a, b, c<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../format/format.html"><span class="kw3164">std::<span class="me2">format</span></span></a><span class="br0">(</span><span class="st0">"x₁ = {}, x₂ = {}<span class="es1">\n</span><span class="es1">\n</span>"</span>, x_0, x_1<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="setjmp.html"><span class="kw992">setjmp</span></a><span class="br0">(</span>solver_error_handler<span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// Error handler for solver</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"No real solution<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="EXIT_status.html"><span class="kw977">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> <span class="br0">[</span>a, b, c<span class="br0">]</span> <span class="sy4">:</span> <span class="br0">{</span><a href="../../container/array.html"><span class="kw1275">std::<span class="me2">array</span></span></a><span class="br0">{</span><span class="nu0">1</span>, <span class="sy2">-</span><span class="nu0">3</span>, <span class="nu0">2</span><span class="br0">}</span>, <span class="br0">{</span><span class="nu0">2</span>, <span class="sy2">-</span><span class="nu0">3</span>, <span class="sy2">-</span><span class="nu0">2</span><span class="br0">}</span>, <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span><span class="br0">}</span><span class="br0">}</span><span class="br0">)</span>
+        show_quadratic_equation_solution<span class="br0">(</span>a, b, c<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> <a href="EXIT_status.html"><span class="kw976">EXIT_SUCCESS</span></a><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Solving 1x² + -3x + 2 = 0...
+x₁ = 1, x₂ = 2
+
+Solving 2x² + -3x + -2 = 0...
+x₁ = -0.5, x₂ = 2
+
+Solving 1x² + 2x + 3 = 0...
+No real solution</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 619</a>
+</td>
+<td>C++98
+</td>
+<td>the wording of the extra restrictions in C++ was vague
+</td>
+<td>improved the wording
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 894</a>
+</td>
+<td>C++98
+</td>
+<td>the behavior was undefined if replacing<br><code>std::longjmp</code> with <span class="mw-geshi cpp source-cpp"><span class="kw1">throw</span></span> and <span class="t-lc"><a href="setjmp.html" title="cpp/utility/program/setjmp">setjmp</a></span> with<br><span class="mw-geshi cpp source-cpp"><span class="kw1">catch</span></span> would destroy any automatic object
+</td>
+<td>the behavior is only undefined<br>if a non-trivial destructor for<br>any automatic object is invoked
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="setjmp.html" title="cpp/utility/program/setjmp"> <span class="t-lines"><span>setjmp</span></span></a></div></div>
+</td>
+<td>  saves the context <br> <span class="t-mark">(function macro)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/program/longjmp.html" title="c/program/longjmp">C documentation</a></span> for <span class="t-dsc-see-tt"><span>longjmp</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue619</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue894</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/program/longjmp&amp;oldid=148738</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ios&lt;CharT,Traits&gt;::rdbuf</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ios&lt;CharT,Traits&gt;::</span>rdbuf</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../basic_streambuf.html"><span class="kw1683">std::<span class="me2">basic_streambuf</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> rdbuf<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../basic_streambuf.html"><span class="kw1683">std::<span class="me2">basic_streambuf</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> rdbuf<span class="br0">(</span> <a href="../basic_streambuf.html"><span class="kw1683">std::<span class="me2">basic_streambuf</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> sb <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Manages the associated stream buffer.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Returns the associated stream buffer. If there is no associated stream buffer, returns a null pointer.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets the associated stream buffer to <span class="t-c"><span class="mw-geshi cpp source-cpp">sb</span></span>. The error state is cleared by calling <span class="t-lc"><a href="clear.html" title="cpp/io/basic ios/clear">clear()</a></span>. Returns the associated stream buffer before the operation. If there is no associated stream buffer, returns a null pointer.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> sb
+</td>
+<td> -
+</td>
+<td> Stream buffer to associate to.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The associated stream buffer, or a null pointer if there was no associated stream buffer.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>May throw implementation-defined exceptions.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_ostringstream.html"><span class="kw1753">std::<span class="me2">ostringstream</span></span></a> local<span class="sy4">;</span>
+    <span class="kw4">auto</span> cout_buff <span class="sy1">=</span> <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// save pointer to std::cout buffer</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">rdbuf</span><span class="br0">(</span>local.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// substitute internal std::cout buffer with</span>
+                                    <span class="co1">// buffer of 'local' object</span>
+
+    <span class="co1">// now std::cout work with 'local' buffer</span>
+    <span class="co1">// you don't see this message</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"some message"</span><span class="sy4">;</span>
+
+    <span class="co1">// go back to old buffer</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">rdbuf</span><span class="br0">(</span>cout_buff<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// you will see this message</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"back to default buffer<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <span class="co1">// print 'local' content</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"local content: "</span> <span class="sy1">&lt;&lt;</span> local.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">back to default buffer
+local content: some message</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="set_rdbuf.html" title="cpp/io/basic ios/set rdbuf"> <span class="t-lines"><span>set_rdbuf</span></span></a></div></div>
+</td>
+<td>  replaces the <code>rdbuf</code> without clearing its error state <br> <span class="t-mark">(protected member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ios/rdbuf&amp;oldid=180013</code></footer>
+</main>
+</body>
+</html>

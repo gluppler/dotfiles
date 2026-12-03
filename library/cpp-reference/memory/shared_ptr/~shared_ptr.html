@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::shared_ptr&lt;T&gt;::~shared_ptr</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::shared_ptr&lt;T&gt;::</span>~shared_ptr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">~shared_ptr<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> owns an object and it is the last <code>shared_ptr</code> owning it, the object is destroyed through the owned deleter.
+</p><p>After the destruction, the smart pointers that shared ownership with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, if any, will report a <span class="t-lc"><a href="use_count.html" title="cpp/memory/shared ptr/use count">use_count()</a></span> that is one less than its previous value.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Unlike <span class="t-lc"><a href="../unique_ptr.html" title="cpp/memory/unique ptr">std::unique_ptr</a></span>, the deleter of <span class="t-lc"><a href="../shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> is invoked even if the managed pointer is null.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw1">struct</span> S
+<span class="br0">{</span>
+    S<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"S::S()<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    ~S<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"S::~S()<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw1">struct</span> Deleter
+    <span class="br0">{</span>
+        <span class="kw4">void</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>S<span class="sy2">*</span> s<span class="br0">)</span> <span class="kw4">const</span>
+        <span class="br0">{</span>
+            <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"S::Deleter()<span class="es1">\n</span>"</span><span class="sy4">;</span>
+            delete s<span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> sp <span class="sy1">=</span> <a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span>S<span class="sy1">&gt;</span><span class="br0">{</span>new S, S<span class="sy4">::</span><span class="me2">Deleter</span><span class="br0">{</span><span class="br0">}</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> use_count <span class="sy1">=</span> <span class="br0">[</span><span class="sy3">&amp;</span>sp<span class="br0">]</span><span class="br0">(</span><span class="kw4">char</span> c<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c <span class="sy1">&lt;&lt;</span> <span class="st0">") use_count(): "</span> <span class="sy1">&lt;&lt;</span> sp.<span class="me1">use_count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    use_count<span class="br0">(</span><span class="st0">'A'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        <span class="kw4">auto</span> sp2 <span class="sy1">=</span> sp<span class="sy4">;</span>
+        use_count<span class="br0">(</span><span class="st0">'B'</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">{</span>
+            <span class="kw4">auto</span> sp3 <span class="sy1">=</span> sp<span class="sy4">;</span>
+            use_count<span class="br0">(</span><span class="st0">'C'</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        use_count<span class="br0">(</span><span class="st0">'D'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    use_count<span class="br0">(</span><span class="st0">'E'</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">//  sp.reset();</span>
+<span class="co1">//  use_count('F'); // would print "F) use_count(): 0"</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">S::S()
+A) use_count(): 1
+B) use_count(): 2
+C) use_count(): 3
+D) use_count(): 2
+E) use_count(): 1
+S::Deleter()
+S::~S()</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="../weak_ptr/~weak_ptr.html" title="cpp/memory/weak ptr/~weak ptr"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys a <code>weak_ptr</code> <br> <span class="t-mark">(public member function of <code>std::weak_ptr&lt;T&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/shared_ptr/%7Eshared_ptr&amp;oldid=160314</code></footer>
+</main>
+</body>
+</html>

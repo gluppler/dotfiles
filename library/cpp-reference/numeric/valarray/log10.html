@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::log10(std::valarray)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>log10<span style="font-size:0.7em; line-height:130%">(std::valarray)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/valarray.html" title="cpp/header/valarray">&lt;valarray&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+valarray<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> log10<span class="br0">(</span> <span class="kw4">const</span> valarray<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> va <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>For each element in <span class="t-c"><span class="mw-geshi cpp source-cpp">va</span></span> computes common (base 10) logarithm of the value of the element.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> va
+</td>
+<td> -
+</td>
+<td> value array to apply the operation to
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Value array containing common logarithms of the values in <span class="t-c"><span class="mw-geshi cpp source-cpp">va</span></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Unqualified function (<span class="t-c"><span class="mw-geshi cpp source-cpp">log10</span></span>) is used to perform the computation. If such function is not available, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../math/log10.html"><span class="kw1333">std::<span class="me2">log10</span></span></a></span></span> is used due to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</p><p>The function can be implemented with the return type different from <span class="t-lc"><a href="../valarray.html" title="cpp/numeric/valarray">std::valarray</a></span>. In this case, the replacement type has the following properties:
+</p>
+<dl><dd><ul><li> All <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span></span> member functions of <span class="t-lc"><a href="../valarray.html" title="cpp/numeric/valarray">std::valarray</a></span> are provided.
+</li><li> <span class="t-lc"><a href="../valarray.html" title="cpp/numeric/valarray">std::valarray</a></span>, <span class="t-lc"><a href="slice_array.html" title="cpp/numeric/valarray/slice array">std::slice_array</a></span>, <span class="t-lc"><a href="gslice_array.html" title="cpp/numeric/valarray/gslice array">std::gslice_array</a></span>, <span class="t-lc"><a href="mask_array.html" title="cpp/numeric/valarray/mask array">std::mask_array</a></span> and <span class="t-lc"><a href="indirect_array.html" title="cpp/numeric/valarray/indirect array">std::indirect_array</a></span> can be constructed from the replacement type.
+</li><li> For every function taking a <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span></span> <span class="t-rev-inl t-since-cxx11"><span>except <a href="begin2.html" title="cpp/numeric/valarray/begin2"><tt>begin()</tt></a> and <a href="end2.html" title="cpp/numeric/valarray/end2"><tt>end()</tt></a></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, identical functions taking the replacement types shall be added;
+</li><li> For every function taking two <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span></span> arguments, identical functions taking every combination of <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span></span> and replacement types shall be added.
+</li><li> The return type does not add more than two levels of template nesting over the most deeply-nested argument type.
+</li></ul>
+</dd></dl>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+valarray<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> log10<span class="br0">(</span><span class="kw4">const</span> valarray<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span> va<span class="br0">)</span>
+<span class="br0">{</span>
+    valarray<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> other <span class="sy1">=</span> va<span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span>T<span class="sy3">&amp;</span> i <span class="sy4">:</span> other<span class="br0">)</span>
+        i <span class="sy1">=</span> log10<span class="br0">(</span>i<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> other<span class="sy4">;</span> <span class="co1">// proxy object may be returned</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;valarray&gt;</span>
+
+<span class="kw4">void</span> show<span class="br0">(</span><span class="kw4">char</span> <span class="kw4">const</span><span class="sy2">*</span> title, <span class="kw4">const</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">float</span><span class="sy1">&gt;</span><span class="sy3">&amp;</span> va<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> title <span class="sy1">&lt;&lt;</span> <span class="st0">" : "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/left.html"><span class="kw1797">std::<span class="me2">right</span></span></a><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">float</span> x <span class="sy4">:</span> va<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">6</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> x<span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">float</span><span class="sy1">&gt;</span> n<span class="br0">{</span><span class="sy2">-</span><span class="nu0">2</span>.<span class="me1">f</span>, <span class="sy2">-</span><span class="nu0">1</span>.<span class="me1">f</span>, <span class="nu0">0</span>.<span class="me1">f</span>, <span class="nu0">1</span>.<span class="me1">f</span>, <span class="nu0">2</span>.<span class="me1">f</span>, <span class="nu0">3</span>.<span class="me1">f</span>, <a href="../math/INFINITY.html"><span class="kw1385">INFINITY</span></a><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">float</span><span class="sy1">&gt;</span> pow10<span class="br0">{</span><a href="../math/pow.html"><span class="kw1340">std::<span class="me2">pow</span></span></a><span class="br0">(</span><span class="nu0">10</span>.<span class="me1">f</span>, n<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <a href="../valarray.html"><span class="kw1481">std::<span class="me2">valarray</span></span></a><span class="sy1">&lt;</span><span class="kw4">float</span><span class="sy1">&gt;</span> log10_pow10<span class="br0">{</span><a href="../math/log10.html"><span class="kw1333">std::<span class="me2">log10</span></span></a><span class="br0">(</span>pow10<span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+
+    show<span class="br0">(</span><span class="st0">"n      "</span>, n<span class="br0">)</span><span class="sy4">;</span>
+    show<span class="br0">(</span><span class="st0">"10ⁿ    "</span>, pow10<span class="br0">)</span><span class="sy4">;</span>
+    show<span class="br0">(</span><span class="st0">"lg(10ⁿ)"</span>, log10_pow10<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">n       :     -2    -1     0     1     2     3   inf
+10ⁿ     :   0.01   0.1     1    10   100  1000   inf
+lg(10ⁿ) :     -2    -1     0     1     2     3   inf</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="log.html" title="cpp/numeric/valarray/log"> <span class="t-lines"><span>log<span class="t-dsc-small">(std::valarray)</span></span></span></a></div></div>
+</td>
+<td>  applies the function <span class="t-lc"><a href="../math/log.html" title="cpp/numeric/math/log">std::log</a></span> to each element of valarray <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../math/log10.html" title="cpp/numeric/math/log10"> <span class="t-lines"><span>log10</span><span>log10f</span><span>log10l</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  computes common (base <span class="texhtml" style="white-space: nowrap;">10</span>) logarithm (<span class="mjax" style="display:none">\({\small\log_{10}{x}}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">log<sub>10</sub>(x)</span>) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../complex/log10.html" title="cpp/numeric/complex/log10"> <span class="t-lines"><span>log10<span class="t-dsc-small">(std::complex)</span></span></span></a></div></div>
+</td>
+<td>  complex common logarithm with the branch cuts along the negative real axis <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/valarray/log10&amp;oldid=160810</code></footer>
+</main>
+</body>
+</html>

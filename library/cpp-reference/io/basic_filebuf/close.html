@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_filebuf&lt;CharT,Traits&gt;::close</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_filebuf&lt;CharT,Traits&gt;::</span>close</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><a href="../basic_filebuf.html"><span class="kw1684">std::<span class="me2">basic_filebuf</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> close<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If a put area exist (e.g. file was opened for writing), first calls <span class="t-c"><span class="mw-geshi cpp source-cpp">overflow<span class="br0">(</span>Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> to write all pending output to the file, including any unshift sequences.
+</p><p>If the most recently called function, out of <a href="underflow.html" title="cpp/io/basic filebuf/underflow"><code>underflow()</code></a>, <a href="overflow.html" title="cpp/io/basic filebuf/overflow"><code>overflow()</code></a>, <a href="seekpos.html" title="cpp/io/basic filebuf/seekpos"><code>seekpos()</code></a>, and <a href="seekoff.html" title="cpp/io/basic filebuf/seekoff"><code>seekoff()</code></a>, was <a href="overflow.html" title="cpp/io/basic filebuf/overflow"><code>overflow()</code></a>, then calls <a href="../../locale/codecvt/unshift.html" title="cpp/locale/codecvt/unshift"><tt>std::codecvt::unshift()</tt></a>, perhaps multiple times, to determine the unshift sequence according to the imbued locale, and writes that sequence to file with <span class="t-c"><span class="mw-geshi cpp source-cpp">overflow<span class="br0">(</span>Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>.
+</p><p>Then, closes the file as if by calling <span class="t-lc"><a href="../c/fclose.html" title="cpp/io/c/fclose">std::fclose()</a></span>, regardless of whether any of the preceding calls succeeded or failed.
+</p><p>If any of the function calls made, including the call to <span class="t-lc"><a href="../c/fclose.html" title="cpp/io/c/fclose">std::fclose()</a></span>, fails, returns a null pointer. If any of the function calls made throws an exception, the exception is caught and rethrown after closing the file. If the file is already closed, returns a null pointer right away.
+</p><p>In any case, updates the private member variable that is accessed by <span class="t-lc"><a href="is_open.html" title="cpp/io/basic filebuf/is open">is_open()</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">this</span></span> on success, a null pointer on failure.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>close()</code> is typically called through the destructor of <span class="t-lc"><a href="../basic_filebuf.html" title="cpp/io/basic filebuf">std::basic_filebuf</a></span> (which, in turn, is typically called by the destructor of <span class="t-lc"><a href="../basic_fstream.html" title="cpp/io/basic fstream">std::basic_fstream</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 443</a>
+</td>
+<td>C++98
+</td>
+<td>the file was written using <span class="t-c"><span class="mw-geshi cpp source-cpp">overflow<span class="br0">(</span><a href="../c.html"><span class="kw1899">EOF</span></a><span class="br0">)</span></span></span>
+</td>
+<td>changed to <span class="t-c"><span class="mw-geshi cpp source-cpp">overflow<span class="br0">(</span>Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 622</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear how to handle the<br>exception thrown during closing
+</td>
+<td>it is rethrown after closing the file
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_open.html" title="cpp/io/basic filebuf/is open"> <span class="t-lines"><span>is_open</span></span></a></div></div>
+</td>
+<td>  checks if the associated file is open <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="~basic_filebuf.html" title="cpp/io/basic filebuf/~basic filebuf"> <span class="t-lines"><span>(destructor)</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  destructs a <code>basic_filebuf</code> object and closes the file if it is open <br> <span class="t-mark">(virtual public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue443</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue622</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_filebuf/close&amp;oldid=148743</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>assert</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>assert</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../error.html" title="c/error"><tt>&lt;assert.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-c23">
+<td><div><span class="mw-geshi c source-c"><span class="co2">#ifdef NDEBUG</span><br>
+<p><span class="co2">#define assert(condition) ((void)0)</span><br>
+<span class="co2">#else</span><br>
+<span class="co2">#define assert(condition) /*implementation defined*/</span><br>
+</p>
+<span class="co2">#endif</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-c23">(until C23)</span></td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#ifdef NDEBUG</span><br>
+<p><span class="co2">#define assert(...) ((void)0)</span><br>
+<span class="co2">#else</span><br>
+<span class="co2">#define assert(...) /*implementation defined*/</span><br>
+</p>
+<span class="co2">#endif</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The definition of the macro <code>assert</code> depends on another macro, <span class="t-c"><span class="mw-geshi c source-c">NDEBUG</span></span>, which is not defined by the standard library.
+</p><p>If <span class="t-c"><span class="mw-geshi c source-c">NDEBUG</span></span> is defined as a macro name at the point in the source code where <a href="../error.html" title="c/error"><tt>&lt;assert.h&gt;</tt></a> is included, then <code>assert</code> does nothing.
+</p><p>If <span class="t-c"><span class="mw-geshi c source-c">NDEBUG</span></span> is not defined, then <code>assert</code> checks if <span class="t-rev-inl t-until-c23"><span>its argument</span><span><span class="t-mark-rev t-until-c23">(until C23)</span></span></span><span class="t-rev-inl t-since-c23"><span>the expression synthesized from <span class="t-c"><span class="mw-geshi c source-c">__VA_ARGS__</span></span></span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span> (which must have scalar type, otherwise, the behavior is undefined) compares equal to zero. If it does, <code>assert</code> outputs implementation-specific diagnostic information on the standard error output and calls <span class="mw-geshi c source-c"><a href="../program/abort.html"><span class="kw486">abort</span></a><span class="br0">(</span><span class="br0">)</span></span>. The diagnostic information is required to include the text of <code>expression</code>, as well as the values of <span class="t-rev-inl t-since-c99"><span> the <a href="../language/function_definition.html" title="c/language/function definition">predefined variable</a> <span class="t-c"><span class="mw-geshi c source-c">__func__</span></span> and of</span><span><span class="t-mark-rev t-since-c99">(since C99)</span></span></span> the <a href="../preprocessor/replace.html" title="c/preprocessor/replace">predefined macros</a> <span class="t-c"><span class="mw-geshi c source-c">__FILE__</span></span> and <span class="t-c"><span class="mw-geshi c source-c">__LINE__</span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> condition
+</td>
+<td> -
+</td>
+<td> expression of scalar type
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>There is no standardized interface to add an additional message to <code>assert</code> errors. A portable way to include one is to use a <a href="../language/operator_other.html#Comma_operator" title="c/language/operator other">comma operator</a>, or use <span class="mw-geshi c source-c"><span class="sy3">&amp;&amp;</span></span> with a string literal:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1">assert<span class="br0">(</span><span class="br0">(</span><span class="st0">"There are five lights"</span>, <span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">5</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+assert<span class="br0">(</span><span class="nu0">2</span> <span class="sy2">+</span> <span class="nu0">2</span> <span class="sy1">==</span> <span class="nu0">5</span> <span class="sy3">&amp;&amp;</span> <span class="st0">"There are five lights"</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<p>The implementation of <code>assert</code> in <a rel="nofollow" class="external text" href="#source-1">Microsoft CRT</a> does not conform to C99 and later revisions, because its underlying function (<code>_wassert</code>) takes neither <span class="t-c"><span class="mw-geshi c source-c">__func__</span></span> nor an equivalent replacement.
+</p><p>Even though the change of <code>assert</code> in C23 (<a rel="nofollow" class="external text" href="#source-2">N2829</a>) is not a formal defect report, the C committee <a rel="nofollow" class="external text" href="#source-3">recommends</a> implementations to backport the change to old modes.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co1">// uncomment to disable assert()</span>
+<span class="co1">// #define NDEBUG</span>
+<span class="co2">#include &lt;assert.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+
+<span class="co2">#define TEST(...) __VA_ARGS__</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">double</span> x <span class="sy1">=</span> <span class="sy2">-</span><span class="nu16">1.0</span><span class="sy4">;</span>
+    assert<span class="br0">(</span>x <span class="sy1">&gt;=</span> <span class="nu16">0.0</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"sqrt(x) = %f<span class="es1">\n</span>"</span>, <a href="../numeric/math/sqrt.html"><span class="kw664">sqrt</span></a><span class="br0">(</span>x<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    assert<span class="br0">(</span>TEST<span class="br0">(</span>x <span class="sy1">&gt;=</span> <span class="nu16">0.0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">--- Output with NDEBUG not defined: ---
+a.out: main.cpp:10: main: Assertion `x &gt;= 0.0' failed.
+
+--- Output with NDEBUG defined: ---
+sqrt(x) = -nan</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.2.2.1 The assert macro (p: 196)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.2.1.1 The assert macro (p: 135)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.2.1.1 The assert macro (p: 186-187)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.2.1.1 The assert macro (p: 169)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.2.1.1 The assert macro
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../program/abort.html" title="c/program/abort"> <span class="t-lines"><span>abort</span></span></a></div></div>
+</td>
+<td>   causes abnormal program termination (without cleaning up) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/error/assert.html" title="cpp/error/assert">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>assert</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/assert-macro-assert-wassert</code></li><li id="source-2"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2829.htm</code></li><li id="source-3"><code>https://www.open-std.org/jtc1/sc22/wg14/www/previous.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/error/assert&amp;oldid=173989</code></footer>
+</main>
+</body>
+</html>

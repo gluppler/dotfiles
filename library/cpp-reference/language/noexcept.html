@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>noexcept operator (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>noexcept</code> operator <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>The <span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span> operator performs a compile-time check that returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if an expression is declared to not throw any exceptions.
+</p><p>It can be used within a function template's <a href="noexcept_spec.html" title="cpp/language/noexcept spec"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span> specifier</a> to declare that the function will throw exceptions for some types but not others.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>noexcept(</b></code> <span class="t-spar">expression</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<p>Returns a <a href="value_category.html#prvalue" title="cpp/language/value category">prvalue</a> of type <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>. The result is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if <span class="t-rev-inl t-until-cxx17"><span>the set of <a href="except_spec.html" title="cpp/language/except spec">potential exceptions</a> of the <span class="t-spar">expression</span> is empty</span><span><span class="t-mark-rev t-until-cxx17">(until C++17)</span></span></span><span class="t-rev-inl t-since-cxx17"><span><span class="t-spar">expression</span> is specified to be <a href="noexcept_spec.html" title="cpp/language/noexcept spec">non-throwing</a></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p><p><span class="t-spar">expression</span> is an <a href="expressions.html#Potentially-evaluated_expressions" title="cpp/language/expressions">unevaluated operand</a>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<p>If <span class="t-spar">expression</span> is a prvalue, <a href="implicit_cast.html#Temporary_materialization" title="cpp/language/implicit conversion">temporary materialization</a> is applied.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Even if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span>expr<span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, an evaluation of <span class="t-c"><span class="mw-geshi cpp source-cpp">expr</span></span> may still throw as the result of encountering undefined behavior.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<p>If <span class="t-spar">expression</span> is of a class type or (possibly multidimensional) array thereof, temporary materialization requires the destructor be non-deleted and accessible.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/noexcept.html" title="cpp/keyword/noexcept"><tt>noexcept</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">void</span> may_throw<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="kw4">void</span> no_throw<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+<span class="kw4">auto</span> lmay_throw <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="kw4">auto</span> lno_throw <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">class</span> T
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    ~T<span class="br0">(</span><span class="br0">)</span><span class="br0">{</span><span class="br0">}</span> <span class="co1">// dtor prevents move ctor</span>
+           <span class="co1">// copy ctor is noexcept</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">class</span> U
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    ~U<span class="br0">(</span><span class="br0">)</span><span class="br0">{</span><span class="br0">}</span> <span class="co1">// dtor prevents move ctor</span>
+           <span class="co1">// copy ctor is noexcept(false)</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">class</span> V
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <a href="../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    T t<span class="sy4">;</span>
+    U u<span class="sy4">;</span>
+    V v<span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a> <span class="sy1">&lt;&lt;</span>
+        <span class="st0">"may_throw() is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>may_throw<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"no_throw() is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>no_throw<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"lmay_throw() is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>lmay_throw<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"lno_throw() is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>lno_throw<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"~T() is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>.~T<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="co1">// note: the following tests also require that ~T() is noexcept because</span>
+        <span class="co1">// the expression within noexcept constructs and destroys a temporary</span>
+        <span class="st0">"T(rvalue T) is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>T<span class="br0">(</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"T(lvalue T) is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>T<span class="br0">(</span>t<span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"U(rvalue U) is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>U<span class="br0">(</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"U(lvalue U) is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>U<span class="br0">(</span>u<span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"V(rvalue V) is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>V<span class="br0">(</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>V<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span>
+        <span class="st0">"V(lvalue V) is noexcept("</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">noexcept</span><span class="br0">(</span>V<span class="br0">(</span>v<span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">may_throw() is noexcept(false)
+no_throw() is noexcept(true)
+lmay_throw() is noexcept(false)
+lno_throw() is noexcept(true)
+~T() is noexcept(true)
+T(rvalue T) is noexcept(true)
+T(lvalue T) is noexcept(true)
+U(rvalue U) is noexcept(false)
+U(lvalue U) is noexcept(false)
+V(rvalue V) is noexcept(true)
+V(lvalue V) is noexcept(false)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 2722</a>
+</td>
+<td>C++17
+</td>
+<td>it was unclear whether temporary materialization<br>is applied if <span class="t-spar">expression</span> is a prvalue
+</td>
+<td>it is applied<br>in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 2792</a>
+</td>
+<td>C++11
+</td>
+<td>the <span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span></span> operator was required to determine whether exceptions<br>may be thrown in the case of encountering undefined behavior
+</td>
+<td>not required
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <a href="noexcept_spec.html" title="cpp/language/noexcept spec"> <code>noexcept</code> specifier</a><span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td>  specifies whether a function could throw exceptions</td></tr>
+
+<tr class="t-dsc">
+<td>  <a href="except_spec.html" title="cpp/language/except spec"> Dynamic exception specification</a><span class="t-mark-rev t-until-cxx17">(until C++17)</span>
+</td>
+<td>  specifies what exceptions are thrown by a function <span class="t-mark-rev t-deprecated-cxx11">(deprecated in C++11)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/2722.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/2792.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/noexcept&amp;oldid=174682</code></footer>
+</main>
+</body>
+</html>

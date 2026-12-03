@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::thread::~thread</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::thread::</span>~thread</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp">~thread<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Destroys the thread object.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> has an associated thread (<span class="t-c"><span class="mw-geshi cpp source-cpp">joinable<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span></span></span>), <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../error/terminate.html"><span class="kw787">std::<span class="me2">terminate</span></span></a><span class="br0">(</span><span class="br0">)</span></span></span> is called.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A thread object does not have an associated thread (and is safe to destroy) after
+</p>
+<ul><li> it was default-constructed.
+</li><li> it was moved from.
+</li><li> <span class="t-lc"><a href="join.html" title="cpp/thread/thread/join">join()</a></span> has been called.
+</li><li> <span class="t-lc"><a href="detach.html" title="cpp/thread/thread/detach">detach()</a></span> has been called.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;thread&gt;</span>
+<span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono_literals</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> bleah <span class="sy1">=</span> <a href="../thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a><span class="br0">{</span><span class="br0">[</span><span class="br0">]</span><span class="br0">{</span> <a href="../sleep_for.html"><span class="kw2170">std::<span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sleep_for</span></span></a><span class="br0">(</span>13ms<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="br0">}</span>   <span class="co1">// ~thread calls std::terminate()</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">terminate called without an active exception</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="../jthread/~jthread.html" title="cpp/thread/jthread/~jthread"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  if the thread is joinable, then a stop is requested and the thread joins <br> <span class="t-mark">(public member function of <code>std::jthread</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/thread/%7Ethread&amp;oldid=161283</code></footer>
+</main>
+</body>
+</html>

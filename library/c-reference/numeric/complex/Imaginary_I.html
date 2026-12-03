@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>_Imaginary_I</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>_Imaginary_I</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../complex.html" title="c/numeric/complex"><tt>&lt;complex.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="co2">#define _Imaginary_I /* unspecified */</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>_Imaginary_I</code> macro expands to a value of type <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">const</span> <span class="kw4">float</span> _Imaginary</span></span> with the value of the imaginary unit.
+</p><p>As with any pure imaginary number support in C, this macro is only defined if the imaginary numbers are supported.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-c99 t-until-c11"><td>
+<p>A compiler that defines <span class="t-c"><span class="mw-geshi c source-c">__STDC_IEC_559_COMPLEX__</span></span> is not required to support imaginary numbers. POSIX recommends checking if the macro <code>_Imaginary_I</code> is defined to identify imaginary number support.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-c99">(since C99)</span><br><span class="t-mark-rev t-until-c11">(until C11)</span></td></tr>
+<tr class="t-rev t-since-c11"><td>
+<p>Imaginary numbers are supported if <span class="t-c"><span class="mw-geshi c source-c">__STDC_IEC_559_COMPLEX__</span></span> is defined.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-c11">(since C11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This macro allows for the precise way to assemble a complex number from its real and imaginary components, e.g. with <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><span class="kw4">double</span> <a href="complex.html"><span class="kw743">complex</span></a><span class="br0">)</span><span class="br0">(</span><span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>x <span class="sy2">+</span> _Imaginary_I <span class="sy2">*</span> <span class="br0">(</span><span class="kw4">double</span><span class="br0">)</span>y<span class="br0">)</span></span></span>. This pattern was standardized in C11 as the macro <span class="t-c"><span class="mw-geshi c source-c"><a href="CMPLX.html"><span class="kw747">CMPLX</span></a></span></span>. Note that if <span class="t-c"><span class="mw-geshi c source-c"><a href="Complex_I.html"><span class="kw744">_Complex_I</span></a></span></span> is used instead, this expression is allowed to convert negative zero to positive zero in the imaginary position.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;complex.h&gt;</span>
+<span class="co2">#include &lt;math.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">double</span> <a href="complex.html"><span class="kw743">complex</span></a> z1 <span class="sy1">=</span> <span class="nu16">0.0</span> <span class="sy2">+</span> INFINITY <span class="sy2">*</span> _Imaginary_I<span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"z1 = %.1f%+.1fi<span class="es1">\n</span>"</span>, <a href="creal.html"><span class="kw753">creal</span></a><span class="br0">(</span>z1<span class="br0">)</span>, <a href="cimag.html"><span class="kw750">cimag</span></a><span class="br0">(</span>z1<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">double</span> <a href="complex.html"><span class="kw743">complex</span></a> z2 <span class="sy1">=</span> <span class="nu16">0.0</span> <span class="sy2">+</span> INFINITY <span class="sy2">*</span> <a href="Complex_I.html"><span class="kw744">_Complex_I</span></a><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"z2 = %.1f%+.1fi<span class="es1">\n</span>"</span>, <a href="creal.html"><span class="kw753">creal</span></a><span class="br0">(</span>z2<span class="br0">)</span>, <a href="cimag.html"><span class="kw750">cimag</span></a><span class="br0">(</span>z2<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">z1 = 0.0+Infi
+z2 = NaN+Infi</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.3.1/5 _Imaginary_I (p: 188)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> G.6/1 _Imaginary_I (p: 537)
+</li></ul>
+</dd></dl>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.3.1/3 _Imaginary_I (p: 170)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> G.6/1 _Imaginary_I (p: 472)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="Complex_I.html" title="c/numeric/complex/Complex I"> <span class="t-lines"><span>_Complex_I</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   the complex unit constant i <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="I.html" title="c/numeric/complex/I"> <span class="t-lines"><span>I</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   the complex or imaginary unit constant i <br> <span class="t-mark">(macro constant)</span> </td></tr>
+</table></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/complex/Imaginary_I&amp;oldid=109400</code></footer>
+</main>
+</body>
+</html>

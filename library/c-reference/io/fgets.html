@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>fgets</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>fgets</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../io.html" title="c/io"><tt>&lt;stdio.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">char</span><span class="sy2">*</span> fgets<span class="br0">(</span> <span class="kw4">char</span><span class="sy2">*</span>          str, <span class="kw4">int</span> count, <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span>          stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-c99">(until C99)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">char</span><span class="sy2">*</span> fgets<span class="br0">(</span> <span class="kw4">char</span><span class="sy2">*</span> <span class="kw4">restrict</span> str, <span class="kw4">int</span> count, <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> <span class="kw4">restrict</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reads at most <span class="t-c"><span class="mw-geshi c source-c">count <span class="sy2">-</span> <span class="nu0">1</span></span></span> characters from the given file stream and stores them in the character array pointed to by <span class="t-c"><span class="mw-geshi c source-c">str</span></span>. Parsing stops if a newline character is found (in which case <span class="t-c"><span class="mw-geshi c source-c">str</span></span> will contain that newline character) or if end-of-file occurs. If bytes are read and no errors occur, writes a null character at the position immediately after the last character written to <span class="t-c"><span class="mw-geshi c source-c">str</span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> pointer to an element of a char array
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> maximum number of characters to write (typically the length of <span class="t-c"><span class="mw-geshi c source-c">str</span></span>)
+</td></tr>
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> file stream to read the data from
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi c source-c">str</span></span> on success, null pointer on failure.
+</p><p>If the end-of-file condition is encountered, sets the <i>eof</i> indicator on <span class="t-c"><span class="mw-geshi c source-c">stream</span></span> (see <span class="t-lc"><a href="feof.html" title="c/io/feof">feof()</a></span>). This is only a failure if it causes no bytes to be read, in which case a null pointer is returned and the contents of the array pointed to by <span class="t-c"><span class="mw-geshi c source-c">str</span></span> are not altered (i.e. the first byte is not overwritten with a null character).
+</p><p>If the failure has been caused by some other error, sets the <i>error</i> indicator (see <span class="t-lc"><a href="ferror.html" title="c/io/ferror">ferror()</a></span>) on <span class="t-c"><span class="mw-geshi c source-c">stream</span></span>. The contents of the array pointed to by <span class="t-c"><span class="mw-geshi c source-c">str</span></span> are indeterminate (it may not even be null-terminated).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a rel="nofollow" class="external text" href="#source-1">POSIX additionally requires</a> that <span class="t-c"><span class="mw-geshi c source-c">fgets</span></span> sets <span class="t-lc"><a href="../error/errno.html" title="c/error/errno">errno</a></span> if a read error occurs.
+</p><p>Although the standard specification is <a rel="nofollow" class="external text" href="#source-2">unclear</a> in the cases where <span class="t-c"><span class="mw-geshi c source-c">count <span class="sy1">&lt;=</span> <span class="nu0">1</span></span></span>, common implementations do
+</p>
+<ul><li> if <span class="t-c"><span class="mw-geshi c source-c">count <span class="sy1">&lt;</span> <span class="nu0">1</span></span></span>, do nothing, report error,
+</li><li> if <span class="t-c"><span class="mw-geshi c source-c">count <span class="sy1">==</span> <span class="nu0">1</span></span></span>,
+</li></ul>
+<dl><dd><ul><li> some implementations do nothing, report error,
+</li><li> others read nothing, store zero in <span class="t-c"><span class="mw-geshi c source-c">str<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span></span></span>, report success.
+</li></ul>
+</dd></dl>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="FILE.html"><span class="kw883">FILE</span></a><span class="sy2">*</span> tmpf <span class="sy1">=</span> <a href="tmpfile.html"><span class="kw881">tmpfile</span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw831">fputs</span></a><span class="br0">(</span><span class="st0">"Alan Turing<span class="es1">\n</span>"</span>, tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw831">fputs</span></a><span class="br0">(</span><span class="st0">"John von Neumann<span class="es1">\n</span>"</span>, tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw831">fputs</span></a><span class="br0">(</span><span class="st0">"Alonzo Church<span class="es1">\n</span>"</span>, tmpf<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="rewind.html"><span class="kw874">rewind</span></a><span class="br0">(</span>tmpf<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">char</span> buf<span class="br0">[</span><span class="nu0">8</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span>fgets<span class="br0">(</span>buf, <span class="kw4">sizeof</span> buf, tmpf<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <a href="../types/NULL.html"><span class="kw103">NULL</span></a><span class="br0">)</span>
+          <a href="fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>%s<span class="es1">\"</span><span class="es1">\n</span>"</span>, buf<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><a href="feof.html"><span class="kw876">feof</span></a><span class="br0">(</span>tmpf<span class="br0">)</span><span class="br0">)</span>
+       <a href="puts.html"><span class="kw835">puts</span></a><span class="br0">(</span><span class="st0">"End of file reached"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">"Alan Tu"
+"ring
+"
+"John vo"
+"n Neuma"
+"nn
+"
+"Alonzo "
+"Church
+"
+End of file reached</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.21.7.2 The fgets function (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.21.7.2 The fgets function (p: 241)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.21.7.2 The fgets function (p: 331)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.19.7.2 The fgets function (p: 296)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.9.7.2 The fgets function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fscanf.html" title="c/io/fscanf"> <span class="t-lines"><span>scanf</span><span>fscanf</span><span>sscanf</span><span>scanf_s</span><span>fscanf_s</span><span>sscanf_s</span></span></a></div><div><span class="t-lines"><span></span><span></span><span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   reads formatted input from <span class="t-lc"><a href="std_streams.html" title="c/io/std streams">stdin</a></span>, a file stream or a buffer <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="gets.html" title="c/io/gets"> <span class="t-lines"><span>gets</span><span>gets_s</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-c11">(removed in C11)</span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   reads a character string from <span class="t-lc"><a href="std_streams.html" title="c/io/std streams">stdin</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fputs.html" title="c/io/fputs"> <span class="t-lines"><span>fputs</span></span></a></div></div>
+</td>
+<td>   writes a character string to a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../experimental/dynamic/getline.html" title="c/experimental/dynamic/getline"> <span class="t-lines"><span>getline</span><span>getwline</span><span>getdelim</span><span>getwdelim</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-dynamic-tr t-mark-ts">(dynamic memory TR)</span></span></span></div></div>
+</td>
+<td>   read from a stream into an automatically resized buffer until delimiter/end of line <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/io/c/fgets.html" title="cpp/io/c/fgets">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>fgets</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/fgets.html</code></li><li id="source-2"><code>https://stackoverflow.com/questions/23388620</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/io/fgets&amp;oldid=172125</code></footer>
+</main>
+</body>
+</html>

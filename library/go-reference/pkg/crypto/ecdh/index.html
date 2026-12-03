@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/ecdh</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/ecdh</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Curve">Curve</a></li><li><a href="#P256">P256</a></li><li><a href="#P384">P384</a></li><li><a href="#P521">P521</a></li><li><a href="#X25519">X25519</a></li><li><a href="#KeyExchanger">KeyExchanger</a></li><li><a href="#PrivateKey">PrivateKey</a></li><li><a href="#PrivateKey.Bytes">PrivateKey.Bytes</a></li><li><a href="#PrivateKey.Curve">PrivateKey.Curve</a></li><li><a href="#PrivateKey.ECDH">PrivateKey.ECDH</a></li><li><a href="#PrivateKey.Equal">PrivateKey.Equal</a></li><li><a href="#PrivateKey.Public">PrivateKey.Public</a></li><li><a href="#PrivateKey.PublicKey">PrivateKey.PublicKey</a></li><li><a href="#PublicKey">PublicKey</a></li><li><a href="#PublicKey.Bytes">PublicKey.Bytes</a></li><li><a href="#PublicKey.Curve">PublicKey.Curve</a></li><li><a href="#PublicKey.Equal">PublicKey.Equal</a></li></ul></details><pre>package ecdh // import &quot;crypto/ecdh&quot;
+
+Package ecdh implements Elliptic Curve Diffie-Hellman over NIST curves and
+Curve25519.
+
+TYPES
+
+<span id="Curve">type Curve interface {</span>
+	// GenerateKey generates a random PrivateKey.
+	//
+	// Since Go 1.26, a secure source of random bytes is always used, and rand
+	// is ignored unless GODEBUG=cryptocustomrand=1 is set. This setting will be
+	// removed in a future Go release. Instead, use [testing/cryptotest.SetGlobalRandom].
+	GenerateKey(rand io.Reader) (*PrivateKey, error)
+
+	// NewPrivateKey checks that key is valid and returns a PrivateKey.
+	//
+	// For NIST curves, this follows SEC 1, Version 2.0, Section 2.3.6, which
+	// amounts to decoding the bytes as a fixed length big endian integer and
+	// checking that the result is lower than the order of the curve. The zero
+	// private key is also rejected, as the encoding of the corresponding public
+	// key would be irregular.
+	//
+	// For X25519, this only checks the scalar length.
+	NewPrivateKey(key []byte) (*PrivateKey, error)
+
+	// NewPublicKey checks that key is valid and returns a PublicKey.
+	//
+	// For NIST curves, this decodes an uncompressed point according to SEC 1,
+	// Version 2.0, Section 2.3.4. Compressed encodings and the point at
+	// infinity are rejected.
+	//
+	// For X25519, this only checks the u-coordinate length. Adversarially
+	// selected public keys can cause ECDH to return an error.
+	NewPublicKey(key []byte) (*PublicKey, error)
+
+	// Has unexported methods.
+}
+
+<span id="P256">func P256() Curve</span>
+    P256 returns a Curve which implements NIST P-256 (FIPS 186-3, section
+    D.2.3), also known as secp256r1 or prime256v1.
+
+    Multiple invocations of this function will return the same value, which can
+    be used for equality checks and switch statements.
+
+<span id="P384">func P384() Curve</span>
+    P384 returns a Curve which implements NIST P-384 (FIPS 186-3, section
+    D.2.4), also known as secp384r1.
+
+    Multiple invocations of this function will return the same value, which can
+    be used for equality checks and switch statements.
+
+<span id="P521">func P521() Curve</span>
+    P521 returns a Curve which implements NIST P-521 (FIPS 186-3, section
+    D.2.5), also known as secp521r1.
+
+    Multiple invocations of this function will return the same value, which can
+    be used for equality checks and switch statements.
+
+<span id="X25519">func X25519() Curve</span>
+    X25519 returns a Curve which implements the X25519 function over Curve25519
+    (RFC 7748, Section 5).
+
+    Multiple invocations of this function will return the same value, so it can
+    be used for equality checks and switch statements.
+
+<span id="KeyExchanger">type KeyExchanger interface {</span>
+	PublicKey() *PublicKey
+	Curve() Curve
+	ECDH(*PublicKey) ([]byte, error)
+}
+    KeyExchanger is an interface for an opaque private key that can be used for
+    key exchange operations. For example, an ECDH key kept in a hardware module.
+
+    It is implemented by PrivateKey.
+
+<span id="PrivateKey">type PrivateKey struct {</span>
+	// Has unexported fields.
+}
+    PrivateKey is an ECDH private key, usually kept secret.
+
+    These keys can be parsed with crypto/x509.ParsePKCS8PrivateKey and encoded
+    with crypto/x509.MarshalPKCS8PrivateKey. For NIST curves, they then need to
+    be converted with crypto/ecdsa.PrivateKey.ECDH after parsing.
+
+<span id="PrivateKey.Bytes">func (k *PrivateKey) Bytes() []byte</span>
+    Bytes returns a copy of the encoding of the private key.
+
+<span id="PrivateKey.Curve">func (k *PrivateKey) Curve() Curve</span>
+
+<span id="PrivateKey.ECDH">func (k *PrivateKey) ECDH(remote *PublicKey) ([]byte, error)</span>
+    ECDH performs an ECDH exchange and returns the shared secret. The PrivateKey
+    and PublicKey must use the same curve.
+
+    For NIST curves, this performs ECDH as specified in SEC 1, Version 2.0,
+    Section 3.3.1, and returns the x-coordinate encoded according to SEC 1,
+    Version 2.0, Section 2.3.5. The result is never the point at infinity.
+    This is also known as the Shared Secret Computation of the Ephemeral Unified
+    Model scheme specified in NIST SP 800-56A Rev. 3, Section 6.1.2.2.
+
+    For X25519, this performs ECDH as specified in RFC 7748, Section 6.1.
+    If the result is the all-zero value, ECDH returns an error.
+
+<span id="PrivateKey.Equal">func (k *PrivateKey) Equal(x crypto.PrivateKey) bool</span>
+    Equal returns whether x represents the same private key as k.
+
+    Note that there can be equivalent private keys with different encodings
+    which would return false from this check but behave the same way as inputs
+    to [ECDH].
+
+    This check is performed in constant time as long as the key types and their
+    curve match.
+
+<span id="PrivateKey.Public">func (k *PrivateKey) Public() crypto.PublicKey</span>
+    Public implements the implicit interface of all standard library private
+    keys. See the docs of crypto.PrivateKey.
+
+<span id="PrivateKey.PublicKey">func (k *PrivateKey) PublicKey() *PublicKey</span>
+
+<span id="PublicKey">type PublicKey struct {</span>
+	// Has unexported fields.
+}
+    PublicKey is an ECDH public key, usually a peer&#x27;s ECDH share sent over the
+    wire.
+
+    These keys can be parsed with crypto/x509.ParsePKIXPublicKey and encoded
+    with crypto/x509.MarshalPKIXPublicKey. For NIST curves, they then need to be
+    converted with crypto/ecdsa.PublicKey.ECDH after parsing.
+
+<span id="PublicKey.Bytes">func (k *PublicKey) Bytes() []byte</span>
+    Bytes returns a copy of the encoding of the public key.
+
+<span id="PublicKey.Curve">func (k *PublicKey) Curve() Curve</span>
+
+<span id="PublicKey.Equal">func (k *PublicKey) Equal(x crypto.PublicKey) bool</span>
+    Equal returns whether x represents the same public key as k.
+
+    Note that there can be equivalent public keys with different encodings which
+    would return false from this check but behave the same way as inputs to
+    ECDH.
+
+    This check is performed in constant time as long as the key types and their
+    curve match.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

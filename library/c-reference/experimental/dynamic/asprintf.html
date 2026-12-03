@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>asprintf, aswprintf, vasprintf, vaswprintf</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>asprintf, aswprintf, vasprintf, vaswprintf</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../io.html" title="c/io"><tt>&lt;stdio.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> asprintf<span class="br0">(</span> <span class="kw4">char</span> <span class="sy2">**</span><span class="kw4">restrict</span> strp, <span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span><span class="kw4">restrict</span> fmt, ... <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-dynamic-tr t-mark-ts">(dynamic memory TR)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> aswprintf<span class="br0">(</span> <span class="kw4">wchar_t</span> <span class="sy2">**</span><span class="kw4">restrict</span> strp, <span class="kw4">const</span> <span class="kw4">wchar_t</span> <span class="sy2">*</span><span class="kw4">restrict</span> fmt, ... <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-dynamic-tr t-mark-ts">(dynamic memory TR)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> vasprintf<span class="br0">(</span> <span class="kw4">char</span> <span class="sy2">**</span><span class="kw4">restrict</span> strp, <span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span><span class="kw4">restrict</span> fmt,<br>
+               va_list arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-dynamic-tr t-mark-ts">(dynamic memory TR)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> vaswprintf<span class="br0">(</span> <span class="kw4">wchar_t</span> <span class="sy2">**</span><span class="kw4">restrict</span> strp, <span class="kw4">const</span> <span class="kw4">wchar_t</span> <span class="sy2">*</span><span class="kw4">restrict</span> fmt,<br>
+                va_list arg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-dynamic-tr t-mark-ts">(dynamic memory TR)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Analog of <span class="t-lc"><a href="../../io/fprintf.html" title="c/io/fprintf">sprintf</a></span>, except that it allocates a storage large enough to hold the output including the terminating null character, as if by a call to <span class="t-lc"><a href="../../memory/malloc.html" title="c/memory/malloc">malloc</a></span>, and returns a pointer to that storage via the first argument. This pointer should be passed to <span class="t-lc"><a href="../../memory/free.html" title="c/memory/free">free</a></span> to release the allocated storage when it is no longer needed.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, except that it works with wide characters <span class="t-lc">wchar_t</span> (by analogy with <span class="t-lc"><a href="../../io/fwprintf.html" title="c/io/fwprintf">swprintf</a></span>). </div>
+<div class="t-li1"><span class="t-li">3)</span> Same as <span class="t-v">(1)</span>, with the variable argument list replaced by <code>arg</code>, which shall be initialized by the <span class="t-lc">va_start</span> macro (and possibly subsequent <span class="t-lc">va_arg</span> calls).</div>
+<div class="t-li1"><span class="t-li">4)</span> Same as <span class="t-v">(3)</span>, except that it works with wide characters <span class="t-lc">wchar_t</span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  strp
+</td>
+<td> -
+</td>
+<td>  A pointer to a <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">char</span><span class="sy2">*</span></span></span> or <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">wchar_t</span><span class="sy2">*</span></span></span> which will contain the formatted output
+</td></tr>
+<tr class="t-par">
+<td>  fmt
+</td>
+<td> -
+</td>
+<td>  A format string as with <span class="t-lc"><a href="../../io/fprintf.html" title="c/io/fprintf">printf</a></span>/<span class="t-lc"><a href="../../io/fwprintf.html" title="c/io/fwprintf">wprintf</a></span> and related functions
+</td></tr>
+<tr class="t-par">
+<td>  arg
+</td>
+<td> -
+</td>
+<td>  Any extra arguments are used as with <span class="t-lc"><a href="../../io/vfprintf.html" title="c/io/vfprintf">vsprintf</a></span> and <span class="t-lc"><a href="../../io/vfwprintf.html" title="c/io/vfwprintf">vswprintf</a></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The number of characters written, just like <span class="t-lc"><a href="../../io/fprintf.html" title="c/io/fprintf">sprintf</a></span> <span class="t-v">(1)</span>, <span class="t-lc"><a href="../../io/fwprintf.html" title="c/io/fwprintf">swprintf</a></span> <span class="t-v">(2)</span>, <span class="t-lc"><a href="../../io/vfprintf.html" title="c/io/vfprintf">vsprintf</a></span> <span class="t-v">(3)</span>, or <span class="t-lc"><a href="../../io/vfwprintf.html" title="c/io/vfwprintf">vswprintf</a></span> <span class="t-v">(4)</span>, respectively. If memory allocation wasn't possible, or some other error occurs, these functions will return <span class="t-c"><span class="mw-geshi c source-c"><span class="sy2">-</span><span class="nu0">1</span></span></span>, and the contents of <code>strp</code> is undefined.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>These functions are GNU extensions, not in C or POSIX. They are also available under *BSD. The FreeBSD implementation sets <code>strp</code> to <code>NULL</code> on error.
+</p><p>The <code>vasprintf</code> and <code>vaswprintf</code> functions do not invoke the <span class="t-lc">va_end</span> macro.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Can be tested with clang (C11)</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+<span class="co2">#include &lt;stdarg.h&gt;</span>
+
+<span class="kw4">void</span> test<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span>fmt, ...<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span><span class="sy2">*</span> dyn_buf<span class="sy4">;</span>
+
+    <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"Demo asprintf:<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> written_1 <span class="sy1">=</span> asprintf<span class="br0">(</span><span class="sy3">&amp;</span>dyn_buf, <span class="st0">"%s"</span>, fmt<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"dyn_buf: <span class="es1">\"</span>%s<span class="es1">\"</span>; %i chars were written<span class="es1">\n</span>"</span>, dyn_buf, written_1<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../memory/free.html"><span class="kw406">free</span></a><span class="br0">(</span>dyn_buf<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"Demo vasprintf:<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+    va_list args<span class="sy4">;</span>
+    va_start<span class="br0">(</span>args, fmt<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> written_2 <span class="sy1">=</span> vasprintf<span class="br0">(</span><span class="sy3">&amp;</span>dyn_buf, fmt, args<span class="br0">)</span><span class="sy4">;</span>
+    va_end<span class="br0">(</span>args<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"dyn_buf: <span class="es1">\"</span>%s<span class="es1">\"</span>; %i chars were written<span class="es1">\n</span>"</span>, dyn_buf, written_2<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../memory/free.html"><span class="kw406">free</span></a><span class="br0">(</span>dyn_buf<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    test<span class="br0">(</span><span class="st0">"Testing... %d, %d, %d"</span>, <span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Demo asprintf:
+dyn_buf: "Testing... %d, %d, %d"; 21 chars were written
+Demo vasprintf:
+dyn_buf: "Testing... 1, 2, 3"; 18 chars were written</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/experimental/dynamic/asprintf&amp;oldid=161853</code></footer>
+</main>
+</body>
+</html>

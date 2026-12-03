@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::list&lt;T,Allocator&gt;::unique</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::list&lt;T,Allocator&gt;::</span>unique</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(1)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx98 t-until-cxx20">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> unique<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp">size_type unique<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+</tbody><tbody>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(2)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx98 t-until-cxx20">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> BinaryPredicate <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> unique<span class="br0">(</span> BinaryPredicate p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> BinaryPredicate <span class="sy1">&gt;</span><br>
+size_type unique<span class="br0">(</span> BinaryPredicate p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Removes all <i>consecutive</i> duplicate elements from the container. Only the first element in each group of equal elements is left. Invalidates only the iterators and references to the
+removed elements.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Uses <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span> to compare the elements.</div>
+<div class="t-li1"><span class="t-li">2)</span> Uses <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> to compare the elements.</div>
+<p>The behavior is undefined if the corresponding comparator does not establish an equivalence relation.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>   p
+</td>
+<td> -
+</td>
+<td>  binary predicate which returns ​<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>  if the elements should be treated as equal. <br>
+<p>The signature of the predicate function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"> <span class="kw4">bool</span> pred<span class="br0">(</span><span class="kw4">const</span> Type1 <span class="sy3">&amp;</span>a, <span class="kw4">const</span> Type2 <span class="sy3">&amp;</span>b<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>While the signature does not need to have <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> <span class="sy3">&amp;</span></span></span>, the function must not modify the objects passed to it and must be able to accept all values of type (possibly const) <code>Type1</code> and <code>Type2</code> regardless of <a href="../../language/value_category.html" title="cpp/language/value category">value category</a> (thus, <span class="t-c"><span class="mw-geshi cpp source-cpp">Type1 <span class="sy3">&amp;</span></span></span> is not allowed<span class="t-rev-inl t-since-cxx11"><span>, nor is <span class="t-c"><span class="mw-geshi cpp source-cpp">Type1</span></span> unless for <code>Type1</code> a move is equivalent to a copy</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>).<br>
+The types <span class="mw-geshi cpp source-cpp">Type1</span> and <span class="mw-geshi cpp source-cpp">Type2</span> must be such that an object of type <span class="mw-geshi cpp source-cpp">list<span class="sy1">&lt;</span>T,Allocator<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">const_iterator</span></span> can be dereferenced and then implicitly converted to both of them.
+​
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>BinaryPredicate</code> must meet the requirements of <a href="../../named_req/BinaryPredicate.html" title="cpp/named req/BinaryPredicate"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BinaryPredicate</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>(none)
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>The number of elements removed.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>If <span class="t-lc"><a href="empty.html" title="cpp/container/list/empty">empty()</a></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, no comparison is performed.
+</p><p>Otherwise, given <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>begin<span class="br0">(</span><span class="br0">)</span>, end<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Exactly <span class="mjax" style="display:none">\(\scriptsize N-1\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N-1</span> comparisons using <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Exactly <span class="mjax" style="display:none">\(\scriptsize N-1\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N-1</span> applications of the predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_list_remove_return_type" title="cpp/feature test"><code>__cpp_lib_list_remove_return_type</code></a></td>
+<td><a href="../../compiler_support/20.html#cpp_lib_list_remove_return_type_201806L" title="cpp/compiler support/20"><code>201806L</code></a></td>
+<td><span class="t-mark">(C++20)</span></td>
+<td>Change the return type
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;list&gt;</span>
+
+<a href="../../io/basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> operator<span class="sy1">&lt;&lt;</span> <span class="br0">(</span><a href="../../io/basic_ostream.html"><span class="kw1746">std::<span class="me2">ostream</span></span></a><span class="sy3">&amp;</span> os, <a href="../list.html"><span class="kw1283">std::<span class="me2">list</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> <span class="kw4">const</span><span class="sy3">&amp;</span> container<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> val <span class="sy4">:</span> container<span class="br0">)</span>
+        os <span class="sy1">&lt;&lt;</span> val <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <span class="kw1">return</span> os <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../list.html"><span class="kw1283">std::<span class="me2">list</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> c<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">3</span>, <span class="nu0">2</span>, <span class="nu0">1</span>, <span class="nu0">1</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Before unique(): "</span> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> count1 <span class="sy1">=</span> c.<span class="me1">unique</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"After unique():  "</span> <span class="sy1">&lt;&lt;</span> c
+              <span class="sy1">&lt;&lt;</span> count1 <span class="sy1">&lt;&lt;</span> <span class="st0">" elements were removed<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    c <span class="sy1">=</span> <span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">12</span>, <span class="nu0">23</span>, <span class="nu0">3</span>, <span class="nu0">2</span>, <span class="nu0">51</span>, <span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>Before unique(pred): "</span> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">auto</span> count2 <span class="sy1">=</span> c.<span class="me1">unique</span><span class="br0">(</span><span class="br0">[</span>mod <span class="sy1">=</span> <span class="nu0">10</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> x, <span class="kw4">int</span> y<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span>x <span class="sy2">%</span> mod<span class="br0">)</span> <span class="sy1">==</span> <span class="br0">(</span>y <span class="sy2">%</span> mod<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"After unique(pred):  "</span> <span class="sy1">&lt;&lt;</span> c
+              <span class="sy1">&lt;&lt;</span> count2 <span class="sy1">&lt;&lt;</span> <span class="st0">" elements were removed<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Before unique(): 1 2 2 3 3 2 1 1 2
+After unique():  1 2 3 2 1 2
+3 elements were removed
+
+Before unique(pred): 1 2 12 23 3 2 51 1 2 2
+After unique(pred):  1 2 23 2 51 2
+4 elements were removed</pre></div></div>
+</div>
+<h3> <span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 1207</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether iterators<br>and/or references will be invalidated
+</td>
+<td>only invalidates iterators and<br>references to the removed elements
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../algorithm/unique.html" title="cpp/algorithm/unique"> <span class="t-lines"><span>unique</span></span></a></div></div>
+</td>
+<td>  removes consecutive duplicate elements in a range <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue1207</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/list/unique&amp;oldid=130404</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>sort</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>sort</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_interface_test.html">example_interface_test.go</a></li><li><a href="example_keys_test.html">example_keys_test.go</a></li><li><a href="example_multi_test.html">example_multi_test.go</a></li><li><a href="example_search_test.html">example_search_test.go</a></li><li><a href="example_test.html">example_test.go</a></li><li><a href="example_wrapper_test.html">example_wrapper_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Find">Find</a></li><li><a href="#Float64s">Float64s</a></li><li><a href="#Float64sAreSorted">Float64sAreSorted</a></li><li><a href="#Ints">Ints</a></li><li><a href="#IntsAreSorted">IntsAreSorted</a></li><li><a href="#IsSorted">IsSorted</a></li><li><a href="#Search">Search</a></li><li><a href="#SearchFloat64s">SearchFloat64s</a></li><li><a href="#SearchInts">SearchInts</a></li><li><a href="#SearchStrings">SearchStrings</a></li><li><a href="#Slice">Slice</a></li><li><a href="#SliceIsSorted">SliceIsSorted</a></li><li><a href="#SliceStable">SliceStable</a></li><li><a href="#Sort">Sort</a></li><li><a href="#Stable">Stable</a></li><li><a href="#Strings">Strings</a></li><li><a href="#StringsAreSorted">StringsAreSorted</a></li><li><a href="#Float64Slice">Float64Slice</a></li><li><a href="#Float64Slice.Len">Float64Slice.Len</a></li><li><a href="#Float64Slice.Less">Float64Slice.Less</a></li><li><a href="#Float64Slice.Search">Float64Slice.Search</a></li><li><a href="#Float64Slice.Sort">Float64Slice.Sort</a></li><li><a href="#Float64Slice.Swap">Float64Slice.Swap</a></li><li><a href="#IntSlice">IntSlice</a></li><li><a href="#IntSlice.Len">IntSlice.Len</a></li><li><a href="#IntSlice.Less">IntSlice.Less</a></li><li><a href="#IntSlice.Search">IntSlice.Search</a></li><li><a href="#IntSlice.Sort">IntSlice.Sort</a></li><li><a href="#IntSlice.Swap">IntSlice.Swap</a></li><li><a href="#Interface">Interface</a></li><li><a href="#Reverse">Reverse</a></li><li><a href="#StringSlice">StringSlice</a></li><li><a href="#StringSlice.Len">StringSlice.Len</a></li><li><a href="#StringSlice.Less">StringSlice.Less</a></li><li><a href="#StringSlice.Search">StringSlice.Search</a></li><li><a href="#StringSlice.Sort">StringSlice.Sort</a></li><li><a href="#StringSlice.Swap">StringSlice.Swap</a></li></ul></details><pre>package sort // import &quot;sort&quot;
+
+Package sort provides primitives for sorting slices and user-defined
+collections.
+
+FUNCTIONS
+
+<span id="Find">func Find(n int, cmp func(int) int) (i int, found bool)</span>
+    Find uses binary search to find and return the smallest index i in [0,
+    n) at which cmp(i) &lt;= 0. If there is no such index i, Find returns i = n.
+    The found result is true if i &lt; n and cmp(i) == 0. Find calls cmp(i) only
+    for i in the range [0, n).
+
+    To permit binary search, Find requires that cmp(i) &gt; 0 for a leading prefix
+    of the range, cmp(i) == 0 in the middle, and cmp(i) &lt; 0 for the final suffix
+    of the range. (Each subrange could be empty.) The usual way to establish
+    this condition is to interpret cmp(i) as a comparison of a desired target
+    value t against entry i in an underlying indexed data structure x, returning
+    &lt;0, 0, and &gt;0 when t &lt; x[i], t == x[i], and t &gt; x[i], respectively.
+
+    For example, to look for a particular string in a sorted, random-access list
+    of strings:
+
+        i, found := sort.Find(x.Len(), func(i int) int {
+            return strings.Compare(target, x.At(i))
+        })
+        if found {
+            fmt.Printf(&quot;found %s at entry %d\n&quot;, target, i)
+        } else {
+            fmt.Printf(&quot;%s not found, would insert at %d&quot;, target, i)
+        }
+
+<span id="Float64s">func Float64s(x []float64)</span>
+    Float64s sorts a slice of float64s in increasing order. Not-a-number (NaN)
+    values are ordered before other values.
+
+    Note: as of Go 1.22, this function simply calls slices.Sort.
+
+<span id="Float64sAreSorted">func Float64sAreSorted(x []float64) bool</span>
+    Float64sAreSorted reports whether the slice x is sorted in increasing order,
+    with not-a-number (NaN) values before any other values.
+
+    Note: as of Go 1.22, this function simply calls slices.IsSorted.
+
+<span id="Ints">func Ints(x []int)</span>
+    Ints sorts a slice of ints in increasing order.
+
+    Note: as of Go 1.22, this function simply calls slices.Sort.
+
+<span id="IntsAreSorted">func IntsAreSorted(x []int) bool</span>
+    IntsAreSorted reports whether the slice x is sorted in increasing order.
+
+    Note: as of Go 1.22, this function simply calls slices.IsSorted.
+
+<span id="IsSorted">func IsSorted(data Interface) bool</span>
+    IsSorted reports whether data is sorted.
+
+    Note: in many situations, the newer slices.IsSortedFunc function is more
+    ergonomic and runs faster.
+
+<span id="Search">func Search(n int, f func(int) bool) int</span>
+    Search uses binary search to find and return the smallest index i in [0,
+    n) at which f(i) is true, assuming that on the range [0, n), f(i) == true
+    implies f(i+1) == true. That is, Search requires that f is false for some
+    (possibly empty) prefix of the input range [0, n) and then true for the
+    (possibly empty) remainder; Search returns the first true index. If there is
+    no such index, Search returns n. (Note that the &quot;not found&quot; return value is
+    not -1 as in, for instance, strings.Index.) Search calls f(i) only for i in
+    the range [0, n).
+
+    A common use of Search is to find the index i for a value x in a sorted,
+    indexable data structure such as an array or slice. In this case,
+    the argument f, typically a closure, captures the value to be searched for,
+    and how the data structure is indexed and ordered.
+
+    For instance, given a slice data sorted in ascending order, the call
+    Search(len(data), func(i int) bool { return data[i] &gt;= 23 }) returns the
+    smallest index i such that data[i] &gt;= 23. If the caller wants to find
+    whether 23 is in the slice, it must test data[i] == 23 separately.
+
+    Searching data sorted in descending order would use the &lt;= operator instead
+    of the &gt;= operator.
+
+    To complete the example above, the following code tries to find the value x
+    in an integer slice data sorted in ascending order:
+
+        x := 23
+        i := sort.Search(len(data), func(i int) bool { return data[i] &gt;= x })
+        if i &lt; len(data) &amp;&amp; data[i] == x {
+        	// x is present at data[i]
+        } else {
+        	// x is not present in data,
+        	// but i is the index where it would be inserted.
+        }
+
+    As a more whimsical example, this program guesses your number:
+
+        func GuessingGame() {
+        	var s string
+        	fmt.Printf(&quot;Pick an integer from 0 to 100.\n&quot;)
+        	answer := sort.Search(100, func(i int) bool {
+        		fmt.Printf(&quot;Is your number &lt;= %d? &quot;, i)
+        		fmt.Scanf(&quot;%s&quot;, &amp;s)
+        		return s != &quot;&quot; &amp;&amp; s[0] == &#x27;y&#x27;
+        	})
+        	fmt.Printf(&quot;Your number is %d.\n&quot;, answer)
+        }
+
+<span id="SearchFloat64s">func SearchFloat64s(a []float64, x float64) int</span>
+    SearchFloat64s searches for x in a sorted slice of float64s and returns the
+    index as specified by Search. The return value is the index to insert x if x
+    is not present (it could be len(a)). The slice must be sorted in ascending
+    order.
+
+<span id="SearchInts">func SearchInts(a []int, x int) int</span>
+    SearchInts searches for x in a sorted slice of ints and returns the index as
+    specified by Search. The return value is the index to insert x if x is not
+    present (it could be len(a)). The slice must be sorted in ascending order.
+
+<span id="SearchStrings">func SearchStrings(a []string, x string) int</span>
+    SearchStrings searches for x in a sorted slice of strings and returns the
+    index as specified by Search. The return value is the index to insert x if x
+    is not present (it could be len(a)). The slice must be sorted in ascending
+    order.
+
+<span id="Slice">func Slice(x any, less func(i, j int) bool)</span>
+    Slice sorts the slice x given the provided less function. It panics if x is
+    not a slice.
+
+    The sort is not guaranteed to be stable: equal elements may be reversed from
+    their original order. For a stable sort, use SliceStable.
+
+    The less function must satisfy the same requirements as the Interface type&#x27;s
+    Less method.
+
+    Note: in many situations, the newer slices.SortFunc function is more
+    ergonomic and runs faster.
+
+<span id="SliceIsSorted">func SliceIsSorted(x any, less func(i, j int) bool) bool</span>
+    SliceIsSorted reports whether the slice x is sorted according to the
+    provided less function. It panics if x is not a slice.
+
+    Note: in many situations, the newer slices.IsSortedFunc function is more
+    ergonomic and runs faster.
+
+<span id="SliceStable">func SliceStable(x any, less func(i, j int) bool)</span>
+    SliceStable sorts the slice x using the provided less function, keeping
+    equal elements in their original order. It panics if x is not a slice.
+
+    The less function must satisfy the same requirements as the Interface type&#x27;s
+    Less method.
+
+    Note: in many situations, the newer slices.SortStableFunc function is more
+    ergonomic and runs faster.
+
+<span id="Sort">func Sort(data Interface)</span>
+    Sort sorts data in ascending order as determined by the Less method. It
+    makes one call to data.Len to determine n and O(n*log(n)) calls to data.Less
+    and data.Swap. The sort is not guaranteed to be stable.
+
+    Note: in many situations, the newer slices.SortFunc function is more
+    ergonomic and runs faster.
+
+<span id="Stable">func Stable(data Interface)</span>
+    Stable sorts data in ascending order as determined by the Less method,
+    while keeping the original order of equal elements.
+
+    It makes one call to data.Len to determine n, O(n*log(n)) calls to data.Less
+    and O(n*log(n)*log(n)) calls to data.Swap.
+
+    Note: in many situations, the newer slices.SortStableFunc function is more
+    ergonomic and runs faster.
+
+<span id="Strings">func Strings(x []string)</span>
+    Strings sorts a slice of strings in increasing order.
+
+    Note: as of Go 1.22, this function simply calls slices.Sort.
+
+<span id="StringsAreSorted">func StringsAreSorted(x []string) bool</span>
+    StringsAreSorted reports whether the slice x is sorted in increasing order.
+
+    Note: as of Go 1.22, this function simply calls slices.IsSorted.
+
+
+TYPES
+
+<span id="Float64Slice">type Float64Slice []float64</span>
+    Float64Slice implements Interface for a []float64, sorting in increasing
+    order, with not-a-number (NaN) values ordered before other values.
+
+<span id="Float64Slice.Len">func (x Float64Slice) Len() int</span>
+
+<span id="Float64Slice.Less">func (x Float64Slice) Less(i, j int) bool</span>
+    Less reports whether x[i] should be ordered before x[j], as required by
+    the sort Interface. Note that floating-point comparison by itself is
+    not a transitive relation: it does not report a consistent ordering for
+    not-a-number (NaN) values. This implementation of Less places NaN values
+    before any others, by using:
+
+        x[i] &lt; x[j] || (math.IsNaN(x[i]) &amp;&amp; !math.IsNaN(x[j]))
+
+<span id="Float64Slice.Search">func (p Float64Slice) Search(x float64) int</span>
+    Search returns the result of applying SearchFloat64s to the receiver and x.
+
+<span id="Float64Slice.Sort">func (x Float64Slice) Sort()</span>
+    Sort is a convenience method: x.Sort() calls Sort(x).
+
+<span id="Float64Slice.Swap">func (x Float64Slice) Swap(i, j int)</span>
+
+<span id="IntSlice">type IntSlice []int</span>
+    IntSlice attaches the methods of Interface to []int, sorting in increasing
+    order.
+
+<span id="IntSlice.Len">func (x IntSlice) Len() int</span>
+
+<span id="IntSlice.Less">func (x IntSlice) Less(i, j int) bool</span>
+
+<span id="IntSlice.Search">func (p IntSlice) Search(x int) int</span>
+    Search returns the result of applying SearchInts to the receiver and x.
+
+<span id="IntSlice.Sort">func (x IntSlice) Sort()</span>
+    Sort is a convenience method: x.Sort() calls Sort(x).
+
+<span id="IntSlice.Swap">func (x IntSlice) Swap(i, j int)</span>
+
+<span id="Interface">type Interface interface {</span>
+	// Len is the number of elements in the collection.
+	Len() int
+
+	// Less reports whether the element with index i
+	// must sort before the element with index j.
+	//
+	// If both Less(i, j) and Less(j, i) are false,
+	// then the elements at index i and j are considered equal.
+	// Sort may place equal elements in any order in the final result,
+	// while Stable preserves the original input order of equal elements.
+	//
+	// Less must describe a [Strict Weak Ordering]. For example:
+	//  - if both Less(i, j) and Less(j, k) are true, then Less(i, k) must be true as well.
+	//  - if both Less(i, j) and Less(j, k) are false, then Less(i, k) must be false as well.
+	//
+	// Note that floating-point comparison (the &lt; operator on float32 or float64 values)
+	// is not a strict weak ordering when not-a-number (NaN) values are involved.
+	// See Float64Slice.Less for a correct implementation for floating-point values.
+	//
+	// [Strict Weak Ordering]: https://en.wikipedia.org/wiki/Weak_ordering#Strict_weak_orderings
+	Less(i, j int) bool
+
+	// Swap swaps the elements with indexes i and j.
+	Swap(i, j int)
+}
+    An implementation of Interface can be sorted by the routines in this
+    package. The methods refer to elements of the underlying collection by
+    integer index.
+
+<span id="Reverse">func Reverse(data Interface) Interface</span>
+    Reverse returns the reverse order for data.
+
+<span id="StringSlice">type StringSlice []string</span>
+    StringSlice attaches the methods of Interface to []string, sorting in
+    increasing order.
+
+<span id="StringSlice.Len">func (x StringSlice) Len() int</span>
+
+<span id="StringSlice.Less">func (x StringSlice) Less(i, j int) bool</span>
+
+<span id="StringSlice.Search">func (p StringSlice) Search(x string) int</span>
+    Search returns the result of applying SearchStrings to the receiver and x.
+
+<span id="StringSlice.Sort">func (x StringSlice) Sort()</span>
+    Sort is a convenience method: x.Sort() calls Sort(x).
+
+<span id="StringSlice.Swap">func (x StringSlice) Swap(i, j int)</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

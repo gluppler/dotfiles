@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::next_permutation</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>next_permutation</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> BidirIt <span class="sy1">&gt;</span><br>
+<span class="kw4">bool</span> next_permutation<span class="br0">(</span> BidirIt first, BidirIt last <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> BidirIt, <span class="kw1">class</span> Compare <span class="sy1">&gt;</span><br>
+<span class="kw4">bool</span> next_permutation<span class="br0">(</span> BidirIt first, BidirIt last, Compare comp <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Permutes the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> into the next <a href="#source-1" class="extiw" title="enwiki:permutation">permutation</a>. Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if such a “next permutation” exists; otherwise transforms the range into the lexicographically first permutation (as if by <span class="t-lc"><a href="sort.html" title="cpp/algorithm/sort">std::sort</a></span>) and returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> The set of all permutations is ordered lexicographically with respect to <span class="t-rev-inl t-until-cxx20"><span><span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;</span></span></span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span><span class="t-rev-inl t-since-cxx20"><span><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/functional/less.html"><span class="kw1046">std::<span class="me2">less</span></span></a><span class="br0">{</span><span class="br0">}</span></span></span></span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> The set of all permutations is ordered lexicographically with respect to <span class="t-c"><span class="mw-geshi cpp source-cpp">comp</span></span>.</div>
+<p>If <span class="t-rev-inl t-until-cxx11"><span>the type of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>first</span></span> is not <a href="../named_req/Swappable.html" title="cpp/named req/Swappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Swappable</span></a></span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span><code>BidirIt</code> is not <a href="../named_req/ValueSwappable.html" title="cpp/named req/ValueSwappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">ValueSwappable</span></a></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of elements to permute
+</td></tr>
+<tr class="t-par">
+<td> comp
+</td>
+<td> -
+</td>
+<td> comparison function object (i.e. an object that satisfies the requirements of <a href="../named_req/Compare.html" title="cpp/named req/Compare"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Compare</span></a>) which returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the first argument is <i>less</i> than the second.<br>
+<p>The signature of the comparison function should be equivalent to the following:
+</p><p><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> cmp<span class="br0">(</span><span class="kw4">const</span> Type1<span class="sy3">&amp;</span> a, <span class="kw4">const</span> Type2<span class="sy3">&amp;</span> b<span class="br0">)</span><span class="sy4">;</span></span></span>
+</p><p>While the signature does not need to have <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span><span class="sy3">&amp;</span></span></span>, the function must not modify the objects passed to it and must be able to accept all values of type (possibly const) <code>Type1</code> and <code>Type2</code> regardless of <a href="../language/value_category.html" title="cpp/language/value category">value category</a> (thus, <span class="t-c"><span class="mw-geshi cpp source-cpp">Type1<span class="sy3">&amp;</span></span></span> is not allowed<span class="t-rev-inl t-since-cxx11"><span>, nor is <span class="t-c"><span class="mw-geshi cpp source-cpp">Type1</span></span> unless for <code>Type1</code> a move is equivalent to a copy</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>).<br>
+The types <span class="mw-geshi cpp source-cpp">Type1</span> and <span class="mw-geshi cpp source-cpp">Type2</span> must be such that an object of type <span class="mw-geshi cpp source-cpp">BidirIt</span> can be dereferenced and then implicitly converted to both of them.
+</p>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>BidirIt</code> must meet the requirements of <a href="../named_req/BidirectionalIterator.html" title="cpp/named req/BidirectionalIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the new permutation is lexicographically greater than the old. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if the last permutation was reached and the range was reset to the first permutation.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Given <span class="mjax" style="display:none">\(\scriptsize N\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">N</span> as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span>:
+</p>
+<div class="t-li1"><span class="t-li">1,2)</span> At most <span class="mjax" style="display:none">\(\scriptsize \frac{N}{2}\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;"><span class="t-mfrac"><table><tr><td>N</td></tr><tr><td>2</td></tr></table></span></span> swaps.</div>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any exceptions thrown from iterator operations or the element swap.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> BidirIt<span class="sy1">&gt;</span>
+<span class="kw4">bool</span> next_permutation<span class="br0">(</span>BidirIt first, BidirIt last<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> r_first <span class="sy1">=</span> <a href="../iterator/make_reverse_iterator.html"><span class="kw668">std::<span class="me2">make_reverse_iterator</span></span></a><span class="br0">(</span>last<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> r_last <span class="sy1">=</span> <a href="../iterator/make_reverse_iterator.html"><span class="kw668">std::<span class="me2">make_reverse_iterator</span></span></a><span class="br0">(</span>first<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> left <span class="sy1">=</span> <a href="is_sorted_until.html"><span class="kw1629">std::<span class="me2">is_sorted_until</span></span></a><span class="br0">(</span>r_first, r_last<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>left <span class="sy3">!</span><span class="sy1">=</span> r_last<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">auto</span> right <span class="sy1">=</span> <a href="upper_bound.html"><span class="kw1636">std::<span class="me2">upper_bound</span></span></a><span class="br0">(</span>r_first, left, <span class="sy2">*</span>left<span class="br0">)</span><span class="sy4">;</span>
+        <a href="iter_swap.html"><span class="kw1613">std::<span class="me2">iter_swap</span></span></a><span class="br0">(</span>left, right<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="reverse.html"><span class="kw1614">std::<span class="me2">reverse</span></span></a><span class="br0">(</span>left.<span class="me1">base</span><span class="br0">(</span><span class="br0">)</span>, last<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> left <span class="sy3">!</span><span class="sy1">=</span> r_last<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Averaged over the entire sequence of permutations, typical implementations use about 3 comparisons and 1.5 swaps per call.
+</p><p>Implementations (e.g. <a rel="nofollow" class="external text" href="#source-2">MSVC STL</a>) may enable vectorization when the iterator type satisfies <a href="../named_req/ContiguousIterator.html" title="cpp/named req/ContiguousIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyContiguousIterator</span></a> and swapping its value type calls neither non-trivial special member function nor <a href="../language/adl.html" title="cpp/language/adl">ADL</a>-found <code>swap</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The following code prints all three permutations of the string <span class="mw-geshi cpp source-cpp"><span class="st0">"aba"</span></span>.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s <span class="sy1">=</span> <span class="st0">"aba"</span><span class="sy4">;</span>
+
+    <span class="kw1">do</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">while</span> <span class="br0">(</span>std<span class="sy4">::</span><span class="me2">next_permutation</span><span class="br0">(</span>s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">aba
+baa
+aab</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="is_permutation.html" title="cpp/algorithm/is permutation"> <span class="t-lines"><span>is_permutation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  determines if a sequence is a permutation of another sequence <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="prev_permutation.html" title="cpp/algorithm/prev permutation"> <span class="t-lines"><span>prev_permutation</span></span></a></div></div>
+</td>
+<td>  generates the next smaller lexicographic permutation of a range of elements <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/next_permutation.html" title="cpp/algorithm/ranges/next permutation"> <span class="t-lines"><span>ranges::next_permutation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> generates the next greater lexicographic permutation of a range of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/permutation</code></li><li id="source-2"><code>https://github.com/microsoft/STL/blob/main/stl/src/vector_algorithms.cpp</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/next_permutation&amp;oldid=170758</code></footer>
+</main>
+</body>
+</html>

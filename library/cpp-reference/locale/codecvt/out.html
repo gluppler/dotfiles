@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::codecvt&lt;InternT,ExternT,StateT&gt;::out, do_out</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::codecvt&lt;InternT,ExternT,StateT&gt;::</span>out, do_out</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/locale.html" title="cpp/header/locale">&lt;locale&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">public</span><span class="sy4">:</span><br>
+<p>result out<span class="br0">(</span> StateT<span class="sy3">&amp;</span> state,<br>
+            <span class="kw4">const</span> InternT<span class="sy2">*</span> from,<br>
+            <span class="kw4">const</span> InternT<span class="sy2">*</span> from_end,<br>
+            <span class="kw4">const</span> InternT<span class="sy2">*</span><span class="sy3">&amp;</span> from_next,<br>
+            ExternT<span class="sy2">*</span> to,<br>
+            ExternT<span class="sy2">*</span> to_end,<br>
+</p>
+            ExternT<span class="sy2">*</span><span class="sy3">&amp;</span> to_next <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<p><span class="kw1">virtual</span> result do_out<span class="br0">(</span> StateT<span class="sy3">&amp;</span> state,<br>
+                       <span class="kw4">const</span> InternT<span class="sy2">*</span> from,<br>
+                       <span class="kw4">const</span> InternT<span class="sy2">*</span> from_end,<br>
+                       <span class="kw4">const</span> InternT<span class="sy2">*</span><span class="sy3">&amp;</span> from_next,<br>
+                       ExternT<span class="sy2">*</span> to,<br>
+                       ExternT<span class="sy2">*</span> to_end,<br>
+</p>
+                       ExternT<span class="sy2">*</span><span class="sy3">&amp;</span> to_next <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Public member function, calls the member function <code>do_out</code> of the most derived class.</div>
+<div class="t-li1"><span class="t-li">2)</span> If this <code>codecvt</code> facet defines a conversion, translates the internal characters from the source range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">from</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">from_end</span></span><code>)</code></span> to external characters, placing the results in the subsequent locations starting at <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span>. Converts no more than <span class="t-c"><span class="mw-geshi cpp source-cpp">from_end <span class="sy2">-</span> from</span></span> internal characters and writes no more than <span class="t-c"><span class="mw-geshi cpp source-cpp">to_end <span class="sy2">-</span> to</span></span> external characters. Leaves <span class="t-c"><span class="mw-geshi cpp source-cpp">from_next</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">to_next</span></span> pointing one beyond the last element successfully converted.</div>
+<p>If this <code>codecvt</code> facet does not define a conversion, no characters are converted. <span class="t-c"><span class="mw-geshi cpp source-cpp">to_next</span></span> is set to be equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">to</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> is unchanged, and <span class="t-lc"><a href="../codecvt_base.html" title="cpp/locale/codecvt base">std::codecvt_base::noconv</a></span> is returned.
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp">do_out<span class="br0">(</span>state, from, from <span class="sy2">+</span> <span class="nu0">1</span>, from_next, to, to_end, to_next<span class="br0">)</span></span></span> must return <code>ok</code> if
+</p>
+<ul><li> this <code>codecvt</code> facet is used by <a href="../../io/basic_filebuf.html" title="cpp/io/basic filebuf"><tt>basic_filebuf</tt></a>, and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">do_out<span class="br0">(</span>state, from, from_end, from_next, to, to_end, to_next<span class="br0">)</span></span></span> would return <code>ok</code> where <span class="t-c"><span class="mw-geshi cpp source-cpp">from <span class="sy3">!</span><span class="sy1">=</span> from_end</span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>A value of type <span class="t-lc"><a href="../codecvt_base.html" title="cpp/locale/codecvt base">std::codecvt_base::result</a></span>, indicating the success status as follows:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <code>ok</code>
+</td>
+<td> conversion completed
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>partial</code>
+</td>
+<td> not enough space in the output buffer or unexpected end of source buffer
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>error</code>
+</td>
+<td> encountered a character that could not be converted
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>noconv</code>
+</td>
+<td> this facet is non-converting, no output written
+</td></tr>
+
+</table>
+<p>The non-converting specialization <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../codecvt.html"><span class="kw1956">std::<span class="me2">codecvt</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="kw4">char</span>, <a href="../../string/multibyte/mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a><span class="sy1">&gt;</span></span></span> always returns <span class="t-lc"><a href="../codecvt_base.html" title="cpp/locale/codecvt base">std::codecvt_base::noconv</a></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Requires that <span class="t-c"><span class="mw-geshi cpp source-cpp">from <span class="sy1">&lt;=</span> from_end <span class="sy3">&amp;&amp;</span> to <span class="sy1">&lt;=</span> to_end</span></span> and that <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> either representing the initial shift state or obtained by converting the preceding characters in the sequence.
+</p><p>While <code>codecvt</code> supports N:M conversions (e.g. UTF-16 to UTF-8, where two internal characters may be necessary to decide what external characters to output), <span class="t-lc"><a href="../../io/basic_filebuf.html" title="cpp/io/basic filebuf">std::basic_filebuf</a></span> can only use <code>codecvt</code> facets that define a 1:N conversion, that is it must be able to process one internal character at a time when writing to a file.
+</p><p>When performing N:M conversions, this function may return <span class="t-lc"><a href="../codecvt_base.html" title="cpp/locale/codecvt base">std::codecvt_base::partial</a></span> after consuming all source characters (<span class="t-c"><span class="mw-geshi cpp source-cpp">from_next <span class="sy1">==</span> from_end</span></span>). This means that another internal character is needed to complete the conversion (e.g. when converting UTF-16 to UTF-8, if the last character in the source buffer is a high surrogate).
+</p><p>The effect on <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span> is deliberately unspecified. In standard facets, it is used to maintain shift state like when calling <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../string/multibyte/wcsrtombs.html"><span class="kw1182">std::<span class="me2">wcsrtombs</span></span></a></span></span>, and is therefore updated to reflect the shift state after the last successfully converted character, but a user-defined facet is free to use it to maintain any other state, e.g. count the number of special characters encountered.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../locale/global.html"><span class="kw2701">std::<span class="me2">locale</span><span class="sy4">::</span><span class="me2">global</span></span></a><span class="br0">(</span><a href="../locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span><span class="st0">"en_US.utf8"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">auto</span><span class="sy3">&amp;</span> f <span class="sy1">=</span> <a href="../use_facet.html"><span class="kw1914">std::<span class="me2">use_facet</span></span></a><span class="sy1">&lt;</span><a href="../codecvt.html"><span class="kw1956">std::<span class="me2">codecvt</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span>, <span class="kw4">char</span>, <a href="../../string/multibyte/mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a><span class="sy1">&gt;&gt;</span><span class="br0">(</span><a href="../locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../string/basic_string.html"><span class="kw1240">std::<span class="me2">wstring</span></span></a> internal <span class="sy1">=</span> L<span class="st0">"z<span class="es3">\u00df</span><span class="es3">\u6c34</span><span class="es4">\U0001f34c</span>"</span><span class="sy4">;</span> <span class="co1">// L"zß水🍌"</span>
+
+    <span class="co1">// note that the following can be done with wstring_convert</span>
+    <a href="../../string/multibyte/mbstate_t.html"><span class="kw1187">std::<span class="me2">mbstate_t</span></span></a> mb<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// initial shift state</span>
+    <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> external<span class="br0">(</span>internal.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">*</span> f.<span class="me1">max_length</span><span class="br0">(</span><span class="br0">)</span>, <span class="st0">'<span class="es5">\0</span>'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">wchar_t</span><span class="sy2">*</span> from_next<span class="sy4">;</span>
+    <span class="kw4">char</span><span class="sy2">*</span> to_next<span class="sy4">;</span>
+    f.<span class="me1">out</span><span class="br0">(</span>mb, <span class="sy3">&amp;</span>internal<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, <span class="sy3">&amp;</span>internal<span class="br0">[</span>internal.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">]</span>, from_next,
+              <span class="sy3">&amp;</span>external<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, <span class="sy3">&amp;</span>external<span class="br0">[</span>external.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="br0">]</span>, to_next<span class="br0">)</span><span class="sy4">;</span>
+    <span class="co1">// error checking skipped for brevity</span>
+    external.<span class="me1">resize</span><span class="br0">(</span>to_next <span class="sy2">-</span> <span class="sy3">&amp;</span>external<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The string in narrow multibyte encoding: "</span> <span class="sy1">&lt;&lt;</span> external <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">The string in narrow multibyte encoding: zß水🍌</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 76</a>
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether the conversion is required<br>to support taking one internal character at a time
+</td>
+<td>only required if used<br>by <a href="../../io/basic_filebuf.html" title="cpp/io/basic filebuf"><tt>basic_filebuf</tt></a>
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../io/basic_filebuf/overflow.html" title="cpp/io/basic filebuf/overflow"> <span class="t-lines"><span>overflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  writes characters to the associated file from the put area <br> <span class="t-mark">(virtual protected member function of <code>std::basic_filebuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wstring_convert/to_bytes.html" title="cpp/locale/wstring convert/to bytes"> <span class="t-lines"><span>to_bytes</span></span></a></div></div>
+</td>
+<td>  converts a wide string into a byte string <br> <span class="t-mark">(public member function of <code>std::wstring_convert&lt;Codecvt,Elem,Wide_alloc,Byte_alloc&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../string/multibyte/wcsrtombs.html" title="cpp/string/multibyte/wcsrtombs"> <span class="t-lines"><span>wcsrtombs</span></span></a></div></div>
+</td>
+<td>  converts a wide string to narrow multibyte character string, given state <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="in.html" title="cpp/locale/codecvt/in"> <span class="t-lines"><span>do_in</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  converts a string from <code>ExternT</code> to <code>InternT</code>, such as when reading from file <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue76</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/locale/codecvt/out&amp;oldid=160052</code></footer>
+</main>
+</body>
+</html>

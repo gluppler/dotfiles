@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::common_comparison_category</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>common_comparison_category</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/compare.html" title="cpp/header/compare">&lt;compare&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Ts</span> <span class="sy1">&gt;</span><br>
+<p><span class="kw1">struct</span> common_comparison_category<br>
+<span class="br0">{</span><br>
+    <span class="kw1">using</span> type <span class="sy1">=</span> <span class="coMULTI">/* see below */</span> <span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The class template <code>std::common_comparison_category</code> provides an alias (as the member typedef <code>type</code>) for the strongest comparison category to which all of the template arguments <code>Ts...</code> can be converted.
+</p><p>In detail, the common comparison type of a list of n types <code>T</code><sub>0</sub>...<code>T</code><sub>n-1</sub> is defined as follows:
+</p>
+<ul><li> If any <code>T</code><sub>i</sub> is not a comparison category type (<a href="partial_ordering.html" title="cpp/utility/compare/partial ordering"><tt>std::partial_ordering</tt></a>, <a href="weak_ordering.html" title="cpp/utility/compare/weak ordering"><tt>std::weak_ordering</tt></a>, <a href="strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>), <code>U</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span></span>.
+</li><li> Otherwise, if at least one <code>T</code><sub>i</sub> is <a href="partial_ordering.html" title="cpp/utility/compare/partial ordering"><tt>std::partial_ordering</tt></a>, <code>U</code> is <a href="partial_ordering.html" title="cpp/utility/compare/partial ordering"><tt>std::partial_ordering</tt></a>.
+</li><li> Otherwise, if at least one <code>T</code><sub>i</sub> is <a href="weak_ordering.html" title="cpp/utility/compare/weak ordering"><tt>std::weak_ordering</tt></a>, <code>U</code> is <a href="weak_ordering.html" title="cpp/utility/compare/weak ordering"><tt>std::weak_ordering</tt></a>.
+</li><li> Otherwise (if every <code>T</code><sub>i</sub> is <a href="strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>, or if the list is empty), <code>U</code> is <a href="strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>.
+</li></ul>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ...Ts
+</td>
+<td> -
+</td>
+<td> a possibly empty list of types
+</td></tr></table>
+<h3><span class="mw-headline" id="Helper_template">Helper template</span></h3>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Ts</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> common_comparison_category_t <span class="sy1">=</span> common_comparison_category<span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>type</code>
+</td>
+<td> the strongest common comparison category (as defined above)
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> detail
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span> <span class="kw4">int</span><span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> common_cmpcat_base     <span class="br0">{</span> <span class="kw1">using</span> type <span class="sy1">=</span> <span class="kw4">void</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+    <span class="kw1">struct</span> common_cmpcat_base<span class="sy1">&lt;</span>0u<span class="sy1">&gt;</span> <span class="br0">{</span> <span class="kw1">using</span> type <span class="sy1">=</span> <a href="strong_ordering.html"><span class="kw2678">std::<span class="me2">strong_ordering</span></span></a><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+    <span class="kw1">struct</span> common_cmpcat_base<span class="sy1">&lt;</span>2u<span class="sy1">&gt;</span> <span class="br0">{</span> <span class="kw1">using</span> type <span class="sy1">=</span> <a href="partial_ordering.html"><span class="kw2676">std::<span class="me2">partial_ordering</span></span></a><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+    <span class="kw1">struct</span> common_cmpcat_base<span class="sy1">&lt;</span>4u<span class="sy1">&gt;</span> <span class="br0">{</span> <span class="kw1">using</span> type <span class="sy1">=</span> <a href="weak_ordering.html"><span class="kw2680">std::<span class="me2">weak_ordering</span></span></a><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;&gt;</span>
+    <span class="kw1">struct</span> common_cmpcat_base<span class="sy1">&lt;</span>6u<span class="sy1">&gt;</span> <span class="br0">{</span> <span class="kw1">using</span> type <span class="sy1">=</span> <a href="partial_ordering.html"><span class="kw2676">std::<span class="me2">partial_ordering</span></span></a><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span> <span class="co1">// namespace detail</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>...<span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> common_comparison_category <span class="sy4">:</span>
+    detail<span class="sy4">::</span><span class="me2">common_cmpcat_base</span><span class="sy1">&lt;</span><span class="br0">(</span>0u <span class="sy3">|</span> ... <span class="sy3">|</span>
+        <span class="br0">(</span><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>Ts, <a href="strong_ordering.html"><span class="kw2678">std::<span class="me2">strong_ordering</span></span></a><span class="sy1">&gt;</span>  <span class="sy4">?</span> 0u <span class="sy4">:</span>
+         <a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>Ts, <a href="weak_ordering.html"><span class="kw2680">std::<span class="me2">weak_ordering</span></span></a><span class="sy1">&gt;</span>    <span class="sy4">?</span> 4u <span class="sy4">:</span>
+         <a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>Ts, <a href="partial_ordering.html"><span class="kw2676">std::<span class="me2">partial_ordering</span></span></a><span class="sy1">&gt;</span> <span class="sy4">?</span> 2u <span class="sy4">:</span> 1u<span class="br0">)</span>
+    <span class="br0">)</span><span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strong_ordering.html" title="cpp/utility/compare/strong ordering"> <span class="t-lines"><span>strong_ordering</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  the result type of 3-way comparison that supports all 6 operators and is substitutable <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="weak_ordering.html" title="cpp/utility/compare/weak ordering"> <span class="t-lines"><span>weak_ordering</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  the result type of 3-way comparison that supports all 6 operators and is not substitutable <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="partial_ordering.html" title="cpp/utility/compare/partial ordering"> <span class="t-lines"><span>partial_ordering</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  the result type of 3-way comparison that supports all 6 operators, is not substitutable, and allows incomparable values <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/compare/common_comparison_category&amp;oldid=170995</code></footer>
+</main>
+</body>
+</html>

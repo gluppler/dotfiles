@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>External and tentative definitions</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>External and tentative definitions</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>At the top level of a <a href="translation_phases.html" title="c/language/translation phases">translation unit</a> (that is, a source file with all the #includes after the preprocessor), every C program is a sequence of <a href="declarations.html" title="c/language/declarations">declarations</a>, which declare functions and objects with <a href="storage_duration.html" title="c/language/storage duration">external or internal linkage</a>. These declarations are known as <i>external declarations</i> because they appear outside of any function.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw2">extern</span> <span class="kw4">int</span> n<span class="sy4">;</span> <span class="co1">// external declaration with external linkage</span>
+<span class="kw4">int</span> b <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>    <span class="co1">// external definition with external linkage</span>
+<span class="kw4">static</span> <span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span>c <span class="sy1">=</span> <span class="st0">"abc"</span><span class="sy4">;</span> <span class="co1">// external definition with internal linkage</span>
+
+<span class="kw4">int</span> f<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>    <span class="co1">// external definition with external linkage</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> a <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span> <span class="co1">// non-external</span>
+    <span class="kw1">return</span> b<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">static</span> <span class="kw4">void</span> x<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span> <span class="co1">// external definition with internal linkage</span>
+<span class="br0">{</span>
+<span class="br0">}</span></pre></div></div>
+<p>Objects declared with an external declaration have static <a href="storage_duration.html" title="c/language/storage duration">storage duration</a>, and as such cannot use <span class="mw-geshi c source-c"><span class="kw4">auto</span></span> or <span class="mw-geshi c source-c"><span class="kw4">register</span></span> specifiers <span class="t-rev-inl t-since-c23"><span>except that <span class="mw-geshi c source-c"><span class="kw4">auto</span></span> can be used for type inference</span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span>. The identifiers introduced by external declarations have <a href="scope.html" title="c/language/scope">file scope</a>.
+</p>
+<h3><span class="mw-headline" id="Tentative_definitions">Tentative definitions</span></h3>
+<p>A <i>tentative definition</i> is an external declaration without an initializer, and
+either without a <a href="storage_duration.html" title="c/language/storage duration">storage-class specifier</a> or with the specifier <span class="mw-geshi c source-c"><span class="kw4">static</span></span>.
+</p><p>A <i>tentative definition</i> is a declaration that may or may not act as a definition. If an actual external definition is found earlier or later in the same translation unit, then the tentative definition just acts as a declaration.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">int</span> i1 <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>     <span class="co1">// definition, external linkage</span>
+<span class="kw4">int</span> i1<span class="sy4">;</span>         <span class="co1">// tentative definition, acts as declaration because i1 is defined</span>
+<span class="kw2">extern</span> <span class="kw4">int</span> i1<span class="sy4">;</span>  <span class="co1">// declaration, refers to the earlier definition</span>
+
+<span class="kw2">extern</span> <span class="kw4">int</span> i2 <span class="sy1">=</span> <span class="nu0">3</span><span class="sy4">;</span> <span class="co1">// definition, external linkage</span>
+<span class="kw4">int</span> i2<span class="sy4">;</span>            <span class="co1">// tentative definition, acts as declaration because i2 is defined</span>
+<span class="kw2">extern</span> <span class="kw4">int</span> i2<span class="sy4">;</span>     <span class="co1">// declaration, refers to the external linkage definition</span></pre></div></div>
+<p>If there are no definitions in the same translation unit, then the tentative definition acts as an actual definition that <a href="initialization.html#Empty_initialization" title="c/language/initialization">empty-initializes</a> the object.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">int</span> i3<span class="sy4">;</span>        <span class="co1">// tentative definition, external linkage</span>
+<span class="kw4">int</span> i3<span class="sy4">;</span>        <span class="co1">// tentative definition, external linkage</span>
+<span class="kw2">extern</span> <span class="kw4">int</span> i3<span class="sy4">;</span> <span class="co1">// declaration, external linkage</span>
+<span class="co1">// in this translation unit, i3 is defined as if by "int i3 = 0;"</span></pre></div></div>
+<p>Unlike the <a href="storage_duration.html" title="c/language/storage duration">extern</a> declarations, which don't change the linkage of an identifier if a previous declaration established it, tentative definitions may disagree in linkage with another declaration of the same identifier. If two declarations for the same identifier are in scope and have different linkage, the behavior is undefined:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">static</span> <span class="kw4">int</span> i4 <span class="sy1">=</span> <span class="nu0">2</span><span class="sy4">;</span> <span class="co1">// definition, internal linkage</span>
+<span class="kw4">int</span> i4<span class="sy4">;</span>            <span class="co1">// Undefined behavior: linkage disagreement with previous line</span>
+<span class="kw2">extern</span> <span class="kw4">int</span> i4<span class="sy4">;</span>     <span class="co1">// declaration, refers to the internal linkage definition</span>
+
+<span class="kw4">static</span> <span class="kw4">int</span> i5<span class="sy4">;</span> <span class="co1">// tentative definition, internal linkage</span>
+<span class="kw4">int</span> i5<span class="sy4">;</span>        <span class="co1">// Undefined behavior: linkage disagreement with previous line</span>
+<span class="kw2">extern</span> <span class="kw4">int</span> i5<span class="sy4">;</span> <span class="co1">// refers to previous, whose linkage is internal</span></pre></div></div>
+<p>A tentative definition with internal linkage must have complete type.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">static</span> <span class="kw4">int</span> i<span class="br0">[</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// Error, incomplete type in a static tentative definition</span>
+<span class="kw4">int</span> i<span class="br0">[</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// OK, equivalent to int i[1] = {0}; unless redeclared later in this file</span></pre></div></div>
+<h3><span class="mw-headline" id="One_definition_rule">One definition rule</span></h3>
+<p>Each translation unit may have zero or one external definition of every identifier with <a href="storage_duration.html" title="c/language/storage duration">internal linkage</a> (a <span class="mw-geshi c source-c"><span class="kw4">static</span></span> global).
+</p><p>If an identifier with internal linkage is used in any expression other than a <span class="t-rev-inl t-since-c99"><span>non-VLA,</span><span><span class="t-mark-rev t-since-c99">(since C99)</span></span></span> <a href="sizeof.html" title="c/language/sizeof"><code>sizeof</code></a><span class="t-rev-inl t-since-c11 t-until-c23"><span>, <a href="alignof.html" title="c/language/ Alignof"><code>_Alignof</code></a></span><span><span class="t-mark-rev t-since-c11">(since C11)</span><span class="t-mark-rev t-until-c23">(until C23)</span></span></span><span class="t-rev-inl t-since-c23"><span>, <a href="alignof.html" title="c/language/alignof" class="mw-redirect"><code>alignof</code></a></span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span><span class="t-rev-inl t-since-c23"><span>, or <a href="typeof_unqual.html" title="c/language/typeof"><code>typeof</code></a></span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span>, there must be one and only one external definition for that identifier in the translation unit.
+</p><p>The entire program may have zero or one external definition of every identifier with <a href="storage_duration.html" title="c/language/storage duration">external linkage</a>.
+</p><p>If an identifier with external linkage is used in any expression other than a <span class="t-rev-inl t-since-c99"><span>non-VLA,</span><span><span class="t-mark-rev t-since-c99">(since C99)</span></span></span> <a href="sizeof.html" title="c/language/sizeof"><code>sizeof</code></a><span class="t-rev-inl t-since-c11 t-until-c23"><span>, <a href="alignof.html" title="c/language/ Alignof"><code>_Alignof</code></a></span><span><span class="t-mark-rev t-since-c11">(since C11)</span><span class="t-mark-rev t-until-c23">(until C23)</span></span></span><span class="t-rev-inl t-since-c23"><span>, <a href="alignof.html" title="c/language/alignof" class="mw-redirect"><code>alignof</code></a></span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span><span class="t-rev-inl t-since-c23"><span>, or <a href="typeof_unqual.html" title="c/language/typeof"><code>typeof</code></a></span><span><span class="t-mark-rev t-since-c23">(since C23)</span></span></span>, there must be one and only one external definition for that identifier somewhere in the entire program.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-c99"><td>
+<p>Inline definitions in different translation units are not constrained by one definition rule. See <a href="inline.html" title="c/language/inline"><code>inline</code></a> for the details on the inline function definitions.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-c99">(since C99)</span></td></tr>
+</table>
+<p>See <a href="storage_duration.html" title="c/language/storage duration">storage duration and linkage</a> for the meaning of the keyword <span class="mw-geshi c source-c"><span class="kw2">extern</span></span> with declarations at file scope
+</p><p>See <a href="declarations.html#Definitions" title="c/language/declarations">definitions</a> for the distinction between declarations and definitions.
+</p><p>Tentative definitions were invented to standardize various pre-C89 approaches to forward declaring identifiers with internal linkage.
+</p>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 6.9 External definitions (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 6.9 External definitions (p: 113-116)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 6.9 External definitions (p: 155-159)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 6.9 External definitions (p: 140-144)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 3.7 EXTERNAL DEFINITIONS
+</li></ul>
+</dd></dl>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/language/extern&amp;oldid=180002</code></footer>
+</main>
+</body>
+</html>

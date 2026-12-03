@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::path::lexically_normal, std::filesystem::path::lexically_relative, std::filesystem::path::lexically_proximate</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::path::</span>lexically_normal, <span style="font-size:0.7em; line-height:130%">std::filesystem::path::</span>lexically_relative, <span style="font-size:0.7em; line-height:130%">std::filesystem::path::</span>lexically_proximate</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp">path lexically_normal<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp">path lexically_relative<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> base <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp">path lexically_proximate<span class="br0">(</span> <span class="kw4">const</span> path<span class="sy3">&amp;</span> base <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> converted to <a href="../path.html" title="cpp/filesystem/path">normal form</a> in its generic format.</div>
+<div class="t-li1"><span class="t-li">2)</span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> made relative to <span class="t-c"><span class="mw-geshi cpp source-cpp">base</span></span>.
+<dl><dd><ul><li> First, if <span class="t-c"><span class="mw-geshi cpp source-cpp">root_name<span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> base.<span class="me1">root_name</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">is_absolute<span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> base.<span class="me1">is_absolute</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="sy3">!</span>has_root_directory<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span> base.<span class="me1">has_root_directory</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> or any filename in <span class="t-c"><span class="mw-geshi cpp source-cpp">relative_path<span class="br0">(</span><span class="br0">)</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">base.<span class="me1">relative_path</span><span class="br0">(</span><span class="br0">)</span></span></span> can be interpreted as a <span class="t-spar">root-name</span>, returns a default-constructed path.
+</li><li> Otherwise, first determines the first mismatched element of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">base</span></span> as if by <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span> <span class="br0">[</span>a, b<span class="br0">]</span> <span class="sy1">=</span> mismatch<span class="br0">(</span>begin<span class="br0">(</span><span class="br0">)</span>, end<span class="br0">(</span><span class="br0">)</span>, base.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, base.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>, then
+</li></ul>
+<dl><dd><ul><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> end<span class="br0">(</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b <span class="sy1">==</span> base.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span></span></span>, returns <span class="t-c"><span class="mw-geshi cpp source-cpp">path<span class="br0">(</span><span class="st0">"."</span><span class="br0">)</span></span></span>,
+</li><li> otherwise, define <span class="texhtml" style="white-space: nowrap;">N</span> as the number of nonempty filename elements that are neither <span class="t-spar">dot</span> nor <span class="t-spar">dot-dot</span> in <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span>b, base.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>, minus the number of <span class="t-spar">dot-dot</span> filename elements, If <span class="texhtml" style="white-space: nowrap;">N &lt; 0</span>, returns a default-constructed path,
+</li><li> otherwise, if <span class="texhtml" style="white-space: nowrap;">N = 0</span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> end<span class="br0">(</span><span class="br0">)</span> <span class="sy3">||</span> a<span class="sy2">-</span><span class="sy1">&gt;</span>empty<span class="br0">(</span><span class="br0">)</span></span></span>, returns <span class="t-c"><span class="mw-geshi cpp source-cpp">path<span class="br0">(</span><span class="st0">"."</span><span class="br0">)</span></span></span>,
+</li><li> otherwise returns an object composed from
+</li></ul>
+<dl><dd><ul><li> a default-constructed <span class="t-c"><span class="mw-geshi cpp source-cpp">path<span class="br0">(</span><span class="br0">)</span></span></span> followed by
+</li><li> <span class="texhtml" style="white-space: nowrap;">N</span> applications of <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy2">/</span><span class="sy1">=</span><span class="br0">(</span>path<span class="br0">(</span><span class="st0">".."</span><span class="br0">)</span><span class="br0">)</span></span></span>, followed by
+</li><li> one application of <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy2">/</span><span class="sy1">=</span></span></span> for each element in the half-open range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">end<span class="br0">(</span><span class="br0">)</span></span></span><code>)</code></span>.</li></ul></dd></dl></dd></dl></dd></dl></div>
+
+
+
+
+<div class="t-li1"><span class="t-li">3)</span> If the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">lexically_relative<span class="br0">(</span>base<span class="br0">)</span></span></span> is not an empty path, return it. Otherwise return <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> The normal form of the path.</div>
+<div class="t-li1"><span class="t-li">2)</span> The relative form of the path.</div>
+<div class="t-li1"><span class="t-li">3)</span> The proximate form of the path.</div>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>May throw implementation-defined exceptions.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>These conversions are purely lexical. They do not check that the paths exist, do not follow symlinks, and do not access the filesystem at all. For symlink-following counterparts of <code>lexically_relative</code> and <code>lexically_proximate</code>, see <a href="../relative.html" title="cpp/filesystem/relative"><tt>relative</tt></a> and <a href="../relative.html" title="cpp/filesystem/relative"><tt>proximate</tt></a>.
+</p><p>On Windows, the returned <code>path</code> has backslashes (the preferred separators).
+</p><p>On POSIX, no filename in a relative path is acceptable as a <span class="t-spar">root-name</span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/./b/.."</span><span class="br0">)</span>.<span class="me1">lexically_normal</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"a/"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/.///b/../"</span><span class="br0">)</span>.<span class="me1">lexically_normal</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"a/"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"/a/d"</span><span class="br0">)</span>.<span class="me1">lexically_relative</span><span class="br0">(</span><span class="st0">"/a/b/c"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"../../d"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"/a/b/c"</span><span class="br0">)</span>.<span class="me1">lexically_relative</span><span class="br0">(</span><span class="st0">"/a/d"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"../b/c"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/b/c"</span><span class="br0">)</span>.<span class="me1">lexically_relative</span><span class="br0">(</span><span class="st0">"a"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"b/c"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/b/c"</span><span class="br0">)</span>.<span class="me1">lexically_relative</span><span class="br0">(</span><span class="st0">"a/b/c/x/y"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"../.."</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/b/c"</span><span class="br0">)</span>.<span class="me1">lexically_relative</span><span class="br0">(</span><span class="st0">"a/b/c"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"."</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/b"</span><span class="br0">)</span>.<span class="me1">lexically_relative</span><span class="br0">(</span><span class="st0">"c/d"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"../../a/b"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/b"</span><span class="br0">)</span>.<span class="me1">lexically_relative</span><span class="br0">(</span><span class="st0">"/a/b"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">""</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"a/b"</span><span class="br0">)</span>.<span class="me1">lexically_proximate</span><span class="br0">(</span><span class="st0">"/a/b"</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">"a/b"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3070</a>
+</td>
+<td>C++17
+</td>
+<td>a filename that can also be a root-name may cause surprising result
+</td>
+<td>treated as error case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3096</a>
+</td>
+<td>C++17
+</td>
+<td>trailing "/" and "/." are handled incorrectly
+</td>
+<td>corrected
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../relative.html" title="cpp/filesystem/relative"> <span class="t-lines"><span>relative</span><span>proximate</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  composes a relative path <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3070</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3096</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/path/lexically_normal&amp;oldid=158038</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>log/syslog · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>log/syslog · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2016 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build !windows &amp;&amp; !plan9
+
+package syslog_test
+
+import (
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;log/syslog&quot;
+)
+
+func ExampleDial() {
+	sysLog, err := syslog.Dial(&quot;tcp&quot;, &quot;localhost:1234&quot;,
+		syslog.LOG_WARNING|syslog.LOG_DAEMON, &quot;demotag&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Fprintf(sysLog, &quot;This is a daemon warning with demotag.&quot;)
+	sysLog.Emerg(&quot;And this is a daemon emergency with demotag.&quot;)
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

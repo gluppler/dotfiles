@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::allocator&lt;T&gt;::allocate</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::allocator&lt;T&gt;::</span>allocate</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(1)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp">pointer allocate<span class="br0">(</span> size_type n, <span class="kw4">const</span> <span class="kw4">void</span><span class="sy2">*</span> hint <span class="sy1">=</span> <span class="nu0">0</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-until-cxx17">(until C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17 t-until-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp">T<span class="sy2">*</span> allocate<span class="br0">(</span> <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> n, <span class="kw4">const</span> <span class="kw4">void</span><span class="sy2">*</span> hint <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> <br><span class="t-mark">(deprecated)</span> <br><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span> </td>
+</tr>
+</tbody><tbody>
+</tbody>
+<tbody class="t-dcl-rev t-dcl-rev-num"><tr class="t-dcl-rev-aux">
+<td></td>
+<td rowspan="142">(2)</td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17 t-until-cxx20">
+<td><div><span class="mw-geshi cpp source-cpp">T<span class="sy2">*</span> allocate<span class="br0">(</span> <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> n <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span> <br><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> T<span class="sy2">*</span> allocate<span class="br0">(</span> <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> n <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Allocates <span class="t-c"><span class="mw-geshi cpp source-cpp">n <span class="sy2">*</span> sizeof<span class="br0">(</span>T<span class="br0">)</span></span></span> bytes of uninitialized storage by calling <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy4">::</span><a href="../new/operator_new.html"><span class="kw692">operator new</span></a><span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="br0">)</span></span></span> <span class="t-rev-inl t-since-cxx17"><span>or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy4">::</span><a href="../new/operator_new.html"><span class="kw692">operator new</span></a><span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a>, <a href="../new/align_val_t.html"><span class="kw701">std::<span class="me2">align_val_t</span></span></a><span class="br0">)</span></span></span></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>, but it is unspecified when and how this function is called. The pointer <span class="t-c"><span class="mw-geshi cpp source-cpp">hint</span></span> may be used to provide locality of reference: the allocator, if supported by the implementation, will attempt to allocate the new memory block as close as possible to <span class="t-c"><span class="mw-geshi cpp source-cpp">hint</span></span>.
+</p><p>Then, this function creates an array of type <code>T[n]</code> in the storage and starts its lifetime, but does not start lifetime of any of its elements.
+</p><p>Use of this function is ill-formed if <code>T</code> is an <a href="../../language/type-id.html#Incomplete_type" title="cpp/language/type">incomplete type</a>.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<p>In order to use this function in a constant expression, the allocated storage must be deallocated within the evaluation of the same expression.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> the number of objects to allocate storage for
+</td></tr>
+<tr class="t-par">
+<td> hint
+</td>
+<td> -
+</td>
+<td> pointer to a nearby memory location
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Pointer to the first element of an array of <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> objects of type <code>T</code> whose elements have not been constructed yet.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>Throws <span class="t-lc"><a href="../new/bad_array_new_length.html" title="cpp/memory/new/bad array new length">std::bad_array_new_length</a></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/numeric_limits.html"><span class="kw351">std::<span class="me2">numeric_limits</span></span></a><span class="sy1">&lt;</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">max</span><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> sizeof<span class="br0">(</span>T<span class="br0">)</span> <span class="sy1">&lt;</span> n</span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<p>Throws <span class="t-lc"><a href="../new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if allocation fails.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The "unspecified when and how" wording makes it possible to <a href="../../language/new.html#Allocation" title="cpp/language/new">combine or optimize away heap allocations</a> made by the standard library containers, even though such optimizations are disallowed for direct calls to <code>::operator new</code>. For example, this is implemented by libc++ (<a rel="nofollow" class="external autonumber" href="#source-1">[1]</a> and <a rel="nofollow" class="external autonumber" href="#source-2">[2]</a>).
+</p><p>After calling <code>allocate()</code> and before construction of elements, pointer arithmetic of <code>T*</code> is well-defined within the allocated array, but the behavior is undefined if elements are accessed.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 578</a>
+</td>
+<td>C++98
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">hint</span></span> was required to be either <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> or a<br>pointer previously returned from <code>allocate()</code><br>and not yet passed to <span class="t-lc"><a href="deallocate.html" title="cpp/memory/allocator/deallocate">deallocate()</a></span>
+</td>
+<td>not required
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 3190</a>
+</td>
+<td>C++11
+</td>
+<td><code>allocate()</code> might allocate storage of wrong size
+</td>
+<td>throws <span class="t-lc"><a href="../new/bad_array_new_length.html" title="cpp/memory/new/bad array new length">std::bad_array_new_length</a></span> instead
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../allocator_traits/allocate.html" title="cpp/memory/allocator traits/allocate"> <span class="t-lines"><span>allocate</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  allocates uninitialized storage using the allocator <br> <span class="t-mark">(public static member function of <code>std::allocator_traits&lt;Alloc&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/llvm-mirror/libcxx/blob/master@%7B2017-02-09%7D/include/memory#L1766-L1772</code></li><li id="source-2"><code>https://github.com/llvm-mirror/libcxx/blob/master@%7B2017-02-09%7D/include/new#L211-L217</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue578</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue3190</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/allocator/allocate&amp;oldid=173012</code></footer>
+</main>
+</body>
+</html>

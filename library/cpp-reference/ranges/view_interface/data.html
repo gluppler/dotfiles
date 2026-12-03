@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::view_interface&lt;D&gt;::data</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::view_interface&lt;D&gt;::</span>data</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">auto</span> data<span class="br0">(</span><span class="br0">)</span><br>
+    requires <a href="../../iterator/contiguous_iterator.html"><span class="kw2887">std::<span class="me2">contiguous_iterator</span></span></a><span class="sy1">&lt;</span><a href="../iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span>D<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">auto</span> data<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><br>
+<p>    requires <a href="../range.html"><span class="kw2916">ranges::<span class="me2">range</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> D<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <br>
+</p>
+        <a href="../../iterator/contiguous_iterator.html"><span class="kw2887">std::<span class="me2">contiguous_iterator</span></span></a><span class="sy1">&lt;</span><a href="../iterator_t.html"><span class="kw2908">ranges::<span class="me2">iterator_t</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> D<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The default implementation of <code>data()</code> member function obtains the address denoted by the beginning iterator via <span class="t-lc">std::to_address</span>, which is also the lowest address of the contiguous storage (implied by <a href="../../iterator/contiguous_iterator.html" title="cpp/iterator/contiguous iterator"><code>contiguous_iterator</code></a>) referenced by the view of the derived type when the view is not empty.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Let <code>derived</code> be <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>D<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>. Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <a href="../../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span><a href="../begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>derived<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, except that <code>derived</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> D<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The address denoted by the beginning iterator.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Following derived types may use the default implementation of <code>data()</code>:
+</p>
+<ul><li> <span class="t-lc"><a href="../common_view.html" title="cpp/ranges/common view">std::ranges::common_view</a></span>
+</li><li> <span class="t-lc"><a href="../drop_view.html" title="cpp/ranges/drop view">std::ranges::drop_view</a></span>
+</li><li> <span class="t-lc"><a href="../drop_while_view.html" title="cpp/ranges/drop while view">std::ranges::drop_while_view</a></span>
+</li><li> <span class="t-lc"><a href="../ref_view.html" title="cpp/ranges/ref view">std::ranges::ref_view</a></span>
+</li><li> <span class="t-lc"><a href="../subrange.html" title="cpp/ranges/subrange">std::ranges::subrange</a></span>
+</li><li> <span class="t-lc"><a href="../take_view.html" title="cpp/ranges/take view">std::ranges::take_view</a></span>
+</li><li> <span class="t-lc"><a href="../take_while_view.html" title="cpp/ranges/take while view">std::ranges::take_while_view</a></span>
+</li></ul>
+<p>Following types are derived from <span class="t-lc"><a href="../view_interface.html" title="cpp/ranges/view interface">std::ranges::view_interface</a></span> and do not declare their own <code>data()</code> member function, but they cannot use the default implementation, because their iterator types never satisfy <a href="../../iterator/contiguous_iterator.html" title="cpp/iterator/contiguous iterator"><code>contiguous_iterator</code></a>:
+</p>
+<ul><li> <span class="t-lc"><a href="../basic_istream_view.html" title="cpp/ranges/basic istream view">std::ranges::basic_istream_view</a></span>
+</li><li> <span class="t-lc"><a href="../elements_view.html" title="cpp/ranges/elements view">std::ranges::elements_view</a></span>
+</li><li> <span class="t-lc"><a href="../filter_view.html" title="cpp/ranges/filter view">std::ranges::filter_view</a></span>
+</li><li> <span class="t-lc"><a href="../iota_view.html" title="cpp/ranges/iota view">std::ranges::iota_view</a></span>
+</li><li> <span class="t-lc"><a href="../join_view.html" title="cpp/ranges/join view">std::ranges::join_view</a></span>
+</li><li> <span class="t-lc">std::ranges::lazy_split_view</span>
+</li><li> <span class="t-lc"><a href="../reverse_view.html" title="cpp/ranges/reverse view">std::ranges::reverse_view</a></span>
+</li><li> <span class="t-lc"><a href="../split_view.html" title="cpp/ranges/split view">std::ranges::split_view</a></span>
+</li><li> <span class="t-lc"><a href="../transform_view.html" title="cpp/ranges/transform view">std::ranges::transform_view</a></span>
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span>
+    <span class="kw4">constexpr</span> <a href="../../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> str <span class="br0">{</span> <span class="st0">"Hello, C++20!"</span> <span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>str <span class="sy3">|</span> std<span class="sy4">::</span><a href="../drop_view.html"><span class="kw2946">views::<span class="me2">drop</span></span></a><span class="br0">(</span><span class="nu0">7</span><span class="br0">)</span><span class="br0">)</span>.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">static</span> <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a> a <span class="br0">{</span> <span class="nu0">1</span>,<span class="nu0">2</span>,<span class="nu0">3</span>,<span class="nu0">4</span>,<span class="nu0">5</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw4">auto</span> v <span class="br0">{</span> a <span class="sy3">|</span> std<span class="sy4">::</span><a href="../take_view.html"><span class="kw2942">views::<span class="me2">take</span></span></a><span class="br0">(</span><span class="nu0">3</span><span class="br0">)</span> <span class="br0">}</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span> <span class="sy3">&amp;</span>a<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span> <span class="sy1">==</span> v.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">C++20!</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../iterator/data.html" title="cpp/iterator/data"> <span class="t-lines"><span>data</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  obtains the pointer to the underlying array <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../data.html" title="cpp/ranges/data"> <span class="t-lines"><span>ranges::data</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> obtains a pointer to the beginning of a contiguous range<br><span class="t-mark">(customization point object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../cdata.html" title="cpp/ranges/cdata"> <span class="t-lines"><span>ranges::cdata</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> obtains a pointer to the beginning of a read-only contiguous range<br><span class="t-mark">(customization point object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../memory/to_address.html" title="cpp/memory/to address"> <span class="t-lines"><span>to_address</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  obtains a raw pointer from a pointer-like type <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/ranges/view_interface/data&amp;oldid=137550</code></footer>
+</main>
+</body>
+</html>

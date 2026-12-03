@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>strtol, strtoll</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>strtol, strtoll</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../program.html" title="c/program"><tt>&lt;stdlib.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+<tbody class="t-dcl-rev">
+<tr class="t-dcl t-until-c99">
+<td><div><span class="mw-geshi c source-c"><span class="kw4">long</span>      strtol<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span>          str, <span class="kw4">char</span><span class="sy2">**</span>          str_end, <span class="kw4">int</span> base <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-c99">(until C99)</span></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">long</span>      strtol<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> <span class="kw4">restrict</span> str, <span class="kw4">char</span><span class="sy2">**</span> <span class="kw4">restrict</span> str_end, <span class="kw4">int</span> base <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+</tbody><tbody>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">long</span> <span class="kw4">long</span> strtoll<span class="br0">(</span> <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> <span class="kw4">restrict</span> str, <span class="kw4">char</span><span class="sy2">**</span> <span class="kw4">restrict</span> str_end, <span class="kw4">int</span> base <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Interprets an integer value in a byte string pointed to by <span class="t-c"><span class="mw-geshi c source-c">str</span></span>.
+</p><p>Discards any whitespace characters (as identified by calling <a href="isspace.html" title="c/string/byte/isspace"><tt>isspace</tt></a>) until the first non-whitespace character is found, then takes as many characters as possible to form a valid <i>base-n</i> (where n=<code>base</code>)  integer number representation and converts them to an  integer value. The valid   integer value consists of the following parts:
+</p>
+<ul><li> <span class="t-mark">(optional)</span> plus or minus sign
+</li><li> <span class="t-mark">(optional)</span> prefix (<code><b>0</b></code>) indicating octal base (applies only when the base is <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">8</span></span></span> or <span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span>)
+</li><li> <span class="t-mark">(optional)</span> prefix (<code><b>0x</b></code> or <code><b>0X</b></code>) indicating hexadecimal base (applies only when the base is <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">16</span></span></span> or <span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span>)
+</li><li> a sequence of digits
+</li></ul>
+<p>The set of valid values for base is <code>{0, 2, 3, ..., 36}</code>. The set of valid digits for base-<code>2</code> integers is <code>{0, 1}</code>, for base-<code>3</code> integers is <code>{0, 1, 2}</code>, and so on. For bases larger than <code>10</code>, valid digits include alphabetic characters, starting from <code>Aa</code> for base-<code>11</code> integer, to <code>Zz</code> for base-<code>36</code> integer. The case of the characters is ignored.
+</p><p>Additional numeric formats may be accepted by the currently installed C <a href="../../locale/setlocale.html" title="c/locale/setlocale">locale</a>.
+</p><p>If the value of <code>base</code> is <span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span>, the numeric base is auto-detected: if the prefix is <code><b>0</b></code>, the base is octal, if the prefix is <code><b>0x</b></code> or <code><b>0X</b></code>, the base is hexadecimal, otherwise the base is decimal.
+</p><p>If the minus sign was part of the input sequence, the numeric value calculated from the sequence of digits is negated as if by <a href="../../language/operator_arithmetic.html#Unary_arithmetic" title="c/language/operator arithmetic">unary minus</a> in the result type.
+</p><p>The functions set the pointer pointed to by <span class="t-c"><span class="mw-geshi c source-c">str_end</span></span> to point to the character past the last numeric character interpreted. If <span class="t-c"><span class="mw-geshi c source-c">str_end</span></span> is a null pointer, it is ignored.
+</p><p>If the <span class="t-c"><span class="mw-geshi c source-c">str</span></span> is empty or does not have the expected form, no conversion is performed, and (if <span class="t-c"><span class="mw-geshi c source-c">str_end</span></span> is not a null pointer) the value of <span class="t-c"><span class="mw-geshi c source-c">str</span></span> is stored in the object pointed to by <span class="t-c"><span class="mw-geshi c source-c">str_end</span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> pointer to the null-terminated byte string to be interpreted
+</td></tr>
+<tr class="t-par">
+<td> str_end
+</td>
+<td> -
+</td>
+<td> pointer to a pointer to character
+</td></tr>
+<tr class="t-par">
+<td> base
+</td>
+<td> -
+</td>
+<td> <i>base</i> of the interpreted integer value
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<ul><li> If successful, an integer value corresponding to the contents of <span class="t-c"><span class="mw-geshi c source-c">str</span></span> is returned.
+</li><li> If the converted value falls out of range of corresponding return type, a range error occurs (setting <span class="t-lc"><a href="../../error/errno.html" title="c/error/errno">errno</a></span> to <span class="t-lc"><a href="../../error/errno_macros.html" title="c/error/errno macros">ERANGE</a></span>) and <span class="t-lc"><a href="../../types/limits.html" title="c/types/limits">LONG_MAX</a></span>, <span class="t-lc"><a href="../../types/limits.html" title="c/types/limits">LONG_MIN</a></span>, <span class="t-lc"><a href="../../types/limits.html" title="c/types/limits">LLONG_MAX</a></span> or <span class="t-lc"><a href="../../types/limits.html" title="c/types/limits">LLONG_MIN</a></span> is returned.
+</li><li> If no conversion can be performed, <span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span> is returned.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;errno.h&gt;</span>
+<span class="co2">#include &lt;limits.h&gt;</span>
+<span class="co2">#include &lt;stdbool.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// parsing with error handling</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> p <span class="sy1">=</span> <span class="st0">"10 200000000000000000000000000000 30 -40 junk"</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"Parsing '%s':<span class="es1">\n</span>"</span>, p<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;;</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// errno can be set to any non-zero value by a library function call</span>
+        <span class="co1">// regardless of whether there was an error, so it needs to be cleared</span>
+        <span class="co1">// in order to check the error set by strtol</span>
+        <span class="kw2">errno</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+        <span class="kw4">char</span><span class="sy2">*</span> end<span class="sy4">;</span>
+        <span class="kw4">const</span> <span class="kw4">long</span> i <span class="sy1">=</span> strtol<span class="br0">(</span>p, <span class="sy3">&amp;</span>end, <span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>p <span class="sy1">==</span> end<span class="br0">)</span>
+            <span class="kw1">break</span><span class="sy4">;</span>
+
+        <span class="kw4">const</span> bool range_error <span class="sy1">=</span> <span class="kw2">errno</span> <span class="sy1">==</span> <a href="../../error/errno_macros.html"><span class="kw478">ERANGE</span></a><span class="sy4">;</span>
+        <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"Extracted '%.*s', strtol returned %ld."</span>, <span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="br0">(</span>end<span class="sy2">-</span>p<span class="br0">)</span>, p, i<span class="br0">)</span><span class="sy4">;</span>
+        p <span class="sy1">=</span> end<span class="sy4">;</span>
+
+        <span class="kw1">if</span> <span class="br0">(</span>range_error<span class="br0">)</span>
+            <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\n</span> --&gt; Range error occurred."</span><span class="br0">)</span><span class="sy4">;</span>
+
+        <a href="../../io/putchar.html"><span class="kw833">putchar</span></a><span class="br0">(</span><span class="st0">'<span class="es1">\n</span>'</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"Unextracted leftover: '%s'<span class="es1">\n</span><span class="es1">\n</span>"</span>, p<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// parsing without error handling</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>1010<span class="es1">\"</span> in binary  --&gt; %ld<span class="es1">\n</span>"</span>, strtol<span class="br0">(</span><span class="st0">"1010"</span>, <a href="../../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="nu0">2</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>12<span class="es1">\"</span>   in octal   --&gt; %ld<span class="es1">\n</span>"</span>, strtol<span class="br0">(</span><span class="st0">"12"</span>,   <a href="../../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="nu0">8</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>A<span class="es1">\"</span>    in hex     --&gt; %ld<span class="es1">\n</span>"</span>, strtol<span class="br0">(</span><span class="st0">"A"</span>,    <a href="../../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="nu0">16</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>junk<span class="es1">\"</span> in base-36 --&gt; %ld<span class="es1">\n</span>"</span>, strtol<span class="br0">(</span><span class="st0">"junk"</span>, <a href="../../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="nu0">36</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>012<span class="es1">\"</span>  in auto-detected base --&gt; %ld<span class="es1">\n</span>"</span>, strtol<span class="br0">(</span><span class="st0">"012"</span>,  <a href="../../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>0xA<span class="es1">\"</span>  in auto-detected base --&gt; %ld<span class="es1">\n</span>"</span>, strtol<span class="br0">(</span><span class="st0">"0xA"</span>,  <a href="../../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw849">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\"</span>junk<span class="es1">\"</span> in auto-detected base --&gt; %ld<span class="es1">\n</span>"</span>, strtol<span class="br0">(</span><span class="st0">"junk"</span>, <a href="../../types/NULL.html"><span class="kw103">NULL</span></a>, <span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Parsing '10 200000000000000000000000000000 30 -40 junk':
+Extracted '10', strtol returned 10.
+Extracted ' 200000000000000000000000000000', strtol returned 9223372036854775807.
+ --&gt; Range error occurred.
+Extracted ' 30', strtol returned 30.
+Extracted ' -40', strtol returned -40.
+Unextracted leftover: ' junk'
+
+"1010" in binary  --&gt; 10
+"12"   in octal   --&gt; 10
+"A"    in hex     --&gt; 10
+"junk" in base-36 --&gt; 926192
+"012"  in auto-detected base --&gt; 10
+"0xA"  in auto-detected base --&gt; 10
+"junk" in auto-detected base --&gt; 0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.22.1.4 The strtol, strtoll, strtoul, and strtoull functions (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.22.1.4 The strtol, strtoll, strtoul, and strtoull functions (p: 251-252)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.22.1.4 The strtol, strtoll, strtoul, and strtoull functions (p: 344-345)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.20.1.4 The strtol, strtoll, strtoul, and strtoull functions (p: 310-311)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.10.1.5 The strtol function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="atoi.html" title="c/string/byte/atoi"> <span class="t-lines"><span>atoi</span><span>atol</span><span>atoll</span></span></a></div><div><span class="t-lines"><span></span><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   converts a byte string to an integer value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="strtoul.html" title="c/string/byte/strtoul"> <span class="t-lines"><span>strtoul</span><span> strtoull</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   converts a byte string to an unsigned integer value  <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/wcstol.html" title="c/string/wide/wcstol"> <span class="t-lines"><span>wcstol</span><span>wcstoll</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   converts a wide string to an integer value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/wcstoul.html" title="c/string/wide/wcstoul"> <span class="t-lines"><span>wcstoul</span><span>wcstoull</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   converts a wide string to an unsigned integer value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/string/byte/strtol.html" title="cpp/string/byte/strtol">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>strtol</span>, <span>strtoll</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/string/byte/strtol&amp;oldid=178821</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>container/ring</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>container/ring</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Ring">Ring</a></li><li><a href="#New">New</a></li><li><a href="#Ring.Do">Ring.Do</a></li><li><a href="#Ring.Len">Ring.Len</a></li><li><a href="#Ring.Link">Ring.Link</a></li><li><a href="#Ring.Move">Ring.Move</a></li><li><a href="#Ring.Next">Ring.Next</a></li><li><a href="#Ring.Prev">Ring.Prev</a></li><li><a href="#Ring.Unlink">Ring.Unlink</a></li></ul></details><pre>package ring // import &quot;container/ring&quot;
+
+Package ring implements operations on circular lists.
+
+TYPES
+
+<span id="Ring">type Ring struct {</span>
+	Value any // for use by client; untouched by this library
+	// Has unexported fields.
+}
+    A Ring is an element of a circular list, or ring. Rings do not have a
+    beginning or end; a pointer to any ring element serves as reference to the
+    entire ring. Empty rings are represented as nil Ring pointers. The zero
+    value for a Ring is a one-element ring with a nil Value.
+
+<span id="New">func New(n int) *Ring</span>
+    New creates a ring of n elements.
+
+<span id="Ring.Do">func (r *Ring) Do(f func(any))</span>
+    Do calls function f on each element of the ring, in forward order. The
+    behavior of Do is undefined if f changes *r.
+
+<span id="Ring.Len">func (r *Ring) Len() int</span>
+    Len computes the number of elements in ring r. It executes in time
+    proportional to the number of elements.
+
+<span id="Ring.Link">func (r *Ring) Link(s *Ring) *Ring</span>
+    Link connects ring r with ring s such that r.Next() becomes s and returns
+    the original value for r.Next(). r must not be empty.
+
+    If r and s point to the same ring, linking them removes the elements between
+    r and s from the ring. The removed elements form a subring and the result
+    is a reference to that subring (if no elements were removed, the result is
+    still the original value for r.Next(), and not nil).
+
+    If r and s point to different rings, linking them creates a single ring
+    with the elements of s inserted after r. The result points to the element
+    following the last element of s after insertion.
+
+<span id="Ring.Move">func (r *Ring) Move(n int) *Ring</span>
+    Move moves n % r.Len() elements backward (n &lt; 0) or forward (n &gt;= 0) in the
+    ring and returns that ring element. r must not be empty.
+
+<span id="Ring.Next">func (r *Ring) Next() *Ring</span>
+    Next returns the next ring element. r must not be empty.
+
+<span id="Ring.Prev">func (r *Ring) Prev() *Ring</span>
+    Prev returns the previous ring element. r must not be empty.
+
+<span id="Ring.Unlink">func (r *Ring) Unlink(n int) *Ring</span>
+    Unlink removes n % r.Len() elements from the ring r, starting at r.Next().
+    If n % r.Len() == 0, r remains unchanged. The result is the removed subring.
+    r must not be empty.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

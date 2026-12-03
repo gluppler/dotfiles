@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>The rule of three/five/zero</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>The rule of three/five/zero</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<h3><span class="mw-headline" id="Rule_of_three">Rule of three</span></h3>
+<p>If a class requires a user-defined <a href="destructor.html" title="cpp/language/destructor">destructor</a>, a user-defined <a href="copy_constructor.html" title="cpp/language/copy constructor">copy constructor</a>, or a user-defined <a href="as_operator.html" title="cpp/language/as operator" class="mw-redirect">copy assignment operator</a>, it almost certainly requires all three.
+</p><p>Because C++ copies and copy-assigns objects of user-defined types in various situations (passing/returning by value, manipulating a container, etc), these special member functions will be called, if accessible, and if they are not user-defined, they are implicitly-defined by the compiler.
+</p><p>The implicitly-defined special member functions should not be used if the class manages a resource whose handle does not destroy the resource themselves (raw pointer, POSIX file descriptor, etc), whose destructor does nothing and copy constructor/assignment operator only copies the value of the handle, without duplicating the underlying resource.
+</p>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstddef&gt;</span>
+<span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw1">class</span> rule_of_three
+<span class="br0">{</span>
+    <span class="kw4">char</span><span class="sy2">*</span> cstring<span class="sy4">;</span> <span class="co1">// raw pointer used as a handle to a</span>
+                   <span class="co1">// dynamically-allocated memory block</span>
+
+<span class="kw1">public</span><span class="sy4">:</span>
+    rule_of_three<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> n<span class="br0">)</span>
+        <span class="sy4">:</span> cstring<span class="br0">(</span>new <span class="kw4">char</span><span class="br0">[</span>n <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">]</span><span class="br0">)</span> <span class="co1">// allocate</span>
+    <span class="br0">{</span>
+        <a href="../string/byte/memcpy.html"><span class="kw1167">std::<span class="me2">memcpy</span></span></a><span class="br0">(</span>cstring, s, n<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// populate</span>
+        cstring<span class="br0">[</span>n<span class="br0">]</span> <span class="sy1">=</span> <span class="st0">'<span class="es5">\0</span>'</span><span class="sy4">;</span>          <span class="co1">// tail 0</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">explicit</span> rule_of_three<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s <span class="sy1">=</span> <span class="st0">""</span><span class="br0">)</span>
+        <span class="sy4">:</span> rule_of_three<span class="br0">(</span>s, <a href="../string/byte/strlen.html"><span class="kw1153">std::<span class="me2">strlen</span></span></a><span class="br0">(</span>s<span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+    <span class="br0">}</span>
+
+    ~rule_of_three<span class="br0">(</span><span class="br0">)</span> <span class="co1">// I. destructor</span>
+    <span class="br0">{</span>
+        delete<span class="br0">[</span><span class="br0">]</span> cstring<span class="sy4">;</span> <span class="co1">// deallocate</span>
+    <span class="br0">}</span>
+
+    rule_of_three<span class="br0">(</span><span class="kw4">const</span> rule_of_three<span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="co1">// II. copy constructor</span>
+        <span class="sy4">:</span> rule_of_three<span class="br0">(</span>other.<span class="me1">cstring</span><span class="br0">)</span>
+    <span class="br0">{</span>
+    <span class="br0">}</span>
+
+    rule_of_three<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> rule_of_three<span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="co1">// III. copy assignment</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>this <span class="sy1">==</span> <span class="sy3">&amp;</span>other<span class="br0">)</span>
+            <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span>
+
+        rule_of_three temp<span class="br0">(</span>other<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// use the copy constructor</span>
+        <a href="../algorithm/swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="br0">(</span>cstring, temp.<span class="me1">cstring</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// exchange the underlying resource</span>
+
+        <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> c_str<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="co1">// accessor</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> cstring<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    rule_of_three o1<span class="br0">{</span><span class="st0">"abc"</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> o1.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> o2<span class="br0">{</span>o1<span class="br0">}</span><span class="sy4">;</span> <span class="co1">// II. uses copy constructor</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> o2.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    rule_of_three o3<span class="br0">{</span><span class="st0">"def"</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> o3.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    o3 <span class="sy1">=</span> o2<span class="sy4">;</span> <span class="co1">// III. uses copy assignment</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> o3.<span class="me1">c_str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>   <span class="co1">// I. all destructors are called here</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">abc abc def abc</pre></div></div>
+</div>
+<p>Classes that manage non-copyable resources through copyable handles may have to <span class="t-rev-inl t-until-cxx11"><span>declare copy assignment and copy constructor <span class="mw-geshi cpp source-cpp"><span class="kw1">private</span></span> and not provide their definitions</span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span><span class="t-rev-inl t-since-cxx11"><span>define copy assignment and copy constructor as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">=</span> delete</span></span></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>. This is another application of the rule of three: deleting one and leaving the other to be implicitly-defined typically incorrect.
+</p>
+<h3><span class="mw-headline" id="Rule_of_five">Rule of five</span></h3>
+<p>Because the presence of a user-defined (include <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">=</span> <span class="kw1">default</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">=</span> delete</span></span> declared) destructor, copy-constructor, or copy-assignment operator prevents implicit definition of the <a href="move_constructor.html" title="cpp/language/move constructor">move constructor</a> and the <a href="move_operator.html" title="cpp/language/move operator" class="mw-redirect">move assignment operator</a>, any class for which move semantics are desirable, has to declare all five special member functions:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstddef&gt;</span>
+<span class="co2">#include &lt;cstring&gt;</span>
+<span class="co2">#include &lt;utility&gt;</span>
+
+<span class="kw1">class</span> rule_of_five
+<span class="br0">{</span>
+    <span class="kw4">char</span><span class="sy2">*</span> cstring<span class="sy4">;</span> <span class="co1">// raw pointer used as a handle to a</span>
+                   <span class="co1">// dynamically-allocated memory block</span>
+
+<span class="kw1">public</span><span class="sy4">:</span>
+    rule_of_five<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s, <a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> n<span class="br0">)</span>
+        <span class="sy4">:</span> cstring<span class="br0">(</span>new <span class="kw4">char</span><span class="br0">[</span>n <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">]</span><span class="br0">)</span> <span class="co1">// allocate</span>
+    <span class="br0">{</span>
+        <a href="../string/byte/memcpy.html"><span class="kw1167">std::<span class="me2">memcpy</span></span></a><span class="br0">(</span>cstring, s, n<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// populate</span>
+        cstring<span class="br0">[</span>n<span class="br0">]</span> <span class="sy1">=</span> <span class="st0">'<span class="es5">\0</span>'</span><span class="sy4">;</span>          <span class="co1">// tail 0</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">explicit</span> rule_of_five<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> s<span class="br0">)</span>
+        <span class="sy4">:</span> rule_of_five<span class="br0">(</span>s, <a href="../string/byte/strlen.html"><span class="kw1153">std::<span class="me2">strlen</span></span></a><span class="br0">(</span>s<span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+    <span class="br0">}</span>
+
+    ~rule_of_five<span class="br0">(</span><span class="br0">)</span> <span class="co1">// I. destructor</span>
+    <span class="br0">{</span>
+        delete<span class="br0">[</span><span class="br0">]</span> cstring<span class="sy4">;</span> <span class="co1">// deallocate</span>
+    <span class="br0">}</span>
+
+    rule_of_five<span class="br0">(</span><span class="kw4">const</span> rule_of_five<span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="co1">// II. copy constructor</span>
+        <span class="sy4">:</span> rule_of_five<span class="br0">(</span>other.<span class="me1">cstring</span><span class="br0">)</span>
+    <span class="br0">{</span>
+    <span class="br0">}</span>
+
+    rule_of_five<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> rule_of_five<span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="co1">// III. copy assignment</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>this <span class="sy1">==</span> <span class="sy3">&amp;</span>other<span class="br0">)</span>
+            <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span>
+
+        rule_of_five temp<span class="br0">(</span>other<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// use the copy constructor</span>
+        <a href="../algorithm/swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="br0">(</span>cstring, temp.<span class="me1">cstring</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// exchange the underlying resource</span>
+
+        <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    rule_of_five<span class="br0">(</span>rule_of_five<span class="sy3">&amp;&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span> <span class="co1">// IV. move constructor</span>
+        <span class="sy4">:</span> cstring<span class="br0">(</span><a href="../utility/exchange.html"><span class="kw1126">std::<span class="me2">exchange</span></span></a><span class="br0">(</span>other.<span class="me1">cstring</span>, nullptr<span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+    <span class="br0">}</span>
+
+    rule_of_five<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>rule_of_five<span class="sy3">&amp;&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span> <span class="co1">// V. move assignment</span>
+    <span class="br0">{</span>
+        rule_of_five temp<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>other<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../algorithm/swap.html"><span class="kw1611">std::<span class="me2">swap</span></span></a><span class="br0">(</span>cstring, temp.<span class="me1">cstring</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <span class="sy2">*</span>this<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>Unlike Rule of Three, failing to provide move constructor and move assignment is usually not an error, but it will result in a loss of performance.
+</p>
+<h3><span class="mw-headline" id="Rule_of_zero">Rule of zero</span></h3>
+<p>Classes that have custom destructors, copy/move constructors or copy/move assignment operators should deal exclusively with ownership (which follows from the <a href="#source-1" class="extiw" title="enwiki:Single responsibility principle">Single Responsibility Principle</a>). Other classes should not have custom destructors, copy/move constructors or copy/move assignment operators<sup id="cite_ref-1" class="reference"><a href="rule_of_three.html#cite_note-1">[1]</a></sup>.
+</p><p>This rule also appears in the C++ Core Guidelines as <a rel="nofollow" class="external text" href="#source-2">C.20: If you can avoid defining default operations, do</a>.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> rule_of_zero
+<span class="br0">{</span>
+    <a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> cppstring<span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="co1">// redundant, implicitly defined is better</span>
+    <span class="co1">// rule_of_zero(const std::string&amp; arg) : cppstring(arg) {}</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>When a base class is intended for polymorphic use, its destructor may have to be declared <span class="mw-geshi cpp source-cpp"><span class="kw1">public</span></span> and <span class="mw-geshi cpp source-cpp"><span class="kw1">virtual</span></span>. This blocks implicit moves (and deprecates implicit copies), and so the special member functions have to be defined as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">=</span> <span class="kw1">default</span></span></span><sup id="cite_ref-2" class="reference"><a href="rule_of_three.html#cite_note-2">[2]</a></sup>.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> base_of_five_defaults
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    base_of_five_defaults<span class="br0">(</span><span class="kw4">const</span> base_of_five_defaults<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    base_of_five_defaults<span class="br0">(</span>base_of_five_defaults<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    base_of_five_defaults<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> base_of_five_defaults<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    base_of_five_defaults<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>base_of_five_defaults<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw1">virtual</span> ~base_of_five_defaults<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>However, this makes the class prone to slicing, which is why polymorphic classes often define copy as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy1">=</span> delete</span></span> (see <a rel="nofollow" class="external text" href="#source-3">C.67: A polymorphic class should suppress public copy/move</a> in C++ Core Guidelines), which leads to the following generic wording for the Rule of Five:
+</p>
+<dl><dd><a rel="nofollow" class="external text" href="#source-4">C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all.</a>
+</dd></dl>
+<h3><span class="mw-headline" id="External_links">External links</span></h3>
+<table style="border-top:solid 1px;border-bottom:none;border-left:none;border-right:none;">
+
+<tr>
+<td><ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="rule_of_three.html#cite_ref-1">↑</a></span> <span class="reference-text"><a rel="nofollow" class="external text" href="#source-5">"Rule of Zero", R. Martinho Fernandes 08/15/2012</a></span>
+</li>
+<li id="cite_note-2"><span class="mw-cite-backlink"><a href="rule_of_three.html#cite_ref-2">↑</a></span> <span class="reference-text"><a rel="nofollow" class="external text" href="#source-6">"A Concern about the Rule of Zero", Scott Meyers, 3/13/2014</a>.</span>
+</li>
+</ol>
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Single_responsibility_principle</code></li><li id="source-2"><code>https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Rc-zero</code></li><li id="source-3"><code>https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c67-a-polymorphic-class-should-suppress-public-copymove</code></li><li id="source-4"><code>https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c21-if-you-define-or-delete-any-copy-move-or-destructor-function-define-or-delete-them-all</code></li><li id="source-5"><code>https://web.archive.org/web/20130211035910/http://flamingdangerzone.com/cxx11/2012/08/15/rule-of-zero.html</code></li><li id="source-6"><code>https://scottmeyers.blogspot.fr/2014/03/a-concern-about-rule-of-zero.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/rule_of_three&amp;oldid=176493</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ios&lt;CharT,Traits&gt;::clear</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ios&lt;CharT,Traits&gt;::</span>clear</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> clear<span class="br0">(</span> <a href="../ios_base/iostate.html"><span class="kw1714">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">iostate</span></span></a> state <span class="sy1">=</span> <a href="../ios_base/iostate.html"><span class="kw1715">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">goodbit</span></span></a> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Sets the stream error state flags by assigning them the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">state</span></span>. By default, assigns <span class="t-lc"><a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate">std::ios_base::goodbit</a></span> which has the effect of clearing all error state flags.
+</p><p>If <span class="t-lc"><a href="rdbuf.html" title="cpp/io/basic ios/rdbuf">rdbuf()</a></span> is a null pointer (i.e. there is no associated stream buffer), then <span class="t-c"><span class="mw-geshi cpp source-cpp">state <span class="sy3">|</span> <a href="../ios_base/iostate.html"><span class="kw1716">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">badbit</span></span></a></span></span> is assigned.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> state
+</td>
+<td> -
+</td>
+<td> new error state flags setting. It can be a combination of the following constants:
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Constant
+</td>
+<td> Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>goodbit</tt></a>
+</td>
+<td> no error
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>badbit</tt></a>
+</td>
+<td> irrecoverable stream error
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>failbit</tt></a>
+</td>
+<td> input/output operation failed (formatting or extraction error)
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/iostate.html" title="cpp/io/ios base/iostate"><tt>eofbit</tt></a>
+</td>
+<td> associated input sequence has reached end-of-file
+</td></tr>
+
+</table>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>If the new error state includes a bit that is also included in the <span class="t-lc"><a href="exceptions.html" title="cpp/io/basic ios/exceptions">exceptions()</a></span> mask, throws an exception of type <span class="t-lc"><a href="../ios_base/failure.html" title="cpp/io/ios base/failure">failure</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p><code>clear()</code> without arguments can be used to unset the <a href="clear.html#Parameters"><code>failbit</code></a> after unexpected input; for <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../cin.html"><span class="kw1773">std::<span class="me2">cin</span></span></a>.<span class="me1">putback</span><span class="br0">(</span>c<span class="br0">)</span></span></span> see <a href="../c/ungetc.html#Notes" title="cpp/io/c/ungetc"><code>ungetc</code></a>.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> c <span class="sy4">:</span> <span class="br0">{</span><span class="st0">'<span class="es1">\n</span>'</span>, <span class="st0">'4'</span>, <span class="st0">'1'</span>, <span class="st0">'.'</span>, <span class="st0">'3'</span>, <span class="st0">'<span class="es1">\n</span>'</span>, <span class="st0">'Z'</span>, <span class="st0">'Y'</span>, <span class="st0">'X'</span><span class="br0">}</span><span class="br0">)</span>
+        <a href="../cin.html"><span class="kw1773">std::<span class="me2">cin</span></span></a>.<span class="me1">putback</span><span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// emulate user's input (not portable: see ungetc Notes)</span>
+
+    <span class="kw4">double</span> n<span class="sy4">;</span>
+    <span class="kw1">while</span> <span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Please, enter a number: "</span> <span class="sy3">&amp;&amp;</span> <span class="sy3">!</span><span class="br0">(</span><a href="../cin.html"><span class="kw1773">std::<span class="me2">cin</span></span></a> <span class="sy1">&gt;&gt;</span> n<span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../cin.html"><span class="kw1773">std::<span class="me2">cin</span></span></a>.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> line<span class="sy4">;</span>
+        <a href="../../string/basic_string/getline.html"><span class="kw1264">std::<span class="me2">getline</span></span></a><span class="br0">(</span><a href="../cin.html"><span class="kw1773">std::<span class="me2">cin</span></span></a>, line<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> line <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>I am sorry, but '"</span> <span class="sy1">&lt;&lt;</span> line <span class="sy1">&lt;&lt;</span> <span class="st0">"' is not a number<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>Thank you for entering the number "</span> <span class="sy1">&lt;&lt;</span> n <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Please, enter a number: XYZ
+I am sorry, but 'XYZ' is not a number
+Please, enter a number: 3.14
+Thank you for entering the number 3.14</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 412</a>
+</td>
+<td>C++98
+</td>
+<td>an excption would be thrown if the current error state<br>includes a bit that is also included in the <span class="t-lc"><a href="exceptions.html" title="cpp/io/basic ios/exceptions">exceptions()</a></span> mask
+</td>
+<td>checks the new<br>error state instead
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="setstate.html" title="cpp/io/basic ios/setstate"> <span class="t-lines"><span>setstate</span></span></a></div></div>
+</td>
+<td>  sets state flags <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="rdstate.html" title="cpp/io/basic ios/rdstate"> <span class="t-lines"><span>rdstate</span></span></a></div></div>
+</td>
+<td>  returns state flags <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue412</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ios/clear&amp;oldid=176647</code></footer>
+</main>
+</body>
+</html>

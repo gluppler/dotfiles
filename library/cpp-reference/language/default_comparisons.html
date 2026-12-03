@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Default comparisons (since C++20)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Default comparisons <span class="t-mark-rev t-since-cxx20">(since C++20)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Comparison operator functions can be explicitly defaulted to request the compiler to generate the corresponding default comparison for a class.
+</p>
+<h3><span class="mw-headline" id="Definition">Definition</span></h3>
+<p>A <i>defaulted comparison operator function</i> is a non-template comparison operator function (i.e. <code>&lt;=&gt;</code>, <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, or <code>&gt;=</code>) satisfying all following conditions:
+</p>
+<ul><li> It is a <a href="member_functions.html" title="cpp/language/member functions">non-static member</a> or <a href="friend.html" title="cpp/language/friend">friend</a> of some class <code>C</code>.
+</li><li> It is <a href="function.html#Function_definition" title="cpp/language/function">defined as defaulted</a> in <code>C</code> or in a context where <code>C</code> is <a href="type-id.html#Incomplete_type" title="cpp/language/type">complete</a>.
+</li><li> It has two parameters of type <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> C<span class="sy3">&amp;</span></span> or two parameters of type <code>C</code>, where the <a href="overload_resolution.html#Additional_rules_for_member_function_candidates" title="cpp/language/overload resolution">implicit object parameter</a> (if any) is considered to be the first parameter.
+</li></ul>
+<p>Such a comparison operator function is termed a <i>defaulted comparison operator function for class <code>C</code></i>.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> X
+<span class="br0">{</span>
+    <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> X<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> X<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>       <span class="co1">// Error: the implicit object</span>
+                                               <span class="co1">//        parameter type is X&amp;</span>
+    <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span>this X, X<span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>      <span class="co1">// OK</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> Y
+<span class="br0">{</span>
+    <span class="kw1">friend</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span>Y, Y<span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>        <span class="co1">// OK</span>
+    <span class="kw1">friend</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span>Y, <span class="kw4">const</span> Y<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span> <span class="co1">// Error: different parameter types</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> Y<span class="sy3">&amp;</span>, <span class="kw4">const</span> Y<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>     <span class="co1">// Error: not a friend of Y</span></pre></div></div>
+<p>Name lookups and access checks in the implicit definition of a comparison operator function are performed from a context equivalent to its function body. A definition of a comparison operator function as defaulted that appears in a class must be the first declaration of that function.
+</p>
+<h3><span class="mw-headline" id="Default_comparison_order">Default comparison order</span></h3>
+<p>Given a class <code>C</code>, a subobject list is formed by the following subjects in order:
+</p>
+<ul><li> The direct base class subobjects of <code>C</code>, in declaration order.
+</li><li> The non-static <a href="data_members.html" title="cpp/language/data members">data members</a> of <code>C</code>, in declaration order.
+</li></ul>
+<dl><dd><ul><li> If any member subobject is of array type, it is expanded to the sequence of its elements, in the order of increasing subscript. The expansion is recursive: array elements of array types will be expanded again until there is no subobject of array type.
+</li></ul>
+</dd></dl>
+<p>For any object <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> of type <code>C</code>, in the following descriptions:
+</p>
+<ul><li> Let <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> be the number of subobjects in the (expanded) subobject list for <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>.
+</li><li> Let <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> be the <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>th subobject in the (expanded) subobject list for <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>, where <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> is formed by a sequence of <a href="overload_resolution.html#Ranking_of_implicit_conversion_sequences" title="cpp/language/overload resolution">derived-to-base conversions</a>, <a href="operator_member_access.html#Built-in_member_access_operators" title="cpp/language/operator member access">class member access expressions</a>, and <a href="operator_member_access.html#Built-in_subscript_operator" title="cpp/language/operator member access">array subscript expressions</a> applied to <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>.
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> S <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> T <span class="sy4">:</span> S
+<span class="br0">{</span>
+    <span class="kw4">int</span> arr<span class="br0">[</span><span class="nu0">2</span><span class="br0">]</span><span class="br0">[</span><span class="nu0">2</span><span class="br0">]</span><span class="sy4">;</span>
+<span class="br0">}</span> t<span class="sy4">;</span>
+
+<span class="co1">// The subobject list for “t” consists of the following 5 subobjects in order:</span>
+<span class="co1">// (S)t → t[0][0] → t[0][1] → t[1][0] → t[1][1]</span></pre></div></div>
+<h3><span class="mw-headline" id="Three-way_comparison">Three-way comparison</span></h3>
+<p>An <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> for a class type can be defined as defaulted with any return type.
+</p>
+<h4><span class="mw-headline" id="Comparison_category_types">Comparison category types</span></h4>
+<p>There are three comparison category types:
+</p>
+<ul><li> <a href="../utility/compare/strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>
+</li><li> <a href="../utility/compare/weak_ordering.html" title="cpp/utility/compare/weak ordering"><tt>std::weak_ordering</tt></a>
+</li><li> <a href="../utility/compare/partial_ordering.html" title="cpp/utility/compare/partial ordering"><tt>std::partial_ordering</tt></a>
+</li></ul>
+<table class="wikitable" style="font-size:85%; text-align:center;">
+
+<tr>
+<th>Type
+</th>
+<th> Equivalent values are..
+</th>
+<th> Incomparable values are..
+</th></tr>
+<tr>
+<td><a href="../utility/compare/strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>
+</td>
+<td>indistinguishable
+</td>
+<td>not allowed
+</td></tr>
+<tr>
+<td><a href="../utility/compare/weak_ordering.html" title="cpp/utility/compare/weak ordering"><tt>std::weak_ordering</tt></a>
+</td>
+<td>distinguishable
+</td>
+<td>not allowed
+</td></tr>
+<tr>
+<td> <a href="../utility/compare/partial_ordering.html" title="cpp/utility/compare/partial ordering"><tt>std::partial_ordering</tt></a>
+</td>
+<td>distinguishable
+</td>
+<td>allowed
+</td></tr></table>
+<h4><span class="mw-headline" id="Synthesized_three-way_comparison">Synthesized three-way comparison</span></h4>
+<p>The <i>synthesized three-way comparison</i> of type <code>T</code> between glvalues <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> of the same type is defined as follows:
+</p>
+<ul><li> If the overload resolution for <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;=&gt;</span> b</span></span> results in a usable candidate, and can be explicitly converted to <code>T</code> using <a href="static_cast.html" title="cpp/language/static cast"><code>static_cast</code></a>, the synthesized comparison is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span>a <span class="sy1">&lt;=&gt;</span> b<span class="br0">)</span></span></span>.
+</li><li> Otherwise, if any of the following condition is satisfied, the synthesized comparison is not defined:
+</li></ul>
+<dl><dd><ul><li> The overload resolution for <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;=&gt;</span> b</span></span> finds at least one viable candidate.
+</li><li> <code>T</code> is not a comparison category type.
+</li><li> The overload resolution for <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">==</span> b</span></span> does not result in a usable candidate.
+</li><li> The overload resolution for <span class="t-c"><span class="mw-geshi cpp source-cpp">a <span class="sy1">&lt;</span> b</span></span> does not result in a usable candidate.
+</li></ul>
+</dd></dl>
+<ul><li> Otherwise, if <code>T</code> is <a href="../utility/compare/strong_ordering.html" title="cpp/utility/compare/strong ordering"><tt>std::strong_ordering</tt></a>, the synthesized comparison is
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">a <span class="sy1">==</span> b <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">strong_ordering</span><span class="sy4">::</span><span class="me2">equal</span> <span class="sy4">:</span>
+a <span class="sy1">&lt;</span> b  <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">strong_ordering</span><span class="sy4">::</span><span class="me2">less</span> <span class="sy4">:</span>
+         std<span class="sy4">::</span><span class="me2">strong_ordering</span><span class="sy4">::</span><span class="me2">greater</span></pre></div></div>
+<ul><li> Otherwise, if <code>T</code> is <a href="../utility/compare/weak_ordering.html" title="cpp/utility/compare/weak ordering"><tt>std::weak_ordering</tt></a>, the synthesized comparison is
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">a <span class="sy1">==</span> b <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">weak_ordering</span><span class="sy4">::</span><span class="me2">equivalent</span> <span class="sy4">:</span>
+a <span class="sy1">&lt;</span> b  <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">weak_ordering</span><span class="sy4">::</span><span class="me2">less</span> <span class="sy4">:</span>
+         std<span class="sy4">::</span><span class="me2">weak_ordering</span><span class="sy4">::</span><span class="me2">greater</span></pre></div></div>
+<ul><li> Otherwise (<code>T</code> is <a href="../utility/compare/partial_ordering.html" title="cpp/utility/compare/partial ordering"><tt>std::partial_ordering</tt></a>), the synthesized comparison is
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">a <span class="sy1">==</span> b <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">partial_ordering</span><span class="sy4">::</span><span class="me2">equivalent</span> <span class="sy4">:</span>
+a <span class="sy1">&lt;</span> b  <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">partial_ordering</span><span class="sy4">::</span><span class="me2">less</span> <span class="sy4">:</span>
+b <span class="sy1">&lt;</span> a  <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">partial_ordering</span><span class="sy4">::</span><span class="me2">greater</span> <span class="sy4">:</span>
+         std<span class="sy4">::</span><span class="me2">partial_ordering</span><span class="sy4">::</span><span class="me2">unordered</span></pre></div></div>
+<h4><span class="mw-headline" id="Placeholder_return_type">Placeholder return type</span></h4>
+<p>If the declared return type of a defaulted three-way comparison operator function (<span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span>) for a class type <code>C</code> is <span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span></span>, the return type is deduced from the return types of the three-way comparisons between the corresponding subobjects of an object <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> of type <code>C</code>.
+</p><p>For each subobject <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> in the <a href="default_comparisons.html#Default_comparison_order">(expanded) subobject list</a> for <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>:
+</p>
+<ol><li> Perform overload resolution for <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i <span class="sy1">&lt;=&gt;</span> x_i</span></span>, if the overload resolution does not result in a usable candidate, the defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> is defined as deleted.
+</li><li> Denote the cv-unqualified version of the type of <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i <span class="sy1">&lt;=&gt;</span> x_i</span></span> as <code>R_i</code>, if <code>R_i</code> is not a comparison category type, the defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> is defined as deleted.
+</li></ol>
+<p>If the defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> is not defined as deleted, its return type is deduced as <span class="mw-geshi cpp source-cpp"><a href="../utility/compare/common_comparison_category.html"><span class="kw2682">std::<span class="me2">common_comparison_category_t</span></span></a><span class="sy1">&lt;</span>R_1, R_2, ..., R_n<span class="sy1">&gt;</span></span>.
+</p>
+<h4><span class="mw-headline" id="Non-placeholder_return_type">Non-placeholder return type</span></h4>
+<p>If the declared return type of the defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> is not <span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span></span>, it cannot contain any <a href="auto.html" title="cpp/language/auto">placeholder type</a> (e.g. <span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="kw4">auto</span><span class="br0">)</span></span>).
+</p><p>If there is a subobject <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> in the (expanded) subobject list for <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> such that the <a href="default_comparisons.html#Synthesized_three-way_comparison">synthesized three-way comparison</a> of the declared return type between <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> is not defined, the defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> is defined as deleted.
+</p>
+<h4><span class="mw-headline" id="Comparison_result">Comparison result</span></h4>
+<p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span> be the parameters of a defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span>, denote each subobject in the (expanded) subobject list for <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> respectively. The default three-way comparison between <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span> is performed by comparing corresponding subobjects <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> with increasing <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> order.
+</p><p>Let <code>R</code> be the (possibly-deduced) return type, the comparison result between <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> is the result of the synthesized three-way comparison of type <code>R</code> between <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span>.
+</p>
+<ul><li> During the default three-way comparison between <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span>, if a subobject-wise comparison between <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> generates a result <span class="t-c"><span class="mw-geshi cpp source-cpp">v_i</span></span> such that contextually converting <span class="t-c"><span class="mw-geshi cpp source-cpp">v_i <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span> to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> yields <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, the return value is a copy of <span class="t-c"><span class="mw-geshi cpp source-cpp">v_i</span></span> (the remaining subobjects will not be compared).
+</li><li> Otherwise, the return value is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">strong_ordering</span><span class="sy4">::</span><span class="me2">equal</span><span class="br0">)</span></span></span>.
+</li></ul>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;compare&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;set&gt;</span>
+
+<span class="kw1">struct</span> Point
+<span class="br0">{</span>
+    <span class="kw4">int</span> x<span class="sy4">;</span>
+    <span class="kw4">int</span> y<span class="sy4">;</span>
+    <span class="kw4">auto</span> operator<span class="sy1">&lt;=&gt;</span><span class="br0">(</span><span class="kw4">const</span> Point<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="coMULTI">/* non-comparison functions */</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Point pt1<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">1</span><span class="br0">}</span>, pt2<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../container/set.html"><span class="kw1285">std::<span class="me2">set</span></span></a><span class="sy1">&lt;</span>Point<span class="sy1">&gt;</span> s<span class="sy4">;</span> <span class="co1">// OK</span>
+    s.<span class="me1">insert</span><span class="br0">(</span>pt1<span class="br0">)</span><span class="sy4">;</span>     <span class="co1">// OK</span>
+
+    <span class="co1">// two-way comparison operator functions are not required to be explicitly defined:</span>
+    <span class="co1">// operator== is implicitly declared (see below)</span>
+    <span class="co1">// the overload resolutions of other candidates will select rewritten candidates </span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy1">==</span> pt2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span>  <span class="co1">// false</span>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy3">!</span><span class="sy1">=</span> pt2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span>  <span class="co1">// true</span>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy1">&lt;</span>  pt2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span>  <span class="co1">// true</span>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy1">&lt;=</span> pt2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span>  <span class="co1">// true</span>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy1">&gt;</span>  pt2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span>  <span class="co1">// false</span>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy1">&gt;=</span> pt2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span> <span class="co1">// false</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Equality_comparison">Equality comparison</span></h3>
+<h4><span class="mw-headline" id="Explicit_declaration">Explicit declaration</span></h4>
+<p>An <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span> for a class type can be defined as defaulted with return type <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>.
+</p><p>Given a class <code>C</code> and an object <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> of type <code>C</code>, if there is a subobject <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> in the (expanded) subobject list for <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> such that the overload resolution for <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i <span class="sy1">==</span> x_i</span></span> does not result in a usable candidate, the defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span> is defined as deleted.
+</p><p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span> be the parameters of a defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span>, denote each subobject in the (expanded) subobject list for <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> respectively. The default equality comparison between <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span> is performed by comparing corresponding subobjects <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> with increasing <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span> order.
+</p><p>The comparison result between <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> is the result of <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i <span class="sy1">==</span> y_i</span></span>.
+</p>
+<ul><li> During the default equality comparison between <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span>, if a subobject-wise comparison between <span class="t-c"><span class="mw-geshi cpp source-cpp">x_i</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y_i</span></span> generates a result <span class="t-c"><span class="mw-geshi cpp source-cpp">v_i</span></span> such that contextually converting <span class="t-c"><span class="mw-geshi cpp source-cpp">v_i</span></span> to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> yields <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, the return value is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> (the remaining subobjects will not be compared).
+</li><li> Otherwise, the return value is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li></ul>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> Point
+<span class="br0">{</span>
+    <span class="kw4">int</span> x<span class="sy4">;</span>
+    <span class="kw4">int</span> y<span class="sy4">;</span>
+    <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> Point<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="coMULTI">/* non-comparison functions */</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Point pt1<span class="br0">{</span><span class="nu0">3</span>, <span class="nu0">5</span><span class="br0">}</span>, pt2<span class="br0">{</span><span class="nu0">2</span>, <span class="nu0">5</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/boolalpha.html"><span class="kw1781">std::<span class="me2">boolalpha</span></span></a>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy3">!</span><span class="sy1">=</span> pt2<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>  <span class="co1">// true</span>
+        <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>pt1 <span class="sy1">==</span> pt1<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="co1">// true</span>
+
+    <span class="kw1">struct</span> <span class="br0">[</span><span class="br0">[</span>maybe_unused<span class="br0">]</span><span class="br0">]</span> <span class="br0">{</span> <span class="kw4">int</span> x<span class="br0">{</span><span class="br0">}</span>, y<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span> p, q<span class="sy4">;</span>
+    <span class="co1">// if (p == q) {} // Error: operator== is not defined</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h4><span class="mw-headline" id="Implicit_declaration">Implicit declaration</span></h4>
+<p>If a class <code>C</code> does not explicitly declare any member or friend named <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span>, an <code></code> operator function is declared implicitly for each <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span> defined as defaulted. Each implicity-declared <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span> have the same access and <a href="function.html#Function_definition" title="cpp/language/function">function definition</a> and in the same <a href="scope.html#Class_scope" title="cpp/language/scope">class scope</a> as the respective defaulted <span class="mw-geshi cpp source-cpp">operator<span class="sy1">&lt;=&gt;</span></span>, with the following changes:
+</p>
+<ul><li> The <a href="declarations.html#Declarators" title="cpp/language/declarations">declarator identifier</a> is replaced with <span class="mw-geshi cpp source-cpp">operator<span class="sy1">==</span></span>.
+</li><li> The return type is replaced with <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>.
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> X
+<span class="br0">{</span>
+    <span class="kw1">friend</span> <span class="kw4">constexpr</span> <a href="../utility/compare/partial_ordering.html"><span class="kw2676">std::<span class="me2">partial_ordering</span></span></a> operator<span class="sy1">&lt;=&gt;</span><span class="br0">(</span>X, X<span class="br0">)</span>
+        requires <span class="br0">(</span>sizeof<span class="br0">(</span>T<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">1</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="co1">// implicitly declares: friend constexpr bool operator==(X, X)</span>
+    <span class="co1">//                          requires (sizeof(T) != 1) = default;</span>
+
+    <span class="br0">[</span><span class="br0">[</span>nodiscard<span class="br0">]</span><span class="br0">]</span> <span class="kw1">virtual</span> <a href="../utility/compare/strong_ordering.html"><span class="kw2678">std::<span class="me2">strong_ordering</span></span></a> operator<span class="sy1">&lt;=&gt;</span><span class="br0">(</span><span class="kw4">const</span> X<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="co1">// implicitly declares: [[nodiscard]] virtual bool</span>
+    <span class="co1">//                          operator==(const X&amp;) const = default;</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Secondary_comparison">Secondary comparison</span></h3>
+<p>A secondary comparison operator function (<code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, or <code>&gt;=</code>) for a class type can be defined as defaulted with return type <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>.
+</p><p>Let <code>@</code> be one of the five secondary comparison operators, for each defaulted <span class="mw-geshi cpp source-cpp">operator@</span> with parameters <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span>, up to two overloads resolutions are performed (not considering the defaulted <span class="mw-geshi cpp source-cpp">operator@</span> as a candidate) to determine whether it is defined as deleted.
+</p>
+<ul><li> The first overload resolution is performed for <span class="t-c"><span class="mw-geshi cpp source-cpp">x @ y</span></span>. If the overload resolution does not result in a usable candidate, or the selected candidate is not a <a href="overload_resolution.html#Call_to_an_overloaded_operator" title="cpp/language/overload resolution">rewritten candidate</a>, the defaulted <span class="mw-geshi cpp source-cpp">operator@</span> is defined as deleted. There is no second overload resolution in these cases.
+</li><li> The second overload resolution is performed for the selected rewritten candidate of <span class="t-c"><span class="mw-geshi cpp source-cpp">x @ y</span></span>. If the overload resolution does not result in a usable candidate, the defaulted <span class="mw-geshi cpp source-cpp">operator@</span> is defined as deleted.
+</li></ul>
+<p>If is <span class="t-c"><span class="mw-geshi cpp source-cpp">x @ y</span></span> cannot be implicitly converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, the defaulted <span class="mw-geshi cpp source-cpp">operator@</span> is defined as deleted.
+</p><p>If the defaulted <span class="mw-geshi cpp source-cpp">operator@</span> is not defined as deleted, it yields <span class="t-c"><span class="mw-geshi cpp source-cpp">x @ y</span></span>.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> HasNoRelational <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> C
+<span class="br0">{</span>
+    <span class="kw1">friend</span> HasNoRelational operator<span class="sy1">&lt;=&gt;</span><span class="br0">(</span><span class="kw4">const</span> C<span class="sy3">&amp;</span>, <span class="kw4">const</span> C<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">bool</span> operator<span class="sy1">&lt;</span><span class="br0">(</span><span class="kw4">const</span> C<span class="sy3">&amp;</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span> <span class="co1">// OK, function is defaulted</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/default.html" title="cpp/keyword/default"><tt>default</tt></a>
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 2539</a>
+</td>
+<td>C++20
+</td>
+<td>the synthesized three-way comparison would choose<br><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span></span> even if the explicit conversion is not available
+</td>
+<td>does not choose<br><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span></span> in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 2546</a>
+</td>
+<td>C++20
+</td>
+<td>the defaulted secondary <span class="mw-geshi cpp source-cpp">operator@</span> was not<br>defined as deleted if the overload resolution of<br><span class="t-c"><span class="mw-geshi cpp source-cpp">x @ y</span></span> selects a non-usable rewritten candidate
+</td>
+<td>defined as deleted<br>in this case
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 2547</a>
+</td>
+<td>C++20
+</td>
+<td>it was unclear whether comparison operator<br>functions for non-classes can be defaulted
+</td>
+<td>they cannot be defaulted
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">CWG 2568</a>
+</td>
+<td>C++20
+</td>
+<td>the implicit definition of comparison operator<br>functions might violate member access rules
+</td>
+<td>access checks are performed<br>from a context equivalent<br>to their function bodies
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="overload_resolution.html#Call_to_an_overloaded_operator" title="cpp/language/overload resolution">overload resolution</a> in a call to an overloaded operator
+</li><li> Built-in <a href="operator_comparison.html#Three-way_comparison" title="cpp/language/operator comparison">three-way comparison operator</a>
+</li><li> <a href="operators.html#Comparison_operators" title="cpp/language/operators">Operator overloading</a> for comparison operators
+</li></ul>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/2539.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/2546.html</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/2547.html</code></li><li id="source-4"><code>https://cplusplus.github.io/CWG/issues/2568.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/default_comparisons&amp;oldid=175305</code></footer>
+</main>
+</body>
+</html>

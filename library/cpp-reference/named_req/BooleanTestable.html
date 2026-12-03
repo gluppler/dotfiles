@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: BooleanTestable</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Specifies that an expression of such a type and value category is convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, and for which the logical operators for the type or two different <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span> types have the usual behavior (including <a href="#source-1" class="extiw" title="enwiki:Short-circuit evaluation">short-circuiting</a>).
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> be an expression of a certain type and value category. The type and value category meet the <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span> requirements if:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>e</span></span> is well-formed and does not modify the object denoted by <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>, if any<span class="t-rev-inl t-since-cxx11"><span>, except that if <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> is an xvalue, the denoted object can be left in a valid but unspecified state</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.
+</li><li> Both <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>e</span></span> are convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> by both <a href="../language/implicit_cast.html" title="cpp/language/implicit conversion">implicit conversion</a> and <a href="../language/static_cast.html" title="cpp/language/static cast"><tt>static_cast</tt></a>.
+</li><li> Conversions in both manners produce equal results and do not modify the source object, if any<span class="t-rev-inl t-since-cxx11"><span>, except that if <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>e</span></span> is an xvalue, the source object can be left in a valid but unspecified state</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span><span class="sy3">!</span>e<span class="br0">)</span> <span class="sy1">==</span> <span class="sy3">!</span><span class="kw4">bool</span><span class="br0">(</span>e<span class="br0">)</span></span></span> holds.
+</li><li> No viable non-member <span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;&amp;</span></span> and <span class="mw-geshi cpp source-cpp">operator<span class="sy3">||</span></span> is visible by <a href="../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> for the type of <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>e</span></span>.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span>e</span></span> is of a class type, the class does not define any member <span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;&amp;</span></span> or <span class="mw-geshi cpp source-cpp">operator<span class="sy3">||</span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The standard does not define a named requirement with this name. It was originally proposed in an early resolution of <a rel="nofollow" class="external text" href="#source-2">LWG2114</a>, but was superseded by the exposition-only concept <code><i><a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable">boolean-testable</a></i></code> in the final resolution <a rel="nofollow" class="external text" href="#source-3">P2167R3</a>. Because implementations generally expect the provided types to model <code><i>boolean-testable</i></code> even in pre-C++20 modes, we intentedly treat P2167R3 as a defect report and transform the <code><i>boolean-testable</i></code> to legacy named requirements.
+</p><p>When the <code>&amp;&amp;</code> and <code>||</code> operators are used with operands whose type and value category are <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span>, built-in versions are selected and short-circuit evaluation is performed.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<p>The type and value category of an expression <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> meet the <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span> requirements if and only if <span class="t-c"><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span><span class="br0">(</span>e<span class="br0">)</span><span class="br0">)</span></span></span> models <code><i><a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable">boolean-testable</a></i></code>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<p>Examples of <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span> types (with any value category) include <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span><span class="t-rev-inl t-since-cxx11"><span>, <span class="t-lc"><a href="../types/integral_constant.html" title="cpp/types/integral constant">std::true_type</a></span></span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>, <span class="mw-geshi cpp source-cpp"><a href="../utility/bitset.html"><span class="kw1034">std::<span class="me2">bitset</span></span></a><span class="sy1">&lt;</span>N<span class="sy1">&gt;</span><span class="sy4">::</span></span><a href="../utility/bitset/reference.html" title="cpp/utility/bitset/reference"><tt>reference</tt></a>, and <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span><span class="sy2">*</span></span>.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2114</a><br>(<a rel="nofollow" class="external text" href="#source-3">P2167R3</a>)
+</td>
+<td>C++98
+</td>
+<td>convertibility to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> was too weak to reflect the expectation of implementations
+</td>
+<td>requirements strengthened
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><i><span class="t-lines"><span>boolean-testable</span></span></i></a></div><div><span class="t-lines"><span> ﻿<span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> specifies that a type can be used in Boolean contexts<br><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition-only concept*</span>)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Short-circuit_evaluation</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2114</code></li><li id="source-3"><code>https://wg21.link/P2167R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/BooleanTestable&amp;oldid=175968</code></footer>
+</main>
+</body>
+</html>

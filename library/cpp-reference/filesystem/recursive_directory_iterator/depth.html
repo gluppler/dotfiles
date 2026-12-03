@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::recursive_directory_iterator::depth</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::recursive_directory_iterator::</span>depth</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> depth<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the number of directories from the starting directory to the currently iterated directory, i.e. the current depth of the directory hierarchy.
+</p><p>The starting directory has depth of <span class="texhtml" style="white-space: nowrap;">0</span>, its subdirectories have depth <span class="texhtml" style="white-space: nowrap;">1</span>, etc.
+</p><p>The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is the end iterator.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Current depth of the directory hierarchy.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Throws nothing.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>This example uses iteration depth to calculate the indentation of a directory tree printout.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    fs<span class="sy4">::</span><span class="me2">current_path</span><span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">temp_directory_path</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">create_directories</span><span class="br0">(</span><span class="st0">"sandbox/a/b/c"</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">create_directories</span><span class="br0">(</span><span class="st0">"sandbox/a/b/d/e"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">(</span><span class="st0">"sandbox/a/b/file1.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+    fs<span class="sy4">::</span><span class="me2">create_symlink</span><span class="br0">(</span><span class="st0">"a"</span>, <span class="st0">"sandbox/syma"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> i <span class="sy1">=</span> fs<span class="sy4">::</span><span class="me2">recursive_directory_iterator</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="sy4">;</span>
+         i <span class="sy3">!</span><span class="sy1">=</span> fs<span class="sy4">::</span><span class="me2">recursive_directory_iterator</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+         <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">(</span>i.<span class="me1">depth</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="nu0">1</span>, <span class="st0">' '</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>i<span class="sy4">;</span>
+        <span class="kw1">if</span> <span class="br0">(</span>fs<span class="sy4">::</span><span class="me2">is_symlink</span><span class="br0">(</span>i<span class="sy2">-</span><span class="sy1">&gt;</span>symlink_status<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" -&gt; "</span> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">read_symlink</span><span class="br0">(</span><span class="sy2">*</span>i<span class="br0">)</span><span class="sy4">;</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    fs<span class="sy4">::</span><span class="me2">remove_all</span><span class="br0">(</span><span class="st0">"sandbox"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">"sandbox/syma" -&gt; "a"
+"sandbox/a"
+  "sandbox/a/b"
+    "sandbox/a/b/d"
+      "sandbox/a/b/d/e"
+    "sandbox/a/b/file1.txt"
+    "sandbox/a/b/c"</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/recursive_directory_iterator/depth&amp;oldid=158193</code></footer>
+</main>
+</body>
+</html>

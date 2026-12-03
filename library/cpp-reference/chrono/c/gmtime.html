@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::gmtime</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>gmtime</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/ctime.html" title="cpp/header/ctime">&lt;ctime&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><a href="tm.html"><span class="kw1029">std::<span class="me2">tm</span></span></a><span class="sy2">*</span> gmtime<span class="br0">(</span> <span class="kw4">const</span> <a href="time_t.html"><span class="kw1030">std::<span class="me2">time_t</span></span></a><span class="sy2">*</span> time <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Converts given time since epoch as <span class="t-lc"><a href="time_t.html" title="cpp/chrono/c/time t">std::time_t</a></span> value into calendar time, expressed in Coordinated Universal Time (UTC).
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> time
+</td>
+<td> -
+</td>
+<td> pointer to a time_t object to convert
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Pointer to a static internal <span class="t-lc"><a href="tm.html" title="cpp/chrono/c/tm">std::tm</a></span> object on success, or null pointer otherwise. The structure may be shared between <span class="t-lc"><strong class="selflink">std::gmtime</strong></span>, <span class="t-lc"><a href="localtime.html" title="cpp/chrono/c/localtime">std::localtime</a></span>, and <span class="t-lc"><a href="ctime.html" title="cpp/chrono/c/ctime">std::ctime</a></span> and may be overwritten on each invocation.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function may not be thread-safe.
+</p><p>POSIX requires that this function sets <span class="t-lc"><a href="../../error/errno.html" title="cpp/error/errno">errno</a></span> to <span class="t-lc"><a href="../../error/errno_macros.html" title="cpp/error/errno macros">EOVERFLOW</a></span> if it fails because the argument is too large.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;ctime&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    setenv<span class="br0">(</span><span class="st0">"TZ"</span>, <span class="st0">"/usr/share/zoneinfo/Europe/London"</span>, <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// POSIX-specific</span>
+
+    <a href="tm.html"><span class="kw1029">std::<span class="me2">tm</span></span></a> tm<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// get_time does not set all fields hence {}</span>
+    tm.<span class="me1">tm_year</span> <span class="sy1">=</span> <span class="nu0">2020</span> <span class="sy2">-</span> <span class="nu0">1900</span><span class="sy4">;</span> <span class="co1">// 2020</span>
+    tm.<span class="me1">tm_mon</span> <span class="sy1">=</span> <span class="nu0">7</span> <span class="sy2">-</span> <span class="nu0">1</span><span class="sy4">;</span> <span class="co1">// July</span>
+    tm.<span class="me1">tm_mday</span> <span class="sy1">=</span> <span class="nu0">15</span><span class="sy4">;</span> <span class="co1">// 15th</span>
+    tm.<span class="me1">tm_hour</span> <span class="sy1">=</span> <span class="nu0">10</span><span class="sy4">;</span>
+    tm.<span class="me1">tm_min</span> <span class="sy1">=</span> <span class="nu0">15</span><span class="sy4">;</span>
+    tm.<span class="me1">tm_isdst</span> <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span> <span class="co1">// Daylight saving in London</span>
+    <a href="time_t.html"><span class="kw1030">std::<span class="me2">time_t</span></span></a> t <span class="sy1">=</span> <a href="mktime.html"><span class="kw1027">std::<span class="me2">mktime</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>tm<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"UTC:   "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/put_time.html"><span class="kw1817">std::<span class="me2">put_time</span></span></a><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">gmtime</span><span class="br0">(</span><span class="sy3">&amp;</span>t<span class="br0">)</span>, <span class="st0">"%c %Z"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"local: "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/put_time.html"><span class="kw1817">std::<span class="me2">put_time</span></span></a><span class="br0">(</span><a href="localtime.html"><span class="kw1026">std::<span class="me2">localtime</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>t<span class="br0">)</span>, <span class="st0">"%c %Z"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">UTC:   Wed Jul 15 09:15:00 2020 GMT
+local: Wed Jul 15 10:15:00 2020 BST</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="localtime.html" title="cpp/chrono/c/localtime"> <span class="t-lines"><span>localtime</span></span></a></div></div>
+</td>
+<td>  converts time since epoch to calendar time expressed as local time <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/chrono/gmtime.html" title="c/chrono/gmtime">C documentation</a></span> for <span class="t-dsc-see-tt"><span>gmtime</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/c/gmtime&amp;oldid=157049</code></footer>
+</main>
+</body>
+</html>

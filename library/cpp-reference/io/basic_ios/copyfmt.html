@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ios&lt;CharT,Traits&gt;::copyfmt</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ios&lt;CharT,Traits&gt;::</span>copyfmt</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp">basic_ios<span class="sy3">&amp;</span> copyfmt<span class="br0">(</span> <span class="kw4">const</span> basic_ios<span class="sy3">&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> refers to the same object as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, has no effects. Otherwise, copies the state of the stream <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> into <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>. This is done in the following sequence:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Calls every callback registered by <span class="t-lc"><a href="../ios_base/register_callback.html" title="cpp/io/ios base/register callback">register_callback()</a></span> passing <a href="../ios_base/event.html" title="cpp/io/ios base/event"><tt>erase_event</tt></a> as parameter.</div>
+<div class="t-li1"><span class="t-li">2)</span> Copies all member objects from <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> except for <span class="t-lc"><a href="rdstate.html" title="cpp/io/basic ios/rdstate">rdstate()</a></span>, the exception mask, and <span class="t-lc"><a href="rdbuf.html" title="cpp/io/basic ios/rdbuf">rdbuf()</a></span>. In particular, makes copies of the locale, the formatting flags, the contents of the arrays <span class="t-lc"><a href="../ios_base/iword.html" title="cpp/io/ios base/iword">std::ios_base::iword</a></span> and <span class="t-lc"><a href="../ios_base/pword.html" title="cpp/io/ios base/pword">std::ios_base::pword</a></span> (but not the <code>iword</code> and <code>pword</code> pointers themselves), the callbacks, and the tied stream.</div>
+<div class="t-li1"><span class="t-li">3)</span> Calls every callback registered by <span class="t-lc"><a href="../ios_base/register_callback.html" title="cpp/io/ios base/register callback">register_callback()</a></span> passing <a href="../ios_base/event.html" title="cpp/io/ios base/event"><tt>copyfmt_event</tt></a> as parameter.</div>
+<div class="t-li1"><span class="t-li">4)</span> Copies the exception mask from <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> as if by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">exceptions<span class="br0">(</span>other.<span class="me1">exceptions</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> other
+</td>
+<td> -
+</td>
+<td> another stream to use as source
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The second pass through the callbacks may be used to deep-copy the user-defined objects pointed to by the pointers in <span class="t-lc"><a href="../ios_base/pword.html" title="cpp/io/ios base/pword">std::ios_base::pword</a></span>.
+</p><p><code>copyfmt()</code> may be used to save and restore the state of a stream. Boost provides a more fine-grained <a rel="nofollow" class="external text" href="#source-1">I/O state savers</a> library for the same purpose.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Makes the <span class="t-lc"><a href="../basic_ofstream.html" title="cpp/io/basic ofstream">std::ofstream</a></span> object "out" behave exactly like <span class="t-lc"><a href="../cout.html" title="cpp/io/cout">std::cout</a></span>, including formatting, <a href="tie.html" title="cpp/io/basic ios/tie"><code>tie()</code></a> to <span class="t-lc"><a href="../cin.html" title="cpp/io/cin">std::cin</a></span>, etc.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;bitset&gt;</span>
+<span class="co2">#include &lt;climits&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a> out<span class="sy4">;</span>
+
+    out.<span class="me1">copyfmt</span><span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// copy everything except rdstate and rdbuf</span>
+    out.<span class="me1">clear</span><span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">rdstate</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// copy rdstate</span>
+    out.<span class="me1">basic_ios</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">rdbuf</span><span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// share the buffer</span>
+
+    out <span class="sy1">&lt;&lt;</span> <span class="st0">"Hello, world<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> bin <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><a href="../ios_base/fmtflags.html"><span class="kw1695">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">fmtflags</span></span></a> f<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <a href="../../utility/bitset.html"><span class="kw1034">std::<span class="me2">bitset</span></span></a><span class="sy1">&lt;</span>sizeof<span class="br0">(</span><a href="../ios_base/fmtflags.html"><span class="kw1695">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">fmtflags</span></span></a><span class="br0">)</span> <span class="sy2">*</span> <a href="../../types/climits.html"><span class="kw394">CHAR_BIT</span></a><span class="sy1">&gt;</span>
+            <span class="br0">{</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span> <span class="kw4">long</span> <span class="kw4">long</span><span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span> <span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+    <a href="../basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a> out2<span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"1) out2.flags(): "</span> <span class="sy1">&lt;&lt;</span> bin<span class="br0">(</span>out2.<span class="me1">flags</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"2) cout.flags(): "</span> <span class="sy1">&lt;&lt;</span> bin<span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">flags</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">setf</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">ios</span><span class="sy4">::</span><span class="me2">hex</span> <span class="sy3">|</span> std<span class="sy4">::</span><span class="me2">ios</span><span class="sy4">::</span><span class="me2">fixed</span> <span class="sy3">|</span> std<span class="sy4">::</span><span class="me2">ios</span><span class="sy4">::</span><span class="me2">boolalpha</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"3) cout.flags(): "</span> <span class="sy1">&lt;&lt;</span> bin<span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>.<span class="me1">flags</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    out2.<span class="me1">copyfmt</span><span class="br0">(</span><a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// copy everything except rdstate and rdbuf</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"4) out2.flags(): "</span> <span class="sy1">&lt;&lt;</span> bin<span class="br0">(</span>out2.<span class="me1">flags</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Hello, world
+1) out2.flags(): 00000000000000000001000000000010
+2) cout.flags(): 00000000000000000001000000000010
+3) cout.flags(): 00000000000000000001000000001111
+4) out2.flags(): 00000000000000000001000000001111</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 256</a>
+</td>
+<td>C++98
+</td>
+<td>step 3 called the registered callbacks with the<br>event type <code>copy_event</code>, which is not defined
+</td>
+<td>corrected to<br><a href="../ios_base/event.html" title="cpp/io/ios base/event"><tt>copyfmt_event</tt></a>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 292</a>
+</td>
+<td>C++98
+</td>
+<td>if <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> refers to the same object as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>, the member objects<br>were still copied and the registered callbacks were still called
+</td>
+<td>do nothing<br>in this case
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.boost.org/doc/libs/release/libs/io/doc/ios_state.html</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue256</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue292</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ios/copyfmt&amp;oldid=158804</code></footer>
+</main>
+</body>
+</html>

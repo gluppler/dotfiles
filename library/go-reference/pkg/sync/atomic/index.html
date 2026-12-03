@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>sync/atomic</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>sync/atomic</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#AddInt32">AddInt32</a></li><li><a href="#AddInt64">AddInt64</a></li><li><a href="#AddUint32">AddUint32</a></li><li><a href="#AddUint64">AddUint64</a></li><li><a href="#AddUintptr">AddUintptr</a></li><li><a href="#AndInt32">AndInt32</a></li><li><a href="#AndInt64">AndInt64</a></li><li><a href="#AndUint32">AndUint32</a></li><li><a href="#AndUint64">AndUint64</a></li><li><a href="#AndUintptr">AndUintptr</a></li><li><a href="#CompareAndSwapInt32">CompareAndSwapInt32</a></li><li><a href="#CompareAndSwapInt64">CompareAndSwapInt64</a></li><li><a href="#CompareAndSwapPointer">CompareAndSwapPointer</a></li><li><a href="#CompareAndSwapUint32">CompareAndSwapUint32</a></li><li><a href="#CompareAndSwapUint64">CompareAndSwapUint64</a></li><li><a href="#CompareAndSwapUintptr">CompareAndSwapUintptr</a></li><li><a href="#LoadInt32">LoadInt32</a></li><li><a href="#LoadInt64">LoadInt64</a></li><li><a href="#LoadPointer">LoadPointer</a></li><li><a href="#LoadUint32">LoadUint32</a></li><li><a href="#LoadUint64">LoadUint64</a></li><li><a href="#LoadUintptr">LoadUintptr</a></li><li><a href="#OrInt32">OrInt32</a></li><li><a href="#OrInt64">OrInt64</a></li><li><a href="#OrUint32">OrUint32</a></li><li><a href="#OrUint64">OrUint64</a></li><li><a href="#OrUintptr">OrUintptr</a></li><li><a href="#StoreInt32">StoreInt32</a></li><li><a href="#StoreInt64">StoreInt64</a></li><li><a href="#StorePointer">StorePointer</a></li><li><a href="#StoreUint32">StoreUint32</a></li><li><a href="#StoreUint64">StoreUint64</a></li><li><a href="#StoreUintptr">StoreUintptr</a></li><li><a href="#SwapInt32">SwapInt32</a></li><li><a href="#SwapInt64">SwapInt64</a></li><li><a href="#SwapPointer">SwapPointer</a></li><li><a href="#SwapUint32">SwapUint32</a></li><li><a href="#SwapUint64">SwapUint64</a></li><li><a href="#SwapUintptr">SwapUintptr</a></li><li><a href="#Bool">Bool</a></li><li><a href="#Bool.CompareAndSwap">Bool.CompareAndSwap</a></li><li><a href="#Bool.Load">Bool.Load</a></li><li><a href="#Bool.Store">Bool.Store</a></li><li><a href="#Bool.Swap">Bool.Swap</a></li><li><a href="#Int32">Int32</a></li><li><a href="#Int32.Add">Int32.Add</a></li><li><a href="#Int32.And">Int32.And</a></li><li><a href="#Int32.CompareAndSwap">Int32.CompareAndSwap</a></li><li><a href="#Int32.Load">Int32.Load</a></li><li><a href="#Int32.Or">Int32.Or</a></li><li><a href="#Int32.Store">Int32.Store</a></li><li><a href="#Int32.Swap">Int32.Swap</a></li><li><a href="#Int64">Int64</a></li><li><a href="#Int64.Add">Int64.Add</a></li><li><a href="#Int64.And">Int64.And</a></li><li><a href="#Int64.CompareAndSwap">Int64.CompareAndSwap</a></li><li><a href="#Int64.Load">Int64.Load</a></li><li><a href="#Int64.Or">Int64.Or</a></li><li><a href="#Int64.Store">Int64.Store</a></li><li><a href="#Int64.Swap">Int64.Swap</a></li><li><a href="#Pointer">Pointer</a></li><li><a href="#Pointer.CompareAndSwap">Pointer.CompareAndSwap</a></li><li><a href="#Pointer.Load">Pointer.Load</a></li><li><a href="#Pointer.Store">Pointer.Store</a></li><li><a href="#Pointer.Swap">Pointer.Swap</a></li><li><a href="#Uint32">Uint32</a></li><li><a href="#Uint32.Add">Uint32.Add</a></li><li><a href="#Uint32.And">Uint32.And</a></li><li><a href="#Uint32.CompareAndSwap">Uint32.CompareAndSwap</a></li><li><a href="#Uint32.Load">Uint32.Load</a></li><li><a href="#Uint32.Or">Uint32.Or</a></li><li><a href="#Uint32.Store">Uint32.Store</a></li><li><a href="#Uint32.Swap">Uint32.Swap</a></li><li><a href="#Uint64">Uint64</a></li><li><a href="#Uint64.Add">Uint64.Add</a></li><li><a href="#Uint64.And">Uint64.And</a></li><li><a href="#Uint64.CompareAndSwap">Uint64.CompareAndSwap</a></li><li><a href="#Uint64.Load">Uint64.Load</a></li><li><a href="#Uint64.Or">Uint64.Or</a></li><li><a href="#Uint64.Store">Uint64.Store</a></li><li><a href="#Uint64.Swap">Uint64.Swap</a></li><li><a href="#Uintptr">Uintptr</a></li><li><a href="#Uintptr.Add">Uintptr.Add</a></li><li><a href="#Uintptr.And">Uintptr.And</a></li><li><a href="#Uintptr.CompareAndSwap">Uintptr.CompareAndSwap</a></li><li><a href="#Uintptr.Load">Uintptr.Load</a></li><li><a href="#Uintptr.Or">Uintptr.Or</a></li><li><a href="#Uintptr.Store">Uintptr.Store</a></li><li><a href="#Uintptr.Swap">Uintptr.Swap</a></li><li><a href="#Value">Value</a></li><li><a href="#Value.CompareAndSwap">Value.CompareAndSwap</a></li><li><a href="#Value.Load">Value.Load</a></li><li><a href="#Value.Store">Value.Store</a></li><li><a href="#Value.Swap">Value.Swap</a></li></ul></details><pre>package atomic // import &quot;sync/atomic&quot;
+
+Package atomic provides low-level atomic memory primitives useful for
+implementing synchronization algorithms.
+
+These functions require great care to be used correctly. Except for special,
+low-level applications, synchronization is better done with channels or the
+facilities of the sync package. Share memory by communicating; don&#x27;t communicate
+by sharing memory.
+
+The swap operation, implemented by the SwapT functions, is the atomic equivalent
+of:
+
+    old = *addr
+    *addr = new
+    return old
+
+The compare-and-swap operation, implemented by the CompareAndSwapT functions,
+is the atomic equivalent of:
+
+    if *addr == old {
+    	*addr = new
+    	return true
+    }
+    return false
+
+The add operation, implemented by the AddT functions, is the atomic equivalent
+of:
+
+    *addr += delta
+    return *addr
+
+The load and store operations, implemented by the LoadT and StoreT functions,
+are the atomic equivalents of &quot;return *addr&quot; and &quot;*addr = val&quot;.
+
+In the terminology of the Go memory model, if the effect of an atomic
+operation A is observed by atomic operation B, then A “synchronizes before” B.
+Additionally, all the atomic operations executed in a program behave as though
+executed in some sequentially consistent order. This definition provides the
+same semantics as C++&#x27;s sequentially consistent atomics and Java&#x27;s volatile
+variables.
+
+Only a few integer sizes are supported: on many architectures, atomic operations
+on non-word-sized integers are inefficient or infeasible. For example, a Bool
+may be larger than a built-in bool.
+
+[the Go memory model]: https://go.dev/ref/mem
+
+FUNCTIONS
+
+<span id="AddInt32">func AddInt32(addr *int32, delta int32) (new int32)</span>
+    AddInt32 atomically adds delta to *addr and returns the new value. Consider
+    using the more ergonomic and less error-prone Int32.Add instead.
+
+<span id="AddInt64">func AddInt64(addr *int64, delta int64) (new int64)</span>
+    AddInt64 atomically adds delta to *addr and returns the new value.
+    Consider using the more ergonomic and less error-prone Int64.Add instead
+    (particularly if you target 32-bit platforms; see the bugs section).
+
+<span id="AddUint32">func AddUint32(addr *uint32, delta uint32) (new uint32)</span>
+    AddUint32 atomically adds delta to *addr and returns the new value.
+    To subtract a signed positive constant value c from x, do AddUint32(&amp;x,
+    ^uint32(c-1)). In particular, to decrement x, do AddUint32(&amp;x, ^uint32(0)).
+    Consider using the more ergonomic and less error-prone Uint32.Add instead.
+
+<span id="AddUint64">func AddUint64(addr *uint64, delta uint64) (new uint64)</span>
+    AddUint64 atomically adds delta to *addr and returns the new value.
+    To subtract a signed positive constant value c from x, do AddUint64(&amp;x,
+    ^uint64(c-1)). In particular, to decrement x, do AddUint64(&amp;x, ^uint64(0)).
+    Consider using the more ergonomic and less error-prone Uint64.Add instead
+    (particularly if you target 32-bit platforms; see the bugs section).
+
+<span id="AddUintptr">func AddUintptr(addr *uintptr, delta uintptr) (new uintptr)</span>
+    AddUintptr atomically adds delta to *addr and returns the new value.
+    Consider using the more ergonomic and less error-prone Uintptr.Add instead.
+
+<span id="AndInt32">func AndInt32(addr *int32, mask int32) (old int32)</span>
+    AndInt32 atomically performs a bitwise AND operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Int32.And instead.
+
+<span id="AndInt64">func AndInt64(addr *int64, mask int64) (old int64)</span>
+    AndInt64 atomically performs a bitwise AND operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Int64.And instead.
+
+<span id="AndUint32">func AndUint32(addr *uint32, mask uint32) (old uint32)</span>
+    AndUint32 atomically performs a bitwise AND operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Uint32.And instead.
+
+<span id="AndUint64">func AndUint64(addr *uint64, mask uint64) (old uint64)</span>
+    AndUint64 atomically performs a bitwise AND operation on *addr using the
+    bitmask provided as mask and returns the old. Consider using the more
+    ergonomic and less error-prone Uint64.And instead.
+
+<span id="AndUintptr">func AndUintptr(addr *uintptr, mask uintptr) (old uintptr)</span>
+    AndUintptr atomically performs a bitwise AND operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Uintptr.And instead.
+
+<span id="CompareAndSwapInt32">func CompareAndSwapInt32(addr *int32, old, new int32) (swapped bool)</span>
+    CompareAndSwapInt32 executes the compare-and-swap operation for an
+    int32 value. Consider using the more ergonomic and less error-prone
+    Int32.CompareAndSwap instead.
+
+<span id="CompareAndSwapInt64">func CompareAndSwapInt64(addr *int64, old, new int64) (swapped bool)</span>
+    CompareAndSwapInt64 executes the compare-and-swap operation for an
+    int64 value. Consider using the more ergonomic and less error-prone
+    Int64.CompareAndSwap instead (particularly if you target 32-bit platforms;
+    see the bugs section).
+
+<span id="CompareAndSwapPointer">func CompareAndSwapPointer(addr *unsafe.Pointer, old, new unsafe.Pointer) (swapped bool)</span>
+    CompareAndSwapPointer executes the compare-and-swap operation for a
+    unsafe.Pointer value. Consider using the more ergonomic and less error-prone
+    Pointer.CompareAndSwap instead.
+
+<span id="CompareAndSwapUint32">func CompareAndSwapUint32(addr *uint32, old, new uint32) (swapped bool)</span>
+    CompareAndSwapUint32 executes the compare-and-swap operation for a
+    uint32 value. Consider using the more ergonomic and less error-prone
+    Uint32.CompareAndSwap instead.
+
+<span id="CompareAndSwapUint64">func CompareAndSwapUint64(addr *uint64, old, new uint64) (swapped bool)</span>
+    CompareAndSwapUint64 executes the compare-and-swap operation for a
+    uint64 value. Consider using the more ergonomic and less error-prone
+    Uint64.CompareAndSwap instead (particularly if you target 32-bit platforms;
+    see the bugs section).
+
+<span id="CompareAndSwapUintptr">func CompareAndSwapUintptr(addr *uintptr, old, new uintptr) (swapped bool)</span>
+    CompareAndSwapUintptr executes the compare-and-swap operation for a
+    uintptr value. Consider using the more ergonomic and less error-prone
+    Uintptr.CompareAndSwap instead.
+
+<span id="LoadInt32">func LoadInt32(addr *int32) (val int32)</span>
+    LoadInt32 atomically loads *addr. Consider using the more ergonomic and less
+    error-prone Int32.Load instead.
+
+<span id="LoadInt64">func LoadInt64(addr *int64) (val int64)</span>
+    LoadInt64 atomically loads *addr. Consider using the more ergonomic and less
+    error-prone Int64.Load instead (particularly if you target 32-bit platforms;
+    see the bugs section).
+
+<span id="LoadPointer">func LoadPointer(addr *unsafe.Pointer) (val unsafe.Pointer)</span>
+    LoadPointer atomically loads *addr. Consider using the more ergonomic and
+    less error-prone Pointer.Load instead.
+
+<span id="LoadUint32">func LoadUint32(addr *uint32) (val uint32)</span>
+    LoadUint32 atomically loads *addr. Consider using the more ergonomic and
+    less error-prone Uint32.Load instead.
+
+<span id="LoadUint64">func LoadUint64(addr *uint64) (val uint64)</span>
+    LoadUint64 atomically loads *addr. Consider using the more ergonomic and
+    less error-prone Uint64.Load instead (particularly if you target 32-bit
+    platforms; see the bugs section).
+
+<span id="LoadUintptr">func LoadUintptr(addr *uintptr) (val uintptr)</span>
+    LoadUintptr atomically loads *addr. Consider using the more ergonomic and
+    less error-prone Uintptr.Load instead.
+
+<span id="OrInt32">func OrInt32(addr *int32, mask int32) (old int32)</span>
+    OrInt32 atomically performs a bitwise OR operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Int32.Or instead.
+
+<span id="OrInt64">func OrInt64(addr *int64, mask int64) (old int64)</span>
+    OrInt64 atomically performs a bitwise OR operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Int64.Or instead.
+
+<span id="OrUint32">func OrUint32(addr *uint32, mask uint32) (old uint32)</span>
+    OrUint32 atomically performs a bitwise OR operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Uint32.Or instead.
+
+<span id="OrUint64">func OrUint64(addr *uint64, mask uint64) (old uint64)</span>
+    OrUint64 atomically performs a bitwise OR operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Uint64.Or instead.
+
+<span id="OrUintptr">func OrUintptr(addr *uintptr, mask uintptr) (old uintptr)</span>
+    OrUintptr atomically performs a bitwise OR operation on *addr using the
+    bitmask provided as mask and returns the old value. Consider using the more
+    ergonomic and less error-prone Uintptr.Or instead.
+
+<span id="StoreInt32">func StoreInt32(addr *int32, val int32)</span>
+    StoreInt32 atomically stores val into *addr. Consider using the more
+    ergonomic and less error-prone Int32.Store instead.
+
+<span id="StoreInt64">func StoreInt64(addr *int64, val int64)</span>
+    StoreInt64 atomically stores val into *addr. Consider using the more
+    ergonomic and less error-prone Int64.Store instead (particularly if you
+    target 32-bit platforms; see the bugs section).
+
+<span id="StorePointer">func StorePointer(addr *unsafe.Pointer, val unsafe.Pointer)</span>
+    StorePointer atomically stores val into *addr. Consider using the more
+    ergonomic and less error-prone Pointer.Store instead.
+
+<span id="StoreUint32">func StoreUint32(addr *uint32, val uint32)</span>
+    StoreUint32 atomically stores val into *addr. Consider using the more
+    ergonomic and less error-prone Uint32.Store instead.
+
+<span id="StoreUint64">func StoreUint64(addr *uint64, val uint64)</span>
+    StoreUint64 atomically stores val into *addr. Consider using the more
+    ergonomic and less error-prone Uint64.Store instead (particularly if you
+    target 32-bit platforms; see the bugs section).
+
+<span id="StoreUintptr">func StoreUintptr(addr *uintptr, val uintptr)</span>
+    StoreUintptr atomically stores val into *addr. Consider using the more
+    ergonomic and less error-prone Uintptr.Store instead.
+
+<span id="SwapInt32">func SwapInt32(addr *int32, new int32) (old int32)</span>
+    SwapInt32 atomically stores new into *addr and returns the previous *addr
+    value. Consider using the more ergonomic and less error-prone Int32.Swap
+    instead.
+
+<span id="SwapInt64">func SwapInt64(addr *int64, new int64) (old int64)</span>
+    SwapInt64 atomically stores new into *addr and returns the previous *addr
+    value. Consider using the more ergonomic and less error-prone Int64.Swap
+    instead (particularly if you target 32-bit platforms; see the bugs section).
+
+<span id="SwapPointer">func SwapPointer(addr *unsafe.Pointer, new unsafe.Pointer) (old unsafe.Pointer)</span>
+    SwapPointer atomically stores new into *addr and returns the previous *addr
+    value. Consider using the more ergonomic and less error-prone Pointer.Swap
+    instead.
+
+<span id="SwapUint32">func SwapUint32(addr *uint32, new uint32) (old uint32)</span>
+    SwapUint32 atomically stores new into *addr and returns the previous *addr
+    value. Consider using the more ergonomic and less error-prone Uint32.Swap
+    instead.
+
+<span id="SwapUint64">func SwapUint64(addr *uint64, new uint64) (old uint64)</span>
+    SwapUint64 atomically stores new into *addr and returns the previous *addr
+    value. Consider using the more ergonomic and less error-prone Uint64.Swap
+    instead (particularly if you target 32-bit platforms; see the bugs section).
+
+<span id="SwapUintptr">func SwapUintptr(addr *uintptr, new uintptr) (old uintptr)</span>
+    SwapUintptr atomically stores new into *addr and returns the previous *addr
+    value. Consider using the more ergonomic and less error-prone Uintptr.Swap
+    instead.
+
+
+TYPES
+
+<span id="Bool">type Bool struct {</span>
+	// Has unexported fields.
+}
+    A Bool is an atomic boolean value. The zero value is false.
+
+    Bool must not be copied after first use.
+
+<span id="Bool.CompareAndSwap">func (x *Bool) CompareAndSwap(old, new bool) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for the boolean value
+    x.
+
+<span id="Bool.Load">func (x *Bool) Load() bool</span>
+    Load atomically loads and returns the value stored in x.
+
+<span id="Bool.Store">func (x *Bool) Store(val bool)</span>
+    Store atomically stores val into x.
+
+<span id="Bool.Swap">func (x *Bool) Swap(new bool) (old bool)</span>
+    Swap atomically stores new into x and returns the previous value.
+
+<span id="Int32">type Int32 struct {</span>
+	// Has unexported fields.
+}
+    An Int32 is an atomic int32. The zero value is zero.
+
+    Int32 must not be copied after first use.
+
+<span id="Int32.Add">func (x *Int32) Add(delta int32) (new int32)</span>
+    Add atomically adds delta to x and returns the new value.
+
+<span id="Int32.And">func (x *Int32) And(mask int32) (old int32)</span>
+    And atomically performs a bitwise AND operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Int32.CompareAndSwap">func (x *Int32) CompareAndSwap(old, new int32) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for x.
+
+<span id="Int32.Load">func (x *Int32) Load() int32</span>
+    Load atomically loads and returns the value stored in x.
+
+<span id="Int32.Or">func (x *Int32) Or(mask int32) (old int32)</span>
+    Or atomically performs a bitwise OR operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Int32.Store">func (x *Int32) Store(val int32)</span>
+    Store atomically stores val into x.
+
+<span id="Int32.Swap">func (x *Int32) Swap(new int32) (old int32)</span>
+    Swap atomically stores new into x and returns the previous value.
+
+<span id="Int64">type Int64 struct {</span>
+	// Has unexported fields.
+}
+    An Int64 is an atomic int64. The zero value is zero.
+
+    Int64 must not be copied after first use.
+
+<span id="Int64.Add">func (x *Int64) Add(delta int64) (new int64)</span>
+    Add atomically adds delta to x and returns the new value.
+
+<span id="Int64.And">func (x *Int64) And(mask int64) (old int64)</span>
+    And atomically performs a bitwise AND operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Int64.CompareAndSwap">func (x *Int64) CompareAndSwap(old, new int64) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for x.
+
+<span id="Int64.Load">func (x *Int64) Load() int64</span>
+    Load atomically loads and returns the value stored in x.
+
+<span id="Int64.Or">func (x *Int64) Or(mask int64) (old int64)</span>
+    Or atomically performs a bitwise OR operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Int64.Store">func (x *Int64) Store(val int64)</span>
+    Store atomically stores val into x.
+
+<span id="Int64.Swap">func (x *Int64) Swap(new int64) (old int64)</span>
+    Swap atomically stores new into x and returns the previous value.
+
+<span id="Pointer">type Pointer[T any] struct {</span>
+	// Has unexported fields.
+}
+    A Pointer is an atomic pointer of type *T. The zero value is a nil *T.
+
+    Pointer must not be copied after first use.
+
+<span id="Pointer.CompareAndSwap">func (x *Pointer[T]) CompareAndSwap(old, new *T) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for x.
+
+<span id="Pointer.Load">func (x *Pointer[T]) Load() *T</span>
+    Load atomically loads and returns the value stored in x.
+
+<span id="Pointer.Store">func (x *Pointer[T]) Store(val *T)</span>
+    Store atomically stores val into x.
+
+<span id="Pointer.Swap">func (x *Pointer[T]) Swap(new *T) (old *T)</span>
+    Swap atomically stores new into x and returns the previous value.
+
+<span id="Uint32">type Uint32 struct {</span>
+	// Has unexported fields.
+}
+    A Uint32 is an atomic uint32. The zero value is zero.
+
+    Uint32 must not be copied after first use.
+
+<span id="Uint32.Add">func (x *Uint32) Add(delta uint32) (new uint32)</span>
+    Add atomically adds delta to x and returns the new value.
+
+<span id="Uint32.And">func (x *Uint32) And(mask uint32) (old uint32)</span>
+    And atomically performs a bitwise AND operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Uint32.CompareAndSwap">func (x *Uint32) CompareAndSwap(old, new uint32) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for x.
+
+<span id="Uint32.Load">func (x *Uint32) Load() uint32</span>
+    Load atomically loads and returns the value stored in x.
+
+<span id="Uint32.Or">func (x *Uint32) Or(mask uint32) (old uint32)</span>
+    Or atomically performs a bitwise OR operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Uint32.Store">func (x *Uint32) Store(val uint32)</span>
+    Store atomically stores val into x.
+
+<span id="Uint32.Swap">func (x *Uint32) Swap(new uint32) (old uint32)</span>
+    Swap atomically stores new into x and returns the previous value.
+
+<span id="Uint64">type Uint64 struct {</span>
+	// Has unexported fields.
+}
+    A Uint64 is an atomic uint64. The zero value is zero.
+
+    Uint64 must not be copied after first use.
+
+<span id="Uint64.Add">func (x *Uint64) Add(delta uint64) (new uint64)</span>
+    Add atomically adds delta to x and returns the new value.
+
+<span id="Uint64.And">func (x *Uint64) And(mask uint64) (old uint64)</span>
+    And atomically performs a bitwise AND operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Uint64.CompareAndSwap">func (x *Uint64) CompareAndSwap(old, new uint64) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for x.
+
+<span id="Uint64.Load">func (x *Uint64) Load() uint64</span>
+    Load atomically loads and returns the value stored in x.
+
+<span id="Uint64.Or">func (x *Uint64) Or(mask uint64) (old uint64)</span>
+    Or atomically performs a bitwise OR operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Uint64.Store">func (x *Uint64) Store(val uint64)</span>
+    Store atomically stores val into x.
+
+<span id="Uint64.Swap">func (x *Uint64) Swap(new uint64) (old uint64)</span>
+    Swap atomically stores new into x and returns the previous value.
+
+<span id="Uintptr">type Uintptr struct {</span>
+	// Has unexported fields.
+}
+    A Uintptr is an atomic uintptr. The zero value is zero.
+
+    Uintptr must not be copied after first use.
+
+<span id="Uintptr.Add">func (x *Uintptr) Add(delta uintptr) (new uintptr)</span>
+    Add atomically adds delta to x and returns the new value.
+
+<span id="Uintptr.And">func (x *Uintptr) And(mask uintptr) (old uintptr)</span>
+    And atomically performs a bitwise AND operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Uintptr.CompareAndSwap">func (x *Uintptr) CompareAndSwap(old, new uintptr) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for x.
+
+<span id="Uintptr.Load">func (x *Uintptr) Load() uintptr</span>
+    Load atomically loads and returns the value stored in x.
+
+<span id="Uintptr.Or">func (x *Uintptr) Or(mask uintptr) (old uintptr)</span>
+    Or atomically performs a bitwise OR operation on x using the bitmask
+    provided as mask and returns the old value.
+
+<span id="Uintptr.Store">func (x *Uintptr) Store(val uintptr)</span>
+    Store atomically stores val into x.
+
+<span id="Uintptr.Swap">func (x *Uintptr) Swap(new uintptr) (old uintptr)</span>
+    Swap atomically stores new into x and returns the previous value.
+
+<span id="Value">type Value struct {</span>
+	// Has unexported fields.
+}
+    A Value provides an atomic load and store of a consistently typed value.
+    The zero value for a Value returns nil from Value.Load. Once Value.Store has
+    been called, a Value must not be copied.
+
+    A Value must not be copied after first use.
+
+<span id="Value.CompareAndSwap">func (v *Value) CompareAndSwap(old, new any) (swapped bool)</span>
+    CompareAndSwap executes the compare-and-swap operation for the Value.
+
+    All calls to CompareAndSwap for a given Value must use values of the same
+    concrete type. CompareAndSwap of an inconsistent type panics, as does
+    CompareAndSwap(old, nil).
+
+<span id="Value.Load">func (v *Value) Load() (val any)</span>
+    Load returns the value set by the most recent Store. It returns nil if there
+    has been no call to Store for this Value.
+
+<span id="Value.Store">func (v *Value) Store(val any)</span>
+    Store sets the value of the Value v to val. All calls to Store for a given
+    Value must use values of the same concrete type. Store of an inconsistent
+    type panics, as does Store(nil).
+
+<span id="Value.Swap">func (v *Value) Swap(new any) (old any)</span>
+    Swap stores new into Value and returns the previous value. It returns nil if
+    the Value is empty.
+
+    All calls to Swap for a given Value must use values of the same concrete
+    type. Swap of an inconsistent type panics, as does Swap(nil).
+
+
+BUG: On 386, the 64-bit functions use instructions unavailable before the Pentium MMX.
+
+On non-Linux ARM, the 64-bit functions use instructions unavailable before the ARMv6k core.
+
+On ARM, 386, and 32-bit MIPS, it is the caller&#x27;s responsibility to arrange
+for 64-bit alignment of 64-bit words accessed atomically via the primitive
+atomic functions (types [Int64] and [Uint64] are automatically aligned).
+The first word in an allocated struct, array, or slice; in a global
+variable; or in a local variable (because on 32-bit architectures, the
+subject of 64-bit atomic operations will escape to the heap) can be
+relied upon to be 64-bit aligned.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

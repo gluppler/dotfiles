@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Copy elision</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Copy elision</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>When certain criteria are met, the creation of a class object from a source object of the same type (ignoring cv-qualification) can be omitted, even if the selected constructor and/or the destructor for the object have side effects. This elision of object creation is called <i>copy elision</i> ﻿.
+</p>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>Copy elision is permitted in the following circumstances (which may be combined to eliminate multiple copies):
+</p>
+<ul><li> In a <a href="return.html" title="cpp/language/return"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span> statement</a> in a function with a class return type, when the operand is the name of a non-volatile object <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> with <a href="storage_duration.html#Automatic_storage_duration" title="cpp/language/storage duration">automatic storage duration</a> (other than a function parameter or a <a href="catch.html" title="cpp/language/catch">handler</a> parameter), the <a href="copy_initialization.html" title="cpp/language/copy initialization">copy-initialization</a> of the result object can be omitted by constructing <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> directly into the function call’s result object. This variant of copy elision is known as <i>named return value optimization</i> (NRVO).
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx17"><td>
+<ul><li> When a class object <span class="t-c"><span class="mw-geshi cpp source-cpp">target</span></span> is copy-initialized with a temporary class object <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> that has not been bound to a reference, the copy-initialization can be omitted by constructing <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> directly into <span class="t-c"><span class="mw-geshi cpp source-cpp">target</span></span>. This variant of copy elision is known as <i>unnamed return value optimization</i> (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision; see below.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-until-cxx17">(until C++17)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> In a <a href="throw.html" title="cpp/language/throw"><span class="mw-geshi cpp source-cpp"><span class="kw1">throw</span></span> expression</a>, when the operand is the name of a non-volatile object <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> with automatic storage duration (other than a function parameter or a handler parameter) that belongs to a <a href="scope.html" title="cpp/language/scope">scope</a> that does not contain the innermost enclosing <a href="try.html" title="cpp/language/try"><span class="mw-geshi cpp source-cpp"><span class="kw1">try</span></span> block</a> (if exists), the copy-initialization of the exception object can be omitted by constructing <span class="t-c"><span class="mw-geshi cpp source-cpp">obj</span></span> directly into the exception object.
+</li><li> In a <a href="catch.html" title="cpp/language/catch">handler</a>, the copy-initialization of the handler argument can be omitted by treating the handler parameter as an alias for the exception object if the meaning of the program will be unchanged except for the execution of constructors and destructors for the handler argument.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<ul><li> In <a href="coroutines.html" title="cpp/language/coroutines">coroutines</a>, a copy of a coroutine parameter can be omitted. In this case, references to that copy are replaced with references to the corresponding parameter if the meaning of the program will be unchanged except for the execution of a constructor and destructor for the parameter copy object.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<p>When copy elision occurs, the implementation treats the source and target of the omitted initialization as simply two different ways of referring to the same object.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx11"><td>
+<p>The destruction occurs at the later of the times when the two objects would have been destroyed without the optimization.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx11">(until C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx11"><td>
+<p>If the first parameter of the selected constructor is an rvalue reference to the object’s type, the destruction of that object occurs when the target would have been destroyed. Otherwise, the destruction occurs at the later of the times when the two objects would have been destroyed without the optimization.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<p><br>
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<h3> <span class="mw-headline" id="Prvalue_semantics_.28.22guaranteed_copy_elision.22.29">Prvalue semantics ("guaranteed copy elision")</span></h3>
+<p>Since C++17, a prvalue is not materialized until needed, and then it is constructed directly into the storage of its final destination. This sometimes means that even when the language syntax visually suggests a copy/move (e.g. <a href="copy_initialization.html" title="cpp/language/copy initialization">copy initialization</a>), no copy/move is performed — which means the type need not have an accessible copy/move constructor at all. Examples include:
+</p>
+<ul><li> Initializing the returned object in a <a href="return.html" title="cpp/language/return">return statement</a>, when the operand is a <a href="value_category.html" title="cpp/language/value category">prvalue</a> of the same class type (ignoring <a href="cv.html" title="cpp/language/cv">cv-qualification</a>) as the function return type:
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">T f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> U<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// constructs a temporary of type U,</span>
+                <span class="co1">// then initializes the returned T from the temporary</span>
+<span class="br0">}</span>
+T g<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> T<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// constructs the returned T directly; no move</span>
+<span class="br0">}</span></pre></div></div>
+<dl><dd>  The destructor of the type returned must be accessible at the point of the return statement and non-deleted, even though no T object is destroyed.
+</dd></dl>
+<ul><li> In the initialization of an object, when the initializer expression is a <a href="value_category.html" title="cpp/language/value category">prvalue</a> of the same class type (ignoring <a href="cv.html" title="cpp/language/cv">cv-qualification</a>) as the variable type:
+</li></ul>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">T x <span class="sy1">=</span> T<span class="br0">(</span>T<span class="br0">(</span>f<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// x is initialized by the result of f() directly; no move</span></pre></div></div>
+<dl><dd>This can only apply when the object being initialized is known not to be a potentially-overlapping subobject:
+</dd></dl>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> C <span class="br0">{</span> <span class="coMULTI">/* ... */</span> <span class="br0">}</span><span class="sy4">;</span>
+C f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> D<span class="sy4">;</span>
+D g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> D <span class="sy4">:</span> C
+<span class="br0">{</span>
+    D<span class="br0">(</span><span class="br0">)</span> <span class="sy4">:</span> C<span class="br0">(</span>f<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>    <span class="co1">// no elision when initializing a base class subobject</span>
+    D<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="sy4">:</span> D<span class="br0">(</span>g<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// no elision because the D object being initialized might</span>
+                       <span class="co1">// be a base-class subobject of some other class</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>Note: This rule does not specify an optimization, and the Standard does not formally describe it as "copy elision" (because nothing is being elided). Instead, the C++17 core language specification of <a href="value_category.html" title="cpp/language/value category">prvalues</a> and <a href="implicit_cast.html#Temporary_materialization" title="cpp/language/implicit conversion">temporaries</a> is fundamentally different from that of earlier C++ revisions: there is no longer a temporary to copy/move from. Another way to describe C++17 mechanics is "unmaterialized value passing" or "deferred temporary materialization": prvalues are returned and used without ever materializing a temporary.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Copy elision is <span class="t-rev-inl t-until-cxx14"><span>the only allowed form of optimization</span><span><span class="t-mark-rev t-until-cxx14">(until C++14)</span></span></span> <span class="t-rev-inl t-since-cxx14"><span>one of the two allowed forms of optimization, alongside <a href="new.html#Allocation" title="cpp/language/new">allocation elision and extension</a>,</span><span><span class="t-mark-rev t-since-cxx14">(since C++14)</span></span></span> that can change observable side-effects. Because some compilers do not perform copy elision in every situation where it is allowed (e.g., in debug mode), programs that rely on the side-effects of copy/move constructors and destructors are not portable.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>In a <span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span> statement or a <span class="mw-geshi cpp source-cpp"><span class="kw1">throw</span></span> expression, if the compiler cannot perform copy elision but the conditions for copy elision are met, or would be met except that the source is a function parameter, <span class="t-rev-inl t-until-cxx23"><span>the compiler will attempt to use the move constructor even if the source operand is designated by an lvalue</span><span><span class="t-mark-rev t-until-cxx23">(until C++23)</span></span></span> <span class="t-rev-inl t-since-cxx23"><span>the source operand will be treated as an rvalue</span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span>; see <a href="return.html#Notes" title="cpp/language/return"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span></span> statement</a> for details.
+</p><p>In <a href="constant_expression.html" title="cpp/language/constant expression">constant expression</a> and <a href="constant_initialization.html" title="cpp/language/constant initialization">constant initialization</a>, copy elision is never performed.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> A
+<span class="br0">{</span>
+    <span class="kw4">void</span><span class="sy2">*</span> p<span class="sy4">;</span>
+    <span class="kw4">constexpr</span> A<span class="br0">(</span><span class="br0">)</span> <span class="sy4">:</span> p<span class="br0">(</span>this<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    A<span class="br0">(</span><span class="kw4">const</span> A<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Disable trivial copyability</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">constexpr</span> A a<span class="sy4">;</span>  <span class="co1">// OK: a.p points to a</span>
+
+<span class="kw4">constexpr</span> A f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    A x<span class="sy4">;</span>
+    <span class="kw1">return</span> x<span class="sy4">;</span>
+<span class="br0">}</span>
+<span class="kw4">constexpr</span> A b <span class="sy1">=</span> f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// error: b.p would be dangling and point to the x inside f</span>
+
+<span class="kw4">constexpr</span> A c <span class="sy1">=</span> A<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// (until C++17) error: c.p would be dangling and point to a temporary</span>
+                     <span class="co1">// (since C++17) OK: c.p points to c; no temporary is involved</span></pre></div></div>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th>Feature-test macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_guaranteed_copy_elision" title="cpp/feature test"><code>__cpp_guaranteed_copy_elision</code></a></td>
+<td><a href="../compiler_support/17.html#cpp_guaranteed_copy_elision_201606L" title="cpp/compiler support/17"><code>201606L</code></a></td>
+<td><span class="t-mark">(C++17)</span></td>
+<td>Guaranteed copy elision through simplified <a href="value_category.html" title="cpp/language/value category">value categories</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> Noisy
+<span class="br0">{</span>
+    Noisy<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"constructed at "</span> <span class="sy1">&lt;&lt;</span> this <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="br0">}</span>
+    Noisy<span class="br0">(</span><span class="kw4">const</span> Noisy<span class="sy3">&amp;</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"copy-constructed<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    Noisy<span class="br0">(</span>Noisy<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"move-constructed<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    ~Noisy<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"destructed at "</span> <span class="sy1">&lt;&lt;</span> this <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+Noisy f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Noisy v <span class="sy1">=</span> Noisy<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// (until C++17) copy elision initializing v from a temporary;</span>
+                       <span class="co1">//               the move constructor may be called</span>
+                       <span class="co1">// (since C++17) "guaranteed copy elision"</span>
+    <span class="kw1">return</span> v<span class="sy4">;</span> <span class="co1">// copy elision ("NRVO") from v to the result object;</span>
+              <span class="co1">// the move constructor may be called</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> g<span class="br0">(</span>Noisy arg<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"&amp;arg = "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>arg <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Noisy v <span class="sy1">=</span> f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// (until C++17) copy elision initializing v from the result of f()</span>
+                   <span class="co1">// (since C++17) "guaranteed copy elision"</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"&amp;v = "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>v <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    g<span class="br0">(</span>f<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// (until C++17) copy elision initializing arg from the result of f()</span>
+            <span class="co1">// (since C++17) "guaranteed copy elision"</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">constructed at 0x7fffd635fd4e
+&amp;v = 0x7fffd635fd4e
+constructed at 0x7fffd635fd4f
+&amp;arg = 0x7fffd635fd4f
+destructed at 0x7fffd635fd4f
+destructed at 0x7fffd635fd4e</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 1967</a>
+</td>
+<td>C++11
+</td>
+<td>when copy elision is done using a move constructor, the<br>lifetime of the moved-from object was still considered
+</td>
+<td>not considered
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 2426</a>
+</td>
+<td>C++17
+</td>
+<td>destructor was not required when returning a prvalue
+</td>
+<td>destructor is potentially invoked
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 2930</a>
+</td>
+<td>C++98
+</td>
+<td>only copy(/move) operations could be elided, but a<br>non-copy(/move) constructor can be selected by copy-initialization
+</td>
+<td>elides any object construction<br>of related copy-initializations
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="copy_initialization.html" title="cpp/language/copy initialization">copy initialization</a>
+</li><li> <a href="copy_constructor.html" title="cpp/language/copy constructor">copy constructor</a>
+</li><li> <a href="move_constructor.html" title="cpp/language/move constructor">move constructor</a>
+</li></ul>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/1967.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/2426.html</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/2930.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/copy_elision&amp;oldid=180173</code></footer>
+</main>
+</body>
+</html>

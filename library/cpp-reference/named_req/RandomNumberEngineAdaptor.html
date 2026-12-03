@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: RandomNumberEngineAdaptor (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngineAdaptor</span> <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngineAdaptor</span></strong> is a <a href="RandomNumberEngine.html" title="cpp/named req/RandomNumberEngine"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span></a> that transforms the output of another <a href="RandomNumberEngine.html" title="cpp/named req/RandomNumberEngine"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span></a>, the latter of which is termed a <i>base engine</i>.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>Given
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">B</span></span>, a <a href="RandomNumberEngine.html" title="cpp/named req/RandomNumberEngine"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span></a>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>, an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp">B</span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">A</span></span>, a <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngineAdaptor</span></strong>, adapting <span class="t-c"><span class="mw-geshi cpp source-cpp">B</span></span> as a base engine
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>, an object of type <span class="t-c"><span class="mw-geshi cpp source-cpp">A</span></span>
+</li></ul>
+<table class="wikitable">
+<tr>
+<th>function</th>
+<th>semantics
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">A<span class="sy4">::</span><span class="me2">A</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span> </td>
+<td> The base engine is initialized as if by its default constructor.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> A<span class="sy3">&amp;</span> lhs, <span class="kw4">const</span> A<span class="sy3">&amp;</span> rhs<span class="br0">)</span><span class="sy4">;</span></span></span> </td>
+<td> Returns whether <span class="t-c"><span class="mw-geshi cpp source-cpp">lhs</span></span>'s base engine is equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">rhs</span></span>'s base engine or not.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">A<span class="sy4">::</span><span class="me2">A</span><span class="br0">(</span>result_type s<span class="br0">)</span><span class="sy4">;</span></span></span> </td>
+<td> The base engine is initialized with <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Sseq<span class="sy1">&gt;</span> A<span class="sy4">::</span><span class="me2">A</span><span class="br0">(</span>Sseq<span class="sy3">&amp;</span> q<span class="br0">)</span><span class="sy4">;</span></span></span> </td>
+<td> The base engine is initialized with <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> seed<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span> </td>
+<td> Invokes <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">seed</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> seed<span class="br0">(</span>result_type s<span class="br0">)</span><span class="sy4">;</span></span></span> </td>
+<td> Invokes <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">seed</span><span class="br0">(</span>s<span class="br0">)</span></span></span>.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Sseq<span class="sy1">&gt;</span> <span class="kw4">void</span> seed<span class="br0">(</span>Sseq<span class="sy3">&amp;</span> q<span class="br0">)</span><span class="sy4">;</span></span></span> </td>
+<td> Invokes <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">seed</span><span class="br0">(</span>q<span class="br0">)</span></span></span>.
+</td></tr></table>
+<p>Furthermore
+</p>
+<ul><li> The complexity of each function of <span class="t-c"><span class="mw-geshi cpp source-cpp">A</span></span> does not exceed the complexity of the function of <span class="t-c"><span class="mw-geshi cpp source-cpp">B</span></span>
+</li><li> The state of <span class="t-c"><span class="mw-geshi cpp source-cpp">A</span></span> includes the state of <span class="t-c"><span class="mw-geshi cpp source-cpp">B</span></span>
+</li><li> The size of <span class="t-c"><span class="mw-geshi cpp source-cpp">A</span></span>'s state is no less than the size of <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>
+</li><li> Copying <span class="t-c"><span class="mw-geshi cpp source-cpp">A</span></span>'s state includes copying <span class="t-c"><span class="mw-geshi cpp source-cpp">B</span></span>'s state
+</li><li> The textual representation of <span class="t-c"><span class="mw-geshi cpp source-cpp">A</span></span> includes the textual representation of <span class="t-c"><span class="mw-geshi cpp source-cpp">B</span></span>
+</li></ul>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library facilities satisfy <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngineAdaptor</span></strong>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/discard_block_engine.html" title="cpp/numeric/random/discard block engine"> <span class="t-lines"><span>discard_block_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  discards some output of a random number engine <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/independent_bits_engine.html" title="cpp/numeric/random/independent bits engine"> <span class="t-lines"><span>independent_bits_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  packs the output of a random number engine into blocks of a specified number of bits <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/shuffle_order_engine.html" title="cpp/numeric/random/shuffle order engine"> <span class="t-lines"><span>shuffle_order_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  delivers the output of a random number engine in a different order <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/RandomNumberEngineAdaptor&amp;oldid=144928</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::enable_if</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>enable_if</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/type_traits.html" title="cpp/header/type traits">&lt;type_traits&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw4">bool</span> B, <span class="kw1">class</span> T <span class="sy1">=</span> <span class="kw4">void</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> enable_if<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <code>B</code> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, <code>std::enable_if</code> has a public member typedef <code>type</code>, equal to <code>T</code>; otherwise, there is no member typedef.
+</p><p>This metafunction is a convenient way to leverage <a href="../language/sfinae.html" title="cpp/language/sfinae">SFINAE</a> prior to C++20's <a href="../language/constraints.html" title="cpp/language/constraints">concepts</a>, in particular for conditionally removing functions from the <a href="../language/overload_resolution.html" title="cpp/language/overload resolution">candidate set</a> based on type traits, allowing separate function overloads or specializations based on those different type traits.
+</p><p><code>std::enable_if</code> can be used in many forms, including:
+</p>
+<ul><li> as an additional function argument (not applicable to most operator overloads),
+</li><li> as a return type (not applicable to constructors and destructors),
+</li><li> as a class template or function template parameter.
+</li></ul>
+<p>If the program adds specializations for <code>std::enable_if</code>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>type</code>
+</td>
+<td> either <code>T</code> or no such member, depending on the value of <code>B</code>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Helper_types">Helper types</span></h3>
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx14">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw4">bool</span> B, <span class="kw1">class</span> T <span class="sy1">=</span> <span class="kw4">void</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> enable_if_t <span class="sy1">=</span> <span class="kw1">typename</span> enable_if<span class="sy1">&lt;</span>B,T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx14">(since C++14)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw4">bool</span> B, <span class="kw1">class</span> T <span class="sy1">=</span> <span class="kw4">void</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> enable_if <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> enable_if<span class="sy1">&lt;</span><span class="kw2">true</span>, T<span class="sy1">&gt;</span> <span class="br0">{</span> <span class="kw1">typedef</span> T type<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A common mistake is to declare two function templates that differ only in their default template arguments. This does not work because the declarations are treated as redeclarations of the same function template (default template arguments are not accounted for in <a href="../language/function_template.html#Function_template_overloading" title="cpp/language/function template">function template equivalence</a>).
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="coMULTI">/* WRONG */</span>
+
+<span class="kw1">struct</span> T
+<span class="br0">{</span>
+    <span class="kw2">enum</span> <span class="br0">{</span> int_t, float_t <span class="br0">}</span> type<span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> Integer,
+             <span class="kw1">typename</span> <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span><a href="is_integral.html"><span class="kw463">std::<span class="me2">is_integral</span></span></a><span class="sy1">&lt;</span>Integer<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy1">&gt;&gt;</span>
+    T<span class="br0">(</span>Integer<span class="br0">)</span> <span class="sy4">:</span> type<span class="br0">(</span>int_t<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> Floating,
+             <span class="kw1">typename</span> <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span><a href="is_floating_point.html"><span class="kw465">std::<span class="me2">is_floating_point</span></span></a><span class="sy1">&lt;</span>Floating<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy1">&gt;&gt;</span>
+    T<span class="br0">(</span>Floating<span class="br0">)</span> <span class="sy4">:</span> type<span class="br0">(</span>float_t<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// error: treated as redefinition</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="coMULTI">/* RIGHT */</span>
+
+<span class="kw1">struct</span> T
+<span class="br0">{</span>
+    <span class="kw2">enum</span> <span class="br0">{</span> int_t, float_t <span class="br0">}</span> type<span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> Integer,
+             std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span><a href="is_integral.html"><span class="kw463">std::<span class="me2">is_integral</span></span></a><span class="sy1">&lt;</span>Integer<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span>, <span class="kw4">bool</span><span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy1">&gt;</span>
+    T<span class="br0">(</span>Integer<span class="br0">)</span> <span class="sy4">:</span> type<span class="br0">(</span>int_t<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> Floating,
+             std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span><a href="is_floating_point.html"><span class="kw465">std::<span class="me2">is_floating_point</span></span></a><span class="sy1">&lt;</span>Floating<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span>, <span class="kw4">bool</span><span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy1">&gt;</span>
+    T<span class="br0">(</span>Floating<span class="br0">)</span> <span class="sy4">:</span> type<span class="br0">(</span>float_t<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// OK</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>Care should be taken when using <code>enable_if</code> in the type of a template non-type parameter of a namespace-scope function template. Some ABI specifications like the Itanium ABI do not include the instantiation-dependent portions of non-type template parameters in the mangling, meaning that specializations of two distinct function templates might end up with the same mangled name and be erroneously linked together. For example:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// first translation unit</span>
+
+<span class="kw1">struct</span> X
+<span class="br0">{</span>
+    <span class="kw2">enum</span> <span class="br0">{</span> value1 <span class="sy1">=</span> <span class="kw2">true</span>, value2 <span class="sy1">=</span> <span class="kw2">true</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span>T<span class="sy4">::</span><span class="me2">value1</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> func<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// #1</span>
+
+<span class="kw1">template</span> <span class="kw4">void</span> func<span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// #2</span>
+
+<span class="co1">// second translation unit</span>
+
+<span class="kw1">struct</span> X
+<span class="br0">{</span>
+    <span class="kw2">enum</span> <span class="br0">{</span> value1 <span class="sy1">=</span> <span class="kw2">true</span>, value2 <span class="sy1">=</span> <span class="kw2">true</span> <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span>T<span class="sy4">::</span><span class="me2">value2</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> func<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// #3</span>
+
+<span class="kw1">template</span> <span class="kw4">void</span> func<span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// #4</span></pre></div></div>
+<p>The function templates #1 and #3 have different signatures and are distinct templates. Nonetheless, #2 and #4, despite being instantiations of different function templates, have the same mangled name <a rel="nofollow" class="external text" href="#source-1">in the Itanium C++ ABI</a> (<code>_Z4funcI1XLi0EEvv</code>), meaning that the linker will erroneously consider them to be the same entity.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;new&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+
+<span class="kw1">namespace</span> detail
+<span class="br0">{</span>
+    <span class="kw4">void</span><span class="sy2">*</span> voidify<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">volatile</span> <span class="kw4">void</span><span class="sy2">*</span> ptr<span class="br0">)</span> <span class="kw1">noexcept</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="kw1">const_cast</span><span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>ptr<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="co1">// #1, enabled via the return type</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">enable_if</span><span class="sy1">&lt;</span><a href="is_default_constructible.html"><span class="kw535">std::<span class="me2">is_trivially_default_constructible</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span>
+    construct<span class="br0">(</span>T<span class="sy2">*</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1773">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"default constructing trivially default constructible T<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// same as above</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">enable_if</span><span class="sy1">&lt;</span><span class="sy3">!</span><a href="is_default_constructible.html"><span class="kw535">std::<span class="me2">is_trivially_default_constructible</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span>
+    construct<span class="br0">(</span>T<span class="sy2">*</span> p<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1773">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"default constructing non-trivially default constructible T<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="sy4">::</span><span class="me2">new</span><span class="br0">(</span>detail<span class="sy4">::</span><span class="me2">voidify</span><span class="br0">(</span>p<span class="br0">)</span><span class="br0">)</span> T<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// #2</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span><a href="is_constructible.html"><span class="kw527">std::<span class="me2">is_constructible</span></span></a><span class="sy1">&lt;</span>T, Args<span class="sy3">&amp;&amp;</span>...<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy1">&gt;</span> <span class="co1">// Using helper type</span>
+    construct<span class="br0">(</span>T<span class="sy2">*</span> p, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1773">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"constructing T with operation<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="sy4">::</span><span class="me2">new</span><span class="br0">(</span>detail<span class="sy4">::</span><span class="me2">voidify</span><span class="br0">(</span>p<span class="br0">)</span><span class="br0">)</span> T<span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span>Args<span class="sy3">&amp;&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// #3, enabled via a parameter</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw4">void</span> destroy<span class="br0">(</span>
+    T<span class="sy2">*</span>,
+    <span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">enable_if</span><span class="sy1">&lt;</span>
+        <a href="is_destructible.html"><span class="kw571">std::<span class="me2">is_trivially_destructible</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span>
+    <span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy2">*</span> <span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1773">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"destroying trivially destructible T<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// #4, enabled via a non-type template parameter</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T,
+         <span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">enable_if</span><span class="sy1">&lt;</span>
+             <span class="sy3">!</span><a href="is_destructible.html"><span class="kw571">std::<span class="me2">is_trivially_destructible</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span> <span class="sy3">&amp;&amp;</span>
+             <span class="br0">(</span><a href="is_class.html"><span class="kw483">std::<span class="me2">is_class</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span> <span class="sy3">||</span> <a href="is_union.html"><span class="kw481">std::<span class="me2">is_union</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="br0">)</span>,
+             <span class="kw4">bool</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy1">&gt;</span>
+<span class="kw4">void</span> destroy<span class="br0">(</span>T<span class="sy2">*</span> t<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1773">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"destroying non-trivially destructible T<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    t<span class="sy2">-</span><span class="sy1">&gt;</span>~T<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// #5, enabled via a type template parameter</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T,
+	 <span class="kw1">typename</span> <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">enable_if_t</span><span class="sy1">&lt;</span><a href="is_array.html"><span class="kw467">std::<span class="me2">is_array</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy1">&gt;&gt;</span>
+<span class="kw4">void</span> destroy<span class="br0">(</span>T<span class="sy2">*</span> t<span class="br0">)</span> <span class="co1">// note: function signature is unmodified</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> <a href="extent.html"><span class="kw589">std::<span class="me2">extent</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        destroy<span class="br0">(</span><span class="br0">(</span><span class="sy2">*</span>t<span class="br0">)</span><span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="coMULTI">/*
+template&lt;class T,
+	 typename = std::enable_if_t&lt;std::is_void&lt;T&gt;::value&gt;&gt;
+void destroy(T* t) {} // error: has the same signature with #5
+*/</span>
+
+<span class="co1">// the partial specialization of A is enabled via a template parameter</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> Enable <span class="sy1">=</span> <span class="kw4">void</span><span class="sy1">&gt;</span>
+<span class="kw1">class</span> A <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// primary template</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">class</span> A<span class="sy1">&lt;</span>T, <span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">enable_if</span><span class="sy1">&lt;</span><a href="is_floating_point.html"><span class="kw465">std::<span class="me2">is_floating_point</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy1">&gt;</span>
+<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// specialization for floating point types</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">union</span> <span class="br0">{</span> <span class="kw4">int</span> i<span class="sy4">;</span> <span class="kw4">char</span> s<span class="br0">[</span>sizeof<span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a><span class="br0">)</span><span class="br0">]</span><span class="sy4">;</span> <span class="br0">}</span> u<span class="sy4">;</span>
+
+    construct<span class="br0">(</span><span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>u<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    destroy<span class="br0">(</span><span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>u<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    construct<span class="br0">(</span><span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>u<span class="br0">)</span>, <span class="st0">"Hello"</span><span class="br0">)</span><span class="sy4">;</span>
+    destroy<span class="br0">(</span><span class="kw1">reinterpret_cast</span><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy3">&amp;</span>u<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    A<span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// OK: matches the primary template</span>
+    A<span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// OK: matches the partial specialization</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">default constructing trivially default constructible T
+destroying trivially destructible T
+constructing T with operation
+destroying non-trivially destructible T</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="void_t.html" title="cpp/types/void t"> <span class="t-lines"><span>void_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  void variadic alias template <br><span class="t-mark">(alias template)</span></td></tr>
+</table>
+<ul><li> <a href="../language/static_assert.html" title="cpp/language/static assert"><tt>static_assert</tt></a>
+</li><li> <a href="../language/sfinae.html" title="cpp/language/sfinae">SFINAE</a>
+</li><li> <a href="../language/constraints.html" title="cpp/language/constraints">Constraints and Concepts</a>
+</li></ul>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/itanium-cxx-abi/cxx-abi/issues/20</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/types/enable_if&amp;oldid=171705</code></footer>
+</main>
+</body>
+</html>

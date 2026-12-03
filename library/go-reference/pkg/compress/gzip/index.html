@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>compress/gzip</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>compress/gzip</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Header">Header</a></li><li><a href="#Reader">Reader</a></li><li><a href="#NewReader">NewReader</a></li><li><a href="#Reader.Close">Reader.Close</a></li><li><a href="#Reader.Multistream">Reader.Multistream</a></li><li><a href="#Reader.Read">Reader.Read</a></li><li><a href="#Reader.Reset">Reader.Reset</a></li><li><a href="#Writer">Writer</a></li><li><a href="#NewWriter">NewWriter</a></li><li><a href="#NewWriterLevel">NewWriterLevel</a></li><li><a href="#Writer.Close">Writer.Close</a></li><li><a href="#Writer.Flush">Writer.Flush</a></li><li><a href="#Writer.Reset">Writer.Reset</a></li><li><a href="#Writer.Write">Writer.Write</a></li></ul></details><pre>package gzip // import &quot;compress/gzip&quot;
+
+Package gzip implements reading and writing of gzip format compressed files,
+as specified in RFC 1952.
+
+CONSTANTS
+
+const (
+	NoCompression      = flate.NoCompression
+	BestSpeed          = flate.BestSpeed
+	BestCompression    = flate.BestCompression
+	DefaultCompression = flate.DefaultCompression
+	HuffmanOnly        = flate.HuffmanOnly
+)
+    These constants are copied from the flate package, so that code that imports
+    compress/gzip does not also have to import compress/flate.
+
+
+VARIABLES
+
+var (
+	// ErrChecksum is returned when reading GZIP data that has an invalid checksum.
+	ErrChecksum = errors.New(&quot;gzip: invalid checksum&quot;)
+	// ErrHeader is returned when reading GZIP data that has an invalid header.
+	ErrHeader = errors.New(&quot;gzip: invalid header&quot;)
+)
+
+TYPES
+
+<span id="Header">type Header struct {</span>
+	Comment string    // comment
+	Extra   []byte    // &quot;extra data&quot;
+	ModTime time.Time // modification time
+	Name    string    // file name
+	OS      byte      // operating system type
+}
+    The gzip file stores a header giving metadata about the compressed file.
+    That header is exposed as the fields of the Writer and Reader structs.
+
+    Strings must be UTF-8 encoded and may only contain Unicode code points
+    U+0001 through U+00FF, due to limitations of the GZIP file format.
+
+<span id="Reader">type Reader struct {</span>
+	Header // valid after NewReader or Reader.Reset
+
+	// Has unexported fields.
+}
+    A Reader is an io.Reader that can be read to retrieve uncompressed data from
+    a gzip-format compressed file.
+
+    In general, a gzip file can be a concatenation of gzip files, each with
+    its own header. Reads from the Reader return the concatenation of the
+    uncompressed data of each. Only the first header is recorded in the Reader
+    fields.
+
+    Gzip files store a length and checksum of the uncompressed data.
+    The Reader will return an ErrChecksum when Reader.Read reaches the end of
+    the uncompressed data if it does not have the expected length or checksum.
+    Clients should treat data returned by Reader.Read as tentative until they
+    receive the io.EOF marking the end of the data.
+
+<span id="NewReader">func NewReader(r io.Reader) (*Reader, error)</span>
+    NewReader creates a new Reader reading the given reader. If r does not also
+    implement io.ByteReader, the decompressor may read more data than necessary
+    from r.
+
+    It is the caller&#x27;s responsibility to call Reader.Close when done.
+
+    The Reader.Header fields will be valid in the Reader returned.
+
+<span id="Reader.Close">func (z *Reader) Close() error</span>
+    Close closes the Reader. It does not close the underlying reader. In order
+    for the GZIP checksum to be verified, the reader must be fully consumed
+    until the io.EOF.
+
+<span id="Reader.Multistream">func (z *Reader) Multistream(ok bool)</span>
+    Multistream controls whether the reader supports multistream files.
+
+    If enabled (the default), the Reader expects the input to be a sequence of
+    individually gzipped data streams, each with its own header and trailer,
+    ending at EOF. The effect is that the concatenation of a sequence of gzipped
+    files is treated as equivalent to the gzip of the concatenation of the
+    sequence. This is standard behavior for gzip readers.
+
+    Calling Multistream(false) disables this behavior; disabling the behavior
+    can be useful when reading file formats that distinguish individual gzip
+    data streams or mix gzip data streams with other data streams. In this mode,
+    when the Reader reaches the end of the data stream, Reader.Read returns
+    io.EOF. The underlying reader must implement io.ByteReader in order to be
+    left positioned just after the gzip stream. To start the next stream, call
+    z.Reset(r) followed by z.Multistream(false). If there is no next stream,
+    z.Reset(r) will return io.EOF.
+
+<span id="Reader.Read">func (z *Reader) Read(p []byte) (n int, err error)</span>
+    Read implements io.Reader, reading uncompressed bytes from its underlying
+    reader.
+
+<span id="Reader.Reset">func (z *Reader) Reset(r io.Reader) error</span>
+    Reset discards the Reader z&#x27;s state and makes it equivalent to the result of
+    its original state from NewReader, but reading from r instead. This permits
+    reusing a Reader rather than allocating a new one.
+
+<span id="Writer">type Writer struct {</span>
+	Header // written at first call to Write, Flush, or Close
+
+	// Has unexported fields.
+}
+    A Writer is an io.WriteCloser. Writes to a Writer are compressed and written
+    to w.
+
+<span id="NewWriter">func NewWriter(w io.Writer) *Writer</span>
+    NewWriter returns a new Writer. Writes to the returned writer are compressed
+    and written to w.
+
+    It is the caller&#x27;s responsibility to call Close on the Writer when done.
+    Writes may be buffered and not flushed until Close.
+
+    Callers that wish to set the fields in Writer.Header must do so before the
+    first call to Write, Flush, or Close.
+
+    Note that the exact bytes written to w are not covered by the Go 1
+    compatibility promise. Callers, including tests, should not depend on the
+    exact written bytes.
+
+<span id="NewWriterLevel">func NewWriterLevel(w io.Writer, level int) (*Writer, error)</span>
+    NewWriterLevel is like NewWriter but specifies the compression level instead
+    of assuming DefaultCompression.
+
+    The compression level can be DefaultCompression, NoCompression, HuffmanOnly
+    or any integer value between BestSpeed and BestCompression inclusive.
+    The error returned will be nil if the level is valid.
+
+    Note that the exact bytes written to w are not covered by the Go 1
+    compatibility promise. Callers, including tests, should not depend on the
+    exact written bytes.
+
+<span id="Writer.Close">func (z *Writer) Close() error</span>
+    Close closes the Writer by flushing any unwritten data to the underlying
+    io.Writer and writing the GZIP footer. It does not close the underlying
+    io.Writer.
+
+<span id="Writer.Flush">func (z *Writer) Flush() error</span>
+    Flush flushes any pending compressed data to the underlying writer.
+
+    It is useful mainly in compressed network protocols, to ensure that a remote
+    reader has enough data to reconstruct a packet. Flush does not return until
+    the data has been written. If the underlying writer returns an error,
+    Flush returns that error.
+
+    In the terminology of the zlib library, Flush is equivalent to Z_SYNC_FLUSH.
+
+<span id="Writer.Reset">func (z *Writer) Reset(w io.Writer)</span>
+    Reset discards the Writer z&#x27;s state and makes it equivalent to the result
+    of its original state from NewWriter or NewWriterLevel, but writing to w
+    instead. This permits reusing a Writer rather than allocating a new one.
+
+<span id="Writer.Write">func (z *Writer) Write(p []byte) (int, error)</span>
+    Write writes a compressed form of p to the underlying io.Writer. The
+    compressed bytes are not necessarily flushed until the Writer is closed.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

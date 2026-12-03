@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::indirect_binary_predicate</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>indirect_binary_predicate</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F, <span class="kw1">class</span> I1, <span class="kw1">class</span> I2 <span class="sy1">&gt;</span><br>
+<p>concept indirect_binary_predicate <span class="sy1">=</span><br>
+    <a href="indirectly_readable.html"><span class="kw2875">std::<span class="me2">indirectly_readable</span></span></a><span class="sy1">&lt;</span>I1<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="indirectly_readable.html"><span class="kw2875">std::<span class="me2">indirectly_readable</span></span></a><span class="sy1">&lt;</span>I2<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="../concepts/copy_constructible.html"><span class="kw2967">std::<span class="me2">copy_constructible</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="../concepts/predicate.html"><span class="kw2978">std::<span class="me2">predicate</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span>, <span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>I1<span class="sy1">&gt;</span>, <span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>I2<span class="sy1">&gt;&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="../concepts/predicate.html"><span class="kw2978">std::<span class="me2">predicate</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span>, <span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>I1<span class="sy1">&gt;</span>, <a href="iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I2<span class="sy1">&gt;&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+    <a href="../concepts/predicate.html"><span class="kw2978">std::<span class="me2">predicate</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span>, <a href="iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I1<span class="sy1">&gt;</span>, <span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>I2<span class="sy1">&gt;&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+</p>
+    <a href="../concepts/predicate.html"><span class="kw2978">std::<span class="me2">predicate</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span>, <a href="iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I1<span class="sy1">&gt;</span>, <a href="iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I2<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <code>indirect_binary_predicate</code> specifies requirements for algorithms that call binary predicates as their arguments. The key difference between this concept and <span class="t-lc"><a href="../concepts/predicate.html" title="cpp/concepts/predicate">std::predicate</a></span> is that it is applied to the types that <code>I1</code> and <code>I2</code> references, rather than <code>I1</code> and <code>I2</code> themselves.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">P2609R3</a>
+</td>
+<td>C++20
+</td>
+<td>some requirements were defined in terms of <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2890">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy3">&amp;</span></span></span><br>which mishandled projections resulting in incompatibility with predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="sy3">&amp;</span></span></span>
+</td>
+<td>defined in terms of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span><br>to correctly handle such projections
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">P2997R1</a>
+</td>
+<td>C++20
+</td>
+<td><code>indirect_binary_predicate</code> required <span class="t-c"><span class="mw-geshi cpp source-cpp">F<span class="sy3">&amp;</span></span></span> to satisfy <a href="../concepts/predicate.html" title="cpp/concepts/predicate"><code>predicate</code></a> with<br><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="iter_t.html"><span class="kw2894">std::<span class="me2">iter_common_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span>
+</td>
+<td>does not require
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P2609R3</code></li><li id="source-2"><code>https://wg21.link/P2997R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/indirect_binary_predicate&amp;oldid=175479</code></footer>
+</main>
+</body>
+</html>

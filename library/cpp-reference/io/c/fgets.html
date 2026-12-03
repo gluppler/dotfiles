@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::fgets</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>fgets</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">char</span><span class="sy2">*</span> fgets<span class="br0">(</span> <span class="kw4">char</span><span class="sy2">*</span> str, <span class="kw4">int</span> count, <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reads at most <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy2">-</span> <span class="nu0">1</span></span></span> characters from the given file stream and stores them in the character array pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>. Parsing stops if a newline character is found, in which case <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> will contain that newline character, or if end-of-file occurs. If bytes are read and no errors occur, writes a null character at the position immediately after the last character written to <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> pointer to an element of a char array
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> maximum number of characters to write (typically the length of <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>)
+</td></tr>
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> file stream to read the data from
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> on success, null pointer on failure.
+</p><p>If the end-of-file condition is encountered, sets the <i>eof</i> indicator on <span class="t-c"><span class="mw-geshi cpp source-cpp">stream</span></span> (see <span class="t-lc"><a href="feof.html" title="cpp/io/c/feof">std::feof()</a></span>). This is only a failure if it causes no bytes to be read, in which case a null pointer is returned and the contents of the array pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> are not altered (i.e. the first byte is not overwritten with a null character).
+</p><p>If the failure has been caused by some other error, sets the <i>error</i> indicator (see <span class="t-lc"><a href="ferror.html" title="cpp/io/c/ferror">std::ferror()</a></span>) on <span class="t-c"><span class="mw-geshi cpp source-cpp">stream</span></span>. The contents of the array pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> are indeterminate (it may not even be null-terminated).
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a rel="nofollow" class="external text" href="#source-1">POSIX additionally requires</a> that <code>fgets</code> sets <span class="t-lc"><a href="../../error/errno.html" title="cpp/error/errno">errno</a></span> if it encounters a failure other than the end-of-file condition.
+</p><p>Although the standard specification is <a rel="nofollow" class="external text" href="#source-2">unclear</a> in the cases where <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">&lt;=</span> <span class="nu0">1</span></span></span>, common implementations do
+</p>
+<ul><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">&lt;</span> <span class="nu0">1</span></span></span>, do nothing, report error,
+</li><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">==</span> <span class="nu0">1</span></span></span>,
+</li></ul>
+<dl><dd><ul><li> some implementations do nothing, report error,
+</li><li> others read nothing, store zero in <span class="t-c"><span class="mw-geshi cpp source-cpp">str<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span></span></span>, report success.
+</li></ul>
+</dd></dl>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;span&gt;</span>
+
+<span class="kw4">void</span> dump<span class="br0">(</span><a href="../../container/span.html"><span class="kw2647">std::<span class="me2">span</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy1">&gt;</span> buf, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> offset<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../manip/hex.html"><span class="kw1798">std::<span class="me2">dec</span></span></a><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> ch <span class="sy4">:</span> buf<span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span>ch <span class="sy1">&gt;=</span> <span class="st0">' '</span> <span class="sy4">?</span> ch <span class="sy4">:</span> <span class="st0">'.'</span><span class="br0">)</span>, offset<span class="sy2">--</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">(</span>offset, <span class="st0">' '</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/hex.html"><span class="kw1799">std::<span class="me2">hex</span></span></a>
+              <span class="sy1">&lt;&lt;</span> <a href="../manip/setfill.html"><span class="kw1812">std::<span class="me2">setfill</span></span></a><span class="br0">(</span><span class="st0">'0'</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/uppercase.html"><span class="kw1791">std::<span class="me2">uppercase</span></span></a><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">unsigned</span> ch <span class="sy4">:</span> buf<span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> ch <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../manip/hex.html"><span class="kw1798">std::<span class="me2">dec</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> tmpf <span class="sy1">=</span> <a href="tmpfile.html"><span class="kw1891">std::<span class="me2">tmpfile</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw1842">std::<span class="me2">fputs</span></span></a><span class="br0">(</span><span class="st0">"Alan Turing<span class="es1">\n</span>"</span>, tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw1842">std::<span class="me2">fputs</span></span></a><span class="br0">(</span><span class="st0">"John von Neumann<span class="es1">\n</span>"</span>, tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw1842">std::<span class="me2">fputs</span></span></a><span class="br0">(</span><span class="st0">"Alonzo Church<span class="es1">\n</span>"</span>, tmpf<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="rewind.html"><span class="kw1885">std::<span class="me2">rewind</span></span></a><span class="br0">(</span>tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> buf<span class="br0">[</span><span class="nu0">8</span><span class="br0">]</span><span class="sy4">;</span> std<span class="sy4">::</span><span class="me2">fgets</span><span class="br0">(</span>buf, sizeof buf, tmpf<span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr<span class="sy4">;</span><span class="br0">)</span>
+        dump<span class="br0">(</span>buf, <span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Alan Tu.  41 6C 61 6E 20 54 75 00
+ring..u.  72 69 6E 67 0A 00 75 00
+John vo.  4A 6F 68 6E 20 76 6F 00
+n Neuma.  6E 20 4E 65 75 6D 61 00
+nn..uma.  6E 6E 0A 00 75 6D 61 00
+Alonzo .  41 6C 6F 6E 7A 6F 20 00
+Church..  43 68 75 72 63 68 0A 00</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="scanf.html" title="cpp/io/c/fscanf"> <span class="t-lines"><span>scanf</span><span>fscanf</span><span>sscanf</span></span></a></div></div>
+</td>
+<td>  reads formatted input from <span class="t-lc"><a href="std_streams.html" title="cpp/io/c/std streams">stdin</a></span>, a file stream or a buffer <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="gets.html" title="cpp/io/c/gets"> <span class="t-lines"><span>gets</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-deprecated-cxx11">(deprecated in C++11)</span></span><span><span class="t-mark-rev t-until-cxx14">(removed in C++14)</span></span></span></div></div>
+</td>
+<td>  reads a character string from <span class="t-lc"><a href="std_streams.html" title="cpp/io/c/std streams">stdin</a></span> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fputs.html" title="cpp/io/c/fputs"> <span class="t-lines"><span>fputs</span></span></a></div></div>
+</td>
+<td>  writes a character string to a file stream <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/fgets.html" title="c/io/fgets">C documentation</a></span> for <span class="t-dsc-see-tt"><span>fgets</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/fgets.html</code></li><li id="source-2"><code>https://stackoverflow.com/questions/23388620</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/fgets&amp;oldid=158721</code></footer>
+</main>
+</body>
+</html>

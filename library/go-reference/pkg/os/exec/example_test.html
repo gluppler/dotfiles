@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>os/exec · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>os/exec · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package exec_test
+
+import (
+	&quot;context&quot;
+	&quot;encoding/json&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;os&quot;
+	&quot;os/exec&quot;
+	&quot;strings&quot;
+	&quot;time&quot;
+)
+
+func ExampleLookPath() {
+	path, err := exec.LookPath(&quot;fortune&quot;)
+	if err != nil {
+		log.Fatal(&quot;installing fortune is in your future&quot;)
+	}
+	fmt.Printf(&quot;fortune is available at %s\n&quot;, path)
+}
+
+func ExampleCommand() {
+	cmd := exec.Command(&quot;tr&quot;, &quot;a-z&quot;, &quot;A-Z&quot;)
+	cmd.Stdin = strings.NewReader(&quot;some input&quot;)
+	var out strings.Builder
+	cmd.Stdout = &amp;out
+	err := cmd.Run()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;in all caps: %q\n&quot;, out.String())
+}
+
+func ExampleCommand_environment() {
+	cmd := exec.Command(&quot;prog&quot;)
+	cmd.Env = append(os.Environ(),
+		&quot;FOO=duplicate_value&quot;, // ignored
+		&quot;FOO=actual_value&quot;,    // this value is used
+	)
+	if err := cmd.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleCmd_Output() {
+	out, err := exec.Command(&quot;date&quot;).Output()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;The date is %s\n&quot;, out)
+}
+
+func ExampleCmd_Run() {
+	cmd := exec.Command(&quot;sleep&quot;, &quot;1&quot;)
+	log.Printf(&quot;Running command and waiting for it to finish...&quot;)
+	err := cmd.Run()
+	log.Printf(&quot;Command finished with error: %v&quot;, err)
+}
+
+func ExampleCmd_Start() {
+	cmd := exec.Command(&quot;sleep&quot;, &quot;5&quot;)
+	err := cmd.Start()
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf(&quot;Waiting for command to finish...&quot;)
+	err = cmd.Wait()
+	log.Printf(&quot;Command finished with error: %v&quot;, err)
+}
+
+func ExampleCmd_StdoutPipe() {
+	cmd := exec.Command(&quot;echo&quot;, &quot;-n&quot;, `{&quot;Name&quot;: &quot;Bob&quot;, &quot;Age&quot;: 32}`)
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		log.Fatal(err)
+	}
+	var person struct {
+		Name string
+		Age  int
+	}
+	if err := json.NewDecoder(stdout).Decode(&amp;person); err != nil {
+		log.Fatal(err)
+	}
+	if err := cmd.Wait(); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s is %d years old\n&quot;, person.Name, person.Age)
+}
+
+func ExampleCmd_StdinPipe() {
+	cmd := exec.Command(&quot;cat&quot;)
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	go func() {
+		defer stdin.Close()
+		io.WriteString(stdin, &quot;values written to stdin are passed to cmd&#x27;s standard input&quot;)
+	}()
+
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf(&quot;%s\n&quot;, out)
+}
+
+func ExampleCmd_StderrPipe() {
+	cmd := exec.Command(&quot;sh&quot;, &quot;-c&quot;, &quot;echo stdout; echo 1&gt;&amp;2 stderr&quot;)
+	stderr, err := cmd.StderrPipe()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if err := cmd.Start(); err != nil {
+		log.Fatal(err)
+	}
+
+	slurp, _ := io.ReadAll(stderr)
+	fmt.Printf(&quot;%s\n&quot;, slurp)
+
+	if err := cmd.Wait(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleCmd_CombinedOutput() {
+	cmd := exec.Command(&quot;sh&quot;, &quot;-c&quot;, &quot;echo stdout; echo 1&gt;&amp;2 stderr&quot;)
+	stdoutStderr, err := cmd.CombinedOutput()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s\n&quot;, stdoutStderr)
+}
+
+func ExampleCmd_Environ() {
+	cmd := exec.Command(&quot;pwd&quot;)
+
+	// Set Dir before calling cmd.Environ so that it will include an
+	// updated PWD variable (on platforms where that is used).
+	cmd.Dir = &quot;..&quot;
+	cmd.Env = append(cmd.Environ(), &quot;POSIXLY_CORRECT=1&quot;)
+
+	out, err := cmd.Output()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf(&quot;%s\n&quot;, out)
+}
+
+func ExampleCommandContext() {
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+
+	if err := exec.CommandContext(ctx, &quot;sleep&quot;, &quot;5&quot;).Run(); err != nil {
+		// This will fail after 100 milliseconds. The 5 second sleep
+		// will be interrupted.
+	}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

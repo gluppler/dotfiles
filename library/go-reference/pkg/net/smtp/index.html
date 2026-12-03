@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/smtp</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/smtp</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#SendMail">SendMail</a></li><li><a href="#Auth">Auth</a></li><li><a href="#CRAMMD5Auth">CRAMMD5Auth</a></li><li><a href="#PlainAuth">PlainAuth</a></li><li><a href="#Client">Client</a></li><li><a href="#Dial">Dial</a></li><li><a href="#NewClient">NewClient</a></li><li><a href="#Client.Auth">Client.Auth</a></li><li><a href="#Client.Close">Client.Close</a></li><li><a href="#Client.Data">Client.Data</a></li><li><a href="#Client.Extension">Client.Extension</a></li><li><a href="#Client.Hello">Client.Hello</a></li><li><a href="#Client.Mail">Client.Mail</a></li><li><a href="#Client.Noop">Client.Noop</a></li><li><a href="#Client.Quit">Client.Quit</a></li><li><a href="#Client.Rcpt">Client.Rcpt</a></li><li><a href="#Client.Reset">Client.Reset</a></li><li><a href="#Client.StartTLS">Client.StartTLS</a></li><li><a href="#Client.TLSConnectionState">Client.TLSConnectionState</a></li><li><a href="#Client.Verify">Client.Verify</a></li><li><a href="#ServerInfo">ServerInfo</a></li></ul></details><pre>package smtp // import &quot;net/smtp&quot;
+
+Package smtp implements the Simple Mail Transfer Protocol as defined in RFC
+5321. It also implements the following extensions:
+
+    8BITMIME  RFC 1652
+    AUTH      RFC 2554
+    STARTTLS  RFC 3207
+
+Additional extensions may be handled by clients.
+
+The smtp package is frozen and is not accepting new features. Some external
+packages provide more functionality. See:
+
+    https://godoc.org/?q=smtp
+
+FUNCTIONS
+
+<span id="SendMail">func SendMail(addr string, a Auth, from string, to []string, msg []byte) error</span>
+    SendMail connects to the server at addr, switches to TLS if possible,
+    authenticates with the optional mechanism a if possible, and then sends an
+    email from address from, to addresses to, with message msg. The addr must
+    include a port, as in &quot;mail.example.com:smtp&quot;.
+
+    The addresses in the to parameter are the SMTP RCPT addresses.
+
+    The msg parameter should be an RFC 822-style email with headers first,
+    a blank line, and then the message body. The lines of msg should be CRLF
+    terminated. The msg headers should usually include fields such as &quot;From&quot;,
+    &quot;To&quot;, &quot;Subject&quot;, and &quot;Cc&quot;. Sending &quot;Bcc&quot; messages is accomplished by
+    including an email address in the to parameter but not including it in the
+    msg headers.
+
+    The SendMail function and the net/smtp package are low-level mechanisms
+    and provide no support for DKIM signing, MIME attachments (see the
+    mime/multipart package), or other mail functionality. Higher-level packages
+    exist outside of the standard library.
+
+
+TYPES
+
+<span id="Auth">type Auth interface {</span>
+	// Start begins an authentication with a server.
+	// It returns the name of the authentication protocol
+	// and optionally data to include in the initial AUTH message
+	// sent to the server.
+	// If it returns a non-nil error, the SMTP client aborts
+	// the authentication attempt and closes the connection.
+	Start(server *ServerInfo) (proto string, toServer []byte, err error)
+
+	// Next continues the authentication. The server has just sent
+	// the fromServer data. If more is true, the server expects a
+	// response, which Next should return as toServer; otherwise
+	// Next should return toServer == nil.
+	// If Next returns a non-nil error, the SMTP client aborts
+	// the authentication attempt and closes the connection.
+	Next(fromServer []byte, more bool) (toServer []byte, err error)
+}
+    Auth is implemented by an SMTP authentication mechanism.
+
+<span id="CRAMMD5Auth">func CRAMMD5Auth(username, secret string) Auth</span>
+    CRAMMD5Auth returns an Auth that implements the CRAM-MD5 authentication
+    mechanism as defined in RFC 2195. The returned Auth uses the given username
+    and secret to authenticate to the server using the challenge-response
+    mechanism.
+
+<span id="PlainAuth">func PlainAuth(identity, username, password, host string) Auth</span>
+    PlainAuth returns an Auth that implements the PLAIN authentication mechanism
+    as defined in RFC 4616. The returned Auth uses the given username and
+    password to authenticate to host and act as identity. Usually identity
+    should be the empty string, to act as username.
+
+    PlainAuth will only send the credentials if the connection is using TLS or
+    is connected to localhost. Otherwise authentication will fail with an error,
+    without sending the credentials.
+
+<span id="Client">type Client struct {</span>
+	// Text is the textproto.Conn used by the Client. It is exported to allow for
+	// clients to add extensions.
+	Text *textproto.Conn
+
+	// Has unexported fields.
+}
+    A Client represents a client connection to an SMTP server.
+
+<span id="Dial">func Dial(addr string) (*Client, error)</span>
+    Dial returns a new Client connected to an SMTP server at addr. The addr must
+    include a port, as in &quot;mail.example.com:smtp&quot;.
+
+<span id="NewClient">func NewClient(conn net.Conn, host string) (*Client, error)</span>
+    NewClient returns a new Client using an existing connection and host as a
+    server name to be used when authenticating.
+
+<span id="Client.Auth">func (c *Client) Auth(a Auth) error</span>
+    Auth authenticates a client using the provided authentication mechanism.
+    A failed authentication closes the connection. Only servers that advertise
+    the AUTH extension support this function.
+
+<span id="Client.Close">func (c *Client) Close() error</span>
+    Close closes the connection.
+
+<span id="Client.Data">func (c *Client) Data() (io.WriteCloser, error)</span>
+    Data issues a DATA command to the server and returns a writer that can be
+    used to write the mail headers and body. The caller should close the writer
+    before calling any more methods on c. A call to Data must be preceded by one
+    or more calls to Client.Rcpt.
+
+<span id="Client.Extension">func (c *Client) Extension(ext string) (bool, string)</span>
+    Extension reports whether an extension is support by the server. The
+    extension name is case-insensitive. If the extension is supported, Extension
+    also returns a string that contains any parameters the server specifies for
+    the extension.
+
+<span id="Client.Hello">func (c *Client) Hello(localName string) error</span>
+    Hello sends a HELO or EHLO to the server as the given host name. Calling
+    this method is only necessary if the client needs control over the host
+    name used. The client will introduce itself as &quot;localhost&quot; automatically
+    otherwise. If Hello is called, it must be called before any of the other
+    methods.
+
+<span id="Client.Mail">func (c *Client) Mail(from string) error</span>
+    Mail issues a MAIL command to the server using the provided email address.
+    If the server supports the 8BITMIME extension, Mail adds the BODY=8BITMIME
+    parameter. If the server supports the SMTPUTF8 extension, Mail adds the
+    SMTPUTF8 parameter. This initiates a mail transaction and is followed by one
+    or more Client.Rcpt calls.
+
+<span id="Client.Noop">func (c *Client) Noop() error</span>
+    Noop sends the NOOP command to the server. It does nothing but check that
+    the connection to the server is okay.
+
+<span id="Client.Quit">func (c *Client) Quit() error</span>
+    Quit sends the QUIT command and closes the connection to the server.
+
+<span id="Client.Rcpt">func (c *Client) Rcpt(to string) error</span>
+    Rcpt issues a RCPT command to the server using the provided email address.
+    A call to Rcpt must be preceded by a call to Client.Mail and may be followed
+    by a Client.Data call or another Rcpt call.
+
+<span id="Client.Reset">func (c *Client) Reset() error</span>
+    Reset sends the RSET command to the server, aborting the current mail
+    transaction.
+
+<span id="Client.StartTLS">func (c *Client) StartTLS(config *tls.Config) error</span>
+    StartTLS sends the STARTTLS command and encrypts all further communication.
+    Only servers that advertise the STARTTLS extension support this function.
+
+<span id="Client.TLSConnectionState">func (c *Client) TLSConnectionState() (state tls.ConnectionState, ok bool)</span>
+    TLSConnectionState returns the client&#x27;s TLS connection state. The return
+    values are their zero values if Client.StartTLS did not succeed.
+
+<span id="Client.Verify">func (c *Client) Verify(addr string) error</span>
+    Verify checks the validity of an email address on the server. If Verify
+    returns nil, the address is valid. A non-nil return does not necessarily
+    indicate an invalid address. Many servers will not verify addresses for
+    security reasons.
+
+<span id="ServerInfo">type ServerInfo struct {</span>
+	Name string   // SMTP server name
+	TLS  bool     // using TLS, with valid certificate for Name
+	Auth []string // advertised authentication mechanisms
+}
+    ServerInfo records information about an SMTP server.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

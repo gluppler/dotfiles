@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/xml</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/xml</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_marshaling_test.html">example_marshaling_test.go</a></li><li><a href="example_test.html">example_test.go</a></li><li><a href="example_text_marshaling_test.html">example_text_marshaling_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#HTMLAutoClose">HTMLAutoClose</a></li><li><a href="#HTMLEntity">HTMLEntity</a></li><li><a href="#Escape">Escape</a></li><li><a href="#EscapeText">EscapeText</a></li><li><a href="#Marshal">Marshal</a></li><li><a href="#MarshalIndent">MarshalIndent</a></li><li><a href="#Unmarshal">Unmarshal</a></li><li><a href="#Attr">Attr</a></li><li><a href="#CharData">CharData</a></li><li><a href="#CharData.Copy">CharData.Copy</a></li><li><a href="#Comment">Comment</a></li><li><a href="#Comment.Copy">Comment.Copy</a></li><li><a href="#Decoder">Decoder</a></li><li><a href="#NewDecoder">NewDecoder</a></li><li><a href="#NewTokenDecoder">NewTokenDecoder</a></li><li><a href="#Decoder.Decode">Decoder.Decode</a></li><li><a href="#Decoder.DecodeElement">Decoder.DecodeElement</a></li><li><a href="#Decoder.InputOffset">Decoder.InputOffset</a></li><li><a href="#Decoder.InputPos">Decoder.InputPos</a></li><li><a href="#Decoder.RawToken">Decoder.RawToken</a></li><li><a href="#Decoder.Skip">Decoder.Skip</a></li><li><a href="#Decoder.Token">Decoder.Token</a></li><li><a href="#Directive">Directive</a></li><li><a href="#Directive.Copy">Directive.Copy</a></li><li><a href="#Encoder">Encoder</a></li><li><a href="#NewEncoder">NewEncoder</a></li><li><a href="#Encoder.Close">Encoder.Close</a></li><li><a href="#Encoder.Encode">Encoder.Encode</a></li><li><a href="#Encoder.EncodeElement">Encoder.EncodeElement</a></li><li><a href="#Encoder.EncodeToken">Encoder.EncodeToken</a></li><li><a href="#Encoder.Flush">Encoder.Flush</a></li><li><a href="#Encoder.Indent">Encoder.Indent</a></li><li><a href="#EndElement">EndElement</a></li><li><a href="#Marshaler">Marshaler</a></li><li><a href="#MarshalerAttr">MarshalerAttr</a></li><li><a href="#Name">Name</a></li><li><a href="#ProcInst">ProcInst</a></li><li><a href="#ProcInst.Copy">ProcInst.Copy</a></li><li><a href="#StartElement">StartElement</a></li><li><a href="#StartElement.Copy">StartElement.Copy</a></li><li><a href="#StartElement.End">StartElement.End</a></li><li><a href="#SyntaxError">SyntaxError</a></li><li><a href="#SyntaxError.Error">SyntaxError.Error</a></li><li><a href="#TagPathError">TagPathError</a></li><li><a href="#TagPathError.Error">TagPathError.Error</a></li><li><a href="#Token">Token</a></li><li><a href="#CopyToken">CopyToken</a></li><li><a href="#TokenReader">TokenReader</a></li><li><a href="#UnmarshalError">UnmarshalError</a></li><li><a href="#UnmarshalError.Error">UnmarshalError.Error</a></li><li><a href="#Unmarshaler">Unmarshaler</a></li><li><a href="#UnmarshalerAttr">UnmarshalerAttr</a></li><li><a href="#UnsupportedTypeError">UnsupportedTypeError</a></li><li><a href="#UnsupportedTypeError.Error">UnsupportedTypeError.Error</a></li></ul></details><pre>package xml // import &quot;encoding/xml&quot;
+
+Package xml implements a simple XML 1.0 parser that understands XML name spaces.
+
+CONSTANTS
+
+const (
+	// Header is a generic XML header suitable for use with the output of [Marshal].
+	// This is not automatically added to any output of this package,
+	// it is provided as a convenience.
+	Header = `&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;` + &quot;\n&quot;
+)
+
+VARIABLES
+
+<span id="HTMLAutoClose">var HTMLAutoClose []string = htmlAutoClose</span>
+    HTMLAutoClose is the set of HTML elements that should be considered to close
+    automatically.
+
+    See the Decoder.Strict and Decoder.Entity fields&#x27; documentation.
+
+<span id="HTMLEntity">var HTMLEntity map[string]string = htmlEntity</span>
+    HTMLEntity is an entity map containing translations for the standard HTML
+    entity characters.
+
+    See the Decoder.Strict and Decoder.Entity fields&#x27; documentation.
+
+
+FUNCTIONS
+
+<span id="Escape">func Escape(w io.Writer, s []byte)</span>
+    Escape is like EscapeText but omits the error return value. It is provided
+    for backwards compatibility with Go 1.0. Code targeting Go 1.1 or later
+    should use EscapeText.
+
+<span id="EscapeText">func EscapeText(w io.Writer, s []byte) error</span>
+    EscapeText writes to w the properly escaped XML equivalent of the plain text
+    data s.
+
+<span id="Marshal">func Marshal(v any) ([]byte, error)</span>
+    Marshal returns the XML encoding of v.
+
+    Marshal handles an array or slice by marshaling each of the elements.
+    Marshal handles a pointer by marshaling the value it points at or,
+    if the pointer is nil, by writing nothing. Marshal handles an interface
+    value by marshaling the value it contains or, if the interface value is nil,
+    by writing nothing. Marshal handles all other data by writing one or more
+    XML elements containing the data.
+
+    The name for the XML elements is taken from, in order of preference:
+      - the tag on the XMLName field, if the data is a struct
+      - the value of the XMLName field of type Name
+      - the tag of the struct field used to obtain the data
+      - the name of the struct field used to obtain the data
+      - the name of the marshaled type
+
+    The XML element for a struct contains marshaled elements for each of the
+    exported fields of the struct, with these exceptions:
+      - the XMLName field, described above, is omitted.
+      - a field with tag &quot;-&quot; is omitted.
+      - a field with tag &quot;name,attr&quot; becomes an attribute with the given name in
+        the XML element.
+      - a field with tag &quot;,attr&quot; becomes an attribute with the field name in the
+        XML element.
+      - a field with tag &quot;,chardata&quot; is written as character data, not as an XML
+        element.
+      - a field with tag &quot;,cdata&quot; is written as character data wrapped in one or
+        more &lt;![CDATA[ ... ]]&gt; tags, not as an XML element.
+      - a field with tag &quot;,innerxml&quot; is written verbatim, not subject to the
+        usual marshaling procedure.
+      - a field with tag &quot;,comment&quot; is written as an XML comment, not subject
+        to the usual marshaling procedure. It must not contain the &quot;--&quot; string
+        within it.
+      - a field with a tag including the &quot;omitempty&quot; option is omitted if the
+        field value is empty. The empty values are false, 0, any nil pointer or
+        interface value, and any array, slice, map, or string of length zero.
+      - an anonymous struct field is handled as if the fields of its value were
+        part of the outer struct.
+      - an anonymous struct field of interface type is treated the same as
+        having that type as its name, rather than being anonymous.
+      - a field implementing Marshaler is written by calling its MarshalXML
+        method.
+      - a field implementing encoding.TextMarshaler is written by encoding the
+        result of its MarshalText method as text.
+
+    If a field uses a tag &quot;a&gt;b&gt;c&quot;, then the element c will be nested inside
+    parent elements a and b. Fields that appear next to each other that name the
+    same parent will be enclosed in one XML element.
+
+    If the XML name for a struct field is defined by both the field tag and the
+    struct&#x27;s XMLName field, the names must match.
+
+    See MarshalIndent for an example.
+
+    Marshal will return an error if asked to marshal a channel, function,
+    or map.
+
+<span id="MarshalIndent">func MarshalIndent(v any, prefix, indent string) ([]byte, error)</span>
+    MarshalIndent works like Marshal, but each XML element begins on a new
+    indented line that starts with prefix and is followed by one or more copies
+    of indent according to the nesting depth.
+
+<span id="Unmarshal">func Unmarshal(data []byte, v any) error</span>
+    Unmarshal parses the XML-encoded data and stores the result in the value
+    pointed to by v, which must be an arbitrary struct, slice, or string.
+    Well-formed data that does not fit into v is discarded.
+
+    Because Unmarshal uses the reflect package, it can only assign to exported
+    (upper case) fields. Unmarshal uses a case-sensitive comparison to match XML
+    element names to tag values and struct field names.
+
+    Unmarshal maps an XML element to a struct using the following rules.
+    In the rules, the tag of a field refers to the value associated with the key
+    &#x27;xml&#x27; in the struct field&#x27;s tag (see the example above).
+
+      - If the struct has a field of type []byte or string with tag &quot;,innerxml&quot;,
+        Unmarshal accumulates the raw XML nested inside the element in that
+        field. The rest of the rules still apply.
+
+      - If the struct has a field named XMLName of type Name, Unmarshal records
+        the element name in that field.
+
+      - If the XMLName field has an associated tag of the form &quot;name&quot; or
+        &quot;namespace-URL name&quot;, the XML element must have the given name (and,
+        optionally, name space) or else Unmarshal returns an error.
+
+      - If the XML element has an attribute whose name matches a struct field
+        name with an associated tag containing &quot;,attr&quot; or the explicit name
+        in a struct field tag of the form &quot;name,attr&quot;, Unmarshal records the
+        attribute value in that field.
+
+      - If the XML element has an attribute not handled by the previous rule and
+        the struct has a field with an associated tag containing &quot;,any,attr&quot;,
+        Unmarshal records the attribute value in the first such field.
+
+      - If the XML element contains character data, that data is accumulated in
+        the first struct field that has tag &quot;,chardata&quot;. The struct field may
+        have type []byte or string. If there is no such field, the character
+        data is discarded.
+
+      - If the XML element contains comments, they are accumulated in the first
+        struct field that has tag &quot;,comment&quot;. The struct field may have type
+        []byte or string. If there is no such field, the comments are discarded.
+
+      - If the XML element contains a sub-element whose name matches the prefix
+        of a tag formatted as &quot;a&quot; or &quot;a&gt;b&gt;c&quot;, unmarshal will descend into the
+        XML structure looking for elements with the given names, and will map
+        the innermost elements to that struct field. A tag starting with &quot;&gt;&quot; is
+        equivalent to one starting with the field name followed by &quot;&gt;&quot;.
+
+      - If the XML element contains a sub-element whose name matches a struct
+        field&#x27;s XMLName tag and the struct field has no explicit name tag as per
+        the previous rule, unmarshal maps the sub-element to that struct field.
+
+      - If the XML element contains a sub-element whose name matches a field
+        without any mode flags (&quot;,attr&quot;, &quot;,chardata&quot;, etc), Unmarshal maps the
+        sub-element to that struct field.
+
+      - If the XML element contains a sub-element that hasn&#x27;t matched any of the
+        above rules and the struct has a field with tag &quot;,any&quot;, unmarshal maps
+        the sub-element to that struct field.
+
+      - An anonymous struct field is handled as if the fields of its value were
+        part of the outer struct.
+
+      - A struct field with tag &quot;-&quot; is never unmarshaled into.
+
+    If Unmarshal encounters a field type that implements the Unmarshaler
+    interface, Unmarshal calls its UnmarshalXML method to produce the
+    value from the XML element. Otherwise, if the value implements
+    encoding.TextUnmarshaler, Unmarshal calls that value&#x27;s UnmarshalText method.
+
+    Unmarshal maps an XML element to a string or []byte by saving the
+    concatenation of that element&#x27;s character data in the string or []byte.
+    The saved []byte is never nil.
+
+    Unmarshal maps an attribute value to a string or []byte by saving the value
+    in the string or slice.
+
+    Unmarshal maps an attribute value to an Attr by saving the attribute,
+    including its name, in the Attr.
+
+    Unmarshal maps an XML element or attribute value to a slice by extending
+    the length of the slice and mapping the element or attribute to the newly
+    created value.
+
+    Unmarshal maps an XML element or attribute value to a bool by setting it
+    to the boolean value represented by the string. Whitespace is trimmed and
+    ignored.
+
+    Unmarshal maps an XML element or attribute value to an integer or
+    floating-point field by setting the field to the result of interpreting
+    the string value in decimal. There is no check for overflow. Whitespace is
+    trimmed and ignored.
+
+    Unmarshal maps an XML element to a Name by recording the element name.
+
+    Unmarshal maps an XML element to a pointer by setting the pointer to a
+    freshly allocated value and then mapping the element to that value.
+
+    A missing element or empty attribute value will be unmarshaled as a zero
+    value. If the field is a slice, a zero value will be appended to the field.
+    Otherwise, the field will be set to its zero value.
+
+
+TYPES
+
+<span id="Attr">type Attr struct {</span>
+	Name  Name
+	Value string
+}
+    An Attr represents an attribute in an XML element (Name=Value).
+
+<span id="CharData">type CharData []byte</span>
+    A CharData represents XML character data (raw text), in which XML escape
+    sequences have been replaced by the characters they represent.
+
+<span id="CharData.Copy">func (c CharData) Copy() CharData</span>
+    Copy creates a new copy of CharData.
+
+<span id="Comment">type Comment []byte</span>
+    A Comment represents an XML comment of the form &lt;!--comment--&gt;. The bytes do
+    not include the &lt;!-- and --&gt; comment markers.
+
+<span id="Comment.Copy">func (c Comment) Copy() Comment</span>
+    Copy creates a new copy of Comment.
+
+<span id="Decoder">type Decoder struct {</span>
+	// Strict defaults to true, enforcing the requirements
+	// of the XML specification.
+	// If set to false, the parser allows input containing common
+	// mistakes:
+	//	* If an element is missing an end tag, the parser invents
+	//	  end tags as necessary to keep the return values from Token
+	//	  properly balanced.
+	//	* In attribute values and character data, unknown or malformed
+	//	  character entities (sequences beginning with &amp;) are left alone.
+	//
+	// Setting:
+	//
+	//	d.Strict = false
+	//	d.AutoClose = xml.HTMLAutoClose
+	//	d.Entity = xml.HTMLEntity
+	//
+	// creates a parser that can handle typical HTML.
+	//
+	// Strict mode does not enforce the requirements of the XML name spaces TR.
+	// In particular it does not reject name space tags using undefined prefixes.
+	// Such tags are recorded with the unknown prefix as the name space URL.
+	Strict bool
+
+	// When Strict == false, AutoClose indicates a set of elements to
+	// consider closed immediately after they are opened, regardless
+	// of whether an end element is present.
+	AutoClose []string
+
+	// Entity can be used to map non-standard entity names to string replacements.
+	// The parser behaves as if these standard mappings are present in the map,
+	// regardless of the actual map content:
+	//
+	//	&quot;lt&quot;: &quot;&lt;&quot;,
+	//	&quot;gt&quot;: &quot;&gt;&quot;,
+	//	&quot;amp&quot;: &quot;&amp;&quot;,
+	//	&quot;apos&quot;: &quot;&#x27;&quot;,
+	//	&quot;quot&quot;: `&quot;`,
+	Entity map[string]string
+
+	// CharsetReader, if non-nil, defines a function to generate
+	// charset-conversion readers, converting from the provided
+	// non-UTF-8 charset into UTF-8. If CharsetReader is nil or
+	// returns an error, parsing stops with an error. One of the
+	// CharsetReader&#x27;s result values must be non-nil.
+	CharsetReader func(charset string, input io.Reader) (io.Reader, error)
+
+	// DefaultSpace sets the default name space used for unadorned tags,
+	// as if the entire XML stream were wrapped in an element containing
+	// the attribute xmlns=&quot;DefaultSpace&quot;.
+	DefaultSpace string
+
+	// Has unexported fields.
+}
+    A Decoder represents an XML parser reading a particular input stream.
+    The parser assumes that its input is encoded in UTF-8.
+
+<span id="NewDecoder">func NewDecoder(r io.Reader) *Decoder</span>
+    NewDecoder creates a new XML parser reading from r. If r does not implement
+    io.ByteReader, NewDecoder will do its own buffering.
+
+<span id="NewTokenDecoder">func NewTokenDecoder(t TokenReader) *Decoder</span>
+    NewTokenDecoder creates a new XML parser using an underlying token stream.
+
+<span id="Decoder.Decode">func (d *Decoder) Decode(v any) error</span>
+    Decode works like Unmarshal, except it reads the decoder stream to find the
+    start element.
+
+<span id="Decoder.DecodeElement">func (d *Decoder) DecodeElement(v any, start *StartElement) error</span>
+    DecodeElement works like Unmarshal except that it takes a pointer to the
+    start XML element to decode into v. It is useful when a client reads
+    some raw XML tokens itself but also wants to defer to Unmarshal for some
+    elements.
+
+<span id="Decoder.InputOffset">func (d *Decoder) InputOffset() int64</span>
+    InputOffset returns the input stream byte offset of the current decoder
+    position. The offset gives the location of the end of the most recently
+    returned token and the beginning of the next token.
+
+<span id="Decoder.InputPos">func (d *Decoder) InputPos() (line, column int)</span>
+    InputPos returns the line of the current decoder position and the 1 based
+    input position of the line. The position gives the location of the end of
+    the most recently returned token.
+
+<span id="Decoder.RawToken">func (d *Decoder) RawToken() (Token, error)</span>
+    RawToken is like Decoder.Token but does not verify that start and end
+    elements match and does not translate name space prefixes to their
+    corresponding URLs.
+
+<span id="Decoder.Skip">func (d *Decoder) Skip() error</span>
+    Skip reads tokens until it has consumed the end element matching the
+    most recent start element already consumed, skipping nested structures.
+    It returns nil if it finds an end element matching the start element;
+    otherwise it returns an error describing the problem.
+
+<span id="Decoder.Token">func (d *Decoder) Token() (Token, error)</span>
+    Token returns the next XML token in the input stream. At the end of the
+    input stream, Token returns nil, io.EOF.
+
+    Slices of bytes in the returned token data refer to the parser&#x27;s internal
+    buffer and remain valid only until the next call to Token. To acquire a copy
+    of the bytes, call CopyToken or the token&#x27;s Copy method.
+
+    Token expands self-closing elements such as &lt;br&gt; into separate start and end
+    elements returned by successive calls.
+
+    Token guarantees that the StartElement and EndElement tokens it returns are
+    properly nested and matched: if Token encounters an unexpected end element
+    or EOF before all expected end elements, it will return an error.
+
+    If Decoder.CharsetReader is called and returns an error, the error is
+    wrapped and returned.
+
+    Token implements XML name spaces as described by
+    https://www.w3.org/TR/REC-xml-names/. Each of the Name structures contained
+    in the Token has the Space set to the URL identifying its name space when
+    known. If Token encounters an unrecognized name space prefix, it uses the
+    prefix as the Space rather than report an error.
+
+<span id="Directive">type Directive []byte</span>
+    A Directive represents an XML directive of the form &lt;!text&gt;. The bytes do
+    not include the &lt;! and &gt; markers.
+
+<span id="Directive.Copy">func (d Directive) Copy() Directive</span>
+    Copy creates a new copy of Directive.
+
+<span id="Encoder">type Encoder struct {</span>
+	// Has unexported fields.
+}
+    An Encoder writes XML data to an output stream.
+
+<span id="NewEncoder">func NewEncoder(w io.Writer) *Encoder</span>
+    NewEncoder returns a new encoder that writes to w.
+
+<span id="Encoder.Close">func (enc *Encoder) Close() error</span>
+    Close the Encoder, indicating that no more data will be written. It flushes
+    any buffered XML to the underlying writer and returns an error if the
+    written XML is invalid (e.g. by containing unclosed elements).
+
+<span id="Encoder.Encode">func (enc *Encoder) Encode(v any) error</span>
+    Encode writes the XML encoding of v to the stream.
+
+    See the documentation for Marshal for details about the conversion of Go
+    values to XML.
+
+    Encode calls Encoder.Flush before returning.
+
+<span id="Encoder.EncodeElement">func (enc *Encoder) EncodeElement(v any, start StartElement) error</span>
+    EncodeElement writes the XML encoding of v to the stream, using start as the
+    outermost tag in the encoding.
+
+    See the documentation for Marshal for details about the conversion of Go
+    values to XML.
+
+    EncodeElement calls Encoder.Flush before returning.
+
+<span id="Encoder.EncodeToken">func (enc *Encoder) EncodeToken(t Token) error</span>
+    EncodeToken writes the given XML token to the stream. It returns an error if
+    StartElement and EndElement tokens are not properly matched.
+
+    EncodeToken does not call Encoder.Flush, because usually it is part of
+    a larger operation such as Encoder.Encode or Encoder.EncodeElement (or
+    a custom Marshaler&#x27;s MarshalXML invoked during those), and those will
+    call Flush when finished. Callers that create an Encoder and then invoke
+    EncodeToken directly, without using Encode or EncodeElement, need to call
+    Flush when finished to ensure that the XML is written to the underlying
+    writer.
+
+    EncodeToken allows writing a ProcInst with Target set to &quot;xml&quot; only as the
+    first token in the stream.
+
+<span id="Encoder.Flush">func (enc *Encoder) Flush() error</span>
+    Flush flushes any buffered XML to the underlying writer. See the
+    Encoder.EncodeToken documentation for details about when it is necessary.
+
+<span id="Encoder.Indent">func (enc *Encoder) Indent(prefix, indent string)</span>
+    Indent sets the encoder to generate XML in which each element begins on a
+    new indented line that starts with prefix and is followed by one or more
+    copies of indent according to the nesting depth.
+
+<span id="EndElement">type EndElement struct {</span>
+	Name Name
+}
+    An EndElement represents an XML end element.
+
+<span id="Marshaler">type Marshaler interface {</span>
+	MarshalXML(e *Encoder, start StartElement) error
+}
+    Marshaler is the interface implemented by objects that can marshal
+    themselves into valid XML elements.
+
+    MarshalXML encodes the receiver as zero or more XML elements. By convention,
+    arrays or slices are typically encoded as a sequence of elements, one per
+    entry. Using start as the element tag is not required, but doing so will
+    enable Unmarshal to match the XML elements to the correct struct field.
+    One common implementation strategy is to construct a separate value with
+    a layout corresponding to the desired XML and then to encode it using
+    e.EncodeElement. Another common strategy is to use repeated calls to
+    e.EncodeToken to generate the XML output one token at a time. The sequence
+    of encoded tokens must make up zero or more valid XML elements.
+
+<span id="MarshalerAttr">type MarshalerAttr interface {</span>
+	MarshalXMLAttr(name Name) (Attr, error)
+}
+    MarshalerAttr is the interface implemented by objects that can marshal
+    themselves into valid XML attributes.
+
+    MarshalXMLAttr returns an XML attribute with the encoded value of the
+    receiver. Using name as the attribute name is not required, but doing so
+    will enable Unmarshal to match the attribute to the correct struct field.
+    If MarshalXMLAttr returns the zero attribute Attr{}, no attribute will be
+    generated in the output. MarshalXMLAttr is used only for struct fields with
+    the &quot;attr&quot; option in the field tag.
+
+<span id="Name">type Name struct {</span>
+	Space, Local string
+}
+    A Name represents an XML name (Local) annotated with a name space identifier
+    (Space). In tokens returned by Decoder.Token, the Space identifier is given
+    as a canonical URL, not the short prefix used in the document being parsed.
+
+<span id="ProcInst">type ProcInst struct {</span>
+	Target string
+	Inst   []byte
+}
+    A ProcInst represents an XML processing instruction of the form &lt;?target
+    inst?&gt;
+
+<span id="ProcInst.Copy">func (p ProcInst) Copy() ProcInst</span>
+    Copy creates a new copy of ProcInst.
+
+<span id="StartElement">type StartElement struct {</span>
+	Name Name
+	Attr []Attr
+}
+    A StartElement represents an XML start element.
+
+<span id="StartElement.Copy">func (e StartElement) Copy() StartElement</span>
+    Copy creates a new copy of StartElement.
+
+<span id="StartElement.End">func (e StartElement) End() EndElement</span>
+    End returns the corresponding XML end element.
+
+<span id="SyntaxError">type SyntaxError struct {</span>
+	Msg  string
+	Line int
+}
+    A SyntaxError represents a syntax error in the XML input stream.
+
+<span id="SyntaxError.Error">func (e *SyntaxError) Error() string</span>
+
+<span id="TagPathError">type TagPathError struct {</span>
+	Struct       reflect.Type
+	Field1, Tag1 string
+	Field2, Tag2 string
+}
+    A TagPathError represents an error in the unmarshaling process caused by the
+    use of field tags with conflicting paths.
+
+<span id="TagPathError.Error">func (e *TagPathError) Error() string</span>
+
+<span id="Token">type Token any</span>
+    A Token is an interface holding one of the token types: StartElement,
+    EndElement, CharData, Comment, ProcInst, or Directive.
+
+<span id="CopyToken">func CopyToken(t Token) Token</span>
+    CopyToken returns a copy of a Token.
+
+<span id="TokenReader">type TokenReader interface {</span>
+	Token() (Token, error)
+}
+    A TokenReader is anything that can decode a stream of XML tokens, including
+    a Decoder.
+
+    When Token encounters an error or end-of-file condition after successfully
+    reading a token, it returns the token. It may return the (non-nil) error
+    from the same call or return the error (and a nil token) from a subsequent
+    call. An instance of this general case is that a TokenReader returning a
+    non-nil token at the end of the token stream may return either io.EOF or a
+    nil error. The next Read should return nil, io.EOF.
+
+    Implementations of Token are discouraged from returning a nil token with
+    a nil error. Callers should treat a return of nil, nil as indicating that
+    nothing happened; in particular it does not indicate EOF.
+
+<span id="UnmarshalError">type UnmarshalError string</span>
+    An UnmarshalError represents an error in the unmarshaling process.
+
+<span id="UnmarshalError.Error">func (e UnmarshalError) Error() string</span>
+
+<span id="Unmarshaler">type Unmarshaler interface {</span>
+	UnmarshalXML(d *Decoder, start StartElement) error
+}
+    Unmarshaler is the interface implemented by objects that can unmarshal an
+    XML element description of themselves.
+
+    UnmarshalXML decodes a single XML element beginning with the given start
+    element. If it returns an error, the outer call to Unmarshal stops and
+    returns that error. UnmarshalXML must consume exactly one XML element.
+    One common implementation strategy is to unmarshal into a separate value
+    with a layout matching the expected XML using d.DecodeElement, and then to
+    copy the data from that value into the receiver. Another common strategy is
+    to use d.Token to process the XML object one token at a time. UnmarshalXML
+    may not use d.RawToken.
+
+<span id="UnmarshalerAttr">type UnmarshalerAttr interface {</span>
+	UnmarshalXMLAttr(attr Attr) error
+}
+    UnmarshalerAttr is the interface implemented by objects that can unmarshal
+    an XML attribute description of themselves.
+
+    UnmarshalXMLAttr decodes a single XML attribute. If it returns an error,
+    the outer call to Unmarshal stops and returns that error. UnmarshalXMLAttr
+    is used only for struct fields with the &quot;attr&quot; option in the field tag.
+
+<span id="UnsupportedTypeError">type UnsupportedTypeError struct {</span>
+	Type reflect.Type
+}
+    UnsupportedTypeError is returned when Marshal encounters a type that cannot
+    be converted into XML.
+
+<span id="UnsupportedTypeError.Error">func (e *UnsupportedTypeError) Error() string</span>
+
+
+BUG: Mapping between XML elements and data structures is inherently flawed:
+an XML element is an order-dependent collection of anonymous
+values, while a data structure is an order-independent collection
+of named values.
+See [encoding/json] for a textual representation more suitable
+to data structures.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>syscall</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>syscall</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">android/amd64, linux/amd64</a></li><li><a href="aix-ppc64-cgo0.html">aix/ppc64</a></li><li><a href="android-386-cgo0.html">android/386, linux/386</a></li><li><a href="android-arm-cgo0.html">android/arm, linux/arm</a></li><li><a href="android-arm64-cgo0.html">android/arm64, linux/arm64</a></li><li><a href="darwin-amd64-cgo0.html">darwin/amd64, ios/amd64</a></li><li><a href="darwin-arm64-cgo0.html">darwin/arm64, ios/arm64</a></li><li><a href="dragonfly-amd64-cgo0.html">dragonfly/amd64</a></li><li><a href="freebsd-386-cgo0.html">freebsd/386</a></li><li><a href="freebsd-amd64-cgo0.html">freebsd/amd64</a></li><li><a href="freebsd-arm-cgo0.html">freebsd/arm</a></li><li><a href="freebsd-arm64-cgo0.html">freebsd/arm64</a></li><li><a href="illumos-amd64-cgo0.html">illumos/amd64</a></li><li><a href="js-wasm-cgo0.html">js/wasm (cgo=0)</a></li><li><a href="linux-loong64-cgo0.html">linux/loong64</a></li><li><a href="linux-mips-cgo0.html">linux/mips, linux/mipsle</a></li><li><a href="linux-mips64-cgo0.html">linux/mips64, linux/mips64le</a></li><li><a href="linux-ppc64-cgo0.html">linux/ppc64</a></li><li><a href="linux-ppc64le-cgo0.html">linux/ppc64le</a></li><li><a href="linux-riscv64-cgo0.html">linux/riscv64</a></li><li><a href="linux-s390x-cgo0.html">linux/s390x</a></li><li><a href="netbsd-386-cgo0.html">netbsd/386</a></li><li><a href="netbsd-amd64-cgo0.html">netbsd/amd64, netbsd/arm64</a></li><li><a href="netbsd-arm-cgo0.html">netbsd/arm</a></li><li><a href="openbsd-386-cgo0.html">openbsd/386</a></li><li><a href="openbsd-amd64-cgo0.html">openbsd/amd64</a></li><li><a href="openbsd-arm-cgo0.html">openbsd/arm</a></li><li><a href="openbsd-arm64-cgo0.html">openbsd/arm64</a></li><li><a href="openbsd-ppc64-cgo0.html">openbsd/ppc64 (cgo=0)</a></li><li><a href="openbsd-riscv64-cgo0.html">openbsd/riscv64</a></li><li><a href="plan9-386-cgo0.html">plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0)</a></li><li><a href="solaris-amd64-cgo0.html">solaris/amd64</a></li><li><a href="wasip1-wasm-cgo0.html">wasip1/wasm (cgo=0)</a></li><li><a href="windows-386-cgo0.html">windows/386</a></li><li><a href="windows-amd64-cgo0.html">windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="syscall_windows_test.html">syscall_windows_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#ImplementsGetwd">ImplementsGetwd</a></li><li><a href="#ForkLock">ForkLock</a></li><li><a href="#SocketDisableIPv6">SocketDisableIPv6</a></li><li><a href="#Await">Await</a></li><li><a href="#Bind">Bind</a></li><li><a href="#BytePtrFromString">BytePtrFromString</a></li><li><a href="#ByteSliceFromString">ByteSliceFromString</a></li><li><a href="#Chdir">Chdir</a></li><li><a href="#Clearenv">Clearenv</a></li><li><a href="#Close">Close</a></li><li><a href="#Create">Create</a></li><li><a href="#Dup">Dup</a></li><li><a href="#Environ">Environ</a></li><li><a href="#Exec">Exec</a></li><li><a href="#Exit">Exit</a></li><li><a href="#Fchdir">Fchdir</a></li><li><a href="#Fd2path">Fd2path</a></li><li><a href="#Fixwd">Fixwd</a></li><li><a href="#ForkExec">ForkExec</a></li><li><a href="#Fstat">Fstat</a></li><li><a href="#Fwstat">Fwstat</a></li><li><a href="#Getegid">Getegid</a></li><li><a href="#Getenv">Getenv</a></li><li><a href="#Geteuid">Geteuid</a></li><li><a href="#Getgid">Getgid</a></li><li><a href="#Getgroups">Getgroups</a></li><li><a href="#Getpagesize">Getpagesize</a></li><li><a href="#Getpid">Getpid</a></li><li><a href="#Getppid">Getppid</a></li><li><a href="#Gettimeofday">Gettimeofday</a></li><li><a href="#Getuid">Getuid</a></li><li><a href="#Getwd">Getwd</a></li><li><a href="#Mkdir">Mkdir</a></li><li><a href="#Mount">Mount</a></li><li><a href="#NewError">NewError</a></li><li><a href="#Open">Open</a></li><li><a href="#Pipe">Pipe</a></li><li><a href="#Pread">Pread</a></li><li><a href="#Pwrite">Pwrite</a></li><li><a href="#RawSyscall">RawSyscall</a></li><li><a href="#RawSyscall6">RawSyscall6</a></li><li><a href="#Read">Read</a></li><li><a href="#Remove">Remove</a></li><li><a href="#Seek">Seek</a></li><li><a href="#Setenv">Setenv</a></li><li><a href="#SlicePtrFromStrings">SlicePtrFromStrings</a></li><li><a href="#StartProcess">StartProcess</a></li><li><a href="#Stat">Stat</a></li><li><a href="#StringBytePtr">StringBytePtr</a></li><li><a href="#StringByteSlice">StringByteSlice</a></li><li><a href="#StringSlicePtr">StringSlicePtr</a></li><li><a href="#Syscall">Syscall</a></li><li><a href="#Syscall6">Syscall6</a></li><li><a href="#Unmount">Unmount</a></li><li><a href="#Unsetenv">Unsetenv</a></li><li><a href="#WaitProcess">WaitProcess</a></li><li><a href="#Write">Write</a></li><li><a href="#Wstat">Wstat</a></li><li><a href="#Conn">Conn</a></li><li><a href="#Dir">Dir</a></li><li><a href="#UnmarshalDir">UnmarshalDir</a></li><li><a href="#Dir.Marshal">Dir.Marshal</a></li><li><a href="#Dir.Null">Dir.Null</a></li><li><a href="#Errno">Errno</a></li><li><a href="#Errno.Error">Errno.Error</a></li><li><a href="#Errno.Temporary">Errno.Temporary</a></li><li><a href="#Errno.Timeout">Errno.Timeout</a></li><li><a href="#ErrorString">ErrorString</a></li><li><a href="#ErrorString.Error">ErrorString.Error</a></li><li><a href="#ErrorString.Is">ErrorString.Is</a></li><li><a href="#ErrorString.Temporary">ErrorString.Temporary</a></li><li><a href="#ErrorString.Timeout">ErrorString.Timeout</a></li><li><a href="#Note">Note</a></li><li><a href="#Note.Signal">Note.Signal</a></li><li><a href="#Note.String">Note.String</a></li><li><a href="#ProcAttr">ProcAttr</a></li><li><a href="#Qid">Qid</a></li><li><a href="#RawConn">RawConn</a></li><li><a href="#SysProcAttr">SysProcAttr</a></li><li><a href="#Timespec">Timespec</a></li><li><a href="#Timespec.Nano">Timespec.Nano</a></li><li><a href="#Timespec.Unix">Timespec.Unix</a></li><li><a href="#Timeval">Timeval</a></li><li><a href="#NsecToTimeval">NsecToTimeval</a></li><li><a href="#Timeval.Nano">Timeval.Nano</a></li><li><a href="#Timeval.Unix">Timeval.Unix</a></li><li><a href="#Waitmsg">Waitmsg</a></li><li><a href="#Waitmsg.ExitStatus">Waitmsg.ExitStatus</a></li><li><a href="#Waitmsg.Exited">Waitmsg.Exited</a></li><li><a href="#Waitmsg.Signaled">Waitmsg.Signaled</a></li></ul></details><pre>package syscall // import &quot;syscall&quot;
+
+Package syscall contains an interface to the low-level operating system
+primitives. The details vary depending on the underlying system, and by default,
+godoc will display the syscall documentation for the current system. If you
+want godoc to display syscall documentation for another system, set $GOOS and
+$GOARCH to the desired system. For example, if you want to view documentation
+for freebsd/arm on linux/amd64, set $GOOS to freebsd and $GOARCH to arm.
+The primary use of syscall is inside other packages that provide a more portable
+interface to the system, such as &quot;os&quot;, &quot;time&quot; and &quot;net&quot;. Use those packages
+rather than this one if you can. For details of the functions and data types
+in this package consult the manuals for the appropriate operating system.
+These calls return err == nil to indicate success; otherwise err is an operating
+system error describing the failure. On most systems, that error has type Errno.
+
+NOTE: Most of the functions, types, and constants defined in this package are
+also available in the golang.org/x/sys package. That package has more system
+call support than this one, and most new code should prefer that package where
+possible. See https://golang.org/s/go1.4-syscall for more information.
+
+CONSTANTS
+
+const (
+	O_RDONLY  = 0
+	O_WRONLY  = 1
+	O_RDWR    = 2
+	O_TRUNC   = 16
+	O_CLOEXEC = 32
+	O_EXCL    = 0x1000
+)
+    Open modes
+
+const (
+	MORDER  = 0x0003 // mask for bits defining order of mounting
+	MREPL   = 0x0000 // mount replaces object
+	MBEFORE = 0x0001 // mount goes before others in union directory
+	MAFTER  = 0x0002 // mount goes after others in union directory
+	MCREATE = 0x0004 // permit creation in mounted directory
+	MCACHE  = 0x0010 // cache some data
+	MMASK   = 0x0017 // all bits on
+)
+    Bind flags
+
+const (
+	RFNAMEG  = 1 &lt;&lt; 0
+	RFENVG   = 1 &lt;&lt; 1
+	RFFDG    = 1 &lt;&lt; 2
+	RFNOTEG  = 1 &lt;&lt; 3
+	RFPROC   = 1 &lt;&lt; 4
+	RFMEM    = 1 &lt;&lt; 5
+	RFNOWAIT = 1 &lt;&lt; 6
+	RFCNAMEG = 1 &lt;&lt; 10
+	RFCENVG  = 1 &lt;&lt; 11
+	RFCFDG   = 1 &lt;&lt; 12
+	RFREND   = 1 &lt;&lt; 13
+	RFNOMNT  = 1 &lt;&lt; 14
+)
+    Rfork flags
+
+const (
+	QTDIR    = 0x80
+	QTAPPEND = 0x40
+	QTEXCL   = 0x20
+	QTMOUNT  = 0x10
+	QTAUTH   = 0x08
+	QTTMP    = 0x04
+	QTFILE   = 0x00
+)
+    Qid.Type bits
+
+const (
+	DMDIR    = 0x80000000
+	DMAPPEND = 0x40000000
+	DMEXCL   = 0x20000000
+	DMMOUNT  = 0x10000000
+	DMAUTH   = 0x08000000
+	DMTMP    = 0x04000000
+	DMREAD   = 0x4
+	DMWRITE  = 0x2
+	DMEXEC   = 0x1
+)
+    Dir.Mode bits
+
+const (
+	STATMAX    = 65535
+	ERRMAX     = 128
+	STATFIXLEN = 49
+)
+const (
+	// Invented values to support what package os expects.
+	O_CREAT    = 0x02000
+	O_APPEND   = 0x00400
+	O_NOCTTY   = 0x00000
+	O_NONBLOCK = 0x00000
+	O_SYNC     = 0x00000
+	O_ASYNC    = 0x00000
+
+	S_IFMT   = 0x1f000
+	S_IFIFO  = 0x1000
+	S_IFCHR  = 0x2000
+	S_IFDIR  = 0x4000
+	S_IFBLK  = 0x6000
+	S_IFREG  = 0x8000
+	S_IFLNK  = 0xa000
+	S_IFSOCK = 0xc000
+)
+    Constants
+
+const (
+	SIGABRT = Note(&quot;abort&quot;)
+	SIGALRM = Note(&quot;alarm&quot;)
+	SIGHUP  = Note(&quot;hangup&quot;)
+	SIGINT  = Note(&quot;interrupt&quot;)
+	SIGKILL = Note(&quot;kill&quot;)
+	SIGTERM = Note(&quot;interrupt&quot;)
+)
+    Notes
+
+const (
+	SYS_SYSR1       = 0
+	SYS_BIND        = 2
+	SYS_CHDIR       = 3
+	SYS_CLOSE       = 4
+	SYS_DUP         = 5
+	SYS_ALARM       = 6
+	SYS_EXEC        = 7
+	SYS_EXITS       = 8
+	SYS_FAUTH       = 10
+	SYS_SEGBRK      = 12
+	SYS_OPEN        = 14
+	SYS_OSEEK       = 16
+	SYS_SLEEP       = 17
+	SYS_RFORK       = 19
+	SYS_PIPE        = 21
+	SYS_CREATE      = 22
+	SYS_FD2PATH     = 23
+	SYS_BRK_        = 24
+	SYS_REMOVE      = 25
+	SYS_NOTIFY      = 28
+	SYS_NOTED       = 29
+	SYS_SEGATTACH   = 30
+	SYS_SEGDETACH   = 31
+	SYS_SEGFREE     = 32
+	SYS_SEGFLUSH    = 33
+	SYS_RENDEZVOUS  = 34
+	SYS_UNMOUNT     = 35
+	SYS_SEMACQUIRE  = 37
+	SYS_SEMRELEASE  = 38
+	SYS_SEEK        = 39
+	SYS_FVERSION    = 40
+	SYS_ERRSTR      = 41
+	SYS_STAT        = 42
+	SYS_FSTAT       = 43
+	SYS_WSTAT       = 44
+	SYS_FWSTAT      = 45
+	SYS_MOUNT       = 46
+	SYS_AWAIT       = 47
+	SYS_PREAD       = 50
+	SYS_PWRITE      = 51
+	SYS_TSEMACQUIRE = 52
+	SYS_NSEC        = 53
+)
+<span id="ImplementsGetwd">const ImplementsGetwd = true</span>
+
+VARIABLES
+
+var (
+	ErrShortStat = errors.New(&quot;stat buffer too short&quot;)
+	ErrBadStat   = errors.New(&quot;malformed stat buffer&quot;)
+	ErrBadName   = errors.New(&quot;bad character in file name&quot;)
+)
+var (
+	EINVAL       = NewError(&quot;bad arg in system call&quot;)
+	ENOTDIR      = NewError(&quot;not a directory&quot;)
+	EISDIR       = NewError(&quot;file is a directory&quot;)
+	ENOENT       = NewError(&quot;file does not exist&quot;)
+	EEXIST       = NewError(&quot;file already exists&quot;)
+	EMFILE       = NewError(&quot;no free file descriptors&quot;)
+	EIO          = NewError(&quot;i/o error&quot;)
+	ENAMETOOLONG = NewError(&quot;file name too long&quot;)
+	EINTR        = NewError(&quot;interrupted&quot;)
+	EPERM        = NewError(&quot;permission denied&quot;)
+	EBUSY        = NewError(&quot;no free devices&quot;)
+	ETIMEDOUT    = NewError(&quot;connection timed out&quot;)
+	EPLAN9       = NewError(&quot;not supported by plan 9&quot;)
+
+	// The following errors do not correspond to any
+	// Plan 9 system messages. Invented to support
+	// what package os and others expect.
+	EACCES       = NewError(&quot;access permission denied&quot;)
+	EAFNOSUPPORT = NewError(&quot;address family not supported by protocol&quot;)
+	ESPIPE       = NewError(&quot;illegal seek&quot;)
+)
+    Errors
+
+var (
+	Stdin  = 0
+	Stdout = 1
+	Stderr = 2
+)
+<span id="ForkLock">var ForkLock sync.RWMutex</span>
+    ForkLock is not used on plan9.
+
+<span id="SocketDisableIPv6">var SocketDisableIPv6 bool</span>
+    For testing: clients can set this flag to force creation of IPv6 sockets to
+    return EAFNOSUPPORT.
+
+
+FUNCTIONS
+
+<span id="Await">func Await(w *Waitmsg) (err error)</span>
+<span id="Bind">func Bind(name string, old string, flag int) (err error)</span>
+<span id="BytePtrFromString">func BytePtrFromString(s string) (*byte, error)</span>
+    BytePtrFromString returns a pointer to a NUL-terminated array of bytes
+    containing the text of s. If s contains a NUL byte at any location,
+    it returns (nil, EINVAL).
+
+<span id="ByteSliceFromString">func ByteSliceFromString(s string) ([]byte, error)</span>
+    ByteSliceFromString returns a NUL-terminated slice of bytes containing
+    the text of s. If s contains a NUL byte at any location, it returns (nil,
+    EINVAL).
+
+<span id="Chdir">func Chdir(path string) error</span>
+<span id="Clearenv">func Clearenv()</span>
+<span id="Close">func Close(fd int) (err error)</span>
+<span id="Create">func Create(path string, mode int, perm uint32) (fd int, err error)</span>
+<span id="Dup">func Dup(oldfd int, newfd int) (fd int, err error)</span>
+<span id="Environ">func Environ() []string</span>
+<span id="Exec">func Exec(argv0 string, argv []string, envv []string) (err error)</span>
+    Ordinary exec.
+
+<span id="Exit">func Exit(code int)</span>
+<span id="Fchdir">func Fchdir(fd int) (err error)</span>
+<span id="Fd2path">func Fd2path(fd int) (path string, err error)</span>
+<span id="Fixwd">func Fixwd()</span>
+    Ensure current working directory seen by this goroutine matches the
+    most recent Chdir called in any goroutine. It&#x27;s called internally before
+    executing any syscall which uses a relative pathname. Must be called
+    with the goroutine locked to the OS thread, to prevent rescheduling on a
+    different thread (potentially with a different working directory) before the
+    syscall is executed.
+
+<span id="ForkExec">func ForkExec(argv0 string, argv []string, attr *ProcAttr) (pid int, err error)</span>
+    Combination of fork and exec, careful to be thread safe.
+
+<span id="Fstat">func Fstat(fd int, edir []byte) (n int, err error)</span>
+<span id="Fwstat">func Fwstat(fd int, edir []byte) (err error)</span>
+<span id="Getegid">func Getegid() (egid int)</span>
+<span id="Getenv">func Getenv(key string) (value string, found bool)</span>
+<span id="Geteuid">func Geteuid() (euid int)</span>
+<span id="Getgid">func Getgid() (gid int)</span>
+<span id="Getgroups">func Getgroups() (gids []int, err error)</span>
+<span id="Getpagesize">func Getpagesize() int</span>
+<span id="Getpid">func Getpid() (pid int)</span>
+<span id="Getppid">func Getppid() (ppid int)</span>
+<span id="Gettimeofday">func Gettimeofday(tv *Timeval) error</span>
+<span id="Getuid">func Getuid() (uid int)</span>
+<span id="Getwd">func Getwd() (wd string, err error)</span>
+<span id="Mkdir">func Mkdir(path string, mode uint32) (err error)</span>
+<span id="Mount">func Mount(fd int, afd int, old string, flag int, aname string) (err error)</span>
+<span id="NewError">func NewError(s string) error</span>
+    NewError converts s to an ErrorString, which satisfies the Error interface.
+
+<span id="Open">func Open(path string, mode int) (fd int, err error)</span>
+<span id="Pipe">func Pipe(p []int) (err error)</span>
+<span id="Pread">func Pread(fd int, p []byte, offset int64) (n int, err error)</span>
+<span id="Pwrite">func Pwrite(fd int, p []byte, offset int64) (n int, err error)</span>
+<span id="RawSyscall">func RawSyscall(trap, a1, a2, a3 uintptr) (r1, r2, err uintptr)</span>
+<span id="RawSyscall6">func RawSyscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2, err uintptr)</span>
+<span id="Read">func Read(fd int, p []byte) (n int, err error)</span>
+<span id="Remove">func Remove(path string) error</span>
+<span id="Seek">func Seek(fd int, offset int64, whence int) (newoffset int64, err error)</span>
+<span id="Setenv">func Setenv(key, value string) error</span>
+<span id="SlicePtrFromStrings">func SlicePtrFromStrings(ss []string) ([]*byte, error)</span>
+    SlicePtrFromStrings converts a slice of strings to a slice of pointers to
+    NUL-terminated byte arrays. If any string contains a NUL byte, it returns
+    (nil, EINVAL).
+
+<span id="StartProcess">func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error)</span>
+    StartProcess wraps ForkExec for package os.
+
+<span id="Stat">func Stat(path string, edir []byte) (n int, err error)</span>
+<span id="StringBytePtr">func StringBytePtr(s string) *byte</span>
+    StringBytePtr returns a pointer to a NUL-terminated array of bytes. If s
+    contains a NUL byte this function panics instead of returning an error.
+
+    Deprecated: Use BytePtrFromString instead.
+
+<span id="StringByteSlice">func StringByteSlice(s string) []byte</span>
+    StringByteSlice converts a string to a NUL-terminated []byte, If s contains
+    a NUL byte this function panics instead of returning an error.
+
+    Deprecated: Use ByteSliceFromString instead.
+
+<span id="StringSlicePtr">func StringSlicePtr(ss []string) []*byte</span>
+    StringSlicePtr converts a slice of strings to a slice of pointers to
+    NUL-terminated byte arrays. If any string contains a NUL byte this function
+    panics instead of returning an error.
+
+    Deprecated: Use SlicePtrFromStrings instead.
+
+<span id="Syscall">func Syscall(trap, a1, a2, a3 uintptr) (r1, r2 uintptr, err ErrorString)</span>
+<span id="Syscall6">func Syscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2 uintptr, err ErrorString)</span>
+<span id="Unmount">func Unmount(name, old string) (err error)</span>
+<span id="Unsetenv">func Unsetenv(key string) error</span>
+<span id="WaitProcess">func WaitProcess(pid int, w *Waitmsg) (err error)</span>
+    WaitProcess waits until the pid of a running process is found in the queue
+    of wait messages. It is used in conjunction with ForkExec/StartProcess to
+    wait for a running process to exit.
+
+<span id="Write">func Write(fd int, p []byte) (n int, err error)</span>
+<span id="Wstat">func Wstat(path string, edir []byte) (err error)</span>
+
+TYPES
+
+<span id="Conn">type Conn interface {</span>
+	// SyscallConn returns a raw network connection.
+	SyscallConn() (RawConn, error)
+}
+    Conn is implemented by some types in the net and os packages to provide
+    access to the underlying file descriptor or handle.
+
+<span id="Dir">type Dir struct {</span>
+	// system-modified data
+	Type uint16 // server type
+	Dev  uint32 // server subtype
+
+	// file data
+	Qid    Qid    // unique id from server
+	Mode   uint32 // permissions
+	Atime  uint32 // last read time
+	Mtime  uint32 // last write time
+	Length int64  // file length
+	Name   string // last element of path
+	Uid    string // owner name
+	Gid    string // group name
+	Muid   string // last modifier name
+}
+    A Dir contains the metadata for a file.
+
+<span id="UnmarshalDir">func UnmarshalDir(b []byte) (*Dir, error)</span>
+    UnmarshalDir decodes a single 9P stat message from b and returns the
+    resulting Dir.
+
+    If b is too small to hold a valid stat message, ErrShortStat is returned.
+
+    If the stat message itself is invalid, ErrBadStat is returned.
+
+<span id="Dir.Marshal">func (d *Dir) Marshal(b []byte) (n int, err error)</span>
+    Marshal encodes a 9P stat message corresponding to d into b
+
+    If there isn&#x27;t enough space in b for a stat message, ErrShortStat is
+    returned.
+
+<span id="Dir.Null">func (d *Dir) Null()</span>
+    Null assigns special &quot;don&#x27;t touch&quot; values to members of d to avoid modifying
+    them during Wstat.
+
+<span id="Errno">type Errno uintptr</span>
+    Errno is not used with GOOS plan9.
+
+    It exists because because the Go 1 API contract (api/go1.txt&#x27;s &quot;pkg syscall,
+    type Errno uintptr&quot;) says it exists, and so code in the ecosystem often
+    assume it exists. This lets portable code be written without build-tagged
+    files, using runtime.GOOS checks instead.
+
+<span id="Errno.Error">func (e Errno) Error() string</span>
+
+<span id="Errno.Temporary">func (e Errno) Temporary() bool</span>
+
+<span id="Errno.Timeout">func (e Errno) Timeout() bool</span>
+
+<span id="ErrorString">type ErrorString string</span>
+    ErrorString implements Error&#x27;s String method by returning itself.
+
+    ErrorString values can be tested against error values using errors.Is.
+    For example:
+
+        _, _, err := syscall.Syscall(...)
+        if errors.Is(err, fs.ErrNotExist) ...
+
+<span id="ErrorString.Error">func (e ErrorString) Error() string</span>
+
+<span id="ErrorString.Is">func (e ErrorString) Is(target error) bool</span>
+
+<span id="ErrorString.Temporary">func (e ErrorString) Temporary() bool</span>
+
+<span id="ErrorString.Timeout">func (e ErrorString) Timeout() bool</span>
+
+<span id="Note">type Note string</span>
+    A Note is a string describing a process note. It implements the os.Signal
+    interface.
+
+<span id="Note.Signal">func (n Note) Signal()</span>
+
+<span id="Note.String">func (n Note) String() string</span>
+
+<span id="ProcAttr">type ProcAttr struct {</span>
+	Dir   string    // Current working directory.
+	Env   []string  // Environment.
+	Files []uintptr // File descriptors.
+	Sys   *SysProcAttr
+}
+
+<span id="Qid">type Qid struct {</span>
+	Path uint64 // the file server&#x27;s unique identification for the file
+	Vers uint32 // version number for given Path
+	Type uint8  // the type of the file (syscall.QTDIR for example)
+}
+    A Qid represents a 9P server&#x27;s unique identification for a file.
+
+<span id="RawConn">type RawConn interface {</span>
+	// Control invokes f on the underlying connection&#x27;s file
+	// descriptor or handle.
+	// The file descriptor fd is guaranteed to remain valid while
+	// f executes but not after f returns.
+	Control(f func(fd uintptr)) error
+
+	// Read invokes f on the underlying connection&#x27;s file
+	// descriptor or handle; f is expected to try to read from the
+	// file descriptor.
+	// If f returns true, Read returns. Otherwise Read blocks
+	// waiting for the connection to be ready for reading and
+	// tries again repeatedly.
+	// The file descriptor is guaranteed to remain valid while f
+	// executes but not after f returns.
+	Read(f func(fd uintptr) (done bool)) error
+
+	// Write is like Read but for writing.
+	Write(f func(fd uintptr) (done bool)) error
+}
+    A RawConn is a raw network connection.
+
+<span id="SysProcAttr">type SysProcAttr struct {</span>
+	Rfork int // additional flags to pass to rfork
+}
+
+<span id="Timespec">type Timespec struct {</span>
+	Sec  int32
+	Nsec int32
+}
+
+<span id="Timespec.Nano">func (ts *Timespec) Nano() int64</span>
+    Nano returns the time stored in ts as nanoseconds.
+
+<span id="Timespec.Unix">func (ts *Timespec) Unix() (sec int64, nsec int64)</span>
+    Unix returns the time stored in ts as seconds plus nanoseconds.
+
+<span id="Timeval">type Timeval struct {</span>
+	Sec  int32
+	Usec int32
+}
+
+<span id="NsecToTimeval">func NsecToTimeval(nsec int64) (tv Timeval)</span>
+
+<span id="Timeval.Nano">func (tv *Timeval) Nano() int64</span>
+    Nano returns the time stored in tv as nanoseconds.
+
+<span id="Timeval.Unix">func (tv *Timeval) Unix() (sec int64, nsec int64)</span>
+    Unix returns the time stored in tv as seconds plus nanoseconds.
+
+<span id="Waitmsg">type Waitmsg struct {</span>
+	Pid  int
+	Time [3]uint32
+	Msg  string
+}
+
+<span id="Waitmsg.ExitStatus">func (w Waitmsg) ExitStatus() int</span>
+
+<span id="Waitmsg.Exited">func (w Waitmsg) Exited() bool</span>
+
+<span id="Waitmsg.Signaled">func (w Waitmsg) Signaled() bool</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

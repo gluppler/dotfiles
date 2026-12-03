@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/parser · parser_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/parser · parser_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2009 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package parser
+
+import (
+	&quot;fmt&quot;
+	&quot;go/ast&quot;
+	&quot;go/token&quot;
+	&quot;io/fs&quot;
+	&quot;reflect&quot;
+	&quot;strings&quot;
+	&quot;testing&quot;
+)
+
+var validFiles = []string{
+	&quot;parser.go&quot;,
+	&quot;parser_test.go&quot;,
+	&quot;error_test.go&quot;,
+	&quot;short_test.go&quot;,
+}
+
+func TestParse(t *testing.T) {
+	for _, filename := range validFiles {
+		_, err := ParseFile(token.NewFileSet(), filename, nil, DeclarationErrors)
+		if err != nil {
+			t.Fatalf(&quot;ParseFile(%s): %v&quot;, filename, err)
+		}
+	}
+}
+
+func nameFilter(filename string) bool {
+	switch filename {
+	case &quot;parser.go&quot;, &quot;interface.go&quot;, &quot;parser_test.go&quot;:
+		return true
+	case &quot;parser.go.orig&quot;:
+		return true // permit but should be ignored by ParseDir
+	}
+	return false
+}
+
+func dirFilter(f fs.FileInfo) bool { return nameFilter(f.Name()) }
+
+func TestParseFile(t *testing.T) {
+	src := &quot;package p\nvar _=s[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]&quot;
+	_, err := ParseFile(token.NewFileSet(), &quot;&quot;, src, 0)
+	if err == nil {
+		t.Errorf(&quot;ParseFile(%s) succeeded unexpectedly&quot;, src)
+	}
+}
+
+func TestParseExprFrom(t *testing.T) {
+	src := &quot;s[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]+\ns[::]&quot;
+	_, err := ParseExprFrom(token.NewFileSet(), &quot;&quot;, src, 0)
+	if err == nil {
+		t.Errorf(&quot;ParseExprFrom(%s) succeeded unexpectedly&quot;, src)
+	}
+}
+
+func TestParseDir(t *testing.T) {
+	path := &quot;.&quot;
+	pkgs, err := ParseDir(token.NewFileSet(), path, dirFilter, 0)
+	if err != nil {
+		t.Fatalf(&quot;ParseDir(%s): %v&quot;, path, err)
+	}
+	if n := len(pkgs); n != 1 {
+		t.Errorf(&quot;got %d packages; want 1&quot;, n)
+	}
+	pkg := pkgs[&quot;parser&quot;]
+	if pkg == nil {
+		t.Errorf(`package &quot;parser&quot; not found`)
+		return
+	}
+	if n := len(pkg.Files); n != 3 {
+		t.Errorf(&quot;got %d package files; want 3&quot;, n)
+	}
+	for filename := range pkg.Files {
+		if !nameFilter(filename) {
+			t.Errorf(&quot;unexpected package file: %s&quot;, filename)
+		}
+	}
+}
+
+func TestIssue42951(t *testing.T) {
+	path := &quot;./testdata/issue42951&quot;
+	_, err := ParseDir(token.NewFileSet(), path, nil, 0)
+	if err != nil {
+		t.Errorf(&quot;ParseDir(%s): %v&quot;, path, err)
+	}
+}
+
+func TestParseExpr(t *testing.T) {
+	// just kicking the tires:
+	// a valid arithmetic expression
+	src := &quot;a + b&quot;
+	x, err := ParseExpr(src)
+	if err != nil {
+		t.Errorf(&quot;ParseExpr(%q): %v&quot;, src, err)
+	}
+	// sanity check
+	if _, ok := x.(*ast.BinaryExpr); !ok {
+		t.Errorf(&quot;ParseExpr(%q): got %T, want *ast.BinaryExpr&quot;, src, x)
+	}
+
+	// a valid type expression
+	src = &quot;struct{x *int}&quot;
+	x, err = ParseExpr(src)
+	if err != nil {
+		t.Errorf(&quot;ParseExpr(%q): %v&quot;, src, err)
+	}
+	// sanity check
+	if _, ok := x.(*ast.StructType); !ok {
+		t.Errorf(&quot;ParseExpr(%q): got %T, want *ast.StructType&quot;, src, x)
+	}
+
+	// an invalid expression
+	src = &quot;a + *&quot;
+	x, err = ParseExpr(src)
+	if err == nil {
+		t.Errorf(&quot;ParseExpr(%q): got no error&quot;, src)
+	}
+	if x == nil {
+		t.Errorf(&quot;ParseExpr(%q): got no (partial) result&quot;, src)
+	}
+	if _, ok := x.(*ast.BinaryExpr); !ok {
+		t.Errorf(&quot;ParseExpr(%q): got %T, want *ast.BinaryExpr&quot;, src, x)
+	}
+
+	// a valid expression followed by extra tokens is invalid
+	src = &quot;a[i] := x&quot;
+	if _, err := ParseExpr(src); err == nil {
+		t.Errorf(&quot;ParseExpr(%q): got no error&quot;, src)
+	}
+
+	// a semicolon is not permitted unless automatically inserted
+	src = &quot;a + b\n&quot;
+	if _, err := ParseExpr(src); err != nil {
+		t.Errorf(&quot;ParseExpr(%q): got error %s&quot;, src, err)
+	}
+	src = &quot;a + b;&quot;
+	if _, err := ParseExpr(src); err == nil {
+		t.Errorf(&quot;ParseExpr(%q): got no error&quot;, src)
+	}
+
+	// various other stuff following a valid expression
+	const validExpr = &quot;a + b&quot;
+	const anything = &quot;dh3*#D)#_&quot;
+	for _, c := range &quot;!)]};,&quot; {
+		src := validExpr + string(c) + anything
+		if _, err := ParseExpr(src); err == nil {
+			t.Errorf(&quot;ParseExpr(%q): got no error&quot;, src)
+		}
+	}
+
+	// ParseExpr must not crash
+	for _, src := range valids {
+		ParseExpr(src)
+	}
+}
+
+func TestColonEqualsScope(t *testing.T) {
+	f, err := ParseFile(token.NewFileSet(), &quot;&quot;, `package p; func f() { x, y, z := x, y, z }`, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// RHS refers to undefined globals; LHS does not.
+	as := f.Decls[0].(*ast.FuncDecl).Body.List[0].(*ast.AssignStmt)
+	for _, v := range as.Rhs {
+		id := v.(*ast.Ident)
+		if id.Obj != nil {
+			t.Errorf(&quot;rhs %s has Obj, should not&quot;, id.Name)
+		}
+	}
+	for _, v := range as.Lhs {
+		id := v.(*ast.Ident)
+		if id.Obj == nil {
+			t.Errorf(&quot;lhs %s does not have Obj, should&quot;, id.Name)
+		}
+	}
+}
+
+func TestVarScope(t *testing.T) {
+	f, err := ParseFile(token.NewFileSet(), &quot;&quot;, `package p; func f() { var x, y, z = x, y, z }`, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// RHS refers to undefined globals; LHS does not.
+	as := f.Decls[0].(*ast.FuncDecl).Body.List[0].(*ast.DeclStmt).Decl.(*ast.GenDecl).Specs[0].(*ast.ValueSpec)
+	for _, v := range as.Values {
+		id := v.(*ast.Ident)
+		if id.Obj != nil {
+			t.Errorf(&quot;rhs %s has Obj, should not&quot;, id.Name)
+		}
+	}
+	for _, id := range as.Names {
+		if id.Obj == nil {
+			t.Errorf(&quot;lhs %s does not have Obj, should&quot;, id.Name)
+		}
+	}
+}
+
+func TestObjects(t *testing.T) {
+	const src = `
+package p
+import fmt &quot;fmt&quot;
+const pi = 3.14
+type T struct{}
+var x int
+func f() { L: }
+`
+
+	f, err := ParseFile(token.NewFileSet(), &quot;&quot;, src, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	objects := map[string]ast.ObjKind{
+		&quot;p&quot;:   ast.Bad, // not in a scope
+		&quot;fmt&quot;: ast.Bad, // not resolved yet
+		&quot;pi&quot;:  ast.Con,
+		&quot;T&quot;:   ast.Typ,
+		&quot;x&quot;:   ast.Var,
+		&quot;int&quot;: ast.Bad, // not resolved yet
+		&quot;f&quot;:   ast.Fun,
+		&quot;L&quot;:   ast.Lbl,
+	}
+
+	ast.Inspect(f, func(n ast.Node) bool {
+		if ident, ok := n.(*ast.Ident); ok {
+			obj := ident.Obj
+			if obj == nil {
+				if objects[ident.Name] != ast.Bad {
+					t.Errorf(&quot;no object for %s&quot;, ident.Name)
+				}
+				return true
+			}
+			if obj.Name != ident.Name {
+				t.Errorf(&quot;names don&#x27;t match: obj.Name = %s, ident.Name = %s&quot;, obj.Name, ident.Name)
+			}
+			kind := objects[ident.Name]
+			if obj.Kind != kind {
+				t.Errorf(&quot;%s: obj.Kind = %s; want %s&quot;, ident.Name, obj.Kind, kind)
+			}
+		}
+		return true
+	})
+}
+
+func TestUnresolved(t *testing.T) {
+	f, err := ParseFile(token.NewFileSet(), &quot;&quot;, `
+package p
+//
+func f1a(int)
+func f2a(byte, int, float)
+func f3a(a, b int, c float)
+func f4a(...complex)
+func f5a(a s1a, b ...complex)
+//
+func f1b(*int)
+func f2b([]byte, (int), *float)
+func f3b(a, b *int, c []float)
+func f4b(...*complex)
+func f5b(a s1a, b ...[]complex)
+//
+type s1a struct { int }
+type s2a struct { byte; int; s1a }
+type s3a struct { a, b int; c float }
+//
+type s1b struct { *int }
+type s2b struct { byte; int; *float }
+type s3b struct { a, b *s3b; c []float }
+`, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := &quot;int &quot; + // f1a
+		&quot;byte int float &quot; + // f2a
+		&quot;int float &quot; + // f3a
+		&quot;complex &quot; + // f4a
+		&quot;complex &quot; + // f5a
+		//
+		&quot;int &quot; + // f1b
+		&quot;byte int float &quot; + // f2b
+		&quot;int float &quot; + // f3b
+		&quot;complex &quot; + // f4b
+		&quot;complex &quot; + // f5b
+		//
+		&quot;int &quot; + // s1a
+		&quot;byte int &quot; + // s2a
+		&quot;int float &quot; + // s3a
+		//
+		&quot;int &quot; + // s1a
+		&quot;byte int float &quot; + // s2a
+		&quot;float &quot; // s3a
+
+	// collect unresolved identifiers
+	var buf strings.Builder
+	for _, u := range f.Unresolved {
+		buf.WriteString(u.Name)
+		buf.WriteByte(&#x27; &#x27;)
+	}
+	got := buf.String()
+
+	if got != want {
+		t.Errorf(&quot;\ngot:  %s\nwant: %s&quot;, got, want)
+	}
+}
+
+func TestCommentGroups(t *testing.T) {
+	f, err := ParseFile(token.NewFileSet(), &quot;&quot;, `
+package p /* 1a */ /* 1b */      /* 1c */ // 1d
+/* 2a
+*/
+// 2b
+const pi = 3.1415
+/* 3a */ // 3b
+/* 3c */ const e = 2.7182
+
+// Example from go.dev/issue/3139
+func ExampleCount() {
+	fmt.Println(strings.Count(&quot;cheese&quot;, &quot;e&quot;))
+	fmt.Println(strings.Count(&quot;five&quot;, &quot;&quot;)) // before &amp; after each rune
+	// Output:
+	// 3
+	// 5
+}
+`, ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := [][]string{
+		{&quot;/* 1a */&quot;, &quot;/* 1b */&quot;, &quot;/* 1c */&quot;, &quot;// 1d&quot;},
+		{&quot;/* 2a\n*/&quot;, &quot;// 2b&quot;},
+		{&quot;/* 3a */&quot;, &quot;// 3b&quot;, &quot;/* 3c */&quot;},
+		{&quot;// Example from go.dev/issue/3139&quot;},
+		{&quot;// before &amp; after each rune&quot;},
+		{&quot;// Output:&quot;, &quot;// 3&quot;, &quot;// 5&quot;},
+	}
+	if len(f.Comments) != len(expected) {
+		t.Fatalf(&quot;got %d comment groups; expected %d&quot;, len(f.Comments), len(expected))
+	}
+	for i, exp := range expected {
+		got := f.Comments[i].List
+		if len(got) != len(exp) {
+			t.Errorf(&quot;got %d comments in group %d; expected %d&quot;, len(got), i, len(exp))
+			continue
+		}
+		for j, exp := range exp {
+			got := got[j].Text
+			if got != exp {
+				t.Errorf(&quot;got %q in group %d; expected %q&quot;, got, i, exp)
+			}
+		}
+	}
+}
+
+func getField(file *ast.File, fieldname string) *ast.Field {
+	parts := strings.Split(fieldname, &quot;.&quot;)
+	for _, d := range file.Decls {
+		if d, ok := d.(*ast.GenDecl); ok &amp;&amp; d.Tok == token.TYPE {
+			for _, s := range d.Specs {
+				if s, ok := s.(*ast.TypeSpec); ok &amp;&amp; s.Name.Name == parts[0] {
+					if s, ok := s.Type.(*ast.StructType); ok {
+						for _, f := range s.Fields.List {
+							for _, name := range f.Names {
+								if name.Name == parts[1] {
+									return f
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Don&#x27;t use ast.CommentGroup.Text() - we want to see exact comment text.
+func commentText(c *ast.CommentGroup) string {
+	var buf strings.Builder
+	if c != nil {
+		for _, c := range c.List {
+			buf.WriteString(c.Text)
+		}
+	}
+	return buf.String()
+}
+
+func checkFieldComments(t *testing.T, file *ast.File, fieldname, lead, line string) {
+	f := getField(file, fieldname)
+	if f == nil {
+		t.Fatalf(&quot;field not found: %s&quot;, fieldname)
+	}
+	if got := commentText(f.Doc); got != lead {
+		t.Errorf(&quot;got lead comment %q; expected %q&quot;, got, lead)
+	}
+	if got := commentText(f.Comment); got != line {
+		t.Errorf(&quot;got line comment %q; expected %q&quot;, got, line)
+	}
+}
+
+func TestLeadAndLineComments(t *testing.T) {
+	f, err := ParseFile(token.NewFileSet(), &quot;&quot;, `
+package p
+type T struct {
+	/* F1 lead comment */
+	//
+	F1 int  /* F1 */ // line comment
+	// F2 lead
+	// comment
+	F2 int  // F2 line comment
+	// f3 lead comment
+	f3 int  // f3 line comment
+
+	f4 int   /* not a line comment */ ;
+        f5 int ; // f5 line comment
+	f6 int ; /* f6 line comment */
+	f7 int ; /*f7a*/ /*f7b*/ //f7c
+}
+`, ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkFieldComments(t, f, &quot;T.F1&quot;, &quot;/* F1 lead comment *///&quot;, &quot;/* F1 */// line comment&quot;)
+	checkFieldComments(t, f, &quot;T.F2&quot;, &quot;// F2 lead// comment&quot;, &quot;// F2 line comment&quot;)
+	checkFieldComments(t, f, &quot;T.f3&quot;, &quot;// f3 lead comment&quot;, &quot;// f3 line comment&quot;)
+	checkFieldComments(t, f, &quot;T.f4&quot;, &quot;&quot;, &quot;&quot;)
+	checkFieldComments(t, f, &quot;T.f5&quot;, &quot;&quot;, &quot;// f5 line comment&quot;)
+	checkFieldComments(t, f, &quot;T.f6&quot;, &quot;&quot;, &quot;/* f6 line comment */&quot;)
+	checkFieldComments(t, f, &quot;T.f7&quot;, &quot;&quot;, &quot;/*f7a*//*f7b*///f7c&quot;)
+
+	ast.FileExports(f)
+	checkFieldComments(t, f, &quot;T.F1&quot;, &quot;/* F1 lead comment *///&quot;, &quot;/* F1 */// line comment&quot;)
+	checkFieldComments(t, f, &quot;T.F2&quot;, &quot;// F2 lead// comment&quot;, &quot;// F2 line comment&quot;)
+	if getField(f, &quot;T.f3&quot;) != nil {
+		t.Error(&quot;not expected to find T.f3&quot;)
+	}
+}
+
+// TestIssue9979 verifies that empty statements are contained within their enclosing blocks.
+func TestIssue9979(t *testing.T) {
+	for _, src := range []string{
+		&quot;package p; func f() {;}&quot;,
+		&quot;package p; func f() {L:}&quot;,
+		&quot;package p; func f() {L:;}&quot;,
+		&quot;package p; func f() {L:\n}&quot;,
+		&quot;package p; func f() {L:\n;}&quot;,
+		&quot;package p; func f() { ; }&quot;,
+		&quot;package p; func f() { L: }&quot;,
+		&quot;package p; func f() { L: ; }&quot;,
+		&quot;package p; func f() { L: \n}&quot;,
+		&quot;package p; func f() { L: \n; }&quot;,
+	} {
+		fset := token.NewFileSet()
+		f, err := ParseFile(fset, &quot;&quot;, src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var pos, end token.Pos
+		ast.Inspect(f, func(x ast.Node) bool {
+			switch s := x.(type) {
+			case *ast.BlockStmt:
+				pos, end = s.Pos()+1, s.End()-1 // exclude &quot;{&quot;, &quot;}&quot;
+			case *ast.LabeledStmt:
+				pos, end = s.Pos()+2, s.End() // exclude &quot;L:&quot;
+			case *ast.EmptyStmt:
+				// check containment
+				if s.Pos() &lt; pos || s.End() &gt; end {
+					t.Errorf(&quot;%s: %T[%d, %d] not inside [%d, %d]&quot;, src, s, s.Pos(), s.End(), pos, end)
+				}
+				// check semicolon
+				offs := fset.Position(s.Pos()).Offset
+				if ch := src[offs]; ch != &#x27;;&#x27; != s.Implicit {
+					want := &quot;want &#x27;;&#x27;&quot;
+					if s.Implicit {
+						want = &quot;but &#x27;;&#x27; is implicit&quot;
+					}
+					t.Errorf(&quot;%s: found %q at offset %d; %s&quot;, src, ch, offs, want)
+				}
+			}
+			return true
+		})
+	}
+}
+
+func TestFileStartEndPos(t *testing.T) {
+	const src = `// Copyright
+
+//+build tag
+
+// Package p doc comment.
+package p
+
+var lastDecl int
+
+/* end of file */
+`
+	fset := token.NewFileSet()
+	f, err := ParseFile(fset, &quot;file.go&quot;, src, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// File{Start,End} spans the entire file, not just the declarations.
+	if got, want := fset.Position(f.FileStart).String(), &quot;file.go:1:1&quot;; got != want {
+		t.Errorf(&quot;for File.FileStart, got %s, want %s&quot;, got, want)
+	}
+	// The end position is the newline at the end of the /* end of file */ line.
+	if got, want := fset.Position(f.FileEnd).String(), &quot;file.go:10:19&quot;; got != want {
+		t.Errorf(&quot;for File.FileEnd, got %s, want %s&quot;, got, want)
+	}
+}
+
+// TestIncompleteSelection ensures that an incomplete selector
+// expression is parsed as a (blank) *ast.SelectorExpr, not a
+// *ast.BadExpr.
+func TestIncompleteSelection(t *testing.T) {
+	for _, src := range []string{
+		&quot;package p; var _ = fmt.&quot;,             // at EOF
+		&quot;package p; var _ = fmt.\ntype X int&quot;, // not at EOF
+	} {
+		fset := token.NewFileSet()
+		f, err := ParseFile(fset, &quot;&quot;, src, 0)
+		if err == nil {
+			t.Errorf(&quot;ParseFile(%s) succeeded unexpectedly&quot;, src)
+			continue
+		}
+
+		const wantErr = &quot;expected selector or type assertion&quot;
+		if !strings.Contains(err.Error(), wantErr) {
+			t.Errorf(&quot;ParseFile returned wrong error %q, want %q&quot;, err, wantErr)
+		}
+
+		var sel *ast.SelectorExpr
+		ast.Inspect(f, func(n ast.Node) bool {
+			if n, ok := n.(*ast.SelectorExpr); ok {
+				sel = n
+			}
+			return true
+		})
+		if sel == nil {
+			t.Error(&quot;found no *ast.SelectorExpr&quot;)
+			continue
+		}
+		const wantSel = &quot;&amp;{fmt _}&quot;
+		if fmt.Sprint(sel) != wantSel {
+			t.Errorf(&quot;found selector %s, want %s&quot;, sel, wantSel)
+			continue
+		}
+	}
+}
+
+func TestLastLineComment(t *testing.T) {
+	const src = `package main
+type x int // comment
+`
+	fset := token.NewFileSet()
+	f, err := ParseFile(fset, &quot;&quot;, src, ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	comment := f.Decls[0].(*ast.GenDecl).Specs[0].(*ast.TypeSpec).Comment.List[0].Text
+	if comment != &quot;// comment&quot; {
+		t.Errorf(&quot;got %q, want %q&quot;, comment, &quot;// comment&quot;)
+	}
+}
+
+var parseDepthTests = []struct {
+	name   string
+	format string
+	// parseMultiplier is used when a single statement may result in more than one
+	// change in the depth level, for instance &quot;1+(...&quot; produces a BinaryExpr
+	// followed by a UnaryExpr, which increments the depth twice. The test
+	// case comment explains which nodes are triggering the multiple depth
+	// changes.
+	parseMultiplier int
+	// scope is true if we should also test the statement for the resolver scope
+	// depth limit.
+	scope bool
+	// scopeMultiplier does the same as parseMultiplier, but for the scope
+	// depths.
+	scopeMultiplier int
+}{
+	// The format expands the part inside « » many times.
+	// A second set of brackets nested inside the first stops the repetition,
+	// so that for example «(«1»)» expands to (((...((((1))))...))).
+	{name: &quot;array&quot;, format: &quot;package main; var x «[1]»int&quot;},
+	{name: &quot;slice&quot;, format: &quot;package main; var x «[]»int&quot;},
+	{name: &quot;struct&quot;, format: &quot;package main; var x «struct { X «int» }»&quot;, scope: true},
+	{name: &quot;pointer&quot;, format: &quot;package main; var x «*»int&quot;},
+	{name: &quot;func&quot;, format: &quot;package main; var x «func()»int&quot;, scope: true},
+	{name: &quot;chan&quot;, format: &quot;package main; var x «chan »int&quot;},
+	{name: &quot;chan2&quot;, format: &quot;package main; var x «&lt;-chan »int&quot;},
+	{name: &quot;interface&quot;, format: &quot;package main; var x «interface { M() «int» }»&quot;, scope: true, scopeMultiplier: 2}, // Scopes: InterfaceType, FuncType
+	{name: &quot;map&quot;, format: &quot;package main; var x «map[int]»int&quot;},
+	{name: &quot;slicelit&quot;, format: &quot;package main; var x = []any{«[]any{«»}»}&quot;, parseMultiplier: 3},      // Parser nodes: UnaryExpr, CompositeLit
+	{name: &quot;arraylit&quot;, format: &quot;package main; var x = «[1]any{«nil»}»&quot;, parseMultiplier: 3},         // Parser nodes: UnaryExpr, CompositeLit
+	{name: &quot;structlit&quot;, format: &quot;package main; var x = «struct{x any}{«nil»}»&quot;, parseMultiplier: 3}, // Parser nodes: UnaryExpr, CompositeLit
+	{name: &quot;maplit&quot;, format: &quot;package main; var x = «map[int]any{1:«nil»}»&quot;, parseMultiplier: 3},    // Parser nodes: CompositeLit, KeyValueExpr
+	{name: &quot;element&quot;, format: &quot;package main; var x = struct{x any}{x: «{«»}»}&quot;},
+	{name: &quot;dot&quot;, format: &quot;package main; var x = «x.»x&quot;},
+	{name: &quot;index&quot;, format: &quot;package main; var x = x«[1]»&quot;},
+	{name: &quot;slice&quot;, format: &quot;package main; var x = x«[1:2]»&quot;},
+	{name: &quot;slice3&quot;, format: &quot;package main; var x = x«[1:2:3]»&quot;},
+	{name: &quot;dottype&quot;, format: &quot;package main; var x = x«.(any)»&quot;},
+	{name: &quot;callseq&quot;, format: &quot;package main; var x = x«()»&quot;},
+	{name: &quot;methseq&quot;, format: &quot;package main; var x = x«.m()»&quot;, parseMultiplier: 2}, // Parser nodes: SelectorExpr, CallExpr
+	{name: &quot;binary&quot;, format: &quot;package main; var x = «1+»1&quot;},
+	{name: &quot;binaryparen&quot;, format: &quot;package main; var x = «1+(«1»)»&quot;, parseMultiplier: 2}, // Parser nodes: BinaryExpr, ParenExpr
+	{name: &quot;unary&quot;, format: &quot;package main; var x = «^»1&quot;},
+	{name: &quot;addr&quot;, format: &quot;package main; var x = «&amp; »x&quot;},
+	{name: &quot;star&quot;, format: &quot;package main; var x = «*»x&quot;},
+	{name: &quot;recv&quot;, format: &quot;package main; var x = «&lt;-»x&quot;},
+	{name: &quot;call&quot;, format: &quot;package main; var x = «f(«1»)»&quot;, parseMultiplier: 2},    // Parser nodes: Ident, CallExpr
+	{name: &quot;conv&quot;, format: &quot;package main; var x = «(*T)(«1»)»&quot;, parseMultiplier: 2}, // Parser nodes: ParenExpr, CallExpr
+	{name: &quot;label&quot;, format: &quot;package main; func main() { «Label:» }&quot;},
+	{name: &quot;if&quot;, format: &quot;package main; func main() { «if true { «» }»}&quot;, parseMultiplier: 2, scope: true, scopeMultiplier: 2}, // Parser nodes: IfStmt, BlockStmt. Scopes: IfStmt, BlockStmt
+	{name: &quot;ifelse&quot;, format: &quot;package main; func main() { «if true {} else » {} }&quot;, scope: true},
+	{name: &quot;switch&quot;, format: &quot;package main; func main() { «switch { default: «» }»}&quot;, scope: true, scopeMultiplier: 2},               // Scopes: TypeSwitchStmt, CaseClause
+	{name: &quot;typeswitch&quot;, format: &quot;package main; func main() { «switch x.(type) { default: «» }» }&quot;, scope: true, scopeMultiplier: 2}, // Scopes: TypeSwitchStmt, CaseClause
+	{name: &quot;for0&quot;, format: &quot;package main; func main() { «for { «» }» }&quot;, scope: true, scopeMultiplier: 2},                            // Scopes: ForStmt, BlockStmt
+	{name: &quot;for1&quot;, format: &quot;package main; func main() { «for x { «» }» }&quot;, scope: true, scopeMultiplier: 2},                          // Scopes: ForStmt, BlockStmt
+	{name: &quot;for3&quot;, format: &quot;package main; func main() { «for f(); g(); h() { «» }» }&quot;, scope: true, scopeMultiplier: 2},              // Scopes: ForStmt, BlockStmt
+	{name: &quot;forrange0&quot;, format: &quot;package main; func main() { «for range x { «» }» }&quot;, scope: true, scopeMultiplier: 2},               // Scopes: RangeStmt, BlockStmt
+	{name: &quot;forrange1&quot;, format: &quot;package main; func main() { «for x = range z { «» }» }&quot;, scope: true, scopeMultiplier: 2},           // Scopes: RangeStmt, BlockStmt
+	{name: &quot;forrange2&quot;, format: &quot;package main; func main() { «for x, y = range z { «» }» }&quot;, scope: true, scopeMultiplier: 2},        // Scopes: RangeStmt, BlockStmt
+	{name: &quot;go&quot;, format: &quot;package main; func main() { «go func() { «» }()» }&quot;, parseMultiplier: 2, scope: true},                      // Parser nodes: GoStmt, FuncLit
+	{name: &quot;defer&quot;, format: &quot;package main; func main() { «defer func() { «» }()» }&quot;, parseMultiplier: 2, scope: true},                // Parser nodes: DeferStmt, FuncLit
+	{name: &quot;select&quot;, format: &quot;package main; func main() { «select { default: «» }» }&quot;, scope: true},
+	{name: &quot;block&quot;, format: &quot;package main; func main() { «{«»}» }&quot;, scope: true},
+}
+
+// split splits pre«mid»post into pre, mid, post.
+// If the string does not have that form, split returns x, &quot;&quot;, &quot;&quot;.
+func split(x string) (pre, mid, post string) {
+	start, end := strings.Index(x, &quot;«&quot;), strings.LastIndex(x, &quot;»&quot;)
+	if start &lt; 0 || end &lt; 0 {
+		return x, &quot;&quot;, &quot;&quot;
+	}
+	return x[:start], x[start+len(&quot;«&quot;) : end], x[end+len(&quot;»&quot;):]
+}
+
+func TestParseDepthLimit(t *testing.T) {
+	if testing.Short() {
+		t.Skip(&quot;test requires significant memory&quot;)
+	}
+	for _, tt := range parseDepthTests {
+		for _, size := range []string{&quot;small&quot;, &quot;big&quot;} {
+			t.Run(tt.name+&quot;/&quot;+size, func(t *testing.T) {
+				n := maxNestLev + 1
+				if tt.parseMultiplier &gt; 0 {
+					n /= tt.parseMultiplier
+				}
+				if size == &quot;small&quot; {
+					// Decrease the number of statements by 10, in order to check
+					// that we do not fail when under the limit. 10 is used to
+					// provide some wiggle room for cases where the surrounding
+					// scaffolding syntax adds some noise to the depth that changes
+					// on a per testcase basis.
+					n -= 10
+				}
+
+				pre, mid, post := split(tt.format)
+				if strings.Contains(mid, &quot;«&quot;) {
+					left, base, right := split(mid)
+					mid = strings.Repeat(left, n) + base + strings.Repeat(right, n)
+				} else {
+					mid = strings.Repeat(mid, n)
+				}
+				input := pre + mid + post
+
+				fset := token.NewFileSet()
+				_, err := ParseFile(fset, &quot;&quot;, input, ParseComments|SkipObjectResolution)
+				if size == &quot;small&quot; {
+					if err != nil {
+						t.Errorf(&quot;ParseFile(...): %v (want success)&quot;, err)
+					}
+				} else {
+					expected := &quot;exceeded max nesting depth&quot;
+					if err == nil || !strings.HasSuffix(err.Error(), expected) {
+						t.Errorf(&quot;ParseFile(...) = _, %v, want %q&quot;, err, expected)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestScopeDepthLimit(t *testing.T) {
+	for _, tt := range parseDepthTests {
+		if !tt.scope {
+			continue
+		}
+		for _, size := range []string{&quot;small&quot;, &quot;big&quot;} {
+			t.Run(tt.name+&quot;/&quot;+size, func(t *testing.T) {
+				n := maxScopeDepth + 1
+				if tt.scopeMultiplier &gt; 0 {
+					n /= tt.scopeMultiplier
+				}
+				if size == &quot;small&quot; {
+					// Decrease the number of statements by 10, in order to check
+					// that we do not fail when under the limit. 10 is used to
+					// provide some wiggle room for cases where the surrounding
+					// scaffolding syntax adds some noise to the depth that changes
+					// on a per testcase basis.
+					n -= 10
+				}
+
+				pre, mid, post := split(tt.format)
+				if strings.Contains(mid, &quot;«&quot;) {
+					left, base, right := split(mid)
+					mid = strings.Repeat(left, n) + base + strings.Repeat(right, n)
+				} else {
+					mid = strings.Repeat(mid, n)
+				}
+				input := pre + mid + post
+
+				fset := token.NewFileSet()
+				_, err := ParseFile(fset, &quot;&quot;, input, DeclarationErrors)
+				if size == &quot;small&quot; {
+					if err != nil {
+						t.Errorf(&quot;ParseFile(...): %v (want success)&quot;, err)
+					}
+				} else {
+					expected := &quot;exceeded max scope depth during object resolution&quot;
+					if err == nil || !strings.HasSuffix(err.Error(), expected) {
+						t.Errorf(&quot;ParseFile(...) = _, %v, want %q&quot;, err, expected)
+					}
+				}
+			})
+		}
+	}
+}
+
+// proposal go.dev/issue/50429
+func TestRangePos(t *testing.T) {
+	testcases := []string{
+		&quot;package p; func _() { for range x {} }&quot;,
+		&quot;package p; func _() { for i = range x {} }&quot;,
+		&quot;package p; func _() { for i := range x {} }&quot;,
+		&quot;package p; func _() { for k, v = range x {} }&quot;,
+		&quot;package p; func _() { for k, v := range x {} }&quot;,
+	}
+
+	for _, src := range testcases {
+		fset := token.NewFileSet()
+		f, err := ParseFile(fset, src, src, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		ast.Inspect(f, func(x ast.Node) bool {
+			switch s := x.(type) {
+			case *ast.RangeStmt:
+				pos := fset.Position(s.Range)
+				if pos.Offset != strings.Index(src, &quot;range&quot;) {
+					t.Errorf(&quot;%s: got offset %v, want %v&quot;, src, pos.Offset, strings.Index(src, &quot;range&quot;))
+				}
+			}
+			return true
+		})
+	}
+}
+
+// TestIssue59180 tests that line number overflow doesn&#x27;t cause an infinite loop.
+func TestIssue59180(t *testing.T) {
+	testcases := []string{
+		&quot;package p\n//line :9223372036854775806\n\n//&quot;,
+		&quot;package p\n//line :1:9223372036854775806\n\n//&quot;,
+		&quot;package p\n//line file:9223372036854775806\n\n//&quot;,
+	}
+
+	for _, src := range testcases {
+		_, err := ParseFile(token.NewFileSet(), &quot;&quot;, src, ParseComments)
+		if err == nil {
+			t.Errorf(&quot;ParseFile(%s) succeeded unexpectedly&quot;, src)
+		}
+	}
+}
+
+func TestGoVersion(t *testing.T) {
+	fset := token.NewFileSet()
+	pkgs, err := ParseDir(fset, &quot;./testdata/goversion&quot;, nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, p := range pkgs {
+		want := strings.ReplaceAll(p.Name, &quot;_&quot;, &quot;.&quot;)
+		if want == &quot;none&quot; {
+			want = &quot;&quot;
+		}
+		for _, f := range p.Files {
+			if f.GoVersion != want {
+				t.Errorf(&quot;%s: GoVersion = %q, want %q&quot;, fset.Position(f.Pos()), f.GoVersion, want)
+			}
+		}
+	}
+}
+
+func TestIssue57490(t *testing.T) {
+	src := `package p; func f() { var x struct` // program not correctly terminated
+	fset := token.NewFileSet()
+	file, err := ParseFile(fset, &quot;&quot;, src, 0)
+	if err == nil {
+		t.Fatalf(&quot;syntax error expected, but no error reported&quot;)
+	}
+
+	// Because of the syntax error, the end position of the function declaration
+	// is past the end of the file&#x27;s position range.
+	funcEnd := file.Decls[0].End()
+
+	// Offset(funcEnd) must not panic (to test panic, set debug=true in token package)
+	// (panic: offset 35 out of bounds [0, 34] (position 36 out of bounds [1, 35]))
+	tokFile := fset.File(file.Pos())
+	offset := tokFile.Offset(funcEnd)
+	if offset != tokFile.Size() {
+		t.Fatalf(&quot;offset = %d, want %d&quot;, offset, tokFile.Size())
+	}
+}
+
+func TestParseTypeParamsAsParenExpr(t *testing.T) {
+	const src = &quot;package p; type X[A (B),] struct{}&quot;
+
+	fset := token.NewFileSet()
+	f, err := ParseFile(fset, &quot;test.go&quot;, src, ParseComments|SkipObjectResolution)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	typeParam := f.Decls[0].(*ast.GenDecl).Specs[0].(*ast.TypeSpec).TypeParams.List[0].Type
+	_, ok := typeParam.(*ast.ParenExpr)
+	if !ok {
+		t.Fatalf(&quot;typeParam is a %T; want: *ast.ParenExpr&quot;, typeParam)
+	}
+}
+
+// TestEmptyFileHasValidStartEnd is a regression test for #70162.
+func TestEmptyFileHasValidStartEnd(t *testing.T) {
+	for _, test := range []struct {
+		src  string
+		want string // &quot;Pos() FileStart FileEnd&quot;
+	}{
+		{src: &quot;&quot;, want: &quot;0 1 1&quot;},
+		{src: &quot;package &quot;, want: &quot;0 1 9&quot;},
+		{src: &quot;package p&quot;, want: &quot;1 1 10&quot;},
+		{src: &quot;type T int&quot;, want: &quot;0 1 11&quot;},
+	} {
+		fset := token.NewFileSet()
+		f, _ := ParseFile(fset, &quot;a.go&quot;, test.src, 0)
+		got := fmt.Sprintf(&quot;%d %d %d&quot;, f.Pos(), f.FileStart, f.FileEnd)
+		if got != test.want {
+			t.Fatalf(&quot;src = %q: got %s, want %s&quot;, test.src, got, test.want)
+		}
+	}
+}
+
+func TestCommentGroupWithLineDirective(t *testing.T) {
+	const src = `package main
+func test() {
+//line a:15:1
+	//
+}
+`
+	fset := token.NewFileSet()
+	f, err := ParseFile(fset, &quot;test.go&quot;, src, ParseComments|SkipObjectResolution)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	wantCommentGroups := []*ast.CommentGroup{
+		{
+			List: []*ast.Comment{
+				{
+					Slash: token.Pos(28),
+					Text:  &quot;//line a:15:1&quot;,
+				},
+				{
+					Slash: token.Pos(43),
+					Text:  &quot;//&quot;,
+				},
+			},
+		},
+	}
+
+	if !reflect.DeepEqual(f.Comments, wantCommentGroups) {
+		var got, want strings.Builder
+		ast.Fprint(&amp;got, fset, f.Comments, nil)
+		ast.Fprint(&amp;want, fset, wantCommentGroups, nil)
+		t.Fatalf(&quot;unexpected f.Comments got:\n%v\nwant:\n%v&quot;, got.String(), want.String())
+	}
+}
+
+// TestBothLineAndLeadComment makes sure that we populate the
+// p.lineComment field even though there is a comment after the
+// line comment.
+func TestBothLineAndLeadComment(t *testing.T) {
+	const src = `package test
+
+var _ int; /* line comment */
+// Doc comment
+func _() {}
+
+var _ int; /* line comment */
+// Some comment
+
+func _() {}
+`
+
+	fset := token.NewFileSet()
+	f, _ := ParseFile(fset, &quot;&quot;, src, ParseComments|SkipObjectResolution)
+
+	lineComment := f.Decls[0].(*ast.GenDecl).Specs[0].(*ast.ValueSpec).Comment
+	docComment := f.Decls[1].(*ast.FuncDecl).Doc
+
+	if lineComment == nil {
+		t.Fatal(&quot;missing line comment&quot;)
+	}
+	if docComment == nil {
+		t.Fatal(&quot;missing doc comment&quot;)
+	}
+
+	if lineComment.List[0].Text != &quot;/* line comment */&quot; {
+		t.Errorf(`unexpected line comment got = %q; want &quot;/* line comment */&quot;`, lineComment.List[0].Text)
+	}
+	if docComment.List[0].Text != &quot;// Doc comment&quot; {
+		t.Errorf(`unexpected line comment got = %q; want &quot;// Doc comment&quot;`, docComment.List[0].Text)
+	}
+
+	lineComment2 := f.Decls[2].(*ast.GenDecl).Specs[0].(*ast.ValueSpec).Comment
+	if lineComment2 == nil {
+		t.Fatal(&quot;missing line comment&quot;)
+	}
+	if lineComment.List[0].Text != &quot;/* line comment */&quot; {
+		t.Errorf(`unexpected line comment got = %q; want &quot;/* line comment */&quot;`, lineComment.List[0].Text)
+	}
+
+	docComment2 := f.Decls[3].(*ast.FuncDecl).Doc
+	if docComment2 != nil {
+		t.Errorf(&quot;unexpected doc comment %v&quot;, docComment2)
+	}
+}
+
+// Tests of BasicLit.End() method, which in go1.26 started precisely
+// recording the Value token&#x27;s end position instead of heuristically
+// computing it, which is inaccurate for strings containing &quot;\r&quot;.
+func TestBasicLit_End(t *testing.T) {
+	// lit is a raw string literal containing [a b c \r \n],
+	// denoting &quot;abc\n&quot;, because the scanner normalizes \r\n to \n.
+	const stringlit = &quot;`abc\r\n`&quot;
+
+	// The semicolons exercise the case in which the next token
+	// (a SEMICOLON implied by a \n) isn&#x27;t immediate but follows
+	// some horizontal space.
+	const src = `package p
+
+import ` + stringlit + ` ;
+
+type _ struct{ x int ` + stringlit + ` }
+
+const _ = ` + stringlit + ` ;
+`
+
+	fset := token.NewFileSet()
+	f, _ := ParseFile(fset, &quot;&quot;, src, ParseComments|SkipObjectResolution)
+	tokFile := fset.File(f.Pos())
+
+	count := 0
+	ast.Inspect(f, func(n ast.Node) bool {
+		if lit, ok := n.(*ast.BasicLit); ok {
+			count++
+			var (
+				start = tokFile.Offset(lit.Pos())
+				end   = tokFile.Offset(lit.End())
+			)
+
+			// Check BasicLit.Value.
+			if want := &quot;`abc\n`&quot;; lit.Value != want {
+				t.Errorf(&quot;%s: BasicLit.Value = %q, want %q&quot;, fset.Position(lit.Pos()), lit.Value, want)
+			}
+
+			// Check source extent.
+			if got := src[start:end]; got != stringlit {
+				t.Errorf(&quot;%s: src[BasicLit.Pos:End] = %q, want %q&quot;, fset.Position(lit.Pos()), got, stringlit)
+			}
+		}
+		return true
+	})
+	if count != 3 {
+		t.Errorf(&quot;found %d BasicLit, want 3&quot;, count)
+	}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

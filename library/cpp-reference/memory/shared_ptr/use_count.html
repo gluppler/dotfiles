@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::shared_ptr&lt;T&gt;::use_count</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::shared_ptr&lt;T&gt;::</span>use_count</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> use_count<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the number of different <code>shared_ptr</code> instances (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> included) managing the current object. If there is no managed object, <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> is returned.
+</p><p>In multithreaded environment, use_count atomically retrieves the number of instances (typical implementations use a <a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">memory_order_relaxed</a> load).
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The number of <span class="t-lc"><a href="../shared_ptr.html" title="cpp/memory/shared ptr">std::shared_ptr</a></span> instances managing the current object or <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> if there is no managed object.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Common use cases include
+</p>
+<ul><li> comparison with <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span>. If <code>use_count</code> returns zero, the shared pointer is <i>empty</i> and manages no objects (whether or not its stored pointer is <a href="../../language/nullptr.html" title="cpp/language/nullptr"><tt>nullptr</tt></a>).
+</li><li> comparison with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">1</span></span></span>. If <code>use_count</code> returns 1, there are no other owners. <span class="t-rev-inl t-until-cxx20"><span>The <span class="t-rev-inl t-since-cxx17"><span>deprecated</span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span> member function <span class="t-lc"><a href="unique.html" title="cpp/memory/shared ptr/unique">unique()</a></span> is provided for this use case.</span><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span>
+</li></ul>
+<p>In multithreaded environment
+</p><p>The value returned by <code>use_count</code> should be considered approximate, as the number of shared owners might change in other threads between the atomic retrieval and meaningful use of the value. When <code>use_count</code> returns 1, it does not imply that the object is safe to modify because accesses to the managed object by former shared owners may not have completed, and because new shared owners may be introduced concurrently, such as by <span class="t-lc"><a href="../weak_ptr/lock.html" title="cpp/memory/weak ptr/lock">std::weak_ptr::lock</a></span>. Only when <code>use_count</code> returns 0 is the count accurate.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw4">void</span> fun<span class="br0">(</span><a href="../shared_ptr.html"><span class="kw738">std::<span class="me2">shared_ptr</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> sp<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"in fun(): sp.use_count() == "</span> <span class="sy1">&lt;&lt;</span> sp.<span class="me1">use_count</span><span class="br0">(</span><span class="br0">)</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">" (object @ "</span> <span class="sy1">&lt;&lt;</span> sp <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> sp1 <span class="sy1">=</span> <a href="make_shared.html"><span class="kw740">std::<span class="me2">make_shared</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"in main(): sp1.use_count() == "</span> <span class="sy1">&lt;&lt;</span> sp1.<span class="me1">use_count</span><span class="br0">(</span><span class="br0">)</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">" (object @ "</span> <span class="sy1">&lt;&lt;</span> sp1 <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span>
+
+    fun<span class="br0">(</span>sp1<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">in main(): sp1.use_count() == 1 (object @ 0x20eec30)
+in fun(): sp.use_count() == 2 (object @ 0x20eec30)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unique.html" title="cpp/memory/shared ptr/unique"> <span class="t-lines"><span>unique</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-until-cxx20">(until C++20)</span></span></span></div></div>
+</td>
+<td>  checks whether the managed object is managed only by the current <code>shared_ptr</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/shared_ptr/use_count&amp;oldid=174896</code></footer>
+</main>
+</body>
+</html>

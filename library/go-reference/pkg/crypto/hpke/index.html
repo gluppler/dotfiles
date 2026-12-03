@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/hpke</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/hpke</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="hpke_test.html">hpke_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Open">Open</a></li><li><a href="#Seal">Seal</a></li><li><a href="#AEAD">AEAD</a></li><li><a href="#AES128GCM">AES128GCM</a></li><li><a href="#AES256GCM">AES256GCM</a></li><li><a href="#ChaCha20Poly1305">ChaCha20Poly1305</a></li><li><a href="#ExportOnly">ExportOnly</a></li><li><a href="#NewAEAD">NewAEAD</a></li><li><a href="#KDF">KDF</a></li><li><a href="#HKDFSHA256">HKDFSHA256</a></li><li><a href="#HKDFSHA384">HKDFSHA384</a></li><li><a href="#HKDFSHA512">HKDFSHA512</a></li><li><a href="#NewKDF">NewKDF</a></li><li><a href="#SHAKE128">SHAKE128</a></li><li><a href="#SHAKE256">SHAKE256</a></li><li><a href="#KEM">KEM</a></li><li><a href="#DHKEM">DHKEM</a></li><li><a href="#MLKEM1024">MLKEM1024</a></li><li><a href="#MLKEM1024P384">MLKEM1024P384</a></li><li><a href="#MLKEM768">MLKEM768</a></li><li><a href="#MLKEM768P256">MLKEM768P256</a></li><li><a href="#MLKEM768X25519">MLKEM768X25519</a></li><li><a href="#NewKEM">NewKEM</a></li><li><a href="#PrivateKey">PrivateKey</a></li><li><a href="#NewDHKEMPrivateKey">NewDHKEMPrivateKey</a></li><li><a href="#NewHybridPrivateKey">NewHybridPrivateKey</a></li><li><a href="#NewMLKEMPrivateKey">NewMLKEMPrivateKey</a></li><li><a href="#PublicKey">PublicKey</a></li><li><a href="#NewDHKEMPublicKey">NewDHKEMPublicKey</a></li><li><a href="#NewHybridPublicKey">NewHybridPublicKey</a></li><li><a href="#NewMLKEMPublicKey">NewMLKEMPublicKey</a></li><li><a href="#Recipient">Recipient</a></li><li><a href="#NewRecipient">NewRecipient</a></li><li><a href="#Recipient.Export">Recipient.Export</a></li><li><a href="#Recipient.Open">Recipient.Open</a></li><li><a href="#Sender">Sender</a></li><li><a href="#NewSender">NewSender</a></li><li><a href="#Sender.Export">Sender.Export</a></li><li><a href="#Sender.Seal">Sender.Seal</a></li></ul></details><pre>package hpke // import &quot;crypto/hpke&quot;
+
+Package hpke implements Hybrid Public Key Encryption (HPKE) as defined in RFC
+9180.
+
+[RFC 9180]: https://www.rfc-editor.org/rfc/rfc9180.html
+
+FUNCTIONS
+
+<span id="Open">func Open(k PrivateKey, kdf KDF, aead AEAD, info, ciphertext []byte) ([]byte, error)</span>
+    Open instantiates a single-use HPKE receiving HPKE context like
+    NewRecipient, and then decrypts the provided ciphertext like Recipient.Open
+    (with no aad). ciphertext must be the concatenation of the encapsulated key
+    and the actual ciphertext.
+
+<span id="Seal">func Seal(pk PublicKey, kdf KDF, aead AEAD, info, plaintext []byte) ([]byte, error)</span>
+    Seal instantiates a single-use HPKE sending HPKE context like NewSender,
+    and then encrypts the provided plaintext like Sender.Seal (with no aad).
+    Seal returns the concatenation of the encapsulated key and the ciphertext.
+
+
+TYPES
+
+<span id="AEAD">type AEAD interface {</span>
+	ID() uint16
+
+	// Has unexported methods.
+}
+    The AEAD is one of the three components of an HPKE ciphersuite, implementing
+    symmetric encryption.
+
+<span id="AES128GCM">func AES128GCM() AEAD</span>
+    AES128GCM returns an AES-128-GCM AEAD implementation.
+
+<span id="AES256GCM">func AES256GCM() AEAD</span>
+    AES256GCM returns an AES-256-GCM AEAD implementation.
+
+<span id="ChaCha20Poly1305">func ChaCha20Poly1305() AEAD</span>
+    ChaCha20Poly1305 returns a ChaCha20Poly1305 AEAD implementation.
+
+<span id="ExportOnly">func ExportOnly() AEAD</span>
+    ExportOnly returns a placeholder AEAD implementation that cannot encrypt or
+    decrypt, but only export secrets with Sender.Export or Recipient.Export.
+
+    When this is used, Sender.Seal and Recipient.Open return errors.
+
+<span id="NewAEAD">func NewAEAD(id uint16) (AEAD, error)</span>
+    NewAEAD returns the AEAD implementation for the given AEAD ID.
+
+    Applications are encouraged to use specific implementations like AES128GCM
+    or ChaCha20Poly1305 instead, unless runtime agility is required.
+
+<span id="KDF">type KDF interface {</span>
+	ID() uint16
+
+	// Has unexported methods.
+}
+    The KDF is one of the three components of an HPKE ciphersuite, implementing
+    key derivation.
+
+<span id="HKDFSHA256">func HKDFSHA256() KDF</span>
+    HKDFSHA256 returns an HKDF-SHA256 KDF implementation.
+
+<span id="HKDFSHA384">func HKDFSHA384() KDF</span>
+    HKDFSHA384 returns an HKDF-SHA384 KDF implementation.
+
+<span id="HKDFSHA512">func HKDFSHA512() KDF</span>
+    HKDFSHA512 returns an HKDF-SHA512 KDF implementation.
+
+<span id="NewKDF">func NewKDF(id uint16) (KDF, error)</span>
+    NewKDF returns the KDF implementation for the given KDF ID.
+
+    Applications are encouraged to use specific implementations like HKDFSHA256
+    instead, unless runtime agility is required.
+
+<span id="SHAKE128">func SHAKE128() KDF</span>
+    SHAKE128 returns a SHAKE128 KDF implementation.
+
+<span id="SHAKE256">func SHAKE256() KDF</span>
+    SHAKE256 returns a SHAKE256 KDF implementation.
+
+<span id="KEM">type KEM interface {</span>
+	// ID returns the HPKE KEM identifier.
+	ID() uint16
+
+	// GenerateKey generates a new key pair.
+	GenerateKey() (PrivateKey, error)
+
+	// NewPublicKey deserializes a public key from bytes.
+	//
+	// It implements DeserializePublicKey, as defined in RFC 9180.
+	NewPublicKey([]byte) (PublicKey, error)
+
+	// NewPrivateKey deserializes a private key from bytes.
+	//
+	// It implements DeserializePrivateKey, as defined in RFC 9180.
+	NewPrivateKey([]byte) (PrivateKey, error)
+
+	// DeriveKeyPair derives a key pair from the given input keying material.
+	//
+	// It implements DeriveKeyPair, as defined in RFC 9180.
+	DeriveKeyPair(ikm []byte) (PrivateKey, error)
+
+	// Has unexported methods.
+}
+    A KEM is a Key Encapsulation Mechanism, one of the three components of an
+    HPKE ciphersuite.
+
+<span id="DHKEM">func DHKEM(curve ecdh.Curve) KEM</span>
+    DHKEM returns a KEM implementing one of
+
+      - DHKEM(P-256, HKDF-SHA256)
+      - DHKEM(P-384, HKDF-SHA384)
+      - DHKEM(P-521, HKDF-SHA512)
+      - DHKEM(X25519, HKDF-SHA256)
+
+    depending on curve.
+
+<span id="MLKEM1024">func MLKEM1024() KEM</span>
+    MLKEM1024 returns a KEM implementing ML-KEM-1024 from draft-ietf-hpke-pq.
+
+<span id="MLKEM1024P384">func MLKEM1024P384() KEM</span>
+    MLKEM1024P384 returns a KEM implementing MLKEM1024-P384 from
+    draft-ietf-hpke-pq.
+
+<span id="MLKEM768">func MLKEM768() KEM</span>
+    MLKEM768 returns a KEM implementing ML-KEM-768 from draft-ietf-hpke-pq.
+
+<span id="MLKEM768P256">func MLKEM768P256() KEM</span>
+    MLKEM768P256 returns a KEM implementing MLKEM768-P256 from
+    draft-ietf-hpke-pq.
+
+<span id="MLKEM768X25519">func MLKEM768X25519() KEM</span>
+    MLKEM768X25519 returns a KEM implementing MLKEM768-X25519 (a.k.a. X-Wing)
+    from draft-ietf-hpke-pq.
+
+<span id="NewKEM">func NewKEM(id uint16) (KEM, error)</span>
+    NewKEM returns the KEM implementation for the given KEM ID.
+
+    Applications are encouraged to use specific implementations like DHKEM or
+    MLKEM768X25519 instead, unless runtime agility is required.
+
+<span id="PrivateKey">type PrivateKey interface {</span>
+	// KEM returns the instantiated KEM.
+	KEM() KEM
+
+	// Bytes returns the private key as the output of SerializePrivateKey, as
+	// defined in RFC 9180.
+	//
+	// Note that for X25519 this might not match the input to NewPrivateKey.
+	// This is a requirement of RFC 9180, Section 7.1.2.
+	Bytes() ([]byte, error)
+
+	// PublicKey returns the corresponding PublicKey.
+	PublicKey() PublicKey
+
+	// Has unexported methods.
+}
+    A PrivateKey is an instantiation of a KEM (one of the three components of an
+    HPKE ciphersuite) with a decapsulation key (i.e. the secret key).
+
+    A PrivateKey is usually obtained from a method of the corresponding KEM,
+    such as KEM.GenerateKey or KEM.NewPrivateKey.
+
+<span id="NewDHKEMPrivateKey">func NewDHKEMPrivateKey(priv ecdh.KeyExchanger) (PrivateKey, error)</span>
+    NewDHKEMPrivateKey returns a PrivateKey implementing
+
+      - DHKEM(P-256, HKDF-SHA256)
+      - DHKEM(P-384, HKDF-SHA384)
+      - DHKEM(P-521, HKDF-SHA512)
+      - DHKEM(X25519, HKDF-SHA256)
+
+    depending on the underlying curve of priv (ecdh.X25519, ecdh.P256,
+    ecdh.P384, or ecdh.P521).
+
+    This function is meant for applications that already have an instantiated
+    crypto/ecdh private key, or another implementation of a ecdh.KeyExchanger
+    (e.g. a hardware key). Otherwise, applications should use the
+    KEM.NewPrivateKey method of DHKEM.
+
+<span id="NewHybridPrivateKey">func NewHybridPrivateKey(pq crypto.Decapsulator, t ecdh.KeyExchanger) (PrivateKey, error)</span>
+    NewHybridPrivateKey returns a PrivateKey implementing
+
+      - MLKEM768-X25519 (a.k.a. X-Wing)
+      - MLKEM768-P256
+      - MLKEM1024-P384
+
+    from draft-ietf-hpke-pq, depending on the underlying curve of t
+    (ecdh.X25519, ecdh.P256, or ecdh.P384) and the type of pq.Encapsulator()
+    (either *mlkem.EncapsulationKey768 or *mlkem.EncapsulationKey1024).
+
+    This function is meant for applications that already have instantiated
+    crypto/ecdh and crypto/mlkem private keys, or another implementation of a
+    ecdh.KeyExchanger and crypto.Decapsulator (e.g. a hardware key). Otherwise,
+    applications should use the KEM.NewPrivateKey method of e.g. MLKEM768X25519.
+
+<span id="NewMLKEMPrivateKey">func NewMLKEMPrivateKey(priv crypto.Decapsulator) (PrivateKey, error)</span>
+    NewMLKEMPrivateKey returns a KEMPrivateKey implementing
+
+      - ML-KEM-768
+      - ML-KEM-1024
+
+    from draft-ietf-hpke-pq, depending on the type of priv.Encapsulator()
+    (either *mlkem.EncapsulationKey768 or *mlkem.EncapsulationKey1024).
+
+    This function is meant for applications that already have an instantiated
+    crypto/mlkem private key. Otherwise, applications should use the
+    KEM.NewPrivateKey method of e.g. MLKEM768.
+
+<span id="PublicKey">type PublicKey interface {</span>
+	// KEM returns the instantiated KEM.
+	KEM() KEM
+
+	// Bytes returns the public key as the output of SerializePublicKey.
+	Bytes() []byte
+
+	// Has unexported methods.
+}
+    A PublicKey is an instantiation of a KEM (one of the three components of an
+    HPKE ciphersuite) with an encapsulation key (i.e. the public key).
+
+    A PublicKey is usually obtained from a method of the corresponding KEM or
+    PrivateKey, such as KEM.NewPublicKey or PrivateKey.PublicKey.
+
+<span id="NewDHKEMPublicKey">func NewDHKEMPublicKey(pub *ecdh.PublicKey) (PublicKey, error)</span>
+    NewDHKEMPublicKey returns a PublicKey implementing
+
+      - DHKEM(P-256, HKDF-SHA256)
+      - DHKEM(P-384, HKDF-SHA384)
+      - DHKEM(P-521, HKDF-SHA512)
+      - DHKEM(X25519, HKDF-SHA256)
+
+    depending on the underlying curve of pub (ecdh.X25519, ecdh.P256, ecdh.P384,
+    or ecdh.P521).
+
+    This function is meant for applications that already have an instantiated
+    crypto/ecdh public key. Otherwise, applications should use the
+    KEM.NewPublicKey method of DHKEM.
+
+<span id="NewHybridPublicKey">func NewHybridPublicKey(pq crypto.Encapsulator, t *ecdh.PublicKey) (PublicKey, error)</span>
+    NewHybridPublicKey returns a PublicKey implementing one of
+
+      - MLKEM768-X25519 (a.k.a. X-Wing)
+      - MLKEM768-P256
+      - MLKEM1024-P384
+
+    from draft-ietf-hpke-pq, depending on the underlying curve of t
+    (ecdh.X25519, ecdh.P256, or ecdh.P384) and the type of pq (either
+    *mlkem.EncapsulationKey768 or *mlkem.EncapsulationKey1024).
+
+    This function is meant for applications that already have instantiated
+    crypto/ecdh and crypto/mlkem public keys. Otherwise, applications should use
+    the KEM.NewPublicKey method of e.g. MLKEM768X25519.
+
+<span id="NewMLKEMPublicKey">func NewMLKEMPublicKey(pub crypto.Encapsulator) (PublicKey, error)</span>
+    NewMLKEMPublicKey returns a KEMPublicKey implementing
+
+      - ML-KEM-768
+      - ML-KEM-1024
+
+    from draft-ietf-hpke-pq, depending on the type of pub
+    (*mlkem.EncapsulationKey768 or *mlkem.EncapsulationKey1024).
+
+    This function is meant for applications that already have an instantiated
+    crypto/mlkem public key. Otherwise, applications should use the
+    KEM.NewPublicKey method of e.g. MLKEM768.
+
+<span id="Recipient">type Recipient struct {</span>
+	// Has unexported fields.
+}
+    Recipient is a receiving HPKE context. It is instantiated with a
+    specific KEM decapsulation key (i.e. the secret key), and it is stateful,
+    incrementing the nonce counter for each successful Recipient.Open call.
+
+<span id="NewRecipient">func NewRecipient(enc []byte, k PrivateKey, kdf KDF, aead AEAD, info []byte) (*Recipient, error)</span>
+    NewRecipient returns a receiving HPKE context for the provided KEM
+    decapsulation key (i.e. the secret key), and using the ciphersuite defined
+    by the combination of KEM, KDF, and AEAD.
+
+    The enc parameter must have been produced by a matching sending HPKE
+    context with the corresponding KEM encapsulation key. The info parameter is
+    additional public information that must match between sender and recipient.
+
+<span id="Recipient.Export">func (r *Recipient) Export(exporterContext string, length int) ([]byte, error)</span>
+    Export produces a secret value derived from the shared key between sender
+    and recipient. length must be at most 65,535.
+
+<span id="Recipient.Open">func (r *Recipient) Open(aad, ciphertext []byte) ([]byte, error)</span>
+    Open decrypts the provided ciphertext, optionally binding to the additional
+    public data aad, or returns an error if decryption fails.
+
+    Open uses incrementing counters for each successful call, and must be called
+    in the same order as Seal on the sending side.
+
+<span id="Sender">type Sender struct {</span>
+	// Has unexported fields.
+}
+    Sender is a sending HPKE context. It is instantiated with a specific KEM
+    encapsulation key (i.e. the public key), and it is stateful, incrementing
+    the nonce counter for each Sender.Seal call.
+
+<span id="NewSender">func NewSender(pk PublicKey, kdf KDF, aead AEAD, info []byte) (enc []byte, s *Sender, err error)</span>
+    NewSender returns a sending HPKE context for the provided KEM encapsulation
+    key (i.e. the public key), and using the ciphersuite defined by the
+    combination of KEM, KDF, and AEAD.
+
+    The info parameter is additional public information that must match between
+    sender and recipient.
+
+    The returned enc ciphertext can be used to instantiate a matching receiving
+    HPKE context with the corresponding KEM decapsulation key.
+
+<span id="Sender.Export">func (s *Sender) Export(exporterContext string, length int) ([]byte, error)</span>
+    Export produces a secret value derived from the shared key between sender
+    and recipient. length must be at most 65,535.
+
+<span id="Sender.Seal">func (s *Sender) Seal(aad, plaintext []byte) ([]byte, error)</span>
+    Seal encrypts the provided plaintext, optionally binding to the additional
+    public data aad.
+
+    Seal uses incrementing counters for each call, and Open on the receiving
+    side must be called in the same order as Seal.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

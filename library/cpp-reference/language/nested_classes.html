@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Nested classes</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Nested classes</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A declaration of a <a href="class.html" title="cpp/language/class">class/struct</a> or <a href="union.html" title="cpp/language/union">union</a> may appear within another class. Such declaration declares a <i>nested class</i>.
+</p>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The name of the nested class exists in the scope of the enclosing class, and name lookup from a member function of a nested class visits the scope of the enclosing class after examining the scope of the nested class. Like any member of its enclosing class, the nested class has access to all names (private, protected, etc) to which the enclosing class has access, but it is otherwise independent and has no special access to the <a href="this.html" title="cpp/language/this"><code>this</code> pointer</a> of the enclosing class. Declarations in a nested class can use any members of the enclosing class, following the <a href="data_members.html#Usage" title="cpp/language/data members">usual usage rules</a> for the non-static members.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> x, y<span class="sy4">;</span> <span class="co1">// globals</span>
+<span class="kw1">class</span> enclose <span class="co1">// enclosing class</span>
+<span class="br0">{</span>
+    <span class="co1">// note: private members</span>
+    <span class="kw4">int</span> x<span class="sy4">;</span>
+    <span class="kw4">static</span> <span class="kw4">int</span> s<span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">struct</span> inner <span class="co1">// nested class</span>
+    <span class="br0">{</span>
+        <span class="kw4">void</span> f<span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span>
+        <span class="br0">{</span>
+            x <span class="sy1">=</span> i<span class="sy4">;</span> <span class="co1">// Error: can't write to non-static enclose::x without instance</span>
+            <span class="kw4">int</span> a <span class="sy1">=</span> sizeof x<span class="sy4">;</span> <span class="co1">// Error until C++11,</span>
+                              <span class="co1">// OK in C++11: operand of sizeof is unevaluated,</span>
+                              <span class="co1">// this use of the non-static enclose::x is allowed.</span>
+            s <span class="sy1">=</span> i<span class="sy4">;</span>   <span class="co1">// OK: can assign to the static enclose::s</span>
+            <span class="sy4">::</span><span class="me2">x</span> <span class="sy1">=</span> i<span class="sy4">;</span> <span class="co1">// OK: can assign to global x</span>
+            y <span class="sy1">=</span> i<span class="sy4">;</span>   <span class="co1">// OK: can assign to global y</span>
+        <span class="br0">}</span>
+
+        <span class="kw4">void</span> g<span class="br0">(</span>enclose<span class="sy2">*</span> p, <span class="kw4">int</span> i<span class="br0">)</span>
+        <span class="br0">{</span>
+            p<span class="sy2">-</span><span class="sy1">&gt;</span>x <span class="sy1">=</span> i<span class="sy4">;</span> <span class="co1">// OK: assign to enclose::x</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p><a href="friend.html" title="cpp/language/friend">Friend</a> functions defined within a nested class have no special access to the members of the enclosing class even if lookup from the body of a member function that is defined within a nested class can find the private members of the enclosing class.
+</p><p>Out-of-class definitions of the members of a nested class appear in the namespace of the enclosing class:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> enclose
+<span class="br0">{</span>
+    <span class="kw1">struct</span> inner
+    <span class="br0">{</span>
+        <span class="kw4">static</span> <span class="kw4">int</span> x<span class="sy4">;</span>
+        <span class="kw4">void</span> f<span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> enclose<span class="sy4">::</span><span class="me2">inner</span><span class="sy4">::</span><span class="me2">x</span> <span class="sy1">=</span> <span class="nu0">1</span><span class="sy4">;</span>       <span class="co1">// definition</span>
+<span class="kw4">void</span> enclose<span class="sy4">::</span><span class="me2">inner</span><span class="sy4">::</span><span class="me2">f</span><span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// definition</span></pre></div></div>
+<p>Nested classes can be forward-declared and later defined, either within the same enclosing class body, or outside of it:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> enclose
+<span class="br0">{</span>
+    <span class="kw1">class</span> nested1<span class="sy4">;</span>    <span class="co1">// forward declaration</span>
+    <span class="kw1">class</span> nested2<span class="sy4">;</span>    <span class="co1">// forward declaration</span>
+    <span class="kw1">class</span> nested1 <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// definition of nested class</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">class</span> enclose<span class="sy4">::</span><span class="me2">nested2</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// definition of nested class</span></pre></div></div>
+<p>Nested class declarations obey <a href="access.html" title="cpp/language/access">member access</a> specifiers, a private member class cannot be named outside the scope of the enclosing class, although objects of that class may be manipulated:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> enclose
+<span class="br0">{</span>
+    <span class="kw1">struct</span> nested <span class="co1">// private member</span>
+    <span class="br0">{</span>
+        <span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw4">static</span> nested f<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> nested<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">//enclose::nested n1 = enclose::f(); // error: 'nested' is private</span>
+
+    enclose<span class="sy4">::</span><span class="me2">f</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">g</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>       <span class="co1">// OK: does not name 'nested'</span>
+    <span class="kw4">auto</span> n2 <span class="sy1">=</span> enclose<span class="sy4">::</span><span class="me2">f</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK: does not name 'nested'</span>
+    n2.<span class="me1">g</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 45</a>
+</td>
+<td>C++98
+</td>
+<td>the members of a nested class cannot<br>access the enclosing class and its friends
+</td>
+<td>they have the same access rights as<br>other members of the enclosing class<br>(also resolves CWG issues #8 and #10)
+</td></tr></table>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 11.4.12 Nested class declarations [class.nest]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 11.4.10 Nested class declarations [class.nest]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++17">
+<ul><li> C++17 standard (ISO/IEC 14882:2017):
+</li></ul>
+<dl><dd><ul><li> 12.2.5 Nested class declarations [class.nest]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++14">
+<ul><li> C++14 standard (ISO/IEC 14882:2014):
+</li></ul>
+<dl><dd><ul><li> 9.7 Nested class declarations [class.nest]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++11">
+<ul><li> C++11 standard (ISO/IEC 14882:2011):
+</li></ul>
+<dl><dd><ul><li> 9.7 Nested class declarations [class.nest]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++98">
+<ul><li> C++98 standard (ISO/IEC 14882:1998):
+</li></ul>
+<dl><dd><ul><li> 9.7 Nested class declarations [class.nest]
+</li></ul>
+</dd></dl>
+</div>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/45.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/nested_types&amp;oldid=151806</code></footer>
+</main>
+</body>
+</html>

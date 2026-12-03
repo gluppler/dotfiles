@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>mime · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>mime · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2015 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package mime_test
+
+import (
+	&quot;bytes&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;mime&quot;
+)
+
+func ExampleWordEncoder_Encode() {
+	fmt.Println(mime.QEncoding.Encode(&quot;utf-8&quot;, &quot;¡Hola, señor!&quot;))
+	fmt.Println(mime.QEncoding.Encode(&quot;utf-8&quot;, &quot;Hello!&quot;))
+	fmt.Println(mime.BEncoding.Encode(&quot;UTF-8&quot;, &quot;¡Hola, señor!&quot;))
+	fmt.Println(mime.QEncoding.Encode(&quot;ISO-8859-1&quot;, &quot;Caf\xE9&quot;))
+	// Output:
+	// =?utf-8?q?=C2=A1Hola,_se=C3=B1or!?=
+	// Hello!
+	// =?UTF-8?b?wqFIb2xhLCBzZcOxb3Ih?=
+	// =?ISO-8859-1?q?Caf=E9?=
+}
+
+func ExampleWordDecoder_Decode() {
+	dec := new(mime.WordDecoder)
+	header, err := dec.Decode(&quot;=?utf-8?q?=C2=A1Hola,_se=C3=B1or!?=&quot;)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(header)
+
+	dec.CharsetReader = func(charset string, input io.Reader) (io.Reader, error) {
+		switch charset {
+		case &quot;x-case&quot;:
+			// Fake character set for example.
+			// Real use would integrate with packages such
+			// as code.google.com/p/go-charset
+			content, err := io.ReadAll(input)
+			if err != nil {
+				return nil, err
+			}
+			return bytes.NewReader(bytes.ToUpper(content)), nil
+		default:
+			return nil, fmt.Errorf(&quot;unhandled charset %q&quot;, charset)
+		}
+	}
+	header, err = dec.Decode(&quot;=?x-case?q?hello!?=&quot;)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(header)
+	// Output:
+	// ¡Hola, señor!
+	// HELLO!
+}
+
+func ExampleWordDecoder_DecodeHeader() {
+	dec := new(mime.WordDecoder)
+	header, err := dec.DecodeHeader(&quot;=?utf-8?q?=C3=89ric?= &lt;eric@example.org&gt;, =?utf-8?q?Ana=C3=AFs?= &lt;anais@example.org&gt;&quot;)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(header)
+
+	header, err = dec.DecodeHeader(&quot;=?utf-8?q?=C2=A1Hola,?= =?utf-8?q?_se=C3=B1or!?=&quot;)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(header)
+
+	dec.CharsetReader = func(charset string, input io.Reader) (io.Reader, error) {
+		switch charset {
+		case &quot;x-case&quot;:
+			// Fake character set for example.
+			// Real use would integrate with packages such
+			// as code.google.com/p/go-charset
+			content, err := io.ReadAll(input)
+			if err != nil {
+				return nil, err
+			}
+			return bytes.NewReader(bytes.ToUpper(content)), nil
+		default:
+			return nil, fmt.Errorf(&quot;unhandled charset %q&quot;, charset)
+		}
+	}
+	header, err = dec.DecodeHeader(&quot;=?x-case?q?hello_?= =?x-case?q?world!?=&quot;)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(header)
+	// Output:
+	// Éric &lt;eric@example.org&gt;, Anaïs &lt;anais@example.org&gt;
+	// ¡Hola, señor!
+	// HELLO WORLD!
+}
+
+func ExampleFormatMediaType() {
+	mediatype := &quot;text/html&quot;
+	params := map[string]string{
+		&quot;charset&quot;: &quot;utf-8&quot;,
+	}
+
+	result := mime.FormatMediaType(mediatype, params)
+
+	fmt.Println(&quot;result:&quot;, result)
+	// Output:
+	// result: text/html; charset=utf-8
+}
+
+func ExampleParseMediaType() {
+	mediatype, params, err := mime.ParseMediaType(&quot;text/html; charset=utf-8&quot;)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println(&quot;type:&quot;, mediatype)
+	fmt.Println(&quot;charset:&quot;, params[&quot;charset&quot;])
+	// Output:
+	// type: text/html
+	// charset: utf-8
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

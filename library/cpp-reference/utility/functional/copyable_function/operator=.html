@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::copyable_function::operator=</title>
+<link rel="stylesheet" href="../../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">C++ reference</a><a href="../../../../index.html">Library</a><a href="../../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::copyable_function::</span>operator=</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp">copyable_function<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> copyable_function<span class="sy3">&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp">copyable_function<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> copyable_function<span class="sy3">&amp;&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp">copyable_function<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <a href="../../../types/nullptr_t.html"><span class="kw109">std::<span class="me2">nullptr_t</span></span></a> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+copyable_function<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Assigns a new target to <code>std::copyable_function</code> or destroys its target.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Assigns a copy of the target of <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> as if by executing <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span><span class="br0">(</span>other<span class="br0">)</span>.<span class="me1">swap</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Moves the target of <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> or destroys the target of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> (if any) if <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> is empty, by <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">auto</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>other<span class="br0">)</span><span class="br0">)</span>.<span class="me1">swap</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span></span></span>. <span class="t-c"><span class="mw-geshi cpp source-cpp">other</span></span> is in a valid state with an unspecified value after move assignment.</div>
+<div class="t-li1"><span class="t-li">3)</span> Destroys the current target if it exists. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> is empty after the call.</div>
+<div class="t-li1"><span class="t-li">4)</span> Sets the target of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> to the callable <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>, or destroys the current target if <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span> is a null function pointer, a null pointer to member function, or an empty <code>std::copyable_function</code>, as if by executing <span class="t-c"><span class="mw-geshi cpp source-cpp">copyable_function<span class="br0">(</span><a href="../../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span><span class="br0">)</span>.<span class="me1">swap</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="sy4">;</span></span></span>. This overload participates in overload resolution only if the constructor of <code>copyable_function</code> from <code>F</code> participates in overload resolution. The program is ill-formed or has undefined behavior if the selected constructor call is ill-formed or has undefined behavior.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> other
+</td>
+<td> -
+</td>
+<td> another <code>std::copyable_function</code> object to copy or move the target of
+</td></tr>
+<tr class="t-par">
+<td> f
+</td>
+<td> -
+</td>
+<td> a callable object to initialize the new target with
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../function/operator=.html" title="cpp/utility/functional/function/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  assigns a new target <br> <span class="t-mark">(public member function of <code>std::function&lt;R(Args...)&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../move_only_function/operator=.html" title="cpp/utility/functional/move only function/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  replaces or destroys the target <br> <span class="t-mark">(public member function of <code>std::move_only_function</code>)</span> </td></tr>
+<table class="t-dsc-begin">
+<tr><td></td></tr>
+</table>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/functional/copyable_function/operator%3D&amp;oldid=178016</code></footer>
+</main>
+</body>
+</html>

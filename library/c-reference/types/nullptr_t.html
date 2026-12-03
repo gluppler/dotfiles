@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>nullptr_t</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>nullptr_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../types.html" title="c/types"><tt>&lt;stddef.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="kw1">typedef</span> typeof<span class="br0">(</span>nullptr<span class="br0">)</span> nullptr_t<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>nullptr_t</code> is the type of the predefined null pointer constant, <a href="../language/nullptr.html" title="c/language/nullptr"><tt>nullptr</tt></a>. It is a distinct type that is not itself a pointer type. It can be <a href="../language/conversion.html" title="c/language/conversion">implicitly converted</a> to any pointer type or <span class="mw-geshi c source-c">bool</span>, and the result is the null pointer value of that type or <span class="t-c"><span class="mw-geshi c source-c"><span class="kw2">false</span></span></span> respectively. No type other than <code>nullptr_t</code> itself can be converted or explicitly cast to <code>nullptr_t</code>.
+</p><p><span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">sizeof</span><span class="br0">(</span>nullptr_t<span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c">alignof<span class="br0">(</span>nullptr_t<span class="br0">)</span></span></span> are equal to <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">sizeof</span><span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c">alignof<span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span></span></span> respectively.
+</p><p><code>nullptr_t</code> has only one valid value, i.e., <span class="t-c"><span class="mw-geshi c source-c">nullptr</span></span>. The object representation of <span class="t-c"><span class="mw-geshi c source-c">nullptr</span></span> is same as that of <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span><span class="nu0">0</span></span></span>. If an <a href="../language/conversion.html#Lvalue_conversion" title="c/language/conversion">lvalue conversion</a> produces a <code>nullptr_t</code> value with a different object representation, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrate that <code>nullptr_t</code> is a distinct type.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stddef.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="co2">#define DETECT_NULL_POINTER_CONSTANT(e) \
+    _Generic(e,                         \
+        void* : puts("void*"),          \
+        nullptr_t : puts("nullptr_t"),  \
+        default : puts("other")         \
+    )</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    DETECT_NULL_POINTER_CONSTANT<span class="br0">(</span><span class="br0">(</span><span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span><span class="br0">)</span><span class="nu0">0</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    DETECT_NULL_POINTER_CONSTANT<span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    DETECT_NULL_POINTER_CONSTANT<span class="br0">(</span>nullptr<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">void*
+other
+nullptr_t</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> 7.21.2 The nullptr_t type (p: 315-316)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="NULL.html" title="c/types/NULL"> <span class="t-lines"><span>NULL</span></span></a></div></div>
+</td>
+<td>   implementation-defined null pointer constant <br> <span class="t-mark">(macro constant)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/types/nullptr_t.html" title="cpp/types/nullptr t">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>nullptr_t</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/types/nullptr_t&amp;oldid=172487</code></footer>
+</main>
+</body>
+</html>

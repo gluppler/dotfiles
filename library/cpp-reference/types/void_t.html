@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::void_t</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>void_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/type_traits.html" title="cpp/header/type traits">&lt;type_traits&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> void_t <span class="sy1">=</span> <span class="kw4">void</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Utility metafunction that maps a sequence of any types to the type <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span></span>. This metafunction is a convenient way to leverage <a href="../language/sfinae.html" title="cpp/language/sfinae">SFINAE</a> prior to C++20's <a href="../language/constraints.html" title="cpp/language/constraints">concepts</a>, in particular for conditionally removing functions from the <a href="../language/overload_resolution.html" title="cpp/language/overload resolution">candidate set</a> based on whether an expression is valid in the <a href="../language/expressions.html" title="cpp/language/expressions">unevaluated context</a> (such as operand to <a href="../language/decltype.html" title="cpp/language/decltype"><tt>decltype</tt></a> expression), allowing to exist separate function overloads or specializations based on supported operations.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This metafunction is used in template metaprogramming to detect ill-formed types in SFINAE context:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// primary template handles types that have no nested ::type member:</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>, <span class="kw1">class</span> <span class="sy1">=</span> <span class="kw4">void</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> has_type_member <span class="sy4">:</span> <a href="integral_constant.html"><span class="kw654">std::<span class="me2">false_type</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// specialization recognizes types that do have a nested ::type member:</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> has_type_member<span class="sy1">&lt;</span>T, std<span class="sy4">::</span><span class="me2">void_t</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">type</span><span class="sy1">&gt;&gt;</span> <span class="sy4">:</span> <a href="integral_constant.html"><span class="kw653">std::<span class="me2">true_type</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>It can also be used to detect validity of an expression:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// primary template handles types that do not support pre-increment:</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>, <span class="kw1">class</span> <span class="sy1">=</span> <span class="kw4">void</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> has_pre_increment_member <span class="sy4">:</span> <a href="integral_constant.html"><span class="kw654">std::<span class="me2">false_type</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// specialization recognizes types that do support pre-increment:</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> has_pre_increment_member<span class="sy1">&lt;</span>T,
+           std<span class="sy4">::</span><span class="me2">void_t</span><span class="sy1">&lt;</span>decltype<span class="br0">(</span> <span class="sy2">++</span><a href="../utility/declval.html"><span class="kw1127">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span><span class="sy1">&gt;</span>
+       <span class="sy1">&gt;</span> <span class="sy4">:</span> <a href="integral_constant.html"><span class="kw653">std::<span class="me2">true_type</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<p>Until the resolution of <a rel="nofollow" class="external text" href="#source-1">CWG issue 1558</a> (a C++11 defect), unused parameters in <a href="../language/type_alias.html" title="cpp/language/type alias">alias templates</a> were not guaranteed to ensure SFINAE and could be ignored, so earlier compilers require a more complex definition of <code>void_t</code>, such as
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> make_void <span class="br0">{</span> <span class="kw1">typedef</span> <span class="kw4">void</span> type<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw1">using</span> void_t <span class="sy1">=</span> <span class="kw1">typename</span> make_void<span class="sy1">&lt;</span>Ts...<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy4">;</span></pre></div></div>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_void_t" title="cpp/feature test"><code>__cpp_lib_void_t</code></a></td>
+<td><a href="../compiler_support/17.html#cpp_lib_void_t_201411L" title="cpp/compiler support/17"><code>201411L</code></a></td>
+<td><span class="t-mark">(C++17)</span></td>
+<td><a href="void_t.html"><code>std::void_t</code></a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;map&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="co1">// Variable template that checks if a type has begin() and end() member functions</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span>, <span class="kw1">typename</span> <span class="sy1">=</span> <span class="kw4">void</span><span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span> is_iterable <span class="sy1">=</span> <span class="kw2">false</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span> is_iterable<span class="sy1">&lt;</span>
+    T,
+    std<span class="sy4">::</span><span class="me2">void_t</span><span class="sy1">&lt;</span>decltype<span class="br0">(</span><a href="../utility/declval.html"><span class="kw1127">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>,
+                decltype<span class="br0">(</span><a href="../utility/declval.html"><span class="kw1127">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="sy1">&gt;</span>
+<span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+
+<span class="co1">// An iterator trait those value_type is the value_type of the iterated container,</span>
+<span class="co1">// supports even back_insert_iterator (where value_type is void)</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T, <span class="kw1">typename</span> <span class="sy1">=</span> <span class="kw4">void</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> iterator_trait <span class="sy4">:</span> <a href="../iterator/iterator_traits.html"><span class="kw655">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> iterator_trait<span class="sy1">&lt;</span>T, std<span class="sy4">::</span><span class="me2">void_t</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">container_type</span><span class="sy1">&gt;&gt;</span>
+    <span class="sy4">:</span> <a href="../iterator/iterator_traits.html"><span class="kw655">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy4">::</span><span class="me2">container_type</span><span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">class</span> A <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co2">#define SHOW(...) std::cout &lt;&lt; std::setw(34) &lt;&lt; #__VA_ARGS__ \
+                            &lt;&lt; " == " &lt;&lt; __VA_ARGS__ &lt;&lt; '\n'</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/boolalpha.html"><span class="kw1780">std::<span class="me2">boolalpha</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/left.html"><span class="kw1795">std::<span class="me2">left</span></span></a><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>is_iterable<span class="sy1">&lt;</span><a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>is_iterable<span class="sy1">&lt;</span><a href="../container/map.html"><span class="kw1288">std::<span class="me2">map</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="kw4">double</span><span class="sy1">&gt;&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>is_iterable<span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+    SHOW<span class="br0">(</span>is_iterable<span class="sy1">&lt;</span>A<span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> container_t <span class="sy1">=</span> <a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+    container_t v<span class="sy4">;</span>
+
+    static_assert<span class="br0">(</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>
+        container_t<span class="sy4">::</span><span class="me2">value_type</span>,
+        iterator_trait<span class="sy1">&lt;</span>decltype<span class="br0">(</span><a href="../iterator/begin.html"><span class="kw680">std::<span class="me2">begin</span></span></a><span class="br0">(</span>v<span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span>
+    <span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    static_assert<span class="br0">(</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>
+        container_t<span class="sy4">::</span><span class="me2">value_type</span>,
+        iterator_trait<span class="sy1">&lt;</span>decltype<span class="br0">(</span><a href="../iterator/back_inserter.html"><span class="kw669">std::<span class="me2">back_inserter</span></span></a><span class="br0">(</span>v<span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span>
+    <span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">is_iterable&lt;std::vector&lt;double&gt;&gt;   == true
+is_iterable&lt;std::map&lt;int, double&gt;&gt; == true
+is_iterable&lt;double&gt;                == false
+is_iterable&lt;A&gt;                     == false</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="enable_if.html" title="cpp/types/enable if"> <span class="t-lines"><span>enable_if</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   conditionally <a href="../language/sfinae.html" title="cpp/language/sfinae">removes</a> a function overload or template specialization from overload resolution  <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/1558.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/types/void_t&amp;oldid=170602</code></footer>
+</main>
+</body>
+</html>

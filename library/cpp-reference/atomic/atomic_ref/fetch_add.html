@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::atomic_ref&lt;T&gt;::fetch_add</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::atomic_ref&lt;T&gt;::</span>fetch_add</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl-h">
+<td> <div>Provided only when <code>T</code> is an arithmetic type other than <i>cv</i> <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> or a pointer-to-object type</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span class="mw-geshi cpp source-cpp">value_type fetch_add<span class="br0">(</span> difference_type arg,<br>
+<p>                      <a href="../memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="sy1">=</span><br>
+</p>
+                          <a href="../memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a> <span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Atomically replaces the current value referenced by <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span></span><code><i><a href="../atomic_ref.html#ptr" title="cpp/atomic/atomic ref">ptr</a></i></code></span> with the result of arithmetic addition of the value and <span class="t-c"><span class="mw-geshi cpp source-cpp">arg</span></span>. This operation is a read-modify-write operation. Memory is affected according to the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span>.
+</p>
+<ul><li> For signed integral types, arithmetic is defined to use two’s complement representation. There are no undefined results.
+</li><li> For floating-point types, the <a href="../../numeric/fenv.html" title="cpp/numeric/fenv">floating-point environment</a> in effect may be different from the calling thread's floating-point environment. The operation need not be conform to the corresponding <span class="t-lc"><a href="../../types/numeric_limits.html" title="cpp/types/numeric limits">std::numeric_limits</a></span> traits but is encouraged to do so. If the result is not a representable value for its type, the result is unspecified but the operation otherwise has no undefined behavior.
+</li><li> For pointer types, the result may be an undefined address, but the operation otherwise has no undefined behavior.
+<ul><li> If <span class="mw-geshi cpp source-cpp"><a href="../../types/remove_pointer.html"><span class="kw618">std::<span class="me2">remove_pointer_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> is not a complete object type, the program is ill-formed.
+</li></ul>
+</li></ul>
+<p>This overload participates in overload resolution only if <span class="mw-geshi cpp source-cpp"><a href="../../types/is_const.html"><span class="kw502">std::<span class="me2">is_const_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> arg
+</td>
+<td> -
+</td>
+<td> the other argument of arithmetic addition
+</td></tr>
+<tr class="t-par">
+<td> order
+</td>
+<td> -
+</td>
+<td> memory order constraints to enforce
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The value referenced by <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span></span><code><i><a href="../atomic_ref.html#ptr" title="cpp/atomic/atomic ref">ptr</a></i></code></span>, immediately preceding the effects of this function.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3508</a><br>(<a rel="nofollow" class="external text" href="#source-2">P3323R1</a>)
+</td>
+<td>C++20
+</td>
+<td><code>fetch_add</code> was meaningless for <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span>
+</td>
+<td>constrained to accept only non-const <code>T</code>
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3508</code></li><li id="source-2"><code>https://wg21.link/P3323R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/atomic/atomic_ref/fetch_add&amp;oldid=179596</code></footer>
+</main>
+</body>
+</html>

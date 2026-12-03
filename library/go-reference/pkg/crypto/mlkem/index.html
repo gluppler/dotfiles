@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/mlkem</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/mlkem</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#DecapsulationKey1024">DecapsulationKey1024</a></li><li><a href="#GenerateKey1024">GenerateKey1024</a></li><li><a href="#NewDecapsulationKey1024">NewDecapsulationKey1024</a></li><li><a href="#DecapsulationKey1024.Bytes">DecapsulationKey1024.Bytes</a></li><li><a href="#DecapsulationKey1024.Decapsulate">DecapsulationKey1024.Decapsulate</a></li><li><a href="#DecapsulationKey1024.EncapsulationKey">DecapsulationKey1024.EncapsulationKey</a></li><li><a href="#DecapsulationKey1024.Encapsulator">DecapsulationKey1024.Encapsulator</a></li><li><a href="#DecapsulationKey768">DecapsulationKey768</a></li><li><a href="#GenerateKey768">GenerateKey768</a></li><li><a href="#NewDecapsulationKey768">NewDecapsulationKey768</a></li><li><a href="#DecapsulationKey768.Bytes">DecapsulationKey768.Bytes</a></li><li><a href="#DecapsulationKey768.Decapsulate">DecapsulationKey768.Decapsulate</a></li><li><a href="#DecapsulationKey768.EncapsulationKey">DecapsulationKey768.EncapsulationKey</a></li><li><a href="#DecapsulationKey768.Encapsulator">DecapsulationKey768.Encapsulator</a></li><li><a href="#EncapsulationKey1024">EncapsulationKey1024</a></li><li><a href="#NewEncapsulationKey1024">NewEncapsulationKey1024</a></li><li><a href="#EncapsulationKey1024.Bytes">EncapsulationKey1024.Bytes</a></li><li><a href="#EncapsulationKey1024.Encapsulate">EncapsulationKey1024.Encapsulate</a></li><li><a href="#EncapsulationKey768">EncapsulationKey768</a></li><li><a href="#NewEncapsulationKey768">NewEncapsulationKey768</a></li><li><a href="#EncapsulationKey768.Bytes">EncapsulationKey768.Bytes</a></li><li><a href="#EncapsulationKey768.Encapsulate">EncapsulationKey768.Encapsulate</a></li></ul></details><pre>package mlkem // import &quot;crypto/mlkem&quot;
+
+Package mlkem implements the quantum-resistant key encapsulation method ML-KEM
+(formerly known as Kyber), as specified in NIST FIPS 203.
+
+Most applications should use the ML-KEM-768 parameter set, as implemented by
+DecapsulationKey768 and EncapsulationKey768.
+
+[NIST FIPS 203]: https://doi.org/10.6028/NIST.FIPS.203
+
+CONSTANTS
+
+const (
+	// SharedKeySize is the size of a shared key produced by ML-KEM.
+	SharedKeySize = 32
+
+	// SeedSize is the size of a seed used to generate a decapsulation key.
+	SeedSize = 64
+
+	// CiphertextSize768 is the size of a ciphertext produced by ML-KEM-768.
+	CiphertextSize768 = 1088
+
+	// EncapsulationKeySize768 is the size of an ML-KEM-768 encapsulation key.
+	EncapsulationKeySize768 = 1184
+
+	// CiphertextSize1024 is the size of a ciphertext produced by ML-KEM-1024.
+	CiphertextSize1024 = 1568
+
+	// EncapsulationKeySize1024 is the size of an ML-KEM-1024 encapsulation key.
+	EncapsulationKeySize1024 = 1568
+)
+
+TYPES
+
+<span id="DecapsulationKey1024">type DecapsulationKey1024 struct {</span>
+	// Has unexported fields.
+}
+    DecapsulationKey1024 is the secret key used to decapsulate a shared key from
+    a ciphertext. It includes various precomputed values.
+
+<span id="GenerateKey1024">func GenerateKey1024() (*DecapsulationKey1024, error)</span>
+    GenerateKey1024 generates a new decapsulation key, drawing random bytes from
+    a secure source. The decapsulation key must be kept secret.
+
+<span id="NewDecapsulationKey1024">func NewDecapsulationKey1024(seed []byte) (*DecapsulationKey1024, error)</span>
+    NewDecapsulationKey1024 expands a decapsulation key from a 64-byte seed in
+    the &quot;d || z&quot; form. The seed must be uniformly random.
+
+<span id="DecapsulationKey1024.Bytes">func (dk *DecapsulationKey1024) Bytes() []byte</span>
+    Bytes returns the decapsulation key as a 64-byte seed in the &quot;d || z&quot; form.
+
+    The decapsulation key must be kept secret.
+
+<span id="DecapsulationKey1024.Decapsulate">func (dk *DecapsulationKey1024) Decapsulate(ciphertext []byte) (sharedKey []byte, err error)</span>
+    Decapsulate generates a shared key from a ciphertext and a decapsulation
+    key. If the ciphertext is not the correct length, Decapsulate returns an
+    error. A ciphertext that is the correct length but otherwise invalid will
+    not return an error; instead, it will produce a shared key that does not
+    match the sender&#x27;s, according to FIPS 203.
+
+    The shared key must be kept secret.
+
+<span id="DecapsulationKey1024.EncapsulationKey">func (dk *DecapsulationKey1024) EncapsulationKey() *EncapsulationKey1024</span>
+    EncapsulationKey returns the public encapsulation key necessary to produce
+    ciphertexts.
+
+<span id="DecapsulationKey1024.Encapsulator">func (dk *DecapsulationKey1024) Encapsulator() crypto.Encapsulator</span>
+    Encapsulator returns the encapsulation key, like
+    DecapsulationKey1024.EncapsulationKey.
+
+    It implements crypto.Decapsulator.
+
+<span id="DecapsulationKey768">type DecapsulationKey768 struct {</span>
+	// Has unexported fields.
+}
+    DecapsulationKey768 is the secret key used to decapsulate a shared key from
+    a ciphertext. It includes various precomputed values.
+
+<span id="GenerateKey768">func GenerateKey768() (*DecapsulationKey768, error)</span>
+    GenerateKey768 generates a new decapsulation key, drawing random bytes from
+    a secure source. The decapsulation key must be kept secret.
+
+<span id="NewDecapsulationKey768">func NewDecapsulationKey768(seed []byte) (*DecapsulationKey768, error)</span>
+    NewDecapsulationKey768 expands a decapsulation key from a 64-byte seed in
+    the &quot;d || z&quot; form. The seed must be uniformly random.
+
+<span id="DecapsulationKey768.Bytes">func (dk *DecapsulationKey768) Bytes() []byte</span>
+    Bytes returns the decapsulation key as a 64-byte seed in the &quot;d || z&quot; form.
+
+    The decapsulation key must be kept secret.
+
+<span id="DecapsulationKey768.Decapsulate">func (dk *DecapsulationKey768) Decapsulate(ciphertext []byte) (sharedKey []byte, err error)</span>
+    Decapsulate generates a shared key from a ciphertext and a decapsulation
+    key. If the ciphertext is not the correct length, Decapsulate returns an
+    error. A ciphertext that is the correct length but otherwise invalid will
+    not return an error; instead, it will produce a shared key that does not
+    match the sender&#x27;s, according to FIPS 203.
+
+    The shared key must be kept secret.
+
+<span id="DecapsulationKey768.EncapsulationKey">func (dk *DecapsulationKey768) EncapsulationKey() *EncapsulationKey768</span>
+    EncapsulationKey returns the public encapsulation key necessary to produce
+    ciphertexts.
+
+<span id="DecapsulationKey768.Encapsulator">func (dk *DecapsulationKey768) Encapsulator() crypto.Encapsulator</span>
+    Encapsulator returns the encapsulation key, like
+    DecapsulationKey768.EncapsulationKey.
+
+    It implements crypto.Decapsulator.
+
+<span id="EncapsulationKey1024">type EncapsulationKey1024 struct {</span>
+	// Has unexported fields.
+}
+    An EncapsulationKey1024 is the public key used to produce ciphertexts to be
+    decapsulated by the corresponding DecapsulationKey1024.
+
+<span id="NewEncapsulationKey1024">func NewEncapsulationKey1024(encapsulationKey []byte) (*EncapsulationKey1024, error)</span>
+    NewEncapsulationKey1024 parses an encapsulation key from its encoded form.
+    If the encapsulation key is not valid, NewEncapsulationKey1024 returns an
+    error.
+
+<span id="EncapsulationKey1024.Bytes">func (ek *EncapsulationKey1024) Bytes() []byte</span>
+    Bytes returns the encapsulation key as a byte slice.
+
+<span id="EncapsulationKey1024.Encapsulate">func (ek *EncapsulationKey1024) Encapsulate() (sharedKey, ciphertext []byte)</span>
+    Encapsulate generates a shared key and an associated ciphertext from an
+    encapsulation key, drawing random bytes from a secure source.
+
+    The shared key must be kept secret.
+
+    For testing, derandomized encapsulation is provided by the
+    crypto/mlkem/mlkemtest package.
+
+<span id="EncapsulationKey768">type EncapsulationKey768 struct {</span>
+	// Has unexported fields.
+}
+    An EncapsulationKey768 is the public key used to produce ciphertexts to be
+    decapsulated by the corresponding DecapsulationKey768.
+
+<span id="NewEncapsulationKey768">func NewEncapsulationKey768(encapsulationKey []byte) (*EncapsulationKey768, error)</span>
+    NewEncapsulationKey768 parses an encapsulation key from its encoded form. If
+    the encapsulation key is not valid, NewEncapsulationKey768 returns an error.
+
+<span id="EncapsulationKey768.Bytes">func (ek *EncapsulationKey768) Bytes() []byte</span>
+    Bytes returns the encapsulation key as a byte slice.
+
+<span id="EncapsulationKey768.Encapsulate">func (ek *EncapsulationKey768) Encapsulate() (sharedKey, ciphertext []byte)</span>
+    Encapsulate generates a shared key and an associated ciphertext from an
+    encapsulation key, drawing random bytes from a secure source.
+
+    The shared key must be kept secret.
+
+    For testing, derandomized encapsulation is provided by the
+    crypto/mlkem/mlkemtest package.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

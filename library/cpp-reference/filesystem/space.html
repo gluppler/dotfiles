@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::space</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>space</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="space_info.html"><span class="kw2227">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">space_info</span></span></a> space<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="space_info.html"><span class="kw2227">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">space_info</span></span></a> space<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p,<br>
+                                   <a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Determines the information about the filesystem on which the pathname <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is located, as if by POSIX <a rel="nofollow" class="external text" href="#source-1"><code>statvfs</code></a>.
+</p><p>Populates and returns an object of type <a href="space_info.html" title="cpp/filesystem/space info"><code>filesystem::space_info</code></a>, set from the members of the POSIX <span class="mw-geshi cpp source-cpp"><span class="kw1">struct</span> statvfs</span> as follows:
+</p>
+<ul><li> <a href="space_info.html" title="cpp/filesystem/space info"><code>space_info.capacity</code></a> is set as if by <span class="t-c"><span class="mw-geshi cpp source-cpp">f_blocks <span class="sy2">*</span> f_frsize</span></span>.
+</li><li> <a href="space_info.html" title="cpp/filesystem/space info"><code>space_info.free</code></a> is set to <span class="t-c"><span class="mw-geshi cpp source-cpp">f_bfree <span class="sy2">*</span> f_frsize</span></span>.
+</li><li> <a href="space_info.html" title="cpp/filesystem/space info"><code>space_info.available</code></a> is set to <span class="t-c"><span class="mw-geshi cpp source-cpp">f_bavail <span class="sy2">*</span> f_frsize</span></span>.
+</li><li> Any member that could not be determined is set to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span></span></span>.
+</li></ul>
+<p>The non-throwing overload sets all members to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span></span></span> on error.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> path to examine
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The filesystem information (a <a href="space_info.html" title="cpp/filesystem/space info"><code>filesystem::space_info</code></a> object).
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws <span class="t-lc"><a href="filesystem_error.html" title="cpp/filesystem/filesystem error">std::filesystem::filesystem_error</a></span> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> as the first path argument and the OS error code as the error code argument.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><a href="space_info.html" title="cpp/filesystem/space info"><code>space_info.available</code></a> may be less than <a href="space_info.html" title="cpp/filesystem/space info"><code>space_info.free</code></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdint&gt;</span>
+<span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+
+<a href="../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a> disk_usage_percent<span class="br0">(</span><span class="kw4">const</span> <a href="space_info.html"><span class="kw2227">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">space_info</span></span></a><span class="sy3">&amp;</span> si,
+                                  <span class="kw4">bool</span> is_privileged <span class="sy1">=</span> <span class="kw2">false</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">constexpr</span> <a href="../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a> X<span class="br0">(</span><span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+        si.<span class="me1">capacity</span> <span class="sy1">==</span> <span class="nu0">0</span> <span class="sy3">||</span> si.<span class="me1">free</span> <span class="sy1">==</span> <span class="nu0">0</span> <span class="sy3">||</span> si.<span class="me1">available</span> <span class="sy1">==</span> <span class="nu0">0</span> <span class="sy3">||</span>
+        si.<span class="me1">capacity</span> <span class="sy1">==</span> X <span class="sy3">||</span> si.<span class="me1">free</span> <span class="sy1">==</span> X <span class="sy3">||</span> si.<span class="me1">available</span> <span class="sy1">==</span> X
+    <span class="br0">)</span>
+        <span class="kw1">return</span> <span class="nu0">100</span><span class="sy4">;</span>
+
+    <a href="../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a> unused_space <span class="sy1">=</span> si.<span class="me1">free</span>, capacity <span class="sy1">=</span> si.<span class="me1">capacity</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>is_privileged<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">const</span> <a href="../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a> privileged_only_space <span class="sy1">=</span> si.<span class="me1">free</span> <span class="sy2">-</span> si.<span class="me1">available</span><span class="sy4">;</span>
+        unused_space <span class="sy2">-</span><span class="sy1">=</span> privileged_only_space<span class="sy4">;</span>
+        capacity <span class="sy2">-</span><span class="sy1">=</span> privileged_only_space<span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw4">const</span> <a href="../types/integer.html"><span class="kw139">std::<span class="me2">uintmax_t</span></span></a> used_space<span class="br0">{</span>capacity <span class="sy2">-</span> unused_space<span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">return</span> <span class="nu0">100</span> <span class="sy2">*</span> used_space <span class="sy2">/</span> capacity<span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> print_disk_space_info<span class="br0">(</span><span class="kw4">auto</span> <span class="kw4">const</span><span class="sy3">&amp;</span> dirs, <span class="kw4">int</span> width <span class="sy1">=</span> <span class="nu0">14</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/left.html"><span class="kw1796">std::<span class="me2">left</span></span></a><span class="br0">)</span>.<span class="me1">imbue</span><span class="br0">(</span><a href="../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span><span class="st0">"en_US.UTF-8"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span> s <span class="sy4">:</span> <span class="br0">{</span><span class="st0">"Capacity"</span>, <span class="st0">"Free"</span>, <span class="st0">"Available"</span>, <span class="st0">"Use%"</span>, <span class="st0">"Dir"</span><span class="br0">}</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"│ "</span> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span>width<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> s <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="kw4">auto</span> <span class="kw4">const</span><span class="sy3">&amp;</span> dir <span class="sy4">:</span> dirs<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a> ec<span class="sy4">;</span>
+        <span class="kw4">const</span> <a href="space_info.html"><span class="kw2227">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">space_info</span></span></a> si <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">space</span><span class="br0">(</span>dir, ec<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> x <span class="sy4">:</span> <span class="br0">{</span>si.<span class="me1">capacity</span>, si.<span class="me1">free</span>, si.<span class="me1">available</span>, disk_usage_percent<span class="br0">(</span>si<span class="br0">)</span><span class="br0">}</span><span class="br0">)</span>
+            <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"│ "</span> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/setw.html"><span class="kw1814">std::<span class="me2">setw</span></span></a><span class="br0">(</span>width<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../types/integer.html"><span class="kw125">std::<span class="me2">intmax_t</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>x<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"│ "</span> <span class="sy1">&lt;&lt;</span> dir <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> dirs <span class="sy1">=</span> <span class="br0">{</span><span class="st0">"/dev/null"</span>, <span class="st0">"/tmp"</span>, <span class="st0">"/home"</span>, <span class="st0">"/proc"</span>, <span class="st0">"/null"</span><span class="br0">}</span><span class="sy4">;</span>
+    print_disk_space_info<span class="br0">(</span>dirs<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">│ Capacity       │ Free           │ Available      │ Use%           │ Dir
+│ 84,417,331,200 │ 42,732,986,368 │ 40,156,028,928 │ 50             │ /dev/null
+│ 84,417,331,200 │ 42,732,986,368 │ 40,156,028,928 │ 50             │ /tmp
+│ -1             │ -1             │ -1             │ 100            │ /home
+│ 0              │ 0              │ 0              │ 100            │ /proc
+│ -1             │ -1             │ -1             │ 100            │ /null</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="space_info.html" title="cpp/filesystem/space info"> <span class="t-lines"><span>space_info</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  information about free and available space on the filesystem <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9799919799/functions/fstatvfs.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/space&amp;oldid=180241</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::directory_entry::assign</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::directory_entry::</span>assign</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> assign<span class="br0">(</span> <span class="kw4">const</span> <a href="../path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> assign<span class="br0">(</span> <span class="kw4">const</span> <a href="../path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> p, <a href="../../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Assigns new content to the directory entry object. Sets the path to <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> and calls <a href="refresh.html" title="cpp/filesystem/directory entry/refresh"><code>refresh</code></a> to update the cached attributes. If an error occurs, the values of the cached attributes are unspecified.
+</p><p>This function does not commit any changes to the filesystem.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> path to the filesystem object to which the directory entry will refer
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws <span class="t-lc"><a href="../filesystem_error.html" title="cpp/filesystem/filesystem error">std::filesystem::filesystem_error</a></span> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> as the first path argument and the OS error code as the error code argument.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">void</span> print_entry_info<span class="br0">(</span><span class="kw4">const</span> <a href="../directory_entry.html"><span class="kw2223">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">directory_entry</span></span></a><span class="sy3">&amp;</span> entry<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"The entry "</span> <span class="sy1">&lt;&lt;</span> entry<span class="sy4">;</span> not entry.<span class="me1">exists</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" does not exists on the file system<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">return</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">" is "</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>entry.<span class="me1">is_directory</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a directory<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>entry.<span class="me1">is_regular_file</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"a regular file<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="coMULTI">/*...*/</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../current_path.html"><span class="kw2293">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">current_path</span></span></a><span class="br0">(</span><a href="../temp_directory_path.html"><span class="kw2308">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">temp_directory_path</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../directory_entry.html"><span class="kw2223">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">directory_entry</span></span></a> entry<span class="br0">{</span><a href="../current_path.html"><span class="kw2293">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">current_path</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    print_entry_info<span class="br0">(</span>entry<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a> name<span class="br0">{</span><span class="st0">"cppreference.html"</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">{</span>name<span class="br0">}</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"C++"</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"entry.assign();<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    entry.<span class="me1">assign</span><span class="br0">(</span>entry<span class="sy2">/</span>name<span class="br0">)</span><span class="sy4">;</span>
+    print_entry_info<span class="br0">(</span>entry<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"remove(entry);<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <a href="../remove.html"><span class="kw2301">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">remove</span></span></a><span class="br0">(</span>entry<span class="br0">)</span><span class="sy4">;</span>
+    print_entry_info<span class="br0">(</span>entry<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// the entry still contains old "state"</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"entry.assign();<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    entry.<span class="me1">assign</span><span class="br0">(</span>entry<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// or just call entry.refresh()</span>
+    print_entry_info<span class="br0">(</span>entry<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">The entry "/tmp" is a directory
+entry.assign();
+The entry "/tmp/cppreference.html" is a regular file
+remove(entry);
+The entry "/tmp/cppreference.html" is a regular file
+entry.assign();
+The entry "/tmp/cppreference.html" does not exists on the file system</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="operator=.html" title="cpp/filesystem/directory entry/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  assigns contents <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/directory_entry/assign&amp;oldid=158088</code></footer>
+</main>
+</body>
+</html>

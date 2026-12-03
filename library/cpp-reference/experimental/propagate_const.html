@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::propagate_const</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::</span>propagate_const</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="#source-1" class="new" title="cpp/header/experimental/propagate const (page does not exist)">&lt;experimental/propagate_const&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">class</span> propagate_const<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>std::experimental::propagate_const</code> is a const-propagating wrapper for pointers and pointer-like objects. It treats the wrapped pointer as a pointer to <code>const</code> when accessed through a <code>const</code> access path, hence the name.
+</p><p>The class satisfies the requirements of <a href="../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a> and <a href="../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a> if the underlying pointer-like type satisfies the corresponding requirement, but <code>propagate_const</code> is neither <a href="../named_req/CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a> nor <a href="../named_req/CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>.
+</p>
+<table class="t-par-begin">
+
+
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>T</code> must be cv-unqualified pointer-to-object type or a cv-unqualified pointer-like class type, as specified below.
+</td></tr></table>
+<h3><span class="mw-headline" id="Requirements_on_pointer-like_class_types">Requirements on pointer-like class types</span></h3>
+<p>If <code>T</code> is a class type, it must satisfy the requirements in this subsection.
+</p><p>Given
+</p>
+<ul><li> <code>t</code>, a modifiable <a href="../language/value_category.html" title="cpp/language/value category">lvalue expression</a> of type <code>T</code>,
+</li><li> <code>ct</code>, an lvalue of type <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span></span> that denotes the same object as <code>t</code> (equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/as_const.html"><span class="kw1129">std::<span class="me2">as_const</span></span></a><span class="br0">(</span>t<span class="br0">)</span></span></span> since C++17),
+</li><li> <code>element_type</code>, an object type.
+</li></ul>
+<p>The following expressions must be valid and have their specified effects:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Expression</th>
+<th>Return type</th>
+<th>Pre-conditions</th>
+<th>Operational semantics
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy2">*</span></span></span>
+</td>
+<td>
+</td>
+<td>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy2">*</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> element_type<span class="sy2">*</span></span></span>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>t</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy3">&amp;</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>t</span></span> refers to the same object as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><span class="br0">(</span>t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>ct</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy3">&amp;</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> element_type<span class="sy3">&amp;</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>ct</span></span> refers to the same object as <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><span class="br0">(</span>ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">operator</span><span class="sy2">-</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy2">*</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">operator</span><span class="sy2">-</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">ct.<span class="me1">operator</span><span class="sy2">-</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy2">*</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> element_type<span class="sy2">*</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">ct.<span class="me1">operator</span><span class="sy2">-</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">bool</span><span class="br0">)</span>t</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">bool</span><span class="br0">)</span>t</span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr</span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">bool</span><span class="br0">)</span>ct</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span>
+</td>
+<td>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">bool</span><span class="br0">)</span>ct</span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> nullptr</span></span>
+</td></tr></table>
+<p>Further, <code>T</code> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span></span> shall be contextually convertible to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span></span>.
+</p><p>In addition, if <code>T</code> is implicitly convertible to <span class="t-c"><span class="mw-geshi cpp source-cpp">element_type<span class="sy2">*</span></span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>element_type<span class="sy2">*</span><span class="br0">)</span>t</span></span> shall be equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">t.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>. Similarly, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> T</span></span> is implicitly convertible to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> element_type<span class="sy2">*</span></span></span>, then <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="kw4">const</span> element_type<span class="sy2">*</span><span class="br0">)</span>ct</span></span> shall be equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">ct.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">element_type</span></span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span><span class="sy2">*</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy1">&gt;</span></span></span>, the type of the object pointed to by <code>T</code>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="propagate_const/propagate_const.html" title="cpp/experimental/propagate const/propagate const"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a new <code>propagate_const</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><span class="t-lines"><span>(destructor)</span></span></div><div><span class="t-lines"><span><span class="t-mark">(implicitly declared)</span></span></span></div></div>
+</td>
+<td>  destructs a <code>propagate_const</code>, destroying the contained pointer <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/operator=.html" title="cpp/experimental/propagate const/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  assigns the <code>propagate_const</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/swap.html" title="cpp/experimental/propagate const/swap"> <span class="t-lines"><span>swap</span></span></a></div></div>
+</td>
+<td>  swaps the wrapped pointer <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Observers"> Observers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/get.html" title="cpp/experimental/propagate const/get"> <span class="t-lines"><span>get</span></span></a></div></div>
+</td>
+<td>  returns a pointer to the object pointed to by the wrapped pointer <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/operator_bool.html" title="cpp/experimental/propagate const/operator bool"> <span class="t-lines"><span>operator bool</span></span></a></div></div>
+</td>
+<td>  checks if the wrapped pointer is null <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/operator_star_.html" title="cpp/experimental/propagate const/operator*"> <span class="t-lines"><span>operator*</span><span>operator-&gt;</span></span></a></div></div>
+</td>
+<td>  dereferences the wrapped pointer <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/operator_element_type_star_.html" title="cpp/experimental/propagate const/operator element type*"> <span class="t-lines"><span>operator element_type*</span><span>operator const element_type*</span></span></a></div></div>
+</td>
+<td>  implicit conversion function to pointer <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Non-member_functions">Non-member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/operator_cmp.html" title="cpp/experimental/propagate const/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator!=</span><span>operator&lt;</span><span>operator&lt;=</span><span>operator&gt;</span><span>operator&gt;=</span></span></a></div></div>
+</td>
+<td>  compares to another <code>propagate_const</code>, another pointer, or with <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span> <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/swap2.html" title="cpp/experimental/propagate const/swap2"> <span class="t-lines"><span>std::experimental::swap<span class="t-dsc-small">(std::experimental::propagate_const)</span></span></span></a></div></div>
+</td>
+<td>  specializes the <code>swap</code> algorithm <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/get_underlying.html" title="cpp/experimental/propagate const/get underlying"> <span class="t-lines"><span>get_underlying</span></span></a></div></div>
+</td>
+<td>  retrieves a reference to the wrapped pointer-like object <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Helper_classes">Helper classes</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/hash.html" title="cpp/experimental/propagate const/hash"> <span class="t-lines"><span>std::hash<span class="t-dsc-small">&lt;std::experimental::propagate_const&gt;</span></span></span></a></div></div>
+</td>
+<td>  hash support for <code>propagate_const</code> <br> <span class="t-mark">(class template specialization)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="propagate_const/cmp_func.html" title="cpp/experimental/propagate const/cmp func"> <span class="t-lines"><span>std::equal_to<span class="t-dsc-small">&lt;std::experimental::propagate_const&gt;</span></span><span>std::not_equal_to<span class="t-dsc-small">&lt;std::experimental::propagate_const&gt;</span></span><span>std::less<span class="t-dsc-small">&lt;std::experimental::propagate_const&gt;</span></span><span>std::greater<span class="t-dsc-small">&lt;std::experimental::propagate_const&gt;</span></span><span>std::less_equal<span class="t-dsc-small">&lt;std::experimental::propagate_const&gt;</span></span><span>std::greater_equal<span class="t-dsc-small">&lt;std::experimental::propagate_const&gt;</span></span></span></a></div></div>
+</td>
+<td>  specializations of the standard comparison function objects for <code>propagate_const</code> <br> <span class="t-mark">(class template specialization)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;experimental/propagate_const&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+
+<span class="kw1">struct</span> X
+<span class="br0">{</span>
+    <span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"X::g (const)<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"X::g (non-const)<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> Y
+<span class="br0">{</span>
+    Y<span class="br0">(</span><span class="br0">)</span> <span class="sy4">:</span> m_propConstX<span class="br0">(</span><a href="../memory/unique_ptr/make_unique.html"><span class="kw739">std::<span class="me2">make_unique</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span>, m_autoPtrX<span class="br0">(</span><a href="../memory/unique_ptr/make_unique.html"><span class="kw739">std::<span class="me2">make_unique</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+    <span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Y::f (const)<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        m_propConstX<span class="sy2">-</span><span class="sy1">&gt;</span>g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        m_autoPtrX<span class="sy2">-</span><span class="sy1">&gt;</span>g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Y::f (non-const)<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        m_propConstX<span class="sy2">-</span><span class="sy1">&gt;</span>g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        m_autoPtrX<span class="sy2">-</span><span class="sy1">&gt;</span>g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">propagate_const</span><span class="sy1">&lt;</span><a href="../memory/unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;&gt;</span> m_propConstX<span class="sy4">;</span>
+    <a href="../memory/unique_ptr.html"><span class="kw737">std::<span class="me2">unique_ptr</span></span></a><span class="sy1">&lt;</span>X<span class="sy1">&gt;</span> m_autoPtrX<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Y y<span class="sy4">;</span>
+    y.<span class="me1">f</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> Y cy<span class="sy4">;</span>
+    cy.<span class="me1">f</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Y::f (non-const)
+X::g (non-const)
+X::g (non-const)
+Y::f (const)
+X::g (const)
+X::g (non-const)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 3136</a>
+</td>
+<td>LFTSv2
+</td>
+<td>meaningless <code>T</code> like <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span><span class="sy2">*</span> <span class="kw4">const</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span></span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">const</span> PtrLike</span></span> were allowed
+</td>
+<td>disallowed
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/experimental/propagate_const&amp;action=edit&amp;redlink=1</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue3136</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/propagate_const&amp;oldid=168558</code></footer>
+</main>
+</body>
+</html>

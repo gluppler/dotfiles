@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::ranges::generate</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::ranges::</span>generate</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/algorithm.html" title="cpp/header/algorithm">&lt;algorithm&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../iterator/input_or_output_iterator.html"><span class="kw2879">std::<span class="me2">input_or_output_iterator</span></span></a> O, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>O<span class="sy1">&gt;</span> S,<br>
+<p>          <a href="../../concepts/copy_constructible.html"><span class="kw2967">std::<span class="me2">copy_constructible</span></span></a> F <span class="sy1">&gt;</span><br>
+requires <a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>O, <a href="../../types/result_of.html"><span class="kw3239">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;&gt;</span><br>
+<span class="kw4">constexpr</span> O<br>
+</p>
+    generate<span class="br0">(</span> O first, S last, F gen <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> R, <a href="../../concepts/copy_constructible.html"><span class="kw2967">std::<span class="me2">copy_constructible</span></span></a> F <span class="sy1">&gt;</span><br>
+<p>requires <a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <a href="../../ranges/output_range.html"><span class="kw2921">ranges::<span class="me2">output_range</span></span></a><span class="sy1">&lt;</span>R, <a href="../../types/result_of.html"><span class="kw3239">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;&gt;</span><br>
+<span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span><br>
+</p>
+    generate<span class="br0">(</span> R<span class="sy3">&amp;&amp;</span> r, F gen <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Assigns the result of <i>successive</i> invocations of the function object <span class="t-c"><span class="mw-geshi cpp source-cpp">gen</span></span> to each element in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but uses <span class="t-c"><span class="mw-geshi cpp source-cpp">r</span></span> as the range, as if using <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span></span></span> as <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.</div>
+<p>The function-like entities described on this page are <a href="../ranges.html#Algorithm_function_objects" title="cpp/algorithm/ranges"><i>algorithm function objects</i></a> (informally known as <i>niebloids</i>), that is:
+</p>
+<ul><li> Explicit template argument lists cannot be specified when calling any of them.
+</li><li> None of them are visible to <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a>.
+</li><li> When any of them are found by <a href="../../language/unqualified_lookup.html" title="cpp/language/unqualified lookup">normal unqualified lookup</a> as the name to the left of the function-call operator, <a href="../../language/adl.html" title="cpp/language/adl">argument-dependent lookup</a> is inhibited.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of elements to modify
+</td></tr>
+<tr class="t-par">
+<td> r
+</td>
+<td> -
+</td>
+<td> the range of elements to modify
+</td></tr>
+<tr class="t-par">
+<td> gen
+</td>
+<td> -
+</td>
+<td> the generator function object
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>An output iterator that compares equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Exactly <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../iterator/ranges/distance.html"><span class="kw3159">ranges::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span> invocations of <span class="t-c"><span class="mw-geshi cpp source-cpp">gen<span class="br0">(</span><span class="br0">)</span></span></span> and assignments.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> generate_fn
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><a href="../../iterator/input_or_output_iterator.html"><span class="kw2879">std::<span class="me2">input_or_output_iterator</span></span></a> O, <a href="../../iterator/sentinel_for.html"><span class="kw2880">std::<span class="me2">sentinel_for</span></span></a><span class="sy1">&lt;</span>O<span class="sy1">&gt;</span> S,
+             <a href="../../concepts/copy_constructible.html"><span class="kw2967">std::<span class="me2">copy_constructible</span></span></a> F<span class="sy1">&gt;</span>
+    requires <a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <a href="../../iterator/indirectly_writable.html"><span class="kw2876">std::<span class="me2">indirectly_writable</span></span></a><span class="sy1">&lt;</span>O, <a href="../../types/result_of.html"><span class="kw3239">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;&gt;</span>
+    <span class="kw4">constexpr</span> O operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>O first, S last, F gen<span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">*</span>first <span class="sy1">=</span> <a href="../../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>gen<span class="br0">)</span>, <span class="sy2">++</span>first<span class="br0">)</span>
+        <span class="br0">{</span><span class="br0">}</span>
+        <span class="kw1">return</span> first<span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> R, <a href="../../concepts/copy_constructible.html"><span class="kw2967">std::<span class="me2">copy_constructible</span></span></a> F<span class="sy1">&gt;</span>
+    requires <a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <a href="../../ranges/output_range.html"><span class="kw2921">ranges::<span class="me2">output_range</span></span></a><span class="sy1">&lt;</span>R, <a href="../../types/result_of.html"><span class="kw3239">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F<span class="sy3">&amp;</span><span class="sy1">&gt;&gt;</span>
+    <span class="kw4">constexpr</span> <a href="../../ranges/borrowed_iterator_t.html"><span class="kw2873">ranges::<span class="me2">borrowed_iterator_t</span></span></a><span class="sy1">&lt;</span>R<span class="sy1">&gt;</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span>R<span class="sy3">&amp;&amp;</span> r, F gen<span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw1">return</span> <span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span><span class="br0">(</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, <a href="../../ranges/end.html"><span class="kw2902">ranges::<span class="me2">end</span></span></a><span class="br0">(</span>r<span class="br0">)</span>, std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>gen<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">inline</span> <span class="kw4">constexpr</span> generate_fn generate <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;random&gt;</span>
+<span class="co2">#include &lt;string_view&gt;</span>
+
+<span class="kw4">auto</span> dice<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <a href="../../numeric/random/uniform_int_distribution.html"><span class="kw1513">std::<span class="me2">uniform_int_distribution</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> distr<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">6</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">static</span> <a href="../../numeric/random/random_device.html"><span class="kw1495">std::<span class="me2">random_device</span></span></a> device<span class="sy4">;</span>
+    <span class="kw4">static</span> <a href="../../numeric/random/mersenne_twister_engine.html"><span class="kw1498">std::<span class="me2">mt19937</span></span></a> engine <span class="br0">{</span>device<span class="br0">(</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">return</span> distr<span class="br0">(</span>engine<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> iota<span class="br0">(</span><span class="kw4">auto</span><span class="sy3">&amp;</span> r, <span class="kw4">int</span> init<span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">generate</span><span class="br0">(</span>r, <span class="br0">[</span>init<span class="br0">]</span> mutable <span class="br0">{</span> <span class="kw1">return</span> init<span class="sy2">++</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> print<span class="br0">(</span><a href="../../string/basic_string_view.html"><span class="kw1256">std::<span class="me2">string_view</span></span></a> comment, <span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> v<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> comment<span class="sy4">;</span> <span class="kw4">int</span> i <span class="sy4">:</span> v<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="nu0">8</span><span class="sy1">&gt;</span> v<span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">generate</span><span class="br0">(</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, dice<span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"dice: "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">ranges</span><span class="sy4">::</span><span class="me2">generate</span><span class="br0">(</span>v, dice<span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"dice: "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+    iota<span class="br0">(</span>v, <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    print<span class="br0">(</span><span class="st0">"iota: "</span>, v<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">dice: 4 3 1 6 6 4 5 5
+dice: 4 2 5 3 6 2 6 2
+iota: 1 2 3 4 5 6 7 8</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="generate_n.html" title="cpp/algorithm/ranges/generate n"> <span class="t-lines"><span>ranges::generate_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> saves the result of N applications of a function<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="fill.html" title="cpp/algorithm/ranges/fill"> <span class="t-lines"><span>ranges::fill</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> assigns a range of elements a certain value<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="fill_n.html" title="cpp/algorithm/ranges/fill n"> <span class="t-lines"><span>ranges::fill_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> assigns a value to a number of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="transform.html" title="cpp/algorithm/ranges/transform"> <span class="t-lines"><span>ranges::transform</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> applies a function to a range of elements<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="generate_random.html" title="cpp/algorithm/ranges/generate random"> <span class="t-lines"><span>ranges::generate_random</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td> fills a range with random numbers from a uniform random bit generator<br><span class="t-mark">(algorithm function object)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../generate.html" title="cpp/algorithm/generate"> <span class="t-lines"><span>generate</span></span></a></div></div>
+</td>
+<td>  assigns the results of successive function calls to every element in a range <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/algorithm/ranges/generate&amp;oldid=177270</code></footer>
+</main>
+</body>
+</html>

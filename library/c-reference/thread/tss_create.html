@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>tss_create</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>tss_create</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../thread.html" title="c/thread"><tt>&lt;threads.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> tss_create<span class="br0">(</span> <a href="../thread.html"><span class="kw1034">tss_t</span></a><span class="sy2">*</span> tss_key, <a href="../thread.html"><span class="kw1035">tss_dtor_t</span></a> destructor <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Creates new thread-specific storage key and stores it in the object pointed to by <code>tss_key</code>. Although the same key value may be used by different threads, the values bound to the key by <span class="t-lc"><a href="tss_set.html" title="c/thread/tss set">tss_set</a></span> are maintained on a per-thread basis and persist for the life of the calling thread.
+</p><p>The value <span class="t-lc"><a href="../types/NULL.html" title="c/types/NULL">NULL</a></span> is associated with the newly created key in all existing threads, and upon thread creation, the values associated with all TSS keys is initialized to <span class="t-lc"><a href="../types/NULL.html" title="c/types/NULL">NULL</a></span>.
+</p><p>If <code>destructor</code> is not a null pointer, then also associates the destructor which is called when the storage is released by <span class="t-lc"><a href="thrd_exit.html" title="c/thread/thrd exit">thrd_exit</a></span> (but not by <span class="t-lc"><a href="tss_delete.html" title="c/thread/tss delete">tss_delete</a></span> and not at program termination by <span class="t-lc"><a href="../program/exit.html" title="c/program/exit">exit</a></span>).
+</p><p>A call to <code>tss_create</code> from within a thread-specific storage destructor results in undefined behavior.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  tss_key
+</td>
+<td> -
+</td>
+<td>  pointer to memory location to store the new thread-specific storage key
+</td></tr>
+<tr class="t-par">
+<td>  destructor
+</td>
+<td> -
+</td>
+<td>  pointer to a function to call at thread exit
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The POSIX equivalent of this function is <a rel="nofollow" class="external text" href="#source-1"><code>pthread_key_create</code></a>.
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-lc"><a href="thrd_errors.html" title="c/thread/thrd errors">thrd_success</a></span> if successful, <span class="t-lc"><a href="thrd_errors.html" title="c/thread/thrd errors">thrd_error</a></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: improve, perhaps look for POSIX examples for inspiration </td></tr></table>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="kw4">int</span> thread_func<span class="br0">(</span><span class="kw4">void</span> <span class="sy2">*</span>arg<span class="br0">)</span> <span class="br0">{</span>
+    <a href="../thread.html"><span class="kw1034">tss_t</span></a> key<span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="thrd_errors.html"><span class="kw1005">thrd_success</span></a> <span class="sy1">==</span> tss_create<span class="br0">(</span><span class="sy3">&amp;</span>key, <a href="../memory/free.html"><span class="kw406">free</span></a><span class="br0">)</span><span class="br0">)</span> <span class="br0">{</span>
+        <a href="tss_set.html"><span class="kw1037">tss_set</span></a><span class="br0">(</span>key, <a href="../memory/malloc.html"><span class="kw403">malloc</span></a><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// stores a pointer on TSS</span>
+        <span class="co1">// ...</span>
+    <span class="br0">}</span>
+<span class="br0">}</span> <span class="co1">// calls free() for the pointer stored on TSS</span></pre></div></div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.26.6.1 The tss_create function (p: 281-282)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.26.6.1 The tss_create function (p: 386)
+</li></ul>
+</dd></dl>
+</div>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>http://pubs.opengroup.org/onlinepubs/9699919799/functions/pthread_key_create.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/thread/tss_create&amp;oldid=138763</code></footer>
+</main>
+</body>
+</html>

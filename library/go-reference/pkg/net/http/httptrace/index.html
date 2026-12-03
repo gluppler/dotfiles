@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/http/httptrace</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/http/httptrace</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#WithClientTrace">WithClientTrace</a></li><li><a href="#ClientTrace">ClientTrace</a></li><li><a href="#ContextClientTrace">ContextClientTrace</a></li><li><a href="#DNSDoneInfo">DNSDoneInfo</a></li><li><a href="#DNSStartInfo">DNSStartInfo</a></li><li><a href="#GotConnInfo">GotConnInfo</a></li><li><a href="#WroteRequestInfo">WroteRequestInfo</a></li></ul></details><pre>package httptrace // import &quot;net/http/httptrace&quot;
+
+Package httptrace provides mechanisms to trace the events within HTTP client
+requests.
+
+FUNCTIONS
+
+<span id="WithClientTrace">func WithClientTrace(ctx context.Context, trace *ClientTrace) context.Context</span>
+    WithClientTrace returns a new context based on the provided parent ctx.
+    HTTP client requests made with the returned context will use the provided
+    trace hooks, in addition to any previous hooks registered with ctx.
+    Any hooks defined in the provided trace will be called first.
+
+
+TYPES
+
+<span id="ClientTrace">type ClientTrace struct {</span>
+	// GetConn is called before a connection is created or
+	// retrieved from an idle pool. The hostPort is the
+	// &quot;host:port&quot; of the target or proxy. GetConn is called even
+	// if there&#x27;s already an idle cached connection available.
+	GetConn func(hostPort string)
+
+	// GotConn is called after a successful connection is
+	// obtained. There is no hook for failure to obtain a
+	// connection; instead, use the error from
+	// Transport.RoundTrip.
+	GotConn func(GotConnInfo)
+
+	// PutIdleConn is called when the connection is returned to
+	// the idle pool. If err is nil, the connection was
+	// successfully returned to the idle pool. If err is non-nil,
+	// it describes why not. PutIdleConn is not called if
+	// connection reuse is disabled via Transport.DisableKeepAlives.
+	// PutIdleConn is called before the caller&#x27;s Response.Body.Close
+	// call returns.
+	// For HTTP/2, this hook is not currently used.
+	PutIdleConn func(err error)
+
+	// GotFirstResponseByte is called when the first byte of the response
+	// headers is available.
+	GotFirstResponseByte func()
+
+	// Got100Continue is called if the server replies with a &quot;100
+	// Continue&quot; response.
+	Got100Continue func()
+
+	// Got1xxResponse is called for each 1xx informational response header
+	// returned before the final non-1xx response. Got1xxResponse is called
+	// for &quot;100 Continue&quot; responses, even if Got100Continue is also defined.
+	// If it returns an error, the client request is aborted with that error value.
+	Got1xxResponse func(code int, header textproto.MIMEHeader) error
+
+	// DNSStart is called when a DNS lookup begins.
+	DNSStart func(DNSStartInfo)
+
+	// DNSDone is called when a DNS lookup ends.
+	DNSDone func(DNSDoneInfo)
+
+	// ConnectStart is called when a new connection&#x27;s Dial begins.
+	// If net.Dialer.DualStack (IPv6 &quot;Happy Eyeballs&quot;) support is
+	// enabled, this may be called multiple times.
+	ConnectStart func(network, addr string)
+
+	// ConnectDone is called when a new connection&#x27;s Dial
+	// completes. The provided err indicates whether the
+	// connection completed successfully.
+	// If net.Dialer.DualStack (&quot;Happy Eyeballs&quot;) support is
+	// enabled, this may be called multiple times.
+	ConnectDone func(network, addr string, err error)
+
+	// TLSHandshakeStart is called when the TLS handshake is started. When
+	// connecting to an HTTPS site via an HTTP proxy, the handshake happens
+	// after the CONNECT request is processed by the proxy.
+	TLSHandshakeStart func()
+
+	// TLSHandshakeDone is called after the TLS handshake with either the
+	// successful handshake&#x27;s connection state, or a non-nil error on handshake
+	// failure.
+	TLSHandshakeDone func(tls.ConnectionState, error)
+
+	// WroteHeaderField is called after the Transport has written
+	// each request header. At the time of this call the values
+	// might be buffered and not yet written to the network.
+	WroteHeaderField func(key string, value []string)
+
+	// WroteHeaders is called after the Transport has written
+	// all request headers.
+	WroteHeaders func()
+
+	// Wait100Continue is called if the Request specified
+	// &quot;Expect: 100-continue&quot; and the Transport has written the
+	// request headers but is waiting for &quot;100 Continue&quot; from the
+	// server before writing the request body.
+	Wait100Continue func()
+
+	// WroteRequest is called with the result of writing the
+	// request and any body. It may be called multiple times
+	// in the case of retried requests.
+	WroteRequest func(WroteRequestInfo)
+}
+    ClientTrace is a set of hooks to run at various stages of an outgoing
+    HTTP request. Any particular hook may be nil. Functions may be called
+    concurrently from different goroutines and some may be called after the
+    request has completed or failed.
+
+    ClientTrace currently traces a single HTTP request &amp; response during
+    a single round trip and has no hooks that span a series of redirected
+    requests.
+
+    See https://go.dev/blog/http-tracing for more.
+
+<span id="ContextClientTrace">func ContextClientTrace(ctx context.Context) *ClientTrace</span>
+    ContextClientTrace returns the ClientTrace associated with the provided
+    context. If none, it returns nil.
+
+<span id="DNSDoneInfo">type DNSDoneInfo struct {</span>
+	// Addrs are the IPv4 and/or IPv6 addresses found in the DNS
+	// lookup. The contents of the slice should not be mutated.
+	Addrs []net.IPAddr
+
+	// Err is any error that occurred during the DNS lookup.
+	Err error
+
+	// Coalesced is whether the Addrs were shared with another
+	// caller who was doing the same DNS lookup concurrently.
+	Coalesced bool
+}
+    DNSDoneInfo contains information about the results of a DNS lookup.
+
+<span id="DNSStartInfo">type DNSStartInfo struct {</span>
+	Host string
+}
+    DNSStartInfo contains information about a DNS request.
+
+<span id="GotConnInfo">type GotConnInfo struct {</span>
+	// Conn is the connection that was obtained. It is owned by
+	// the http.Transport and should not be read, written or
+	// closed by users of ClientTrace.
+	Conn net.Conn
+
+	// Reused is whether this connection has been previously
+	// used for another HTTP request.
+	Reused bool
+
+	// WasIdle is whether this connection was obtained from an
+	// idle pool.
+	WasIdle bool
+
+	// IdleTime reports how long the connection was previously
+	// idle, if WasIdle is true.
+	IdleTime time.Duration
+}
+    GotConnInfo is the argument to the ClientTrace.GotConn function and contains
+    information about the obtained connection.
+
+<span id="WroteRequestInfo">type WroteRequestInfo struct {</span>
+	// Err is any error encountered while writing the Request.
+	Err error
+}
+    WroteRequestInfo contains information provided to the WroteRequest hook.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

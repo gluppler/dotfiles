@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Static storage duration</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Static storage duration</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>An object whose identifier is declared without the storage-class specifier <span class="t-c"><span class="mw-geshi c source-c">_Thread_local</span></span>, and either with external or internal <a href="storage_duration.html#Linkage" title="c/language/storage duration">linkage</a> or with the storage-class specifier <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">static</span></span></span>, has static storage duration. Its lifetime is the entire execution of the program and its stored value is initialized only once, prior to program startup.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Since its stored value is initialized only once, an object with static storage duration can profile the invocations of a function.
+</p><p>The other use of the keyword <span class="t-c"><span class="mw-geshi c source-c"><span class="kw4">static</span></span></span> is <a href="file_scope.html" title="c/language/file scope">file scope</a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">void</span> f <span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <span class="kw4">int</span> count <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>   <span class="co1">// static variable   </span>
+    <span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>              <span class="co1">// automatic variable</span>
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"%d %d<span class="es1">\n</span>"</span>, i<span class="sy2">++</span>, count<span class="sy2">++</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> ndx<span class="sy1">=</span><span class="nu0">0</span><span class="sy4">;</span> ndx<span class="sy1">&lt;</span><span class="nu0">10</span><span class="sy4">;</span> <span class="sy2">++</span>ndx<span class="br0">)</span>
+        f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">0 0
+0 1
+0 2
+0 3
+0 4
+0 5
+0 6
+0 7
+0 8
+0 9</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/language/static_storage_duration&amp;oldid=109385</code></footer>
+</main>
+</body>
+</html>

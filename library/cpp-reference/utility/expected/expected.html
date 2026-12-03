@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::expected&lt;T,E&gt;::expected</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::expected&lt;T,E&gt;::</span>expected</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl-h">
+<td> <div>Main template</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> expected<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> expected<span class="br0">(</span> <span class="kw4">const</span> expected<span class="sy3">&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_3"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> expected<span class="br0">(</span> expected<span class="sy3">&amp;&amp;</span> other <span class="br0">)</span> <span class="kw1">noexcept</span><span class="br0">(</span><span class="coMULTI">/* see below */</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_4"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U, <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> expected<span class="br0">(</span> <span class="kw4">const</span> expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (4)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span> <br><span class="t-mark">(conditionally explicit)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_5"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U, <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> expected<span class="br0">(</span> expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (5)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span> <br><span class="t-mark">(conditionally explicit)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_6"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U <span class="sy1">=</span> T <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span>U, T<span class="sy1">&gt;</span><span class="br0">)</span> expected<span class="br0">(</span> U<span class="sy3">&amp;&amp;</span> v <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (6)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_7"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span>, E<span class="sy1">&gt;</span><span class="br0">)</span><br>
+</p>
+    expected<span class="br0">(</span> <span class="kw4">const</span> <a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;</span> e <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (7)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_8"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span>G, E<span class="sy1">&gt;</span><span class="br0">)</span><br>
+</p>
+    expected<span class="br0">(</span> <a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> e <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (8)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_9"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span> <a href="../in_place.html"><span class="kw1088">std::<span class="me2">in_place_t</span></span></a>, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (9)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_10"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><br>
+    expected<span class="br0">(</span> <a href="../in_place.html"><span class="kw1088">std::<span class="me2">in_place_t</span></span></a>,<br>
+</p>
+              <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> il, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (10)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_11"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span> <a href="unexpect_t.html"><span class="kw3642">std::<span class="me2">unexpect_t</span></span></a>, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (11)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_12"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><br>
+    expected<span class="br0">(</span> <a href="unexpect_t.html"><span class="kw3642">std::<span class="me2">unexpect_t</span></span></a>,<br>
+</p>
+              <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> il, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (12)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> partial specialization</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_13"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> expected<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (13)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_14"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> expected<span class="br0">(</span> <span class="kw4">const</span> expected<span class="sy3">&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (14)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_15"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> expected<span class="br0">(</span> expected<span class="sy3">&amp;&amp;</span> other <span class="br0">)</span><br>
+    <span class="kw1">noexcept</span><span class="br0">(</span><a href="../../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (15)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_16"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U, <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span>, E<span class="sy1">&gt;</span><span class="br0">)</span><br>
+</p>
+    expected<span class="br0">(</span> <span class="kw4">const</span> expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (16)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_17"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U, <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span>G, E<span class="sy1">&gt;</span><span class="br0">)</span><br>
+</p>
+    expected<span class="br0">(</span> expected<span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> other <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (17)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_18"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span>, E<span class="sy1">&gt;</span><span class="br0">)</span><br>
+</p>
+    expected<span class="br0">(</span> <span class="kw4">const</span> <a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;</span> e <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (18)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_19"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> G <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><span class="br0">(</span><span class="sy3">!</span><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span>G, E<span class="sy1">&gt;</span><span class="br0">)</span><br>
+</p>
+    expected<span class="br0">(</span> <a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> e <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (19)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_20"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span> <a href="../in_place.html"><span class="kw1088">std::<span class="me2">in_place_t</span></span></a> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (20)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_21"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw1">explicit</span> expected<span class="br0">(</span> <a href="unexpect_t.html"><span class="kw3642">std::<span class="me2">unexpect_t</span></span></a>, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (21)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td><div><span id="Version_22"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> U, <span class="kw1">class</span>... <span class="me1">Args</span> <span class="sy1">&gt;</span><br>
+<p><span class="kw4">constexpr</span> <span class="kw1">explicit</span><br>
+    expected<span class="br0">(</span> <a href="unexpect_t.html"><span class="kw3642">std::<span class="me2">unexpect_t</span></span></a>,<br>
+</p>
+              <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span> il, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (22)</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Constructs a new <code>expected</code> object.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> other
+</td>
+<td> -
+</td>
+<td> another <code>expected</code> object whose contained value is copied
+</td></tr>
+<tr class="t-par">
+<td> e
+</td>
+<td> -
+</td>
+<td> <a href="unexpected.html" title="cpp/utility/expected/unexpected"><code>std::unexpected</code></a> object whose contained value is copied
+</td></tr>
+<tr class="t-par">
+<td> v
+</td>
+<td> -
+</td>
+<td> value with which to initialize the contained value
+</td></tr>
+<tr class="t-par">
+<td> args
+</td>
+<td> -
+</td>
+<td> arguments with which to initialize the contained value
+</td></tr>
+<tr class="t-par">
+<td> il
+</td>
+<td> -
+</td>
+<td> initializer list with which to initialize the contained value
+</td></tr></table>
+<h3><span class="mw-headline" id="Effects">Effects</span></h3>
+<h4><span class="mw-headline" id="Primary_template_constructors">Primary template constructors</span></h4>
+<table class="wikitable">
+<tr>
+<th rowspan="2">Overload
+</th>
+<th rowspan="2">Initialization<br>method
+</th>
+<th colspan="2">Initializer for...
+</th>
+<th rowspan="2"><a href="operator_bool.html" title="cpp/utility/expected/operator bool"><code>has_value()</code></a><br>after construction
+</th></tr>
+<tr>
+<th>the expected value
+</th>
+<th>the unexpected value
+</th></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_1">1</a>)</span>
+</td>
+<td><a href="../../language/value_initialization.html" title="cpp/language/value initialization">Value</a>
+</td>
+<td>(empty)
+</td>
+<td style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>-</small>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_2">2</a>)</span>
+</td>
+<td rowspan="11"><a href="../../language/direct_initialization.html" title="cpp/language/direct initialization">Direct</a><br>(non-list)
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>other</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">other.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td rowspan="4"><span class="t-c"><span class="mw-geshi cpp source-cpp">other.<span class="me1">has_value</span><span class="br0">(</span><span class="br0">)</span></span></span><br>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, only initializes the expected value.
+</li><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, only initializes the unexpected value.
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_3">3</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">*</span>other<span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>other.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_4">4</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> U<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span><br><span class="mw-geshi cpp source-cpp">    <span class="br0">(</span><span class="sy2">*</span>other<span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span><br><span class="mw-geshi cpp source-cpp">    <span class="br0">(</span>other.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_5">5</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="br0">(</span><span class="sy2">*</span>other<span class="br0">)</span></span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span></span><br><span class="mw-geshi cpp source-cpp">    <span class="br0">(</span>other.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_6">6</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="br0">(</span>v<span class="br0">)</span></span></span>
+</td>
+<td style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>-</small>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_7">7</a>)</span>
+</td>
+<td rowspan="2" style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>-</small>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span><br><span class="mw-geshi cpp source-cpp">    <span class="br0">(</span>e.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_8">8</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="br0">(</span>e.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_9">9</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>
+</td>
+<td rowspan="2" style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>-</small>
+</td>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_10">10</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">il,</span><br><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_11">11</a>)</span>
+</td>
+<td rowspan="2" style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>-</small>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>
+</td>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_12">12</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">il,</span><br><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>
+</td></tr></table>
+<h4><span class="mw-headline" id="void_partial_specialization_constructors"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> partial specialization constructors</span></h4>
+<table class="wikitable">
+<tr>
+<th>Overload
+</th>
+<th>Initialization method
+</th>
+<th>Initializer for the unexpected value
+</th>
+<th><a href="operator_bool.html" title="cpp/utility/expected/operator bool"><code>has_value()</code></a> after construction
+</th></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_13">13</a>)</span>
+</td>
+<td style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>N/A</small>
+</td>
+<td style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>-</small>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_14">14</a>)</span>
+</td>
+<td rowspan="6">Direct (non-list)
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">rhs.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td rowspan="4"><span class="t-c"><span class="mw-geshi cpp source-cpp">other.<span class="me1">has_value</span><span class="br0">(</span><span class="br0">)</span></span></span><br>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>, initializes the unexpected value.
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_15">15</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>rhs.<span class="me1">error</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_16">16</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>rhs.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_17">17</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="br0">(</span>rhs.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_18">18</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span>e.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_19">19</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>G<span class="sy1">&gt;</span><span class="br0">(</span>e.<span class="me1">error</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_20">20</a>)</span>
+</td>
+<td style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>N/A</small>
+</td>
+<td style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>-</small>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_21">21</a>)</span>
+</td>
+<td rowspan="2">Direct (non-list)
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>
+</td>
+<td rowspan="2"><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-v">(<a href="expected.html#Version_22">22</a>)</span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">il, <a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span>args<span class="br0">)</span>...</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Constraints_and_supplement_information">Constraints and supplement information</span></h3>
+<h4><span class="mw-headline" id="Primary_template_constructors_2">Primary template constructors</span></h4>
+<div class="t-li1"><span class="t-li">1)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_default_constructible.html"><span class="kw534">std::<span class="me2">is_default_constructible_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> This constructor is defined as deleted unless <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw540">std::<span class="me2">is_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw540">std::<span class="me2">is_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> This constructor is trivial if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw542">std::<span class="me2">is_trivially_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw542">std::<span class="me2">is_trivially_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw546">std::<span class="me2">is_move_constructible_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw546">std::<span class="me2">is_move_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> This constructor is trivial if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw548">std::<span class="me2">is_trivially_move_constructible_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw548">std::<span class="me2">is_trivially_move_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">4,5)</span> These overloads participate in overload resolution only if all following conditions are satisfied:
+<ul><li> For overload <span class="t-v">(4)</span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">const</span> U<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, <span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> For overload <span class="t-v">(5)</span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, U<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, G<span class="sy1">&gt;</span></span></span> are both <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> If <code>T</code> is not (possibly cv-qualified) <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, the following 8 values are all <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span>, T<span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span>, T<span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span>, T<span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span>, T<span class="sy1">&gt;</span></span></span>
+</li></ul>
+</li><li> The following 4 values are all <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;&gt;</span></span></span></li></ul></li></ul></div>
+
+
+<div class="t-li2"><span class="t-li">4)</span> This constructor is <span class="mw-geshi cpp source-cpp"><span class="kw1">explicit</span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> U<span class="sy3">&amp;</span>, T<span class="sy1">&gt;</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> G<span class="sy3">&amp;</span>, E<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.</div>
+<div class="t-li2"><span class="t-li">5)</span> This constructor is <span class="mw-geshi cpp source-cpp"><span class="kw1">explicit</span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span>U, T<span class="sy1">&gt;</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_convertible.html"><span class="kw598">std::<span class="me2">is_convertible_v</span></span></a><span class="sy1">&lt;</span>G, E<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">6)</span> This overload participates in overload resolution only if all following conditions are satisfied:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span>, <a href="../in_place.html"><span class="kw1088">std::<span class="me2">in_place_t</span></span></a><span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span><a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>T, E<span class="sy1">&gt;</span>, <a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, U<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> <span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span> is not a specialization of <a href="unexpected.html" title="cpp/utility/expected/unexpected"><code>std::unexpected</code></a>.
+</li><li> If <code>T</code> is (possibly cv-qualified) <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, <span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span> is not a specialization of <a href="../expected.html" title="cpp/utility/expected"><code>std::expected</code></a>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">7)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, <span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">8)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, G<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">9)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, Args...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">10)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>T, <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">11)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, Args...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">12)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<h4><span class="mw-headline" id="void_partial_specialization_constructors_2"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> partial specialization constructors</span></h4>
+<div class="t-li1"><span class="t-li">14)</span> This constructor is defined as deleted unless <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw540">std::<span class="me2">is_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> This constructor is trivial if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_copy_constructible.html"><span class="kw542">std::<span class="me2">is_trivially_copy_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">15)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw546">std::<span class="me2">is_move_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> This constructor is trivial if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_move_constructible.html"><span class="kw548">std::<span class="me2">is_trivially_move_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">16,17)</span> These overloads participate in overload resolution only if all following conditions are satisfied:
+<ul><li> For overload <span class="t-v">(16)</span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, <span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> For overload <span class="t-v">(17)</span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, G<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_void.html"><span class="kw458">std::<span class="me2">is_void_v</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> The following 4 values are all <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>:
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span><a href="unexpected.html"><span class="kw791">std::<span class="me2">unexpected</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span>, <span class="kw4">const</span> <a href="../expected.html"><span class="kw3636">std::<span class="me2">expected</span></span></a><span class="sy1">&lt;</span>U, G<span class="sy1">&gt;&gt;</span></span></span></li></ul></li></ul></div>
+
+
+<div class="t-li1"><span class="t-li">18)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, <span class="kw4">const</span> G<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">19)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, G<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">21)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, Args...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">22)</span> This overload participates in overload resolution only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/is_constructible.html"><span class="kw528">std::<span class="me2">is_constructible_v</span></span></a><span class="sy1">&lt;</span>E, <a href="../initializer_list.html"><span class="kw964">std::<span class="me2">initializer_list</span></span></a><span class="sy1">&lt;</span>U<span class="sy1">&gt;</span><span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.</div>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<h4><span class="mw-headline" id="Primary_template_constructors_3">Primary template constructors</span></h4>
+<div class="t-li1"><span class="t-li">1)</span> Throws any exception thrown by the initialization of the expected value.</div>
+<div class="t-li1"><span class="t-li">2)</span> Throws any exception thrown by the initialization of the expected or unexpected value.</div>
+<div class="t-li1"><span class="t-li">3)</span> Throws any exception thrown by the initialization of the expected or unexpected value.</div>
+<div class="t-li1"><span class="t-li"></span> <div class="t-noexcept-full"><a href="../../language/noexcept_spec.html" title="cpp/language/noexcept spec"><tt>noexcept</tt></a> specification:
+<div class="t-noexcept-box"><span class="t-cc"><span class="mw-geshi cpp source-cpp"><span class="kw1">noexcept</span><span class="br0">(</span><a href="../../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><br>
+    <span class="sy3">&amp;&amp;</span> <a href="../../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span><span class="br0">)</span></span></span></div></div></div>
+<div class="t-li1"><span class="t-li">4,5)</span> Throws any exception thrown by the initialization of the expected or unexpected value.</div>
+<div class="t-li1"><span class="t-li">6)</span> Throws any exception thrown by the initialization of the expected value.</div>
+<div class="t-li1"><span class="t-li">7,8)</span> Throws any exception thrown by the initialization of the unexpected value.</div>
+<div class="t-li1"><span class="t-li">9,10)</span> Throws any exception thrown by the initialization of the expected value.</div>
+<div class="t-li1"><span class="t-li">11,12)</span> Throws any exception thrown by the initialization of the unexpected value.</div>
+<h4><span class="mw-headline" id="void_partial_specialization_constructors_3"><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> partial specialization constructors</span></h4>
+<div class="t-li1"><span class="t-li">14-19)</span> Throws any exception thrown by the initialization of the unexpected value.</div>
+<div class="t-li1"><span class="t-li">21,22)</span> Throws any exception thrown by the initialization of the unexpected value.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="unexpected.html" title="cpp/utility/expected/unexpected"> <span class="t-lines"><span>unexpected</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  represented as an unexpected value <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../in_place.html" title="cpp/utility/in place"> <span class="t-lines"><span>in_place</span><span>in_place_type</span><span>in_place_index</span><span>in_place_t</span><span>in_place_type_t</span><span>in_place_index_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td> in-place construction tag<br><span class="t-mark">(tag)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="unexpect_t.html" title="cpp/utility/expected/unexpect t"> <span class="t-lines"><span>unexpect</span><span>unexpect_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td> in-place construction tag for unexpected value in <code>expected</code><br><span class="t-mark">(tag)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/expected/expected&amp;oldid=179760</code></footer>
+</main>
+</body>
+</html>

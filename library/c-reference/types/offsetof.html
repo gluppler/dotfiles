@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>offsetof</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>offsetof</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../types.html" title="c/types"><tt>&lt;stddef.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi c source-c"><span class="co2">#define offsetof(type, member) /*implementation-defined*/</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The macro <span class="t-lc"><strong class="selflink">offsetof</strong></span> expands to an <a href="../language/constant_expression.html#Integer_constant_expression" title="c/language/constant expression">integer constant expression</a> of type <span class="t-lc"><a href="size_t.html" title="c/types/size t">size_t</a></span>, the value of which is the offset, in bytes, from the beginning of an object of specified type to its specified subobject, including padding if any.
+</p><p>Given an object <code>o</code> of type <code>type</code> with static storage duration, <span class="t-c"><span class="mw-geshi c source-c"><span class="sy3">&amp;</span><span class="br0">(</span>o.<span class="me1">member</span><span class="br0">)</span></span></span> shall be an address constant expression and point to a subobject of <code>o</code>. Otherwise, the behavior is undefined.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-c23"><td>
+<p>If the type name specified in <code>type</code> contains a comma not between matching parentheses, the behavior is undefined.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-c23">(since C23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>If <code>offsetof</code> is applied to a bit-field member, the behavior is undefined, because the address of a bit-field cannot be taken.
+</p><p><code>member</code> is not restricted to a direct member. It can denote a subobject of a given member, such as an element of an array member.
+</p><p>Even though it is specified in C23 that specifying a new type containing an unparenthesized comma in <code>offsetof</code> is undefined behavior, such usage is generally not supported even in earlier modes: <span class="t-c"><span class="mw-geshi c source-c">offsetof<span class="br0">(</span><span class="kw1">struct</span> Foo <span class="br0">{</span> <span class="kw4">int</span> a, b<span class="sy4">;</span> <span class="br0">}</span>, a<span class="br0">)</span></span></span> generally fails to compile.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-c23"><td>
+<p><a href="../language/typeof_unqual.html" title="c/language/typeof"><tt>typeof</tt></a> can be used to avoid the bad effect of commas in the definition of a new type, e.g. <span class="t-c"><span class="mw-geshi c source-c">offsetof<span class="br0">(</span>typeof<span class="br0">(</span><span class="kw1">struct</span> <span class="br0">{</span> <span class="kw4">int</span> i, j<span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span>, i<span class="br0">)</span></span></span> is well-defined.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-c23">(since C23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;stddef.h&gt;</span>
+
+<span class="kw1">struct</span> S <span class="br0">{</span>
+    <span class="kw4">char</span> c<span class="sy4">;</span>
+    <span class="kw4">double</span> d<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"the first element is at offset %zu<span class="es1">\n</span>"</span>, offsetof<span class="br0">(</span><span class="kw1">struct</span> S, c<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"the double is at offset %zu<span class="es1">\n</span>"</span>, offsetof<span class="br0">(</span><span class="kw1">struct</span> S, d<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">the first element is at offset 0
+the double is at offset 8</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">DR 496</a>
+</td>
+<td>C89
+</td>
+<td>only structs and struct members were mentioned
+</td>
+<td>unions and other subobjects are also supported
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="size_t.html" title="c/types/size t"> <span class="t-lines"><span>size_t</span></span></a></div></div>
+</td>
+<td>   unsigned integer type returned by the <a href="../language/sizeof.html" title="c/language/sizeof"><tt>sizeof</tt></a> operator <br> <span class="t-mark">(typedef)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/types/offsetof.html" title="cpp/types/offsetof">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>offsetof</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_496</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/types/offsetof&amp;oldid=170432</code></footer>
+</main>
+</body>
+</html>

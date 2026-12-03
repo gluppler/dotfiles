@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::tolower</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>tolower</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cctype.html" title="cpp/header/cctype">&lt;cctype&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> tolower<span class="br0">(</span> <span class="kw4">int</span> ch <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Converts the given character to lowercase according to the character conversion rules defined by the currently installed C locale.
+</p><p>In the default <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="st0">"C"</span></span></span> locale, the following uppercase letters <code>ABCDEFGHIJKLMNOPQRSTUVWXYZ</code> are replaced with respective lowercase letters <code>abcdefghijklmnopqrstuvwxyz</code>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ch
+</td>
+<td> -
+</td>
+<td> character to be converted. If the value of <span class="t-c"><span class="mw-geshi cpp source-cpp">ch</span></span> is not representable as <span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">char</span></span> and does not equal <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../io/c.html"><span class="kw1899">EOF</span></a></span></span>, the behavior is undefined
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Lowercase version of <span class="t-c"><span class="mw-geshi cpp source-cpp">ch</span></span> or unmodified <span class="t-c"><span class="mw-geshi cpp source-cpp">ch</span></span> if no lowercase version is listed in the current C locale.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Like all other functions from <a href="../../header/cctype.html" title="cpp/header/cctype"><tt>&lt;cctype&gt;</tt></a>, the behavior of <code>std::tolower</code> is undefined if the argument's value is neither representable as <span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">char</span></span> nor equal to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../io/c.html"><span class="kw1899">EOF</span></a></span></span>. To use these functions safely with plain <span class="mw-geshi cpp source-cpp"><span class="kw4">char</span></span>s (or <span class="mw-geshi cpp source-cpp"><span class="kw4">signed</span> <span class="kw4">char</span></span>s), the argument should first be converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">char</span></span>:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">char</span> my_tolower<span class="br0">(</span><span class="kw4">char</span> ch<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">return</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">tolower</span><span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="sy1">&gt;</span><span class="br0">(</span>ch<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Similarly, they should not be directly used with standard algorithms when the iterator's value type is <span class="mw-geshi cpp source-cpp"><span class="kw4">char</span></span> or <span class="mw-geshi cpp source-cpp"><span class="kw4">signed</span> <span class="kw4">char</span></span>. Instead, convert the value to <span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">char</span></span> first:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><a href="../basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> str_tolower<span class="br0">(</span><a href="../basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> s<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../algorithm/transform.html"><span class="kw1601">std::<span class="me2">transform</span></span></a><span class="br0">(</span>s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span>, s.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>,
+                <span class="co1">// static_cast&lt;int(*)(int)&gt;(std::tolower)         // wrong</span>
+                <span class="co1">// [](int c){ return std::tolower(c); }           // wrong</span>
+                <span class="co1">// [](char c){ return std::tolower(c); }          // wrong</span>
+                   <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">unsigned</span> <span class="kw4">char</span> c<span class="br0">)</span><span class="br0">{</span> <span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">tolower</span><span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span> <span class="co1">// correct</span>
+                  <span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> s<span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cctype&gt;</span>
+<span class="co2">#include &lt;clocale&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">unsigned</span> <span class="kw4">char</span> c <span class="sy1">=</span> <span class="st0">'<span class="es2">\xb4</span>'</span><span class="sy4">;</span> <span class="co1">// the character Ž in ISO-8859-15</span>
+                              <span class="co1">// but ´ (acute accent) in ISO-8859-1</span>
+
+    <a href="../../locale/setlocale.html"><span class="kw2007">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw2010">LC_ALL</span></a>, <span class="st0">"en_US.iso88591"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/hex.html"><span class="kw1799">std::<span class="me2">hex</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/showbase.html"><span class="kw1783">std::<span class="me2">showbase</span></span></a><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"in iso8859-1, tolower('0xb4') gives "</span> <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">tolower</span><span class="br0">(</span>c<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../locale/setlocale.html"><span class="kw2007">std::<span class="me2">setlocale</span></span></a><span class="br0">(</span><a href="../../locale/LC_categories.html"><span class="kw2010">LC_ALL</span></a>, <span class="st0">"en_US.iso885915"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"in iso8859-15, tolower('0xb4') gives "</span> <span class="sy1">&lt;&lt;</span> std<span class="sy4">::</span><span class="me2">tolower</span><span class="br0">(</span>c<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">in iso8859-1, tolower('0xb4') gives 0xb4
+in iso8859-15, tolower('0xb4') gives 0xb8</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="toupper.html" title="cpp/string/byte/toupper"> <span class="t-lines"><span>toupper</span></span></a></div></div>
+</td>
+<td>  converts a character to uppercase <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../locale/tolower.html" title="cpp/locale/tolower"> <span class="t-lines"><span>tolower<span class="t-dsc-small">(std::locale)</span></span></span></a></div></div>
+</td>
+<td>  converts a character to lowercase using the <code>ctype</code> facet of a locale <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/towlower.html" title="cpp/string/wide/towlower"> <span class="t-lines"><span>towlower</span></span></a></div></div>
+</td>
+<td>  converts a wide character to lowercase <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/string/byte/tolower.html" title="c/string/byte/tolower">C documentation</a></span> for <span class="t-dsc-see-tt"><span>tolower</span></span></div>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="External_links">External links</span></h3>
+<table style="border-top:solid 1px;border-bottom:none;border-left:none;border-right:none;">
+
+<tr style="vertical-align:top;">
+<td>1. </td>
+<td><a href="#source-1" class="extiw" title="enwiki:ISO/IEC 8859-1">ISO/IEC 8859-1</a>. From Wikipedia.
+</td></tr>
+<tr style="vertical-align:top;">
+<td>2. </td>
+<td><a href="#source-2" class="extiw" title="enwiki:ISO/IEC 8859-15">ISO/IEC 8859-15</a>. From Wikipedia.
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/ISO/IEC_8859-1</code></li><li id="source-2"><code>https://en.wikipedia.org/wiki/ISO/IEC_8859-15</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/byte/tolower&amp;oldid=178558</code></footer>
+</main>
+</body>
+</html>

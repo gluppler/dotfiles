@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/json/v2 · example_test.go</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/json/v2 · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2022 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+//go:build goexperiment.jsonv2
+
+package json_test
+
+import (
+	&quot;bytes&quot;
+	&quot;errors&quot;
+	&quot;fmt&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;net/http&quot;
+	&quot;net/netip&quot;
+	&quot;os&quot;
+	&quot;reflect&quot;
+	&quot;strconv&quot;
+	&quot;strings&quot;
+	&quot;sync/atomic&quot;
+	&quot;time&quot;
+
+	&quot;encoding/json/jsontext&quot;
+	&quot;encoding/json/v2&quot;
+)
+
+// If a type implements [encoding.TextMarshaler] and/or [encoding.TextUnmarshaler],
+// then the MarshalText and UnmarshalText methods are used to encode/decode
+// the value to/from a JSON string.
+func Example_textMarshal() {
+	// Round-trip marshal and unmarshal a hostname map where the netip.Addr type
+	// implements both encoding.TextMarshaler and encoding.TextUnmarshaler.
+	want := map[netip.Addr]string{
+		netip.MustParseAddr(&quot;192.168.0.100&quot;): &quot;carbonite&quot;,
+		netip.MustParseAddr(&quot;192.168.0.101&quot;): &quot;obsidian&quot;,
+		netip.MustParseAddr(&quot;192.168.0.102&quot;): &quot;diamond&quot;,
+	}
+	b, err := json.Marshal(&amp;want, json.Deterministic(true))
+	if err != nil {
+		log.Fatal(err)
+	}
+	var got map[netip.Addr]string
+	err = json.Unmarshal(b, &amp;got)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Sanity check.
+	if !reflect.DeepEqual(got, want) {
+		log.Fatalf(&quot;roundtrip mismatch: got %v, want %v&quot;, got, want)
+	}
+
+	// Indent output for readability.
+	v := jsontext.Value(b)
+	v.Indent()
+	fmt.Println(string(v))
+
+	// Output:
+	// {
+	// 	&quot;192.168.0.100&quot;: &quot;carbonite&quot;,
+	// 	&quot;192.168.0.101&quot;: &quot;obsidian&quot;,
+	// 	&quot;192.168.0.102&quot;: &quot;diamond&quot;
+	// }
+}
+
+// By default, JSON object names for Go struct fields are derived from
+// the Go field name, but may be specified in the `json` tag.
+// Due to JSON&#x27;s heritage in JavaScript, the most common naming convention
+// used for JSON object names is camelCase.
+func Example_fieldNames() {
+	var value struct {
+		// This field is explicitly ignored with the special &quot;-&quot; name.
+		Ignored any `json:&quot;-&quot;`
+		// No JSON name is not provided, so the Go field name is used.
+		GoName any
+		// A JSON name is provided without any special characters.
+		JSONName any `json:&quot;jsonName&quot;`
+		// No JSON name is not provided, so the Go field name is used.
+		Option any `json:&quot;,case:ignore&quot;`
+		// An unexported field is always ignored.
+		unexported any
+	}
+
+	b, err := json.Marshal(value)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Indent output for readability.
+	v := jsontext.Value(b)
+	v.Indent()
+	fmt.Println(string(v))
+
+	// Output:
+	// {
+	// 	&quot;GoName&quot;: null,
+	// 	&quot;jsonName&quot;: null,
+	// 	&quot;Option&quot;: null
+	// }
+}
+
+// Unmarshal matches JSON object names with Go struct fields using
+// a case-sensitive match, but can be configured to use a case-insensitive
+// match with the &quot;case:ignore&quot; option. This permits unmarshaling from inputs
+// that use naming conventions such as camelCase, snake_case, or kebab-case.
+func Example_caseSensitivity() {
+	// JSON input using various naming conventions.
+	const input = `[
+		{&quot;firstname&quot;: true},
+		{&quot;firstName&quot;: true},
+		{&quot;FirstName&quot;: true},
+		{&quot;FIRSTNAME&quot;: true},
+		{&quot;first_name&quot;: true},
+		{&quot;FIRST_NAME&quot;: true},
+		{&quot;first-name&quot;: true},
+		{&quot;FIRST-NAME&quot;: true},
+		{&quot;unknown&quot;: true}
+	]`
+
+	// Without &quot;case:ignore&quot;, Unmarshal looks for an exact match.
+	var caseStrict []struct {
+		X bool `json:&quot;firstName&quot;`
+	}
+	if err := json.Unmarshal([]byte(input), &amp;caseStrict); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(caseStrict) // exactly 1 match found
+
+	// With &quot;case:ignore&quot;, Unmarshal looks first for an exact match,
+	// then for a case-insensitive match if none found.
+	var caseIgnore []struct {
+		X bool `json:&quot;firstName,case:ignore&quot;`
+	}
+	if err := json.Unmarshal([]byte(input), &amp;caseIgnore); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(caseIgnore) // 8 matches found
+
+	// Output:
+	// [{false} {true} {false} {false} {false} {false} {false} {false} {false}]
+	// [{true} {true} {true} {true} {true} {true} {true} {true} {false}]
+}
+
+// Go struct fields can be omitted from the output depending on either
+// the input Go value or the output JSON encoding of the value.
+// The &quot;omitzero&quot; option omits a field if it is the zero Go value or
+// implements a &quot;IsZero() bool&quot; method that reports true.
+// The &quot;omitempty&quot; option omits a field if it encodes as an empty JSON value,
+// which we define as a JSON null or empty JSON string, object, or array.
+// In many cases, the behavior of &quot;omitzero&quot; and &quot;omitempty&quot; are equivalent.
+// If both provide the desired effect, then using &quot;omitzero&quot; is preferred.
+func Example_omitFields() {
+	type MyStruct struct {
+		Foo string `json:&quot;,omitzero&quot;`
+		Bar []int  `json:&quot;,omitempty&quot;`
+		// Both &quot;omitzero&quot; and &quot;omitempty&quot; can be specified together,
+		// in which case the field is omitted if either would take effect.
+		// This omits the Baz field either if it is a nil pointer or
+		// if it would have encoded as an empty JSON object.
+		Baz *MyStruct `json:&quot;,omitzero,omitempty&quot;`
+	}
+
+	// Demonstrate behavior of &quot;omitzero&quot;.
+	b, err := json.Marshal(struct {
+		Bool         bool        `json:&quot;,omitzero&quot;`
+		Int          int         `json:&quot;,omitzero&quot;`
+		String       string      `json:&quot;,omitzero&quot;`
+		Time         time.Time   `json:&quot;,omitzero&quot;`
+		Addr         netip.Addr  `json:&quot;,omitzero&quot;`
+		Struct       MyStruct    `json:&quot;,omitzero&quot;`
+		SliceNil     []int       `json:&quot;,omitzero&quot;`
+		Slice        []int       `json:&quot;,omitzero&quot;`
+		MapNil       map[int]int `json:&quot;,omitzero&quot;`
+		Map          map[int]int `json:&quot;,omitzero&quot;`
+		PointerNil   *string     `json:&quot;,omitzero&quot;`
+		Pointer      *string     `json:&quot;,omitzero&quot;`
+		InterfaceNil any         `json:&quot;,omitzero&quot;`
+		Interface    any         `json:&quot;,omitzero&quot;`
+	}{
+		// Bool is omitted since false is the zero value for a Go bool.
+		Bool: false,
+		// Int is omitted since 0 is the zero value for a Go int.
+		Int: 0,
+		// String is omitted since &quot;&quot; is the zero value for a Go string.
+		String: &quot;&quot;,
+		// Time is omitted since time.Time.IsZero reports true.
+		Time: time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC),
+		// Addr is omitted since netip.Addr{} is the zero value for a Go struct.
+		Addr: netip.Addr{},
+		// Struct is NOT omitted since it is not the zero value for a Go struct.
+		Struct: MyStruct{Bar: []int{}, Baz: new(MyStruct)},
+		// SliceNil is omitted since nil is the zero value for a Go slice.
+		SliceNil: nil,
+		// Slice is NOT omitted since []int{} is not the zero value for a Go slice.
+		Slice: []int{},
+		// MapNil is omitted since nil is the zero value for a Go map.
+		MapNil: nil,
+		// Map is NOT omitted since map[int]int{} is not the zero value for a Go map.
+		Map: map[int]int{},
+		// PointerNil is omitted since nil is the zero value for a Go pointer.
+		PointerNil: nil,
+		// Pointer is NOT omitted since new(string) is not the zero value for a Go pointer.
+		Pointer: new(string),
+		// InterfaceNil is omitted since nil is the zero value for a Go interface.
+		InterfaceNil: nil,
+		// Interface is NOT omitted since (*string)(nil) is not the zero value for a Go interface.
+		Interface: (*string)(nil),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	// Indent output for readability.
+	v := jsontext.Value(b)
+	v.Indent()
+	fmt.Println(&quot;OmitZero:&quot;, string(v)) // outputs &quot;Struct&quot;, &quot;Slice&quot;, &quot;Map&quot;, &quot;Pointer&quot;, and &quot;Interface&quot;
+
+	// Demonstrate behavior of &quot;omitempty&quot;.
+	b, err = json.Marshal(struct {
+		Bool         bool        `json:&quot;,omitempty&quot;`
+		Int          int         `json:&quot;,omitempty&quot;`
+		String       string      `json:&quot;,omitempty&quot;`
+		Time         time.Time   `json:&quot;,omitempty&quot;`
+		Addr         netip.Addr  `json:&quot;,omitempty&quot;`
+		Struct       MyStruct    `json:&quot;,omitempty&quot;`
+		Slice        []int       `json:&quot;,omitempty&quot;`
+		Map          map[int]int `json:&quot;,omitempty&quot;`
+		PointerNil   *string     `json:&quot;,omitempty&quot;`
+		Pointer      *string     `json:&quot;,omitempty&quot;`
+		InterfaceNil any         `json:&quot;,omitempty&quot;`
+		Interface    any         `json:&quot;,omitempty&quot;`
+	}{
+		// Bool is NOT omitted since false is not an empty JSON value.
+		Bool: false,
+		// Int is NOT omitted since 0 is not a empty JSON value.
+		Int: 0,
+		// String is omitted since &quot;&quot; is an empty JSON string.
+		String: &quot;&quot;,
+		// Time is NOT omitted since this encodes as a non-empty JSON string.
+		Time: time.Date(1, 1, 1, 0, 0, 0, 0, time.UTC),
+		// Addr is omitted since this encodes as an empty JSON string.
+		Addr: netip.Addr{},
+		// Struct is omitted since {} is an empty JSON object.
+		Struct: MyStruct{Bar: []int{}, Baz: new(MyStruct)},
+		// Slice is omitted since [] is an empty JSON array.
+		Slice: []int{},
+		// Map is omitted since {} is an empty JSON object.
+		Map: map[int]int{},
+		// PointerNil is omitted since null is an empty JSON value.
+		PointerNil: nil,
+		// Pointer is omitted since &quot;&quot; is an empty JSON string.
+		Pointer: new(string),
+		// InterfaceNil is omitted since null is an empty JSON value.
+		InterfaceNil: nil,
+		// Interface is omitted since null is an empty JSON value.
+		Interface: (*string)(nil),
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	// Indent output for readability.
+	v = jsontext.Value(b)
+	v.Indent()
+	fmt.Println(&quot;OmitEmpty:&quot;, string(v)) // outputs &quot;Bool&quot;, &quot;Int&quot;, and &quot;Time&quot;
+
+	// Output:
+	// OmitZero: {
+	// 	&quot;Struct&quot;: {},
+	// 	&quot;Slice&quot;: [],
+	// 	&quot;Map&quot;: {},
+	// 	&quot;Pointer&quot;: &quot;&quot;,
+	// 	&quot;Interface&quot;: null
+	// }
+	// OmitEmpty: {
+	// 	&quot;Bool&quot;: false,
+	// 	&quot;Int&quot;: 0,
+	// 	&quot;Time&quot;: &quot;0001-01-01T00:00:00Z&quot;
+	// }
+}
+
+// JSON objects can be embedded within a parent object similar to
+// how Go structs can be embedded within a parent struct.
+// The JSON embedding rules are similar to those of Go embedding,
+// but operates upon the JSON namespace.
+func Example_embeddedFields() {
+	// Base is embedded within Container.
+	type Base struct {
+		// ID is promoted into the JSON object for Container.
+		ID string
+		// Type is ignored due to presence of Container.Type.
+		Type string
+		// Time cancels out with Container.Embed.Time.
+		Time time.Time
+	}
+	// Other is embedded within Container.
+	type Other struct{ Cost float64 }
+	// Container embeds Base and Other.
+	type Container struct {
+		// Base is an embedded struct and is implicitly JSON embedded.
+		Base
+		// Type takes precedence over Base.Type.
+		Type int
+		// Embed is a named Go field, but is explicitly JSON embedded.
+		Embed struct {
+			// User is promoted into the JSON object for Container.
+			User string
+			// Time cancels out with Base.Time.
+			Time string
+		} `json:&quot;,embed&quot;`
+		// ID does not conflict with Base.ID since the JSON name is different.
+		ID string `json:&quot;uuid&quot;`
+		// Other is not JSON embedded since it has an explicit JSON name.
+		Other `json:&quot;other&quot;`
+	}
+
+	// Format an empty Container to show what fields are JSON serializable.
+	var input Container
+	b, err := json.Marshal(&amp;input)
+	if err != nil {
+		log.Fatal(err)
+	}
+	// Indent output for readability.
+	v := jsontext.Value(b)
+	v.Indent()
+	fmt.Println(string(v))
+
+	// Output:
+	// {
+	// 	&quot;ID&quot;: &quot;&quot;,
+	// 	&quot;Type&quot;: 0,
+	// 	&quot;User&quot;: &quot;&quot;,
+	// 	&quot;uuid&quot;: &quot;&quot;,
+	// 	&quot;other&quot;: {
+	// 		&quot;Cost&quot;: 0
+	// 	}
+	// }
+}
+
+// When implementing HTTP endpoints, it is common to be operating with an
+// [io.Reader] and an [io.Writer]. The [MarshalWrite] and [UnmarshalRead] functions
+// assist in operating on such input/output types.
+// [UnmarshalRead] reads the entirety of the [io.Reader] to ensure that [io.EOF]
+// is encountered without any unexpected bytes after the top-level JSON value.
+func Example_serveHTTP() {
+	// Some global state maintained by the server.
+	var n int64
+
+	// The &quot;add&quot; endpoint accepts a POST request with a JSON object
+	// containing a number to atomically add to the server&#x27;s global counter.
+	// It returns the updated value of the counter.
+	http.HandleFunc(&quot;/api/add&quot;, func(w http.ResponseWriter, r *http.Request) {
+		// Unmarshal the request from the client.
+		var val struct{ N int64 }
+		if err := json.UnmarshalRead(r.Body, &amp;val); err != nil {
+			// Inability to unmarshal the input suggests a client-side problem.
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		// Marshal a response from the server.
+		val.N = atomic.AddInt64(&amp;n, val.N)
+		if err := json.MarshalWrite(w, &amp;val); err != nil {
+			// Inability to marshal the output suggests a server-side problem.
+			// This error is not always observable by the client since
+			// json.MarshalWrite may have already written to the output.
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	})
+}
+
+// Some Go types have a custom JSON representation where the implementation
+// is delegated to some external package. Consequently, the &quot;json&quot; package
+// will not know how to use that external implementation.
+// For example, the [google.golang.org/protobuf/encoding/protojson] package
+// implements JSON for all [google.golang.org/protobuf/proto.Message] types.
+// [WithMarshalers] and [WithUnmarshalers] can be used
+// to configure &quot;json&quot; and &quot;protojson&quot; to cooperate together.
+func Example_protoJSON() {
+	// Let protoMessage be &quot;google.golang.org/protobuf/proto&quot;.Message.
+	type protoMessage interface{ ProtoReflect() }
+	// Let foopbMyMessage be a concrete implementation of proto.Message.
+	type foopbMyMessage struct{ protoMessage }
+	// Let protojson be an import of &quot;google.golang.org/protobuf/encoding/protojson&quot;.
+	var protojson struct {
+		Marshal   func(protoMessage) ([]byte, error)
+		Unmarshal func([]byte, protoMessage) error
+	}
+
+	// This value mixes both non-proto.Message types and proto.Message types.
+	// It should use the &quot;json&quot; package to handle non-proto.Message types and
+	// should use the &quot;protojson&quot; package to handle proto.Message types.
+	var value struct {
+		// GoStruct does not implement proto.Message and
+		// should use the default behavior of the &quot;json&quot; package.
+		GoStruct struct {
+			Name string
+			Age  int
+		}
+
+		// ProtoMessage implements proto.Message and
+		// should be handled using protojson.Marshal.
+		ProtoMessage *foopbMyMessage
+	}
+
+	// Marshal using protojson.Marshal for proto.Message types.
+	b, err := json.Marshal(&amp;value,
+		// Use protojson.Marshal as a type-specific marshaler.
+		json.WithMarshalers(json.MarshalFunc(protojson.Marshal)))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Unmarshal using protojson.Unmarshal for proto.Message types.
+	err = json.Unmarshal(b, &amp;value,
+		// Use protojson.Unmarshal as a type-specific unmarshaler.
+		json.WithUnmarshalers(json.UnmarshalFunc(protojson.Unmarshal)))
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// Many error types are not serializable since they tend to be Go structs
+// without any exported fields (e.g., errors constructed with [errors.New]).
+// Some applications, may desire to marshal an error as a JSON string
+// even if these errors cannot be unmarshaled.
+func ExampleWithMarshalers_errors() {
+	// Response to serialize with some Go errors encountered.
+	response := []struct {
+		Result string `json:&quot;,omitzero&quot;`
+		Error  error  `json:&quot;,omitzero&quot;`
+	}{
+		{Result: &quot;Oranges are a good source of Vitamin C.&quot;},
+		{Error: &amp;strconv.NumError{Func: &quot;ParseUint&quot;, Num: &quot;-1234&quot;, Err: strconv.ErrSyntax}},
+		{Error: &amp;os.PathError{Op: &quot;ReadFile&quot;, Path: &quot;/path/to/secret/file&quot;, Err: os.ErrPermission}},
+	}
+
+	b, err := json.Marshal(&amp;response,
+		// Intercept every attempt to marshal an error type.
+		json.WithMarshalers(json.JoinMarshalers(
+			// Suppose we consider strconv.NumError to be a safe to serialize:
+			// this type-specific marshal function intercepts this type
+			// and encodes the error message as a JSON string.
+			json.MarshalToFunc(func(enc *jsontext.Encoder, err *strconv.NumError) error {
+				return enc.WriteToken(jsontext.String(err.Error()))
+			}),
+			// Error messages may contain sensitive information that may not
+			// be appropriate to serialize. For all errors not handled above,
+			// report some generic error message.
+			json.MarshalFunc(func(error) ([]byte, error) {
+				return []byte(`&quot;internal server error&quot;`), nil
+			}),
+		)),
+		jsontext.Multiline(true)) // expand for readability
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(string(b))
+
+	// Output:
+	// [
+	// 	{
+	// 		&quot;Result&quot;: &quot;Oranges are a good source of Vitamin C.&quot;
+	// 	},
+	// 	{
+	// 		&quot;Error&quot;: &quot;strconv.ParseUint: parsing \&quot;-1234\&quot;: invalid syntax&quot;
+	// 	},
+	// 	{
+	// 		&quot;Error&quot;: &quot;internal server error&quot;
+	// 	}
+	// ]
+}
+
+// In some applications, the exact precision of JSON numbers needs to be
+// preserved when unmarshaling. This can be accomplished using a type-specific
+// unmarshal function that intercepts all any types and pre-populates the
+// interface value with a [jsontext.Value], which can represent a JSON number exactly.
+func ExampleWithUnmarshalers_rawNumber() {
+	// Input with JSON numbers beyond the representation of a float64.
+	const input = `[false, 1e-1000, 3.141592653589793238462643383279, 1e+1000, true]`
+
+	var value any
+	err := json.Unmarshal([]byte(input), &amp;value,
+		// Intercept every attempt to unmarshal into the any type.
+		json.WithUnmarshalers(
+			json.UnmarshalFromFunc(func(dec *jsontext.Decoder, val *any) error {
+				// If the next value to be decoded is a JSON number,
+				// then provide a concrete Go type to unmarshal into.
+				if dec.PeekKind() == &#x27;0&#x27; {
+					*val = jsontext.Value(nil)
+				}
+				// Return ErrUnsupported to fallback on default unmarshal behavior.
+				return errors.ErrUnsupported
+			}),
+		))
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(value)
+
+	// Sanity check.
+	want := []any{false, jsontext.Value(&quot;1e-1000&quot;), jsontext.Value(&quot;3.141592653589793238462643383279&quot;), jsontext.Value(&quot;1e+1000&quot;), true}
+	if !reflect.DeepEqual(value, want) {
+		log.Fatalf(&quot;value mismatch:\ngot  %v\nwant %v&quot;, value, want)
+	}
+
+	// Output:
+	// [false 1e-1000 3.141592653589793238462643383279 1e+1000 true]
+}
+
+// When using JSON for parsing configuration files,
+// the parsing logic often needs to report an error with a line and column
+// indicating where in the input an error occurred.
+func ExampleWithUnmarshalers_recordOffsets() {
+	// Hypothetical configuration file.
+	const input = `[
+		{&quot;Source&quot;: &quot;192.168.0.100:1234&quot;, &quot;Destination&quot;: &quot;192.168.0.1:80&quot;},
+		{&quot;Source&quot;: &quot;192.168.0.251:4004&quot;},
+		{&quot;Source&quot;: &quot;192.168.0.165:8080&quot;, &quot;Destination&quot;: &quot;0.0.0.0:80&quot;}
+	]`
+	type Tunnel struct {
+		Source      netip.AddrPort
+		Destination netip.AddrPort
+
+		// ByteOffset is populated during unmarshal with the byte offset
+		// within the JSON input of the JSON object for this Go struct.
+		ByteOffset int64 `json:&quot;-&quot;` // metadata to be ignored for JSON serialization
+	}
+
+	var tunnels []Tunnel
+	err := json.Unmarshal([]byte(input), &amp;tunnels,
+		// Intercept every attempt to unmarshal into the Tunnel type.
+		json.WithUnmarshalers(
+			json.UnmarshalFromFunc(func(dec *jsontext.Decoder, tunnel *Tunnel) error {
+				// Decoder.InputOffset reports the offset after the last token,
+				// but we want to record the offset before the next token.
+				//
+				// Call Decoder.PeekKind to buffer enough to reach the next token.
+				// Add the number of leading whitespace, commas, and colons
+				// to locate the start of the next token.
+				dec.PeekKind()
+				unread := dec.UnreadBuffer()
+				n := len(unread) - len(bytes.TrimLeft(unread, &quot; \n\r\t,:&quot;))
+				tunnel.ByteOffset = dec.InputOffset() + int64(n)
+
+				// Return ErrUnsupported to fallback on default unmarshal behavior.
+				return errors.ErrUnsupported
+			}),
+		))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// lineColumn converts a byte offset into a one-indexed line and column.
+	// The offset must be within the bounds of the input.
+	lineColumn := func(input string, offset int) (line, column int) {
+		line = 1 + strings.Count(input[:offset], &quot;\n&quot;)
+		column = 1 + offset - (strings.LastIndex(input[:offset], &quot;\n&quot;) + len(&quot;\n&quot;))
+		return line, column
+	}
+
+	// Verify that the configuration file is valid.
+	for _, tunnel := range tunnels {
+		if !tunnel.Source.IsValid() || !tunnel.Destination.IsValid() {
+			line, column := lineColumn(input, int(tunnel.ByteOffset))
+			fmt.Printf(&quot;%d:%d: source and destination must both be specified&quot;, line, column)
+		}
+	}
+
+	// Output:
+	// 3:3: source and destination must both be specified
+}
+
+// UnmarshalDecode can be used to unmarshal a stream of whitespace-delimited
+// JSON values.
+func ExampleUnmarshalDecode_stream() {
+	const jsonStream = `
+	{&quot;Name&quot;: &quot;Platypus&quot;, &quot;Order&quot;: &quot;Monotremata&quot;}
+	{&quot;Name&quot;: &quot;Quoll&quot;,    &quot;Order&quot;: &quot;Dasyuromorphia&quot;}
+	{&quot;Name&quot;: &quot;Gopher&quot;,   &quot;Order&quot;: &quot;Rodentia&quot;}
+`
+	type Animal struct {
+		Name  string
+		Order string
+	}
+	dec := jsontext.NewDecoder(strings.NewReader(jsonStream))
+	for {
+		var a Animal
+		if err := json.UnmarshalDecode(dec, &amp;a); err == io.EOF {
+			break
+		} else if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf(&quot;%s: %s\n&quot;, a.Name, a.Order)
+	}
+	// Output:
+	// Platypus: Monotremata
+	// Quoll: Dasyuromorphia
+	// Gopher: Rodentia
+}
+
+// Use [jsontext.Multiline] to create multiline, idented output for more
+// readable output for human consumption.
+//
+// See [jsontext.Multiline] for additional options that customize the multiline
+// output.
+func ExampleMarshal_multiline() {
+	type Pet struct {
+		Name    string
+		Species string
+		Breed   string
+	}
+
+	p := Pet{
+		Name:    &quot;Oliver&quot;,
+		Species: &quot;Dog&quot;,
+		Breed:   &quot;Goldendoodle&quot;,
+	}
+
+	b, err := json.Marshal(p, jsontext.Multiline(true))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Println(string(b))
+	// Output:
+	// {
+	// 	&quot;Name&quot;: &quot;Oliver&quot;,
+	// 	&quot;Species&quot;: &quot;Dog&quot;,
+	// 	&quot;Breed&quot;: &quot;Goldendoodle&quot;
+	// }
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

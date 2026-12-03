@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>math/bits</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>math/bits</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_math_test.html">example_math_test.go</a></li><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#UintSize">UintSize</a></li><li><a href="#Add">Add</a></li><li><a href="#Add32">Add32</a></li><li><a href="#Add64">Add64</a></li><li><a href="#Div">Div</a></li><li><a href="#Div32">Div32</a></li><li><a href="#Div64">Div64</a></li><li><a href="#LeadingZeros">LeadingZeros</a></li><li><a href="#LeadingZeros16">LeadingZeros16</a></li><li><a href="#LeadingZeros32">LeadingZeros32</a></li><li><a href="#LeadingZeros64">LeadingZeros64</a></li><li><a href="#LeadingZeros8">LeadingZeros8</a></li><li><a href="#Len">Len</a></li><li><a href="#Len16">Len16</a></li><li><a href="#Len32">Len32</a></li><li><a href="#Len64">Len64</a></li><li><a href="#Len8">Len8</a></li><li><a href="#Mul">Mul</a></li><li><a href="#Mul32">Mul32</a></li><li><a href="#Mul64">Mul64</a></li><li><a href="#OnesCount">OnesCount</a></li><li><a href="#OnesCount16">OnesCount16</a></li><li><a href="#OnesCount32">OnesCount32</a></li><li><a href="#OnesCount64">OnesCount64</a></li><li><a href="#OnesCount8">OnesCount8</a></li><li><a href="#Rem">Rem</a></li><li><a href="#Rem32">Rem32</a></li><li><a href="#Rem64">Rem64</a></li><li><a href="#Reverse">Reverse</a></li><li><a href="#Reverse16">Reverse16</a></li><li><a href="#Reverse32">Reverse32</a></li><li><a href="#Reverse64">Reverse64</a></li><li><a href="#Reverse8">Reverse8</a></li><li><a href="#ReverseBytes">ReverseBytes</a></li><li><a href="#ReverseBytes16">ReverseBytes16</a></li><li><a href="#ReverseBytes32">ReverseBytes32</a></li><li><a href="#ReverseBytes64">ReverseBytes64</a></li><li><a href="#RotateLeft">RotateLeft</a></li><li><a href="#RotateLeft16">RotateLeft16</a></li><li><a href="#RotateLeft32">RotateLeft32</a></li><li><a href="#RotateLeft64">RotateLeft64</a></li><li><a href="#RotateLeft8">RotateLeft8</a></li><li><a href="#Sub">Sub</a></li><li><a href="#Sub32">Sub32</a></li><li><a href="#Sub64">Sub64</a></li><li><a href="#TrailingZeros">TrailingZeros</a></li><li><a href="#TrailingZeros16">TrailingZeros16</a></li><li><a href="#TrailingZeros32">TrailingZeros32</a></li><li><a href="#TrailingZeros64">TrailingZeros64</a></li><li><a href="#TrailingZeros8">TrailingZeros8</a></li></ul></details><pre>package bits // import &quot;math/bits&quot;
+
+Package bits implements bit counting and manipulation functions for the
+predeclared unsigned integer types.
+
+Functions in this package may be implemented directly by the compiler,
+for better performance. For those functions the code in this package will
+not be used. Which functions are implemented by the compiler depends on the
+architecture and the Go release.
+
+CONSTANTS
+
+<span id="UintSize">const UintSize = uintSize</span>
+    UintSize is the size of a uint in bits.
+
+
+FUNCTIONS
+
+<span id="Add">func Add(x, y, carry uint) (sum, carryOut uint)</span>
+    Add returns the sum with carry of x, y and carry: sum = x + y + carry.
+    The carry input must be 0 or 1; otherwise the behavior is undefined.
+    The carryOut output is guaranteed to be 0 or 1.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Add32">func Add32(x, y, carry uint32) (sum, carryOut uint32)</span>
+    Add32 returns the sum with carry of x, y and carry: sum = x + y + carry.
+    The carry input must be 0 or 1; otherwise the behavior is undefined.
+    The carryOut output is guaranteed to be 0 or 1.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Add64">func Add64(x, y, carry uint64) (sum, carryOut uint64)</span>
+    Add64 returns the sum with carry of x, y and carry: sum = x + y + carry.
+    The carry input must be 0 or 1; otherwise the behavior is undefined.
+    The carryOut output is guaranteed to be 0 or 1.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Div">func Div(hi, lo, y uint) (quo, rem uint)</span>
+    Div returns the quotient and remainder of (hi, lo) divided by y: quo = (hi,
+    lo)/y, rem = (hi, lo)%y with the dividend bits&#x27; upper half in parameter hi
+    and the lower half in parameter lo. Div panics for y == 0 (division by zero)
+    or y &lt;= hi (quotient overflow).
+
+<span id="Div32">func Div32(hi, lo, y uint32) (quo, rem uint32)</span>
+    Div32 returns the quotient and remainder of (hi, lo) divided by y: quo =
+    (hi, lo)/y, rem = (hi, lo)%y with the dividend bits&#x27; upper half in parameter
+    hi and the lower half in parameter lo. Div32 panics for y == 0 (division by
+    zero) or y &lt;= hi (quotient overflow).
+
+<span id="Div64">func Div64(hi, lo, y uint64) (quo, rem uint64)</span>
+    Div64 returns the quotient and remainder of (hi, lo) divided by y: quo =
+    (hi, lo)/y, rem = (hi, lo)%y with the dividend bits&#x27; upper half in parameter
+    hi and the lower half in parameter lo. Div64 panics for y == 0 (division by
+    zero) or y &lt;= hi (quotient overflow).
+
+<span id="LeadingZeros">func LeadingZeros(x uint) int</span>
+    LeadingZeros returns the number of leading zero bits in x; the result is
+    UintSize for x == 0.
+
+<span id="LeadingZeros16">func LeadingZeros16(x uint16) int</span>
+    LeadingZeros16 returns the number of leading zero bits in x; the result is
+    16 for x == 0.
+
+<span id="LeadingZeros32">func LeadingZeros32(x uint32) int</span>
+    LeadingZeros32 returns the number of leading zero bits in x; the result is
+    32 for x == 0.
+
+<span id="LeadingZeros64">func LeadingZeros64(x uint64) int</span>
+    LeadingZeros64 returns the number of leading zero bits in x; the result is
+    64 for x == 0.
+
+<span id="LeadingZeros8">func LeadingZeros8(x uint8) int</span>
+    LeadingZeros8 returns the number of leading zero bits in x; the result is 8
+    for x == 0.
+
+<span id="Len">func Len(x uint) int</span>
+    Len returns the minimum number of bits required to represent x; the result
+    is 0 for x == 0.
+
+<span id="Len16">func Len16(x uint16) (n int)</span>
+    Len16 returns the minimum number of bits required to represent x; the result
+    is 0 for x == 0.
+
+<span id="Len32">func Len32(x uint32) (n int)</span>
+    Len32 returns the minimum number of bits required to represent x; the result
+    is 0 for x == 0.
+
+<span id="Len64">func Len64(x uint64) (n int)</span>
+    Len64 returns the minimum number of bits required to represent x; the result
+    is 0 for x == 0.
+
+<span id="Len8">func Len8(x uint8) int</span>
+    Len8 returns the minimum number of bits required to represent x; the result
+    is 0 for x == 0.
+
+<span id="Mul">func Mul(x, y uint) (hi, lo uint)</span>
+    Mul returns the full-width product of x and y: (hi, lo) = x * y with the
+    product bits&#x27; upper half returned in hi and the lower half returned in lo.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Mul32">func Mul32(x, y uint32) (hi, lo uint32)</span>
+    Mul32 returns the 64-bit product of x and y: (hi, lo) = x * y with the
+    product bits&#x27; upper half returned in hi and the lower half returned in lo.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Mul64">func Mul64(x, y uint64) (hi, lo uint64)</span>
+    Mul64 returns the 128-bit product of x and y: (hi, lo) = x * y with the
+    product bits&#x27; upper half returned in hi and the lower half returned in lo.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="OnesCount">func OnesCount(x uint) int</span>
+    OnesCount returns the number of one bits (&quot;population count&quot;) in x.
+
+<span id="OnesCount16">func OnesCount16(x uint16) int</span>
+    OnesCount16 returns the number of one bits (&quot;population count&quot;) in x.
+
+<span id="OnesCount32">func OnesCount32(x uint32) int</span>
+    OnesCount32 returns the number of one bits (&quot;population count&quot;) in x.
+
+<span id="OnesCount64">func OnesCount64(x uint64) int</span>
+    OnesCount64 returns the number of one bits (&quot;population count&quot;) in x.
+
+<span id="OnesCount8">func OnesCount8(x uint8) int</span>
+    OnesCount8 returns the number of one bits (&quot;population count&quot;) in x.
+
+<span id="Rem">func Rem(hi, lo, y uint) uint</span>
+    Rem returns the remainder of (hi, lo) divided by y. Rem panics for y == 0
+    (division by zero) but, unlike Div, it doesn&#x27;t panic on a quotient overflow.
+
+<span id="Rem32">func Rem32(hi, lo, y uint32) uint32</span>
+    Rem32 returns the remainder of (hi, lo) divided by y. Rem32 panics for y
+    == 0 (division by zero) but, unlike Div32, it doesn&#x27;t panic on a quotient
+    overflow.
+
+<span id="Rem64">func Rem64(hi, lo, y uint64) uint64</span>
+    Rem64 returns the remainder of (hi, lo) divided by y. Rem64 panics for y
+    == 0 (division by zero) but, unlike Div64, it doesn&#x27;t panic on a quotient
+    overflow.
+
+<span id="Reverse">func Reverse(x uint) uint</span>
+    Reverse returns the value of x with its bits in reversed order.
+
+<span id="Reverse16">func Reverse16(x uint16) uint16</span>
+    Reverse16 returns the value of x with its bits in reversed order.
+
+<span id="Reverse32">func Reverse32(x uint32) uint32</span>
+    Reverse32 returns the value of x with its bits in reversed order.
+
+<span id="Reverse64">func Reverse64(x uint64) uint64</span>
+    Reverse64 returns the value of x with its bits in reversed order.
+
+<span id="Reverse8">func Reverse8(x uint8) uint8</span>
+    Reverse8 returns the value of x with its bits in reversed order.
+
+<span id="ReverseBytes">func ReverseBytes(x uint) uint</span>
+    ReverseBytes returns the value of x with its bytes in reversed order.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="ReverseBytes16">func ReverseBytes16(x uint16) uint16</span>
+    ReverseBytes16 returns the value of x with its bytes in reversed order.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="ReverseBytes32">func ReverseBytes32(x uint32) uint32</span>
+    ReverseBytes32 returns the value of x with its bytes in reversed order.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="ReverseBytes64">func ReverseBytes64(x uint64) uint64</span>
+    ReverseBytes64 returns the value of x with its bytes in reversed order.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="RotateLeft">func RotateLeft(x uint, k int) uint</span>
+    RotateLeft returns the value of x rotated left by (k mod UintSize) bits.
+    To rotate x right by k bits, call RotateLeft(x, -k).
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="RotateLeft16">func RotateLeft16(x uint16, k int) uint16</span>
+    RotateLeft16 returns the value of x rotated left by (k mod 16) bits.
+    To rotate x right by k bits, call RotateLeft16(x, -k).
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="RotateLeft32">func RotateLeft32(x uint32, k int) uint32</span>
+    RotateLeft32 returns the value of x rotated left by (k mod 32) bits.
+    To rotate x right by k bits, call RotateLeft32(x, -k).
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="RotateLeft64">func RotateLeft64(x uint64, k int) uint64</span>
+    RotateLeft64 returns the value of x rotated left by (k mod 64) bits.
+    To rotate x right by k bits, call RotateLeft64(x, -k).
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="RotateLeft8">func RotateLeft8(x uint8, k int) uint8</span>
+    RotateLeft8 returns the value of x rotated left by (k mod 8) bits. To rotate
+    x right by k bits, call RotateLeft8(x, -k).
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Sub">func Sub(x, y, borrow uint) (diff, borrowOut uint)</span>
+    Sub returns the difference of x, y and borrow: diff = x - y - borrow.
+    The borrow input must be 0 or 1; otherwise the behavior is undefined.
+    The borrowOut output is guaranteed to be 0 or 1.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Sub32">func Sub32(x, y, borrow uint32) (diff, borrowOut uint32)</span>
+    Sub32 returns the difference of x, y and borrow, diff = x - y - borrow.
+    The borrow input must be 0 or 1; otherwise the behavior is undefined.
+    The borrowOut output is guaranteed to be 0 or 1.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="Sub64">func Sub64(x, y, borrow uint64) (diff, borrowOut uint64)</span>
+    Sub64 returns the difference of x, y and borrow: diff = x - y - borrow.
+    The borrow input must be 0 or 1; otherwise the behavior is undefined.
+    The borrowOut output is guaranteed to be 0 or 1.
+
+    This function&#x27;s execution time does not depend on the inputs.
+
+<span id="TrailingZeros">func TrailingZeros(x uint) int</span>
+    TrailingZeros returns the number of trailing zero bits in x; the result is
+    UintSize for x == 0.
+
+<span id="TrailingZeros16">func TrailingZeros16(x uint16) int</span>
+    TrailingZeros16 returns the number of trailing zero bits in x; the result is
+    16 for x == 0.
+
+<span id="TrailingZeros32">func TrailingZeros32(x uint32) int</span>
+    TrailingZeros32 returns the number of trailing zero bits in x; the result is
+    32 for x == 0.
+
+<span id="TrailingZeros64">func TrailingZeros64(x uint64) int</span>
+    TrailingZeros64 returns the number of trailing zero bits in x; the result is
+    64 for x == 0.
+
+<span id="TrailingZeros8">func TrailingZeros8(x uint8) int</span>
+    TrailingZeros8 returns the number of trailing zero bits in x; the result is
+    8 for x == 0.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

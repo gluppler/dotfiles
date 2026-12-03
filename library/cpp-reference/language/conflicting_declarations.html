@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Conflicting declarations</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>Conflicting declarations</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Unless otherwise specified, two declarations cannot (re)introduce the same entity. The program is ill-formed if such declarations exist.
+</p>
+<h3><span class="mw-headline" id="Corresponding_declarations">Corresponding declarations</span></h3>
+<p>Two declarations <i>correspond</i> if they (re)introduce the same name, both declare constructors, or both declare destructors, unless
+</p>
+<ul><li> either is a <a href="using_declaration.html" title="cpp/language/using declaration"><span class="mw-geshi cpp source-cpp"><span class="kw1">using</span></span> declaration</a>,
+</li><li> one declares a type (not a <a href="typedef.html" title="cpp/language/typedef">typedef name</a>) and the other declares a variable, non-static data member other than of an <a href="union.html#Anonymous_unions" title="cpp/language/union">anonymous union</a>, enumerator, function, or function template, or
+</li><li> each declares a function or function template and they do not declare corresponding overloads.
+</li></ul>
+<h4><span class="mw-headline" id="Corresponding_function_overloads">Corresponding function overloads</span></h4>
+<p>Two <a href="function.html" title="cpp/language/function">function declarations</a> declare <i>corresponding overloads</i> if both declare functions satisfying all following conditions:
+</p>
+<ul><li> They have the same <a href="function.html#Parameter-type-list" title="cpp/language/function">parameter-type-list</a><span class="t-rev-inl t-since-cxx23"><span>, omitting the types of <a href="member_functions.html" title="cpp/language/member functions">explicit object parameters</a></span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<ul><li> They have <a href="function_template.html#Function_template_overloading" title="cpp/language/function template">equivalent</a> trailing <a href="constraints.html#Requires_clauses" title="cpp/language/constraints"><span class="mw-geshi cpp source-cpp">requires</span> clauses</a> (if any, except <a href="friend.html" title="cpp/language/friend">friend declarations</a>).
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<ul><li> If both of them are non-static member functions, they need to additionally satisfy one of the following requirements:
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<dl><dd><ul><li> Exactly one of them is an <a href="member_functions.html" title="cpp/language/member functions">implicit object member function</a> without ref-qualifier and the types of their object parameters, after removing top-level references, are the same.
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<dl><dd><ul><li> Their object parameters have the same type.
+</li></ul>
+</dd></dl>
+<h4><span class="mw-headline" id="Corresponding_function_template_overloads">Corresponding function template overloads</span></h4>
+<p>Two <a href="function_template.html" title="cpp/language/function template">function template declarations</a> declare <i>corresponding overloads</i> if both declare function templates satisfying all following conditions:
+</p>
+<ul><li> Their template parameter lists have the same length.
+</li><li> Their corresponding template parameters are <a href="function_template.html#Function_template_overloading" title="cpp/language/function template">equivalent</a>.
+</li><li> They have equivalent <a href="function.html#Parameter-type-list" title="cpp/language/function">parameter-type-lists</a><span class="t-rev-inl t-since-cxx23"><span>, omitting the types of <a href="member_functions.html" title="cpp/language/member functions">explicit object parameters</a></span><span><span class="t-mark-rev t-since-cxx23">(since C++23)</span></span></span>.
+</li><li> They have equivalent return types.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<ul><li> Their corresponding template parameters are either both declared without <a href="constraints.html#Constraints" title="cpp/language/constraints">constraint</a>, or both declared with equivalent constraints.
+</li><li> They have equivalent trailing <a href="constraints.html#Requires_clauses" title="cpp/language/constraints"><span class="mw-geshi cpp source-cpp">requires</span> clauses</a> (if any).
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<ul><li> If both are non-static members function templates, they need to additionally satisfy one of the following requirements:
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<dl><dd><ul><li> Exactly one of them is an <a href="member_functions.html" title="cpp/language/member functions">implicit object member function</a> template without ref-qualifier and the types of their object parameters, after removing all references, are equivalent.
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<dl><dd><ul><li> Their object parameters have equivalent types.
+</li></ul>
+</dd></dl>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> A
+<span class="br0">{</span>
+    <span class="kw1">friend</span> <span class="kw4">void</span> c<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// #1</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">struct</span> B
+<span class="br0">{</span>
+    <span class="kw1">friend</span> <span class="kw4">void</span> c<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// corresponds to, and defines, #1</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">typedef</span> <span class="kw4">int</span> Int<span class="sy4">;</span>
+
+<span class="kw2">enum</span> E <span class="sy4">:</span> <span class="kw4">int</span> <span class="br0">{</span> a <span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> f<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// #2</span>
+<span class="kw4">void</span> f<span class="br0">(</span>Int<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// defines #2</span>
+<span class="kw4">void</span> f<span class="br0">(</span>E<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>   <span class="co1">// OK, another overload</span>
+
+<span class="kw1">struct</span> X
+<span class="br0">{</span>
+    <span class="kw4">static</span> <span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span>   <span class="co1">// error: redeclaration</span>
+
+    <span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span>   <span class="co1">// OK</span>
+    <span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span><span class="sy4">;</span>       <span class="co1">// error: redeclaration</span>
+
+    <span class="kw4">void</span> h<span class="br0">(</span>this X<span class="sy3">&amp;</span>, <span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> h<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span>   <span class="co1">// OK, another overload</span>
+
+    <span class="kw4">void</span> j<span class="br0">(</span>this <span class="kw4">const</span> X<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> j<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span> <span class="co1">// error: redeclaration</span>
+
+    <span class="kw4">void</span> k<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> k<span class="br0">(</span>this X<span class="sy3">&amp;</span><span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// error: redeclaration</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Multiple_declarations_of_the_same_entity">Multiple declarations of the same entity</span></h3>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx26"><td>
+<p>A declaration is <i>name-independent</i> if its name is <span class="t-c"><span class="mw-geshi cpp source-cpp">_</span></span> and it declares
+</p>
+<ul><li> a variable with automatic <a href="storage_duration.html" title="cpp/language/storage duration">storage duration</a>,
+</li><li> a <a href="structured_binding.html" title="cpp/language/structured binding">structured binding</a> with no <a href="storage_duration.html" title="cpp/language/storage duration">storage class specifier</a> and not <a href="scope.html" title="cpp/language/scope">inhabiting</a> a namespace scope,
+</li><li> the variable introduced by a <a href="lambda.html#Lambda_capture" title="cpp/language/lambda">lambda capture</a> with an initializer, or
+</li><li> a non-static <a href="data_members.html" title="cpp/language/data members">data member</a> of other than an <a href="union.html#Anonymous_unions" title="cpp/language/union">anonymous union</a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<p>Unless otherwise specified, two declarations of entities <i>declare the same entity</i> if all following conditions are satisfied, considering declarations of unnamed types to introduce their <a href="typedef.html#typedef_name_for_linkage_purposes" title="cpp/language/typedef">typedef names</a> and <a href="enum.html#Enumeration_name_for_linkage_purposes" title="cpp/language/enum">enumeration names</a> for linkage purposes (if any exists):
+</p>
+<ul><li> They correspond.
+</li><li> They have the same <a href="scope.html" title="cpp/language/scope">target scope</a>, which is not a <a href="scope.html#Function_parameter_scope" title="cpp/language/scope">function parameter scope</a> or a <a href="scope.html#Template_parameter_scope" title="cpp/language/scope">template parameter scope</a>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx26"><td>
+<ul><li> Neither is a name-independent declaration.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td></tr>
+</table>
+<ul><li> One of the following conditions is satisfied:
+</li></ul>
+<dl><dd><ul><li> They appear in the same translation unit.
+</li></ul>
+</dd></dl>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<dl><dd><ul><li> They both declare names with <a href="storage_duration.html#Module_linkage" title="cpp/language/storage duration">module linkage</a> and are <a href="modules.html#Module_ownership" title="cpp/language/modules">attached to the same module</a>.
+</li></ul>
+</dd></dl>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<dl><dd><ul><li> They both declare names with <a href="storage_duration.html#External_linkage" title="cpp/language/storage duration">external linkage</a>.
+</li></ul>
+</dd></dl>
+<p>A declaration of an entity or typedef name <code>X</code> is a <i>redeclaration</i> of <code>X</code> if another declaration of <code>X</code> is reachable from it.
+</p>
+<h4><span class="mw-headline" id="Restrictions">Restrictions</span></h4>
+<p>If any two declarations of an entity <code>E</code> violate the corresponding restriction below, the program is ill-formed:
+</p>
+<ul><li> If one declares <code>E</code> to be a variable, the other must also declare <code>E</code> as a variable of the same type.
+</li><li> If one declares <code>E</code> to be a <a href="function.html" title="cpp/language/function">function</a>, the other must also declare <code>E</code> as a function of the same type.
+</li><li> If one declares <code>E</code> to be an <a href="enum.html" title="cpp/language/enum">enumerator</a>, the other must also declare <code>E</code> as an enumerator.
+</li><li> If one declares <code>E</code> to be a <a href="namespace.html" title="cpp/language/namespace">namespace</a>, the other must also declare <code>E</code> as a namespace.
+</li><li> If one declares <code>E</code> to be a <a href="class.html" title="cpp/language/class">class type</a>, the other must also declare <code>E</code> as a class type.
+</li><li> If one declares <code>E</code> to be an <a href="enum.html" title="cpp/language/enum">enumeration type</a>, the other must also declare <code>E</code> as an enumeration type.
+</li><li> If one declares <code>E</code> to be a <a href="class_template.html" title="cpp/language/class template">class template</a>, the other must also declare <code>E</code> as a class template with an equivalent template parameter list (see <a href="function_template.html#Function_template_overloading" title="cpp/language/function template">function template overloading</a>).
+</li><li> If one declares <code>E</code> to be a <a href="function_template.html" title="cpp/language/function template">function template</a>, the other must also declare <code>E</code> as a function template with an equivalent template parameter list and type.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> If one declares <code>E</code> to be an <a href="type_alias.html" title="cpp/language/type alias">alias template</a>, the other must also declare <code>E</code> as an alias template with an equivalent template parameter list and <span class="t-spar">type-id</span>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+<tr class="t-rev t-since-cxx14"><td>
+<ul><li> If one declares <code>E</code> to be a (partial specialization of a) <a href="variable_template.html" title="cpp/language/variable template">variable template</a>, the other must also declare <code>E</code> as a (partial specialization of a) variable template with an equivalent template parameter list and type.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx14">(since C++14)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<ul><li> If one declares <code>E</code> to be a <a href="constraints.html" title="cpp/language/constraints">concept</a>, the other must also declare <code>E</code> as a concept.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<p>Types are compared after all adjustments of types (during which <a href="typedef.html" title="cpp/language/typedef">typedefs</a> are replaced by their definitions). Declarations for an array object can specify array types that differ by the presence or absence of a major array bound. No diagnostic is required if neither declaration is reachable from the other.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>      <span class="co1">// #1</span>
+<span class="kw4">void</span> g<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// OK, different entity from #1 (they do not correspond)</span>
+<span class="kw4">int</span> g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>       <span class="co1">// Error: same entity as #1 with different type</span>
+
+<span class="kw4">void</span> h<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>      <span class="co1">// #2</span>
+<span class="kw1">namespace</span> h <span class="br0">{</span><span class="br0">}</span> <span class="co1">// Error: same entity as #2, but not a function</span></pre></div></div>
+<p>If a declaration <code>H</code> that declares a name with <a href="storage_duration.html#Internal_linkage" title="cpp/language/storage duration">internal linkage</a> precedes a declaration <code>D</code> in another translation unit <code>U</code> and would declare the same entity as <code>D</code> if it appeared in <code>U</code>, the program is ill-formed.
+</p>
+<h3><span class="mw-headline" id="Potentially-conflicting_declarations">Potentially-conflicting declarations</span></h3>
+<p>Two declarations <i>potentially conflict</i> if they correspond but declare different entities.
+</p><p>If, in any scope, a name is bound to two declarations <code>A</code> and <code>B</code> that potentially conflict<span class="t-rev-inl t-since-cxx26"><span>, <code>B</code> is not name-independent</span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span>, and <code>A</code> precedes <code>B</code>, the program is ill-formed:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">void</span> f<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> x, y<span class="sy4">;</span>
+    <span class="kw4">void</span> x<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// Error: different entity for x</span>
+    <span class="kw4">int</span> y<span class="sy4">;</span>    <span class="co1">// Error: redefinition</span>
+<span class="br0">}</span>
+
+<span class="kw2">enum</span> <span class="br0">{</span> f <span class="br0">}</span><span class="sy4">;</span>   <span class="co1">// Error: different entity for ::f</span>
+
+<span class="kw1">namespace</span> A <span class="br0">{</span><span class="br0">}</span>
+<span class="kw1">namespace</span> B <span class="sy1">=</span> A<span class="sy4">;</span>
+<span class="kw1">namespace</span> B <span class="sy1">=</span> A<span class="sy4">;</span> <span class="co1">// OK, no effect</span>
+<span class="kw1">namespace</span> B <span class="sy1">=</span> B<span class="sy4">;</span> <span class="co1">// OK, no effect</span>
+<span class="kw1">namespace</span> A <span class="sy1">=</span> B<span class="sy4">;</span> <span class="co1">// OK, no effect</span>
+<span class="kw1">namespace</span> B <span class="br0">{</span><span class="br0">}</span>   <span class="co1">// Error: different entity for B</span>
+
+<span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> _<span class="sy4">;</span>
+    _ <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="co1">// OK</span>
+    <span class="kw4">int</span> _<span class="sy4">;</span> <span class="co1">// OK since C++26, name-independent declaration</span>
+    _ <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="co1">// Error: two non-function declarations in the lookup set</span>
+<span class="br0">}</span>
+
+<span class="kw4">void</span> h <span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> _<span class="sy4">;</span>        <span class="co1">// #1</span>
+    _ <span class="sy2">++</span><span class="sy4">;</span>         <span class="co1">// OK</span>
+    <span class="kw4">static</span> <span class="kw4">int</span> _<span class="sy4">;</span> <span class="co1">// Error: conflicts with #1 because</span>
+                  <span class="co1">// static variables are not name-independent</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 279</a><br>(<a rel="nofollow" class="external text" href="#source-2">P1787R6</a>)
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether an unnamed class or enumeration can<br>be redeclared if it has a typedef name for linkage purposes
+</td>
+<td>it can be redeclared
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">CWG 338</a><br>(<a rel="nofollow" class="external text" href="#source-2">P1787R6</a>)
+</td>
+<td>C++98
+</td>
+<td>it was unclear whether an unnamed enumeration can be<br>redeclared if it has an enumerator as a name for linkage purposes
+</td>
+<td>it can be redeclared
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">CWG 1884</a><br>(<a rel="nofollow" class="external text" href="#source-2">P1787R6</a>)
+</td>
+<td>C++98
+</td>
+<td>the restrictions applied to multiple<br>declarations of the same entity were unclear
+</td>
+<td>made clear
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/279.html</code></li><li id="source-2"><code>https://wg21.link/P1787R6</code></li><li id="source-3"><code>https://cplusplus.github.io/CWG/issues/338.html</code></li><li id="source-4"><code>https://cplusplus.github.io/CWG/issues/1884.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/conflicting_declarations&amp;oldid=174029</code></footer>
+</main>
+</body>
+</html>

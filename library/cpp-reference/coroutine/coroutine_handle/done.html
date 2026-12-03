@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::coroutine_handle&lt;Promise&gt;::done</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::coroutine_handle&lt;Promise&gt;::</span>done</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl-h">
+<td> <div>Member of other specializations</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> done<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Member of specialization <code>std::coroutine_handle&lt;std::noop_coroutine_promise&gt;</code></div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">bool</span> done<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Checks if a suspended coroutine is suspended at its final suspend point.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the coroutine to which <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> refers is suspended at its final suspend point, or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if the coroutine is suspended at other suspend points. The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> does not refer to a suspended coroutine.</div>
+<div class="t-li1"><span class="t-li">2)</span> Always returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the coroutine is suspended at its final suspend point, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if the coroutine is suspended at other suspend points.</div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span></div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A no-op coroutine is never considered to be suspended at its final suspend point.
+</p><p>A coroutine with promise object <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is considered to be suspended at its final suspend point only if, let <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span> be the result of <span class="t-c"><span class="mw-geshi cpp source-cpp">p.<span class="me1">final_suspend</span><span class="br0">(</span><span class="br0">)</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">await_ready</span><span class="br0">(</span><span class="br0">)</span></span></span> returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>. In particular, if <span class="t-c"><span class="mw-geshi cpp source-cpp">p.<span class="me1">final_suspend</span><span class="br0">(</span><span class="br0">)</span></span></span> returns <a href="../suspend_never.html" title="cpp/coroutine/suspend never"><tt>std::suspend_never</tt></a>, then <span class="t-c"><span class="mw-geshi cpp source-cpp">done<span class="br0">(</span><span class="br0">)</span></span></span> never returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/coroutine/coroutine_handle/done&amp;oldid=177312</code></footer>
+</main>
+</body>
+</html>

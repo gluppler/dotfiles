@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::regex_traits&lt;CharT&gt;::value</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::regex_traits&lt;CharT&gt;::</span>value</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> value<span class="br0">(</span> CharT ch, <span class="kw4">int</span> radix <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Determines the value represented by the digit <span class="t-c"><span class="mw-geshi cpp source-cpp">ch</span></span> in the numeric base <span class="t-c"><span class="mw-geshi cpp source-cpp">radix</span></span>, given the currently imbued locale. This function is called by <span class="t-lc"><a href="../basic_regex.html" title="cpp/regex/basic regex">std::regex</a></span> when processing <a href="../ecmascript.html#Quantifiers" title="cpp/regex/ecmascript">Quantifiers</a> such as <code>{1</code>} or <code>{2,5</code>}, <a href="../ecmascript.html#Backreferences" title="cpp/regex/ecmascript">Backreferences</a> such as <code>\1</code>, and hexadecimal and Unicode character escapes.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ch
+</td>
+<td> -
+</td>
+<td> the character that may represent a digit
+</td></tr>
+<tr class="t-par">
+<td> radix
+</td>
+<td> -
+</td>
+<td> either 8, 10, or 16
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The numeric value if <span class="t-c"><span class="mw-geshi cpp source-cpp">ch</span></span> indeed represents a digit in the currently imbued locale that is valid for the numeric base <span class="t-c"><span class="mw-geshi cpp source-cpp">radix</span></span>, or <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">-</span><span class="nu0">1</span></span></span> on error.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+<span class="co2">#include &lt;map&gt;</span>
+<span class="co2">#include &lt;regex&gt;</span>
+
+<span class="co1">// This custom regex traits allows japanese numerals</span>
+<span class="kw1">struct</span> jnum_traits <span class="sy4">:</span> <a href="../regex_traits.html"><span class="kw2043">std::<span class="me2">regex_traits</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span><span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <a href="../../container/map.html"><span class="kw1289">std::<span class="me2">map</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> data<span class="sy4">;</span>
+    <span class="kw4">int</span> value<span class="br0">(</span><span class="kw4">wchar_t</span> ch, <span class="kw4">int</span> radix<span class="br0">)</span> <span class="kw4">const</span>
+    <span class="br0">{</span>
+        <span class="kw4">wchar_t</span> up <span class="sy1">=</span> <a href="../../string/byte/toupper.html"><span class="kw3617">std::<span class="me2">toupper</span></span></a><span class="br0">(</span>ch, getloc<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> data.<span class="me1">count</span><span class="br0">(</span>up<span class="br0">)</span> <span class="sy4">?</span> data<span class="br0">[</span>up<span class="br0">]</span> <span class="sy4">:</span> regex_traits<span class="sy4">::</span><span class="me2">value</span><span class="br0">(</span>ch, radix<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+<a href="../../container/map.html"><span class="kw1289">std::<span class="me2">map</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span>, <span class="kw4">int</span><span class="sy1">&gt;</span> jnum_traits<span class="sy4">::</span><span class="me2">data</span> <span class="sy1">=</span> <span class="br0">{</span><span class="br0">{</span>L<span class="st0">'〇'</span>,<span class="nu0">0</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'一'</span>,<span class="nu0">1</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'二'</span>,<span class="nu0">2</span><span class="br0">}</span>,
+                                            <span class="br0">{</span>L<span class="st0">'三'</span>,<span class="nu0">3</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'四'</span>,<span class="nu0">4</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'五'</span>,<span class="nu0">5</span><span class="br0">}</span>,
+                                            <span class="br0">{</span>L<span class="st0">'六'</span>,<span class="nu0">6</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'七'</span>,<span class="nu0">7</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'八'</span>,<span class="nu0">8</span><span class="br0">}</span>,
+                                            <span class="br0">{</span>L<span class="st0">'九'</span>,<span class="nu0">9</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'Ａ'</span>,<span class="nu0">10</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'Ｂ'</span>,<span class="nu0">11</span><span class="br0">}</span>,
+                                            <span class="br0">{</span>L<span class="st0">'Ｃ'</span>,<span class="nu0">12</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'Ｄ'</span>,<span class="nu0">13</span><span class="br0">}</span>, <span class="br0">{</span>L<span class="st0">'Ｅ'</span>,<span class="nu0">14</span><span class="br0">}</span>,
+                                            <span class="br0">{</span>L<span class="st0">'Ｆ'</span>,<span class="nu0">15</span><span class="br0">}</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../locale/locale/global.html"><span class="kw2701">std::<span class="me2">locale</span><span class="sy4">::</span><span class="me2">global</span></span></a><span class="br0">(</span><a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span><span class="st0">"ja_JP.utf8"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a>.<span class="me1">sync_with_stdio</span><span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a>.<span class="me1">imbue</span><span class="br0">(</span><a href="../../locale/locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../string/basic_string.html"><span class="kw1240">std::<span class="me2">wstring</span></span></a> in <span class="sy1">=</span> L<span class="st0">"風"</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><a href="../regex_match.html"><span class="kw2029">std::<span class="me2">regex_match</span></span></a><span class="br0">(</span>in, <a href="../basic_regex.html"><span class="kw2018">std::<span class="me2">wregex</span></span></a><span class="br0">(</span>L<span class="st0">"<span class="es1">\\</span>u98a8"</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\\</span>u98a8 matched "</span> <span class="sy1">&lt;&lt;</span> in <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><a href="../regex_match.html"><span class="kw2029">std::<span class="me2">regex_match</span></span></a><span class="br0">(</span>in, <a href="../basic_regex.html"><span class="kw2016">std::<span class="me2">basic_regex</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span>, jnum_traits<span class="sy1">&gt;</span><span class="br0">(</span>L<span class="st0">"<span class="es1">\\</span>u九八ａ八"</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1776">std::<span class="me2">wcout</span></span></a> <span class="sy1">&lt;&lt;</span> L<span class="st0">"<span class="es1">\\</span>u九八ａ八 with custom traits matched "</span> <span class="sy1">&lt;&lt;</span> in <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">\u98a8 matched 風
+\u九八ａ八 with custom traits matched 風</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/regex/regex_traits/value&amp;oldid=161056</code></footer>
+</main>
+</body>
+</html>

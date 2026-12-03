@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::atomic_thread_fence</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>atomic_thread_fence</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/atomic.html" title="cpp/header/atomic">&lt;atomic&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">extern</span> <span class="st0">"C"</span> <span class="kw4">void</span> atomic_thread_fence<span class="br0">(</span> <a href="memory_order.html"><span class="kw2113">std::<span class="me2">memory_order</span></span></a> order <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Establishes <a href="memory_order.html" title="cpp/atomic/memory order">memory synchronization ordering</a> of non-atomic and relaxed atomic accesses, as instructed by <span class="t-c"><span class="mw-geshi cpp source-cpp">order</span></span>, without an associated atomic operation. Note however, that at least one atomic operation is required to set up the synchronization, as described below.
+</p>
+<h4><span class="mw-headline" id="Fence-atomic_synchronization">Fence-atomic synchronization</span></h4>
+<p>A release fence F in thread A synchronizes-with atomic <a href="memory_order.html" title="cpp/atomic/memory order">acquire operation</a> Y in thread B, if
+</p>
+<ul><li> there exists an atomic store X (with any memory order),
+</li><li> Y reads the value written by X (or the value would be written by <a href="memory_order.html" title="cpp/atomic/memory order">release sequence headed by X</a> if X were a release operation),
+</li><li> F is sequenced-before X in thread A.
+</li></ul>
+<p>In this case, all non-atomic and relaxed atomic stores that are <a href="memory_order.html" title="cpp/atomic/memory order">sequenced-before</a> F in thread A will <a href="memory_order.html" title="cpp/atomic/memory order">happen-before</a> all non-atomic and relaxed atomic loads from the same locations made in thread B after Y.
+</p>
+<h4><span class="mw-headline" id="Atomic-fence_synchronization">Atomic-fence synchronization</span></h4>
+<p>An atomic <a href="memory_order.html" title="cpp/atomic/memory order">release operation</a> X in thread A synchronizes-with an acquire fence F in thread B, if
+</p>
+<ul><li> there exists an atomic read Y (with any memory order),
+</li><li> Y reads the value written by X (or by the <a href="memory_order.html" title="cpp/atomic/memory order">release sequence headed by X</a>),
+</li><li> Y is sequenced-before F in thread B.
+</li></ul>
+<p>In this case, all non-atomic and relaxed atomic stores that are <a href="memory_order.html" title="cpp/atomic/memory order">sequenced-before</a> X in thread A will <a href="memory_order.html" title="cpp/atomic/memory order">happen-before</a> all non-atomic and relaxed atomic loads from the same locations made in thread B after F.
+</p>
+<h4><span class="mw-headline" id="Fence-fence_synchronization">Fence-fence synchronization</span></h4>
+<p>A release fence FA in thread A synchronizes-with an acquire fence FB in thread B, if
+</p>
+<ul><li> there exists an atomic object M,
+</li><li> there exists an atomic write X (with any memory order) that modifies M in thread A,
+</li><li> FA is sequenced-before X in thread A,
+</li><li> there exists an atomic read Y (with any memory order) in thread B,
+</li><li> Y reads the value written by X (or the value would be written by <a href="memory_order.html" title="cpp/atomic/memory order">release sequence headed by X</a> if X were a release operation),
+</li><li> Y is sequenced-before FB in thread B.
+</li></ul>
+<p>In this case, all non-atomic and relaxed atomic stores that are <a href="memory_order.html" title="cpp/atomic/memory order">sequenced-before</a> FA in thread A will <a href="memory_order.html" title="cpp/atomic/memory order">happen-before</a> all non-atomic and relaxed atomic loads from the same locations made in thread B after FB.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> order
+</td>
+<td> -
+</td>
+<td> the memory ordering executed by this fence
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On x86 (including x86-64), <code>atomic_thread_fence</code> functions issue no CPU instructions and only affect compile-time code motion, except for <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">atomic_thread_fence</span><span class="br0">(</span><a href="memory_order.html"><span class="kw2119">std::<span class="me2">memory_order_seq_cst</span></span></a><span class="br0">)</span></span></span>.
+</p><p><code>atomic_thread_fence</code> imposes stronger synchronization constraints than an atomic store operation with the same <span class="t-lc"><a href="memory_order.html" title="cpp/atomic/memory order">std::memory_order</a></span>. While an atomic store-release operation prevents all preceding reads and writes from moving past the store-release, an <code>atomic_thread_fence</code> with <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="memory_order.html"><span class="kw2117">std::<span class="me2">memory_order_release</span></span></a></span></span> ordering prevents all preceding reads and writes from moving past all subsequent stores.
+</p><p>Fence-fence synchronization can be used to add synchronization to a sequence of several relaxed atomic operations, for example:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co1">// Global</span>
+<a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> computation<span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="kw4">void</span> print<span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+
+<a href="atomic.html"><span class="kw2083">std::<span class="me2">atomic</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> arr<span class="br0">[</span><span class="nu0">3</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="sy2">-</span><span class="nu0">1</span>, <span class="sy2">-</span><span class="nu0">1</span>, <span class="sy2">-</span><span class="nu0">1</span><span class="br0">}</span><span class="sy4">;</span>
+<a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> data<span class="br0">[</span><span class="nu0">1000</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">//non-atomic data</span>
+
+<span class="co1">// Thread A, compute 3 values.</span>
+<span class="kw4">void</span> ThreadA<span class="br0">(</span><span class="kw4">int</span> v0, <span class="kw4">int</span> v1, <span class="kw4">int</span> v2<span class="br0">)</span>
+<span class="br0">{</span>
+<span class="co1">//  assert(0 &lt;= v0, v1, v2 &lt; 1000);</span>
+    data<span class="br0">[</span>v0<span class="br0">]</span> <span class="sy1">=</span> computation<span class="br0">(</span>v0<span class="br0">)</span><span class="sy4">;</span>
+    data<span class="br0">[</span>v1<span class="br0">]</span> <span class="sy1">=</span> computation<span class="br0">(</span>v1<span class="br0">)</span><span class="sy4">;</span>
+    data<span class="br0">[</span>v2<span class="br0">]</span> <span class="sy1">=</span> computation<span class="br0">(</span>v2<span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">atomic_thread_fence</span><span class="br0">(</span><a href="memory_order.html"><span class="kw2117">std::<span class="me2">memory_order_release</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="atomic_store.html"><span class="kw2086">std::<span class="me2">atomic_store_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>arr<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, v0, <a href="memory_order.html"><span class="kw2114">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="atomic_store.html"><span class="kw2086">std::<span class="me2">atomic_store_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>arr<span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span>, v1, <a href="memory_order.html"><span class="kw2114">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="atomic_store.html"><span class="kw2086">std::<span class="me2">atomic_store_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>arr<span class="br0">[</span><span class="nu0">2</span><span class="br0">]</span>, v2, <a href="memory_order.html"><span class="kw2114">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="co1">// Thread B, prints between 0 and 3 values already computed.</span>
+<span class="kw4">void</span> ThreadB<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">int</span> v0 <span class="sy1">=</span> <a href="atomic_load.html"><span class="kw2088">std::<span class="me2">atomic_load_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>arr<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span>, <a href="memory_order.html"><span class="kw2114">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">int</span> v1 <span class="sy1">=</span> <a href="atomic_load.html"><span class="kw2088">std::<span class="me2">atomic_load_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>arr<span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span>, <a href="memory_order.html"><span class="kw2114">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">int</span> v2 <span class="sy1">=</span> <a href="atomic_load.html"><span class="kw2088">std::<span class="me2">atomic_load_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>arr<span class="br0">[</span><span class="nu0">2</span><span class="br0">]</span>, <a href="memory_order.html"><span class="kw2114">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">atomic_thread_fence</span><span class="br0">(</span><a href="memory_order.html"><span class="kw2116">std::<span class="me2">memory_order_acquire</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="co1">//  v0, v1, v2 might turn out to be -1, some or all of them.</span>
+<span class="co1">//  Otherwise it is safe to read the non-atomic data because of the fences:</span>
+    <span class="kw1">if</span> <span class="br0">(</span>v0 <span class="sy3">!</span><span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span>
+        print<span class="br0">(</span>data<span class="br0">[</span>v0<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>v1 <span class="sy3">!</span><span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span>
+        print<span class="br0">(</span>data<span class="br0">[</span>v1<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="br0">(</span>v2 <span class="sy3">!</span><span class="sy1">=</span> <span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span>
+        print<span class="br0">(</span>data<span class="br0">[</span>v2<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<p>Scan an array of mailboxes, and process only the ones intended for us, without unnecessary synchronization.
+This example uses atomic-fence synchronization.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">const</span> <span class="kw4">int</span> num_mailboxes <span class="sy1">=</span> <span class="nu0">32</span><span class="sy4">;</span>
+<a href="atomic.html"><span class="kw2083">std::<span class="me2">atomic</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> mailbox_receiver<span class="br0">[</span>num_mailboxes<span class="br0">]</span><span class="sy4">;</span>
+<a href="../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> mailbox_data<span class="br0">[</span>num_mailboxes<span class="br0">]</span><span class="sy4">;</span>
+
+<span class="co1">// The writer threads update non-atomic shared data </span>
+<span class="co1">// and then update mailbox_receiver[i] as follows:</span>
+mailbox_data<span class="br0">[</span>i<span class="br0">]</span> <span class="sy1">=</span> ...<span class="sy4">;</span>
+<a href="atomic_store.html"><span class="kw2086">std::<span class="me2">atomic_store_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>mailbox_receiver<span class="br0">[</span>i<span class="br0">]</span>, receiver_id, <a href="memory_order.html"><span class="kw2117">std::<span class="me2">memory_order_release</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// Reader thread needs to check all mailbox[i], but only needs to sync with one.</span>
+<span class="kw1">for</span> <span class="br0">(</span><span class="kw4">int</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> num_mailboxes<span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+    <span class="kw1">if</span> <span class="br0">(</span><a href="atomic_load.html"><span class="kw2088">std::<span class="me2">atomic_load_explicit</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>mailbox_receiver<span class="br0">[</span>i<span class="br0">]</span>,
+        <a href="memory_order.html"><span class="kw2114">std::<span class="me2">memory_order_relaxed</span></span></a><span class="br0">)</span> <span class="sy1">==</span> my_id<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="co1">// synchronize with just one writer</span>
+        std<span class="sy4">::</span><span class="me2">atomic_thread_fence</span><span class="br0">(</span><a href="memory_order.html"><span class="kw2116">std::<span class="me2">memory_order_acquire</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+        <span class="co1">// guaranteed to observe everything done in the writer thread</span>
+        <span class="co1">// before the atomic_store_explicit()</span>
+        do_work<span class="br0">(</span>mailbox_data<span class="br0">[</span>i<span class="br0">]</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span></pre></div></div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="memory_order.html" title="cpp/atomic/memory order"> <span class="t-lines"><span>memory_order</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  defines memory ordering constraints for the given atomic operation <br> <span class="t-mark">(enum)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="atomic_signal_fence.html" title="cpp/atomic/atomic signal fence"> <span class="t-lines"><span>atomic_signal_fence</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  fence between a thread and a signal handler executed in the same thread <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/atomic/atomic_thread_fence.html" title="c/atomic/atomic thread fence">C documentation</a></span> for <span class="t-dsc-see-tt"><span>atomic_thread_fence</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/atomic/atomic_thread_fence&amp;oldid=175755</code></footer>
+</main>
+</body>
+</html>

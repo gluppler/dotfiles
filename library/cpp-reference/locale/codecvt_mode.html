@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::codecvt_mode</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>codecvt_mode</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/codecvt.html" title="cpp/header/codecvt">&lt;codecvt&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11 t-until-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw2">enum</span> codecvt_mode <span class="br0">{</span><br>
+<p>    consume_header <span class="sy1">=</span> <span class="nu0">4</span>,<br>
+    generate_header <span class="sy1">=</span> <span class="nu0">2</span>,<br>
+    little_endian <span class="sy1">=</span> <span class="nu0">1</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark">(deprecated in C++17)</span> <br><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The facets <span class="t-lc"><a href="codecvt_utf8.html" title="cpp/locale/codecvt utf8">std::codecvt_utf8</a></span>, <span class="t-lc"><a href="codecvt_utf16.html" title="cpp/locale/codecvt utf16">std::codecvt_utf16</a></span>, and <span class="t-lc"><a href="codecvt_utf8_utf16.html" title="cpp/locale/codecvt utf8 utf16">std::codecvt_utf8_utf16</a></span> accept an optional value of type <code>std::codecvt_mode</code> as a template argument, which specifies optional features of the unicode string conversion.
+</p>
+<h3><span class="mw-headline" id="Constants">Constants</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in header <code><a href="../header/locale.html" title="cpp/header/locale">&lt;locale&gt;</a></code> </div>
+</td></tr>
+
+<tr class="t-dsc-hitem">
+<td> Value
+</td>
+<td> Meaning
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>little_endian</code>
+</td>
+<td> assume the input is in little-endian byte order (applies to UTF-16 input only, the default is big-endian)
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>consume_header</code>
+</td>
+<td> consume the byte order mark, if present at the start of input sequence, and (in case of UTF-16), rely on the byte order it specifies for decoding the rest of the input
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>generate_header</code>
+</td>
+<td> output the byte order mark at the start of the output sequence
+</td></tr>
+
+</table>
+<p>The recognized byte order marks are:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <code>0xfe 0xff</code>
+</td>
+<td> UTF-16 big-endian
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>0xff 0xfe</code>
+</td>
+<td> UTF-16 little-endian
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>0xef 0xbb 0xbf</code>
+</td>
+<td> UTF-8 (no effect on endianness)
+</td></tr>
+
+</table>
+<p>If <code>std::consume_header</code> is not selected when reading a file beginning with byte order mark, the Unicode character U+FEFF (Zero width non-breaking space) will be read as the first character of the string content.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The following example demonstrates consuming the UTF-8 BOM:</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;codecvt&gt;</span>
+<span class="co2">#include &lt;cwchar&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;locale&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// UTF-8 data with BOM</span>
+    <a href="../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">{</span><span class="st0">"text.txt"</span><span class="br0">}</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es3">\ufeff</span>z<span class="es3">\u6c34</span><span class="es4">\U0001d10b</span>"</span><span class="sy4">;</span>
+
+    <span class="co1">// read the UTF-8 file, skipping the BOM</span>
+    <a href="../io/basic_ifstream.html"><span class="kw1763">std::<span class="me2">wifstream</span></span></a> fin<span class="br0">{</span><span class="st0">"text.txt"</span><span class="br0">}</span><span class="sy4">;</span>
+    fin.<span class="me1">imbue</span><span class="br0">(</span><a href="locale.html"><span class="kw1911">std::<span class="me2">locale</span></span></a><span class="br0">(</span>fin.<span class="me1">getloc</span><span class="br0">(</span><span class="br0">)</span>,
+                          new <a href="codecvt_utf8.html"><span class="kw2000">std::<span class="me2">codecvt_utf8</span></span></a><span class="sy1">&lt;</span><span class="kw4">wchar_t</span>, <span class="nu12">0x10ffff</span>, std<span class="sy4">::</span><span class="me2">consume_header</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">wchar_t</span> c<span class="sy4">;</span> fin.<span class="me1">get</span><span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span><span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/hex.html"><span class="kw1799">std::<span class="me2">hex</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/showbase.html"><span class="kw1783">std::<span class="me2">showbase</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="br0">(</span><a href="../string/wide.html"><span class="kw3616">std::<span class="me2">wint_t</span></span></a><span class="br0">)</span>c <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">0x7a
+0x6c34
+0x1d10b</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="codecvt.html" title="cpp/locale/codecvt"> <span class="t-lines"><span>codecvt</span></span></a></div></div>
+</td>
+<td>  converts between character encodings, including UTF-8, UTF-16, UTF-32 <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="codecvt_utf8.html" title="cpp/locale/codecvt utf8"> <span class="t-lines"><span>codecvt_utf8</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span></span><span><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span></span></span></div></div>
+</td>
+<td>  converts between UTF-8 and UCS-2/UCS-4 <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="codecvt_utf16.html" title="cpp/locale/codecvt utf16"> <span class="t-lines"><span>codecvt_utf16</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span></span><span><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span></span></span></div></div>
+</td>
+<td>  converts between UTF-16 and UCS-2/UCS-4 <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="codecvt_utf8_utf16.html" title="cpp/locale/codecvt utf8 utf16"> <span class="t-lines"><span>codecvt_utf8_utf16</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span><span><span class="t-mark-rev t-deprecated-cxx17">(deprecated in C++17)</span></span><span><span class="t-mark-rev t-until-cxx26">(removed in C++26)</span></span></span></div></div>
+</td>
+<td>  converts between UTF-8 and UTF-16 <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/locale/codecvt_mode&amp;oldid=163396</code></footer>
+</main>
+</body>
+</html>

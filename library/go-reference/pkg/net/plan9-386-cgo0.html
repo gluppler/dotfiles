@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li><li><a href="plan9-386-cgo0.html">plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0)</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#DefaultResolver">DefaultResolver</a></li><li><a href="#ErrClosed">ErrClosed</a></li><li><a href="#Dial">Dial</a></li><li><a href="#DialIP">DialIP</a></li><li><a href="#DialTCP">DialTCP</a></li><li><a href="#DialTimeout">DialTimeout</a></li><li><a href="#DialUDP">DialUDP</a></li><li><a href="#DialUnix">DialUnix</a></li><li><a href="#FileConn">FileConn</a></li><li><a href="#FileListener">FileListener</a></li><li><a href="#FilePacketConn">FilePacketConn</a></li><li><a href="#InterfaceAddrs">InterfaceAddrs</a></li><li><a href="#InterfaceByIndex">InterfaceByIndex</a></li><li><a href="#InterfaceByName">InterfaceByName</a></li><li><a href="#Interfaces">Interfaces</a></li><li><a href="#JoinHostPort">JoinHostPort</a></li><li><a href="#Listen">Listen</a></li><li><a href="#ListenIP">ListenIP</a></li><li><a href="#ListenMulticastUDP">ListenMulticastUDP</a></li><li><a href="#ListenPacket">ListenPacket</a></li><li><a href="#ListenTCP">ListenTCP</a></li><li><a href="#ListenUDP">ListenUDP</a></li><li><a href="#ListenUnix">ListenUnix</a></li><li><a href="#ListenUnixgram">ListenUnixgram</a></li><li><a href="#LookupAddr">LookupAddr</a></li><li><a href="#LookupCNAME">LookupCNAME</a></li><li><a href="#LookupHost">LookupHost</a></li><li><a href="#LookupIP">LookupIP</a></li><li><a href="#LookupMX">LookupMX</a></li><li><a href="#LookupNS">LookupNS</a></li><li><a href="#LookupPort">LookupPort</a></li><li><a href="#LookupSRV">LookupSRV</a></li><li><a href="#LookupTXT">LookupTXT</a></li><li><a href="#ParseCIDR">ParseCIDR</a></li><li><a href="#ParseMAC">ParseMAC</a></li><li><a href="#Pipe">Pipe</a></li><li><a href="#ResolveIPAddr">ResolveIPAddr</a></li><li><a href="#ResolveTCPAddr">ResolveTCPAddr</a></li><li><a href="#ResolveUDPAddr">ResolveUDPAddr</a></li><li><a href="#ResolveUnixAddr">ResolveUnixAddr</a></li><li><a href="#SplitHostPort">SplitHostPort</a></li><li><a href="#Addr">Addr</a></li><li><a href="#AddrError">AddrError</a></li><li><a href="#AddrError.Error">AddrError.Error</a></li><li><a href="#AddrError.Temporary">AddrError.Temporary</a></li><li><a href="#AddrError.Timeout">AddrError.Timeout</a></li><li><a href="#Buffers">Buffers</a></li><li><a href="#Buffers.Read">Buffers.Read</a></li><li><a href="#Buffers.WriteTo">Buffers.WriteTo</a></li><li><a href="#Conn">Conn</a></li><li><a href="#DNSConfigError">DNSConfigError</a></li><li><a href="#DNSConfigError.Error">DNSConfigError.Error</a></li><li><a href="#DNSConfigError.Temporary">DNSConfigError.Temporary</a></li><li><a href="#DNSConfigError.Timeout">DNSConfigError.Timeout</a></li><li><a href="#DNSConfigError.Unwrap">DNSConfigError.Unwrap</a></li><li><a href="#DNSError">DNSError</a></li><li><a href="#DNSError.Error">DNSError.Error</a></li><li><a href="#DNSError.Temporary">DNSError.Temporary</a></li><li><a href="#DNSError.Timeout">DNSError.Timeout</a></li><li><a href="#DNSError.Unwrap">DNSError.Unwrap</a></li><li><a href="#Dialer">Dialer</a></li><li><a href="#Dialer.Dial">Dialer.Dial</a></li><li><a href="#Dialer.DialContext">Dialer.DialContext</a></li><li><a href="#Dialer.DialIP">Dialer.DialIP</a></li><li><a href="#Dialer.DialTCP">Dialer.DialTCP</a></li><li><a href="#Dialer.DialUDP">Dialer.DialUDP</a></li><li><a href="#Dialer.DialUnix">Dialer.DialUnix</a></li><li><a href="#Dialer.MultipathTCP">Dialer.MultipathTCP</a></li><li><a href="#Dialer.SetMultipathTCP">Dialer.SetMultipathTCP</a></li><li><a href="#Error">Error</a></li><li><a href="#Flags">Flags</a></li><li><a href="#Flags.String">Flags.String</a></li><li><a href="#HardwareAddr">HardwareAddr</a></li><li><a href="#HardwareAddr.String">HardwareAddr.String</a></li><li><a href="#IP">IP</a></li><li><a href="#IPv4">IPv4</a></li><li><a href="#ParseIP">ParseIP</a></li><li><a href="#IP.AppendText">IP.AppendText</a></li><li><a href="#IP.DefaultMask">IP.DefaultMask</a></li><li><a href="#IP.Equal">IP.Equal</a></li><li><a href="#IP.IsGlobalUnicast">IP.IsGlobalUnicast</a></li><li><a href="#IP.IsInterfaceLocalMulticast">IP.IsInterfaceLocalMulticast</a></li><li><a href="#IP.IsLinkLocalMulticast">IP.IsLinkLocalMulticast</a></li><li><a href="#IP.IsLinkLocalUnicast">IP.IsLinkLocalUnicast</a></li><li><a href="#IP.IsLoopback">IP.IsLoopback</a></li><li><a href="#IP.IsMulticast">IP.IsMulticast</a></li><li><a href="#IP.IsPrivate">IP.IsPrivate</a></li><li><a href="#IP.IsUnspecified">IP.IsUnspecified</a></li><li><a href="#IP.MarshalText">IP.MarshalText</a></li><li><a href="#IP.Mask">IP.Mask</a></li><li><a href="#IP.String">IP.String</a></li><li><a href="#IP.To16">IP.To16</a></li><li><a href="#IP.To4">IP.To4</a></li><li><a href="#IP.UnmarshalText">IP.UnmarshalText</a></li><li><a href="#IPAddr">IPAddr</a></li><li><a href="#IPAddr.Network">IPAddr.Network</a></li><li><a href="#IPAddr.String">IPAddr.String</a></li><li><a href="#IPConn">IPConn</a></li><li><a href="#IPConn.Close">IPConn.Close</a></li><li><a href="#IPConn.File">IPConn.File</a></li><li><a href="#IPConn.LocalAddr">IPConn.LocalAddr</a></li><li><a href="#IPConn.Read">IPConn.Read</a></li><li><a href="#IPConn.ReadFrom">IPConn.ReadFrom</a></li><li><a href="#IPConn.ReadFromIP">IPConn.ReadFromIP</a></li><li><a href="#IPConn.ReadMsgIP">IPConn.ReadMsgIP</a></li><li><a href="#IPConn.RemoteAddr">IPConn.RemoteAddr</a></li><li><a href="#IPConn.SetDeadline">IPConn.SetDeadline</a></li><li><a href="#IPConn.SetReadBuffer">IPConn.SetReadBuffer</a></li><li><a href="#IPConn.SetReadDeadline">IPConn.SetReadDeadline</a></li><li><a href="#IPConn.SetWriteBuffer">IPConn.SetWriteBuffer</a></li><li><a href="#IPConn.SetWriteDeadline">IPConn.SetWriteDeadline</a></li><li><a href="#IPConn.SyscallConn">IPConn.SyscallConn</a></li><li><a href="#IPConn.Write">IPConn.Write</a></li><li><a href="#IPConn.WriteMsgIP">IPConn.WriteMsgIP</a></li><li><a href="#IPConn.WriteTo">IPConn.WriteTo</a></li><li><a href="#IPConn.WriteToIP">IPConn.WriteToIP</a></li><li><a href="#IPMask">IPMask</a></li><li><a href="#CIDRMask">CIDRMask</a></li><li><a href="#IPv4Mask">IPv4Mask</a></li><li><a href="#IPMask.Size">IPMask.Size</a></li><li><a href="#IPMask.String">IPMask.String</a></li><li><a href="#IPNet">IPNet</a></li><li><a href="#IPNet.Contains">IPNet.Contains</a></li><li><a href="#IPNet.Network">IPNet.Network</a></li><li><a href="#IPNet.String">IPNet.String</a></li><li><a href="#Interface">Interface</a></li><li><a href="#Interface.Addrs">Interface.Addrs</a></li><li><a href="#Interface.MulticastAddrs">Interface.MulticastAddrs</a></li><li><a href="#InvalidAddrError">InvalidAddrError</a></li><li><a href="#InvalidAddrError.Error">InvalidAddrError.Error</a></li><li><a href="#InvalidAddrError.Temporary">InvalidAddrError.Temporary</a></li><li><a href="#InvalidAddrError.Timeout">InvalidAddrError.Timeout</a></li><li><a href="#KeepAliveConfig">KeepAliveConfig</a></li><li><a href="#ListenConfig">ListenConfig</a></li><li><a href="#ListenConfig.Listen">ListenConfig.Listen</a></li><li><a href="#ListenConfig.ListenPacket">ListenConfig.ListenPacket</a></li><li><a href="#ListenConfig.MultipathTCP">ListenConfig.MultipathTCP</a></li><li><a href="#ListenConfig.SetMultipathTCP">ListenConfig.SetMultipathTCP</a></li><li><a href="#Listener">Listener</a></li><li><a href="#MX">MX</a></li><li><a href="#NS">NS</a></li><li><a href="#OpError">OpError</a></li><li><a href="#OpError.Error">OpError.Error</a></li><li><a href="#OpError.Temporary">OpError.Temporary</a></li><li><a href="#OpError.Timeout">OpError.Timeout</a></li><li><a href="#OpError.Unwrap">OpError.Unwrap</a></li><li><a href="#PacketConn">PacketConn</a></li><li><a href="#ParseError">ParseError</a></li><li><a href="#ParseError.Error">ParseError.Error</a></li><li><a href="#ParseError.Temporary">ParseError.Temporary</a></li><li><a href="#ParseError.Timeout">ParseError.Timeout</a></li><li><a href="#Resolver">Resolver</a></li><li><a href="#Resolver.LookupAddr">Resolver.LookupAddr</a></li><li><a href="#Resolver.LookupCNAME">Resolver.LookupCNAME</a></li><li><a href="#Resolver.LookupHost">Resolver.LookupHost</a></li><li><a href="#Resolver.LookupIP">Resolver.LookupIP</a></li><li><a href="#Resolver.LookupIPAddr">Resolver.LookupIPAddr</a></li><li><a href="#Resolver.LookupMX">Resolver.LookupMX</a></li><li><a href="#Resolver.LookupNS">Resolver.LookupNS</a></li><li><a href="#Resolver.LookupNetIP">Resolver.LookupNetIP</a></li><li><a href="#Resolver.LookupPort">Resolver.LookupPort</a></li><li><a href="#Resolver.LookupSRV">Resolver.LookupSRV</a></li><li><a href="#Resolver.LookupTXT">Resolver.LookupTXT</a></li><li><a href="#SRV">SRV</a></li><li><a href="#TCPAddr">TCPAddr</a></li><li><a href="#TCPAddrFromAddrPort">TCPAddrFromAddrPort</a></li><li><a href="#TCPAddr.AddrPort">TCPAddr.AddrPort</a></li><li><a href="#TCPAddr.Network">TCPAddr.Network</a></li><li><a href="#TCPAddr.String">TCPAddr.String</a></li><li><a href="#TCPConn">TCPConn</a></li><li><a href="#TCPConn.Close">TCPConn.Close</a></li><li><a href="#TCPConn.CloseRead">TCPConn.CloseRead</a></li><li><a href="#TCPConn.CloseWrite">TCPConn.CloseWrite</a></li><li><a href="#TCPConn.File">TCPConn.File</a></li><li><a href="#TCPConn.LocalAddr">TCPConn.LocalAddr</a></li><li><a href="#TCPConn.MultipathTCP">TCPConn.MultipathTCP</a></li><li><a href="#TCPConn.Read">TCPConn.Read</a></li><li><a href="#TCPConn.ReadFrom">TCPConn.ReadFrom</a></li><li><a href="#TCPConn.RemoteAddr">TCPConn.RemoteAddr</a></li><li><a href="#TCPConn.SetDeadline">TCPConn.SetDeadline</a></li><li><a href="#TCPConn.SetKeepAlive">TCPConn.SetKeepAlive</a></li><li><a href="#TCPConn.SetKeepAliveConfig">TCPConn.SetKeepAliveConfig</a></li><li><a href="#TCPConn.SetKeepAlivePeriod">TCPConn.SetKeepAlivePeriod</a></li><li><a href="#TCPConn.SetLinger">TCPConn.SetLinger</a></li><li><a href="#TCPConn.SetNoDelay">TCPConn.SetNoDelay</a></li><li><a href="#TCPConn.SetReadBuffer">TCPConn.SetReadBuffer</a></li><li><a href="#TCPConn.SetReadDeadline">TCPConn.SetReadDeadline</a></li><li><a href="#TCPConn.SetWriteBuffer">TCPConn.SetWriteBuffer</a></li><li><a href="#TCPConn.SetWriteDeadline">TCPConn.SetWriteDeadline</a></li><li><a href="#TCPConn.SyscallConn">TCPConn.SyscallConn</a></li><li><a href="#TCPConn.Write">TCPConn.Write</a></li><li><a href="#TCPConn.WriteTo">TCPConn.WriteTo</a></li><li><a href="#TCPListener">TCPListener</a></li><li><a href="#TCPListener.Accept">TCPListener.Accept</a></li><li><a href="#TCPListener.AcceptTCP">TCPListener.AcceptTCP</a></li><li><a href="#TCPListener.Addr">TCPListener.Addr</a></li><li><a href="#TCPListener.Close">TCPListener.Close</a></li><li><a href="#TCPListener.File">TCPListener.File</a></li><li><a href="#TCPListener.SetDeadline">TCPListener.SetDeadline</a></li><li><a href="#TCPListener.SyscallConn">TCPListener.SyscallConn</a></li><li><a href="#UDPAddr">UDPAddr</a></li><li><a href="#UDPAddrFromAddrPort">UDPAddrFromAddrPort</a></li><li><a href="#UDPAddr.AddrPort">UDPAddr.AddrPort</a></li><li><a href="#UDPAddr.Network">UDPAddr.Network</a></li><li><a href="#UDPAddr.String">UDPAddr.String</a></li><li><a href="#UDPConn">UDPConn</a></li><li><a href="#UDPConn.Close">UDPConn.Close</a></li><li><a href="#UDPConn.File">UDPConn.File</a></li><li><a href="#UDPConn.LocalAddr">UDPConn.LocalAddr</a></li><li><a href="#UDPConn.Read">UDPConn.Read</a></li><li><a href="#UDPConn.ReadFrom">UDPConn.ReadFrom</a></li><li><a href="#UDPConn.ReadFromUDP">UDPConn.ReadFromUDP</a></li><li><a href="#UDPConn.ReadFromUDPAddrPort">UDPConn.ReadFromUDPAddrPort</a></li><li><a href="#UDPConn.ReadMsgUDP">UDPConn.ReadMsgUDP</a></li><li><a href="#UDPConn.ReadMsgUDPAddrPort">UDPConn.ReadMsgUDPAddrPort</a></li><li><a href="#UDPConn.RemoteAddr">UDPConn.RemoteAddr</a></li><li><a href="#UDPConn.SetDeadline">UDPConn.SetDeadline</a></li><li><a href="#UDPConn.SetReadBuffer">UDPConn.SetReadBuffer</a></li><li><a href="#UDPConn.SetReadDeadline">UDPConn.SetReadDeadline</a></li><li><a href="#UDPConn.SetWriteBuffer">UDPConn.SetWriteBuffer</a></li><li><a href="#UDPConn.SetWriteDeadline">UDPConn.SetWriteDeadline</a></li><li><a href="#UDPConn.SyscallConn">UDPConn.SyscallConn</a></li><li><a href="#UDPConn.Write">UDPConn.Write</a></li><li><a href="#UDPConn.WriteMsgUDP">UDPConn.WriteMsgUDP</a></li><li><a href="#UDPConn.WriteMsgUDPAddrPort">UDPConn.WriteMsgUDPAddrPort</a></li><li><a href="#UDPConn.WriteTo">UDPConn.WriteTo</a></li><li><a href="#UDPConn.WriteToUDP">UDPConn.WriteToUDP</a></li><li><a href="#UDPConn.WriteToUDPAddrPort">UDPConn.WriteToUDPAddrPort</a></li><li><a href="#UnixAddr">UnixAddr</a></li><li><a href="#UnixAddr.Network">UnixAddr.Network</a></li><li><a href="#UnixAddr.String">UnixAddr.String</a></li><li><a href="#UnixConn">UnixConn</a></li><li><a href="#UnixConn.Close">UnixConn.Close</a></li><li><a href="#UnixConn.CloseRead">UnixConn.CloseRead</a></li><li><a href="#UnixConn.CloseWrite">UnixConn.CloseWrite</a></li><li><a href="#UnixConn.File">UnixConn.File</a></li><li><a href="#UnixConn.LocalAddr">UnixConn.LocalAddr</a></li><li><a href="#UnixConn.Read">UnixConn.Read</a></li><li><a href="#UnixConn.ReadFrom">UnixConn.ReadFrom</a></li><li><a href="#UnixConn.ReadFromUnix">UnixConn.ReadFromUnix</a></li><li><a href="#UnixConn.ReadMsgUnix">UnixConn.ReadMsgUnix</a></li><li><a href="#UnixConn.RemoteAddr">UnixConn.RemoteAddr</a></li><li><a href="#UnixConn.SetDeadline">UnixConn.SetDeadline</a></li><li><a href="#UnixConn.SetReadBuffer">UnixConn.SetReadBuffer</a></li><li><a href="#UnixConn.SetReadDeadline">UnixConn.SetReadDeadline</a></li><li><a href="#UnixConn.SetWriteBuffer">UnixConn.SetWriteBuffer</a></li><li><a href="#UnixConn.SetWriteDeadline">UnixConn.SetWriteDeadline</a></li><li><a href="#UnixConn.SyscallConn">UnixConn.SyscallConn</a></li><li><a href="#UnixConn.Write">UnixConn.Write</a></li><li><a href="#UnixConn.WriteMsgUnix">UnixConn.WriteMsgUnix</a></li><li><a href="#UnixConn.WriteTo">UnixConn.WriteTo</a></li><li><a href="#UnixConn.WriteToUnix">UnixConn.WriteToUnix</a></li><li><a href="#UnixListener">UnixListener</a></li><li><a href="#UnixListener.Accept">UnixListener.Accept</a></li><li><a href="#UnixListener.AcceptUnix">UnixListener.AcceptUnix</a></li><li><a href="#UnixListener.Addr">UnixListener.Addr</a></li><li><a href="#UnixListener.Close">UnixListener.Close</a></li><li><a href="#UnixListener.File">UnixListener.File</a></li><li><a href="#UnixListener.SetDeadline">UnixListener.SetDeadline</a></li><li><a href="#UnixListener.SyscallConn">UnixListener.SyscallConn</a></li><li><a href="#UnknownNetworkError">UnknownNetworkError</a></li><li><a href="#UnknownNetworkError.Error">UnknownNetworkError.Error</a></li><li><a href="#UnknownNetworkError.Temporary">UnknownNetworkError.Temporary</a></li><li><a href="#UnknownNetworkError.Timeout">UnknownNetworkError.Timeout</a></li></ul></details><pre>package net // import &quot;net&quot;
+
+Package net provides a portable interface for network I/O, including TCP/IP,
+UDP, domain name resolution, and Unix domain sockets.
+
+Although the package provides access to low-level networking primitives, most
+clients will need only the basic interface provided by the Dial, Listen, and
+Accept functions and the associated Conn and Listener interfaces. The crypto/tls
+package uses the same interfaces and similar Dial and Listen functions.
+
+The Dial function connects to a server:
+
+    conn, err := net.Dial(&quot;tcp&quot;, &quot;golang.org:80&quot;)
+    if err != nil {
+    	// handle error
+    }
+    fmt.Fprintf(conn, &quot;GET / HTTP/1.0\r\n\r\n&quot;)
+    status, err := bufio.NewReader(conn).ReadString(&#x27;\n&#x27;)
+    // ...
+
+The Listen function creates servers:
+
+    ln, err := net.Listen(&quot;tcp&quot;, &quot;:8080&quot;)
+    if err != nil {
+    	// handle error
+    }
+    for {
+    	conn, err := ln.Accept()
+    	if err != nil {
+    		// handle error
+    	}
+    	go handleConnection(conn)
+    }
+
+# Name Resolution
+
+The method for resolving domain names, whether indirectly with functions like
+Dial or directly with functions like LookupHost and LookupAddr, varies by
+operating system.
+
+On Unix systems, the resolver has two options for resolving names. It can use
+a pure Go resolver that sends DNS requests directly to the servers listed in
+/etc/resolv.conf, or it can use a cgo-based resolver that calls C library
+routines such as getaddrinfo and getnameinfo.
+
+On Unix the pure Go resolver is preferred over the cgo resolver, because a
+blocked DNS request consumes only a goroutine, while a blocked C call consumes
+an operating system thread. When cgo is available, the cgo-based resolver is
+used instead under a variety of conditions: on systems that do not let programs
+make direct DNS requests (OS X), when the LOCALDOMAIN environment variable
+is present (even if empty), when the RES_OPTIONS or HOSTALIASES environment
+variable is non-empty, when the ASR_CONFIG environment variable is non-empty
+(OpenBSD only), when /etc/resolv.conf or /etc/nsswitch.conf specify the use of
+features that the Go resolver does not implement.
+
+On all systems (except Plan 9), when the cgo resolver is being used this package
+applies a concurrent cgo lookup limit to prevent the system from running out of
+system threads. Currently, it is limited to 500 concurrent lookups.
+
+The resolver decision can be overridden by setting the netdns value of the
+GODEBUG environment variable (see package runtime) to go or cgo, as in:
+
+    export GODEBUG=netdns=go    # force pure Go resolver
+    export GODEBUG=netdns=cgo   # force native resolver (cgo, win32)
+
+The decision can also be forced while building the Go source tree by setting the
+netgo or netcgo build tag. The netgo build tag disables entirely the use of the
+native (CGO) resolver, meaning the Go resolver is the only one that can be used.
+With the netcgo build tag the native and the pure Go resolver are compiled
+into the binary, but the native (CGO) resolver is preferred over the Go
+resolver. With netcgo, the Go resolver can still be forced at runtime with
+GODEBUG=netdns=go.
+
+A numeric netdns setting, as in GODEBUG=netdns=1, causes the resolver to print
+debugging information about its decisions. To force a particular resolver while
+also printing debugging information, join the two settings by a plus sign,
+as in GODEBUG=netdns=go+1.
+
+The Go resolver will send an EDNS0 additional header with a DNS request,
+to signal a willingness to accept a larger DNS packet size. This can reportedly
+cause sporadic failures with the DNS server run by some modems and routers.
+Setting GODEBUG=netedns0=0 will disable sending the additional header.
+
+On macOS, if Go code that uses the net package is built with
+-buildmode=c-archive, linking the resulting archive into a C program requires
+passing -lresolv when linking the C code.
+
+On Plan 9, the resolver always accesses /net/cs and /net/dns.
+
+On Windows, in Go 1.18.x and earlier, the resolver always used C library
+functions, such as GetAddrInfo and DnsQuery.
+
+CONSTANTS
+
+const (
+	IPv4len = 4
+	IPv6len = 16
+)
+    IP address lengths (bytes).
+
+
+VARIABLES
+
+var (
+	IPv4bcast     = IPv4(255, 255, 255, 255) // limited broadcast
+	IPv4allsys    = IPv4(224, 0, 0, 1)       // all systems
+	IPv4allrouter = IPv4(224, 0, 0, 2)       // all routers
+	IPv4zero      = IPv4(0, 0, 0, 0)         // all zeros
+)
+    Well-known IPv4 addresses
+
+var (
+	IPv6zero                   = IP{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+	IPv6unspecified            = IP{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+	IPv6loopback               = IP{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+	IPv6interfacelocalallnodes = IP{0xff, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01}
+	IPv6linklocalallnodes      = IP{0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01}
+	IPv6linklocalallrouters    = IP{0xff, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02}
+)
+    Well-known IPv6 addresses
+
+var (
+	ErrWriteToConnected = errors.New(&quot;use of WriteTo with pre-connected connection&quot;)
+)
+    Various errors contained in OpError.
+
+<span id="DefaultResolver">var DefaultResolver = &amp;Resolver{}</span>
+    DefaultResolver is the resolver used by the package-level Lookup functions
+    and by Dialers without a specified Resolver.
+
+<span id="ErrClosed">var ErrClosed error = errClosed</span>
+    ErrClosed is the error returned by an I/O call on a network connection that
+    has already been closed, or that is closed by another goroutine before the
+    I/O is completed. This may be wrapped in another error, and should normally
+    be tested using errors.Is(err, net.ErrClosed).
+
+
+FUNCTIONS
+
+<span id="Dial">func Dial(network, address string) (Conn, error)</span>
+    Dial connects to the address on the named network.
+
+    Known networks are &quot;tcp&quot;, &quot;tcp4&quot; (IPv4-only), &quot;tcp6&quot; (IPv6-only), &quot;udp&quot;,
+    &quot;udp4&quot; (IPv4-only), &quot;udp6&quot; (IPv6-only), &quot;ip&quot;, &quot;ip4&quot; (IPv4-only), &quot;ip6&quot;
+    (IPv6-only), &quot;unix&quot;, &quot;unixgram&quot; and &quot;unixpacket&quot;.
+
+    For TCP and UDP networks, the address has the form &quot;host:port&quot;. The host
+    must be a literal IP address, or a host name that can be resolved to IP
+    addresses. The port must be a literal port number or a service name. If
+    the host is a literal IPv6 address it must be enclosed in square brackets,
+    as in &quot;[2001:db8::1]:80&quot; or &quot;[fe80::1%zone]:80&quot;. The zone specifies the
+    scope of the literal IPv6 address as defined in RFC 4007. The functions
+    JoinHostPort and SplitHostPort manipulate a pair of host and port in this
+    form. When using TCP, and the host resolves to multiple IP addresses,
+    Dial will try each IP address in order until one succeeds.
+
+    Examples:
+
+        Dial(&quot;tcp&quot;, &quot;golang.org:http&quot;)
+        Dial(&quot;tcp&quot;, &quot;192.0.2.1:http&quot;)
+        Dial(&quot;tcp&quot;, &quot;198.51.100.1:80&quot;)
+        Dial(&quot;udp&quot;, &quot;[2001:db8::1]:domain&quot;)
+        Dial(&quot;udp&quot;, &quot;[fe80::1%lo0]:53&quot;)
+        Dial(&quot;tcp&quot;, &quot;:80&quot;)
+
+    For IP networks, the network must be &quot;ip&quot;, &quot;ip4&quot; or &quot;ip6&quot; followed by a
+    colon and a literal protocol number or a protocol name, and the address has
+    the form &quot;host&quot;. The host must be a literal IP address or a literal IPv6
+    address with zone. It depends on each operating system how the operating
+    system behaves with a non-well known protocol number such as &quot;0&quot; or &quot;255&quot;.
+
+    Examples:
+
+        Dial(&quot;ip4:1&quot;, &quot;192.0.2.1&quot;)
+        Dial(&quot;ip6:ipv6-icmp&quot;, &quot;2001:db8::1&quot;)
+        Dial(&quot;ip6:58&quot;, &quot;fe80::1%lo0&quot;)
+
+    For TCP, UDP and IP networks, if the host is empty or a literal unspecified
+    IP address, as in &quot;:80&quot;, &quot;0.0.0.0:80&quot; or &quot;[::]:80&quot; for TCP and UDP, &quot;&quot;,
+    &quot;0.0.0.0&quot; or &quot;::&quot; for IP, the local system is assumed.
+
+    For Unix networks, the address must be a file system path.
+
+<span id="DialIP">func DialIP(network string, laddr, raddr *IPAddr) (*IPConn, error)</span>
+    DialIP acts like Dial for IP networks.
+
+    The network must be an IP network name; see func Dial for details.
+
+    If laddr is nil, a local address is automatically chosen. If the IP field of
+    raddr is nil or an unspecified IP address, the local system is assumed.
+
+<span id="DialTCP">func DialTCP(network string, laddr, raddr *TCPAddr) (*TCPConn, error)</span>
+    DialTCP acts like Dial for TCP networks.
+
+    The network must be a TCP network name; see func Dial for details.
+
+    If laddr is nil, a local address is automatically chosen. If the IP field of
+    raddr is nil or an unspecified IP address, the local system is assumed.
+
+<span id="DialTimeout">func DialTimeout(network, address string, timeout time.Duration) (Conn, error)</span>
+    DialTimeout acts like Dial but takes a timeout.
+
+    The timeout includes name resolution, if required. When using TCP,
+    and the host in the address parameter resolves to multiple IP addresses,
+    the timeout is spread over each consecutive dial, such that each is given an
+    appropriate fraction of the time to connect.
+
+    See func Dial for a description of the network and address parameters.
+
+<span id="DialUDP">func DialUDP(network string, laddr, raddr *UDPAddr) (*UDPConn, error)</span>
+    DialUDP acts like Dial for UDP networks.
+
+    The network must be a UDP network name; see func Dial for details.
+
+    If laddr is nil, a local address is automatically chosen. If the IP field of
+    raddr is nil or an unspecified IP address, the local system is assumed.
+
+<span id="DialUnix">func DialUnix(network string, laddr, raddr *UnixAddr) (*UnixConn, error)</span>
+    DialUnix acts like Dial for Unix networks.
+
+    The network must be a Unix network name; see func Dial for details.
+
+    If laddr is non-nil, it is used as the local address for the connection.
+
+<span id="FileConn">func FileConn(f *os.File) (c Conn, err error)</span>
+    FileConn returns a copy of the network connection corresponding to the
+    open file f. It is the caller&#x27;s responsibility to close f when finished.
+    Closing c does not affect f, and closing f does not affect c.
+
+<span id="FileListener">func FileListener(f *os.File) (ln Listener, err error)</span>
+    FileListener returns a copy of the network listener corresponding to the
+    open file f. It is the caller&#x27;s responsibility to close ln when finished.
+    Closing ln does not affect f, and closing f does not affect ln.
+
+<span id="FilePacketConn">func FilePacketConn(f *os.File) (c PacketConn, err error)</span>
+    FilePacketConn returns a copy of the packet network connection corresponding
+    to the open file f. It is the caller&#x27;s responsibility to close f when
+    finished. Closing c does not affect f, and closing f does not affect c.
+
+<span id="InterfaceAddrs">func InterfaceAddrs() ([]Addr, error)</span>
+    InterfaceAddrs returns a list of the system&#x27;s unicast interface addresses.
+
+    The returned list does not identify the associated interface; use Interfaces
+    and Interface.Addrs for more detail.
+
+<span id="InterfaceByIndex">func InterfaceByIndex(index int) (*Interface, error)</span>
+    InterfaceByIndex returns the interface specified by index.
+
+    On Solaris, it returns one of the logical network interfaces sharing the
+    logical data link; for more precision use InterfaceByName.
+
+<span id="InterfaceByName">func InterfaceByName(name string) (*Interface, error)</span>
+    InterfaceByName returns the interface specified by name.
+
+<span id="Interfaces">func Interfaces() ([]Interface, error)</span>
+    Interfaces returns a list of the system&#x27;s network interfaces.
+
+<span id="JoinHostPort">func JoinHostPort(host, port string) string</span>
+    JoinHostPort combines host and port into a network address of the form
+    &quot;host:port&quot;. If host contains a colon, as found in literal IPv6 addresses,
+    then JoinHostPort returns &quot;[host]:port&quot;.
+
+    See func Dial for a description of the host and port parameters.
+
+<span id="Listen">func Listen(network, address string) (Listener, error)</span>
+    Listen announces on the local network address.
+
+    The network must be &quot;tcp&quot;, &quot;tcp4&quot;, &quot;tcp6&quot;, &quot;unix&quot; or &quot;unixpacket&quot;.
+
+    For TCP networks, if the host in the address parameter is empty or a literal
+    unspecified IP address, Listen listens on all available unicast and anycast
+    IP addresses of the local system. To only use IPv4, use network &quot;tcp4&quot;. The
+    address can use a host name, but this is not recommended, because it will
+    create a listener for at most one of the host&#x27;s IP addresses. If the port
+    in the address parameter is empty or &quot;0&quot;, as in &quot;127.0.0.1:&quot; or &quot;[::1]:0&quot;,
+    a port number is automatically chosen. The Addr method of Listener can be
+    used to discover the chosen port.
+
+    See func Dial for a description of the network and address parameters.
+
+    Listen uses context.Background internally; to specify the context,
+    use ListenConfig.Listen.
+
+<span id="ListenIP">func ListenIP(network string, laddr *IPAddr) (*IPConn, error)</span>
+    ListenIP acts like ListenPacket for IP networks.
+
+    The network must be an IP network name; see func Dial for details.
+
+    If the IP field of laddr is nil or an unspecified IP address, ListenIP
+    listens on all available IP addresses of the local system except multicast
+    IP addresses.
+
+<span id="ListenMulticastUDP">func ListenMulticastUDP(network string, ifi *Interface, gaddr *UDPAddr) (*UDPConn, error)</span>
+    ListenMulticastUDP acts like ListenPacket for UDP networks but takes a group
+    address on a specific network interface.
+
+    The network must be a UDP network name; see func Dial for details.
+
+    ListenMulticastUDP listens on all available IP addresses of the local system
+    including the group, multicast IP address. If ifi is nil, ListenMulticastUDP
+    uses the system-assigned multicast interface, although this is not
+    recommended because the assignment depends on platforms and sometimes it
+    might require routing configuration. If the Port field of gaddr is 0,
+    a port number is automatically chosen.
+
+    ListenMulticastUDP is just for convenience of simple, small applications.
+    There are golang.org/x/net/ipv4 and golang.org/x/net/ipv6 packages for
+    general purpose uses.
+
+    Note that ListenMulticastUDP will set the IP_MULTICAST_LOOP socket option to
+    0 under IPPROTO_IP, to disable loopback of multicast packets.
+
+<span id="ListenPacket">func ListenPacket(network, address string) (PacketConn, error)</span>
+    ListenPacket announces on the local network address.
+
+    The network must be &quot;udp&quot;, &quot;udp4&quot;, &quot;udp6&quot;, &quot;unixgram&quot;, or an IP transport.
+    The IP transports are &quot;ip&quot;, &quot;ip4&quot;, or &quot;ip6&quot; followed by a colon and a
+    literal protocol number or a protocol name, as in &quot;ip:1&quot; or &quot;ip:icmp&quot;.
+
+    For UDP and IP networks, if the host in the address parameter is empty or
+    a literal unspecified IP address, ListenPacket listens on all available IP
+    addresses of the local system except multicast IP addresses. To only use
+    IPv4, use network &quot;udp4&quot; or &quot;ip4:proto&quot;. The address can use a host name,
+    but this is not recommended, because it will create a listener for at
+    most one of the host&#x27;s IP addresses. If the port in the address parameter
+    is empty or &quot;0&quot;, as in &quot;127.0.0.1:&quot; or &quot;[::1]:0&quot;, a port number is
+    automatically chosen. The LocalAddr method of PacketConn can be used to
+    discover the chosen port.
+
+    See func Dial for a description of the network and address parameters.
+
+    ListenPacket uses context.Background internally; to specify the context,
+    use ListenConfig.ListenPacket.
+
+<span id="ListenTCP">func ListenTCP(network string, laddr *TCPAddr) (*TCPListener, error)</span>
+    ListenTCP acts like Listen for TCP networks.
+
+    The network must be a TCP network name; see func Dial for details.
+
+    If the IP field of laddr is nil or an unspecified IP address, ListenTCP
+    listens on all available unicast and anycast IP addresses of the local
+    system. If the Port field of laddr is 0, a port number is automatically
+    chosen.
+
+<span id="ListenUDP">func ListenUDP(network string, laddr *UDPAddr) (*UDPConn, error)</span>
+    ListenUDP acts like ListenPacket for UDP networks.
+
+    The network must be a UDP network name; see func Dial for details.
+
+    If the IP field of laddr is nil or an unspecified IP address,
+    ListenUDP listens on all available IP addresses of the local system except
+    multicast IP addresses. If the Port field of laddr is 0, a port number is
+    automatically chosen.
+
+<span id="ListenUnix">func ListenUnix(network string, laddr *UnixAddr) (*UnixListener, error)</span>
+    ListenUnix acts like Listen for Unix networks.
+
+    The network must be &quot;unix&quot; or &quot;unixpacket&quot;.
+
+<span id="ListenUnixgram">func ListenUnixgram(network string, laddr *UnixAddr) (*UnixConn, error)</span>
+    ListenUnixgram acts like ListenPacket for Unix networks.
+
+    The network must be &quot;unixgram&quot;.
+
+<span id="LookupAddr">func LookupAddr(addr string) (names []string, err error)</span>
+    LookupAddr performs a reverse lookup for the given address, returning a list
+    of names mapping to that address.
+
+    The returned names are validated to be properly formatted
+    presentation-format domain names. If the response contains invalid names,
+    those records are filtered out and an error will be returned alongside the
+    remaining results, if any.
+
+    When using the host C library resolver, at most one result will be returned.
+    To bypass the host resolver, use a custom Resolver.
+
+    LookupAddr uses context.Background internally; to specify the context,
+    use Resolver.LookupAddr.
+
+<span id="LookupCNAME">func LookupCNAME(host string) (cname string, err error)</span>
+    LookupCNAME returns the canonical name for the given host. Callers that do
+    not care about the canonical name can call LookupHost or LookupIP directly;
+    both take care of resolving the canonical name as part of the lookup.
+
+    A canonical name is the final name after following zero or more CNAME
+    records. LookupCNAME does not return an error if host does not contain DNS
+    &quot;CNAME&quot; records, as long as host resolves to address records.
+
+    The returned canonical name is validated to be a properly formatted
+    presentation-format domain name.
+
+    LookupCNAME uses context.Background internally; to specify the context,
+    use Resolver.LookupCNAME.
+
+<span id="LookupHost">func LookupHost(host string) (addrs []string, err error)</span>
+    LookupHost looks up the given host using the local resolver. It returns a
+    slice of that host&#x27;s addresses.
+
+    LookupHost uses context.Background internally; to specify the context,
+    use Resolver.LookupHost.
+
+<span id="LookupIP">func LookupIP(host string) ([]IP, error)</span>
+    LookupIP looks up host using the local resolver. It returns a slice of that
+    host&#x27;s IPv4 and IPv6 addresses.
+
+<span id="LookupMX">func LookupMX(name string) ([]*MX, error)</span>
+    LookupMX returns the DNS MX records for the given domain name sorted by
+    preference.
+
+    The returned mail server names are validated to be properly formatted
+    presentation-format domain names, or numeric IP addresses. If the response
+    contains invalid names, those records are filtered out and an error will be
+    returned alongside the remaining results, if any.
+
+    LookupMX uses context.Background internally; to specify the context,
+    use Resolver.LookupMX.
+
+<span id="LookupNS">func LookupNS(name string) ([]*NS, error)</span>
+    LookupNS returns the DNS NS records for the given domain name.
+
+    The returned name server names are validated to be properly formatted
+    presentation-format domain names. If the response contains invalid names,
+    those records are filtered out and an error will be returned alongside the
+    remaining results, if any.
+
+    LookupNS uses context.Background internally; to specify the context,
+    use Resolver.LookupNS.
+
+<span id="LookupPort">func LookupPort(network, service string) (port int, err error)</span>
+    LookupPort looks up the port for the given network and service.
+
+    LookupPort uses context.Background internally; to specify the context,
+    use Resolver.LookupPort.
+
+<span id="LookupSRV">func LookupSRV(service, proto, name string) (cname string, addrs []*SRV, err error)</span>
+    LookupSRV tries to resolve an SRV query of the given service, protocol,
+    and domain name. The proto is &quot;tcp&quot; or &quot;udp&quot;. The returned records are
+    sorted by priority and randomized by weight within a priority.
+
+    LookupSRV constructs the DNS name to look up following RFC 2782. That is,
+    it looks up _service._proto.name. To accommodate services publishing SRV
+    records under non-standard names, if both service and proto are empty
+    strings, LookupSRV looks up name directly.
+
+    The returned cname is the owner name from the first SRV answer record,
+    which is typically the constructed DNS name (_service._proto.name) but may
+    differ if CNAME records redirect the query to another name.
+
+    The returned service names are validated to be properly formatted
+    presentation-format domain names. If the response contains invalid names,
+    those records are filtered out and an error will be returned alongside the
+    remaining results, if any.
+
+<span id="LookupTXT">func LookupTXT(name string) ([]string, error)</span>
+    LookupTXT returns the DNS TXT records for the given domain name.
+
+    If a DNS TXT record holds multiple strings, they are concatenated as a
+    single string.
+
+    LookupTXT uses context.Background internally; to specify the context,
+    use Resolver.LookupTXT.
+
+<span id="ParseCIDR">func ParseCIDR(s string) (IP, *IPNet, error)</span>
+    ParseCIDR parses s as a CIDR notation IP address and prefix length, like
+    &quot;192.0.2.0/24&quot; or &quot;2001:db8::/32&quot;, as defined in RFC 4632 and RFC 4291.
+
+    It returns the IP address and the network implied by the IP and prefix
+    length. For example, ParseCIDR(&quot;192.0.2.1/24&quot;) returns the IP address
+    192.0.2.1 and the network 192.0.2.0/24.
+
+<span id="ParseMAC">func ParseMAC(s string) (hw HardwareAddr, err error)</span>
+    ParseMAC parses s as an IEEE 802 MAC-48, EUI-48, EUI-64, or a 20-octet IP
+    over InfiniBand link-layer address using one of the following formats:
+
+        00:00:5e:00:53:01
+        02:00:5e:10:00:00:00:01
+        00:00:00:00:fe:80:00:00:00:00:00:00:02:00:5e:10:00:00:00:01
+        00-00-5e-00-53-01
+        02-00-5e-10-00-00-00-01
+        00-00-00-00-fe-80-00-00-00-00-00-00-02-00-5e-10-00-00-00-01
+        0000.5e00.5301
+        0200.5e10.0000.0001
+        0000.0000.fe80.0000.0000.0000.0200.5e10.0000.0001
+        00005e005301
+
+<span id="Pipe">func Pipe() (Conn, Conn)</span>
+    Pipe creates a synchronous, in-memory, full duplex network connection;
+    both ends implement the Conn interface. Reads on one end are matched with
+    writes on the other, copying data directly between the two; there is no
+    internal buffering.
+
+<span id="ResolveIPAddr">func ResolveIPAddr(network, address string) (*IPAddr, error)</span>
+    ResolveIPAddr returns an address of IP end point.
+
+    The network must be an IP network name.
+
+    If the host in the address parameter is not a literal IP address,
+    ResolveIPAddr resolves the address to an address of IP end point. Otherwise,
+    it parses the address as a literal IP address. The address parameter can use
+    a host name, but this is not recommended, because it will return at most one
+    of the host name&#x27;s IP addresses.
+
+    See func Dial for a description of the network and address parameters.
+
+<span id="ResolveTCPAddr">func ResolveTCPAddr(network, address string) (*TCPAddr, error)</span>
+    ResolveTCPAddr returns an address of TCP end point.
+
+    The network must be a TCP network name.
+
+    If the host in the address parameter is not a literal IP address or the
+    port is not a literal port number, ResolveTCPAddr resolves the address to
+    an address of TCP end point. Otherwise, it parses the address as a pair of
+    literal IP address and port number. The address parameter can use a host
+    name, but this is not recommended, because it will return at most one of the
+    host name&#x27;s IP addresses.
+
+    See func Dial for a description of the network and address parameters.
+
+<span id="ResolveUDPAddr">func ResolveUDPAddr(network, address string) (*UDPAddr, error)</span>
+    ResolveUDPAddr returns an address of UDP end point.
+
+    The network must be a UDP network name.
+
+    If the host in the address parameter is not a literal IP address or the
+    port is not a literal port number, ResolveUDPAddr resolves the address to
+    an address of UDP end point. Otherwise, it parses the address as a pair of
+    literal IP address and port number. The address parameter can use a host
+    name, but this is not recommended, because it will return at most one of the
+    host name&#x27;s IP addresses.
+
+    See func Dial for a description of the network and address parameters.
+
+<span id="ResolveUnixAddr">func ResolveUnixAddr(network, address string) (*UnixAddr, error)</span>
+    ResolveUnixAddr returns an address of Unix domain socket end point.
+
+    The network must be a Unix network name.
+
+    See func Dial for a description of the network and address parameters.
+
+<span id="SplitHostPort">func SplitHostPort(hostport string) (host, port string, err error)</span>
+    SplitHostPort splits a network address of the form &quot;host:port&quot;,
+    &quot;host%zone:port&quot;, &quot;[host]:port&quot; or &quot;[host%zone]:port&quot; into host or host%zone
+    and port.
+
+    A literal IPv6 address in hostport must be enclosed in square brackets,
+    as in &quot;[::1]:80&quot;, &quot;[::1%lo0]:80&quot;.
+
+    See func Dial for a description of the hostport parameter, and host and port
+    results.
+
+
+TYPES
+
+<span id="Addr">type Addr interface {</span>
+	Network() string // name of the network (for example, &quot;tcp&quot;, &quot;udp&quot;)
+	String() string  // string form of address (for example, &quot;192.0.2.1:25&quot;, &quot;[2001:db8::1]:80&quot;)
+}
+    Addr represents a network end point address.
+
+    The two methods Addr.Network and Addr.String conventionally return strings
+    that can be passed as the arguments to Dial, but the exact form and meaning
+    of the strings is up to the implementation.
+
+<span id="AddrError">type AddrError struct {</span>
+	Err  string
+	Addr string
+}
+
+<span id="AddrError.Error">func (e *AddrError) Error() string</span>
+
+<span id="AddrError.Temporary">func (e *AddrError) Temporary() bool</span>
+
+<span id="AddrError.Timeout">func (e *AddrError) Timeout() bool</span>
+
+<span id="Buffers">type Buffers [][]byte</span>
+    Buffers contains zero or more runs of bytes to write.
+
+    On certain machines, for certain types of connections, this is optimized
+    into an OS-specific batch write operation (such as &quot;writev&quot;).
+
+<span id="Buffers.Read">func (v *Buffers) Read(p []byte) (n int, err error)</span>
+    Read from the buffers.
+
+    Read implements io.Reader for Buffers.
+
+    Read modifies the slice v as well as v[i] for 0 &lt;= i &lt; len(v), but does not
+    modify v[i][j] for any i, j.
+
+<span id="Buffers.WriteTo">func (v *Buffers) WriteTo(w io.Writer) (n int64, err error)</span>
+    WriteTo writes contents of the buffers to w.
+
+    WriteTo implements io.WriterTo for Buffers.
+
+    WriteTo modifies the slice v as well as v[i] for 0 &lt;= i &lt; len(v), but does
+    not modify v[i][j] for any i, j.
+
+<span id="Conn">type Conn interface {</span>
+	// Read reads data from the connection.
+	// Read can be made to time out and return an error after a fixed
+	// time limit; see SetDeadline and SetReadDeadline.
+	Read(b []byte) (n int, err error)
+
+	// Write writes data to the connection.
+	// Write can be made to time out and return an error after a fixed
+	// time limit; see SetDeadline and SetWriteDeadline.
+	Write(b []byte) (n int, err error)
+
+	// Close closes the connection.
+	// Any blocked Read or Write operations will be unblocked and return errors.
+	// Close may or may not block until any buffered data is sent;
+	// for TCP connections see [*TCPConn.SetLinger].
+	Close() error
+
+	// LocalAddr returns the local network address, if known.
+	LocalAddr() Addr
+
+	// RemoteAddr returns the remote network address, if known.
+	RemoteAddr() Addr
+
+	// SetDeadline sets the read and write deadlines associated
+	// with the connection. It is equivalent to calling both
+	// SetReadDeadline and SetWriteDeadline.
+	//
+	// A deadline is an absolute time after which I/O operations
+	// fail instead of blocking. The deadline applies to all future
+	// and pending I/O, not just the immediately following call to
+	// Read or Write. After a deadline has been exceeded, the
+	// connection can be refreshed by setting a deadline in the future.
+	//
+	// If the deadline is exceeded a call to Read or Write or to other
+	// I/O methods will return an error that wraps os.ErrDeadlineExceeded.
+	// This can be tested using errors.Is(err, os.ErrDeadlineExceeded).
+	// The error&#x27;s Timeout method will return true, but note that there
+	// are other possible errors for which the Timeout method will
+	// return true even if the deadline has not been exceeded.
+	//
+	// An idle timeout can be implemented by repeatedly extending
+	// the deadline after successful Read or Write calls.
+	//
+	// A zero value for t means I/O operations will not time out.
+	SetDeadline(t time.Time) error
+
+	// SetReadDeadline sets the deadline for future Read calls
+	// and any currently-blocked Read call.
+	// A zero value for t means Read will not time out.
+	SetReadDeadline(t time.Time) error
+
+	// SetWriteDeadline sets the deadline for future Write calls
+	// and any currently-blocked Write call.
+	// Even if write times out, it may return n &gt; 0, indicating that
+	// some of the data was successfully written.
+	// A zero value for t means Write will not time out.
+	SetWriteDeadline(t time.Time) error
+}
+    Conn is a generic stream-oriented network connection.
+
+    Multiple goroutines may invoke methods on a Conn simultaneously.
+
+<span id="DNSConfigError">type DNSConfigError struct {</span>
+	Err error
+}
+    DNSConfigError represents an error reading the machine&#x27;s DNS configuration.
+    (No longer used; kept for compatibility.)
+
+<span id="DNSConfigError.Error">func (e *DNSConfigError) Error() string</span>
+
+<span id="DNSConfigError.Temporary">func (e *DNSConfigError) Temporary() bool</span>
+
+<span id="DNSConfigError.Timeout">func (e *DNSConfigError) Timeout() bool</span>
+
+<span id="DNSConfigError.Unwrap">func (e *DNSConfigError) Unwrap() error</span>
+
+<span id="DNSError">type DNSError struct {</span>
+	UnwrapErr   error  // error returned by the [DNSError.Unwrap] method, might be nil
+	Err         string // description of the error
+	Name        string // name looked for
+	Server      string // server used
+	IsTimeout   bool   // if true, timed out; not all timeouts set this
+	IsTemporary bool   // if true, error is temporary; not all errors set this
+
+	// IsNotFound is set to true when the requested name does not
+	// contain any records of the requested type (data not found),
+	// or the name itself was not found (NXDOMAIN).
+	IsNotFound bool
+}
+    DNSError represents a DNS lookup error.
+
+<span id="DNSError.Error">func (e *DNSError) Error() string</span>
+
+<span id="DNSError.Temporary">func (e *DNSError) Temporary() bool</span>
+    Temporary reports whether the DNS error is known to be temporary. This is
+    not always known; a DNS lookup may fail due to a temporary error and return
+    a DNSError for which Temporary returns false.
+
+<span id="DNSError.Timeout">func (e *DNSError) Timeout() bool</span>
+    Timeout reports whether the DNS lookup is known to have timed out.
+    This is not always known; a DNS lookup may fail due to a timeout and return
+    a DNSError for which Timeout returns false.
+
+<span id="DNSError.Unwrap">func (e *DNSError) Unwrap() error</span>
+    Unwrap returns e.UnwrapErr.
+
+<span id="Dialer">type Dialer struct {</span>
+	// Timeout is the maximum amount of time a dial will wait for
+	// a connect to complete. If Deadline is also set, it may fail
+	// earlier.
+	//
+	// The default is no timeout.
+	//
+	// When using TCP and dialing a host name with multiple IP
+	// addresses, the timeout may be divided between them.
+	//
+	// With or without a timeout, the operating system may impose
+	// its own earlier timeout. For instance, TCP timeouts are
+	// often around 3 minutes.
+	Timeout time.Duration
+
+	// Deadline is the absolute point in time after which dials
+	// will fail. If Timeout is set, it may fail earlier.
+	// Zero means no deadline, or dependent on the operating system
+	// as with the Timeout option.
+	Deadline time.Time
+
+	// LocalAddr is the local address to use when dialing an
+	// address. The address must be of a compatible type for the
+	// network being dialed.
+	// If nil, a local address is automatically chosen.
+	LocalAddr Addr
+
+	// DualStack previously enabled RFC 6555 Fast Fallback
+	// support, also known as &quot;Happy Eyeballs&quot;, in which IPv4 is
+	// tried soon if IPv6 appears to be misconfigured and
+	// hanging.
+	//
+	// Deprecated: Fast Fallback is enabled by default. To
+	// disable, set FallbackDelay to a negative value.
+	DualStack bool
+
+	// FallbackDelay specifies the length of time to wait before
+	// spawning a RFC 6555 Fast Fallback connection.
+	//
+	// When dialing &quot;tcp&quot; and both IPv6 and IPv4 addresses are
+	// available, the address family of the first resolved address
+	// is treated as the primary. After FallbackDelay, a connection
+	// attempt to the other address family is started if the primary
+	// connection has not yet succeeded.
+	//
+	// If zero, a default delay of 300ms is used.
+	// A negative value disables Fast Fallback support.
+	FallbackDelay time.Duration
+
+	// KeepAlive specifies the interval between keep-alive
+	// probes for an active network connection.
+	//
+	// KeepAlive is ignored if KeepAliveConfig.Enable is true.
+	//
+	// If zero, keep-alive probes are sent with a default value
+	// (currently 15 seconds), if supported by the protocol and operating
+	// system. Network protocols or operating systems that do
+	// not support keep-alive ignore this field.
+	// If negative, keep-alive probes are disabled.
+	KeepAlive time.Duration
+
+	// KeepAliveConfig specifies the keep-alive probe configuration
+	// for an active network connection, when supported by the
+	// protocol and operating system.
+	//
+	// If KeepAliveConfig.Enable is true, keep-alive probes are enabled.
+	// If KeepAliveConfig.Enable is false and KeepAlive is negative,
+	// keep-alive probes are disabled.
+	KeepAliveConfig KeepAliveConfig
+
+	// Resolver optionally specifies an alternate resolver to use.
+	Resolver *Resolver
+
+	// Cancel is an optional channel whose closure indicates that
+	// the dial should be canceled. Not all types of dials support
+	// cancellation.
+	//
+	// Deprecated: Use DialContext instead.
+	Cancel &lt;-chan struct{}
+
+	// If Control is not nil, it is called after creating the network
+	// connection but before actually dialing.
+	//
+	// Network and address parameters passed to Control function are not
+	// necessarily the ones passed to Dial. Calling Dial with TCP networks
+	// will cause the Control function to be called with &quot;tcp4&quot; or &quot;tcp6&quot;,
+	// UDP networks become &quot;udp4&quot; or &quot;udp6&quot;, IP networks become &quot;ip4&quot; or &quot;ip6&quot;,
+	// and other known networks are passed as-is.
+	//
+	// Control is ignored if ControlContext is not nil.
+	Control func(network, address string, c syscall.RawConn) error
+
+	// If ControlContext is not nil, it is called after creating the network
+	// connection but before actually dialing.
+	//
+	// Network and address parameters passed to ControlContext function are not
+	// necessarily the ones passed to Dial. Calling Dial with TCP networks
+	// will cause the ControlContext function to be called with &quot;tcp4&quot; or &quot;tcp6&quot;,
+	// UDP networks become &quot;udp4&quot; or &quot;udp6&quot;, IP networks become &quot;ip4&quot; or &quot;ip6&quot;,
+	// and other known networks are passed as-is.
+	//
+	// If ControlContext is not nil, Control is ignored.
+	ControlContext func(ctx context.Context, network, address string, c syscall.RawConn) error
+
+	// Has unexported fields.
+}
+    A Dialer contains options for connecting to an address.
+
+    The zero value for each field is equivalent to dialing without that option.
+    Dialing with the zero value of Dialer is therefore equivalent to just
+    calling the Dial function.
+
+    It is safe to call Dialer&#x27;s methods concurrently.
+
+<span id="Dialer.Dial">func (d *Dialer) Dial(network, address string) (Conn, error)</span>
+    Dial connects to the address on the named network.
+
+    See func Dial for a description of the network and address parameters.
+
+    Dial uses context.Background internally; to specify the context, use
+    Dialer.DialContext.
+
+<span id="Dialer.DialContext">func (d *Dialer) DialContext(ctx context.Context, network, address string) (Conn, error)</span>
+    DialContext connects to the address on the named network using the provided
+    context.
+
+    The provided Context must be non-nil. If the context expires before the
+    connection is complete, an error is returned. Once successfully connected,
+    any expiration of the context will not affect the connection.
+
+    When using TCP, and the host in the address parameter resolves to multiple
+    network addresses, any dial timeout (from d.Timeout or ctx) is spread over
+    each consecutive dial, such that each is given an appropriate fraction
+    of the time to connect. For example, if a host has 4 IP addresses and the
+    timeout is 1 minute, the connect to each single address will be given 15
+    seconds to complete before trying the next one.
+
+    See func Dial for a description of the network and address parameters.
+
+<span id="Dialer.DialIP">func (d *Dialer) DialIP(ctx context.Context, network string, laddr netip.Addr, raddr netip.Addr) (*IPConn, error)</span>
+    DialIP acts like Dial for IP networks using the provided context.
+
+    The provided Context must be non-nil. If the context expires before the
+    connection is complete, an error is returned. Once successfully connected,
+    any expiration of the context will not affect the connection.
+
+    The network must be an IP network name; see func Dial for details.
+
+<span id="Dialer.DialTCP">func (d *Dialer) DialTCP(ctx context.Context, network string, laddr netip.AddrPort, raddr netip.AddrPort) (*TCPConn, error)</span>
+    DialTCP acts like Dial for TCP networks using the provided context.
+
+    The provided Context must be non-nil. If the context expires before the
+    connection is complete, an error is returned. Once successfully connected,
+    any expiration of the context will not affect the connection.
+
+    The network must be a TCP network name; see func Dial for details.
+
+<span id="Dialer.DialUDP">func (d *Dialer) DialUDP(ctx context.Context, network string, laddr netip.AddrPort, raddr netip.AddrPort) (*UDPConn, error)</span>
+    DialUDP acts like Dial for UDP networks using the provided context.
+
+    The provided Context must be non-nil. If the context expires before the
+    connection is complete, an error is returned. Once successfully connected,
+    any expiration of the context will not affect the connection.
+
+    The network must be a UDP network name; see func Dial for details.
+
+<span id="Dialer.DialUnix">func (d *Dialer) DialUnix(ctx context.Context, network string, laddr *UnixAddr, raddr *UnixAddr) (*UnixConn, error)</span>
+    DialUnix acts like Dial for Unix networks using the provided context.
+
+    The provided Context must be non-nil. If the context expires before the
+    connection is complete, an error is returned. Once successfully connected,
+    any expiration of the context will not affect the connection.
+
+    The network must be a Unix network name; see func Dial for details.
+
+<span id="Dialer.MultipathTCP">func (d *Dialer) MultipathTCP() bool</span>
+    MultipathTCP reports whether MPTCP will be used.
+
+    This method doesn&#x27;t check if MPTCP is supported by the operating system or
+    not.
+
+<span id="Dialer.SetMultipathTCP">func (d *Dialer) SetMultipathTCP(use bool)</span>
+    SetMultipathTCP directs the Dial methods to use, or not use, MPTCP, if
+    supported by the operating system. This method overrides the system default
+    and the GODEBUG=multipathtcp=... setting if any.
+
+    If MPTCP is not available on the host or not supported by the server,
+    the Dial methods will fall back to TCP.
+
+<span id="Error">type Error interface {</span>
+	error
+	Timeout() bool // Is the error a timeout?
+
+	// Deprecated: Temporary errors are not well-defined.
+	// Most &quot;temporary&quot; errors are timeouts, and the few exceptions are surprising.
+	// Do not use this method.
+	Temporary() bool
+}
+    An Error represents a network error.
+
+<span id="Flags">type Flags uint</span>
+
+const (
+	FlagUp           Flags = 1 &lt;&lt; iota // interface is administratively up
+	FlagBroadcast                      // interface supports broadcast access capability
+	FlagLoopback                       // interface is a loopback interface
+	FlagPointToPoint                   // interface belongs to a point-to-point link
+	FlagMulticast                      // interface supports multicast access capability
+	FlagRunning                        // interface is in running state
+)
+<span id="Flags.String">func (f Flags) String() string</span>
+
+<span id="HardwareAddr">type HardwareAddr []byte</span>
+    A HardwareAddr represents a physical hardware address.
+
+<span id="HardwareAddr.String">func (a HardwareAddr) String() string</span>
+
+<span id="IP">type IP []byte</span>
+    An IP is a single IP address, a slice of bytes. Functions in this package
+    accept either 4-byte (IPv4) or 16-byte (IPv6) slices as input.
+
+    Note that in this documentation, referring to an IP address as an IPv4
+    address or an IPv6 address is a semantic property of the address, not just
+    the length of the byte slice: a 16-byte slice can still be an IPv4 address.
+
+<span id="IPv4">func IPv4(a, b, c, d byte) IP</span>
+    IPv4 returns the IP address (in 16-byte form) of the IPv4 address a.b.c.d.
+
+<span id="ParseIP">func ParseIP(s string) IP</span>
+    ParseIP parses s as an IP address, returning the result. The string s can be
+    in IPv4 dotted decimal (&quot;192.0.2.1&quot;), IPv6 (&quot;2001:db8::68&quot;), or IPv4-mapped
+    IPv6 (&quot;::ffff:192.0.2.1&quot;) form. If s is not a valid textual representation
+    of an IP address, ParseIP returns nil. The returned address is always 16
+    bytes, IPv4 addresses are returned in IPv4-mapped IPv6 form.
+
+<span id="IP.AppendText">func (ip IP) AppendText(b []byte) ([]byte, error)</span>
+    AppendText implements the encoding.TextAppender interface. The encoding is
+    the same as returned by IP.String, with one exception: When len(ip) is zero,
+    it appends nothing.
+
+<span id="IP.DefaultMask">func (ip IP) DefaultMask() IPMask</span>
+    DefaultMask returns the default IP mask for the IP address ip. Only IPv4
+    addresses have default masks; DefaultMask returns nil if ip is not a valid
+    IPv4 address.
+
+<span id="IP.Equal">func (ip IP) Equal(x IP) bool</span>
+    Equal reports whether ip and x are the same IP address. An IPv4 address and
+    that same address in IPv6 form are considered to be equal.
+
+<span id="IP.IsGlobalUnicast">func (ip IP) IsGlobalUnicast() bool</span>
+    IsGlobalUnicast reports whether ip is a global unicast address.
+
+    The identification of global unicast addresses uses address type
+    identification as defined in RFC 1122, RFC 4632 and RFC 4291 with the
+    exception of IPv4 directed broadcast addresses. It returns true even if ip
+    is in IPv4 private address space or local IPv6 unicast address space.
+
+<span id="IP.IsInterfaceLocalMulticast">func (ip IP) IsInterfaceLocalMulticast() bool</span>
+    IsInterfaceLocalMulticast reports whether ip is an interface-local multicast
+    address.
+
+<span id="IP.IsLinkLocalMulticast">func (ip IP) IsLinkLocalMulticast() bool</span>
+    IsLinkLocalMulticast reports whether ip is a link-local multicast address.
+
+<span id="IP.IsLinkLocalUnicast">func (ip IP) IsLinkLocalUnicast() bool</span>
+    IsLinkLocalUnicast reports whether ip is a link-local unicast address.
+
+<span id="IP.IsLoopback">func (ip IP) IsLoopback() bool</span>
+    IsLoopback reports whether ip is a loopback address.
+
+<span id="IP.IsMulticast">func (ip IP) IsMulticast() bool</span>
+    IsMulticast reports whether ip is a multicast address.
+
+<span id="IP.IsPrivate">func (ip IP) IsPrivate() bool</span>
+    IsPrivate reports whether ip is a private address, according to RFC 1918
+    (IPv4 addresses) and RFC 4193 (IPv6 addresses). That is, it reports whether
+    ip is in 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, or fc00::/7.
+
+    IsPrivate does not describe a security property of addresses, and should not
+    be used for access control.
+
+<span id="IP.IsUnspecified">func (ip IP) IsUnspecified() bool</span>
+    IsUnspecified reports whether ip is an unspecified address, either the IPv4
+    address &quot;0.0.0.0&quot; or the IPv6 address &quot;::&quot;.
+
+<span id="IP.MarshalText">func (ip IP) MarshalText() ([]byte, error)</span>
+    MarshalText implements the encoding.TextMarshaler interface. The encoding is
+    the same as returned by IP.String, with one exception: When len(ip) is zero,
+    it returns an empty slice.
+
+<span id="IP.Mask">func (ip IP) Mask(mask IPMask) IP</span>
+    Mask returns the result of masking the IP address ip with mask.
+
+<span id="IP.String">func (ip IP) String() string</span>
+    String returns the string form of the IP address ip. It returns one of 4
+    forms:
+      - &quot;&lt;nil&gt;&quot;, if ip has length 0
+      - dotted decimal (&quot;192.0.2.1&quot;), if ip is an IPv4 or IP4-mapped IPv6
+        address
+      - IPv6 conforming to RFC 5952 (&quot;2001:db8::1&quot;), if ip is a valid IPv6
+        address
+      - the hexadecimal form of ip, without punctuation, if no other cases apply
+
+<span id="IP.To16">func (ip IP) To16() IP</span>
+    To16 converts the IP address ip to a 16-byte representation. If ip is not an
+    IP address (it is the wrong length), To16 returns nil.
+
+<span id="IP.To4">func (ip IP) To4() IP</span>
+    To4 converts the IPv4 address ip to a 4-byte representation. If ip is not an
+    IPv4 address, To4 returns nil.
+
+<span id="IP.UnmarshalText">func (ip *IP) UnmarshalText(text []byte) error</span>
+    UnmarshalText implements the encoding.TextUnmarshaler interface. The IP
+    address is expected in a form accepted by ParseIP.
+
+<span id="IPAddr">type IPAddr struct {</span>
+	IP   IP
+	Zone string // IPv6 scoped addressing zone
+}
+    IPAddr represents the address of an IP end point.
+
+<span id="IPAddr.Network">func (a *IPAddr) Network() string</span>
+    Network returns the address&#x27;s network name, &quot;ip&quot;.
+
+<span id="IPAddr.String">func (a *IPAddr) String() string</span>
+
+<span id="IPConn">type IPConn struct {</span>
+	// Has unexported fields.
+}
+    IPConn is the implementation of the Conn and PacketConn interfaces for IP
+    network connections.
+
+<span id="IPConn.Close">func (c *IPConn) Close() error</span>
+    Close closes the connection.
+
+<span id="IPConn.File">func (c *IPConn) File() (f *os.File, err error)</span>
+    File returns a copy of the underlying os.File. It is the caller&#x27;s
+    responsibility to close f when finished. Closing c does not affect f,
+    and closing f does not affect c.
+
+    The returned os.File&#x27;s file descriptor is different from the connection&#x27;s.
+    Attempting to change properties of the original using this duplicate may or
+    may not have the desired effect.
+
+    On Windows, the returned os.File&#x27;s file descriptor is not usable on other
+    processes.
+
+<span id="IPConn.LocalAddr">func (c *IPConn) LocalAddr() Addr</span>
+    LocalAddr returns the local network address. The Addr returned is shared by
+    all invocations of LocalAddr, so do not modify it.
+
+<span id="IPConn.Read">func (c *IPConn) Read(b []byte) (int, error)</span>
+    Read implements the Conn Read method.
+
+<span id="IPConn.ReadFrom">func (c *IPConn) ReadFrom(b []byte) (int, Addr, error)</span>
+    ReadFrom implements the PacketConn ReadFrom method.
+
+<span id="IPConn.ReadFromIP">func (c *IPConn) ReadFromIP(b []byte) (int, *IPAddr, error)</span>
+    ReadFromIP acts like ReadFrom but returns an IPAddr.
+
+<span id="IPConn.ReadMsgIP">func (c *IPConn) ReadMsgIP(b, oob []byte) (n, oobn, flags int, addr *IPAddr, err error)</span>
+    ReadMsgIP reads a message from c, copying the payload into b and the
+    associated out-of-band data into oob. It returns the number of bytes copied
+    into b, the number of bytes copied into oob, the flags that were set on the
+    message and the source address of the message.
+
+    The packages golang.org/x/net/ipv4 and golang.org/x/net/ipv6 can be used to
+    manipulate IP-level socket options in oob.
+
+<span id="IPConn.RemoteAddr">func (c *IPConn) RemoteAddr() Addr</span>
+    RemoteAddr returns the remote network address. The Addr returned is shared
+    by all invocations of RemoteAddr, so do not modify it.
+
+<span id="IPConn.SetDeadline">func (c *IPConn) SetDeadline(t time.Time) error</span>
+    SetDeadline implements the Conn SetDeadline method.
+
+<span id="IPConn.SetReadBuffer">func (c *IPConn) SetReadBuffer(bytes int) error</span>
+    SetReadBuffer sets the size of the operating system&#x27;s receive buffer
+    associated with the connection.
+
+<span id="IPConn.SetReadDeadline">func (c *IPConn) SetReadDeadline(t time.Time) error</span>
+    SetReadDeadline implements the Conn SetReadDeadline method.
+
+<span id="IPConn.SetWriteBuffer">func (c *IPConn) SetWriteBuffer(bytes int) error</span>
+    SetWriteBuffer sets the size of the operating system&#x27;s transmit buffer
+    associated with the connection.
+
+<span id="IPConn.SetWriteDeadline">func (c *IPConn) SetWriteDeadline(t time.Time) error</span>
+    SetWriteDeadline implements the Conn SetWriteDeadline method.
+
+<span id="IPConn.SyscallConn">func (c *IPConn) SyscallConn() (syscall.RawConn, error)</span>
+    SyscallConn returns a raw network connection. This implements the
+    syscall.Conn interface.
+
+<span id="IPConn.Write">func (c *IPConn) Write(b []byte) (int, error)</span>
+    Write implements the Conn Write method.
+
+<span id="IPConn.WriteMsgIP">func (c *IPConn) WriteMsgIP(b, oob []byte, addr *IPAddr) (n, oobn int, err error)</span>
+    WriteMsgIP writes a message to addr via c, copying the payload from b and
+    the associated out-of-band data from oob. It returns the number of payload
+    and out-of-band bytes written.
+
+    The packages golang.org/x/net/ipv4 and golang.org/x/net/ipv6 can be used to
+    manipulate IP-level socket options in oob.
+
+<span id="IPConn.WriteTo">func (c *IPConn) WriteTo(b []byte, addr Addr) (int, error)</span>
+    WriteTo implements the PacketConn WriteTo method.
+
+<span id="IPConn.WriteToIP">func (c *IPConn) WriteToIP(b []byte, addr *IPAddr) (int, error)</span>
+    WriteToIP acts like IPConn.WriteTo but takes an IPAddr.
+
+<span id="IPMask">type IPMask []byte</span>
+    An IPMask is a bitmask that can be used to manipulate IP addresses for IP
+    addressing and routing.
+
+    See type IPNet and func ParseCIDR for details.
+
+<span id="CIDRMask">func CIDRMask(ones, bits int) IPMask</span>
+    CIDRMask returns an IPMask consisting of &#x27;ones&#x27; 1 bits followed by 0s up
+    to a total length of &#x27;bits&#x27; bits. For a mask of this form, CIDRMask is the
+    inverse of IPMask.Size.
+
+<span id="IPv4Mask">func IPv4Mask(a, b, c, d byte) IPMask</span>
+    IPv4Mask returns the IP mask (in 4-byte form) of the IPv4 mask a.b.c.d.
+
+<span id="IPMask.Size">func (m IPMask) Size() (ones, bits int)</span>
+    Size returns the number of leading ones and total bits in the mask. If the
+    mask is not in the canonical form--ones followed by zeros--then Size returns
+    0, 0.
+
+<span id="IPMask.String">func (m IPMask) String() string</span>
+    String returns the hexadecimal form of m, with no punctuation.
+
+<span id="IPNet">type IPNet struct {</span>
+	IP   IP     // network number
+	Mask IPMask // network mask
+}
+    An IPNet represents an IP network.
+
+<span id="IPNet.Contains">func (n *IPNet) Contains(ip IP) bool</span>
+    Contains reports whether the network includes ip.
+
+<span id="IPNet.Network">func (n *IPNet) Network() string</span>
+    Network returns the address&#x27;s network name, &quot;ip+net&quot;.
+
+<span id="IPNet.String">func (n *IPNet) String() string</span>
+    String returns the CIDR notation of n like &quot;192.0.2.0/24&quot; or &quot;2001:db8::/48&quot;
+    as defined in RFC 4632 and RFC 4291. If the mask is not in the canonical
+    form, it returns the string which consists of an IP address, followed by a
+    slash character and a mask expressed as hexadecimal form with no punctuation
+    like &quot;198.51.100.0/c000ff00&quot;.
+
+<span id="Interface">type Interface struct {</span>
+	Index        int          // positive integer that starts at one, zero is never used
+	MTU          int          // maximum transmission unit
+	Name         string       // e.g., &quot;en0&quot;, &quot;lo0&quot;, &quot;eth0.100&quot;; may be the empty string
+	HardwareAddr HardwareAddr // IEEE MAC-48, EUI-48 and EUI-64 form
+	Flags        Flags        // e.g., FlagUp, FlagLoopback, FlagMulticast
+}
+    Interface represents a mapping between network interface name and index.
+    It also represents network interface facility information.
+
+<span id="Interface.Addrs">func (ifi *Interface) Addrs() ([]Addr, error)</span>
+    Addrs returns a list of unicast interface addresses for a specific
+    interface.
+
+<span id="Interface.MulticastAddrs">func (ifi *Interface) MulticastAddrs() ([]Addr, error)</span>
+    MulticastAddrs returns a list of multicast, joined group addresses for a
+    specific interface.
+
+<span id="InvalidAddrError">type InvalidAddrError string</span>
+
+<span id="InvalidAddrError.Error">func (e InvalidAddrError) Error() string</span>
+
+<span id="InvalidAddrError.Temporary">func (e InvalidAddrError) Temporary() bool</span>
+
+<span id="InvalidAddrError.Timeout">func (e InvalidAddrError) Timeout() bool</span>
+
+<span id="KeepAliveConfig">type KeepAliveConfig struct {</span>
+	// If Enable is true, keep-alive probes are enabled.
+	Enable bool
+
+	// Idle is the time that the connection must be idle before
+	// the first keep-alive probe is sent.
+	// If zero, a default value of 15 seconds is used.
+	Idle time.Duration
+
+	// Interval is the time between keep-alive probes.
+	// If zero, a default value of 15 seconds is used.
+	Interval time.Duration
+
+	// Count is the maximum number of keep-alive probes that
+	// can go unanswered before dropping a connection.
+	// If zero, a default value of 9 is used.
+	Count int
+}
+    KeepAliveConfig contains TCP keep-alive options.
+
+    If the Idle, Interval, or Count fields are zero, a default value is chosen.
+    If a field is negative, the corresponding socket-level option will be left
+    unchanged.
+
+    Note that prior to Windows 10 version 1709, neither setting Idle and
+    Interval separately nor changing Count (which is usually 10) is supported.
+    Therefore, it&#x27;s recommended to set both Idle and Interval to non-negative
+    values in conjunction with a -1 for Count on those old Windows if you intend
+    to customize the TCP keep-alive settings. By contrast, if only one of Idle
+    and Interval is set to a non-negative value, the other will be set to the
+    system default value, and ultimately, set both Idle and Interval to negative
+    values if you want to leave them unchanged.
+
+    Note that Solaris and its derivatives do not support setting Interval to a
+    non-negative value and Count to a negative value, or vice-versa.
+
+<span id="ListenConfig">type ListenConfig struct {</span>
+	// If Control is not nil, it is called after creating the network
+	// connection but before binding it to the operating system.
+	//
+	// Network and address parameters passed to Control function are not
+	// necessarily the ones passed to Listen. Calling Listen with TCP networks
+	// will cause the Control function to be called with &quot;tcp4&quot; or &quot;tcp6&quot;,
+	// UDP networks become &quot;udp4&quot; or &quot;udp6&quot;, IP networks become &quot;ip4&quot; or &quot;ip6&quot;,
+	// and other known networks are passed as-is.
+	Control func(network, address string, c syscall.RawConn) error
+
+	// KeepAlive specifies the keep-alive period for network
+	// connections accepted by this listener.
+	//
+	// KeepAlive is ignored if KeepAliveConfig.Enable is true.
+	//
+	// If zero, keep-alive are enabled if supported by the protocol
+	// and operating system. Network protocols or operating systems
+	// that do not support keep-alive ignore this field.
+	// If negative, keep-alive are disabled.
+	KeepAlive time.Duration
+
+	// KeepAliveConfig specifies the keep-alive probe configuration
+	// for an active network connection, when supported by the
+	// protocol and operating system.
+	//
+	// If KeepAliveConfig.Enable is true, keep-alive probes are enabled.
+	// If KeepAliveConfig.Enable is false and KeepAlive is negative,
+	// keep-alive probes are disabled.
+	KeepAliveConfig KeepAliveConfig
+
+	// Has unexported fields.
+}
+    ListenConfig contains options for listening to an address.
+
+<span id="ListenConfig.Listen">func (lc *ListenConfig) Listen(ctx context.Context, network, address string) (Listener, error)</span>
+    Listen announces on the local network address.
+
+    See func Listen for a description of the network and address parameters.
+
+    The ctx argument is used while resolving the address on which to listen;
+    it does not affect the returned Listener.
+
+<span id="ListenConfig.ListenPacket">func (lc *ListenConfig) ListenPacket(ctx context.Context, network, address string) (PacketConn, error)</span>
+    ListenPacket announces on the local network address.
+
+    See func ListenPacket for a description of the network and address
+    parameters.
+
+    The ctx argument is used while resolving the address on which to listen;
+    it does not affect the returned PacketConn.
+
+<span id="ListenConfig.MultipathTCP">func (lc *ListenConfig) MultipathTCP() bool</span>
+    MultipathTCP reports whether MPTCP will be used.
+
+    This method doesn&#x27;t check if MPTCP is supported by the operating system or
+    not.
+
+<span id="ListenConfig.SetMultipathTCP">func (lc *ListenConfig) SetMultipathTCP(use bool)</span>
+    SetMultipathTCP directs the Listen method to use, or not use, MPTCP, if
+    supported by the operating system. This method overrides the system default
+    and the GODEBUG=multipathtcp=... setting if any.
+
+    If MPTCP is not available on the host or not supported by the client,
+    the Listen method will fall back to TCP.
+
+<span id="Listener">type Listener interface {</span>
+	// Accept waits for and returns the next connection to the listener.
+	Accept() (Conn, error)
+
+	// Close closes the listener.
+	// Any blocked Accept operations will be unblocked and return errors.
+	Close() error
+
+	// Addr returns the listener&#x27;s network address.
+	Addr() Addr
+}
+    A Listener is a generic network listener for stream-oriented protocols.
+
+    Multiple goroutines may invoke methods on a Listener simultaneously.
+
+<span id="MX">type MX struct {</span>
+	Host string
+	Pref uint16
+}
+    An MX represents a single DNS MX record.
+
+<span id="NS">type NS struct {</span>
+	Host string
+}
+    An NS represents a single DNS NS record.
+
+<span id="OpError">type OpError struct {</span>
+	// Op is the operation which caused the error, such as
+	// &quot;read&quot; or &quot;write&quot;.
+	Op string
+
+	// Net is the network type on which this error occurred,
+	// such as &quot;tcp&quot; or &quot;udp6&quot;.
+	Net string
+
+	// For operations involving a remote network connection, like
+	// Dial, Read, or Write, Source is the corresponding local
+	// network address.
+	Source Addr
+
+	// Addr is the network address for which this error occurred.
+	// For local operations, like Listen or SetDeadline, Addr is
+	// the address of the local endpoint being manipulated.
+	// For operations involving a remote network connection, like
+	// Dial, Read, or Write, Addr is the remote address of that
+	// connection.
+	Addr Addr
+
+	// Err is the error that occurred during the operation.
+	// The Error method panics if the error is nil.
+	Err error
+}
+    OpError is the error type usually returned by functions in the net package.
+    It describes the operation, network type, and address of an error.
+
+<span id="OpError.Error">func (e *OpError) Error() string</span>
+
+<span id="OpError.Temporary">func (e *OpError) Temporary() bool</span>
+
+<span id="OpError.Timeout">func (e *OpError) Timeout() bool</span>
+
+<span id="OpError.Unwrap">func (e *OpError) Unwrap() error</span>
+
+<span id="PacketConn">type PacketConn interface {</span>
+	// ReadFrom reads a packet from the connection,
+	// copying the payload into p. It returns the number of
+	// bytes copied into p and the return address that
+	// was on the packet.
+	// It returns the number of bytes read (0 &lt;= n &lt;= len(p))
+	// and any error encountered. Callers should always process
+	// the n &gt; 0 bytes returned before considering the error err.
+	// ReadFrom can be made to time out and return an error after a
+	// fixed time limit; see SetDeadline and SetReadDeadline.
+	ReadFrom(p []byte) (n int, addr Addr, err error)
+
+	// WriteTo writes a packet with payload p to addr.
+	// WriteTo can be made to time out and return an Error after a
+	// fixed time limit; see SetDeadline and SetWriteDeadline.
+	// On packet-oriented connections, write timeouts are rare.
+	WriteTo(p []byte, addr Addr) (n int, err error)
+
+	// Close closes the connection.
+	// Any blocked ReadFrom or WriteTo operations will be unblocked and return errors.
+	Close() error
+
+	// LocalAddr returns the local network address, if known.
+	LocalAddr() Addr
+
+	// SetDeadline sets the read and write deadlines associated
+	// with the connection. It is equivalent to calling both
+	// SetReadDeadline and SetWriteDeadline.
+	//
+	// A deadline is an absolute time after which I/O operations
+	// fail instead of blocking. The deadline applies to all future
+	// and pending I/O, not just the immediately following call to
+	// Read or Write. After a deadline has been exceeded, the
+	// connection can be refreshed by setting a deadline in the future.
+	//
+	// If the deadline is exceeded a call to Read or Write or to other
+	// I/O methods will return an error that wraps os.ErrDeadlineExceeded.
+	// This can be tested using errors.Is(err, os.ErrDeadlineExceeded).
+	// The error&#x27;s Timeout method will return true, but note that there
+	// are other possible errors for which the Timeout method will
+	// return true even if the deadline has not been exceeded.
+	//
+	// An idle timeout can be implemented by repeatedly extending
+	// the deadline after successful ReadFrom or WriteTo calls.
+	//
+	// A zero value for t means I/O operations will not time out.
+	SetDeadline(t time.Time) error
+
+	// SetReadDeadline sets the deadline for future ReadFrom calls
+	// and any currently-blocked ReadFrom call.
+	// A zero value for t means ReadFrom will not time out.
+	SetReadDeadline(t time.Time) error
+
+	// SetWriteDeadline sets the deadline for future WriteTo calls
+	// and any currently-blocked WriteTo call.
+	// Even if write times out, it may return n &gt; 0, indicating that
+	// some of the data was successfully written.
+	// A zero value for t means WriteTo will not time out.
+	SetWriteDeadline(t time.Time) error
+}
+    PacketConn is a generic packet-oriented network connection.
+
+    Multiple goroutines may invoke methods on a PacketConn simultaneously.
+
+<span id="ParseError">type ParseError struct {</span>
+	// Type is the type of string that was expected, such as
+	// &quot;IP address&quot;, &quot;CIDR address&quot;.
+	Type string
+
+	// Text is the malformed text string.
+	Text string
+}
+    A ParseError is the error type of literal network address parsers.
+
+<span id="ParseError.Error">func (e *ParseError) Error() string</span>
+
+<span id="ParseError.Temporary">func (e *ParseError) Temporary() bool</span>
+
+<span id="ParseError.Timeout">func (e *ParseError) Timeout() bool</span>
+
+<span id="Resolver">type Resolver struct {</span>
+	// PreferGo controls whether Go&#x27;s built-in DNS resolver is preferred
+	// on platforms where it&#x27;s available. It is equivalent to setting
+	// GODEBUG=netdns=go, but scoped to just this resolver.
+	PreferGo bool
+
+	// StrictErrors controls the behavior of temporary errors
+	// (including timeout, socket errors, and SERVFAIL) when using
+	// Go&#x27;s built-in resolver. For a query composed of multiple
+	// sub-queries (such as an A+AAAA address lookup, or walking the
+	// DNS search list), this option causes such errors to abort the
+	// whole query instead of returning a partial result. This is
+	// not enabled by default because it may affect compatibility
+	// with resolvers that process AAAA queries incorrectly.
+	StrictErrors bool
+
+	// Dial optionally specifies an alternate dialer for use by
+	// Go&#x27;s built-in DNS resolver to make TCP and UDP connections
+	// to DNS services. The host in the address parameter will
+	// always be a literal IP address and not a host name, and the
+	// port in the address parameter will be a literal port number
+	// and not a service name.
+	// If the Conn returned is also a PacketConn, sent and received DNS
+	// messages must adhere to RFC 1035 section 4.2.1, &quot;UDP usage&quot;.
+	// Otherwise, DNS messages transmitted over Conn must adhere
+	// to RFC 7766 section 5, &quot;Transport Protocol Selection&quot;.
+	// If nil, the default dialer is used.
+	Dial func(ctx context.Context, network, address string) (Conn, error)
+
+	// Has unexported fields.
+}
+    A Resolver looks up names and numbers.
+
+    A nil *Resolver is equivalent to a zero Resolver.
+
+<span id="Resolver.LookupAddr">func (r *Resolver) LookupAddr(ctx context.Context, addr string) ([]string, error)</span>
+    LookupAddr performs a reverse lookup for the given address, returning a list
+    of names mapping to that address.
+
+    The returned names are validated to be properly formatted
+    presentation-format domain names. If the response contains invalid names,
+    those records are filtered out and an error will be returned alongside the
+    remaining results, if any.
+
+<span id="Resolver.LookupCNAME">func (r *Resolver) LookupCNAME(ctx context.Context, host string) (string, error)</span>
+    LookupCNAME returns the canonical name for the given host. Callers that do
+    not care about the canonical name can call LookupHost or LookupIP directly;
+    both take care of resolving the canonical name as part of the lookup.
+
+    A canonical name is the final name after following zero or more CNAME
+    records. LookupCNAME does not return an error if host does not contain DNS
+    &quot;CNAME&quot; records, as long as host resolves to address records.
+
+    The returned canonical name is validated to be a properly formatted
+    presentation-format domain name.
+
+<span id="Resolver.LookupHost">func (r *Resolver) LookupHost(ctx context.Context, host string) (addrs []string, err error)</span>
+    LookupHost looks up the given host using the local resolver. It returns a
+    slice of that host&#x27;s addresses.
+
+<span id="Resolver.LookupIP">func (r *Resolver) LookupIP(ctx context.Context, network, host string) ([]IP, error)</span>
+    LookupIP looks up host for the given network using the local resolver.
+    It returns a slice of that host&#x27;s IP addresses of the type specified by
+    network. network must be one of &quot;ip&quot;, &quot;ip4&quot; or &quot;ip6&quot;.
+
+<span id="Resolver.LookupIPAddr">func (r *Resolver) LookupIPAddr(ctx context.Context, host string) ([]IPAddr, error)</span>
+    LookupIPAddr looks up host using the local resolver. It returns a slice of
+    that host&#x27;s IPv4 and IPv6 addresses.
+
+<span id="Resolver.LookupMX">func (r *Resolver) LookupMX(ctx context.Context, name string) ([]*MX, error)</span>
+    LookupMX returns the DNS MX records for the given domain name sorted by
+    preference.
+
+    The returned mail server names are validated to be properly formatted
+    presentation-format domain names, or numeric IP addresses. If the response
+    contains invalid names, those records are filtered out and an error will be
+    returned alongside the remaining results, if any.
+
+<span id="Resolver.LookupNS">func (r *Resolver) LookupNS(ctx context.Context, name string) ([]*NS, error)</span>
+    LookupNS returns the DNS NS records for the given domain name.
+
+    The returned name server names are validated to be properly formatted
+    presentation-format domain names. If the response contains invalid names,
+    those records are filtered out and an error will be returned alongside the
+    remaining results, if any.
+
+<span id="Resolver.LookupNetIP">func (r *Resolver) LookupNetIP(ctx context.Context, network, host string) ([]netip.Addr, error)</span>
+    LookupNetIP looks up host using the local resolver. It returns a slice of
+    that host&#x27;s IP addresses of the type specified by network. The network must
+    be one of &quot;ip&quot;, &quot;ip4&quot; or &quot;ip6&quot;.
+
+<span id="Resolver.LookupPort">func (r *Resolver) LookupPort(ctx context.Context, network, service string) (port int, err error)</span>
+    LookupPort looks up the port for the given network and service.
+
+    The network must be one of &quot;tcp&quot;, &quot;tcp4&quot;, &quot;tcp6&quot;, &quot;udp&quot;, &quot;udp4&quot;, &quot;udp6&quot; or
+    &quot;ip&quot;.
+
+<span id="Resolver.LookupSRV">func (r *Resolver) LookupSRV(ctx context.Context, service, proto, name string) (string, []*SRV, error)</span>
+    LookupSRV tries to resolve an SRV query of the given service, protocol,
+    and domain name. The proto is &quot;tcp&quot; or &quot;udp&quot;. The returned records are
+    sorted by priority and randomized by weight within a priority.
+
+    LookupSRV constructs the DNS name to look up following RFC 2782. That is,
+    it looks up _service._proto.name. To accommodate services publishing SRV
+    records under non-standard names, if both service and proto are empty
+    strings, LookupSRV looks up name directly.
+
+    The returned cname is the owner name from the first SRV answer record,
+    which is typically the constructed DNS name (_service._proto.name) but may
+    differ if CNAME records redirect the query to another name.
+
+    The returned service names are validated to be properly formatted
+    presentation-format domain names. If the response contains invalid names,
+    those records are filtered out and an error will be returned alongside the
+    remaining results, if any.
+
+<span id="Resolver.LookupTXT">func (r *Resolver) LookupTXT(ctx context.Context, name string) ([]string, error)</span>
+    LookupTXT returns the DNS TXT records for the given domain name.
+
+    If a DNS TXT record holds multiple strings, they are concatenated as a
+    single string.
+
+<span id="SRV">type SRV struct {</span>
+	Target   string
+	Port     uint16
+	Priority uint16
+	Weight   uint16
+}
+    An SRV represents a single DNS SRV record.
+
+<span id="TCPAddr">type TCPAddr struct {</span>
+	IP   IP
+	Port int
+	Zone string // IPv6 scoped addressing zone
+}
+    TCPAddr represents the address of a TCP end point.
+
+<span id="TCPAddrFromAddrPort">func TCPAddrFromAddrPort(addr netip.AddrPort) *TCPAddr</span>
+    TCPAddrFromAddrPort returns addr as a TCPAddr. If addr.IsValid() is false,
+    then the returned TCPAddr will contain a nil IP field, indicating an address
+    family-agnostic unspecified address.
+
+<span id="TCPAddr.AddrPort">func (a *TCPAddr) AddrPort() netip.AddrPort</span>
+    AddrPort returns the TCPAddr a as a netip.AddrPort.
+
+    If a.Port does not fit in a uint16, it&#x27;s silently truncated.
+
+    If a is nil, a zero value is returned.
+
+<span id="TCPAddr.Network">func (a *TCPAddr) Network() string</span>
+    Network returns the address&#x27;s network name, &quot;tcp&quot;.
+
+<span id="TCPAddr.String">func (a *TCPAddr) String() string</span>
+
+<span id="TCPConn">type TCPConn struct {</span>
+	// Has unexported fields.
+}
+    TCPConn is an implementation of the Conn interface for TCP network
+    connections.
+
+<span id="TCPConn.Close">func (c *TCPConn) Close() error</span>
+    Close closes the connection.
+
+<span id="TCPConn.CloseRead">func (c *TCPConn) CloseRead() error</span>
+    CloseRead shuts down the reading side of the TCP connection. Most callers
+    should just use Close.
+
+<span id="TCPConn.CloseWrite">func (c *TCPConn) CloseWrite() error</span>
+    CloseWrite shuts down the writing side of the TCP connection. Most callers
+    should just use Close.
+
+<span id="TCPConn.File">func (c *TCPConn) File() (f *os.File, err error)</span>
+    File returns a copy of the underlying os.File. It is the caller&#x27;s
+    responsibility to close f when finished. Closing c does not affect f,
+    and closing f does not affect c.
+
+    The returned os.File&#x27;s file descriptor is different from the connection&#x27;s.
+    Attempting to change properties of the original using this duplicate may or
+    may not have the desired effect.
+
+    On Windows, the returned os.File&#x27;s file descriptor is not usable on other
+    processes.
+
+<span id="TCPConn.LocalAddr">func (c *TCPConn) LocalAddr() Addr</span>
+    LocalAddr returns the local network address. The Addr returned is shared by
+    all invocations of LocalAddr, so do not modify it.
+
+<span id="TCPConn.MultipathTCP">func (c *TCPConn) MultipathTCP() (bool, error)</span>
+    MultipathTCP reports whether the ongoing connection is using MPTCP.
+
+    If Multipath TCP is not supported by the host, by the other peer or
+    intentionally / accidentally filtered out by a device in between, a fallback
+    to TCP will be done. This method does its best to check if MPTCP is still
+    being used or not.
+
+    On Linux, more conditions are verified on kernels &gt;= v5.16, improving the
+    results.
+
+<span id="TCPConn.Read">func (c *TCPConn) Read(b []byte) (int, error)</span>
+    Read implements the Conn Read method.
+
+<span id="TCPConn.ReadFrom">func (c *TCPConn) ReadFrom(r io.Reader) (int64, error)</span>
+    ReadFrom implements the io.ReaderFrom ReadFrom method.
+
+<span id="TCPConn.RemoteAddr">func (c *TCPConn) RemoteAddr() Addr</span>
+    RemoteAddr returns the remote network address. The Addr returned is shared
+    by all invocations of RemoteAddr, so do not modify it.
+
+<span id="TCPConn.SetDeadline">func (c *TCPConn) SetDeadline(t time.Time) error</span>
+    SetDeadline implements the Conn SetDeadline method.
+
+<span id="TCPConn.SetKeepAlive">func (c *TCPConn) SetKeepAlive(keepalive bool) error</span>
+    SetKeepAlive sets whether the operating system should send keep-alive
+    messages on the connection.
+
+<span id="TCPConn.SetKeepAliveConfig">func (c *TCPConn) SetKeepAliveConfig(config KeepAliveConfig) error</span>
+    SetKeepAliveConfig configures keep-alive messages sent by the operating
+    system.
+
+<span id="TCPConn.SetKeepAlivePeriod">func (c *TCPConn) SetKeepAlivePeriod(d time.Duration) error</span>
+    SetKeepAlivePeriod sets the duration the connection needs to remain idle
+    before TCP starts sending keepalive probes.
+
+    Note that calling this method on Windows prior to Windows 10 version 1709
+    will reset the KeepAliveInterval to the default system value, which is
+    normally 1 second.
+
+<span id="TCPConn.SetLinger">func (c *TCPConn) SetLinger(sec int) error</span>
+    SetLinger sets the behavior of Close on a connection which still has data
+    waiting to be sent or to be acknowledged.
+
+    If sec &lt; 0 (the default), the operating system finishes sending the data in
+    the background.
+
+    If sec == 0, the operating system discards any unsent or unacknowledged
+    data.
+
+    If sec &gt; 0, the data is sent in the background as with sec &lt; 0. On some
+    operating systems including Linux, this may cause Close to block until all
+    data has been sent or discarded. On some operating systems after sec seconds
+    have elapsed any remaining unsent data may be discarded.
+
+<span id="TCPConn.SetNoDelay">func (c *TCPConn) SetNoDelay(noDelay bool) error</span>
+    SetNoDelay controls whether the operating system should delay packet
+    transmission in hopes of sending fewer packets (Nagle&#x27;s algorithm). The
+    default is true (no delay), meaning that data is sent as soon as possible
+    after a Write.
+
+<span id="TCPConn.SetReadBuffer">func (c *TCPConn) SetReadBuffer(bytes int) error</span>
+    SetReadBuffer sets the size of the operating system&#x27;s receive buffer
+    associated with the connection.
+
+<span id="TCPConn.SetReadDeadline">func (c *TCPConn) SetReadDeadline(t time.Time) error</span>
+    SetReadDeadline implements the Conn SetReadDeadline method.
+
+<span id="TCPConn.SetWriteBuffer">func (c *TCPConn) SetWriteBuffer(bytes int) error</span>
+    SetWriteBuffer sets the size of the operating system&#x27;s transmit buffer
+    associated with the connection.
+
+<span id="TCPConn.SetWriteDeadline">func (c *TCPConn) SetWriteDeadline(t time.Time) error</span>
+    SetWriteDeadline implements the Conn SetWriteDeadline method.
+
+<span id="TCPConn.SyscallConn">func (c *TCPConn) SyscallConn() (syscall.RawConn, error)</span>
+    SyscallConn returns a raw network connection. This implements the
+    syscall.Conn interface.
+
+<span id="TCPConn.Write">func (c *TCPConn) Write(b []byte) (int, error)</span>
+    Write implements the Conn Write method.
+
+<span id="TCPConn.WriteTo">func (c *TCPConn) WriteTo(w io.Writer) (int64, error)</span>
+    WriteTo implements the io.WriterTo WriteTo method.
+
+<span id="TCPListener">type TCPListener struct {</span>
+	// Has unexported fields.
+}
+    TCPListener is a TCP network listener. Clients should typically use
+    variables of type Listener instead of assuming TCP.
+
+<span id="TCPListener.Accept">func (l *TCPListener) Accept() (Conn, error)</span>
+    Accept implements the Accept method in the Listener interface; it waits for
+    the next call and returns a generic Conn.
+
+<span id="TCPListener.AcceptTCP">func (l *TCPListener) AcceptTCP() (*TCPConn, error)</span>
+    AcceptTCP accepts the next incoming call and returns the new connection.
+
+<span id="TCPListener.Addr">func (l *TCPListener) Addr() Addr</span>
+    Addr returns the listener&#x27;s network address, a *TCPAddr. The Addr returned
+    is shared by all invocations of Addr, so do not modify it.
+
+<span id="TCPListener.Close">func (l *TCPListener) Close() error</span>
+    Close stops listening on the TCP address. Already Accepted connections are
+    not closed.
+
+<span id="TCPListener.File">func (l *TCPListener) File() (f *os.File, err error)</span>
+    File returns a copy of the underlying os.File. It is the caller&#x27;s
+    responsibility to close f when finished. Closing l does not affect f,
+    and closing f does not affect l.
+
+    The returned os.File&#x27;s file descriptor is different from the connection&#x27;s.
+    Attempting to change properties of the original using this duplicate may or
+    may not have the desired effect.
+
+    On Windows, the returned os.File&#x27;s file descriptor is not usable on other
+    processes.
+
+<span id="TCPListener.SetDeadline">func (l *TCPListener) SetDeadline(t time.Time) error</span>
+    SetDeadline sets the deadline associated with the listener. A zero time
+    value disables the deadline.
+
+<span id="TCPListener.SyscallConn">func (l *TCPListener) SyscallConn() (syscall.RawConn, error)</span>
+    SyscallConn returns a raw network connection. This implements the
+    syscall.Conn interface.
+
+    The returned RawConn only supports calling Control. Read and Write return an
+    error.
+
+<span id="UDPAddr">type UDPAddr struct {</span>
+	IP   IP
+	Port int
+	Zone string // IPv6 scoped addressing zone
+}
+    UDPAddr represents the address of a UDP end point.
+
+<span id="UDPAddrFromAddrPort">func UDPAddrFromAddrPort(addr netip.AddrPort) *UDPAddr</span>
+    UDPAddrFromAddrPort returns addr as a UDPAddr. If addr.IsValid() is false,
+    then the returned UDPAddr will contain a nil IP field, indicating an address
+    family-agnostic unspecified address.
+
+<span id="UDPAddr.AddrPort">func (a *UDPAddr) AddrPort() netip.AddrPort</span>
+    AddrPort returns the UDPAddr a as a netip.AddrPort.
+
+    If a.Port does not fit in a uint16, it&#x27;s silently truncated.
+
+    If a is nil, a zero value is returned.
+
+<span id="UDPAddr.Network">func (a *UDPAddr) Network() string</span>
+    Network returns the address&#x27;s network name, &quot;udp&quot;.
+
+<span id="UDPAddr.String">func (a *UDPAddr) String() string</span>
+
+<span id="UDPConn">type UDPConn struct {</span>
+	// Has unexported fields.
+}
+    UDPConn is the implementation of the Conn and PacketConn interfaces for UDP
+    network connections.
+
+<span id="UDPConn.Close">func (c *UDPConn) Close() error</span>
+    Close closes the connection.
+
+<span id="UDPConn.File">func (c *UDPConn) File() (f *os.File, err error)</span>
+    File returns a copy of the underlying os.File. It is the caller&#x27;s
+    responsibility to close f when finished. Closing c does not affect f,
+    and closing f does not affect c.
+
+    The returned os.File&#x27;s file descriptor is different from the connection&#x27;s.
+    Attempting to change properties of the original using this duplicate may or
+    may not have the desired effect.
+
+    On Windows, the returned os.File&#x27;s file descriptor is not usable on other
+    processes.
+
+<span id="UDPConn.LocalAddr">func (c *UDPConn) LocalAddr() Addr</span>
+    LocalAddr returns the local network address. The Addr returned is shared by
+    all invocations of LocalAddr, so do not modify it.
+
+<span id="UDPConn.Read">func (c *UDPConn) Read(b []byte) (int, error)</span>
+    Read implements the Conn Read method.
+
+<span id="UDPConn.ReadFrom">func (c *UDPConn) ReadFrom(b []byte) (int, Addr, error)</span>
+    ReadFrom implements the PacketConn ReadFrom method.
+
+<span id="UDPConn.ReadFromUDP">func (c *UDPConn) ReadFromUDP(b []byte) (n int, addr *UDPAddr, err error)</span>
+    ReadFromUDP acts like UDPConn.ReadFrom but returns a UDPAddr.
+
+<span id="UDPConn.ReadFromUDPAddrPort">func (c *UDPConn) ReadFromUDPAddrPort(b []byte) (n int, addr netip.AddrPort, err error)</span>
+    ReadFromUDPAddrPort acts like ReadFrom but returns a netip.AddrPort.
+
+    If c is bound to an unspecified address, the returned netip.AddrPort&#x27;s
+    address might be an IPv4-mapped IPv6 address. Use netip.Addr.Unmap to get
+    the address without the IPv6 prefix.
+
+<span id="UDPConn.ReadMsgUDP">func (c *UDPConn) ReadMsgUDP(b, oob []byte) (n, oobn, flags int, addr *UDPAddr, err error)</span>
+    ReadMsgUDP reads a message from c, copying the payload into b and the
+    associated out-of-band data into oob. It returns the number of bytes copied
+    into b, the number of bytes copied into oob, the flags that were set on the
+    message and the source address of the message.
+
+    The packages golang.org/x/net/ipv4 and golang.org/x/net/ipv6 can be used to
+    manipulate IP-level socket options in oob.
+
+<span id="UDPConn.ReadMsgUDPAddrPort">func (c *UDPConn) ReadMsgUDPAddrPort(b, oob []byte) (n, oobn, flags int, addr netip.AddrPort, err error)</span>
+    ReadMsgUDPAddrPort is like UDPConn.ReadMsgUDP but returns an netip.AddrPort
+    instead of a UDPAddr.
+
+<span id="UDPConn.RemoteAddr">func (c *UDPConn) RemoteAddr() Addr</span>
+    RemoteAddr returns the remote network address. The Addr returned is shared
+    by all invocations of RemoteAddr, so do not modify it.
+
+<span id="UDPConn.SetDeadline">func (c *UDPConn) SetDeadline(t time.Time) error</span>
+    SetDeadline implements the Conn SetDeadline method.
+
+<span id="UDPConn.SetReadBuffer">func (c *UDPConn) SetReadBuffer(bytes int) error</span>
+    SetReadBuffer sets the size of the operating system&#x27;s receive buffer
+    associated with the connection.
+
+<span id="UDPConn.SetReadDeadline">func (c *UDPConn) SetReadDeadline(t time.Time) error</span>
+    SetReadDeadline implements the Conn SetReadDeadline method.
+
+<span id="UDPConn.SetWriteBuffer">func (c *UDPConn) SetWriteBuffer(bytes int) error</span>
+    SetWriteBuffer sets the size of the operating system&#x27;s transmit buffer
+    associated with the connection.
+
+<span id="UDPConn.SetWriteDeadline">func (c *UDPConn) SetWriteDeadline(t time.Time) error</span>
+    SetWriteDeadline implements the Conn SetWriteDeadline method.
+
+<span id="UDPConn.SyscallConn">func (c *UDPConn) SyscallConn() (syscall.RawConn, error)</span>
+    SyscallConn returns a raw network connection. This implements the
+    syscall.Conn interface.
+
+<span id="UDPConn.Write">func (c *UDPConn) Write(b []byte) (int, error)</span>
+    Write implements the Conn Write method.
+
+<span id="UDPConn.WriteMsgUDP">func (c *UDPConn) WriteMsgUDP(b, oob []byte, addr *UDPAddr) (n, oobn int, err error)</span>
+    WriteMsgUDP writes a message to addr via c if c isn&#x27;t connected, or to
+    c&#x27;s remote address if c is connected (in which case addr must be nil).
+    The payload is copied from b and the associated out-of-band data is copied
+    from oob. It returns the number of payload and out-of-band bytes written.
+
+    The packages golang.org/x/net/ipv4 and golang.org/x/net/ipv6 can be used to
+    manipulate IP-level socket options in oob.
+
+<span id="UDPConn.WriteMsgUDPAddrPort">func (c *UDPConn) WriteMsgUDPAddrPort(b, oob []byte, addr netip.AddrPort) (n, oobn int, err error)</span>
+    WriteMsgUDPAddrPort is like UDPConn.WriteMsgUDP but takes a netip.AddrPort
+    instead of a UDPAddr.
+
+<span id="UDPConn.WriteTo">func (c *UDPConn) WriteTo(b []byte, addr Addr) (int, error)</span>
+    WriteTo implements the PacketConn WriteTo method.
+
+<span id="UDPConn.WriteToUDP">func (c *UDPConn) WriteToUDP(b []byte, addr *UDPAddr) (int, error)</span>
+    WriteToUDP acts like UDPConn.WriteTo but takes a UDPAddr.
+
+<span id="UDPConn.WriteToUDPAddrPort">func (c *UDPConn) WriteToUDPAddrPort(b []byte, addr netip.AddrPort) (int, error)</span>
+    WriteToUDPAddrPort acts like UDPConn.WriteTo but takes a netip.AddrPort.
+
+<span id="UnixAddr">type UnixAddr struct {</span>
+	Name string
+	Net  string
+}
+    UnixAddr represents the address of a Unix domain socket end point.
+
+    On Linux, a Name beginning with &quot;@&quot; denotes an abstract socket address: the
+    &quot;@&quot; is translated to a NUL byte when the address is passed to the kernel,
+    placing the socket in the abstract namespace rather than the filesystem.
+    Abstract sockets are a Linux-specific feature; on other platforms, a Name
+    beginning with &quot;@&quot; is treated as a literal filesystem path.
+
+<span id="UnixAddr.Network">func (a *UnixAddr) Network() string</span>
+    Network returns the address&#x27;s network name, &quot;unix&quot;, &quot;unixgram&quot; or
+    &quot;unixpacket&quot;.
+
+<span id="UnixAddr.String">func (a *UnixAddr) String() string</span>
+
+<span id="UnixConn">type UnixConn struct {</span>
+	// Has unexported fields.
+}
+    UnixConn is an implementation of the Conn interface for connections to Unix
+    domain sockets.
+
+<span id="UnixConn.Close">func (c *UnixConn) Close() error</span>
+    Close closes the connection.
+
+<span id="UnixConn.CloseRead">func (c *UnixConn) CloseRead() error</span>
+    CloseRead shuts down the reading side of the Unix domain connection.
+    Most callers should just use UnixConn.Close.
+
+<span id="UnixConn.CloseWrite">func (c *UnixConn) CloseWrite() error</span>
+    CloseWrite shuts down the writing side of the Unix domain connection.
+    Most callers should just use UnixConn.Close.
+
+<span id="UnixConn.File">func (c *UnixConn) File() (f *os.File, err error)</span>
+    File returns a copy of the underlying os.File. It is the caller&#x27;s
+    responsibility to close f when finished. Closing c does not affect f,
+    and closing f does not affect c.
+
+    The returned os.File&#x27;s file descriptor is different from the connection&#x27;s.
+    Attempting to change properties of the original using this duplicate may or
+    may not have the desired effect.
+
+    On Windows, the returned os.File&#x27;s file descriptor is not usable on other
+    processes.
+
+<span id="UnixConn.LocalAddr">func (c *UnixConn) LocalAddr() Addr</span>
+    LocalAddr returns the local network address. The Addr returned is shared by
+    all invocations of LocalAddr, so do not modify it.
+
+<span id="UnixConn.Read">func (c *UnixConn) Read(b []byte) (int, error)</span>
+    Read implements the Conn Read method.
+
+<span id="UnixConn.ReadFrom">func (c *UnixConn) ReadFrom(b []byte) (int, Addr, error)</span>
+    ReadFrom implements the PacketConn.ReadFrom method.
+
+<span id="UnixConn.ReadFromUnix">func (c *UnixConn) ReadFromUnix(b []byte) (int, *UnixAddr, error)</span>
+    ReadFromUnix acts like UnixConn.ReadFrom but returns a UnixAddr.
+
+<span id="UnixConn.ReadMsgUnix">func (c *UnixConn) ReadMsgUnix(b, oob []byte) (n, oobn, flags int, addr *UnixAddr, err error)</span>
+    ReadMsgUnix reads a message from c, copying the payload into b and the
+    associated out-of-band data into oob. It returns the number of bytes copied
+    into b, the number of bytes copied into oob, the flags that were set on the
+    message and the source address of the message.
+
+    Note that if len(b) == 0 and len(oob) &gt; 0, this function will still read
+    (and discard) 1 byte from the connection.
+
+<span id="UnixConn.RemoteAddr">func (c *UnixConn) RemoteAddr() Addr</span>
+    RemoteAddr returns the remote network address. The Addr returned is shared
+    by all invocations of RemoteAddr, so do not modify it.
+
+<span id="UnixConn.SetDeadline">func (c *UnixConn) SetDeadline(t time.Time) error</span>
+    SetDeadline implements the Conn SetDeadline method.
+
+<span id="UnixConn.SetReadBuffer">func (c *UnixConn) SetReadBuffer(bytes int) error</span>
+    SetReadBuffer sets the size of the operating system&#x27;s receive buffer
+    associated with the connection.
+
+<span id="UnixConn.SetReadDeadline">func (c *UnixConn) SetReadDeadline(t time.Time) error</span>
+    SetReadDeadline implements the Conn SetReadDeadline method.
+
+<span id="UnixConn.SetWriteBuffer">func (c *UnixConn) SetWriteBuffer(bytes int) error</span>
+    SetWriteBuffer sets the size of the operating system&#x27;s transmit buffer
+    associated with the connection.
+
+<span id="UnixConn.SetWriteDeadline">func (c *UnixConn) SetWriteDeadline(t time.Time) error</span>
+    SetWriteDeadline implements the Conn SetWriteDeadline method.
+
+<span id="UnixConn.SyscallConn">func (c *UnixConn) SyscallConn() (syscall.RawConn, error)</span>
+    SyscallConn returns a raw network connection. This implements the
+    syscall.Conn interface.
+
+<span id="UnixConn.Write">func (c *UnixConn) Write(b []byte) (int, error)</span>
+    Write implements the Conn Write method.
+
+<span id="UnixConn.WriteMsgUnix">func (c *UnixConn) WriteMsgUnix(b, oob []byte, addr *UnixAddr) (n, oobn int, err error)</span>
+    WriteMsgUnix writes a message to addr via c, copying the payload from b and
+    the associated out-of-band data from oob. It returns the number of payload
+    and out-of-band bytes written.
+
+    Note that if len(b) == 0 and len(oob) &gt; 0, this function will still write 1
+    byte to the connection.
+
+<span id="UnixConn.WriteTo">func (c *UnixConn) WriteTo(b []byte, addr Addr) (int, error)</span>
+    WriteTo implements the PacketConn.WriteTo method.
+
+<span id="UnixConn.WriteToUnix">func (c *UnixConn) WriteToUnix(b []byte, addr *UnixAddr) (int, error)</span>
+    WriteToUnix acts like UnixConn.WriteTo but takes a UnixAddr.
+
+<span id="UnixListener">type UnixListener struct {</span>
+	// Has unexported fields.
+}
+    UnixListener is a Unix domain socket listener. Clients should typically use
+    variables of type Listener instead of assuming Unix domain sockets.
+
+<span id="UnixListener.Accept">func (l *UnixListener) Accept() (Conn, error)</span>
+    Accept implements the Accept method in the Listener interface. Returned
+    connections will be of type *UnixConn.
+
+<span id="UnixListener.AcceptUnix">func (l *UnixListener) AcceptUnix() (*UnixConn, error)</span>
+    AcceptUnix accepts the next incoming call and returns the new connection.
+
+<span id="UnixListener.Addr">func (l *UnixListener) Addr() Addr</span>
+    Addr returns the listener&#x27;s network address. The Addr returned is shared by
+    all invocations of Addr, so do not modify it.
+
+<span id="UnixListener.Close">func (l *UnixListener) Close() error</span>
+    Close stops listening on the Unix address. Already accepted connections are
+    not closed.
+
+<span id="UnixListener.File">func (l *UnixListener) File() (f *os.File, err error)</span>
+    File returns a copy of the underlying os.File. It is the caller&#x27;s
+    responsibility to close f when finished. Closing l does not affect f,
+    and closing f does not affect l.
+
+    The returned os.File&#x27;s file descriptor is different from the connection&#x27;s.
+    Attempting to change properties of the original using this duplicate may or
+    may not have the desired effect.
+
+    On Windows, the returned os.File&#x27;s file descriptor is not usable on other
+    processes.
+
+<span id="UnixListener.SetDeadline">func (l *UnixListener) SetDeadline(t time.Time) error</span>
+    SetDeadline sets the deadline associated with the listener. A zero time
+    value disables the deadline.
+
+<span id="UnixListener.SyscallConn">func (l *UnixListener) SyscallConn() (syscall.RawConn, error)</span>
+    SyscallConn returns a raw network connection. This implements the
+    syscall.Conn interface.
+
+    The returned syscall.RawConn only supports calling Control. Read and Write
+    return an error.
+
+<span id="UnknownNetworkError">type UnknownNetworkError string</span>
+
+<span id="UnknownNetworkError.Error">func (e UnknownNetworkError) Error() string</span>
+
+<span id="UnknownNetworkError.Temporary">func (e UnknownNetworkError) Temporary() bool</span>
+
+<span id="UnknownNetworkError.Timeout">func (e UnknownNetworkError) Timeout() bool</span>
+
+
+BUG: On JS, the FileConn, FileListener and
+FilePacketConn functions are not implemented.
+
+BUG: On JS, methods and functions related to
+Interface are not implemented.
+
+BUG: On AIX, DragonFly BSD, NetBSD, OpenBSD, Plan 9 and
+Solaris, the MulticastAddrs method of Interface is not implemented.
+
+BUG: On every POSIX platform, reads from the &quot;ip4&quot; network
+using the ReadFrom or ReadFromIP method might not return a complete
+IPv4 packet, including its header, even if there is space
+available. This can occur even in cases where Read or ReadMsgIP
+could return a complete packet. For this reason, it is recommended
+that you do not use these methods if it is important to receive a
+full packet.
+
+The Go 1 compatibility guidelines make it impossible for us to
+change the behavior of these methods; use Read or ReadMsgIP
+instead.
+
+BUG: On JS and Plan 9, methods and functions related
+to IPConn are not implemented.
+
+BUG: On DragonFly BSD and OpenBSD, listening on the
+&quot;tcp&quot; and &quot;udp&quot; networks does not listen for both IPv4 and IPv6
+connections. This is due to the fact that IPv4 traffic will not be
+routed to an IPv6 socket - two separate sockets are required if
+both address families are to be supported.
+See inet6(4) for details.
+
+BUG: On Windows, the Write method of syscall.RawConn
+does not integrate with the runtime&#x27;s network poller. It cannot
+wait for the connection to become writeable, and does not respect
+deadlines. If the user-provided callback returns false, the Write
+method will fail immediately.
+
+BUG: On JS and Plan 9, the Control, Read and Write
+methods of syscall.RawConn are not implemented.
+
+BUG: On JS, the File method of TCPConn and
+TCPListener is not implemented.
+
+BUG: On Plan 9, the ReadMsgUDP and
+WriteMsgUDP methods of UDPConn are not implemented.
+
+BUG: On JS, methods and functions related to UDPConn are not
+implemented.
+
+BUG: On JS, WASIP1 and Plan 9, methods and functions related
+to UnixConn and UnixListener are not implemented.
+
+BUG: On Windows, methods and functions related to UnixConn
+and UnixListener don&#x27;t work for &quot;unixgram&quot; and &quot;unixpacket&quot;.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>flag · example_flagset_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>flag · example_flagset_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2023 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package flag_test
+
+import (
+	&quot;flag&quot;
+	&quot;fmt&quot;
+	&quot;time&quot;
+)
+
+func ExampleFlagSet() {
+
+	start := func(args []string) {
+		// A real program (not an example) would use flag.ExitOnError.
+		fs := flag.NewFlagSet(&quot;start&quot;, flag.ContinueOnError)
+		addr := fs.String(&quot;addr&quot;, &quot;:8080&quot;, &quot;`address` to listen on&quot;)
+		if err := fs.Parse(args); err != nil {
+			fmt.Printf(&quot;error: %s&quot;, err)
+			return
+		}
+		fmt.Printf(&quot;starting server on %s\n&quot;, *addr)
+	}
+
+	stop := func(args []string) {
+		fs := flag.NewFlagSet(&quot;stop&quot;, flag.ContinueOnError)
+		timeout := fs.Duration(&quot;timeout&quot;, time.Second, &quot;stop timeout duration&quot;)
+		if err := fs.Parse(args); err != nil {
+			fmt.Printf(&quot;error: %s&quot;, err)
+			return
+		}
+		fmt.Printf(&quot;stopping server (timeout=%v)\n&quot;, *timeout)
+	}
+
+	main := func(args []string) {
+		subArgs := args[2:] // Drop program name and command.
+		switch args[1] {
+		case &quot;start&quot;:
+			start(subArgs)
+		case &quot;stop&quot;:
+			stop(subArgs)
+		default:
+			fmt.Printf(&quot;error: unknown command - %q\n&quot;, args[1])
+			// In a real program (not an example) print to os.Stderr and exit the program with non-zero value.
+		}
+	}
+
+	main([]string{&quot;httpd&quot;, &quot;start&quot;, &quot;-addr&quot;, &quot;:9999&quot;})
+	main([]string{&quot;httpd&quot;, &quot;stop&quot;})
+	main([]string{&quot;http&quot;, &quot;start&quot;, &quot;-log-level&quot;, &quot;verbose&quot;})
+
+	// Output:
+	// starting server on :9999
+	// stopping server (timeout=1s)
+	// error: flag provided but not defined: -log-level
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

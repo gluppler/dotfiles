@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: FunctionObject</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span></strong> type is the type of an object that can be used on the left of the function call operator.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type <code>T</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">FunctionObject</span> if
+</p>
+<ul><li> The type <code>T</code> satisfies <span class="t-lc"><a href="../types/is_object.html" title="cpp/types/is object">std::is_object</a></span>, and
+</li></ul>
+<p>Given
+</p>
+<ul><li> <code>f</code>, a value of type <code>T</code> or <code>const T</code>,
+</li><li> <code>args</code>, suitable argument list, which may be empty.
+</li></ul>
+<p>The following expressions must be valid:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Expression</th>
+<th>Requirements
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">f<span class="br0">(</span>args<span class="br0">)</span></span></span>
+</td>
+<td>performs a function call
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Functions and references to functions are not function object types, but can be used where function object types are expected due to function-to-pointer <a href="../language/implicit_cast.html" title="cpp/language/implicit cast" class="mw-redirect">implicit conversion</a>.
+</p>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<ul><li> All <a href="../language/pointer.html#Pointers_to_functions" title="cpp/language/pointer">pointers to functions</a> satisfy this requirement.
+</li><li> All function objects defined in <a href="../header/functional.html" title="cpp/header/functional"><tt>&lt;functional&gt;</tt></a>.
+</li><li> Some return types of functions of <a href="../header/functional.html" title="cpp/header/functional"><tt>&lt;functional&gt;</tt></a>.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>Demonstrates different types of function objects.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;functional&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">void</span> foo<span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"foo("</span> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="kw4">void</span> bar<span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"bar("</span> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">void</span><span class="br0">(</span><span class="sy2">*</span>fp<span class="br0">)</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="sy1">=</span> foo<span class="sy4">;</span>
+    fp<span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// calls foo using the pointer to function</span>
+
+    <a href="../utility/functional/invoke.html"><span class="kw1065">std::<span class="me2">invoke</span></span></a><span class="br0">(</span>fp, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// all FunctionObject types are Callable</span>
+
+    <span class="kw4">auto</span> fn <span class="sy1">=</span> <a href="../utility/functional/function.html"><span class="kw1066">std::<span class="me2">function</span></span></a><span class="br0">(</span>foo<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// see also the rest of &lt;functional&gt;</span>
+    fn<span class="br0">(</span><span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+    fn.<span class="me1">operator</span><span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// the same effect as fn(3)</span>
+
+    <span class="kw1">struct</span> S
+    <span class="br0">{</span>
+        <span class="kw4">void</span> operator<span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"S::operator("</span> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="br0">}</span> s<span class="sy4">;</span>
+    s<span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// calls s.operator()</span>
+    s.<span class="me1">operator</span><span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// the same as s(4)</span>
+
+    <span class="kw4">auto</span> lam <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> x<span class="br0">)</span> <span class="br0">{</span> <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"lambda("</span> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">")<span class="es1">\n</span>"</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+    lam<span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// calls the lambda</span>
+    lam.<span class="me1">operator</span><span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// the same as lam(5)</span>
+
+    <span class="kw1">struct</span> T
+    <span class="br0">{</span>
+        <span class="kw1">using</span> FP <span class="sy1">=</span> <span class="kw4">void</span> <span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="sy4">;</span>
+        operator FP<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <span class="kw1">return</span> bar<span class="sy4">;</span> <span class="br0">}</span>
+    <span class="br0">}</span> t<span class="sy4">;</span>
+    t<span class="br0">(</span><span class="nu0">6</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// t is converted to a function pointer</span>
+    <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">void</span> <span class="br0">(</span><span class="sy2">*</span><span class="br0">)</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span>t<span class="br0">)</span><span class="br0">(</span><span class="nu0">6</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// the same as t(6)</span>
+    t.<span class="me1">operator</span> T<span class="sy4">::</span><span class="me2">FP</span><span class="br0">(</span><span class="br0">)</span><span class="br0">(</span><span class="nu0">6</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// the same as t(6) </span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">foo(1)
+foo(2)
+foo(3)
+foo(3)
+S::operator(4)
+S::operator(4)
+lambda(5)
+lambda(5)
+bar(6)
+bar(6)
+bar(6)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-named-req-div"><div><a href="Callable.html" title="cpp/named req/Callable"><span class="t-lines"><span>Callable</span></span></a></div></div>
+</td>
+<td> a type for which the invoke operation is defined<br><span class="t-mark">(named requirement)</span>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/FunctionObject&amp;oldid=156488</code></footer>
+</main>
+</body>
+</html>

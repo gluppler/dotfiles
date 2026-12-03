@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::filesystem::rename</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::filesystem::</span>rename</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/filesystem.html" title="cpp/header/filesystem">&lt;filesystem&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> rename<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> old_p,<br>
+             <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> new_p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> rename<span class="br0">(</span> <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> old_p,<br>
+<p>             <span class="kw4">const</span> <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a><span class="sy3">&amp;</span> new_p,<br>
+</p>
+             <a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span> ec <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Moves or renames the filesystem object identified by <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> to <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> as if by the POSIX <a rel="nofollow" class="external text" href="#source-1"><code>rename</code></a>:
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is a non-directory file, then <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> must be one of:
+</li></ul>
+<dl><dd><ul><li> the same file as <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> or a hardlink to it: nothing is done in this case.
+</li><li> existing non-directory file: <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is first deleted, then, without allowing other processes to observe <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> as deleted, the pathname <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is linked to the file and <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is unlinked from the file. Write permissions are required to both the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> and the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span>.
+</li><li> non-existing file in an existing directory: The pathname <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is linked to the file and <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is unlinked from the file. Write permissions are required to both the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> and the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span>.
+</li></ul>
+</dd></dl>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is a directory, then <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> must be one of:
+</li></ul>
+<dl><dd><ul><li> the same directory as <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> or a hardlink to it: nothing is done in this case.
+</li><li> existing directory: <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is deleted if empty on POSIX systems, but this may be an error on other systems. If not an error, then <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is first deleted, then, without allowing other processes to observe <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> as deleted, the pathname <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is linked to the directory and <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is unlinked from the directory. Write permissions are required to both the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> and the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span>.
+</li><li> non-existing directory, not ending with a directory separator, and whose parent directory exists: The pathname <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is linked to the directory and <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is unlinked from the directory. Write permissions are required to both the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> and the directory that contains <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span>.
+</li></ul>
+</dd></dl>
+<ul><li> Symlinks are not followed: if <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is a symlink, it is itself renamed, not its target. If <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> is an existing symlink, it is itself erased, not its target.
+</li></ul>
+<p>Rename fails if
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> ends with <span class="t-spar">dot</span> or with <span class="t-spar">dot-dot</span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> names a non-existing directory ending with a directory separator.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> is a directory which is an ancestor of <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> old_p
+</td>
+<td> -
+</td>
+<td> path to move or rename
+</td></tr>
+<tr class="t-par">
+<td> new_p
+</td>
+<td> -
+</td>
+<td> target path for the move/rename operation
+</td></tr>
+<tr class="t-par">
+<td> ec
+</td>
+<td> -
+</td>
+<td> out-parameter for error reporting in the non-throwing overload
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>Any overload not marked <code>noexcept</code> may throw <span class="t-lc"><a href="../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if memory allocation fails.<br>
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Throws <span class="t-lc"><a href="filesystem_error.html" title="cpp/filesystem/filesystem error">std::filesystem::filesystem_error</a></span> on underlying OS API errors, constructed with <span class="t-c"><span class="mw-geshi cpp source-cpp">old_p</span></span> as the first path argument, <span class="t-c"><span class="mw-geshi cpp source-cpp">new_p</span></span> as the second path argument, and the OS error code as the error code argument.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../error/error_code.html"><span class="kw881">std::<span class="me2">error_code</span></span></a><span class="sy3">&amp;</span></span></span> parameter to the OS API error code if an OS API call fails, and executes <span class="t-c"><span class="mw-geshi cpp source-cpp">ec.</span><a href="../error/error_code/clear.html" title="cpp/error/error code/clear"><tt>clear</tt></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="br0">)</span></span></span> if no errors occur.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="path.html"><span class="kw2219">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">path</span></span></a> p <span class="sy1">=</span> <a href="current_path.html"><span class="kw2293">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">current_path</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy2">/</span> <span class="st0">"sandbox"</span><span class="sy4">;</span>
+    <a href="create_directory.html"><span class="kw2289">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">create_directories</span></span></a><span class="br0">(</span>p <span class="sy2">/</span> <span class="st0">"from"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a><span class="br0">{</span> p <span class="sy2">/</span> <span class="st0">"from/file1.txt"</span> <span class="br0">}</span>.<span class="me1">put</span><span class="br0">(</span><span class="st0">'a'</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="create_directory.html"><span class="kw2288">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">create_directory</span></span></a><span class="br0">(</span>p <span class="sy2">/</span> <span class="st0">"to"</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">//  fs::rename(p / "from/file1.txt", p / "to/"); // error: "to" is a directory</span>
+    fs<span class="sy4">::</span><span class="me2">rename</span><span class="br0">(</span>p <span class="sy2">/</span> <span class="st0">"from/file1.txt"</span>, p <span class="sy2">/</span> <span class="st0">"to/file2.txt"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+<span class="co1">//  fs::rename(p / "from", p / "to"); // error: "to" is not empty</span>
+    fs<span class="sy4">::</span><span class="me2">rename</span><span class="br0">(</span>p <span class="sy2">/</span> <span class="st0">"from"</span>, p <span class="sy2">/</span> <span class="st0">"to/subdir"</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// OK</span>
+
+    <a href="remove.html"><span class="kw2302">std::<span class="me2">filesystem</span><span class="sy4">::</span><span class="me2">remove_all</span></span></a><span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../io/c/rename.html" title="cpp/io/c/rename"> <span class="t-lines"><span>rename</span></span></a></div></div>
+</td>
+<td>  renames a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="remove.html" title="cpp/filesystem/remove"> <span class="t-lines"><span>remove</span><span>remove_all</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  removes a file or empty directory<br>removes a file or directory and all its contents, recursively <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://pubs.opengroup.org/onlinepubs/9699919799/functions/rename.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/filesystem/rename&amp;oldid=158974</code></footer>
+</main>
+</body>
+</html>

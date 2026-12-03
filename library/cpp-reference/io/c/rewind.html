@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::rewind</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>rewind</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> rewind<span class="br0">(</span> <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> stream <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Moves the file position indicator to the beginning of the given file stream.
+</p><p>The function is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="fseek.html"><span class="kw1884">std::<span class="me2">fseek</span></span></a><span class="br0">(</span>stream, <span class="nu0">0</span>, <a href="../c.html"><span class="kw1905">SEEK_SET</span></a><span class="br0">)</span><span class="sy4">;</span></span></span>, except that end-of-file and error indicators are cleared.
+</p><p>The function drops any effects from previous calls to <span class="t-lc"><a href="ungetc.html" title="cpp/io/c/ungetc">ungetc</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> stream
+</td>
+<td> -
+</td>
+<td> file stream to modify
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;cstdio&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> f <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span><span class="st0">"file.txt"</span>, <span class="st0">"w"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> ch <span class="sy1">=</span> <span class="st0">'0'</span><span class="sy4">;</span> ch <span class="sy1">&lt;=</span> <span class="st0">'9'</span><span class="sy4">;</span> ch<span class="sy2">++</span><span class="br0">)</span>
+        <a href="fputc.html"><span class="kw1841">std::<span class="me2">fputc</span></span></a><span class="br0">(</span>ch, f<span class="br0">)</span><span class="sy4">;</span>
+    <a href="fclose.html"><span class="kw1833">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>f<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../container/array.html"><span class="kw1276">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><span class="kw4">char</span>, <span class="nu0">20</span><span class="sy1">&gt;</span> str<span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> f2 <span class="sy1">=</span> <a href="fopen.html"><span class="kw1830">std::<span class="me2">fopen</span></span></a><span class="br0">(</span><span class="st0">"file.txt"</span>, <span class="st0">"r"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">unsigned</span> size1 <span class="sy1">=</span> <a href="fread.html"><span class="kw1836">std::<span class="me2">fread</span></span></a><span class="br0">(</span>str.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">1</span>, str.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span>, f2<span class="br0">)</span><span class="sy4">;</span>
+    <a href="puts.html"><span class="kw1847">std::<span class="me2">puts</span></span></a><span class="br0">(</span>str.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw1862">std::<span class="me2">printf</span></span></a><span class="br0">(</span><span class="st0">"size1 = %u<span class="es1">\n</span>"</span>, size1<span class="br0">)</span><span class="sy4">;</span>
+
+    std<span class="sy4">::</span><span class="me2">rewind</span><span class="br0">(</span>f2<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">unsigned</span> size2 <span class="sy1">=</span> <a href="fread.html"><span class="kw1836">std::<span class="me2">fread</span></span></a><span class="br0">(</span>str.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">1</span>, str.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span>, f2<span class="br0">)</span><span class="sy4">;</span>
+    <a href="puts.html"><span class="kw1847">std::<span class="me2">puts</span></span></a><span class="br0">(</span>str.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fprintf.html"><span class="kw1862">std::<span class="me2">printf</span></span></a><span class="br0">(</span><span class="st0">"size2 = %u"</span>, size2<span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="fclose.html"><span class="kw1833">std::<span class="me2">fclose</span></span></a><span class="br0">(</span>f2<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">0123456789
+size1 = 10
+0123456789
+size2 = 10</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fseek.html" title="cpp/io/c/fseek"> <span class="t-lines"><span>fseek</span></span></a></div></div>
+</td>
+<td>  moves the file position indicator to a specific location in a file <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/rewind.html" title="c/io/rewind">C documentation</a></span> for <span class="t-dsc-see-tt"><span>rewind</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/rewind&amp;oldid=145312</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::timespec</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>timespec</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/ctime.html" title="cpp/header/ctime">&lt;ctime&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">struct</span> timespec<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Structure holding an interval broken down into seconds and nanoseconds.
+</p>
+<h3><span class="mw-headline" id="Data_members">Data members</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member
+</td>
+<td> Description
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span><span class="t-dsc-small"><span class="t-lc"><a href="time_t.html" title="cpp/chrono/c/time t">std::time_t</a></span></span> <code>tv_sec</code></span></span></div></div>
+</td>
+<td>  whole seconds, the value is  &gt;= <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> <br> <span class="t-mark">(public member object)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><span class="t-lines"><span><span class="t-dsc-small"><span class="mw-geshi cpp source-cpp"><span class="kw4">long</span></span></span> <code>tv_nsec</code></span></span></div></div>
+</td>
+<td>  nanoseconds, the value is in range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">999999999</span></span></span><code>]</code></span> <br> <span class="t-mark">(public member object)</span>
+</td></tr>
+
+</table>
+<p>The declaration order of <code>tv_sec</code> and <code>tv_nsec</code> is unspecified. Implementation may add other data members to <code>timespec</code>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The type of <code>tv_nsec</code> is <span class="mw-geshi cpp source-cpp"><span class="kw4">long</span> <span class="kw4">long</span></span> on some platforms, which is currently non-conforming in C++, but is allowed in C since C23.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;ctime&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">timespec</span> ts<span class="sy4">;</span>
+    <a href="timespec_get.html"><span class="kw1020">std::<span class="me2">timespec_get</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>ts, <a href="timespec_get.html"><span class="kw1021">TIME_UTC</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">char</span> buff<span class="br0">[</span><span class="nu12">0x80</span><span class="br0">]</span><span class="sy4">;</span>
+    <a href="strftime.html"><span class="kw1024">std::<span class="me2">strftime</span></span></a><span class="br0">(</span>buff, sizeof buff, <span class="st0">"%D %T"</span>, <a href="gmtime.html"><span class="kw1026">std::<span class="me2">gmtime</span></span></a><span class="br0">(</span><span class="sy3">&amp;</span>ts.<span class="me1">tv_sec</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">//  auto [sec, nsec] = ts; // UB: structured bindings should not be used because the</span>
+                           <span class="co1">// declaration order and data member list are unspecified</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Current time: "</span> <span class="sy1">&lt;&lt;</span> buff <span class="sy1">&lt;&lt;</span> <span class="st0">" (UTC)<span class="es1">\n</span>"</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"Raw timespec.tv_sec: "</span> <span class="sy1">&lt;&lt;</span> ts.<span class="me1">tv_sec</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"Raw timespec.tv_nsec: "</span> <span class="sy1">&lt;&lt;</span> ts.<span class="me1">tv_nsec</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Current time: 04/06/23 12:03:31 (UTC)
+Raw timespec.tv_sec: 1680782611
+Raw timespec.tv_nsec: 678437213</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="timespec_get.html" title="cpp/chrono/c/timespec get"> <span class="t-lines"><span>timespec_get</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  returns the calendar time in seconds and nanoseconds based on a given time base <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="tm.html" title="cpp/chrono/c/tm"> <span class="t-lines"><span>tm</span></span></a></div></div>
+</td>
+<td>  calendar time type <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/chrono/timespec.html" title="c/chrono/timespec">C documentation</a></span> for <span class="t-dsc-see-tt"><span>timespec</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/c/timespec&amp;oldid=180252</code></footer>
+</main>
+</body>
+</html>

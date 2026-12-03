@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::tmpfile</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>tmpfile</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdio.html" title="cpp/header/cstdio">&lt;cstdio&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> tmpfile<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Creates and opens a temporary file with a unique auto-generated filename.
+</p><p>The file is opened as a binary file for update (as by <span class="t-lc"><a href="fopen.html" title="cpp/io/c/fopen">std::fopen</a></span> with access mode <span class="mw-geshi cpp source-cpp"><span class="st0">"wb+"</span></span>). At least <span class="t-lc"><a href="../c.html" title="cpp/io/c">TMP_MAX</a></span> files may be opened during the lifetime of a program (this limit may be shared with <span class="t-lc"><a href="tmpnam.html" title="cpp/io/c/tmpnam">std::tmpnam</a></span> and may be further limited by <span class="t-lc"><a href="../c.html" title="cpp/io/c">FOPEN_MAX</a></span>).
+</p><p>If the program closes the file, e.g. by executing <span class="t-lc"><a href="fclose.html" title="cpp/io/c/fclose">std::fclose</a></span>, the file is automatically deleted.
+</p><p>If the program terminates normally (by calling <span class="t-lc"><a href="../../utility/program/exit.html" title="cpp/utility/program/exit">std::exit</a></span>, returning from <span class="t-c"><span class="mw-geshi cpp source-cpp">main</span></span>, etc), all files that were opened by calling <code>std::tmpfile</code> are also automatically deleted.
+</p><p>If the program terminates abnormally, it is implementation-defined if these temporary files are deleted.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The associated file stream or a null pointer if an error has occurred.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>On some implementations (e.g. older Linux), this function actually creates, opens, and immediately deletes the file from the file system: as long as an open file descriptor to a deleted file is held by a program, the file exists, but since it was deleted, its name does not appear in any directory, so that no other process can open it. Once the file descriptor is closed, or once the program terminates (normally or abnormally), the space occupied by the file is reclaimed by the filesystem. Newer Linux (since 3.11 or later, depending on filesystem) creates such invisible temporary files in one step, via special flag in the <a rel="nofollow" class="external text" href="#source-1"><code>open()</code></a> syscall.
+</p><p>On some implementations (e.g. Windows), elevated privileges are required as the function may create the temporary file in a system directory.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdio&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;filesystem&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="kw1">namespace</span> fs <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">filesystem</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"TMP_MAX = "</span> <span class="sy1">&lt;&lt;</span> <a href="../c.html"><span class="kw1908">TMP_MAX</span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+              <span class="sy1">&lt;&lt;</span> <span class="st0">"FOPEN_MAX = "</span> <span class="sy1">&lt;&lt;</span> <a href="../c.html"><span class="kw1899">FOPEN_MAX</span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="FILE.html"><span class="kw1893">std::<span class="me2">FILE</span></span></a><span class="sy2">*</span> tmpf <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">tmpfile</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="fputs.html"><span class="kw1843">std::<span class="me2">fputs</span></span></a><span class="br0">(</span><span class="st0">"Hello, world"</span>, tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <a href="rewind.html"><span class="kw1886">std::<span class="me2">rewind</span></span></a><span class="br0">(</span>tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">char</span> buf<span class="br0">[</span><span class="nu0">6</span><span class="br0">]</span><span class="sy4">;</span>
+    <a href="fgets.html"><span class="kw1840">std::<span class="me2">fgets</span></span></a><span class="br0">(</span>buf, sizeof buf, tmpf<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> buf <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="co1">// Linux-specific method to display the tmpfile name</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> fs<span class="sy4">::</span><span class="me2">read_symlink</span><span class="br0">(</span>
+                     fs<span class="sy4">::</span><span class="me2">path</span><span class="br0">(</span><span class="st0">"/proc/self/fd"</span><span class="br0">)</span> <span class="sy2">/</span> <a href="../../string/basic_string/to_string.html"><span class="kw1273">std::<span class="me2">to_string</span></span></a><span class="br0">(</span>fileno<span class="br0">(</span>tmpf<span class="br0">)</span><span class="br0">)</span>
+                 <span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">TMP_MAX = 238328
+FOPEN_MAX = 16
+Hello
+"/tmp/tmpfBlY1lI (deleted)"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="tmpnam.html" title="cpp/io/c/tmpnam"> <span class="t-lines"><span>tmpnam</span></span></a></div></div>
+</td>
+<td>  returns a unique filename <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../filesystem/temp_directory_path.html" title="cpp/filesystem/temp directory path"> <span class="t-lines"><span>temp_directory_path</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  returns a directory suitable for temporary files <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/io/tmpfile.html" title="c/io/tmpfile">C documentation</a></span> for <span class="t-dsc-see-tt"><span>tmpfile</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://man7.org/linux/man-pages/man2/open.2.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/c/tmpfile&amp;oldid=158990</code></footer>
+</main>
+</body>
+</html>

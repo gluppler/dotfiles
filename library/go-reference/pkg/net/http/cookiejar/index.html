@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/http/cookiejar</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/http/cookiejar</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Jar">Jar</a></li><li><a href="#New">New</a></li><li><a href="#Jar.Cookies">Jar.Cookies</a></li><li><a href="#Jar.SetCookies">Jar.SetCookies</a></li><li><a href="#Options">Options</a></li><li><a href="#PublicSuffixList">PublicSuffixList</a></li></ul></details><pre>package cookiejar // import &quot;net/http/cookiejar&quot;
+
+Package cookiejar implements an in-memory RFC 6265-compliant http.CookieJar.
+
+[RFC 6265]: https://www.rfc-editor.org/info/rfc6265
+
+TYPES
+
+<span id="Jar">type Jar struct {</span>
+	// Has unexported fields.
+}
+    Jar implements the net/http.CookieJar interface.
+
+<span id="New">func New(o *Options) (*Jar, error)</span>
+    New returns a new cookie jar. A nil *Options is equivalent to a zero
+    Options.
+
+<span id="Jar.Cookies">func (j *Jar) Cookies(u *url.URL) (cookies []*http.Cookie)</span>
+    Cookies implements the Cookies method of the http.CookieJar interface.
+
+    It returns an empty slice if the URL&#x27;s scheme is not HTTP or HTTPS.
+
+<span id="Jar.SetCookies">func (j *Jar) SetCookies(u *url.URL, cookies []*http.Cookie)</span>
+    SetCookies implements the SetCookies method of the http.CookieJar interface.
+
+    It does nothing if the URL&#x27;s scheme is not HTTP or HTTPS.
+
+<span id="Options">type Options struct {</span>
+	// PublicSuffixList is the public suffix list that determines whether
+	// an HTTP server can set a cookie for a domain.
+	//
+	// A nil value is valid and may be useful for testing but it is not
+	// secure: it means that the HTTP server for foo.co.uk can set a cookie
+	// for bar.co.uk.
+	PublicSuffixList PublicSuffixList
+}
+    Options are the options for creating a new Jar.
+
+<span id="PublicSuffixList">type PublicSuffixList interface {</span>
+	// PublicSuffix returns the public suffix of domain.
+	//
+	// TODO: specify which of the caller and callee is responsible for IP
+	// addresses, for leading and trailing dots, for case sensitivity, and
+	// for IDN/Punycode.
+	PublicSuffix(domain string) string
+
+	// String returns a description of the source of this public suffix
+	// list. The description will typically contain something like a time
+	// stamp or version number.
+	String() string
+}
+    PublicSuffixList provides the public suffix of a domain. For example:
+      - the public suffix of &quot;example.com&quot; is &quot;com&quot;,
+      - the public suffix of &quot;foo1.foo2.foo3.co.uk&quot; is &quot;co.uk&quot;, and
+      - the public suffix of &quot;bar.pvt.k12.ma.us&quot; is &quot;pvt.k12.ma.us&quot;.
+
+    Implementations of PublicSuffixList must be safe for concurrent use by
+    multiple goroutines.
+
+    An implementation that always returns &quot;&quot; is valid and may be useful for
+    testing but it is not secure: it means that the HTTP server for foo.com can
+    set a cookie for bar.com.
+
+    A public suffix list implementation is in the package
+    golang.org/x/net/publicsuffix.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

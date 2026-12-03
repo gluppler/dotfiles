@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::promise&lt;R&gt;::set_exception</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::promise&lt;R&gt;::</span>set_exception</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> set_exception<span class="br0">(</span> <a href="../../error/exception_ptr.html"><span class="kw780">std::<span class="me2">exception_ptr</span></span></a> p <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Atomically stores the exception pointer <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> into the shared state and makes the state ready.
+</p><p>The operation behaves as though <span class="t-lc"><a href="set_value.html" title="cpp/thread/promise/set value">set_value</a></span>, <code>set_exception</code>, <span class="t-lc"><a href="set_value_at_thread_exit.html" title="cpp/thread/promise/set value at thread exit">set_value_at_thread_exit</a></span>, and <span class="t-lc"><a href="set_exception_at_thread_exit.html" title="cpp/thread/promise/set exception at thread exit">set_exception_at_thread_exit</a></span> acquire a single mutex associated with the promise object while updating the promise object.
+</p><p>An exception is thrown if there is no shared state or the shared state already stores a value or exception.
+</p><p>Calls to this function do not introduce data races with calls to <span class="t-lc"><a href="get_future.html" title="cpp/thread/promise/get future">get_future</a></span> (therefore they need not synchronize with each other).
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> p
+</td>
+<td> -
+</td>
+<td> exception pointer to store. The behavior is undefined if <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is null
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p><span class="t-lc"><a href="../future_error.html" title="cpp/thread/future error">std::future_error</a></span> on the following conditions:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> has no shared state. The error code is set to <a href="../future_errc.html" title="cpp/thread/future errc"><tt>no_state</tt></a>.
+</li></ul>
+<ul><li> The shared state already stores a value or exception. The error code is set to <a href="../future_errc.html" title="cpp/thread/future errc"><tt>promise_already_satisfied</tt></a>.
+</li></ul>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;future&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;thread&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../promise.html"><span class="kw2200">std::<span class="me2">promise</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> p<span class="sy4">;</span>
+    <a href="../future.html"><span class="kw2201">std::<span class="me2">future</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> f <span class="sy1">=</span> p.<span class="me1">get_future</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../thread.html"><span class="kw2167">std::<span class="me2">thread</span></span></a> t<span class="br0">(</span><span class="br0">[</span><span class="sy3">&amp;</span>p<span class="br0">]</span>
+    <span class="br0">{</span>
+        <span class="kw1">try</span>
+        <span class="br0">{</span>
+            <span class="co1">// code that may throw</span>
+            <span class="kw1">throw</span> <a href="../../error/runtime_error.html"><span class="kw774">std::<span class="me2">runtime_error</span></span></a><span class="br0">(</span><span class="st0">"Example"</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="kw1">try</span>
+            <span class="br0">{</span>
+                <span class="co1">// store anything thrown in the promise</span>
+                p.<span class="me1">set_exception</span><span class="br0">(</span><a href="../../error/current_exception.html"><span class="kw782">std::<span class="me2">current_exception</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+                <span class="co1">// or throw a custom exception instead</span>
+                <span class="co1">// p.set_exception(std::make_exception_ptr(MyException("mine")));</span>
+            <span class="br0">}</span>
+            <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span> <span class="co1">// set_exception() may throw too</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> f.<span class="me1">get</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="../../error/exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Exception from the thread: "</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    t.<span class="me1">join</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Exception from the thread: Example</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="set_exception_at_thread_exit.html" title="cpp/thread/promise/set exception at thread exit"> <span class="t-lines"><span>set_exception_at_thread_exit</span></span></a></div></div>
+</td>
+<td>  sets the result to indicate an exception while delivering the notification only at thread exit <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/promise/set_exception&amp;oldid=161211</code></footer>
+</main>
+</body>
+</html>

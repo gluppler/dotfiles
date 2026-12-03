@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::disjunction</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>disjunction</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/type_traits.html" title="cpp/header/type traits">&lt;type_traits&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">B</span> <span class="sy1">&gt;</span><br>
+<span class="kw1">struct</span> disjunction<span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Forms the <a href="#source-1" class="extiw" title="enwiki:Logical disjunction">logical disjunction</a> of the type traits <span class="t-c"><span class="mw-geshi cpp source-cpp">B...</span></span>, effectively performing a logical OR on the sequence of traits.
+</p><p>The specialization <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">disjunction</span><span class="sy1">&lt;</span>B1, ..., BN<span class="sy1">&gt;</span></span></span> has a public and unambiguous base that is
+</p>
+<ul><li> if <span class="t-c"><span class="mw-geshi cpp source-cpp">sizeof...<span class="br0">(</span>B<span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">0</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="integral_constant.html"><span class="kw653">std::<span class="me2">false_type</span></span></a></span></span>; otherwise
+</li><li> the first type <code>Bi</code> in <code>B1, ..., BN</code> for which <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>Bi<span class="sy4">::</span><span class="me2">value</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span></span></span>, or <code>BN</code> if there is no such type.
+</li></ul>
+<p>The member names of the base class, other than <code>disjunction</code> and <code>operator=</code>, are not hidden and are unambiguously available in <code>disjunction</code>.
+</p><p>Disjunction is short-circuiting: if there is a template type argument <code>Bi</code> with <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span><span class="br0">(</span>Bi<span class="sy4">::</span><span class="me2">value</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="kw2">false</span></span></span>, then instantiating <span class="t-c"><span class="mw-geshi cpp source-cpp">disjunction<span class="sy1">&lt;</span>B1, ..., BN<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> does not require the instantiation of <span class="t-c"><span class="mw-geshi cpp source-cpp">Bj<span class="sy4">::</span><span class="me2">value</span></span></span> for <code>j &gt; i</code>.
+</p><p>If the program adds specializations for <code>std::disjunction</code> or <code>std::disjunction_v</code>, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Template_parameters">Template parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> B...
+</td>
+<td> -
+</td>
+<td> every template argument <code>Bi</code> for which <span class="t-c"><span class="mw-geshi cpp source-cpp">Bi<span class="sy4">::</span><span class="me2">value</span></span></span> is instantiated must be usable as a base class and define member <code>value</code> that is convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Helper_variable_template">Helper variable template</span></h3>
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span>... <span class="me1">B</span> <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">bool</span> disjunction_v <span class="sy1">=</span> disjunction<span class="sy1">&lt;</span>B...<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>...<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> disjunction <span class="sy4">:</span> <a href="integral_constant.html"><span class="kw653">std::<span class="me2">false_type</span></span></a> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> B1<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> disjunction<span class="sy1">&lt;</span>B1<span class="sy1">&gt;</span> <span class="sy4">:</span> B1 <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> B1, <span class="kw1">class</span>... <span class="me1">Bn</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> disjunction<span class="sy1">&lt;</span>B1, Bn...<span class="sy1">&gt;</span>
+    <span class="sy4">:</span> <a href="conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span><span class="kw4">bool</span><span class="br0">(</span>B1<span class="sy4">::</span><span class="me2">value</span><span class="br0">)</span>, B1, disjunction<span class="sy1">&lt;</span>Bn...<span class="sy1">&gt;&gt;</span>  <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>A specialization of <code>disjunction</code> does not necessarily inherit from of either <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="integral_constant.html"><span class="kw652">std::<span class="me2">true_type</span></span></a></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="integral_constant.html"><span class="kw653">std::<span class="me2">false_type</span></span></a></span></span>: it simply inherits from the first <code>B</code> whose <code>::value</code>, explicitly converted to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>, is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>, or from the very last <code>B</code> when all of them convert to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>. For example, <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">disjunction</span><span class="sy1">&lt;</span><a href="integral_constant.html"><span class="kw650">std::<span class="me2">integral_constant</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="nu0">2</span><span class="sy1">&gt;</span>, <a href="integral_constant.html"><span class="kw650">std::<span class="me2">integral_constant</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="nu0">4</span><span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="nu0">2</span></span></span>.
+</p><p>The short-circuit instantiation differentiates <code>disjunction</code> from <a href="../language/fold.html" title="cpp/language/fold">fold expressions</a>: a fold expression like <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>... <span class="sy3">||</span> Bs<span class="sy4">::</span><span class="me2">value</span><span class="br0">)</span></span></span> instantiates every <code>B</code> in <code>Bs</code>, while <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">disjunction_v</span><span class="sy1">&lt;</span>Bs...<span class="sy1">&gt;</span></span></span> stops instantiation once the value can be determined. This is particularly useful if the later type is expensive to instantiate or can cause a hard error when instantiated with the wrong type.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_logical_traits" title="cpp/feature test"><code>__cpp_lib_logical_traits</code></a></td>
+<td><a href="../compiler_support/17.html#cpp_lib_logical_traits_201510L" title="cpp/compiler support/17"><code>201510L</code></a></td>
+<td><span class="t-mark">(C++17)</span></td>
+<td><a href="../meta.html" title="cpp/meta">Logical operator type traits</a>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdint&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+
+<span class="co1">// values_equal&lt;a, b, T&gt;::value is true if and only if a == b.</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw4">auto</span> V1, decltype<span class="br0">(</span>V1<span class="br0">)</span> V2, <span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> values_equal <span class="sy4">:</span> <a href="integral_constant.html"><span class="kw651">std::<span class="me2">bool_constant</span></span></a><span class="sy1">&lt;</span>V1 <span class="sy1">==</span> V2<span class="sy1">&gt;</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> type <span class="sy1">=</span> T<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// default_type&lt;T&gt;::value is always true</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">typename</span> T<span class="sy1">&gt;</span>
+<span class="kw1">struct</span> default_type <span class="sy4">:</span> <a href="integral_constant.html"><span class="kw652">std::<span class="me2">true_type</span></span></a>
+<span class="br0">{</span>
+    <span class="kw1">using</span> type <span class="sy1">=</span> T<span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// Now we can use disjunction like a switch statement:</span>
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw4">int</span> I<span class="sy1">&gt;</span>
+<span class="kw1">using</span> int_of_size <span class="sy1">=</span> <span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">disjunction</span><span class="sy1">&lt;</span> <span class="co1">//</span>
+    values_equal<span class="sy1">&lt;</span>I, <span class="nu0">1</span>, <a href="integer.html"><span class="kw113">std::<span class="me2">int8_t</span></span></a><span class="sy1">&gt;</span>,           <span class="co1">//</span>
+    values_equal<span class="sy1">&lt;</span>I, <span class="nu0">2</span>, <a href="integer.html"><span class="kw114">std::<span class="me2">int16_t</span></span></a><span class="sy1">&gt;</span>,          <span class="co1">//</span>
+    values_equal<span class="sy1">&lt;</span>I, <span class="nu0">4</span>, <a href="integer.html"><span class="kw115">std::<span class="me2">int32_t</span></span></a><span class="sy1">&gt;</span>,          <span class="co1">//</span>
+    values_equal<span class="sy1">&lt;</span>I, <span class="nu0">8</span>, <a href="integer.html"><span class="kw116">std::<span class="me2">int64_t</span></span></a><span class="sy1">&gt;</span>,          <span class="co1">//</span>
+    default_type<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span>                         <span class="co1">// must be last!</span>
+    <span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy4">;</span>
+
+static_assert<span class="br0">(</span>sizeof<span class="br0">(</span>int_of_size<span class="sy1">&lt;</span><span class="nu0">1</span><span class="sy1">&gt;</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>sizeof<span class="br0">(</span>int_of_size<span class="sy1">&lt;</span><span class="nu0">2</span><span class="sy1">&gt;</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>sizeof<span class="br0">(</span>int_of_size<span class="sy1">&lt;</span><span class="nu0">4</span><span class="sy1">&gt;</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span>sizeof<span class="br0">(</span>int_of_size<span class="sy1">&lt;</span><span class="nu0">8</span><span class="sy1">&gt;</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">8</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>int_of_size<span class="sy1">&lt;</span><span class="nu0">13</span><span class="sy1">&gt;</span>, <span class="kw4">void</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co1">// checking if Foo is constructible from double will cause a hard error</span>
+<span class="kw1">struct</span> Foo
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> sfinae_unfriendly_check <span class="br0">{</span> static_assert<span class="br0">(</span><span class="sy3">!</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>T, <span class="kw4">double</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+    Foo<span class="br0">(</span>T, sfinae_unfriendly_check<span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> <span class="sy1">=</span> <span class="br0">{</span><span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Ts</span><span class="sy1">&gt;</span>
+<span class="kw1">struct</span> first_constructible
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span>...<span class="me1">Args</span><span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> is_constructible_x <span class="sy4">:</span> <a href="is_constructible.html"><span class="kw527">std::<span class="me2">is_constructible</span></span></a><span class="sy1">&lt;</span>T, Args...<span class="sy1">&gt;</span>
+    <span class="br0">{</span>
+        <span class="kw1">using</span> type <span class="sy1">=</span> T<span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">struct</span> fallback
+    <span class="br0">{</span>
+        <span class="kw4">static</span> <span class="kw4">constexpr</span> <span class="kw4">bool</span> value <span class="sy1">=</span> <span class="kw2">true</span><span class="sy4">;</span>
+        <span class="kw1">using</span> type <span class="sy1">=</span> <span class="kw4">void</span><span class="sy4">;</span> <span class="co1">// type to return if nothing is found</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+    <span class="kw1">using</span> with <span class="sy1">=</span> <span class="kw1">typename</span> std<span class="sy4">::</span><span class="me2">disjunction</span><span class="sy1">&lt;</span>is_constructible_x<span class="sy1">&lt;</span>Ts, Args...<span class="sy1">&gt;</span>...,
+                                           fallback<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">type</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// OK, is_constructible&lt;Foo, double&gt; not instantiated</span>
+static_assert<span class="br0">(</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>first_constructible<span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a>, <span class="kw4">int</span>, Foo<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">with</span><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span>,
+                             <span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+static_assert<span class="br0">(</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>first_constructible<span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">with</span><span class="sy1">&lt;&gt;</span>, <a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>first_constructible<span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">with</span><span class="sy1">&lt;</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span><span class="sy1">&gt;</span>,
+                             <a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+static_assert<span class="br0">(</span><a href="is_same.html"><span class="kw592">std::<span class="me2">is_same_v</span></span></a><span class="sy1">&lt;</span>first_constructible<span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1236">std::<span class="me2">string</span></span></a>, <span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">with</span><span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy2">*</span><span class="sy1">&gt;</span>, <span class="kw4">void</span><span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="negation.html" title="cpp/types/negation"> <span class="t-lines"><span>negation</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>   logical NOT metafunction  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="conjunction.html" title="cpp/types/conjunction"> <span class="t-lines"><span>conjunction</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>   variadic logical AND metafunction  <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Logical_disjunction</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/types/disjunction&amp;oldid=176422</code></footer>
+</main>
+</body>
+</html>

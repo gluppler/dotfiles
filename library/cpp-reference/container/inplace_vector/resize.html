@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::inplace_vector&lt;T,N&gt;::resize</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::inplace_vector&lt;T,N&gt;::</span>resize</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx26">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">void</span> resize<span class="br0">(</span> size_type count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td><div><span id="Version_2"></span><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span> <span class="kw4">void</span> resize<span class="br0">(</span> size_type count, <span class="kw4">const</span> value_type<span class="sy3">&amp;</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2)</td>
+<td><span class="t-mark-rev t-since-cxx26">(since C++26)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Resizes the container to contain <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> elements, does nothing if <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">==</span> size<span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>If the current size is greater than <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>, the container is reduced to its first <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span> elements.
+</p><p>If the current size is less than <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>, then:
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Additional <a href="../../named_req/DefaultInsertable.html" title="cpp/named req/DefaultInsertable">default-inserted</a> elements are appended.</div>
+<div class="t-li1"><span class="t-li">2)</span> Additional copies of <span class="t-c"><span class="mw-geshi cpp source-cpp">value</span></span> are appended.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> new size of the container
+</td></tr>
+<tr class="t-par">
+<td> value
+</td>
+<td> -
+</td>
+<td> the value to initialize the new elements with
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>T</code> must meet the requirements of <a href="../../named_req/DefaultInsertable.html" title="cpp/named req/DefaultInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultInsertable</span></a> in order to use overload (1).
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>T</code> must meet the requirements of <a href="../../named_req/CopyInsertable.html" title="cpp/named req/CopyInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyInsertable</span></a> in order to use overload (2).
+</td></tr></table>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in the difference between the current size and <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>.
+</p>
+<h3> <span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1,2)</span> Throws <span class="t-lc"><a href="../../memory/new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">&gt;</span> N</span></span>.</div>
+<p>If an exception is thrown for any reason, these functions have no effect (<a href="../../language/exceptions.html#Exception_safety" title="cpp/language/exceptions">strong exception safety guarantee</a>).
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;inplace_vector&gt;</span>
+<span class="co2">#include &lt;print&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../inplace_vector.html"><span class="kw3363">std::<span class="me2">inplace_vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span>, <span class="nu0">6</span><span class="sy1">&gt;</span> v<span class="br0">(</span><span class="nu0">6</span>, <span class="nu0">9</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"Initially, v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+    v.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"After resize(2), v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+    v.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">4</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"After resize(4), v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+    v.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">6</span>, <span class="sy2">-</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"After resize(6, -1), v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <a href="../../io/print.html"><span class="kw3401">std::<span class="me2">print</span></span></a><span class="br0">(</span><span class="st0">"Trying resize(13): "</span><span class="br0">)</span><span class="sy4">;</span>
+        v.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">13</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// throws, because count &gt; N; v is left unchanged</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span><span class="br0">(</span><span class="kw4">const</span> <a href="../../memory/new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a><span class="sy3">&amp;</span> ex<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"ex.what(): {}"</span>, ex.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <a href="../../io/println.html"><span class="kw3402">std::<span class="me2">println</span></span></a><span class="br0">(</span><span class="st0">"After exception, v = {}"</span>, v<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Initially, v = [9, 9, 9, 9, 9, 9]
+After resize(2), v = [9, 9]
+After resize(4), v = [9, 9, 0, 0]
+After resize(6, -1), v = [9, 9, 0, 0, -1, -1]
+Trying resize(13): ex.what(): std::bad_alloc
+After exception, v = [9, 9, 0, 0, -1, -1]</pre></div></div>
+</div>
+<p><br>
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="max_size.html" title="cpp/container/inplace vector/max size"> <span class="t-lines"><span>max_size</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  returns the maximum possible number of elements <br> <span class="t-mark">(public static member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="size.html" title="cpp/container/inplace vector/size"> <span class="t-lines"><span>size</span></span></a></div></div>
+</td>
+<td>  returns the number of elements <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="capacity.html" title="cpp/container/inplace vector/capacity"> <span class="t-lines"><span>capacity</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  returns the number of elements that can be held in currently allocated storage <br> <span class="t-mark">(public static member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="empty.html" title="cpp/container/inplace vector/empty"> <span class="t-lines"><span>empty</span></span></a></div></div>
+</td>
+<td>  checks whether the container  is empty <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/inplace_vector/resize&amp;oldid=175137</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>mime</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>mime</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#ErrInvalidMediaParameter">ErrInvalidMediaParameter</a></li><li><a href="#AddExtensionType">AddExtensionType</a></li><li><a href="#ExtensionsByType">ExtensionsByType</a></li><li><a href="#FormatMediaType">FormatMediaType</a></li><li><a href="#ParseMediaType">ParseMediaType</a></li><li><a href="#TypeByExtension">TypeByExtension</a></li><li><a href="#WordDecoder">WordDecoder</a></li><li><a href="#WordDecoder.Decode">WordDecoder.Decode</a></li><li><a href="#WordDecoder.DecodeHeader">WordDecoder.DecodeHeader</a></li><li><a href="#WordEncoder">WordEncoder</a></li><li><a href="#WordEncoder.Encode">WordEncoder.Encode</a></li></ul></details><pre>package mime // import &quot;mime&quot;
+
+Package mime implements parts of the MIME spec.
+
+CONSTANTS
+
+const (
+	// BEncoding represents Base64 encoding scheme as defined by RFC 2045.
+	BEncoding = WordEncoder(&#x27;b&#x27;)
+	// QEncoding represents the Q-encoding scheme as defined by RFC 2047.
+	QEncoding = WordEncoder(&#x27;q&#x27;)
+)
+
+VARIABLES
+
+<span id="ErrInvalidMediaParameter">var ErrInvalidMediaParameter = errors.New(&quot;mime: invalid media parameter&quot;)</span>
+    ErrInvalidMediaParameter is returned by ParseMediaType if the media type
+    value was found but there was an error parsing the optional parameters
+
+
+FUNCTIONS
+
+<span id="AddExtensionType">func AddExtensionType(ext, typ string) error</span>
+    AddExtensionType sets the MIME type associated with the extension ext to
+    typ. The extension should begin with a leading dot, as in &quot;.html&quot;.
+
+<span id="ExtensionsByType">func ExtensionsByType(typ string) ([]string, error)</span>
+    ExtensionsByType returns the extensions known to be associated with the
+    MIME type typ. The returned extensions will each begin with a leading dot,
+    as in &quot;.html&quot;. When typ has no associated extensions, ExtensionsByType
+    returns an nil slice.
+
+    The built-in table is small but on unix it is augmented by the local
+    system&#x27;s MIME-info database or mime.types file(s) if available under one or
+    more of these names:
+
+        /usr/local/share/mime/globs2
+        /usr/share/mime/globs2
+        /etc/mime.types
+        /etc/apache2/mime.types
+        /etc/apache/mime.types
+        /etc/httpd/conf/mime.types
+
+    On Windows, extensions are extracted from the registry.
+
+<span id="FormatMediaType">func FormatMediaType(t string, param map[string]string) string</span>
+    FormatMediaType serializes mediatype t and the parameters param as a media
+    type conforming to RFC 2045 and RFC 2616. The type and parameter names
+    are written in lower-case. When any of the arguments result in a standard
+    violation then FormatMediaType returns the empty string.
+
+<span id="ParseMediaType">func ParseMediaType(v string) (mediatype string, params map[string]string, err error)</span>
+    ParseMediaType parses a media type value and any optional parameters, per
+    RFC 1521. Media types are the values in Content-Type and Content-Disposition
+    headers (RFC 2183). On success, ParseMediaType returns the media type
+    converted to lowercase and trimmed of white space and a non-nil map.
+    If there is an error parsing the optional parameter, the media type will be
+    returned along with the error ErrInvalidMediaParameter. The returned map,
+    params, maps from the lowercase attribute to the attribute value with its
+    case preserved.
+
+<span id="TypeByExtension">func TypeByExtension(ext string) string</span>
+    TypeByExtension returns the MIME type associated with the file extension
+    ext. The extension ext should begin with a leading dot, as in &quot;.html&quot;.
+    When ext has no associated type, TypeByExtension returns &quot;&quot;.
+
+    Extensions are looked up first case-sensitively, then case-insensitively.
+
+    The built-in table is small but on unix it is augmented by the local
+    system&#x27;s MIME-info database or mime.types file(s) if available under one or
+    more of these names:
+
+        /usr/local/share/mime/globs2
+        /usr/share/mime/globs2
+        /etc/mime.types
+        /etc/apache2/mime.types
+        /etc/apache/mime.types
+        /etc/httpd/conf/mime.types
+
+    On Windows, MIME types are extracted from the registry.
+
+    Text types have the charset parameter set to &quot;utf-8&quot; by default.
+
+
+TYPES
+
+<span id="WordDecoder">type WordDecoder struct {</span>
+	// CharsetReader, if non-nil, defines a function to generate
+	// charset-conversion readers, converting from the provided
+	// charset into UTF-8.
+	// Charsets are always lower-case. utf-8, iso-8859-1 and us-ascii charsets
+	// are handled by default.
+	// One of the CharsetReader&#x27;s result values must be non-nil.
+	CharsetReader func(charset string, input io.Reader) (io.Reader, error)
+}
+    A WordDecoder decodes MIME headers containing RFC 2047 encoded-words.
+
+<span id="WordDecoder.Decode">func (d *WordDecoder) Decode(word string) (string, error)</span>
+    Decode decodes an RFC 2047 encoded-word.
+
+<span id="WordDecoder.DecodeHeader">func (d *WordDecoder) DecodeHeader(header string) (string, error)</span>
+    DecodeHeader decodes all encoded-words of the given string. It returns an
+    error if and only if WordDecoder.CharsetReader of d returns an error.
+
+<span id="WordEncoder">type WordEncoder byte</span>
+    A WordEncoder is an RFC 2047 encoded-word encoder.
+
+<span id="WordEncoder.Encode">func (e WordEncoder) Encode(charset, s string) string</span>
+    Encode returns the encoded-word form of s. If s is ASCII without special
+    characters, it is returned unchanged. The provided charset is the IANA
+    charset name of s. It is case insensitive.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

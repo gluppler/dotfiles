@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::contiguous_iterator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>contiguous_iterator</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> I <span class="sy1">&gt;</span><br>
+<p>    concept contiguous_iterator <span class="sy1">=</span><br>
+        <a href="random_access_iterator.html"><span class="kw2886">std::<span class="me2">random_access_iterator</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+        <a href="../concepts/derived_from.html"><span class="kw2951">std::<span class="me2">derived_from</span></span></a><span class="sy1">&lt;</span><span class="coMULTI">/*ITER_CONCEPT*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span>, <a href="iterator_tags.html"><span class="kw3163">std::<span class="me2">contiguous_iterator_tag</span></span></a><span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+        <a href="../types/is_lvalue_reference.html"><span class="kw472">std::<span class="me2">is_lvalue_reference_v</span></span></a><span class="sy1">&lt;</span><a href="iter_t.html"><span class="kw2890">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+        <a href="../concepts/same_as.html"><span class="kw2950">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><br>
+            <a href="iter_t.html"><span class="kw2889">std::<span class="me2">iter_value_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span>, <a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span><a href="iter_t.html"><span class="kw2890">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span><br>
+        <span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+        requires<span class="br0">(</span><span class="kw4">const</span> I<span class="sy3">&amp;</span> i<span class="br0">)</span> <span class="br0">{</span><br>
+            <span class="br0">{</span> <a href="../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span>i<span class="br0">)</span> <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span><br>
+              <a href="../concepts/same_as.html"><span class="kw2950">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><a href="../types/add_pointer.html"><span class="kw620">std::<span class="me2">add_pointer_t</span></span></a><span class="sy1">&lt;</span><a href="iter_t.html"><span class="kw2890">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;&gt;</span><span class="sy4">;</span><br>
+</p>
+        <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>contiguous_iterator</code> concept refines <a href="random_access_iterator.html" title="cpp/iterator/random access iterator"><code>random_access_iterator</code></a> by providing a guarantee the denoted elements are stored contiguously in the memory.
+</p>
+<h3><span class="mw-headline" id="Iterator_concept_determination">Iterator concept determination</span></h3>
+<p>Definition of this concept is specified via an exposition-only alias template <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ITER_CONCEPT*/</span></span></span>.
+</p><p>In order to determine <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ITER_CONCEPT*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span>, let <span class="t-c"><span class="mw-geshi cpp source-cpp">ITER_TRAITS<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> denote <span class="t-c"><span class="mw-geshi cpp source-cpp">I</span></span> if the specialization <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> is generated from the primary template, or <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> otherwise:
+</p>
+<ul><li> If <span class="t-c"><span class="mw-geshi cpp source-cpp">ITER_TRAITS<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_concept</span></span></span> is valid and names a type, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ITER_CONCEPT*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> denotes the type.
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp">ITER_TRAITS<span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span></span></span> is valid and names a type, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ITER_CONCEPT*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> denotes the type.
+</li><li> Otherwise, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> is generated from the primary template, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ITER_CONCEPT*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> denotes <span class="t-lc"><a href="iterator_tags.html" title="cpp/iterator/iterator tags">std::random_access_iterator_tag</a></span>.
+</li><li> Otherwise, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ITER_CONCEPT*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> does not denote a type and results in a substitution failure.
+</li></ul>
+<h3><span class="mw-headline" id="Semantic_requirements">Semantic requirements</span></h3>
+<p>Let <code>a</code> and <code>b</code> be dereferenceable iterators and <code>c</code> be a non-dereferenceable iterator of type <code>I</code> such that <code>b</code> is reachable from <code>a</code> and <code>c</code> is reachable from <code>b</code>. The type <code>I</code> models <code>contiguous_iterator</code> only if all the concepts it subsumes are modeled and:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span>a<span class="br0">)</span> <span class="sy1">==</span> <a href="../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span><span class="sy2">*</span>a<span class="br0">)</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span>b<span class="br0">)</span> <span class="sy1">==</span> <a href="../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span>a<span class="br0">)</span> <span class="sy2">+</span> <a href="iter_t.html"><span class="kw2892">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span>b <span class="sy2">-</span> a<span class="br0">)</span></span></span>, and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span>c<span class="br0">)</span> <span class="sy1">==</span> <a href="../memory/to_address.html"><span class="kw2662">std::<span class="me2">to_address</span></span></a><span class="br0">(</span>a<span class="br0">)</span> <span class="sy2">+</span> <a href="iter_t.html"><span class="kw2892">std::<span class="me2">iter_difference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="br0">(</span>c <span class="sy2">-</span> a<span class="br0">)</span></span></span>.
+</li></ul>
+<h3><span class="mw-headline" id="Equality_preservation">Equality preservation</span></h3>
+<p>Expressions declared in <a href="../language/requires.html" title="cpp/language/requires"><span class="mw-geshi cpp source-cpp">requires</span> expressions</a> of the standard library concepts are required to be <a href="../concepts.html#Equality_preservation" title="cpp/concepts">equality-preserving</a> (except where stated otherwise).
+</p>
+<h3><span class="mw-headline" id="Implicit_expression_variations">Implicit expression variations</span></h3>
+<p>A <a href="../language/requires.html" title="cpp/language/requires"><span class="mw-geshi cpp source-cpp">requires</span> expression</a> that uses an expression that is non-modifying for some constant lvalue operand also requires <a href="../concepts.html#Implicit_expression_variations" title="cpp/concepts">implicit expression variations</a>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>contiguous_iterator</code> is modeled by every pointer type to complete object type.
+</p><p>Iterator types in the standard library that are required to satisfy the <a href="../named_req/ContiguousIterator.html" title="cpp/named req/ContiguousIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyContiguousIterator</span></a> requirements in C++17 are also required to model <code>contiguous_iterator</code> in C++20.
+</p>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="random_access_iterator.html" title="cpp/iterator/random access iterator"> <span class="t-lines"><span>random_access_iterator</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a <a href="bidirectional_iterator.html" title="cpp/iterator/bidirectional iterator"><code>bidirectional_iterator</code></a> is a random-access iterator, supporting advancement in constant time and subscripting <br> <span class="t-mark">(concept)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/contiguous_iterator&amp;oldid=159812</code></footer>
+</main>
+</body>
+</html>

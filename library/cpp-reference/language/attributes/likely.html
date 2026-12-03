@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ attribute: likely, unlikely (since C++20)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ attribute:</span> likely, unlikely <span class="t-mark-rev t-since-cxx20">(since C++20)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Allow the compiler to optimize for the case where paths of execution including that statement are more or less likely than any alternative path of execution that does not include such a statement.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>likely<span class="br0">]</span><span class="br0">]</span></span></b></code>
+</td>
+<td> (1)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td> <code><b><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>unlikely<span class="br0">]</span><span class="br0">]</span></span></b></code>
+</td>
+<td> (2)
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>These attributes may be applied to labels and statements (other than declaration-statements). They may not be simultaneously applied to the same label or statement.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Applies to a statement to allow the compiler to optimize for the case where paths of execution including that statement are more likely than any alternative path of execution that does not include such a statement.</div>
+<div class="t-li1"><span class="t-li">2)</span> Applies to a statement to allow the compiler to optimize for the case where paths of execution including that statement are less likely than any alternative path of execution that does not include such a statement.</div>
+<p>A path of execution is deemed to include a label if and only if it contains a jump to that label:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">int</span> f<span class="br0">(</span><span class="kw4">int</span> i<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">switch</span> <span class="br0">(</span>i<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">case</span> <span class="nu0">1</span><span class="sy4">:</span> <span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span>
+        <span class="br0">[</span><span class="br0">[</span>likely<span class="br0">]</span><span class="br0">]</span> <span class="kw1">case</span> <span class="nu0">2</span><span class="sy4">:</span> <span class="kw1">return</span> <span class="nu0">1</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">return</span> <span class="nu0">2</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">==</span> <span class="nu0">2</span></span></span> is considered more likely than any other value of <code>i</code>, but the <span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>likely<span class="br0">]</span><span class="br0">]</span></span> has no effect on the <span class="t-c"><span class="mw-geshi cpp source-cpp">i <span class="sy1">==</span> <span class="nu0">1</span></span></span> case even though it falls through the <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">case</span> <span class="nu0">2</span><span class="sy4">:</span></span></span> label.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;cmath&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;random&gt;</span>
+
+<span class="kw1">namespace</span> with_attributes
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <span class="kw4">double</span> pow<span class="br0">(</span><span class="kw4">double</span> x, <span class="kw4">long</span> <span class="kw4">long</span> n<span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>n <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span> <span class="br0">[</span><span class="br0">[</span>likely<span class="br0">]</span><span class="br0">]</span>
+            <span class="kw1">return</span> x <span class="sy2">*</span> pow<span class="br0">(</span>x, n <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">else</span> <span class="br0">[</span><span class="br0">[</span>unlikely<span class="br0">]</span><span class="br0">]</span>
+            <span class="kw1">return</span> <span class="nu0">1</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw4">constexpr</span> <span class="kw4">long</span> <span class="kw4">long</span> fact<span class="br0">(</span><span class="kw4">long</span> <span class="kw4">long</span> n<span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>n <span class="sy1">&gt;</span> <span class="nu0">1</span><span class="br0">)</span> <span class="br0">[</span><span class="br0">[</span>likely<span class="br0">]</span><span class="br0">]</span>
+            <span class="kw1">return</span> n <span class="sy2">*</span> fact<span class="br0">(</span>n <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">else</span> <span class="br0">[</span><span class="br0">[</span>unlikely<span class="br0">]</span><span class="br0">]</span>
+            <span class="kw1">return</span> <span class="nu0">1</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw4">constexpr</span> <span class="kw4">double</span> cos<span class="br0">(</span><span class="kw4">double</span> x<span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="kw4">constexpr</span> <span class="kw4">long</span> <span class="kw4">long</span> precision<span class="br0">{</span>16LL<span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw4">double</span> y<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> n<span class="br0">{</span>0LL<span class="br0">}</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> precision<span class="sy4">;</span> n <span class="sy2">+</span><span class="sy1">=</span> 2LL<span class="br0">)</span> <span class="br0">[</span><span class="br0">[</span>likely<span class="br0">]</span><span class="br0">]</span>
+            y <span class="sy2">+</span><span class="sy1">=</span> pow<span class="br0">(</span>x, n<span class="br0">)</span> <span class="sy2">/</span> <span class="br0">(</span>n <span class="sy3">&amp;</span> 2LL <span class="sy4">?</span> <span class="sy2">-</span>fact<span class="br0">(</span>n<span class="br0">)</span> <span class="sy4">:</span> fact<span class="br0">(</span>n<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> y<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span> <span class="co1">// namespace with_attributes</span>
+
+<span class="kw1">namespace</span> no_attributes
+<span class="br0">{</span>
+    <span class="kw4">constexpr</span> <span class="kw4">double</span> pow<span class="br0">(</span><span class="kw4">double</span> x, <span class="kw4">long</span> <span class="kw4">long</span> n<span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>n <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+            <span class="kw1">return</span> x <span class="sy2">*</span> pow<span class="br0">(</span>x, n <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">else</span>
+            <span class="kw1">return</span> <span class="nu0">1</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw4">constexpr</span> <span class="kw4">long</span> <span class="kw4">long</span> fact<span class="br0">(</span><span class="kw4">long</span> <span class="kw4">long</span> n<span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>n <span class="sy1">&gt;</span> <span class="nu0">1</span><span class="br0">)</span>
+            <span class="kw1">return</span> n <span class="sy2">*</span> fact<span class="br0">(</span>n <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">else</span>
+            <span class="kw1">return</span> <span class="nu0">1</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw4">constexpr</span> <span class="kw4">double</span> cos<span class="br0">(</span><span class="kw4">double</span> x<span class="br0">)</span> <span class="kw1">noexcept</span>
+    <span class="br0">{</span>
+        <span class="kw4">constexpr</span> <span class="kw4">long</span> <span class="kw4">long</span> precision<span class="br0">{</span>16LL<span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw4">double</span> y<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> n<span class="br0">{</span>0LL<span class="br0">}</span><span class="sy4">;</span> n <span class="sy1">&lt;</span> precision<span class="sy4">;</span> n <span class="sy2">+</span><span class="sy1">=</span> 2LL<span class="br0">)</span>
+            y <span class="sy2">+</span><span class="sy1">=</span> pow<span class="br0">(</span>x, n<span class="br0">)</span> <span class="sy2">/</span> <span class="br0">(</span>n <span class="sy3">&amp;</span> 2LL <span class="sy4">?</span> <span class="sy2">-</span>fact<span class="br0">(</span>n<span class="br0">)</span> <span class="sy4">:</span> fact<span class="br0">(</span>n<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> y<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span> <span class="co1">// namespace no_attributes</span>
+
+<span class="kw4">double</span> gen_random<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span>
+<span class="br0">{</span>
+    <span class="kw4">static</span> <a href="../../numeric/random/random_device.html"><span class="kw1495">std::<span class="me2">random_device</span></span></a> rd<span class="sy4">;</span>
+    <span class="kw4">static</span> <a href="../../numeric/random/mersenne_twister_engine.html"><span class="kw1498">std::<span class="me2">mt19937</span></span></a> gen<span class="br0">(</span>rd<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">static</span> <a href="../../numeric/random/uniform_real_distribution.html"><span class="kw1514">std::<span class="me2">uniform_real_distribution</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span> dis<span class="br0">(</span><span class="sy2">-</span><span class="nu16">1.0</span>, <span class="nu16">1.0</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> dis<span class="br0">(</span>gen<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">volatile</span> <span class="kw4">double</span> sink<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="co1">// ensures a side effect</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">const</span> <span class="kw4">auto</span> x <span class="sy4">:</span> <span class="br0">{</span><span class="nu16">0.125</span>, <span class="nu16">0.25</span>, <span class="nu16">0.5</span>, <span class="nu0">1</span>. <span class="sy2">/</span> <span class="br0">(</span><span class="nu0">1</span> <span class="sy1">&lt;&lt;</span> <span class="nu0">26</span><span class="br0">)</span><span class="br0">}</span><span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>
+            <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setprecision.html"><span class="kw1813">std::<span class="me2">setprecision</span></span></a><span class="br0">(</span><span class="nu0">53</span><span class="br0">)</span>
+            <span class="sy1">&lt;&lt;</span> <span class="st0">"x = "</span> <span class="sy1">&lt;&lt;</span> x <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+            <span class="sy1">&lt;&lt;</span> <a href="../../numeric/math/cos.html"><span class="kw1342">std::<span class="me2">cos</span></span></a><span class="br0">(</span>x<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+            <span class="sy1">&lt;&lt;</span> with_attributes<span class="sy4">::</span><span class="me2">cos</span><span class="br0">(</span>x<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+            <span class="sy1">&lt;&lt;</span> <span class="br0">(</span><a href="../../numeric/math/cos.html"><span class="kw1342">std::<span class="me2">cos</span></span></a><span class="br0">(</span>x<span class="br0">)</span> <span class="sy1">==</span> with_attributes<span class="sy4">::</span><span class="me2">cos</span><span class="br0">(</span>x<span class="br0">)</span> <span class="sy4">?</span> <span class="st0">"equal"</span> <span class="sy4">:</span> <span class="st0">"differ"</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> benchmark <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span> fun, <span class="kw4">auto</span> rem<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw4">const</span> <span class="kw4">auto</span> start <span class="sy1">=</span> <a href="../../chrono/high_resolution_clock/now.html"><span class="kw2690">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">high_resolution_clock</span><span class="sy4">::</span><span class="me2">now</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> size<span class="br0">{</span>1ULL<span class="br0">}</span><span class="sy4">;</span> size <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">10</span><span class="st0">'000'</span>000ULL<span class="sy4">;</span> <span class="sy2">++</span>size<span class="br0">)</span>
+            sink <span class="sy1">=</span> fun<span class="br0">(</span>gen_random<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw4">const</span> <a href="../../chrono/duration.html"><span class="kw997">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span><span class="sy1">&gt;</span> diff <span class="sy1">=</span>
+            <a href="../../chrono/high_resolution_clock/now.html"><span class="kw2690">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">high_resolution_clock</span><span class="sy4">::</span><span class="me2">now</span></span></a><span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> start<span class="sy4">;</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Time: "</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/fixed.html"><span class="kw1801">std::<span class="me2">fixed</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/setprecision.html"><span class="kw1813">std::<span class="me2">setprecision</span></span></a><span class="br0">(</span><span class="nu0">6</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> diff.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">" sec "</span> <span class="sy1">&lt;&lt;</span> rem <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/endl.html"><span class="kw1808">std::<span class="me2">endl</span></span></a><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    benchmark<span class="br0">(</span>with_attributes<span class="sy4">::</span><span class="me2">cos</span>, <span class="st0">"(with attributes)"</span><span class="br0">)</span><span class="sy4">;</span>
+    benchmark<span class="br0">(</span>no_attributes<span class="sy4">::</span><span class="me2">cos</span>, <span class="st0">"(without attributes)"</span><span class="br0">)</span><span class="sy4">;</span>
+    benchmark<span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">double</span> t<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <a href="../../numeric/math/cos.html"><span class="kw1342">std::<span class="me2">cos</span></span></a><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>, <span class="st0">"(std::cos)"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">x = 0.125
+0.99219766722932900560039115589461289346218109130859375
+0.99219766722932900560039115589461289346218109130859375
+equal
+x = 0.25
+0.96891242171064473343022882545483298599720001220703125
+0.96891242171064473343022882545483298599720001220703125
+equal
+x = 0.5
+0.8775825618903727587394314468838274478912353515625
+0.8775825618903727587394314468838274478912353515625
+equal
+x = 1.490116119384765625e-08
+0.99999999999999988897769753748434595763683319091796875
+0.99999999999999988897769753748434595763683319091796875
+equal
+Time: 0.579122 sec (with attributes)
+Time: 0.722553 sec (without attributes)
+Time: 0.425963 sec (std::cos)</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 9.12.7 Likelihood attributes [dcl.attr.likelihood]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 9.12.6 Likelihood attributes [dcl.attr.likelihood]
+</li></ul>
+</dd></dl>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/attributes/likely&amp;oldid=174652</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>net/smtp · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>net/smtp · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2013 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package smtp_test
+
+import (
+	&quot;fmt&quot;
+	&quot;log&quot;
+	&quot;net/smtp&quot;
+)
+
+func Example() {
+	// Connect to the remote SMTP server.
+	c, err := smtp.Dial(&quot;mail.example.com:25&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Set the sender and recipient first
+	if err := c.Mail(&quot;sender@example.org&quot;); err != nil {
+		log.Fatal(err)
+	}
+	if err := c.Rcpt(&quot;recipient@example.net&quot;); err != nil {
+		log.Fatal(err)
+	}
+
+	// Send the email body.
+	wc, err := c.Data()
+	if err != nil {
+		log.Fatal(err)
+	}
+	_, err = fmt.Fprintf(wc, &quot;This is the email body&quot;)
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = wc.Close()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Send the QUIT command and close the connection.
+	err = c.Quit()
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// variables to make ExamplePlainAuth compile, without adding
+// unnecessary noise there.
+var (
+	from       = &quot;gopher@example.net&quot;
+	msg        = []byte(&quot;dummy message&quot;)
+	recipients = []string{&quot;foo@example.com&quot;}
+)
+
+func ExamplePlainAuth() {
+	// hostname is used by PlainAuth to validate the TLS certificate.
+	hostname := &quot;mail.example.com&quot;
+	auth := smtp.PlainAuth(&quot;&quot;, &quot;user@example.com&quot;, &quot;password&quot;, hostname)
+
+	err := smtp.SendMail(hostname+&quot;:25&quot;, auth, from, recipients, msg)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func ExampleSendMail() {
+	// Set up authentication information.
+	auth := smtp.PlainAuth(&quot;&quot;, &quot;user@example.com&quot;, &quot;password&quot;, &quot;mail.example.com&quot;)
+
+	// Connect to the server, authenticate, set the sender and recipient,
+	// and send the email all in one step.
+	to := []string{&quot;recipient@example.net&quot;}
+	msg := []byte(&quot;To: recipient@example.net\r\n&quot; +
+		&quot;Subject: discount Gophers!\r\n&quot; +
+		&quot;\r\n&quot; +
+		&quot;This is the email body.\r\n&quot;)
+	err := smtp.SendMail(&quot;mail.example.com:25&quot;, auth, &quot;sender@example.org&quot;, to, msg)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

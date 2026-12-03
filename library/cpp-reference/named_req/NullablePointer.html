@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: NullablePointer (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span> <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Specifies that the type is a pointer-like object which can be compared to <span class="t-lc"><a href="../types/nullptr_t.html" title="cpp/types/nullptr t">std::nullptr_t</a></span> objects.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The type must meet all of the following requirements:
+</p>
+<ul><li> <a href="EqualityComparable.html" title="cpp/named req/EqualityComparable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EqualityComparable</span></a>
+</li><li> <a href="DefaultConstructible.html" title="cpp/named req/DefaultConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">DefaultConstructible</span></a>
+</li><li> <a href="CopyConstructible.html" title="cpp/named req/CopyConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyConstructible</span></a>
+</li><li> <a href="CopyAssignable.html" title="cpp/named req/CopyAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">CopyAssignable</span></a>
+</li><li> <a href="Swappable.html" title="cpp/named req/Swappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Swappable</span></a>
+</li><li> <a href="Destructible.html" title="cpp/named req/Destructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Destructible</span></a>
+</li></ul>
+<p>In addition, a value-initialized object of the type must produce a null value of that type. This null value shall only be equivalent to itself. Default initialization of the type may have an <a href="../language/default_initialization.html#Indeterminate_and_erroneous_values" title="cpp/language/default initialization">indeterminate</a><span class="t-rev-inl t-since-cxx26"><span> or erroneous</span><span><span class="t-mark-rev t-since-cxx26">(since C++26)</span></span></span> value.
+</p><p>A value of the type must be <a href="../language/implicit_cast.html#Contextual_conversions" title="cpp/language/implicit conversion">contextually convertible</a> to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>. The effect of this conversion returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> if the value is equivalent to its null value and <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> otherwise.
+</p><p>None of the operations that this type performs may throw exceptions.
+</p><p>The type must satisfy the following additional expressions, given two values <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span> that are of the type, and that <span class="t-c"><span class="mw-geshi cpp source-cpp">np</span></span> is a value of <span class="t-lc"><a href="../types/nullptr_t.html" title="cpp/types/nullptr t">std::nullptr_t</a></span> type (possibly const-qualified):
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Declaration
+</td>
+<td> Effects
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">Type p<span class="br0">(</span>np<span class="br0">)</span><span class="sy4">;</span></span></span>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">Type p <span class="sy1">=</span> np<span class="sy4">;</span></span></span>
+</p>
+</td>
+<td> Afterwards, <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span>
+</td></tr>
+
+
+<tr class="t-dsc-hitem">
+<td> Expression
+</td>
+<td> Effects
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">Type<span class="br0">(</span>np<span class="br0">)</span></span></span>
+</td>
+<td> A temporary object that is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy1">=</span> np</span></span>
+</td>
+<td> Must return a <code>Type&amp;</code>, and afterwards, <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> is equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">nullptr</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy3">!</span><span class="sy1">=</span> q</span></span>
+</td>
+<td> <br>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>Type and value meet the <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a> requirements
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>p <span class="sy3">!</span><span class="sy1">=</span> q<span class="br0">)</span></span> models <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<p>The effect is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>p <span class="sy1">==</span> q<span class="br0">)</span></span></span>
+</p>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy1">==</span> np</span></span>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">np <span class="sy1">==</span> p</span></span>
+</p>
+</td>
+<td> <br>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>Type and value of both expressions the <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a> requirements
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>p <span class="sy1">==</span> np<span class="br0">)</span></span> and <span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>np <span class="sy1">==</span> p<span class="br0">)</span></span> each model <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<p>The effect is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>p <span class="sy1">==</span> Type<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span>
+</p>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">p <span class="sy3">!</span><span class="sy1">=</span> np</span></span>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">np <span class="sy3">!</span><span class="sy1">=</span> p</span></span>
+</p>
+</td>
+<td> <br>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>Type and value of both expressions the <a href="BooleanTestable.html" title="cpp/named req/BooleanTestable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BooleanTestable</span></a> requirements
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>p <span class="sy3">!</span><span class="sy1">=</span> np<span class="br0">)</span></span> and <span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>np <span class="sy3">!</span><span class="sy1">=</span> p<span class="br0">)</span></span> each model <a href="../concepts/boolean-testable.html" title="cpp/concepts/boolean-testable"><code><i>boolean-testable</i></code></a>
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<p>The effect is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>p <span class="sy1">==</span> np<span class="br0">)</span></span></span>
+</p>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Note that dereferencing (<span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy2">*</span></span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy2">-</span><span class="sy1">&gt;</span></span></span>) is not required for a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span> type. A minimalistic type that satisfies these requirements is
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">class</span> handle
+<span class="br0">{</span>
+    <span class="kw4">int</span> id <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    handle<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    handle<span class="br0">(</span><a href="../types/nullptr_t.html"><span class="kw109">std::<span class="me2">nullptr_t</span></span></a><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+    <span class="kw1">explicit</span> operator <span class="kw4">bool</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <span class="kw1">return</span> id <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw1">friend</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span>handle l, handle r<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> l.<span class="me1">id</span> <span class="sy1">==</span> r.<span class="me1">id</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw1">friend</span> <span class="kw4">bool</span> operator<span class="sy3">!</span><span class="sy1">=</span><span class="br0">(</span>handle l, handle r<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="sy3">!</span><span class="br0">(</span>l <span class="sy1">==</span> r<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="co1">// or only a defaulted operator== (since C++20)</span>
+<span class="br0">}</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following types satisfy <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span>:
+</p>
+<ul><li> <span class="t-lc"><a href="../error/exception_ptr.html" title="cpp/error/exception ptr">std::exception_ptr</a></span>.
+</li></ul>
+<p>The following types must satisfy <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">NullablePointer</span> in order to communicate with standard library components:
+</p>
+<ul><li> The member types <code>X::pointer</code>, <code>X::const_pointer</code>, <code>X::void_pointer</code> and <code>X::const_void_pointer</code> of every <a href="Allocator.html" title="cpp/named req/Allocator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Allocator</span></a> type <code>X</code>.
+</li><li> The member type <code>pointer</code> of <span class="t-lc"><a href="../memory/unique_ptr.html" title="cpp/memory/unique ptr">std::unique_ptr</a></span>.
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<ul><li> The adapted pointer type of <a href="../memory/inout_ptr_t.html" title="cpp/memory/inout ptr t"><tt>std::inout_ptr_t</tt></a> and <a href="../memory/out_ptr_t.html" title="cpp/memory/out ptr t"><tt>std::out_ptr_t</tt></a>.
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 2114</a><br>(<a rel="nofollow" class="external text" href="#source-2">P2167R3</a>)
+</td>
+<td>C++11
+</td>
+<td>contextual convertibility to <span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span> was too weak to reflect the expectation of implementations
+</td>
+<td>requirements strengthened
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue2114</code></li><li id="source-2"><code>https://wg21.link/P2167R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/NullablePointer&amp;oldid=176107</code></footer>
+</main>
+</body>
+</html>

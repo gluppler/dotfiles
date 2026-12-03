@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::vector&lt;T,Allocator&gt;::insert_range</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::vector&lt;T,Allocator&gt;::</span>insert_range</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../../ranges/to.html"><span class="kw100">container-compatible-range</span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span> R <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> iterator insert_range<span class="br0">(</span> const_iterator pos, R<span class="sy3">&amp;&amp;</span> rg <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Inserts, in non-reversing order, copies of elements in <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> before <span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span>.
+</p><p>If after the operation the new <a href="size.html" title="cpp/container/vector/size"><code>size()</code></a> is greater than old <a href="capacity.html" title="cpp/container/vector/capacity"><code>capacity()</code></a> a reallocation takes place, in which case all iterators (including the <a href="end.html" title="cpp/container/vector/end"><code>end()</code></a> iterator) and all references to the elements are invalidated. Otherwise, only the iterators and references before the insertion point remain valid.
+</p><p>Each iterator in the range <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> is dereferenced exactly once.
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> must not overlap with the container. Otherwise, the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> pos
+</td>
+<td> -
+</td>
+<td> iterator before which the content will be inserted (<span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span> may be the <a href="end.html" title="cpp/container/vector/end"><code>end()</code></a> iterator)
+</td></tr>
+<tr class="t-par">
+<td> rg
+</td>
+<td> -
+</td>
+<td> a <a href="../../ranges/to.html#container_compatible_range" title="cpp/ranges/to">container compatible range</a>, that is, an <a href="../../ranges/input_range.html" title="cpp/ranges/input range"><code>input_range</code></a> whose elements are convertible to <code>T</code>
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>T</code> must be <a href="../../named_req/EmplaceConstructible.html" title="cpp/named req/EmplaceConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">EmplaceConstructible</span></a> into <code>vector</code> from <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><a href="../../ranges/begin.html"><span class="kw2900">ranges::<span class="me2">begin</span></span></a><span class="br0">(</span>rg<span class="br0">)</span></span></span>. Also, <code>T</code> must be <a href="../../named_req/MoveInsertable.html" title="cpp/named req/MoveInsertable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveInsertable</span></a> into <code>vector</code> and <code>T</code> must satisfy <a href="../../named_req/MoveConstructible.html" title="cpp/named req/MoveConstructible"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveConstructible</span></a>, <a href="../../named_req/MoveAssignable.html" title="cpp/named req/MoveAssignable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">MoveAssignable</span></a>, and <a href="../../named_req/Swappable.html" title="cpp/named req/Swappable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Swappable</span></a>. Otherwise, the behavior is undefined.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>An <a href="../vector.html#Member_types" title="cpp/container/vector"><code>iterator</code></a> that points at the copy of the first element inserted into <code>vector</code> or at <span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">rg</span></span> is empty.
+</p>
+<h3> <span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_containers_ranges" title="cpp/feature test"><code>__cpp_lib_containers_ranges</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_containers_ranges_202202L" title="cpp/compiler support/23"><code>202202L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><a href="../../ranges/to.html#container_compatible_range" title="cpp/ranges/to">Ranges-aware</a> construction and insertion
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;algorithm&gt;</span>
+<span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+<span class="co2">#include &lt;list&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> container <span class="sy1">=</span> <a href="../vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw4">auto</span> pos <span class="sy1">=</span> <a href="../../iterator/next.html"><span class="kw679">std::<span class="me2">next</span></span></a><span class="br0">(</span>container.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span><span class="sy2">*</span>pos <span class="sy1">==</span> <span class="nu0">3</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">const</span> <span class="kw4">auto</span> rg <span class="sy1">=</span> <a href="../list.html"><span class="kw1283">std::<span class="me2">list</span></span></a><span class="br0">{</span><span class="sy2">-</span><span class="nu0">1</span>, <span class="sy2">-</span><span class="nu0">2</span>, <span class="sy2">-</span><span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co2">#ifdef __cpp_lib_containers_ranges</span>
+    container.<span class="me1">insert_range</span><span class="br0">(</span>pos, rg<span class="br0">)</span><span class="sy4">;</span>
+<span class="co2">#else</span>
+    container.<span class="me1">insert</span><span class="br0">(</span>pos, rg.<span class="me1">cbegin</span><span class="br0">(</span><span class="br0">)</span>, rg.<span class="me1">cend</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="co2">#endif</span>
+    <a href="../../error/assert.html"><span class="kw778">assert</span></a><span class="br0">(</span>std<span class="sy4">::</span><a href="../../algorithm/ranges/equal.html"><span class="kw2998">ranges::<span class="me2">equal</span></span></a><span class="br0">(</span>container, <a href="../vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="sy2">-</span><span class="nu0">1</span>, <span class="sy2">-</span><span class="nu0">2</span>, <span class="sy2">-</span><span class="nu0">3</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="insert.html" title="cpp/container/vector/insert"> <span class="t-lines"><span>insert</span></span></a></div></div>
+</td>
+<td>  inserts elements  <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="append_range.html" title="cpp/container/vector/append range"> <span class="t-lines"><span>append_range</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  adds a range of elements to the end <br> <span class="t-mark">(public member function)</span>
+</td></tr>
+
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/vector/insert_range&amp;oldid=155604</code></footer>
+</main>
+</body>
+</html>

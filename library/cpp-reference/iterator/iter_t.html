@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::iter_value_t, std::iter_reference_t, std::iter_const_reference_t, std::iter_difference_t, std::iter_rvalue_reference_t, std::iter_common_reference_t</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>iter_value_t, <span style="font-size:0.7em; line-height:130%">std::</span>iter_reference_t, <span style="font-size:0.7em; line-height:130%">std::</span>iter_const_reference_t, <span style="font-size:0.7em; line-height:130%">std::</span>iter_difference_t, <span style="font-size:0.7em; line-height:130%">std::</span>iter_rvalue_reference_t, <span style="font-size:0.7em; line-height:130%">std::</span>iter_common_reference_t</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> iter_value_t <span class="sy1">=</span> <span class="coMULTI">/* see below */</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/*dereferenceable*/</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> iter_reference_t <span class="sy1">=</span> decltype<span class="br0">(</span><span class="sy2">*</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="indirectly_readable.html"><span class="kw2875">std::<span class="me2">indirectly_readable</span></span></a> T <span class="sy1">&gt;</span><br>
+<p><span class="kw1">using</span> iter_const_reference_t <span class="sy1">=</span><br>
+    <a href="../types/common_reference.html"><span class="kw2728">std::<span class="me2">common_reference_t</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> std<span class="sy4">::</span><span class="me2">iter_value_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span>,<br>
+</p>
+                            std<span class="sy4">::</span><span class="me2">iter_reference_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> iter_difference_t <span class="sy1">=</span> <span class="coMULTI">/* see below */</span><span class="sy4">;</span></span></div></td>
+<td> (4) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/*dereferenceable*/</span> T<span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* see below */</span><br>
+<span class="kw1">using</span> iter_rvalue_reference_t <span class="sy1">=</span><br>
+</p>
+    decltype<span class="br0">(</span><a href="ranges/iter_move.html"><span class="kw3153">ranges::<span class="me2">iter_move</span></span></a><span class="br0">(</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (5) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="indirectly_readable.html"><span class="kw2875">std::<span class="me2">indirectly_readable</span></span></a> T <span class="sy1">&gt;</span><br>
+<p><span class="kw1">using</span> iter_common_reference_t <span class="sy1">=</span><br>
+    <a href="../types/common_reference.html"><span class="kw2728">std::<span class="me2">common_reference_t</span></span></a><span class="sy1">&lt;</span>std<span class="sy4">::</span><span class="me2">iter_reference_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>,<br>
+</p>
+                            <span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (6) </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Helper templates</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="dereferenceable"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span><br>
+concept <span class="coMULTI">/*dereferenceable*/</span> <span class="sy1">=</span> <span class="coMULTI">/* see below */</span><span class="sy4">;</span></span></div></td>
+<td> (7)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="indirect-value-t"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="indirectly_readable.html"><span class="kw2875">std::<span class="me2">indirectly_readable</span></span></a> T <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> <span class="coMULTI">/*indirect-value-t*/</span> <span class="sy1">=</span> <span class="coMULTI">/* see below */</span><span class="sy4">;</span></span></div></td>
+<td> (8)</td>
+<td class="t-dcl-nopad"><span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Compute the associated types of an iterator.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Computes the <a href="../iterator.html#Types_and_writability" title="cpp/iterator">value type</a> of <code>T</code>.
+<ul><li> If <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span></span> is not specialized, then <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">iter_value_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> is <span class="mw-geshi cpp source-cpp"><a href="indirectly_readable_traits.html"><span class="kw2889">std::<span class="me2">indirectly_readable_traits</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span>.
+</li><li> Otherwise, it is <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">value_type</span></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">2)</span> Computes the <i>reference type</i> of <code>T</code>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Computes the <i>const reference type</i> of <code>T</code>.</div>
+<div class="t-li1"><span class="t-li">4)</span> Computes the <a href="../iterator.html#Types_and_writability" title="cpp/iterator">difference type</a> of <code>T</code>.
+<ul><li> If <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span></span> is not specialized, then <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">iter_difference_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> is <span class="mw-geshi cpp source-cpp"><a href="incrementable_traits.html"><span class="kw2888">std::<span class="me2">incrementable_traits</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span></span>.
+</li><li> Otherwise, it is <span class="mw-geshi cpp source-cpp"><a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span></span>.</li></ul></div>
+
+<div class="t-li1"><span class="t-li">5)</span> Computes the <i>rvalue reference type</i> of <code>T</code>. The constraint on this alias template is satisfied if and only if the expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="ranges/iter_move.html"><span class="kw3153">ranges::<span class="me2">iter_move</span></span></a><span class="br0">(</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span></span></span> is valid and has a referenceable type.</div>
+<div class="t-li1"><span class="t-li">6)</span> Computes the <i>common reference type</i> of <code>T</code>. This is the common reference type between its reference type and an lvalue reference to its value type.</div>
+<div class="t-li1"><span class="t-li">7)</span> The exposition-only concept <code><i>dereferenceable</i></code> is satisfied if and only if the expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>T<span class="sy3">&amp;</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span></span></span> is valid and has a <a href="../meta.html#Definitions" title="cpp/meta">referenceable type</a>.</div>
+<div class="t-li1"><span class="t-li">8)</span> The exposition-only alias template <code><i>indirect-value-t</i></code> denotes the following:
+<ul><li> <span class="mw-geshi cpp source-cpp"><a href="../types/result_of.html"><span class="kw3235">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>Proj<span class="sy3">&amp;</span>, <span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span></span> if <code>T</code> is the same as <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><a href="projected.html"><span class="kw2695">projected</span></a><span class="sy1">&lt;</span>I, Proj<span class="sy1">&gt;</span></span> for some types <code>I</code> and <code>Proj</code>.
+</li><li> Otherwise, <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">iter_value_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span></span>.</li></ul></div>
+
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">P2609R3</a>
+</td>
+<td>C++20
+</td>
+<td><code>std::iter_common_reference_t</code> was defined in terms<br>of <span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">iter_value_t</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="sy3">&amp;</span></span> which incorrectly handled<br><span class="t-lc"><a href="projected.html" title="cpp/iterator/projected">std::projected</a></span> types that project into rvalue reference types
+</td>
+<td>defined in terms of<br><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*indirect-value-t*/</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span><br>to handle such cases
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="indirectly_readable.html" title="cpp/iterator/indirectly readable"> <span class="t-lines"><span>indirectly_readable</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a type is indirectly readable by applying operator <code>*</code> <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="weakly_incrementable.html" title="cpp/iterator/weakly incrementable"> <span class="t-lines"><span>weakly_incrementable</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  specifies that a <a href="../concepts/semiregular.html" title="cpp/concepts/semiregular"><code>semiregular</code></a> type can be incremented with pre- and post-increment operators <br> <span class="t-mark">(concept)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="indirectly_readable_traits.html" title="cpp/iterator/indirectly readable traits"> <span class="t-lines"><span>indirectly_readable_traits</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  computes the value type of an <a href="indirectly_readable.html" title="cpp/iterator/indirectly readable"><code>indirectly_readable</code></a> type <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="incrementable_traits.html" title="cpp/iterator/incrementable traits"> <span class="t-lines"><span>incrementable_traits</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  computes the difference type of a <a href="weakly_incrementable.html" title="cpp/iterator/weakly incrementable"><code>weakly_incrementable</code></a> type <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="iterator_traits.html" title="cpp/iterator/iterator traits"> <span class="t-lines"><span>iterator_traits</span></span></a></div></div>
+</td>
+<td>  provides uniform interface to the properties of an iterator <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../ranges/iterator_t.html" title="cpp/ranges/iterator t"> <span class="t-lines"><span>ranges::iterator_t</span><span>ranges::const_iterator_t</span><span>ranges::sentinel_t</span><span>ranges::const_sentinel_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td> obtains iterator and sentinel types of a range<br><span class="t-mark">(alias template)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../ranges/range_reference_t.html" title="cpp/ranges/range reference t"> <span class="t-lines"><span>ranges::range_reference_t</span><span>ranges::range_const_reference_t</span><span>ranges::range_rvalue_reference_t</span><span>ranges::range_common_reference_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> obtains reference types of a range<br><span class="t-mark">(alias template)</span></td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../ranges/range_size_t.html" title="cpp/ranges/range size t"> <span class="t-lines"><span>ranges::range_difference_t</span><span>ranges::range_size_t</span><span>ranges::range_value_t</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> obtains size, difference, and value types of a range<br><span class="t-mark">(alias template)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P2609R3</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/iter_t&amp;oldid=175692</code></footer>
+</main>
+</body>
+</html>

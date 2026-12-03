@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::auto_ptr</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>auto_ptr</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T <span class="sy1">&gt;</span> <span class="kw1">class</span> auto_ptr<span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark">(deprecated in C++11)</span> <br><span class="t-mark-rev t-until-cxx17">(removed in C++17)</span> </td>
+</tr>
+<tr class="t-dcl t-until-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;&gt;</span> <span class="kw1">class</span> auto_ptr<span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark">(deprecated in C++11)</span> <br><span class="t-mark-rev t-until-cxx17">(removed in C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p><code>auto_ptr</code> is a smart pointer that manages an object obtained via <a href="../language/new.html" title="cpp/language/new">new expression</a> and deletes that object when <code>auto_ptr</code> itself is destroyed. It may be used to provide exception safety for dynamically allocated objects, for passing ownership of dynamically allocated objects into functions and for returning dynamically allocated objects from functions.
+</p><p>Copying an <code>auto_ptr</code> copies the pointer and transfers ownership to the destination: both copy construction and copy assignment of <code>auto_ptr</code> modify their right-hand arguments, and the "copy" is not equal to the original. Because of these unusual copy semantics, <code>auto_ptr</code> may not be placed in standard containers. <span class="t-rev-inl t-since-cxx11"><span><span class="t-lc"><a href="unique_ptr.html" title="cpp/memory/unique ptr">std::unique_ptr</a></span> is preferred for this and other uses.</span><span><span class="t-mark-rev t-since-cxx11">(since C++11)</span></span></span>
+</p>
+<div class="t-li1"><span class="t-li">2)</span> Specialization for type <span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span> is provided, it declares the typedef <code>element_type</code>, but no member functions.</div>
+<p>An additional class template <code>auto_ptr_ref</code> is referred to throughout the documentation. It is an implementation-defined type that holds a reference to <code>auto_ptr</code>. The implementation is allowed to provide the template with a different name or implement the functions returning it or accepting it as parameter in other ways.
+</p>
+<h3><span class="mw-headline" id="Member_types">Member types</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Member type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">element_type</span></span>
+</td>
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">T</span></span>
+</td></tr>
+
+</table>
+<h3><span class="mw-headline" id="Member_functions">Member functions</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="auto_ptr/auto_ptr.html" title="cpp/memory/auto ptr/auto ptr"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  creates a new <code>auto_ptr</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="auto_ptr/~auto_ptr.html" title="cpp/memory/auto ptr/~auto ptr"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys an <code>auto_ptr</code> and the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="auto_ptr/operator=.html" title="cpp/memory/auto ptr/operator="> <span class="t-lines"><span>operator=</span></span></a></div></div>
+</td>
+<td>  transfers ownership from another <code>auto_ptr</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="auto_ptr/operator_auto_ptr.html" title="cpp/memory/auto ptr/operator auto ptr"> <span class="t-lines"><span>operator auto_ptr&lt;Y&gt;</span><span>operator auto_ptr_ref&lt;Y&gt;</span></span></a></div></div>
+</td>
+<td>  converts the managed pointer to a pointer to different type <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Observers"> Observers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="auto_ptr/get.html" title="cpp/memory/auto ptr/get"> <span class="t-lines"><span>get</span></span></a></div></div>
+</td>
+<td>  returns a pointer to the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="auto_ptr/operator_star_.html" title="cpp/memory/auto ptr/operator*"> <span class="t-lines"><span>operator*</span><span>operator-&gt;</span></span></a></div></div>
+</td>
+<td>  accesses the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h5> <span class="mw-headline" id="Modifiers"> Modifiers </span></h5>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="auto_ptr/reset.html" title="cpp/memory/auto ptr/reset"> <span class="t-lines"><span>reset</span></span></a></div></div>
+</td>
+<td>  replaces the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="auto_ptr/release.html" title="cpp/memory/auto ptr/release"> <span class="t-lines"><span>release</span></span></a></div></div>
+</td>
+<td>  releases ownership of the managed object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/auto_ptr&amp;oldid=175388</code></footer>
+</main>
+</body>
+</html>

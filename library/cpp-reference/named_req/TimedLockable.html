@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: TimedLockable (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TimedLockable</span> <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>The <strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TimedLockable</span></strong> requirements describe the characteristics of types that provide timed exclusive blocking semantics for execution agents (threads, processes, tasks).
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<ul><li> <a href="Lockable.html" title="cpp/named req/Lockable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Lockable</span></a>
+</li></ul>
+<p>For type <code><b>L</b></code> to be <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TimedLockable</span>, given
+</p>
+<ul><li> <code>rel_time</code>, a value of a specialization of <span class="t-lc"><a href="../chrono/duration.html" title="cpp/chrono/duration">std::chrono::duration</a></span>, and
+</li><li> <code>abs_time</code>, a value of a specialization of <span class="t-lc"><a href="../chrono/time_point.html" title="cpp/chrono/time point">std::chrono::time_point</a></span>,
+</li></ul>
+<p>the following conditions have to be satisfied for an object <code><b>m</b></code> of type <code><b>L</b></code>:
+</p>
+<table class="wikitable">
+
+<tr>
+<th>Expression</th>
+<th>Effects</th>
+<th>Return value
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">m.<span class="me1">try_lock_for</span><span class="br0">(</span>rel_time<span class="br0">)</span></span></span>
+</td>
+<td>Blocks for the provided duration <code>rel_time</code> or until a lock on <code><b>m</b></code> is acquired.
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the lock was acquired, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">m.<span class="me1">try_lock_until</span><span class="br0">(</span>abs_time<span class="br0">)</span></span></span>
+</td>
+<td>Blocks until the provided time point <code>abs_time</code> is reached or a lock on <code><b>m</b></code> is acquired.
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the lock was acquired, <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The <code>try_lock_for</code> and <code>try_lock_until</code> member functions obtain a non-shared lock on <span class="t-c"><span class="mw-geshi cpp source-cpp">m</span></span> on success.
+</p>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library types satisfy <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TimedLockable</span>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/timed_mutex.html" title="cpp/thread/timed mutex"> <span class="t-lines"><span>timed_mutex</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  provides mutual exclusion facility which implements locking with a timeout <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/recursive_timed_mutex.html" title="cpp/thread/recursive timed mutex"> <span class="t-lines"><span>recursive_timed_mutex</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  provides mutual exclusion facility which can be locked recursively<br>by the same thread and implements locking with a timeout <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../thread/shared_timed_mutex.html" title="cpp/thread/shared timed mutex"> <span class="t-lines"><span>shared_timed_mutex</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx14">(C++14)</span></span></span></div></div>
+</td>
+<td>  provides shared mutual exclusion facility and implements locking with a timeout <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<ul><li> <a href="../atomic.html" title="cpp/thread">Thread support library</a>
+</li><li> <a href="TimedMutex.html" title="cpp/named req/TimedMutex"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TimedMutex</span></a>
+</li><li> <a href="Lockable.html" title="cpp/named req/Lockable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Lockable</span></a>
+</li><li> <a href="BasicLockable.html" title="cpp/named req/BasicLockable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BasicLockable</span></a>
+</li></ul>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/TimedLockable&amp;oldid=177785</code></footer>
+</main>
+</body>
+</html>

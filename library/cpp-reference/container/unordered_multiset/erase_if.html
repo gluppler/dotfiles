@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::erase_if (std::unordered_multiset)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>erase_if <span style="font-size:0.7em; line-height:130%">(std::unordered_multiset)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr"><div class="t-page-template" style="">
+<p>
+</p>
+</div>
+
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/unordered_set.html" title="cpp/header/unordered set">&lt;unordered_set&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> Key, <span class="kw1">class</span> Hash, <span class="kw1">class</span> KeyEqual, <span class="kw1">class</span> Alloc,<br>
+<p>          <span class="kw1">class</span> Pred <span class="sy1">&gt;</span><br>
+<a href="../unordered_multiset.html"><span class="kw1299">std::<span class="me2">unordered_multiset</span></span></a><span class="sy1">&lt;</span>Key, Hash, KeyEqual, Alloc<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">size_type</span><br>
+    erase_if<span class="br0">(</span> <a href="../unordered_multiset.html"><span class="kw1299">std::<span class="me2">unordered_multiset</span></span></a><span class="sy1">&lt;</span>Key, Hash, KeyEqual, Alloc<span class="sy1">&gt;</span><span class="sy3">&amp;</span> c,<br>
+</p>
+              Pred pred <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Erases all elements that satisfy the predicate <span class="t-c"><span class="mw-geshi cpp source-cpp">pred</span></span> from <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span>.
+</p><p>Equivalent to
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">auto</span> old_size <span class="sy1">=</span> c.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> first <span class="sy1">=</span> c.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, last <span class="sy1">=</span> c.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">if</span> <span class="br0">(</span>pred<span class="br0">(</span><span class="sy2">*</span>first<span class="br0">)</span><span class="br0">)</span>
+        first <span class="sy1">=</span> c.<span class="me1">erase</span><span class="br0">(</span>first<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">else</span>
+        <span class="sy2">++</span>first<span class="sy4">;</span>
+<span class="br0">}</span>
+<span class="kw1">return</span> old_size <span class="sy2">-</span> c.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> c
+</td>
+<td> -
+</td>
+<td> container from which to erase
+</td></tr>
+<tr class="t-par">
+<td> pred
+</td>
+<td> -
+</td>
+<td> predicate that returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if the element should be erased
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The number of erased elements.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;unordered_set&gt;</span>
+
+<span class="kw4">void</span> println<span class="br0">(</span><span class="kw4">auto</span> rem, <span class="kw4">auto</span> <span class="kw4">const</span><span class="sy3">&amp;</span> container<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> rem <span class="sy1">&lt;&lt;</span> <span class="st0">'{'</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> sep<span class="br0">[</span><span class="br0">]</span><span class="br0">{</span><span class="nu0">0</span>, <span class="st0">' '</span>, <span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span> <span class="kw4">const</span> <span class="kw4">auto</span><span class="sy3">&amp;</span> item <span class="sy4">:</span> container<span class="br0">)</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> sep <span class="sy1">&lt;&lt;</span> item, <span class="sy2">*</span>sep <span class="sy1">=</span> <span class="st0">','</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"}<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../unordered_multiset.html"><span class="kw1299">std::<span class="me2">unordered_multiset</span></span></a> data<span class="br0">{</span><span class="nu0">3</span>, <span class="nu0">3</span>, <span class="nu0">4</span>, <span class="nu0">5</span>, <span class="nu0">5</span>, <span class="nu0">6</span>, <span class="nu0">6</span>, <span class="nu0">7</span>, <span class="nu0">2</span>, <span class="nu0">1</span>, <span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span>
+    println<span class="br0">(</span><span class="st0">"Original:<span class="es1">\n</span>"</span>, data<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> divisible_by_3 <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span> <span class="kw4">const</span><span class="sy3">&amp;</span> x<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> <span class="br0">(</span>x <span class="sy2">%</span> <span class="nu0">3</span><span class="br0">)</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">const</span> <span class="kw4">auto</span> count <span class="sy1">=</span> <a href="../vector/erase2.html"><span class="kw3237">std::<span class="me2">erase_if</span></span></a><span class="br0">(</span>data, divisible_by_3<span class="br0">)</span><span class="sy4">;</span>
+
+    println<span class="br0">(</span><span class="st0">"Erase all items divisible by 3:<span class="es1">\n</span>"</span>, data<span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> count <span class="sy1">&lt;&lt;</span> <span class="st0">" items erased.<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Original:
+{0, 1, 2, 7, 6, 6, 5, 5, 4, 3, 3}
+Erase all items divisible by 3:
+{1, 2, 7, 5, 5, 4}
+5 items erased.</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../algorithm/remove.html" title="cpp/algorithm/remove"> <span class="t-lines"><span>remove</span><span>remove_if</span></span></a></div></div>
+</td>
+<td>  removes elements satisfying specific criteria <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="../../algorithm/ranges/remove.html" title="cpp/algorithm/ranges/remove"> <span class="t-lines"><span>ranges::remove</span><span>ranges::remove_if</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> removes elements satisfying specific criteria<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/unordered_multiset/erase_if&amp;oldid=135885</code></footer>
+</main>
+</body>
+</html>

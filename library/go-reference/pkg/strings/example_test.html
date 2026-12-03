@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>strings · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>strings · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package strings_test
+
+import (
+	&quot;fmt&quot;
+	&quot;strings&quot;
+	&quot;unicode&quot;
+	&quot;unsafe&quot;
+)
+
+func ExampleClone() {
+	s := &quot;abc&quot;
+	clone := strings.Clone(s)
+	fmt.Println(s == clone)
+	fmt.Println(unsafe.StringData(s) == unsafe.StringData(clone))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleBuilder() {
+	var b strings.Builder
+	for i := 3; i &gt;= 1; i-- {
+		fmt.Fprintf(&amp;b, &quot;%d...&quot;, i)
+	}
+	b.WriteString(&quot;ignition&quot;)
+	fmt.Println(b.String())
+
+	// Output: 3...2...1...ignition
+}
+
+func ExampleCompare() {
+	fmt.Println(strings.Compare(&quot;a&quot;, &quot;b&quot;))
+	fmt.Println(strings.Compare(&quot;a&quot;, &quot;a&quot;))
+	fmt.Println(strings.Compare(&quot;b&quot;, &quot;a&quot;))
+	// Output:
+	// -1
+	// 0
+	// 1
+}
+
+func ExampleContains() {
+	fmt.Println(strings.Contains(&quot;seafood&quot;, &quot;foo&quot;))
+	fmt.Println(strings.Contains(&quot;seafood&quot;, &quot;bar&quot;))
+	fmt.Println(strings.Contains(&quot;seafood&quot;, &quot;&quot;))
+	fmt.Println(strings.Contains(&quot;&quot;, &quot;&quot;))
+	// Output:
+	// true
+	// false
+	// true
+	// true
+}
+
+func ExampleContainsAny() {
+	fmt.Println(strings.ContainsAny(&quot;team&quot;, &quot;i&quot;))
+	fmt.Println(strings.ContainsAny(&quot;fail&quot;, &quot;ui&quot;))
+	fmt.Println(strings.ContainsAny(&quot;ure&quot;, &quot;ui&quot;))
+	fmt.Println(strings.ContainsAny(&quot;failure&quot;, &quot;ui&quot;))
+	fmt.Println(strings.ContainsAny(&quot;foo&quot;, &quot;&quot;))
+	fmt.Println(strings.ContainsAny(&quot;&quot;, &quot;&quot;))
+	// Output:
+	// false
+	// true
+	// true
+	// true
+	// false
+	// false
+}
+
+func ExampleContainsRune() {
+	// Finds whether a string contains a particular Unicode code point.
+	// The code point for the lowercase letter &quot;a&quot;, for example, is 97.
+	fmt.Println(strings.ContainsRune(&quot;aardvark&quot;, 97))
+	fmt.Println(strings.ContainsRune(&quot;timeout&quot;, 97))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleContainsFunc() {
+	f := func(r rune) bool {
+		return r == &#x27;a&#x27; || r == &#x27;e&#x27; || r == &#x27;i&#x27; || r == &#x27;o&#x27; || r == &#x27;u&#x27;
+	}
+	fmt.Println(strings.ContainsFunc(&quot;hello&quot;, f))
+	fmt.Println(strings.ContainsFunc(&quot;rhythms&quot;, f))
+	// Output:
+	// true
+	// false
+}
+
+func ExampleCount() {
+	fmt.Println(strings.Count(&quot;cheese&quot;, &quot;e&quot;))
+	fmt.Println(strings.Count(&quot;five&quot;, &quot;&quot;)) // before &amp; after each rune
+	// Output:
+	// 3
+	// 5
+}
+
+func ExampleCut() {
+	show := func(s, sep string) {
+		before, after, found := strings.Cut(s, sep)
+		fmt.Printf(&quot;Cut(%q, %q) = %q, %q, %v\n&quot;, s, sep, before, after, found)
+	}
+	show(&quot;Gopher&quot;, &quot;Go&quot;)
+	show(&quot;Gopher&quot;, &quot;ph&quot;)
+	show(&quot;Gopher&quot;, &quot;er&quot;)
+	show(&quot;Gopher&quot;, &quot;Badger&quot;)
+	// Output:
+	// Cut(&quot;Gopher&quot;, &quot;Go&quot;) = &quot;&quot;, &quot;pher&quot;, true
+	// Cut(&quot;Gopher&quot;, &quot;ph&quot;) = &quot;Go&quot;, &quot;er&quot;, true
+	// Cut(&quot;Gopher&quot;, &quot;er&quot;) = &quot;Goph&quot;, &quot;&quot;, true
+	// Cut(&quot;Gopher&quot;, &quot;Badger&quot;) = &quot;Gopher&quot;, &quot;&quot;, false
+}
+
+func ExampleCutPrefix() {
+	show := func(s, prefix string) {
+		after, found := strings.CutPrefix(s, prefix)
+		fmt.Printf(&quot;CutPrefix(%q, %q) = %q, %v\n&quot;, s, prefix, after, found)
+	}
+	show(&quot;Gopher&quot;, &quot;Go&quot;)
+	show(&quot;Gopher&quot;, &quot;ph&quot;)
+	// Output:
+	// CutPrefix(&quot;Gopher&quot;, &quot;Go&quot;) = &quot;pher&quot;, true
+	// CutPrefix(&quot;Gopher&quot;, &quot;ph&quot;) = &quot;Gopher&quot;, false
+}
+
+func ExampleCutSuffix() {
+	show := func(s, suffix string) {
+		before, found := strings.CutSuffix(s, suffix)
+		fmt.Printf(&quot;CutSuffix(%q, %q) = %q, %v\n&quot;, s, suffix, before, found)
+	}
+	show(&quot;Gopher&quot;, &quot;Go&quot;)
+	show(&quot;Gopher&quot;, &quot;er&quot;)
+	// Output:
+	// CutSuffix(&quot;Gopher&quot;, &quot;Go&quot;) = &quot;Gopher&quot;, false
+	// CutSuffix(&quot;Gopher&quot;, &quot;er&quot;) = &quot;Goph&quot;, true
+}
+
+func ExampleEqualFold() {
+	fmt.Println(strings.EqualFold(&quot;Go&quot;, &quot;go&quot;))
+	fmt.Println(strings.EqualFold(&quot;AB&quot;, &quot;ab&quot;)) // true because comparison uses simple case-folding
+	fmt.Println(strings.EqualFold(&quot;ß&quot;, &quot;ss&quot;))  // false because comparison does not use full case-folding
+	// Output:
+	// true
+	// true
+	// false
+}
+
+func ExampleFields() {
+	fmt.Printf(&quot;Fields are: %q&quot;, strings.Fields(&quot;  foo bar  baz   &quot;))
+	// Output: Fields are: [&quot;foo&quot; &quot;bar&quot; &quot;baz&quot;]
+}
+
+func ExampleFieldsFunc() {
+	f := func(c rune) bool {
+		return !unicode.IsLetter(c) &amp;&amp; !unicode.IsNumber(c)
+	}
+	fmt.Printf(&quot;Fields are: %q&quot;, strings.FieldsFunc(&quot;  foo1;bar2,baz3...&quot;, f))
+	// Output: Fields are: [&quot;foo1&quot; &quot;bar2&quot; &quot;baz3&quot;]
+}
+
+func ExampleHasPrefix() {
+	fmt.Println(strings.HasPrefix(&quot;Gopher&quot;, &quot;Go&quot;))
+	fmt.Println(strings.HasPrefix(&quot;Gopher&quot;, &quot;C&quot;))
+	fmt.Println(strings.HasPrefix(&quot;Gopher&quot;, &quot;&quot;))
+	// Output:
+	// true
+	// false
+	// true
+}
+
+func ExampleHasSuffix() {
+	fmt.Println(strings.HasSuffix(&quot;Amigo&quot;, &quot;go&quot;))
+	fmt.Println(strings.HasSuffix(&quot;Amigo&quot;, &quot;O&quot;))
+	fmt.Println(strings.HasSuffix(&quot;Amigo&quot;, &quot;Ami&quot;))
+	fmt.Println(strings.HasSuffix(&quot;Amigo&quot;, &quot;&quot;))
+	// Output:
+	// true
+	// false
+	// false
+	// true
+}
+
+func ExampleIndex() {
+	fmt.Println(strings.Index(&quot;chicken&quot;, &quot;ken&quot;))
+	fmt.Println(strings.Index(&quot;chicken&quot;, &quot;dmr&quot;))
+	// Output:
+	// 4
+	// -1
+}
+
+func ExampleIndexFunc() {
+	f := func(c rune) bool {
+		return unicode.Is(unicode.Han, c)
+	}
+	fmt.Println(strings.IndexFunc(&quot;Hello, 世界&quot;, f))
+	fmt.Println(strings.IndexFunc(&quot;Hello, world&quot;, f))
+	// Output:
+	// 7
+	// -1
+}
+
+func ExampleIndexAny() {
+	fmt.Println(strings.IndexAny(&quot;chicken&quot;, &quot;aeiouy&quot;))
+	fmt.Println(strings.IndexAny(&quot;crwth&quot;, &quot;aeiouy&quot;))
+	// Output:
+	// 2
+	// -1
+}
+
+func ExampleIndexByte() {
+	fmt.Println(strings.IndexByte(&quot;golang&quot;, &#x27;g&#x27;))
+	fmt.Println(strings.IndexByte(&quot;gophers&quot;, &#x27;h&#x27;))
+	fmt.Println(strings.IndexByte(&quot;golang&quot;, &#x27;x&#x27;))
+	// Output:
+	// 0
+	// 3
+	// -1
+}
+func ExampleIndexRune() {
+	fmt.Println(strings.IndexRune(&quot;chicken&quot;, &#x27;k&#x27;))
+	fmt.Println(strings.IndexRune(&quot;chicken&quot;, &#x27;d&#x27;))
+	// Output:
+	// 4
+	// -1
+}
+
+func ExampleLastIndex() {
+	fmt.Println(strings.Index(&quot;go gopher&quot;, &quot;go&quot;))
+	fmt.Println(strings.LastIndex(&quot;go gopher&quot;, &quot;go&quot;))
+	fmt.Println(strings.LastIndex(&quot;go gopher&quot;, &quot;rodent&quot;))
+	// Output:
+	// 0
+	// 3
+	// -1
+}
+
+func ExampleLastIndexAny() {
+	fmt.Println(strings.LastIndexAny(&quot;go gopher&quot;, &quot;go&quot;))
+	fmt.Println(strings.LastIndexAny(&quot;go gopher&quot;, &quot;rodent&quot;))
+	fmt.Println(strings.LastIndexAny(&quot;go gopher&quot;, &quot;fail&quot;))
+	// Output:
+	// 4
+	// 8
+	// -1
+}
+
+func ExampleLastIndexByte() {
+	fmt.Println(strings.LastIndexByte(&quot;Hello, world&quot;, &#x27;l&#x27;))
+	fmt.Println(strings.LastIndexByte(&quot;Hello, world&quot;, &#x27;o&#x27;))
+	fmt.Println(strings.LastIndexByte(&quot;Hello, world&quot;, &#x27;x&#x27;))
+	// Output:
+	// 10
+	// 8
+	// -1
+}
+
+func ExampleLastIndexFunc() {
+	fmt.Println(strings.LastIndexFunc(&quot;go 123&quot;, unicode.IsNumber))
+	fmt.Println(strings.LastIndexFunc(&quot;123 go&quot;, unicode.IsNumber))
+	fmt.Println(strings.LastIndexFunc(&quot;go&quot;, unicode.IsNumber))
+	// Output:
+	// 5
+	// 2
+	// -1
+}
+
+func ExampleJoin() {
+	s := []string{&quot;foo&quot;, &quot;bar&quot;, &quot;baz&quot;}
+	fmt.Println(strings.Join(s, &quot;, &quot;))
+	// Output: foo, bar, baz
+}
+
+func ExampleRepeat() {
+	fmt.Println(&quot;ba&quot; + strings.Repeat(&quot;na&quot;, 2))
+	// Output: banana
+}
+
+func ExampleReplace() {
+	fmt.Println(strings.Replace(&quot;oink oink oink&quot;, &quot;k&quot;, &quot;ky&quot;, 2))
+	fmt.Println(strings.Replace(&quot;oink oink oink&quot;, &quot;oink&quot;, &quot;moo&quot;, -1))
+	// Output:
+	// oinky oinky oink
+	// moo moo moo
+}
+
+func ExampleReplaceAll() {
+	fmt.Println(strings.ReplaceAll(&quot;oink oink oink&quot;, &quot;oink&quot;, &quot;moo&quot;))
+	// Output:
+	// moo moo moo
+}
+
+func ExampleSplit() {
+	fmt.Printf(&quot;%q\n&quot;, strings.Split(&quot;a,b,c&quot;, &quot;,&quot;))
+	fmt.Printf(&quot;%q\n&quot;, strings.Split(&quot;a man a plan a canal panama&quot;, &quot;a &quot;))
+	fmt.Printf(&quot;%q\n&quot;, strings.Split(&quot; xyz &quot;, &quot;&quot;))
+	fmt.Printf(&quot;%q\n&quot;, strings.Split(&quot;&quot;, &quot;Bernardo O&#x27;Higgins&quot;))
+	// Output:
+	// [&quot;a&quot; &quot;b&quot; &quot;c&quot;]
+	// [&quot;&quot; &quot;man &quot; &quot;plan &quot; &quot;canal panama&quot;]
+	// [&quot; &quot; &quot;x&quot; &quot;y&quot; &quot;z&quot; &quot; &quot;]
+	// [&quot;&quot;]
+}
+
+func ExampleSplitN() {
+	fmt.Printf(&quot;%q\n&quot;, strings.SplitN(&quot;a,b,c&quot;, &quot;,&quot;, 2))
+	z := strings.SplitN(&quot;a,b,c&quot;, &quot;,&quot;, 0)
+	fmt.Printf(&quot;%q (nil = %v)\n&quot;, z, z == nil)
+	// Output:
+	// [&quot;a&quot; &quot;b,c&quot;]
+	// [] (nil = true)
+}
+
+func ExampleSplitAfter() {
+	fmt.Printf(&quot;%q\n&quot;, strings.SplitAfter(&quot;a,b,c&quot;, &quot;,&quot;))
+	// Output: [&quot;a,&quot; &quot;b,&quot; &quot;c&quot;]
+}
+
+func ExampleSplitAfterN() {
+	fmt.Printf(&quot;%q\n&quot;, strings.SplitAfterN(&quot;a,b,c&quot;, &quot;,&quot;, 2))
+	// Output: [&quot;a,&quot; &quot;b,c&quot;]
+}
+
+func ExampleTitle() {
+	// Compare this example to the ToTitle example.
+	fmt.Println(strings.Title(&quot;her royal highness&quot;))
+	fmt.Println(strings.Title(&quot;loud noises&quot;))
+	fmt.Println(strings.Title(&quot;брат&quot;))
+	// Output:
+	// Her Royal Highness
+	// Loud Noises
+	// Брат
+}
+
+func ExampleToTitle() {
+	// Compare this example to the Title example.
+	fmt.Println(strings.ToTitle(&quot;her royal highness&quot;))
+	fmt.Println(strings.ToTitle(&quot;loud noises&quot;))
+	fmt.Println(strings.ToTitle(&quot;брат&quot;))
+	// Output:
+	// HER ROYAL HIGHNESS
+	// LOUD NOISES
+	// БРАТ
+}
+
+func ExampleToTitleSpecial() {
+	fmt.Println(strings.ToTitleSpecial(unicode.TurkishCase, &quot;dünyanın ilk borsa yapısı Aizonai kabul edilir&quot;))
+	// Output:
+	// DÜNYANIN İLK BORSA YAPISI AİZONAİ KABUL EDİLİR
+}
+
+func ExampleMap() {
+	rot13 := func(r rune) rune {
+		switch {
+		case r &gt;= &#x27;A&#x27; &amp;&amp; r &lt;= &#x27;Z&#x27;:
+			return &#x27;A&#x27; + (r-&#x27;A&#x27;+13)%26
+		case r &gt;= &#x27;a&#x27; &amp;&amp; r &lt;= &#x27;z&#x27;:
+			return &#x27;a&#x27; + (r-&#x27;a&#x27;+13)%26
+		}
+		return r
+	}
+	fmt.Println(strings.Map(rot13, &quot;&#x27;Twas brillig and the slithy gopher...&quot;))
+	// Output: &#x27;Gjnf oevyyvt naq gur fyvgul tbcure...
+}
+
+func ExampleNewReplacer() {
+	r := strings.NewReplacer(&quot;&lt;&quot;, &quot;&amp;lt;&quot;, &quot;&gt;&quot;, &quot;&amp;gt;&quot;)
+	fmt.Println(r.Replace(&quot;This is &lt;b&gt;HTML&lt;/b&gt;!&quot;))
+	// Output: This is &amp;lt;b&amp;gt;HTML&amp;lt;/b&amp;gt;!
+}
+
+func ExampleToUpper() {
+	fmt.Println(strings.ToUpper(&quot;Gopher&quot;))
+	// Output: GOPHER
+}
+
+func ExampleToUpperSpecial() {
+	fmt.Println(strings.ToUpperSpecial(unicode.TurkishCase, &quot;örnek iş&quot;))
+	// Output: ÖRNEK İŞ
+}
+
+func ExampleToLower() {
+	fmt.Println(strings.ToLower(&quot;Gopher&quot;))
+	// Output: gopher
+}
+
+func ExampleToLowerSpecial() {
+	fmt.Println(strings.ToLowerSpecial(unicode.TurkishCase, &quot;Örnek İş&quot;))
+	// Output: örnek iş
+}
+
+func ExampleTrim() {
+	fmt.Print(strings.Trim(&quot;¡¡¡Hello, Gophers!!!&quot;, &quot;!¡&quot;))
+	// Output: Hello, Gophers
+}
+
+func ExampleTrimSpace() {
+	fmt.Println(strings.TrimSpace(&quot; \t\n Hello, Gophers \n\t\r\n&quot;))
+	// Output: Hello, Gophers
+}
+
+func ExampleTrimPrefix() {
+	var s = &quot;¡¡¡Hello, Gophers!!!&quot;
+	s = strings.TrimPrefix(s, &quot;¡¡¡Hello, &quot;)
+	s = strings.TrimPrefix(s, &quot;¡¡¡Howdy, &quot;)
+	fmt.Print(s)
+	// Output: Gophers!!!
+}
+
+func ExampleTrimSuffix() {
+	var s = &quot;¡¡¡Hello, Gophers!!!&quot;
+	s = strings.TrimSuffix(s, &quot;, Gophers!!!&quot;)
+	s = strings.TrimSuffix(s, &quot;, Marmots!!!&quot;)
+	fmt.Print(s)
+	// Output: ¡¡¡Hello
+}
+
+func ExampleTrimFunc() {
+	fmt.Print(strings.TrimFunc(&quot;¡¡¡Hello, Gophers!!!&quot;, func(r rune) bool {
+		return !unicode.IsLetter(r) &amp;&amp; !unicode.IsNumber(r)
+	}))
+	// Output: Hello, Gophers
+}
+
+func ExampleTrimLeft() {
+	fmt.Print(strings.TrimLeft(&quot;¡¡¡Hello, Gophers!!!&quot;, &quot;!¡&quot;))
+	// Output: Hello, Gophers!!!
+}
+
+func ExampleTrimLeftFunc() {
+	fmt.Print(strings.TrimLeftFunc(&quot;¡¡¡Hello, Gophers!!!&quot;, func(r rune) bool {
+		return !unicode.IsLetter(r) &amp;&amp; !unicode.IsNumber(r)
+	}))
+	// Output: Hello, Gophers!!!
+}
+
+func ExampleTrimRight() {
+	fmt.Print(strings.TrimRight(&quot;¡¡¡Hello, Gophers!!!&quot;, &quot;!¡&quot;))
+	// Output: ¡¡¡Hello, Gophers
+}
+
+func ExampleTrimRightFunc() {
+	fmt.Print(strings.TrimRightFunc(&quot;¡¡¡Hello, Gophers!!!&quot;, func(r rune) bool {
+		return !unicode.IsLetter(r) &amp;&amp; !unicode.IsNumber(r)
+	}))
+	// Output: ¡¡¡Hello, Gophers
+}
+
+func ExampleToValidUTF8() {
+	fmt.Printf(&quot;%s\n&quot;, strings.ToValidUTF8(&quot;abc&quot;, &quot;\uFFFD&quot;))
+	fmt.Printf(&quot;%s\n&quot;, strings.ToValidUTF8(&quot;a\xffb\xC0\xAFc\xff&quot;, &quot;&quot;))
+	fmt.Printf(&quot;%s\n&quot;, strings.ToValidUTF8(&quot;\xed\xa0\x80&quot;, &quot;abc&quot;))
+	// Output:
+	// abc
+	// abc
+	// abc
+}
+
+func ExampleLines() {
+	text := &quot;Hello\nWorld\nGo Programming\n&quot;
+	for line := range strings.Lines(text) {
+		fmt.Printf(&quot;%q\n&quot;, line)
+	}
+
+	// Output:
+	// &quot;Hello\n&quot;
+	// &quot;World\n&quot;
+	// &quot;Go Programming\n&quot;
+}
+
+func ExampleSplitSeq() {
+	s := &quot;a,b,c,d&quot;
+	for part := range strings.SplitSeq(s, &quot;,&quot;) {
+		fmt.Printf(&quot;%q\n&quot;, part)
+	}
+
+	// Output:
+	// &quot;a&quot;
+	// &quot;b&quot;
+	// &quot;c&quot;
+	// &quot;d&quot;
+}
+
+func ExampleSplitAfterSeq() {
+	s := &quot;a,b,c,d&quot;
+	for part := range strings.SplitAfterSeq(s, &quot;,&quot;) {
+		fmt.Printf(&quot;%q\n&quot;, part)
+	}
+
+	// Output:
+	// &quot;a,&quot;
+	// &quot;b,&quot;
+	// &quot;c,&quot;
+	// &quot;d&quot;
+}
+
+func ExampleFieldsSeq() {
+	text := &quot;The quick brown fox&quot;
+	fmt.Println(&quot;Split string into fields:&quot;)
+	for word := range strings.FieldsSeq(text) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	textWithSpaces := &quot;  lots   of   spaces  &quot;
+	fmt.Println(&quot;\nSplit string with multiple spaces:&quot;)
+	for word := range strings.FieldsSeq(textWithSpaces) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	// Output:
+	// Split string into fields:
+	// &quot;The&quot;
+	// &quot;quick&quot;
+	// &quot;brown&quot;
+	// &quot;fox&quot;
+	//
+	// Split string with multiple spaces:
+	// &quot;lots&quot;
+	// &quot;of&quot;
+	// &quot;spaces&quot;
+}
+
+func ExampleFieldsFuncSeq() {
+	text := &quot;The quick brown fox&quot;
+	fmt.Println(&quot;Split on whitespace(similar to FieldsSeq):&quot;)
+	for word := range strings.FieldsFuncSeq(text, unicode.IsSpace) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	mixedText := &quot;abc123def456ghi&quot;
+	fmt.Println(&quot;\nSplit on digits:&quot;)
+	for word := range strings.FieldsFuncSeq(mixedText, unicode.IsDigit) {
+		fmt.Printf(&quot;%q\n&quot;, word)
+	}
+
+	// Output:
+	// Split on whitespace(similar to FieldsSeq):
+	// &quot;The&quot;
+	// &quot;quick&quot;
+	// &quot;brown&quot;
+	// &quot;fox&quot;
+	//
+	// Split on digits:
+	// &quot;abc&quot;
+	// &quot;def&quot;
+	// &quot;ghi&quot;
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

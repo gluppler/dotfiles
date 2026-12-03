@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_stringbuf&lt;CharT,Traits,Allocator&gt;::overflow</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_stringbuf&lt;CharT,Traits,Allocator&gt;::</span>overflow</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw1">virtual</span> int_type overflow<span class="br0">(</span> int_type c <span class="sy1">=</span> Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Appends the character <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> to the output character sequence.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> is the end-of-file indicator (<span class="t-c"><span class="mw-geshi cpp source-cpp">traits<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>c, traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">==</span> <span class="kw2">true</span></span></span>), then there is no character to append. The function does nothing and returns an unspecified value other than <span class="t-c"><span class="mw-geshi cpp source-cpp">traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>Otherwise, if the output sequence has a write position available or this function can successfully make a write position available, then calls <span class="t-c"><span class="mw-geshi cpp source-cpp">sputc<span class="br0">(</span>c<span class="br0">)</span></span></span> and returns <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span>.
+</p><p>This function can make a write position available if the <span class="t-lc"><a href="../basic_stringbuf.html" title="cpp/io/basic stringbuf">std::stringbuf</a></span> is open for output (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>mode <span class="sy3">&amp;</span> ios_base<span class="sy4">::</span><span class="me2">out</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>): in this case, it reallocates (or initially allocates) the buffer big enough to hold the entire current buffer plus at least one more character. If the <span class="t-lc"><a href="../basic_stringbuf.html" title="cpp/io/basic stringbuf">std::stringbuf</a></span> is also open for input (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">(</span>mode <span class="sy3">&amp;</span> ios_base<span class="sy4">::</span><span class="me2">in</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>), then <code>overflow</code> also increases the size of the get area by moving <span class="t-lc"><a href="../basic_streambuf/gptr.html" title="cpp/io/basic streambuf/gptr">egptr()</a></span> to point just past the new write position.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> c
+</td>
+<td> -
+</td>
+<td> the character to store in the put area
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> to indicate failure, <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> if the character <span class="t-c"><span class="mw-geshi cpp source-cpp">c</span></span> was successfully appended, or some value other than <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> if called with <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> as the argument.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>This function is different from a typical <code>overflow()</code> which moves the contents of the buffer to the associated character sequence because for a <span class="t-lc"><a href="../basic_stringbuf.html" title="cpp/io/basic stringbuf">std::basic_stringbuf</a></span>, the buffer and the associated sequence are one and the same.
+</p><p><br>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>In the implementation used to execute this example (e.g. GCC-4.9), <code>overflow()</code> over-allocates the put area to 512 bytes: a call to <span class="t-lc"><a href="str.html" title="cpp/io/basic stringbuf/str">str()</a></span> would only return the four initialized bytes, but the next 508 calls to <span class="t-lc"><a href="../basic_streambuf/sputc.html" title="cpp/io/basic streambuf/sputc">sputc()</a></span> would not require new calls to <code>overflow()</code>.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;sstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">struct</span> mybuf <span class="sy4">:</span> <a href="../basic_stringbuf.html"><span class="kw1743">std::<span class="me2">stringbuf</span></span></a>
+<span class="br0">{</span>
+    mybuf<span class="br0">(</span><span class="kw4">const</span> <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> new_str,
+          <a href="../ios_base/openmode.html"><span class="kw1688">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">openmode</span></span></a> which <span class="sy1">=</span> <a href="../ios_base/openmode.html"><span class="kw1691">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">in</span></span></a> <span class="sy3">|</span> <a href="../ios_base/openmode.html"><span class="kw1692">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">out</span></span></a><span class="br0">)</span>
+        <span class="sy4">:</span> <a href="../basic_stringbuf.html"><span class="kw1743">std::<span class="me2">stringbuf</span></span></a><span class="br0">(</span>new_str, which<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+    int_type overflow<span class="br0">(</span>int_type c <span class="sy1">=</span> <a href="../c.html"><span class="kw1899">EOF</span></a><span class="br0">)</span> override
+    <span class="br0">{</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"stringbuf::overflow('"</span> <span class="sy1">&lt;&lt;</span> <span class="kw4">char</span><span class="br0">(</span>c<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"') called<span class="es1">\n</span>"</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"Before: size of get area: "</span> <span class="sy1">&lt;&lt;</span> egptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> eback<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"        size of put area: "</span> <span class="sy1">&lt;&lt;</span> epptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> pbase<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+        int_type ret <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">stringbuf</span><span class="sy4">::</span><span class="me2">overflow</span><span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span>
+
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"After : size of get area: "</span> <span class="sy1">&lt;&lt;</span> egptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> eback<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+                  <span class="sy1">&lt;&lt;</span> <span class="st0">"        size of put area: "</span> <span class="sy1">&lt;&lt;</span> epptr<span class="br0">(</span><span class="br0">)</span> <span class="sy2">-</span> pbase<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+        <span class="kw1">return</span> ret<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"read-write stream:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    mybuf sbuf<span class="br0">(</span><span class="st0">"   "</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// read-write stream</span>
+    <a href="../basic_iostream.html"><span class="kw1748">std::<span class="me2">iostream</span></span></a> stream<span class="br0">(</span><span class="sy3">&amp;</span>sbuf<span class="br0">)</span><span class="sy4">;</span>
+    stream <span class="sy1">&lt;&lt;</span> <span class="nu0">1234</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> sbuf.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>read-only stream:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    mybuf ro_buf<span class="br0">(</span><span class="st0">"   "</span>, <a href="../ios_base/openmode.html"><span class="kw1691">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">in</span></span></a><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// read-only stream</span>
+    <a href="../basic_iostream.html"><span class="kw1748">std::<span class="me2">iostream</span></span></a> ro_stream<span class="br0">(</span><span class="sy3">&amp;</span>ro_buf<span class="br0">)</span><span class="sy4">;</span>
+    ro_stream <span class="sy1">&lt;&lt;</span> <span class="nu0">1234</span><span class="sy4">;</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>write-only stream:<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    mybuf wr_buf<span class="br0">(</span><span class="st0">"   "</span>, <a href="../ios_base/openmode.html"><span class="kw1692">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">out</span></span></a><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// write-only stream</span>
+    <a href="../basic_iostream.html"><span class="kw1748">std::<span class="me2">iostream</span></span></a> wr_stream<span class="br0">(</span><span class="sy3">&amp;</span>wr_buf<span class="br0">)</span><span class="sy4">;</span>
+    wr_stream <span class="sy1">&lt;&lt;</span> <span class="nu0">1234</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">read-write stream:
+stringbuf::overflow('4') called
+Before: size of get area: 3
+        size of put area: 3
+After : size of get area: 4
+        size of put area: 512
+1234
+
+read-only stream:
+stringbuf::overflow('1') called
+Before: size of get area: 3
+        size of put area: 0
+After : size of get area: 3
+        size of put area: 0
+
+write-only stream:
+stringbuf::overflow('4') called
+Before: size of get area: 0
+        size of put area: 3
+After : size of get area: 0
+        size of put area: 512</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 169</a>
+</td>
+<td>C++98
+</td>
+<td>the buffer (re)allocated could only hold one extra character
+</td>
+<td>allows more extra characters
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 432</a>
+</td>
+<td>C++98
+</td>
+<td><code>overflow</code> moved <span class="t-lc"><a href="../basic_streambuf/pptr.html" title="cpp/io/basic streambuf/pptr">epptr()</a></span> to point just past the new<br>write position if the <code>std::stringbuf</code> is open for input
+</td>
+<td>it is not moved
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_streambuf/overflow.html" title="cpp/io/basic streambuf/overflow"> <span class="t-lines"><span>overflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  writes characters to the associated output sequence from the put area <br> <span class="t-mark">(virtual protected member function of <code>std::basic_streambuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="underflow.html" title="cpp/io/basic stringbuf/underflow"> <span class="t-lines"><span>underflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  returns the next character available in the input sequence <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue169</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue432</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_stringbuf/overflow&amp;oldid=148671</code></footer>
+</main>
+</body>
+</html>

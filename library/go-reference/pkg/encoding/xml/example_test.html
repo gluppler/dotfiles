@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>encoding/xml · example_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>encoding/xml · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2012 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package xml_test
+
+import (
+	&quot;encoding/xml&quot;
+	&quot;fmt&quot;
+	&quot;os&quot;
+)
+
+func ExampleMarshalIndent() {
+	type Address struct {
+		City, State string
+	}
+	type Person struct {
+		XMLName   xml.Name `xml:&quot;person&quot;`
+		Id        int      `xml:&quot;id,attr&quot;`
+		FirstName string   `xml:&quot;name&gt;first&quot;`
+		LastName  string   `xml:&quot;name&gt;last&quot;`
+		Age       int      `xml:&quot;age&quot;`
+		Height    float32  `xml:&quot;height,omitempty&quot;`
+		Married   bool
+		Address
+		Comment string `xml:&quot;,comment&quot;`
+	}
+
+	v := &amp;Person{Id: 13, FirstName: &quot;John&quot;, LastName: &quot;Doe&quot;, Age: 42}
+	v.Comment = &quot; Need more details. &quot;
+	v.Address = Address{&quot;Hanga Roa&quot;, &quot;Easter Island&quot;}
+
+	output, err := xml.MarshalIndent(v, &quot;  &quot;, &quot;    &quot;)
+	if err != nil {
+		fmt.Printf(&quot;error: %v\n&quot;, err)
+	}
+
+	os.Stdout.Write(output)
+	// Output:
+	//   &lt;person id=&quot;13&quot;&gt;
+	//       &lt;name&gt;
+	//           &lt;first&gt;John&lt;/first&gt;
+	//           &lt;last&gt;Doe&lt;/last&gt;
+	//       &lt;/name&gt;
+	//       &lt;age&gt;42&lt;/age&gt;
+	//       &lt;Married&gt;false&lt;/Married&gt;
+	//       &lt;City&gt;Hanga Roa&lt;/City&gt;
+	//       &lt;State&gt;Easter Island&lt;/State&gt;
+	//       &lt;!-- Need more details. --&gt;
+	//   &lt;/person&gt;
+}
+
+func ExampleEncoder() {
+	type Address struct {
+		City, State string
+	}
+	type Person struct {
+		XMLName   xml.Name `xml:&quot;person&quot;`
+		Id        int      `xml:&quot;id,attr&quot;`
+		FirstName string   `xml:&quot;name&gt;first&quot;`
+		LastName  string   `xml:&quot;name&gt;last&quot;`
+		Age       int      `xml:&quot;age&quot;`
+		Height    float32  `xml:&quot;height,omitempty&quot;`
+		Married   bool
+		Address
+		Comment string `xml:&quot;,comment&quot;`
+	}
+
+	v := &amp;Person{Id: 13, FirstName: &quot;John&quot;, LastName: &quot;Doe&quot;, Age: 42}
+	v.Comment = &quot; Need more details. &quot;
+	v.Address = Address{&quot;Hanga Roa&quot;, &quot;Easter Island&quot;}
+
+	enc := xml.NewEncoder(os.Stdout)
+	enc.Indent(&quot;  &quot;, &quot;    &quot;)
+	if err := enc.Encode(v); err != nil {
+		fmt.Printf(&quot;error: %v\n&quot;, err)
+	}
+
+	// Output:
+	//   &lt;person id=&quot;13&quot;&gt;
+	//       &lt;name&gt;
+	//           &lt;first&gt;John&lt;/first&gt;
+	//           &lt;last&gt;Doe&lt;/last&gt;
+	//       &lt;/name&gt;
+	//       &lt;age&gt;42&lt;/age&gt;
+	//       &lt;Married&gt;false&lt;/Married&gt;
+	//       &lt;City&gt;Hanga Roa&lt;/City&gt;
+	//       &lt;State&gt;Easter Island&lt;/State&gt;
+	//       &lt;!-- Need more details. --&gt;
+	//   &lt;/person&gt;
+}
+
+// This example demonstrates unmarshaling an XML excerpt into a value with
+// some preset fields. Note that the Phone field isn&#x27;t modified and that
+// the XML &lt;Company&gt; element is ignored. Also, the Groups field is assigned
+// considering the element path provided in its tag.
+func ExampleUnmarshal() {
+	type Email struct {
+		Where string `xml:&quot;where,attr&quot;`
+		Addr  string
+	}
+	type Address struct {
+		City, State string
+	}
+	type Result struct {
+		XMLName xml.Name `xml:&quot;Person&quot;`
+		Name    string   `xml:&quot;FullName&quot;`
+		Phone   string
+		Email   []Email
+		Groups  []string `xml:&quot;Group&gt;Value&quot;`
+		Address
+	}
+	v := Result{Name: &quot;none&quot;, Phone: &quot;none&quot;}
+
+	data := `
+		&lt;Person&gt;
+			&lt;FullName&gt;Grace R. Emlin&lt;/FullName&gt;
+			&lt;Company&gt;Example Inc.&lt;/Company&gt;
+			&lt;Email where=&quot;home&quot;&gt;
+				&lt;Addr&gt;gre@example.com&lt;/Addr&gt;
+			&lt;/Email&gt;
+			&lt;Email where=&#x27;work&#x27;&gt;
+				&lt;Addr&gt;gre@work.com&lt;/Addr&gt;
+			&lt;/Email&gt;
+			&lt;Group&gt;
+				&lt;Value&gt;Friends&lt;/Value&gt;
+				&lt;Value&gt;Squash&lt;/Value&gt;
+			&lt;/Group&gt;
+			&lt;City&gt;Hanga Roa&lt;/City&gt;
+			&lt;State&gt;Easter Island&lt;/State&gt;
+		&lt;/Person&gt;
+	`
+	err := xml.Unmarshal([]byte(data), &amp;v)
+	if err != nil {
+		fmt.Printf(&quot;error: %v&quot;, err)
+		return
+	}
+	fmt.Printf(&quot;XMLName: %#v\n&quot;, v.XMLName)
+	fmt.Printf(&quot;Name: %q\n&quot;, v.Name)
+	fmt.Printf(&quot;Phone: %q\n&quot;, v.Phone)
+	fmt.Printf(&quot;Email: %v\n&quot;, v.Email)
+	fmt.Printf(&quot;Groups: %v\n&quot;, v.Groups)
+	fmt.Printf(&quot;Address: %v\n&quot;, v.Address)
+	// Output:
+	// XMLName: xml.Name{Space:&quot;&quot;, Local:&quot;Person&quot;}
+	// Name: &quot;Grace R. Emlin&quot;
+	// Phone: &quot;none&quot;
+	// Email: [{home gre@example.com} {work gre@work.com}]
+	// Groups: [Friends Squash]
+	// Address: {Hanga Roa Easter Island}
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

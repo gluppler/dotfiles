@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::realloc</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>realloc</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span><span class="sy2">*</span> realloc<span class="br0">(</span> <span class="kw4">void</span><span class="sy2">*</span> ptr, <a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> new_size <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reallocates the given area of memory (<a href="../../language/objects.html#Object_creation" title="cpp/language/object">implicitly creating</a> objects in the destination area). It must be previously allocated by <span class="t-lc"><a href="malloc.html" title="cpp/memory/c/malloc">std::malloc</a></span>, <span class="t-lc"><a href="calloc.html" title="cpp/memory/c/calloc">std::calloc</a></span> or <code>std::realloc</code> and not yet freed with <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free</a></span>, otherwise, the results are undefined.
+</p><p>The reallocation is done by either:
+</p>
+<div class="t-li1"><span class="t-li">a)</span> expanding or contracting the existing area pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span>, if possible. The contents of the area remain unchanged up to the lesser of the new and old sizes. If the area is expanded, the contents of the new part of the array are undefined.</div>
+<div class="t-li1"><span class="t-li">b)</span> allocating a new memory block of size <span class="t-c"><span class="mw-geshi cpp source-cpp">new_size</span></span> bytes, copying memory area with size equal the lesser of the new and the old sizes, and freeing the old block.</div>
+<p>If there is not enough memory, the old memory block is not freed and null pointer is returned.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> is a null pointer, the behavior is the same as calling <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="malloc.html"><span class="kw763">std::<span class="me2">malloc</span></span></a><span class="br0">(</span>new_size<span class="br0">)</span></span></span>.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">new_size</span></span> is zero, the behavior is implementation defined: null pointer may be returned (in which case the old memory block may or may not be freed) or some non-null pointer may be returned that may not be used to access storage. <span class="t-rev-inl t-since-cxx20"><span>Such usage is deprecated (via <a rel="nofollow" class="external text" href="#source-1">C DR 400</a>).</span><span><span class="t-mark-rev t-since-cxx20">(since C++20)</span></span></span>
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>The following functions are required to be thread-safe:
+</p>
+<ul><li> The library versions of <a href="../new/operator_new.html" title="cpp/memory/new/operator new"><tt>operator new</tt></a> and <a href="../new/operator_delete.html" title="cpp/memory/new/operator delete"><tt>operator delete</tt></a>
+</li><li> User replacement versions of global <a href="../new/operator_new.html" title="cpp/memory/new/operator new"><tt>operator new</tt></a> and <a href="../new/operator_delete.html" title="cpp/memory/new/operator delete"><tt>operator delete</tt></a>
+</li><li> <span class="t-lc"><a href="calloc.html" title="cpp/memory/c/calloc">std::calloc</a></span>, <span class="t-lc"><a href="malloc.html" title="cpp/memory/c/malloc">std::malloc</a></span>, <span class="t-lc"><strong class="selflink">std::realloc</strong></span><span class="t-rev-inl t-since-cxx17"><span>, <span class="t-lc"><a href="aligned_alloc.html" title="cpp/memory/c/aligned alloc">std::aligned_alloc</a></span></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span>, <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free</a></span>
+</li></ul>
+<p>Calls to these functions that allocate or deallocate a particular unit of storage occur in a single total order, and each such deallocation call <a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">happens-before</a> the next allocation (if any) in this order.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> ptr
+</td>
+<td> -
+</td>
+<td> pointer to the memory area to be reallocated
+</td></tr>
+<tr class="t-par">
+<td> new_size
+</td>
+<td> -
+</td>
+<td> new size of the array
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>On success, returns a pointer to the beginning of newly allocated memory. To avoid a memory leak, the returned pointer must be deallocated with <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free</a></span> or <code>std::realloc</code>. The original pointer <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> is invalidated and any access to it is <a href="../../language/ub.html" title="cpp/language/ub">undefined behavior</a> (even if reallocation was in-place).
+</p><p>On failure, returns a null pointer. The original pointer <span class="t-c"><span class="mw-geshi cpp source-cpp">ptr</span></span> remains valid and may need to be deallocated with <span class="t-lc"><a href="free.html" title="cpp/memory/c/free">std::free</a></span>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Because reallocation may involve bytewise copying (regardless of whether it expands or contracts the area), it is necessary (but not sufficient) for those objects to be of <a href="../../named_req/TriviallyCopyable.html" title="cpp/named req/TriviallyCopyable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">TriviallyCopyable</span></a> type.
+</p><p>Some non-standard libraries define a type trait "BitwiseMovable" or "Relocatable", which describes a type that does not have:
+</p>
+<ul><li> external references (e.g. nodes of a list or a tree that holds reference to another element), and
+</li><li> internal references (e.g. member pointer which might hold the address of another member).
+</li></ul>
+<p>Objects of such type can be accessed after their storage is reallocated even if their copy constructors are not trivial.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cassert&gt;</span>
+<span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;new&gt;</span>
+
+<span class="kw1">class</span> MallocDynamicBuffer
+<span class="br0">{</span>
+    <span class="kw4">char</span><span class="sy2">*</span> p<span class="sy4">;</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">explicit</span> MallocDynamicBuffer<span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> initial <span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span> <span class="sy4">:</span> p<span class="br0">(</span>nullptr<span class="br0">)</span>
+    <span class="br0">{</span>
+        resize<span class="br0">(</span>initial<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    ~MallocDynamicBuffer<span class="br0">(</span><span class="br0">)</span> <span class="br0">{</span> <a href="free.html"><span class="kw766">std::<span class="me2">free</span></span></a><span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span> <span class="br0">}</span>
+
+    <span class="kw4">void</span> resize<span class="br0">(</span><a href="../../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> newSize<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span>newSize <span class="sy1">==</span> <span class="nu0">0</span><span class="br0">)</span> <span class="co1">// this check is not strictly needed,</span>
+        <span class="br0">{</span>
+            <a href="free.html"><span class="kw766">std::<span class="me2">free</span></span></a><span class="br0">(</span>p<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// but zero-size realloc is deprecated in C</span>
+            p <span class="sy1">=</span> nullptr<span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">else</span>
+        <span class="br0">{</span>
+            <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">void</span><span class="sy2">*</span> mem <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">realloc</span><span class="br0">(</span>p, newSize<span class="br0">)</span><span class="br0">)</span>
+                p <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">char</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>mem<span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw1">else</span>
+                <span class="kw1">throw</span> <a href="../new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">char</span><span class="sy3">&amp;</span> operator<span class="br0">[</span><span class="br0">]</span><span class="br0">(</span>size_t n<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> p<span class="br0">[</span>n<span class="br0">]</span><span class="sy4">;</span> <span class="br0">}</span>
+    <span class="kw4">char</span> operator<span class="br0">[</span><span class="br0">]</span><span class="br0">(</span>size_t n<span class="br0">)</span> <span class="kw4">const</span> <span class="br0">{</span> <span class="kw1">return</span> p<span class="br0">[</span>n<span class="br0">]</span><span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    MallocDynamicBuffer buf1<span class="br0">(</span><span class="nu0">1024</span><span class="br0">)</span><span class="sy4">;</span>
+    buf1<span class="br0">[</span><span class="nu0">5</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">'f'</span><span class="sy4">;</span>
+    buf1.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// shrink</span>
+    <a href="../../error/assert.html"><span class="kw777">assert</span></a><span class="br0">(</span>buf1<span class="br0">[</span><span class="nu0">5</span><span class="br0">]</span> <span class="sy1">==</span> <span class="st0">'f'</span><span class="br0">)</span><span class="sy4">;</span>
+    buf1.<span class="me1">resize</span><span class="br0">(</span><span class="nu0">1024</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// grow</span>
+    <a href="../../error/assert.html"><span class="kw777">assert</span></a><span class="br0">(</span>buf1<span class="br0">[</span><span class="nu0">5</span><span class="br0">]</span> <span class="sy1">==</span> <span class="st0">'f'</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/memory/realloc.html" title="c/memory/realloc">C documentation</a></span> for <span class="t-dsc-see-tt"><span>realloc</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2396.htm#dr_400</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/c/realloc&amp;oldid=179182</code></footer>
+</main>
+</body>
+</html>

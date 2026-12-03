@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::_Exit</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>_Exit</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/cstdlib.html" title="cpp/header/cstdlib">&lt;cstdlib&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>noreturn<span class="br0">]</span><span class="br0">]</span> <span class="kw4">void</span> _Exit<span class="br0">(</span> <span class="kw4">int</span> exit_code <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Causes normal program termination to occur without completely cleaning the resources.
+</p><p>Destructors of variables with automatic, thread local and static storage durations are not called. Functions passed to <span class="t-lc"><a href="at_quick_exit.html" title="cpp/utility/program/at quick exit">std::at_quick_exit()</a></span> or <span class="t-lc"><a href="atexit.html" title="cpp/utility/program/atexit">std::atexit()</a></span> are not called. Whether open resources such as files are closed is implementation defined.
+</p><p>If <code>exit_code</code> is <span class="t-lc">0</span> or <span class="t-lc"><a href="EXIT_status.html" title="cpp/utility/program/EXIT status">EXIT_SUCCESS</a></span>, an implementation-defined status indicating successful termination is returned to the host environment. If <code>exit_code</code> is <span class="t-lc"><a href="EXIT_status.html" title="cpp/utility/program/EXIT status">EXIT_FAILURE</a></span>, an implementation-defined status, indicating <i>unsuccessful</i> termination, is returned. In other cases implementation-defined status value is returned.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx23"><td>
+<p>A freestanding implementation is required to provide <code>std::_Exit</code>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx23">(since C++23)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> exit_code
+</td>
+<td> -
+</td>
+<td> exit status of the program
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Although <code>_Exit</code> is required to be freestanding since C++23, it is not required to be available in a freestanding C implementation.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw1">class</span> Static
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    ~Static<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Static dtor<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw1">class</span> Local
+<span class="br0">{</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    ~Local<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Local dtor<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+Static static_variable<span class="sy4">;</span> <span class="co1">// dtor of this object will *not* be called</span>
+
+<span class="kw4">void</span> atexit_handler<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"atexit handler<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    Local local_variable<span class="sy4">;</span> <span class="co1">// dtor of this object will *not* be called</span>
+
+    <span class="co1">// handler will *not* be called</span>
+    <span class="kw4">const</span> <span class="kw4">int</span> result <span class="sy1">=</span> <a href="atexit.html"><span class="kw973">std::<span class="me2">atexit</span></span></a><span class="br0">(</span>atexit_handler<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span>result <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../../io/cerr.html"><span class="kw1776">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"atexit registration failed<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="kw1">return</span> <a href="EXIT_status.html"><span class="kw976">EXIT_FAILURE</span></a><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"test"</span> <span class="sy1">&lt;&lt;</span> <a href="../../io/manip/endl.html"><span class="kw1807">std::<span class="me2">endl</span></span></a><span class="sy4">;</span> <span class="co1">// flush from std::endl</span>
+        <span class="co1">// needs to be here, otherwise nothing will be printed</span>
+    std<span class="sy4">::</span>_Exit<span class="br0">(</span><a href="EXIT_status.html"><span class="kw976">EXIT_FAILURE</span></a><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">test</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="abort.html" title="cpp/utility/program/abort"> <span class="t-lines"><span>abort</span></span></a></div></div>
+</td>
+<td>  causes abnormal program termination (without cleaning up) <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="exit.html" title="cpp/utility/program/exit"> <span class="t-lines"><span>exit</span></span></a></div></div>
+</td>
+<td>  causes normal program termination with cleaning up <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/program/_Exit.html" title="c/program/ Exit">C documentation</a></span> for <span class="t-dsc-see-tt"><span>_Exit</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/program/_Exit&amp;oldid=178765</code></footer>
+</main>
+</body>
+</html>

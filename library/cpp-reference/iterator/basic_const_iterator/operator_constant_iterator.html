@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_const_iterator&lt;Iter&gt;::operator constant-iterator</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_const_iterator&lt;Iter&gt;::</span>operator <i>constant-iterator</i></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/*not-a-const-iterator*/</span> CI <span class="sy1">&gt;</span><br>
+<p>  requires <span class="coMULTI">/*constant-iterator*/</span><span class="sy1">&lt;</span>CI<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <br>
+      <a href="../../concepts/convertible_to.html"><span class="kw2953">std::<span class="me2">convertible_to</span></span></a><span class="sy1">&lt;</span>Iter <span class="kw4">const</span><span class="sy3">&amp;</span>, CI<span class="sy1">&gt;</span><br>
+</p>
+<span class="kw4">constexpr</span> operator CI<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="sy3">&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="coMULTI">/*not-a-const-iterator*/</span> CI <span class="sy1">&gt;</span><br>
+<p>  requires <span class="coMULTI">/*constant-iterator*/</span><span class="sy1">&lt;</span>CI<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span> <br>
+      <a href="../../concepts/convertible_to.html"><span class="kw2953">std::<span class="me2">convertible_to</span></span></a><span class="sy1">&lt;</span>Iter, CI<span class="sy1">&gt;</span><br>
+</p>
+<span class="kw4">constexpr</span> operator CI<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns the converted constant iterator to which an underlying iterator <a href="../basic_const_iterator.html#Member_objects" title="cpp/iterator/basic const iterator"><tt><i>current</i></tt></a> can be explicitly or implicitly convertible.
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp">CI</span></span> satisfies the exposition-only concept <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*not-a-const-iterator*/</span></span></span> if and only if it's not a specialization of <code>basic_const_iterator</code>.
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-c"><code><i>current</i></code></span></div>
+<div class="t-li1"><span class="t-li">2)</span> <span class="t-c"><span class="mw-geshi cpp source-cpp">std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span></span><code><i>current</i></code><span class="mw-geshi cpp source-cpp"><span class="br0">)</span></span></span></div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;ranges&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">void</span> foo<span class="br0">(</span><a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">const_iterator</span><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">auto</span> v <span class="sy1">=</span> <a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        <span class="co1">// ranges::cbegin below returns vector&lt;int&gt;::const_iterator</span>
+        <span class="kw4">auto</span> i1 <span class="sy1">=</span> std<span class="sy4">::</span><a href="../../ranges/cbegin.html"><span class="kw2901">ranges::<span class="me2">cbegin</span></span></a><span class="br0">(</span>v<span class="br0">)</span><span class="sy4">;</span>
+        foo<span class="br0">(</span>i1<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// okay</span>
+    <span class="br0">}</span>
+
+    <span class="kw4">auto</span> t <span class="sy1">=</span> v <span class="sy3">|</span> std<span class="sy4">::</span><a href="../../ranges/take_while_view.html"><span class="kw2944">views::<span class="me2">take_while</span></span></a><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">int</span> <span class="kw4">const</span> x<span class="br0">)</span> <span class="br0">{</span> <span class="kw1">return</span> x <span class="sy1">&lt;</span> <span class="nu0">100</span><span class="sy4">;</span> <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">{</span>
+        <span class="co1">// ranges::cbegin below returns basic_const_iterator&lt;vector&lt;int&gt;::iterator&gt;</span>
+        <span class="kw4">auto</span> i2 <span class="sy1">=</span> std<span class="sy4">::</span><a href="../../ranges/cbegin.html"><span class="kw2901">ranges::<span class="me2">cbegin</span></span></a><span class="br0">(</span>t<span class="br0">)</span><span class="sy4">;</span>
+        foo<span class="br0">(</span>i2<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// error until P2836R1</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">P2836R1</a>
+</td>
+<td>C++23
+</td>
+<td><code>basic_const_iterator</code> doesn't follow its underlying type's convertibility
+</td>
+<td>conversion operator provided
+</td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P2836R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/basic_const_iterator/operator_constant_iterator&amp;oldid=175483</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>text/template/parse</title>
+<link rel="stylesheet" href="../../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../index.html">Go reference</a><a href="../../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>text/template/parse</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#IsEmptyTree">IsEmptyTree</a></li><li><a href="#Parse">Parse</a></li><li><a href="#ActionNode">ActionNode</a></li><li><a href="#ActionNode.Copy">ActionNode.Copy</a></li><li><a href="#ActionNode.String">ActionNode.String</a></li><li><a href="#BoolNode">BoolNode</a></li><li><a href="#BoolNode.Copy">BoolNode.Copy</a></li><li><a href="#BoolNode.String">BoolNode.String</a></li><li><a href="#BranchNode">BranchNode</a></li><li><a href="#BranchNode.Copy">BranchNode.Copy</a></li><li><a href="#BranchNode.String">BranchNode.String</a></li><li><a href="#BreakNode">BreakNode</a></li><li><a href="#BreakNode.Copy">BreakNode.Copy</a></li><li><a href="#BreakNode.String">BreakNode.String</a></li><li><a href="#ChainNode">ChainNode</a></li><li><a href="#ChainNode.Add">ChainNode.Add</a></li><li><a href="#ChainNode.Copy">ChainNode.Copy</a></li><li><a href="#ChainNode.String">ChainNode.String</a></li><li><a href="#CommandNode">CommandNode</a></li><li><a href="#CommandNode.Copy">CommandNode.Copy</a></li><li><a href="#CommandNode.String">CommandNode.String</a></li><li><a href="#CommentNode">CommentNode</a></li><li><a href="#CommentNode.Copy">CommentNode.Copy</a></li><li><a href="#CommentNode.String">CommentNode.String</a></li><li><a href="#ContinueNode">ContinueNode</a></li><li><a href="#ContinueNode.Copy">ContinueNode.Copy</a></li><li><a href="#ContinueNode.String">ContinueNode.String</a></li><li><a href="#DotNode">DotNode</a></li><li><a href="#DotNode.Copy">DotNode.Copy</a></li><li><a href="#DotNode.String">DotNode.String</a></li><li><a href="#DotNode.Type">DotNode.Type</a></li><li><a href="#FieldNode">FieldNode</a></li><li><a href="#FieldNode.Copy">FieldNode.Copy</a></li><li><a href="#FieldNode.String">FieldNode.String</a></li><li><a href="#IdentifierNode">IdentifierNode</a></li><li><a href="#NewIdentifier">NewIdentifier</a></li><li><a href="#IdentifierNode.Copy">IdentifierNode.Copy</a></li><li><a href="#IdentifierNode.SetPos">IdentifierNode.SetPos</a></li><li><a href="#IdentifierNode.SetTree">IdentifierNode.SetTree</a></li><li><a href="#IdentifierNode.String">IdentifierNode.String</a></li><li><a href="#IfNode">IfNode</a></li><li><a href="#IfNode.Copy">IfNode.Copy</a></li><li><a href="#ListNode">ListNode</a></li><li><a href="#ListNode.Copy">ListNode.Copy</a></li><li><a href="#ListNode.CopyList">ListNode.CopyList</a></li><li><a href="#ListNode.String">ListNode.String</a></li><li><a href="#Mode">Mode</a></li><li><a href="#NilNode">NilNode</a></li><li><a href="#NilNode.Copy">NilNode.Copy</a></li><li><a href="#NilNode.String">NilNode.String</a></li><li><a href="#NilNode.Type">NilNode.Type</a></li><li><a href="#Node">Node</a></li><li><a href="#NodeType">NodeType</a></li><li><a href="#NodeType.Type">NodeType.Type</a></li><li><a href="#NumberNode">NumberNode</a></li><li><a href="#NumberNode.Copy">NumberNode.Copy</a></li><li><a href="#NumberNode.String">NumberNode.String</a></li><li><a href="#PipeNode">PipeNode</a></li><li><a href="#PipeNode.Copy">PipeNode.Copy</a></li><li><a href="#PipeNode.CopyPipe">PipeNode.CopyPipe</a></li><li><a href="#PipeNode.String">PipeNode.String</a></li><li><a href="#Pos">Pos</a></li><li><a href="#Pos.Position">Pos.Position</a></li><li><a href="#RangeNode">RangeNode</a></li><li><a href="#RangeNode.Copy">RangeNode.Copy</a></li><li><a href="#StringNode">StringNode</a></li><li><a href="#StringNode.Copy">StringNode.Copy</a></li><li><a href="#StringNode.String">StringNode.String</a></li><li><a href="#TemplateNode">TemplateNode</a></li><li><a href="#TemplateNode.Copy">TemplateNode.Copy</a></li><li><a href="#TemplateNode.String">TemplateNode.String</a></li><li><a href="#TextNode">TextNode</a></li><li><a href="#TextNode.Copy">TextNode.Copy</a></li><li><a href="#TextNode.String">TextNode.String</a></li><li><a href="#Tree">Tree</a></li><li><a href="#New">New</a></li><li><a href="#Tree.Copy">Tree.Copy</a></li><li><a href="#Tree.ErrorContext">Tree.ErrorContext</a></li><li><a href="#Tree.Parse">Tree.Parse</a></li><li><a href="#VariableNode">VariableNode</a></li><li><a href="#VariableNode.Copy">VariableNode.Copy</a></li><li><a href="#VariableNode.String">VariableNode.String</a></li><li><a href="#WithNode">WithNode</a></li><li><a href="#WithNode.Copy">WithNode.Copy</a></li></ul></details><pre>package parse // import &quot;text/template/parse&quot;
+
+Package parse builds parse trees for templates as defined by text/template and
+html/template. Clients should use those packages to construct templates rather
+than this one, which provides shared internal data structures not intended for
+general use.
+
+FUNCTIONS
+
+<span id="IsEmptyTree">func IsEmptyTree(n Node) bool</span>
+    IsEmptyTree reports whether this tree (node) is empty of everything but
+    space or comments.
+
+<span id="Parse">func Parse(name, text, leftDelim, rightDelim string, funcs ...map[string]any) (map[string]*Tree, error)</span>
+    Parse returns a map from template name to Tree, created by parsing the
+    templates described in the argument string. The top-level template will be
+    given the specified name. If an error is encountered, parsing stops and an
+    empty map is returned with the error.
+
+
+TYPES
+
+<span id="ActionNode">type ActionNode struct {</span>
+	NodeType
+	Pos
+
+	Line int       // The line number in the input. Deprecated: Kept for compatibility.
+	Pipe *PipeNode // The pipeline in the action.
+	// Has unexported fields.
+}
+    ActionNode holds an action (something bounded by delimiters). Control
+    actions have their own nodes; ActionNode represents simple ones such as
+    field evaluations and parenthesized pipelines.
+
+<span id="ActionNode.Copy">func (a *ActionNode) Copy() Node</span>
+
+<span id="ActionNode.String">func (a *ActionNode) String() string</span>
+
+<span id="BoolNode">type BoolNode struct {</span>
+	NodeType
+	Pos
+
+	True bool // The value of the boolean constant.
+	// Has unexported fields.
+}
+    BoolNode holds a boolean constant.
+
+<span id="BoolNode.Copy">func (b *BoolNode) Copy() Node</span>
+
+<span id="BoolNode.String">func (b *BoolNode) String() string</span>
+
+<span id="BranchNode">type BranchNode struct {</span>
+	NodeType
+	Pos
+
+	Line     int       // The line number in the input. Deprecated: Kept for compatibility.
+	Pipe     *PipeNode // The pipeline to be evaluated.
+	List     *ListNode // What to execute if the value is non-empty.
+	ElseList *ListNode // What to execute if the value is empty (nil if absent).
+	// Has unexported fields.
+}
+    BranchNode is the common representation of if, range, and with.
+
+<span id="BranchNode.Copy">func (b *BranchNode) Copy() Node</span>
+
+<span id="BranchNode.String">func (b *BranchNode) String() string</span>
+
+<span id="BreakNode">type BreakNode struct {</span>
+	NodeType
+	Pos
+	Line int
+	// Has unexported fields.
+}
+    BreakNode represents a {{break}} action.
+
+<span id="BreakNode.Copy">func (b *BreakNode) Copy() Node</span>
+
+<span id="BreakNode.String">func (b *BreakNode) String() string</span>
+
+<span id="ChainNode">type ChainNode struct {</span>
+	NodeType
+	Pos
+
+	Node  Node
+	Field []string // The identifiers in lexical order.
+	// Has unexported fields.
+}
+    ChainNode holds a term followed by a chain of field accesses (identifier
+    starting with &#x27;.&#x27;). The names may be chained (&#x27;.x.y&#x27;). The periods are
+    dropped from each ident.
+
+<span id="ChainNode.Add">func (c *ChainNode) Add(field string)</span>
+    Add adds the named field (which should start with a period) to the end of
+    the chain.
+
+<span id="ChainNode.Copy">func (c *ChainNode) Copy() Node</span>
+
+<span id="ChainNode.String">func (c *ChainNode) String() string</span>
+
+<span id="CommandNode">type CommandNode struct {</span>
+	NodeType
+	Pos
+
+	Args []Node // Arguments in lexical order: Identifier, field, or constant.
+	// Has unexported fields.
+}
+    CommandNode holds a command (a pipeline inside an evaluating action).
+
+<span id="CommandNode.Copy">func (c *CommandNode) Copy() Node</span>
+
+<span id="CommandNode.String">func (c *CommandNode) String() string</span>
+
+<span id="CommentNode">type CommentNode struct {</span>
+	NodeType
+	Pos
+
+	Text string // Comment text.
+	// Has unexported fields.
+}
+    CommentNode holds a comment.
+
+<span id="CommentNode.Copy">func (c *CommentNode) Copy() Node</span>
+
+<span id="CommentNode.String">func (c *CommentNode) String() string</span>
+
+<span id="ContinueNode">type ContinueNode struct {</span>
+	NodeType
+	Pos
+	Line int
+	// Has unexported fields.
+}
+    ContinueNode represents a {{continue}} action.
+
+<span id="ContinueNode.Copy">func (c *ContinueNode) Copy() Node</span>
+
+<span id="ContinueNode.String">func (c *ContinueNode) String() string</span>
+
+<span id="DotNode">type DotNode struct {</span>
+	NodeType
+	Pos
+	// Has unexported fields.
+}
+    DotNode holds the special identifier &#x27;.&#x27;.
+
+<span id="DotNode.Copy">func (d *DotNode) Copy() Node</span>
+
+<span id="DotNode.String">func (d *DotNode) String() string</span>
+
+<span id="DotNode.Type">func (d *DotNode) Type() NodeType</span>
+
+<span id="FieldNode">type FieldNode struct {</span>
+	NodeType
+	Pos
+
+	Ident []string // The identifiers in lexical order.
+	// Has unexported fields.
+}
+    FieldNode holds a field (identifier starting with &#x27;.&#x27;). The names may be
+    chained (&#x27;.x.y&#x27;). The period is dropped from each ident.
+
+<span id="FieldNode.Copy">func (f *FieldNode) Copy() Node</span>
+
+<span id="FieldNode.String">func (f *FieldNode) String() string</span>
+
+<span id="IdentifierNode">type IdentifierNode struct {</span>
+	NodeType
+	Pos
+
+	Ident string // The identifier&#x27;s name.
+	// Has unexported fields.
+}
+    IdentifierNode holds an identifier.
+
+<span id="NewIdentifier">func NewIdentifier(ident string) *IdentifierNode</span>
+    NewIdentifier returns a new IdentifierNode with the given identifier name.
+
+<span id="IdentifierNode.Copy">func (i *IdentifierNode) Copy() Node</span>
+
+<span id="IdentifierNode.SetPos">func (i *IdentifierNode) SetPos(pos Pos) *IdentifierNode</span>
+    SetPos sets the position. NewIdentifier is a public method so we can&#x27;t
+    modify its signature. Chained for convenience. TODO: fix one day?
+
+<span id="IdentifierNode.SetTree">func (i *IdentifierNode) SetTree(t *Tree) *IdentifierNode</span>
+    SetTree sets the parent tree for the node. NewIdentifier is a public method
+    so we can&#x27;t modify its signature. Chained for convenience. TODO: fix one
+    day?
+
+<span id="IdentifierNode.String">func (i *IdentifierNode) String() string</span>
+
+<span id="IfNode">type IfNode struct {</span>
+	BranchNode
+}
+    IfNode represents an {{if}} action and its commands.
+
+<span id="IfNode.Copy">func (i *IfNode) Copy() Node</span>
+
+<span id="ListNode">type ListNode struct {</span>
+	NodeType
+	Pos
+
+	Nodes []Node // The element nodes in lexical order.
+	// Has unexported fields.
+}
+    ListNode holds a sequence of nodes.
+
+<span id="ListNode.Copy">func (l *ListNode) Copy() Node</span>
+
+<span id="ListNode.CopyList">func (l *ListNode) CopyList() *ListNode</span>
+
+<span id="ListNode.String">func (l *ListNode) String() string</span>
+
+<span id="Mode">type Mode uint</span>
+    A Mode value is a set of flags (or 0). Modes control parser behavior.
+
+const (
+	ParseComments Mode = 1 &lt;&lt; iota // parse comments and add them to AST
+	SkipFuncCheck                  // do not check that functions are defined
+)
+<span id="NilNode">type NilNode struct {</span>
+	NodeType
+	Pos
+	// Has unexported fields.
+}
+    NilNode holds the special identifier &#x27;nil&#x27; representing an untyped nil
+    constant.
+
+<span id="NilNode.Copy">func (n *NilNode) Copy() Node</span>
+
+<span id="NilNode.String">func (n *NilNode) String() string</span>
+
+<span id="NilNode.Type">func (n *NilNode) Type() NodeType</span>
+
+<span id="Node">type Node interface {</span>
+	Type() NodeType
+	String() string
+	// Copy does a deep copy of the Node and all its components.
+	// To avoid type assertions, some XxxNodes also have specialized
+	// CopyXxx methods that return *XxxNode.
+	Copy() Node
+	Position() Pos // byte position of start of node in full original input string
+
+	// Has unexported methods.
+}
+    A Node is an element in the parse tree. The interface is trivial.
+    The interface contains an unexported method so that only types local to this
+    package can satisfy it.
+
+<span id="NodeType">type NodeType int</span>
+    NodeType identifies the type of a parse tree node.
+
+const (
+	NodeText    NodeType = iota // Plain text.
+	NodeAction                  // A non-control action such as a field evaluation.
+	NodeBool                    // A boolean constant.
+	NodeChain                   // A sequence of field accesses.
+	NodeCommand                 // An element of a pipeline.
+	NodeDot                     // The cursor, dot.
+
+	NodeField      // A field or method name.
+	NodeIdentifier // An identifier; always a function name.
+	NodeIf         // An if action.
+	NodeList       // A list of Nodes.
+	NodeNil        // An untyped nil constant.
+	NodeNumber     // A numerical constant.
+	NodePipe       // A pipeline of commands.
+	NodeRange      // A range action.
+	NodeString     // A string constant.
+	NodeTemplate   // A template invocation action.
+	NodeVariable   // A $ variable.
+	NodeWith       // A with action.
+	NodeComment    // A comment.
+	NodeBreak      // A break action.
+	NodeContinue   // A continue action.
+)
+<span id="NodeType.Type">func (t NodeType) Type() NodeType</span>
+    Type returns itself and provides an easy default implementation for
+    embedding in a Node. Embedded in all non-trivial Nodes.
+
+<span id="NumberNode">type NumberNode struct {</span>
+	NodeType
+	Pos
+
+	IsInt      bool       // Number has an integral value.
+	IsUint     bool       // Number has an unsigned integral value.
+	IsFloat    bool       // Number has a floating-point value.
+	IsComplex  bool       // Number is complex.
+	Int64      int64      // The signed integer value.
+	Uint64     uint64     // The unsigned integer value.
+	Float64    float64    // The floating-point value.
+	Complex128 complex128 // The complex value.
+	Text       string     // The original textual representation from the input.
+	// Has unexported fields.
+}
+    NumberNode holds a number: signed or unsigned integer, float, or complex.
+    The value is parsed and stored under all the types that can represent the
+    value. This simulates in a small amount of code the behavior of Go&#x27;s ideal
+    constants.
+
+<span id="NumberNode.Copy">func (n *NumberNode) Copy() Node</span>
+
+<span id="NumberNode.String">func (n *NumberNode) String() string</span>
+
+<span id="PipeNode">type PipeNode struct {</span>
+	NodeType
+	Pos
+
+	Line     int             // The line number in the input. Deprecated: Kept for compatibility.
+	IsAssign bool            // The variables are being assigned, not declared.
+	Decl     []*VariableNode // Variables in lexical order.
+	Cmds     []*CommandNode  // The commands in lexical order.
+	// Has unexported fields.
+}
+    PipeNode holds a pipeline with optional declaration
+
+<span id="PipeNode.Copy">func (p *PipeNode) Copy() Node</span>
+
+<span id="PipeNode.CopyPipe">func (p *PipeNode) CopyPipe() *PipeNode</span>
+
+<span id="PipeNode.String">func (p *PipeNode) String() string</span>
+
+<span id="Pos">type Pos int</span>
+    Pos represents a byte position in the original input text from which this
+    template was parsed.
+
+<span id="Pos.Position">func (p Pos) Position() Pos</span>
+
+<span id="RangeNode">type RangeNode struct {</span>
+	BranchNode
+}
+    RangeNode represents a {{range}} action and its commands.
+
+<span id="RangeNode.Copy">func (r *RangeNode) Copy() Node</span>
+
+<span id="StringNode">type StringNode struct {</span>
+	NodeType
+	Pos
+
+	Quoted string // The original text of the string, with quotes.
+	Text   string // The string, after quote processing.
+	// Has unexported fields.
+}
+    StringNode holds a string constant. The value has been &quot;unquoted&quot;.
+
+<span id="StringNode.Copy">func (s *StringNode) Copy() Node</span>
+
+<span id="StringNode.String">func (s *StringNode) String() string</span>
+
+<span id="TemplateNode">type TemplateNode struct {</span>
+	NodeType
+	Pos
+
+	Line int       // The line number in the input. Deprecated: Kept for compatibility.
+	Name string    // The name of the template (unquoted).
+	Pipe *PipeNode // The command to evaluate as dot for the template.
+	// Has unexported fields.
+}
+    TemplateNode represents a {{template}} action.
+
+<span id="TemplateNode.Copy">func (t *TemplateNode) Copy() Node</span>
+
+<span id="TemplateNode.String">func (t *TemplateNode) String() string</span>
+
+<span id="TextNode">type TextNode struct {</span>
+	NodeType
+	Pos
+
+	Text []byte // The text; may span newlines.
+	// Has unexported fields.
+}
+    TextNode holds plain text.
+
+<span id="TextNode.Copy">func (t *TextNode) Copy() Node</span>
+
+<span id="TextNode.String">func (t *TextNode) String() string</span>
+
+<span id="Tree">type Tree struct {</span>
+	Name      string    // name of the template represented by the tree.
+	ParseName string    // name of the top-level template during parsing, for error messages.
+	Root      *ListNode // top-level root of the tree.
+	Mode      Mode      // parsing mode.
+
+	// Has unexported fields.
+}
+    Tree is the representation of a single parsed template.
+
+<span id="New">func New(name string, funcs ...map[string]any) *Tree</span>
+    New allocates a new parse tree with the given name.
+
+<span id="Tree.Copy">func (t *Tree) Copy() *Tree</span>
+    Copy returns a copy of the Tree. Any parsing state is discarded.
+
+<span id="Tree.ErrorContext">func (t *Tree) ErrorContext(n Node) (location, context string)</span>
+    ErrorContext returns a textual representation of the location of the node
+    in the input text. The receiver is only used when the node does not have a
+    pointer to the tree inside, which can occur in old code.
+
+<span id="Tree.Parse">func (t *Tree) Parse(text, leftDelim, rightDelim string, treeSet map[string]*Tree, funcs ...map[string]any) (tree *Tree, err error)</span>
+    Parse parses the template definition string to construct a representation
+    of the template for execution. If either action delimiter string is empty,
+    the default (&quot;{{&quot; or &quot;}}&quot;) is used. Embedded template definitions are added
+    to the treeSet map.
+
+<span id="VariableNode">type VariableNode struct {</span>
+	NodeType
+	Pos
+
+	Ident []string // Variable name and fields in lexical order.
+	// Has unexported fields.
+}
+    VariableNode holds a list of variable names, possibly with chained field
+    accesses. The dollar sign is part of the (first) name.
+
+<span id="VariableNode.Copy">func (v *VariableNode) Copy() Node</span>
+
+<span id="VariableNode.String">func (v *VariableNode) String() string</span>
+
+<span id="WithNode">type WithNode struct {</span>
+	BranchNode
+}
+    WithNode represents a {{with}} action and its commands.
+
+<span id="WithNode.Copy">func (w *WithNode) Copy() Node</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

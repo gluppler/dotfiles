@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::iterator_traits&lt;std::counted_iterator&gt;</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>iterator_traits<small>&lt;std::counted_iterator&gt;</small></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <a href="../input_iterator.html"><span class="kw2882">std::<span class="me2">input_iterator</span></span></a> I <span class="sy1">&gt;</span><br>
+<p>    requires <span class="coMULTI">/* see below */</span><br>
+<span class="kw1">struct</span> iterator_traits<span class="sy1">&lt;</span><a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span> <span class="sy4">:</span> <a href="../iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span> <span class="br0">{</span><br>
+    <span class="kw1">using</span> pointer <span class="sy1">=</span> <a href="../../types/conditional.html"><span class="kw639">std::<span class="me2">conditional_t</span></span></a><span class="sy1">&lt;</span><a href="../contiguous_iterator.html"><span class="kw2887">std::<span class="me2">contiguous_iterator</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span>,<br>
+                                       <a href="../../types/add_pointer.html"><span class="kw620">std::<span class="me2">add_pointer_t</span></span></a><span class="sy1">&lt;</span><a href="../iter_t.html"><span class="kw2891">std::<span class="me2">iter_reference_t</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;&gt;</span>,<br>
+                                       <span class="kw4">void</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+</p>
+<span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Inherits the properties from customized (generated from either a standard partial specialization or a program-defined specialization) <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span>, with the member type <code>pointer</code> adjusted, where <code>I</code> models <a href="../input_iterator.html" title="cpp/iterator/input iterator"><code>input_iterator</code></a>.
+</p><p>Notably, the <code>iterator_concept</code> (if present) and <code>iterator_category</code> are inherited from <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span>.
+</p><p>The condition in the requires-clause is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if and only if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> is not generated from the primary template.
+</p>
+<h3><span class="mw-headline" id="Note">Note</span></h3>
+<p>Before <a rel="nofollow" class="external text" href="#source-1">P2259R1</a>, this specialization is used even if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> is generated from the primary template. As a result, when testing <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> against an iterator concept (e.g. <a href="../forward_iterator.html" title="cpp/iterator/forward iterator"><code>forward_iterator</code></a>), the determination of <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*ITER_CONCEPT*/</span></span></span> does not take <code>I::iterator_concept</code> into account, and thus <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span></span></span> sometimes erroneously behaves as if it cannot model that concept. This incorrect behavior is implemented in libstdc++ prior to 10.4, and in MSVC STL prior to VS 2022 17.0 Preview 3.
+</p><p>The standard library provides partial specializations of <span class="t-lc"><a href="../iterator_traits.html" title="cpp/iterator/iterator traits">std::iterator_traits</a></span> for pointer types, <span class="t-lc"><a href="../counted_iterator.html" title="cpp/iterator/counted iterator">std::counted_iterator</a></span>, and <span class="t-lc"><a href="../common_iterator.html" title="cpp/iterator/common iterator">std::common_iterator</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;list&gt;</span>
+<span class="co2">#include &lt;type_traits&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../container/vector.html"><span class="kw1277">std::<span class="me2">vector</span></span></a> v<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../../container/list.html"><span class="kw1283">std::<span class="me2">list</span></span></a> l<span class="br0">{</span><span class="nu0">1</span>, <span class="nu0">2</span>, <span class="nu0">3</span>, <span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a> iv<span class="br0">{</span>v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../counted_iterator.html"><span class="kw3139">std::<span class="me2">counted_iterator</span></span></a> il<span class="br0">{</span>l.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span>, <span class="nu0">3</span><span class="br0">}</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy2">*</span>, <a href="../iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>iv<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">pointer</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span><span class="kw4">void</span>, <a href="../iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>il<span class="br0">)</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">pointer</span><span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">P2259R1</a>
+</td>
+<td>C++20
+</td>
+<td>there's no requires-clause<br><code>pointer</code> is unconditionally defined as <code>void</code>
+</td>
+<td>constraint added
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../iterator_traits.html" title="cpp/iterator/iterator traits"> <span class="t-lines"><span>iterator_traits</span></span></a></div></div>
+</td>
+<td>  provides uniform interface to the properties of an iterator <br> <span class="t-mark">(class template)</span>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://wg21.link/P2259R1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/counted_iterator/iterator_traits&amp;oldid=159834</code></footer>
+</main>
+</body>
+</html>

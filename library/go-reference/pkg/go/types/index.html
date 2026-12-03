@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>go/types</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>go/types</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Typ">Typ</a></li><li><a href="#AssertableTo">AssertableTo</a></li><li><a href="#AssignableTo">AssignableTo</a></li><li><a href="#CheckExpr">CheckExpr</a></li><li><a href="#Comparable">Comparable</a></li><li><a href="#ConvertibleTo">ConvertibleTo</a></li><li><a href="#DefPredeclaredTestFuncs">DefPredeclaredTestFuncs</a></li><li><a href="#ExprString">ExprString</a></li><li><a href="#Id">Id</a></li><li><a href="#Identical">Identical</a></li><li><a href="#IdenticalIgnoreTags">IdenticalIgnoreTags</a></li><li><a href="#Implements">Implements</a></li><li><a href="#IsInterface">IsInterface</a></li><li><a href="#ObjectString">ObjectString</a></li><li><a href="#Satisfies">Satisfies</a></li><li><a href="#SelectionString">SelectionString</a></li><li><a href="#TypeString">TypeString</a></li><li><a href="#WriteExpr">WriteExpr</a></li><li><a href="#WriteSignature">WriteSignature</a></li><li><a href="#WriteType">WriteType</a></li><li><a href="#Alias">Alias</a></li><li><a href="#NewAlias">NewAlias</a></li><li><a href="#Alias.Obj">Alias.Obj</a></li><li><a href="#Alias.Origin">Alias.Origin</a></li><li><a href="#Alias.Rhs">Alias.Rhs</a></li><li><a href="#Alias.SetTypeParams">Alias.SetTypeParams</a></li><li><a href="#Alias.String">Alias.String</a></li><li><a href="#Alias.TypeArgs">Alias.TypeArgs</a></li><li><a href="#Alias.TypeParams">Alias.TypeParams</a></li><li><a href="#Alias.Underlying">Alias.Underlying</a></li><li><a href="#ArgumentError">ArgumentError</a></li><li><a href="#ArgumentError.Error">ArgumentError.Error</a></li><li><a href="#ArgumentError.Unwrap">ArgumentError.Unwrap</a></li><li><a href="#Array">Array</a></li><li><a href="#NewArray">NewArray</a></li><li><a href="#Array.Elem">Array.Elem</a></li><li><a href="#Array.Len">Array.Len</a></li><li><a href="#Array.String">Array.String</a></li><li><a href="#Array.Underlying">Array.Underlying</a></li><li><a href="#Basic">Basic</a></li><li><a href="#Basic.Info">Basic.Info</a></li><li><a href="#Basic.Kind">Basic.Kind</a></li><li><a href="#Basic.Name">Basic.Name</a></li><li><a href="#Basic.String">Basic.String</a></li><li><a href="#Basic.Underlying">Basic.Underlying</a></li><li><a href="#BasicInfo">BasicInfo</a></li><li><a href="#BasicKind">BasicKind</a></li><li><a href="#Builtin">Builtin</a></li><li><a href="#Builtin.Exported">Builtin.Exported</a></li><li><a href="#Builtin.Id">Builtin.Id</a></li><li><a href="#Builtin.Name">Builtin.Name</a></li><li><a href="#Builtin.Parent">Builtin.Parent</a></li><li><a href="#Builtin.Pkg">Builtin.Pkg</a></li><li><a href="#Builtin.Pos">Builtin.Pos</a></li><li><a href="#Builtin.String">Builtin.String</a></li><li><a href="#Builtin.Type">Builtin.Type</a></li><li><a href="#Chan">Chan</a></li><li><a href="#NewChan">NewChan</a></li><li><a href="#Chan.Dir">Chan.Dir</a></li><li><a href="#Chan.Elem">Chan.Elem</a></li><li><a href="#Chan.String">Chan.String</a></li><li><a href="#Chan.Underlying">Chan.Underlying</a></li><li><a href="#ChanDir">ChanDir</a></li><li><a href="#Checker">Checker</a></li><li><a href="#NewChecker">NewChecker</a></li><li><a href="#Checker.Files">Checker.Files</a></li><li><a href="#Config">Config</a></li><li><a href="#Config.Check">Config.Check</a></li><li><a href="#Const">Const</a></li><li><a href="#NewConst">NewConst</a></li><li><a href="#Const.Exported">Const.Exported</a></li><li><a href="#Const.Id">Const.Id</a></li><li><a href="#Const.Name">Const.Name</a></li><li><a href="#Const.Parent">Const.Parent</a></li><li><a href="#Const.Pkg">Const.Pkg</a></li><li><a href="#Const.Pos">Const.Pos</a></li><li><a href="#Const.String">Const.String</a></li><li><a href="#Const.Type">Const.Type</a></li><li><a href="#Const.Val">Const.Val</a></li><li><a href="#Context">Context</a></li><li><a href="#NewContext">NewContext</a></li><li><a href="#Error">Error</a></li><li><a href="#Error.Error">Error.Error</a></li><li><a href="#Func">Func</a></li><li><a href="#MissingMethod">MissingMethod</a></li><li><a href="#NewFunc">NewFunc</a></li><li><a href="#Func.Exported">Func.Exported</a></li><li><a href="#Func.FullName">Func.FullName</a></li><li><a href="#Func.Id">Func.Id</a></li><li><a href="#Func.Name">Func.Name</a></li><li><a href="#Func.Origin">Func.Origin</a></li><li><a href="#Func.Parent">Func.Parent</a></li><li><a href="#Func.Pkg">Func.Pkg</a></li><li><a href="#Func.Pos">Func.Pos</a></li><li><a href="#Func.Scope">Func.Scope</a></li><li><a href="#Func.Signature">Func.Signature</a></li><li><a href="#Func.String">Func.String</a></li><li><a href="#Func.Type">Func.Type</a></li><li><a href="#Hasher">Hasher</a></li><li><a href="#HasherIgnoreTags">HasherIgnoreTags</a></li><li><a href="#ImportMode">ImportMode</a></li><li><a href="#Importer">Importer</a></li><li><a href="#ImporterFrom">ImporterFrom</a></li><li><a href="#Info">Info</a></li><li><a href="#Info.ObjectOf">Info.ObjectOf</a></li><li><a href="#Info.PkgNameOf">Info.PkgNameOf</a></li><li><a href="#Info.TypeOf">Info.TypeOf</a></li><li><a href="#Initializer">Initializer</a></li><li><a href="#Initializer.String">Initializer.String</a></li><li><a href="#Instance">Instance</a></li><li><a href="#Instance.String">Instance.String</a></li><li><a href="#Interface">Interface</a></li><li><a href="#NewInterface">NewInterface</a></li><li><a href="#NewInterfaceType">NewInterfaceType</a></li><li><a href="#Interface.Complete">Interface.Complete</a></li><li><a href="#Interface.Embedded">Interface.Embedded</a></li><li><a href="#Interface.EmbeddedType">Interface.EmbeddedType</a></li><li><a href="#Interface.EmbeddedTypes">Interface.EmbeddedTypes</a></li><li><a href="#Interface.Empty">Interface.Empty</a></li><li><a href="#Interface.ExplicitMethod">Interface.ExplicitMethod</a></li><li><a href="#Interface.ExplicitMethods">Interface.ExplicitMethods</a></li><li><a href="#Interface.IsComparable">Interface.IsComparable</a></li><li><a href="#Interface.IsImplicit">Interface.IsImplicit</a></li><li><a href="#Interface.IsMethodSet">Interface.IsMethodSet</a></li><li><a href="#Interface.MarkImplicit">Interface.MarkImplicit</a></li><li><a href="#Interface.Method">Interface.Method</a></li><li><a href="#Interface.Methods">Interface.Methods</a></li><li><a href="#Interface.NumEmbeddeds">Interface.NumEmbeddeds</a></li><li><a href="#Interface.NumExplicitMethods">Interface.NumExplicitMethods</a></li><li><a href="#Interface.NumMethods">Interface.NumMethods</a></li><li><a href="#Interface.String">Interface.String</a></li><li><a href="#Interface.Underlying">Interface.Underlying</a></li><li><a href="#Label">Label</a></li><li><a href="#NewLabel">NewLabel</a></li><li><a href="#Label.Exported">Label.Exported</a></li><li><a href="#Label.Id">Label.Id</a></li><li><a href="#Label.Name">Label.Name</a></li><li><a href="#Label.Parent">Label.Parent</a></li><li><a href="#Label.Pkg">Label.Pkg</a></li><li><a href="#Label.Pos">Label.Pos</a></li><li><a href="#Label.String">Label.String</a></li><li><a href="#Label.Type">Label.Type</a></li><li><a href="#Map">Map</a></li><li><a href="#NewMap">NewMap</a></li><li><a href="#Map.Elem">Map.Elem</a></li><li><a href="#Map.Key">Map.Key</a></li><li><a href="#Map.String">Map.String</a></li><li><a href="#Map.Underlying">Map.Underlying</a></li><li><a href="#MethodSet">MethodSet</a></li><li><a href="#NewMethodSet">NewMethodSet</a></li><li><a href="#MethodSet.At">MethodSet.At</a></li><li><a href="#MethodSet.Len">MethodSet.Len</a></li><li><a href="#MethodSet.Lookup">MethodSet.Lookup</a></li><li><a href="#MethodSet.Methods">MethodSet.Methods</a></li><li><a href="#MethodSet.String">MethodSet.String</a></li><li><a href="#Named">Named</a></li><li><a href="#NewNamed">NewNamed</a></li><li><a href="#Named.AddMethod">Named.AddMethod</a></li><li><a href="#Named.Method">Named.Method</a></li><li><a href="#Named.Methods">Named.Methods</a></li><li><a href="#Named.NumMethods">Named.NumMethods</a></li><li><a href="#Named.Obj">Named.Obj</a></li><li><a href="#Named.Origin">Named.Origin</a></li><li><a href="#Named.SetTypeParams">Named.SetTypeParams</a></li><li><a href="#Named.SetUnderlying">Named.SetUnderlying</a></li><li><a href="#Named.String">Named.String</a></li><li><a href="#Named.TypeArgs">Named.TypeArgs</a></li><li><a href="#Named.TypeParams">Named.TypeParams</a></li><li><a href="#Named.Underlying">Named.Underlying</a></li><li><a href="#Nil">Nil</a></li><li><a href="#Nil.Exported">Nil.Exported</a></li><li><a href="#Nil.Id">Nil.Id</a></li><li><a href="#Nil.Name">Nil.Name</a></li><li><a href="#Nil.Parent">Nil.Parent</a></li><li><a href="#Nil.Pkg">Nil.Pkg</a></li><li><a href="#Nil.Pos">Nil.Pos</a></li><li><a href="#Nil.String">Nil.String</a></li><li><a href="#Nil.Type">Nil.Type</a></li><li><a href="#Object">Object</a></li><li><a href="#LookupFieldOrMethod">LookupFieldOrMethod</a></li><li><a href="#Package">Package</a></li><li><a href="#Unsafe">Unsafe</a></li><li><a href="#NewPackage">NewPackage</a></li><li><a href="#Package.Complete">Package.Complete</a></li><li><a href="#Package.GoVersion">Package.GoVersion</a></li><li><a href="#Package.Imports">Package.Imports</a></li><li><a href="#Package.MarkComplete">Package.MarkComplete</a></li><li><a href="#Package.Name">Package.Name</a></li><li><a href="#Package.Path">Package.Path</a></li><li><a href="#Package.Scope">Package.Scope</a></li><li><a href="#Package.SetImports">Package.SetImports</a></li><li><a href="#Package.SetName">Package.SetName</a></li><li><a href="#Package.String">Package.String</a></li><li><a href="#PkgName">PkgName</a></li><li><a href="#NewPkgName">NewPkgName</a></li><li><a href="#PkgName.Exported">PkgName.Exported</a></li><li><a href="#PkgName.Id">PkgName.Id</a></li><li><a href="#PkgName.Imported">PkgName.Imported</a></li><li><a href="#PkgName.Name">PkgName.Name</a></li><li><a href="#PkgName.Parent">PkgName.Parent</a></li><li><a href="#PkgName.Pkg">PkgName.Pkg</a></li><li><a href="#PkgName.Pos">PkgName.Pos</a></li><li><a href="#PkgName.String">PkgName.String</a></li><li><a href="#PkgName.Type">PkgName.Type</a></li><li><a href="#Pointer">Pointer</a></li><li><a href="#NewPointer">NewPointer</a></li><li><a href="#Pointer.Elem">Pointer.Elem</a></li><li><a href="#Pointer.String">Pointer.String</a></li><li><a href="#Pointer.Underlying">Pointer.Underlying</a></li><li><a href="#Qualifier">Qualifier</a></li><li><a href="#RelativeTo">RelativeTo</a></li><li><a href="#Scope">Scope</a></li><li><a href="#Universe">Universe</a></li><li><a href="#NewScope">NewScope</a></li><li><a href="#Scope.Child">Scope.Child</a></li><li><a href="#Scope.Children">Scope.Children</a></li><li><a href="#Scope.Contains">Scope.Contains</a></li><li><a href="#Scope.End">Scope.End</a></li><li><a href="#Scope.Innermost">Scope.Innermost</a></li><li><a href="#Scope.Insert">Scope.Insert</a></li><li><a href="#Scope.Len">Scope.Len</a></li><li><a href="#Scope.Lookup">Scope.Lookup</a></li><li><a href="#Scope.LookupParent">Scope.LookupParent</a></li><li><a href="#Scope.Names">Scope.Names</a></li><li><a href="#Scope.NumChildren">Scope.NumChildren</a></li><li><a href="#Scope.Parent">Scope.Parent</a></li><li><a href="#Scope.Pos">Scope.Pos</a></li><li><a href="#Scope.String">Scope.String</a></li><li><a href="#Scope.WriteTo">Scope.WriteTo</a></li><li><a href="#Selection">Selection</a></li><li><a href="#LookupSelection">LookupSelection</a></li><li><a href="#Selection.Index">Selection.Index</a></li><li><a href="#Selection.Indirect">Selection.Indirect</a></li><li><a href="#Selection.Kind">Selection.Kind</a></li><li><a href="#Selection.Obj">Selection.Obj</a></li><li><a href="#Selection.Recv">Selection.Recv</a></li><li><a href="#Selection.String">Selection.String</a></li><li><a href="#Selection.Type">Selection.Type</a></li><li><a href="#SelectionKind">SelectionKind</a></li><li><a href="#Signature">Signature</a></li><li><a href="#NewSignature">NewSignature</a></li><li><a href="#NewSignatureType">NewSignatureType</a></li><li><a href="#Signature.Params">Signature.Params</a></li><li><a href="#Signature.Recv">Signature.Recv</a></li><li><a href="#Signature.RecvTypeParams">Signature.RecvTypeParams</a></li><li><a href="#Signature.Results">Signature.Results</a></li><li><a href="#Signature.String">Signature.String</a></li><li><a href="#Signature.TypeParams">Signature.TypeParams</a></li><li><a href="#Signature.Underlying">Signature.Underlying</a></li><li><a href="#Signature.Variadic">Signature.Variadic</a></li><li><a href="#Sizes">Sizes</a></li><li><a href="#SizesFor">SizesFor</a></li><li><a href="#Slice">Slice</a></li><li><a href="#NewSlice">NewSlice</a></li><li><a href="#Slice.Elem">Slice.Elem</a></li><li><a href="#Slice.String">Slice.String</a></li><li><a href="#Slice.Underlying">Slice.Underlying</a></li><li><a href="#StdSizes">StdSizes</a></li><li><a href="#StdSizes.Alignof">StdSizes.Alignof</a></li><li><a href="#StdSizes.Offsetsof">StdSizes.Offsetsof</a></li><li><a href="#StdSizes.Sizeof">StdSizes.Sizeof</a></li><li><a href="#Struct">Struct</a></li><li><a href="#NewStruct">NewStruct</a></li><li><a href="#Struct.Field">Struct.Field</a></li><li><a href="#Struct.Fields">Struct.Fields</a></li><li><a href="#Struct.NumFields">Struct.NumFields</a></li><li><a href="#Struct.String">Struct.String</a></li><li><a href="#Struct.Tag">Struct.Tag</a></li><li><a href="#Struct.Underlying">Struct.Underlying</a></li><li><a href="#Term">Term</a></li><li><a href="#NewTerm">NewTerm</a></li><li><a href="#Term.String">Term.String</a></li><li><a href="#Term.Tilde">Term.Tilde</a></li><li><a href="#Term.Type">Term.Type</a></li><li><a href="#Tuple">Tuple</a></li><li><a href="#NewTuple">NewTuple</a></li><li><a href="#Tuple.At">Tuple.At</a></li><li><a href="#Tuple.Len">Tuple.Len</a></li><li><a href="#Tuple.String">Tuple.String</a></li><li><a href="#Tuple.Underlying">Tuple.Underlying</a></li><li><a href="#Tuple.Variables">Tuple.Variables</a></li><li><a href="#Type">Type</a></li><li><a href="#Default">Default</a></li><li><a href="#Instantiate">Instantiate</a></li><li><a href="#Unalias">Unalias</a></li><li><a href="#TypeAndValue">TypeAndValue</a></li><li><a href="#Eval">Eval</a></li><li><a href="#TypeAndValue.Addressable">TypeAndValue.Addressable</a></li><li><a href="#TypeAndValue.Assignable">TypeAndValue.Assignable</a></li><li><a href="#TypeAndValue.HasOk">TypeAndValue.HasOk</a></li><li><a href="#TypeAndValue.IsBuiltin">TypeAndValue.IsBuiltin</a></li><li><a href="#TypeAndValue.IsNil">TypeAndValue.IsNil</a></li><li><a href="#TypeAndValue.IsType">TypeAndValue.IsType</a></li><li><a href="#TypeAndValue.IsValue">TypeAndValue.IsValue</a></li><li><a href="#TypeAndValue.IsVoid">TypeAndValue.IsVoid</a></li><li><a href="#TypeList">TypeList</a></li><li><a href="#TypeList.At">TypeList.At</a></li><li><a href="#TypeList.Len">TypeList.Len</a></li><li><a href="#TypeList.String">TypeList.String</a></li><li><a href="#TypeList.Types">TypeList.Types</a></li><li><a href="#TypeName">TypeName</a></li><li><a href="#NewTypeName">NewTypeName</a></li><li><a href="#TypeName.Exported">TypeName.Exported</a></li><li><a href="#TypeName.Id">TypeName.Id</a></li><li><a href="#TypeName.IsAlias">TypeName.IsAlias</a></li><li><a href="#TypeName.Name">TypeName.Name</a></li><li><a href="#TypeName.Parent">TypeName.Parent</a></li><li><a href="#TypeName.Pkg">TypeName.Pkg</a></li><li><a href="#TypeName.Pos">TypeName.Pos</a></li><li><a href="#TypeName.String">TypeName.String</a></li><li><a href="#TypeName.Type">TypeName.Type</a></li><li><a href="#TypeParam">TypeParam</a></li><li><a href="#NewTypeParam">NewTypeParam</a></li><li><a href="#TypeParam.Constraint">TypeParam.Constraint</a></li><li><a href="#TypeParam.Index">TypeParam.Index</a></li><li><a href="#TypeParam.Obj">TypeParam.Obj</a></li><li><a href="#TypeParam.SetConstraint">TypeParam.SetConstraint</a></li><li><a href="#TypeParam.String">TypeParam.String</a></li><li><a href="#TypeParam.Underlying">TypeParam.Underlying</a></li><li><a href="#TypeParamList">TypeParamList</a></li><li><a href="#TypeParamList.At">TypeParamList.At</a></li><li><a href="#TypeParamList.Len">TypeParamList.Len</a></li><li><a href="#TypeParamList.String">TypeParamList.String</a></li><li><a href="#TypeParamList.TypeParams">TypeParamList.TypeParams</a></li><li><a href="#Union">Union</a></li><li><a href="#NewUnion">NewUnion</a></li><li><a href="#Union.Len">Union.Len</a></li><li><a href="#Union.String">Union.String</a></li><li><a href="#Union.Term">Union.Term</a></li><li><a href="#Union.Terms">Union.Terms</a></li><li><a href="#Union.Underlying">Union.Underlying</a></li><li><a href="#Var">Var</a></li><li><a href="#NewField">NewField</a></li><li><a href="#NewParam">NewParam</a></li><li><a href="#NewVar">NewVar</a></li><li><a href="#Var.Anonymous">Var.Anonymous</a></li><li><a href="#Var.Embedded">Var.Embedded</a></li><li><a href="#Var.Exported">Var.Exported</a></li><li><a href="#Var.Id">Var.Id</a></li><li><a href="#Var.IsField">Var.IsField</a></li><li><a href="#Var.Kind">Var.Kind</a></li><li><a href="#Var.Name">Var.Name</a></li><li><a href="#Var.Origin">Var.Origin</a></li><li><a href="#Var.Parent">Var.Parent</a></li><li><a href="#Var.Pkg">Var.Pkg</a></li><li><a href="#Var.Pos">Var.Pos</a></li><li><a href="#Var.SetKind">Var.SetKind</a></li><li><a href="#Var.String">Var.String</a></li><li><a href="#Var.Type">Var.Type</a></li><li><a href="#VarKind">VarKind</a></li><li><a href="#VarKind.String">VarKind.String</a></li></ul></details><pre>package types // import &quot;go/types&quot;
+
+Package types declares the data types and implements the algorithms for
+type-checking of Go packages. Use Config.Check to invoke the type checker for a
+package. Alternatively, create a new type checker with NewChecker and invoke it
+incrementally by calling Checker.Files.
+
+Type-checking consists of several interdependent phases:
+
+Name resolution maps each identifier (ast.Ident) in the program to the symbol
+(Object) it denotes. Use the Defs and Uses fields of Info or the Info.ObjectOf
+method to find the symbol for an identifier, and use the Implicits field of Info
+to find the symbol for certain other kinds of syntax node.
+
+Constant folding computes the exact constant value (constant.Value) of every
+expression (ast.Expr) that is a compile-time constant. Use the Types field of
+Info to find the results of constant folding for an expression.
+
+Type deduction computes the type (Type) of every expression (ast.Expr) and
+checks for compliance with the language specification. Use the Types field of
+Info for the results of type deduction.
+
+Applications that need to type-check one or more complete packages of Go source
+code may find it more convenient not to invoke the type checker directly but
+instead to use the Load function in package golang.org/x/tools/go/packages.
+
+For a tutorial, see https://go.dev/s/types-tutorial.
+
+VARIABLES
+
+<span id="Typ">var Typ = []*Basic{</span>
+	Invalid: {Invalid, 0, &quot;invalid type&quot;},
+
+	Bool:          {Bool, IsBoolean, &quot;bool&quot;},
+	Int:           {Int, IsInteger, &quot;int&quot;},
+	Int8:          {Int8, IsInteger, &quot;int8&quot;},
+	Int16:         {Int16, IsInteger, &quot;int16&quot;},
+	Int32:         {Int32, IsInteger, &quot;int32&quot;},
+	Int64:         {Int64, IsInteger, &quot;int64&quot;},
+	Uint:          {Uint, IsInteger | IsUnsigned, &quot;uint&quot;},
+	Uint8:         {Uint8, IsInteger | IsUnsigned, &quot;uint8&quot;},
+	Uint16:        {Uint16, IsInteger | IsUnsigned, &quot;uint16&quot;},
+	Uint32:        {Uint32, IsInteger | IsUnsigned, &quot;uint32&quot;},
+	Uint64:        {Uint64, IsInteger | IsUnsigned, &quot;uint64&quot;},
+	Uintptr:       {Uintptr, IsInteger | IsUnsigned, &quot;uintptr&quot;},
+	Float32:       {Float32, IsFloat, &quot;float32&quot;},
+	Float64:       {Float64, IsFloat, &quot;float64&quot;},
+	Complex64:     {Complex64, IsComplex, &quot;complex64&quot;},
+	Complex128:    {Complex128, IsComplex, &quot;complex128&quot;},
+	String:        {String, IsString, &quot;string&quot;},
+	UnsafePointer: {UnsafePointer, 0, &quot;Pointer&quot;},
+
+	UntypedBool:    {UntypedBool, IsBoolean | IsUntyped, &quot;untyped bool&quot;},
+	UntypedInt:     {UntypedInt, IsInteger | IsUntyped, &quot;untyped int&quot;},
+	UntypedRune:    {UntypedRune, IsInteger | IsUntyped, &quot;untyped rune&quot;},
+	UntypedFloat:   {UntypedFloat, IsFloat | IsUntyped, &quot;untyped float&quot;},
+	UntypedComplex: {UntypedComplex, IsComplex | IsUntyped, &quot;untyped complex&quot;},
+	UntypedString:  {UntypedString, IsString | IsUntyped, &quot;untyped string&quot;},
+	UntypedNil:     {UntypedNil, IsUntyped, &quot;untyped nil&quot;},
+}
+    Typ contains the predeclared *Basic types indexed by their corresponding
+    BasicKind.
+
+    The *Basic type for Typ[Byte] will have the name &quot;uint8&quot;. Use
+    Universe.Lookup(&quot;byte&quot;).Type() to obtain the specific alias basic type named
+    &quot;byte&quot; (and analogous for &quot;rune&quot;).
+
+
+FUNCTIONS
+
+<span id="AssertableTo">func AssertableTo(V *Interface, T Type) bool</span>
+    AssertableTo reports whether a value of type V can be asserted to have type
+    T.
+
+    The behavior of AssertableTo is unspecified in three cases:
+      - if T is Typ[Invalid]
+      - if V is a generalized interface; i.e., an interface that may only be
+        used as a type constraint in Go code
+      - if T is an uninstantiated generic type
+
+<span id="AssignableTo">func AssignableTo(V, T Type) bool</span>
+    AssignableTo reports whether a value of type V is assignable to a variable
+    of type T.
+
+    The behavior of AssignableTo is unspecified if V or T is Typ[Invalid] or an
+    uninstantiated generic type.
+
+<span id="CheckExpr">func CheckExpr(fset *token.FileSet, pkg *Package, pos token.Pos, expr ast.Expr, info *Info) (err error)</span>
+    CheckExpr type checks the expression expr as if it had appeared at position
+    pos of package pkg. Type information about the expression is recorded in
+    info. The expression may be an identifier denoting an uninstantiated generic
+    function or type.
+
+    If pkg == nil, the Universe scope is used and the provided position pos
+    is ignored. If pkg != nil, and pos is invalid, the package scope is used.
+    Otherwise, pos must belong to the package.
+
+    An error is returned if pos is not within the package or if the node cannot
+    be type-checked.
+
+    Note: Eval and CheckExpr should not be used instead of running Check to
+    compute types and values, but in addition to Check, as these functions
+    ignore the context in which an expression is used (e.g., an assignment).
+    Thus, top-level untyped constants will return an untyped type rather than
+    the respective context-specific type.
+
+<span id="Comparable">func Comparable(T Type) bool</span>
+    Comparable reports whether values of type T are comparable.
+
+<span id="ConvertibleTo">func ConvertibleTo(V, T Type) bool</span>
+    ConvertibleTo reports whether a value of type V is convertible to a value of
+    type T.
+
+    The behavior of ConvertibleTo is unspecified if V or T is Typ[Invalid] or an
+    uninstantiated generic type.
+
+<span id="DefPredeclaredTestFuncs">func DefPredeclaredTestFuncs()</span>
+    DefPredeclaredTestFuncs defines the assert and trace built-ins. These
+    built-ins are intended for debugging and testing of this package only.
+
+<span id="ExprString">func ExprString(x ast.Expr) string</span>
+    ExprString returns the (possibly shortened) string representation for x.
+    Shortened representations are suitable for user interfaces but may not
+    necessarily follow Go syntax.
+
+<span id="Id">func Id(pkg *Package, name string) string</span>
+    Id returns name if it is exported, otherwise it returns the name qualified
+    with the package path.
+
+<span id="Identical">func Identical(x, y Type) bool</span>
+    Identical reports whether x and y are identical types. Receivers of
+    Signature types are ignored.
+
+    Predicates such as Identical, Implements, and Satisfies assume that both
+    operands belong to a consistent collection of symbols (Object values). For
+    example, two Named types can be identical only if their Named.Obj methods
+    return the same TypeName symbol. A collection of symbols is consistent if,
+    for each logical package whose path is P, the creation of those symbols
+    involved at most one call to NewPackage(P, ...). To ensure consistency,
+    use a single Importer for all loaded packages and their dependencies.
+    For more information, see https://github.com/golang/go/issues/57497.
+
+<span id="IdenticalIgnoreTags">func IdenticalIgnoreTags(x, y Type) bool</span>
+    IdenticalIgnoreTags reports whether x and y are identical types if tags are
+    ignored. Receivers of Signature types are ignored.
+
+<span id="Implements">func Implements(V Type, T *Interface) bool</span>
+    Implements reports whether type V implements interface T.
+
+    The behavior of Implements is unspecified if V is Typ[Invalid] or an
+    uninstantiated generic type.
+
+<span id="IsInterface">func IsInterface(t Type) bool</span>
+    IsInterface reports whether t is an interface type.
+
+<span id="ObjectString">func ObjectString(obj Object, qf Qualifier) string</span>
+    ObjectString returns the string form of obj. The Qualifier controls the
+    printing of package-level objects, and may be nil.
+
+<span id="Satisfies">func Satisfies(V Type, T *Interface) bool</span>
+    Satisfies reports whether type V satisfies the constraint T.
+
+    The behavior of Satisfies is unspecified if V is Typ[Invalid] or an
+    uninstantiated generic type.
+
+<span id="SelectionString">func SelectionString(s *Selection, qf Qualifier) string</span>
+    SelectionString returns the string form of s. The Qualifier controls the
+    printing of package-level objects, and may be nil.
+
+    Examples:
+
+        &quot;field (T) f int&quot;
+        &quot;method (T) f(X) Y&quot;
+        &quot;method expr (T) f(X) Y&quot;
+
+<span id="TypeString">func TypeString(typ Type, qf Qualifier) string</span>
+    TypeString returns the string representation of typ. The Qualifier controls
+    the printing of package-level objects, and may be nil.
+
+<span id="WriteExpr">func WriteExpr(buf *bytes.Buffer, x ast.Expr)</span>
+    WriteExpr writes the (possibly shortened) string representation for x to
+    buf. Shortened representations are suitable for user interfaces but may not
+    necessarily follow Go syntax.
+
+<span id="WriteSignature">func WriteSignature(buf *bytes.Buffer, sig *Signature, qf Qualifier)</span>
+    WriteSignature writes the representation of the signature sig to buf,
+    without a leading &quot;func&quot; keyword. The Qualifier controls the printing of
+    package-level objects, and may be nil.
+
+<span id="WriteType">func WriteType(buf *bytes.Buffer, typ Type, qf Qualifier)</span>
+    WriteType writes the string representation of typ to buf. The Qualifier
+    controls the printing of package-level objects, and may be nil.
+
+
+TYPES
+
+<span id="Alias">type Alias struct {</span>
+	// Has unexported fields.
+}
+    An Alias represents an alias type.
+
+    Alias types are created by alias declarations such as:
+
+        type A = int
+
+    The type on the right-hand side of the declaration can be accessed using
+    Alias.Rhs. This type may itself be an alias. Call Unalias to obtain the
+    first non-alias type in a chain of alias type declarations.
+
+    Like a defined (Named) type, an alias type has a name. Use the Alias.Obj
+    method to access its TypeName object.
+
+<span id="NewAlias">func NewAlias(obj *TypeName, rhs Type) *Alias</span>
+    NewAlias creates a new Alias type with the given type name and rhs. If rhs
+    is nil, the alias is incomplete.
+
+<span id="Alias.Obj">func (a *Alias) Obj() *TypeName</span>
+    Obj returns the type name for the declaration defining the alias type a.
+    For instantiated types, this is same as the type name of the origin type.
+
+<span id="Alias.Origin">func (a *Alias) Origin() *Alias</span>
+    Origin returns the generic Alias type of which a is an instance. If a is not
+    an instance of a generic alias, Origin returns a.
+
+<span id="Alias.Rhs">func (a *Alias) Rhs() Type</span>
+    Rhs returns the type R on the right-hand side of an alias declaration &quot;type
+    A = R&quot;, which may be another alias.
+
+<span id="Alias.SetTypeParams">func (a *Alias) SetTypeParams(tparams []*TypeParam)</span>
+    SetTypeParams sets the type parameters of the alias type a. The alias a must
+    not have type arguments.
+
+<span id="Alias.String">func (a *Alias) String() string</span>
+
+<span id="Alias.TypeArgs">func (a *Alias) TypeArgs() *TypeList</span>
+    TypeArgs returns the type arguments used to instantiate the Alias type.
+    If a is not an instance of a generic alias, the result is nil.
+
+<span id="Alias.TypeParams">func (a *Alias) TypeParams() *TypeParamList</span>
+    TypeParams returns the type parameters of the alias type a, or nil.
+    A generic Alias and its instances have the same type parameters.
+
+<span id="Alias.Underlying">func (a *Alias) Underlying() Type</span>
+    Underlying returns the underlying type of the alias type a, which is the
+    underlying type of the aliased type. Underlying types are never Named,
+    TypeParam, or Alias types.
+
+[underlying type]: https://go.dev/ref/spec#Underlying_types.
+
+<span id="ArgumentError">type ArgumentError struct {</span>
+	Index int
+	Err   error
+}
+    An ArgumentError holds an error associated with an argument index.
+
+<span id="ArgumentError.Error">func (e *ArgumentError) Error() string</span>
+
+<span id="ArgumentError.Unwrap">func (e *ArgumentError) Unwrap() error</span>
+
+<span id="Array">type Array struct {</span>
+	// Has unexported fields.
+}
+    An Array represents an array type.
+
+<span id="NewArray">func NewArray(elem Type, len int64) *Array</span>
+    NewArray returns a new array type for the given element type and length.
+    A negative length indicates an unknown length.
+
+<span id="Array.Elem">func (a *Array) Elem() Type</span>
+    Elem returns element type of array a.
+
+<span id="Array.Len">func (a *Array) Len() int64</span>
+    Len returns the length of array a. A negative result indicates an unknown
+    length.
+
+<span id="Array.String">func (a *Array) String() string</span>
+
+<span id="Array.Underlying">func (a *Array) Underlying() Type</span>
+
+<span id="Basic">type Basic struct {</span>
+	// Has unexported fields.
+}
+    A Basic represents a basic type.
+
+<span id="Basic.Info">func (b *Basic) Info() BasicInfo</span>
+    Info returns information about properties of basic type b.
+
+<span id="Basic.Kind">func (b *Basic) Kind() BasicKind</span>
+    Kind returns the kind of basic type b.
+
+<span id="Basic.Name">func (b *Basic) Name() string</span>
+    Name returns the name of basic type b.
+
+<span id="Basic.String">func (b *Basic) String() string</span>
+
+<span id="Basic.Underlying">func (b *Basic) Underlying() Type</span>
+
+<span id="BasicInfo">type BasicInfo int</span>
+    BasicInfo is a set of flags describing properties of a basic type.
+
+const (
+	IsBoolean BasicInfo = 1 &lt;&lt; iota
+	IsInteger
+	IsUnsigned
+	IsFloat
+	IsComplex
+	IsString
+	IsUntyped
+
+	IsOrdered   = IsInteger | IsFloat | IsString
+	IsNumeric   = IsInteger | IsFloat | IsComplex
+	IsConstType = IsBoolean | IsNumeric | IsString
+)
+    Properties of basic types.
+
+<span id="BasicKind">type BasicKind int</span>
+    BasicKind describes the kind of basic type.
+
+const (
+	Invalid BasicKind = iota // type is invalid
+
+	// predeclared types
+	Bool
+	Int
+	Int8
+	Int16
+	Int32
+	Int64
+	Uint
+	Uint8
+	Uint16
+	Uint32
+	Uint64
+	Uintptr
+	Float32
+	Float64
+	Complex64
+	Complex128
+	String
+	UnsafePointer
+
+	// types for untyped values
+	UntypedBool
+	UntypedInt
+	UntypedRune
+	UntypedFloat
+	UntypedComplex
+	UntypedString
+	UntypedNil
+
+	// aliases
+	Byte = Uint8
+	Rune = Int32
+)
+<span id="Builtin">type Builtin struct {</span>
+	// Has unexported fields.
+}
+    A Builtin represents a built-in function. Builtins don&#x27;t have a valid type.
+
+<span id="Builtin.Exported">func (obj *Builtin) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="Builtin.Id">func (obj *Builtin) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="Builtin.Name">func (obj *Builtin) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="Builtin.Parent">func (obj *Builtin) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="Builtin.Pkg">func (obj *Builtin) Pkg() *Package</span>
+    Pkg returns the package to which the object belongs. The result is nil for
+    labels and objects in the Universe scope.
+
+<span id="Builtin.Pos">func (obj *Builtin) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="Builtin.String">func (obj *Builtin) String() string</span>
+
+<span id="Builtin.Type">func (obj *Builtin) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="Chan">type Chan struct {</span>
+	// Has unexported fields.
+}
+    A Chan represents a channel type.
+
+<span id="NewChan">func NewChan(dir ChanDir, elem Type) *Chan</span>
+    NewChan returns a new channel type for the given direction and element type.
+
+<span id="Chan.Dir">func (c *Chan) Dir() ChanDir</span>
+    Dir returns the direction of channel c.
+
+<span id="Chan.Elem">func (c *Chan) Elem() Type</span>
+    Elem returns the element type of channel c.
+
+<span id="Chan.String">func (c *Chan) String() string</span>
+
+<span id="Chan.Underlying">func (c *Chan) Underlying() Type</span>
+
+<span id="ChanDir">type ChanDir int</span>
+    A ChanDir value indicates a channel direction.
+
+const (
+	SendRecv ChanDir = iota
+	SendOnly
+	RecvOnly
+)
+    The direction of a channel is indicated by one of these constants.
+
+<span id="Checker">type Checker struct {</span>
+	*Info
+
+	// Has unexported fields.
+}
+    A Checker maintains the state of the type checker. It must be created with
+    NewChecker.
+
+<span id="NewChecker">func NewChecker(conf *Config, fset *token.FileSet, pkg *Package, info *Info) *Checker</span>
+    NewChecker returns a new Checker instance for a given package. Package files
+    may be added incrementally via checker.Files.
+
+<span id="Checker.Files">func (check *Checker) Files(files []*ast.File) (err error)</span>
+    Files checks the provided files as part of the checker&#x27;s package.
+
+<span id="Config">type Config struct {</span>
+	// Context is the context used for resolving global identifiers. If nil, the
+	// type checker will initialize this field with a newly created context.
+	Context *Context
+
+	// GoVersion describes the accepted Go language version. The string must
+	// start with a prefix of the form &quot;go%d.%d&quot; (e.g. &quot;go1.20&quot;, &quot;go1.21rc1&quot;, or
+	// &quot;go1.21.0&quot;) or it must be empty; an empty string disables Go language
+	// version checks. If the format is invalid, invoking the type checker will
+	// result in an error.
+	GoVersion string
+
+	// If IgnoreFuncBodies is set, function bodies are not
+	// type-checked.
+	IgnoreFuncBodies bool
+
+	// If FakeImportC is set, `import &quot;C&quot;` (for packages requiring Cgo)
+	// declares an empty &quot;C&quot; package and errors are omitted for qualified
+	// identifiers referring to package C (which won&#x27;t find an object).
+	// This feature is intended for the standard library cmd/api tool.
+	//
+	// Caution: Effects may be unpredictable due to follow-on errors.
+	//          Do not use casually!
+	FakeImportC bool
+
+	// If Error != nil, it is called with each error found
+	// during type checking; err has dynamic type Error.
+	// Secondary errors (for instance, to enumerate all types
+	// involved in an invalid recursive type declaration) have
+	// error strings that start with a &#x27;\t&#x27; character.
+	// If Error == nil, type-checking stops with the first
+	// error found.
+	Error func(err error)
+
+	// An importer is used to import packages referred to from
+	// import declarations.
+	// If the installed importer implements ImporterFrom, the type
+	// checker calls ImportFrom instead of Import.
+	// The type checker reports an error if an importer is needed
+	// but none was installed.
+	Importer Importer
+
+	// If Sizes != nil, it provides the sizing functions for package unsafe.
+	// Otherwise SizesFor(&quot;gc&quot;, &quot;amd64&quot;) is used instead.
+	Sizes Sizes
+
+	// If DisableUnusedImportCheck is set, packages are not checked
+	// for unused imports.
+	DisableUnusedImportCheck bool
+
+	// Has unexported fields.
+}
+    A Config specifies the configuration for type checking. The zero value for
+    Config is a ready-to-use default configuration.
+
+<span id="Config.Check">func (conf *Config) Check(path string, fset *token.FileSet, files []*ast.File, info *Info) (*Package, error)</span>
+    Check type-checks a package and returns the resulting package object and the
+    first error if any. Additionally, if info != nil, Check populates each of
+    the non-nil maps in the Info struct.
+
+    The package is marked as complete if no errors occurred, otherwise it is
+    incomplete. See Config.Error for controlling behavior in the presence of
+    errors.
+
+    The package is specified by a list of *ast.Files and corresponding file set,
+    and the package path the package is identified with. The clean path must not
+    be empty or dot (&quot;.&quot;).
+
+<span id="Const">type Const struct {</span>
+	// Has unexported fields.
+}
+    A Const represents a declared constant.
+
+<span id="NewConst">func NewConst(pos token.Pos, pkg *Package, name string, typ Type, val constant.Value) *Const</span>
+    NewConst returns a new constant with value val. The remaining arguments set
+    the attributes found with all Objects.
+
+<span id="Const.Exported">func (obj *Const) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="Const.Id">func (obj *Const) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="Const.Name">func (obj *Const) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="Const.Parent">func (obj *Const) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="Const.Pkg">func (obj *Const) Pkg() *Package</span>
+    Pkg returns the package to which the object belongs. The result is nil for
+    labels and objects in the Universe scope.
+
+<span id="Const.Pos">func (obj *Const) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="Const.String">func (obj *Const) String() string</span>
+
+<span id="Const.Type">func (obj *Const) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="Const.Val">func (obj *Const) Val() constant.Value</span>
+    Val returns the constant&#x27;s value.
+
+<span id="Context">type Context struct {</span>
+	// Has unexported fields.
+}
+    A Context is an opaque type checking context. It may be used to share
+    identical type instances across type-checked packages or calls to
+    Instantiate. Contexts are safe for concurrent use.
+
+    The use of a shared context does not guarantee that identical instances are
+    deduplicated in all cases.
+
+<span id="NewContext">func NewContext() *Context</span>
+    NewContext creates a new Context.
+
+<span id="Error">type Error struct {</span>
+	Fset *token.FileSet // file set for interpretation of Pos
+	Pos  token.Pos      // error position
+	Msg  string         // error message
+	Soft bool           // if set, error is &quot;soft&quot;
+
+	// Has unexported fields.
+}
+    An Error describes a type-checking error; it implements the error interface.
+    A &quot;soft&quot; error is an error that still permits a valid interpretation of a
+    package (such as &quot;unused variable&quot;); &quot;hard&quot; errors may lead to unpredictable
+    behavior if ignored.
+
+<span id="Error.Error">func (err Error) Error() string</span>
+    Error returns an error string formatted as follows: filename:line:column:
+    message
+
+<span id="Func">type Func struct {</span>
+	// Has unexported fields.
+}
+    A Func represents a declared function, concrete method, or abstract
+    (interface) method. Its Type() is always a *Signature. An abstract method
+    may belong to many interfaces due to embedding.
+
+<span id="MissingMethod">func MissingMethod(V Type, T *Interface, static bool) (method *Func, wrongType bool)</span>
+    MissingMethod returns (nil, false) if V implements T, otherwise it returns a
+    missing method required by T and whether it is missing or just has the wrong
+    type: either a pointer receiver or wrong signature.
+
+    For non-interface types V, or if static is set, V implements T if all
+    methods of T are present in V. Otherwise (V is an interface and static is
+    not set), MissingMethod only checks that methods of T which are also present
+    in V have matching types (e.g., for a type assertion x.(T) where x is of
+    interface type V).
+
+<span id="NewFunc">func NewFunc(pos token.Pos, pkg *Package, name string, sig *Signature) *Func</span>
+    NewFunc returns a new function with the given signature, representing the
+    function&#x27;s type.
+
+<span id="Func.Exported">func (obj *Func) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="Func.FullName">func (obj *Func) FullName() string</span>
+    FullName returns the package- or receiver-type-qualified name of function or
+    method obj.
+
+<span id="Func.Id">func (obj *Func) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="Func.Name">func (obj *Func) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="Func.Origin">func (obj *Func) Origin() *Func</span>
+    Origin returns the canonical Func for its receiver, i.e. the Func object
+    recorded in Info.Defs.
+
+    For synthetic functions created during instantiation (such as methods on an
+    instantiated Named type or interface methods that depend on type arguments),
+    this will be the corresponding Func on the generic (uninstantiated) type.
+    For all other Funcs Origin returns the receiver.
+
+<span id="Func.Parent">func (obj *Func) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="Func.Pkg">func (obj *Func) Pkg() *Package</span>
+    Pkg returns the package to which the function belongs.
+
+    The result is nil for methods of types in the Universe scope, like method
+    Error of the error built-in interface type.
+
+<span id="Func.Pos">func (obj *Func) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="Func.Scope">func (obj *Func) Scope() *Scope</span>
+    Scope returns the scope of the function&#x27;s body block. The result is nil
+    for imported or instantiated functions and methods (but there is also no
+    mechanism to get to an instantiated function).
+
+<span id="Func.Signature">func (obj *Func) Signature() *Signature</span>
+    Signature returns the signature (type) of the function or method.
+
+<span id="Func.String">func (obj *Func) String() string</span>
+
+<span id="Func.Type">func (obj *Func) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="Hasher">type Hasher struct{}</span>
+    Hasher defines a hash function and equivalence relation for [Types] that is
+    consistent with Identical. Hashers are stateless.
+
+func (Hasher) Equal(x, y Type) bool
+
+func (Hasher) Hash(h *maphash.Hash, t Type)
+
+<span id="HasherIgnoreTags">type HasherIgnoreTags struct{}</span>
+    HasherIgnoreTags is a variant of Hasher that is consistent with
+    IdenticalIgnoreTags.
+
+func (HasherIgnoreTags) Equal(x, y Type) bool
+
+func (HasherIgnoreTags) Hash(h *maphash.Hash, t Type)
+
+<span id="ImportMode">type ImportMode int</span>
+    ImportMode is reserved for future use.
+
+<span id="Importer">type Importer interface {</span>
+	// Import returns the imported package for the given import path.
+	// The semantics is like for ImporterFrom.ImportFrom except that
+	// dir and mode are ignored (since they are not present).
+	Import(path string) (*Package, error)
+}
+    An Importer resolves import paths to Packages.
+
+    CAUTION: This interface does not support the import of locally vendored
+    packages. See https://golang.org/s/go15vendor. If possible, external
+    implementations should implement ImporterFrom.
+
+<span id="ImporterFrom">type ImporterFrom interface {</span>
+	// Importer is present for backward-compatibility. Calling
+	// Import(path) is the same as calling ImportFrom(path, &quot;&quot;, 0);
+	// i.e., locally vendored packages may not be found.
+	// The types package does not call Import if an ImporterFrom
+	// is present.
+	Importer
+
+	// ImportFrom returns the imported package for the given import
+	// path when imported by a package file located in dir.
+	// If the import failed, besides returning an error, ImportFrom
+	// is encouraged to cache and return a package anyway, if one
+	// was created. This will reduce package inconsistencies and
+	// follow-on type checker errors due to the missing package.
+	// The mode value must be 0; it is reserved for future use.
+	// Two calls to ImportFrom with the same path and dir must
+	// return the same package.
+	ImportFrom(path, dir string, mode ImportMode) (*Package, error)
+}
+    An ImporterFrom resolves import paths to packages; it supports vendoring per
+    https://golang.org/s/go15vendor. Use go/importer to obtain an ImporterFrom
+    implementation.
+
+<span id="Info">type Info struct {</span>
+	// Types maps expressions to their types, and for constant
+	// expressions, also their values. Invalid expressions are
+	// omitted.
+	//
+	// For (possibly parenthesized) identifiers denoting built-in
+	// functions, the recorded signatures are call-site specific:
+	// if the call result is not a constant, the recorded type is
+	// an argument-specific signature. Otherwise, the recorded type
+	// is invalid.
+	//
+	// The Types map does not record the type of every identifier,
+	// only those that appear where an arbitrary expression is
+	// permitted. For instance:
+	// - an identifier f in a selector expression x.f is found
+	//   only in the Selections map;
+	// - an identifier z in a variable declaration &#x27;var z int&#x27;
+	//   is found only in the Defs map;
+	// - an identifier p denoting a package in a qualified
+	//   identifier p.X is found only in the Uses map.
+	//
+	// Similarly, no type is recorded for the (synthetic) FuncType
+	// node in a FuncDecl.Type field, since there is no corresponding
+	// syntactic function type expression in the source in this case
+	// Instead, the function type is found in the Defs map entry for
+	// the corresponding function declaration.
+	Types map[ast.Expr]TypeAndValue
+
+	// Instances maps identifiers denoting generic types or functions to their
+	// type arguments and instantiated type.
+	//
+	// For example, Instances will map the identifier for &#x27;T&#x27; in the type
+	// instantiation T[int, string] to the type arguments [int, string] and
+	// resulting instantiated *Named type. Given a generic function
+	// func F[A any](A), Instances will map the identifier for &#x27;F&#x27; in the call
+	// expression F(int(1)) to the inferred type arguments [int], and resulting
+	// instantiated *Signature.
+	//
+	// Invariant: Instantiating Uses[id].Type() with Instances[id].TypeArgs
+	// results in an equivalent of Instances[id].Type.
+	Instances map[*ast.Ident]Instance
+
+	// Defs maps identifiers to the objects they define (including
+	// package names, dots &quot;.&quot; of dot-imports, and blank &quot;_&quot; identifiers).
+	// For identifiers that do not denote objects (e.g., the package name
+	// in package clauses, or symbolic variables t in t := x.(type) of
+	// type switch headers), the corresponding objects are nil.
+	//
+	// For an embedded field, Defs returns the field *Var it defines.
+	//
+	// In ill-typed code, such as a duplicate declaration of the
+	// same name, Defs may lack an entry for a declaring identifier.
+	//
+	// Invariant: Defs[id] == nil || Defs[id].Pos() == id.Pos()
+	Defs map[*ast.Ident]Object
+
+	// Uses maps identifiers to the objects they denote.
+	//
+	// For an embedded field, Uses returns the *TypeName it denotes.
+	//
+	// Invariant: Uses[id].Pos() != id.Pos()
+	Uses map[*ast.Ident]Object
+
+	// Implicits maps nodes to their implicitly declared objects, if any.
+	// The following node and object types may appear:
+	//
+	//     node               declared object
+	//
+	//     *ast.ImportSpec    *PkgName for imports without renames
+	//     *ast.CaseClause    type-specific *Var for each type switch case clause (incl. default)
+	//     *ast.Field         anonymous parameter *Var (incl. unnamed results)
+	//
+	Implicits map[ast.Node]Object
+
+	// Selections maps selector expressions (excluding qualified identifiers)
+	// to their corresponding selections.
+	Selections map[*ast.SelectorExpr]*Selection
+
+	// Scopes maps ast.Nodes to the scopes they define. Package scopes are not
+	// associated with a specific node but with all files belonging to a package.
+	// Thus, the package scope can be found in the type-checked Package object.
+	// Scopes nest, with the Universe scope being the outermost scope, enclosing
+	// the package scope, which contains (one or more) files scopes, which enclose
+	// function scopes which in turn enclose statement and function literal scopes.
+	// Note that even though package-level functions are declared in the package
+	// scope, the function scopes are embedded in the file scope of the file
+	// containing the function declaration.
+	//
+	// The Scope of a function contains the declarations of any
+	// type parameters, parameters, and named results, plus any
+	// local declarations in the body block.
+	// It is coextensive with the complete extent of the
+	// function&#x27;s syntax ([*ast.FuncDecl] or [*ast.FuncLit]).
+	// The Scopes mapping does not contain an entry for the
+	// function body ([*ast.BlockStmt]); the function&#x27;s scope is
+	// associated with the [*ast.FuncType].
+	//
+	// The following node types may appear in Scopes:
+	//
+	//     *ast.File
+	//     *ast.FuncType
+	//     *ast.TypeSpec
+	//     *ast.BlockStmt
+	//     *ast.IfStmt
+	//     *ast.SwitchStmt
+	//     *ast.TypeSwitchStmt
+	//     *ast.CaseClause
+	//     *ast.CommClause
+	//     *ast.ForStmt
+	//     *ast.RangeStmt
+	//
+	Scopes map[ast.Node]*Scope
+
+	// InitOrder is the list of package-level initializers in the order in which
+	// they must be executed. Initializers referring to variables related by an
+	// initialization dependency appear in topological order, the others appear
+	// in source order. Variables without an initialization expression do not
+	// appear in this list.
+	InitOrder []*Initializer
+
+	// FileVersions maps a file to its Go version string.
+	// If the file doesn&#x27;t specify a version, the reported
+	// string is Config.GoVersion.
+	// Version strings begin with “go”, like “go1.21”, and
+	// are suitable for use with the [go/version] package.
+	FileVersions map[*ast.File]string
+}
+    Info holds result type information for a type-checked package. Only the
+    information for which a map is provided is collected. If the package has
+    type errors, the collected information may be incomplete.
+
+<span id="Info.ObjectOf">func (info *Info) ObjectOf(id *ast.Ident) Object</span>
+    ObjectOf returns the object denoted by the specified id, or nil if not
+    found.
+
+    If id is an embedded struct field, Info.ObjectOf returns the field (*Var) it
+    defines, not the type (*TypeName) it uses.
+
+    Precondition: the Uses and Defs maps are populated.
+
+<span id="Info.PkgNameOf">func (info *Info) PkgNameOf(imp *ast.ImportSpec) *PkgName</span>
+    PkgNameOf returns the local package name defined by the import, or nil if
+    not found.
+
+    For dot-imports, the package name is &quot;.&quot;.
+
+    Precondition: the Defs and Implicts maps are populated.
+
+<span id="Info.TypeOf">func (info *Info) TypeOf(e ast.Expr) Type</span>
+    TypeOf returns the type of expression e, or nil if not found. Precondition:
+    the Types, Uses and Defs maps are populated.
+
+<span id="Initializer">type Initializer struct {</span>
+	Lhs []*Var // var Lhs = Rhs
+	Rhs ast.Expr
+}
+    An Initializer describes a package-level variable, or a list of variables
+    in case of a multi-valued initialization expression, and the corresponding
+    initialization expression.
+
+<span id="Initializer.String">func (init *Initializer) String() string</span>
+
+<span id="Instance">type Instance struct {</span>
+	TypeArgs *TypeList
+	Type     Type
+}
+    Instance reports the type arguments and instantiated type for type and
+    function instantiations. For type instantiations, Type will be of dynamic
+    type *Named. For function instantiations, Type will be of dynamic type
+    *Signature.
+
+<span id="Instance.String">func (inst Instance) String() string</span>
+
+<span id="Interface">type Interface struct {</span>
+	// Has unexported fields.
+}
+    An Interface represents an interface type.
+
+<span id="NewInterface">func NewInterface(methods []*Func, embeddeds []*Named) *Interface</span>
+    NewInterface returns a new interface for the given methods and embedded
+    types. NewInterface takes ownership of the provided methods and may modify
+    their types by setting missing receivers.
+
+    Deprecated: Use NewInterfaceType instead which allows arbitrary embedded
+    types.
+
+<span id="NewInterfaceType">func NewInterfaceType(methods []*Func, embeddeds []Type) *Interface</span>
+    NewInterfaceType returns a new interface for the given methods and embedded
+    types. NewInterfaceType takes ownership of the provided methods and may
+    modify their types by setting missing receivers.
+
+    To avoid race conditions, the interface&#x27;s type set should be computed before
+    concurrent use of the interface, by explicitly calling Complete.
+
+<span id="Interface.Complete">func (t *Interface) Complete() *Interface</span>
+    Complete computes the interface&#x27;s type set. It must be called by users of
+    NewInterfaceType and NewInterface after the interface&#x27;s embedded types are
+    fully defined and before using the interface type in any way other than
+    to form other types. The interface must not contain duplicate methods or a
+    panic occurs. Complete returns the receiver.
+
+    Interface types that have been completed are safe for concurrent use.
+
+<span id="Interface.Embedded">func (t *Interface) Embedded(i int) *Named</span>
+    Embedded returns the i&#x27;th embedded defined (*Named) type of interface t for
+    0 &lt;= i &lt; t.NumEmbeddeds(). The result is nil if the i&#x27;th embedded type is
+    not a defined type.
+
+    Deprecated: Use Interface.EmbeddedType which is not restricted to defined
+    (*Named) types.
+
+<span id="Interface.EmbeddedType">func (t *Interface) EmbeddedType(i int) Type</span>
+    EmbeddedType returns the i&#x27;th embedded type of interface t for 0 &lt;= i &lt;
+    t.NumEmbeddeds().
+
+<span id="Interface.EmbeddedTypes">func (t *Interface) EmbeddedTypes() iter.Seq[Type]</span>
+    EmbeddedTypes returns a go1.23 iterator over the types embedded within an
+    interface.
+
+    Example: for e := range t.EmbeddedTypes() { ... }
+
+<span id="Interface.Empty">func (t *Interface) Empty() bool</span>
+    Empty reports whether t is the empty interface.
+
+<span id="Interface.ExplicitMethod">func (t *Interface) ExplicitMethod(i int) *Func</span>
+    ExplicitMethod returns the i&#x27;th explicitly declared method of interface t
+    for 0 &lt;= i &lt; t.NumExplicitMethods(). The methods are ordered by their unique
+    Id.
+
+<span id="Interface.ExplicitMethods">func (t *Interface) ExplicitMethods() iter.Seq[*Func]</span>
+    ExplicitMethods returns a go1.23 iterator over the explicit methods of an
+    interface, ordered by Id.
+
+    Example: for m := range t.ExplicitMethods() { ... }
+
+<span id="Interface.IsComparable">func (t *Interface) IsComparable() bool</span>
+    IsComparable reports whether each type in interface t&#x27;s type set is
+    comparable.
+
+<span id="Interface.IsImplicit">func (t *Interface) IsImplicit() bool</span>
+    IsImplicit reports whether the interface t is a wrapper for a type set
+    literal.
+
+<span id="Interface.IsMethodSet">func (t *Interface) IsMethodSet() bool</span>
+    IsMethodSet reports whether the interface t is fully described by its method
+    set.
+
+<span id="Interface.MarkImplicit">func (t *Interface) MarkImplicit()</span>
+    MarkImplicit marks the interface t as implicit, meaning this interface
+    corresponds to a constraint literal such as ~T or A|B without explicit
+    interface embedding. MarkImplicit should be called before any concurrent use
+    of implicit interfaces.
+
+<span id="Interface.Method">func (t *Interface) Method(i int) *Func</span>
+    Method returns the i&#x27;th method of interface t for 0 &lt;= i &lt; t.NumMethods().
+    The methods are ordered by their unique Id.
+
+<span id="Interface.Methods">func (t *Interface) Methods() iter.Seq[*Func]</span>
+    Methods returns a go1.23 iterator over all the methods of an interface,
+    ordered by Id.
+
+    Example: for m := range t.Methods() { ... }
+
+<span id="Interface.NumEmbeddeds">func (t *Interface) NumEmbeddeds() int</span>
+    NumEmbeddeds returns the number of embedded types in interface t.
+
+<span id="Interface.NumExplicitMethods">func (t *Interface) NumExplicitMethods() int</span>
+    NumExplicitMethods returns the number of explicitly declared methods of
+    interface t.
+
+<span id="Interface.NumMethods">func (t *Interface) NumMethods() int</span>
+    NumMethods returns the total number of methods of interface t.
+
+<span id="Interface.String">func (t *Interface) String() string</span>
+
+<span id="Interface.Underlying">func (t *Interface) Underlying() Type</span>
+
+<span id="Label">type Label struct {</span>
+	// Has unexported fields.
+}
+    A Label represents a declared label. Labels don&#x27;t have a type.
+
+<span id="NewLabel">func NewLabel(pos token.Pos, pkg *Package, name string) *Label</span>
+    NewLabel returns a new label.
+
+<span id="Label.Exported">func (obj *Label) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="Label.Id">func (obj *Label) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="Label.Name">func (obj *Label) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="Label.Parent">func (obj *Label) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="Label.Pkg">func (obj *Label) Pkg() *Package</span>
+    Pkg returns the package to which the object belongs. The result is nil for
+    labels and objects in the Universe scope.
+
+<span id="Label.Pos">func (obj *Label) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="Label.String">func (obj *Label) String() string</span>
+
+<span id="Label.Type">func (obj *Label) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="Map">type Map struct {</span>
+	// Has unexported fields.
+}
+    A Map represents a map type.
+
+<span id="NewMap">func NewMap(key, elem Type) *Map</span>
+    NewMap returns a new map for the given key and element types.
+
+<span id="Map.Elem">func (m *Map) Elem() Type</span>
+    Elem returns the element type of map m.
+
+<span id="Map.Key">func (m *Map) Key() Type</span>
+    Key returns the key type of map m.
+
+<span id="Map.String">func (t *Map) String() string</span>
+
+<span id="Map.Underlying">func (t *Map) Underlying() Type</span>
+
+<span id="MethodSet">type MethodSet struct {</span>
+	// Has unexported fields.
+}
+    A MethodSet is an ordered set of concrete or abstract (interface) methods;
+    a method is a MethodVal selection, and they are ordered by ascending
+    m.Obj().Id(). The zero value for a MethodSet is a ready-to-use empty method
+    set.
+
+<span id="NewMethodSet">func NewMethodSet(T Type) *MethodSet</span>
+    NewMethodSet returns the method set for the given type T. It always returns
+    a non-nil method set, even if it is empty.
+
+<span id="MethodSet.At">func (s *MethodSet) At(i int) *Selection</span>
+    At returns the i&#x27;th method in s for 0 &lt;= i &lt; s.Len().
+
+<span id="MethodSet.Len">func (s *MethodSet) Len() int</span>
+    Len returns the number of methods in s.
+
+<span id="MethodSet.Lookup">func (s *MethodSet) Lookup(pkg *Package, name string) *Selection</span>
+    Lookup returns the method with matching package and name, or nil if not
+    found.
+
+<span id="MethodSet.Methods">func (s *MethodSet) Methods() iter.Seq[*Selection]</span>
+    Methods returns a go1.23 iterator over the methods of a method set.
+
+    Example: for method := range s.Methods() { ... }
+
+<span id="MethodSet.String">func (s *MethodSet) String() string</span>
+
+<span id="Named">type Named struct {</span>
+	// Has unexported fields.
+}
+    A Named represents a named (defined) type.
+
+    A declaration such as:
+
+        type S struct { ... }
+
+    creates a defined type whose underlying type is a struct, and binds this
+    type to the object S, a TypeName. Use Named.Underlying to access the
+    underlying type. Use Named.Obj to obtain the object S.
+
+    Before type aliases (Go 1.9), the spec called defined types &quot;named types&quot;.
+
+<span id="NewNamed">func NewNamed(obj *TypeName, underlying Type, methods []*Func) *Named</span>
+    NewNamed returns a new named type for the given type name, underlying type,
+    and associated methods. If the given type name obj doesn&#x27;t have a type yet,
+    its type is set to the returned named type. The underlying type must not be
+    a *Named.
+
+<span id="Named.AddMethod">func (t *Named) AddMethod(m *Func)</span>
+    AddMethod adds method m unless it is already in the method list. The method
+    must be in the same package as t, and t must not have type arguments.
+
+<span id="Named.Method">func (t *Named) Method(i int) *Func</span>
+    Method returns the i&#x27;th method of named type t for 0 &lt;= i &lt; t.NumMethods().
+
+    For an ordinary or instantiated type t, the receiver base type of this
+    method is the named type t. The returned Func&#x27;s Signature will not have
+    receiver type parameters.
+
+    For an uninstantiated generic type t, each method receiver is instantiated
+    with its receiver type parameters. The returned Func&#x27;s Signature will have
+    the receiver type parameters used to instantiate the receiver.
+
+    Methods are numbered deterministically: given the same list of source
+    files presented to the type checker, or the same sequence of NewMethod
+    and AddMethod calls, the mapping from method index to corresponding method
+    remains the same. But the specific ordering is not specified and must not be
+    relied on as it may change in the future.
+
+<span id="Named.Methods">func (t *Named) Methods() iter.Seq[*Func]</span>
+    Methods returns a go1.23 iterator over the declared methods of a named type.
+
+    Example: for m := range t.Methods() { ... }
+
+<span id="Named.NumMethods">func (t *Named) NumMethods() int</span>
+    NumMethods returns the number of explicit methods defined for t.
+
+<span id="Named.Obj">func (t *Named) Obj() *TypeName</span>
+    Obj returns the type name for the declaration defining the named type t.
+    For instantiated types, this is same as the type name of the origin type.
+
+<span id="Named.Origin">func (t *Named) Origin() *Named</span>
+    Origin returns the generic type from which the named type t is instantiated.
+    If t is not an instantiated type, the result is t.
+
+<span id="Named.SetTypeParams">func (t *Named) SetTypeParams(tparams []*TypeParam)</span>
+    SetTypeParams sets the type parameters of the named type t. t must not have
+    type arguments.
+
+<span id="Named.SetUnderlying">func (t *Named) SetUnderlying(u Type)</span>
+    SetUnderlying sets the underlying type and marks t as complete. t must not
+    have type arguments.
+
+<span id="Named.String">func (t *Named) String() string</span>
+
+<span id="Named.TypeArgs">func (t *Named) TypeArgs() *TypeList</span>
+    TypeArgs returns the type arguments used to instantiate the named type t.
+
+<span id="Named.TypeParams">func (t *Named) TypeParams() *TypeParamList</span>
+    TypeParams returns the type parameters of the named type t, or nil.
+    The result is non-nil for an (originally) generic type even if it is
+    instantiated.
+
+<span id="Named.Underlying">func (n *Named) Underlying() Type</span>
+    Underlying returns the underlying type of the named type t, resolving all
+    forwarding declarations. Underlying types are never Named, TypeParam,
+    or Alias types.
+
+[underlying type]: https://go.dev/ref/spec#Underlying_types.
+
+<span id="Nil">type Nil struct {</span>
+	// Has unexported fields.
+}
+    Nil represents the predeclared value nil.
+
+<span id="Nil.Exported">func (obj *Nil) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="Nil.Id">func (obj *Nil) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="Nil.Name">func (obj *Nil) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="Nil.Parent">func (obj *Nil) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="Nil.Pkg">func (obj *Nil) Pkg() *Package</span>
+    Pkg returns the package to which the object belongs. The result is nil for
+    labels and objects in the Universe scope.
+
+<span id="Nil.Pos">func (obj *Nil) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="Nil.String">func (obj *Nil) String() string</span>
+
+<span id="Nil.Type">func (obj *Nil) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="Object">type Object interface {</span>
+	Parent() *Scope // scope in which this object is declared; nil for methods and struct fields
+	Pos() token.Pos // position of object identifier in declaration
+	Pkg() *Package  // package to which this object belongs; nil for labels and objects in the Universe scope
+	Name() string   // package local object name
+	Type() Type     // object type
+	Exported() bool // reports whether the name starts with a capital letter
+	Id() string     // object name if exported, qualified name if not exported (see func Id)
+
+	// String returns a human-readable string of the object.
+	// Use [ObjectString] to control how package names are formatted in the string.
+	String() string
+
+	// Has unexported methods.
+}
+    An Object is a named language entity. An Object may be a constant (Const),
+    type name (TypeName), variable or struct field (Var), function or method
+    (Func), imported package (PkgName), label (Label), built-in function
+    (Builtin), or the predeclared identifier &#x27;nil&#x27; (Nil).
+
+    The environment, which is structured as a tree of Scopes, maps each name to
+    the unique Object that it denotes.
+
+<span id="LookupFieldOrMethod">func LookupFieldOrMethod(T Type, addressable bool, pkg *Package, name string) (obj Object, index []int, indirect bool)</span>
+    LookupFieldOrMethod looks up a field or method with given package and
+    name in T and returns the corresponding *Var or *Func, an index sequence,
+    and a bool indicating if there were any pointer indirections on the path to
+    the field or method. If addressable is set, T is the type of an addressable
+    variable (only matters for method lookups). T must not be nil.
+
+    The last index entry is the field or method index in the (possibly embedded)
+    type where the entry was found, either:
+
+     1. the list of declared methods of a named type; or
+     2. the list of all methods (method set) of an interface type; or
+     3. the list of fields of a struct type.
+
+    The earlier index entries are the indices of the embedded struct fields
+    traversed to get to the found entry, starting at depth 0.
+
+    If no entry is found, a nil object is returned. In this case, the returned
+    index and indirect values have the following meaning:
+
+      - If index != nil, the index sequence points to an ambiguous entry (the
+        same name appeared more than once at the same embedding level).
+
+      - If indirect is set, a method with a pointer receiver type was found but
+        there was no pointer on the path from the actual receiver type to the
+        method&#x27;s formal receiver base type, nor was the receiver addressable.
+
+    See also LookupSelection, which returns the result as a Selection.
+
+<span id="Package">type Package struct {</span>
+	// Has unexported fields.
+}
+    A Package describes a Go package.
+
+<span id="Unsafe">var Unsafe *Package</span>
+    The Unsafe package is the package returned by an importer for the import
+    path &quot;unsafe&quot;.
+
+<span id="NewPackage">func NewPackage(path, name string) *Package</span>
+    NewPackage returns a new Package for the given package path and name.
+    The package is not complete and contains no explicit imports.
+
+<span id="Package.Complete">func (pkg *Package) Complete() bool</span>
+    A package is complete if its scope contains (at least) all exported objects;
+    otherwise it is incomplete.
+
+<span id="Package.GoVersion">func (pkg *Package) GoVersion() string</span>
+    GoVersion returns the minimum Go version required by this package. If the
+    minimum version is unknown, GoVersion returns the empty string. Individual
+    source files may specify a different minimum Go version, as reported in the
+    go/ast.File.GoVersion field.
+
+<span id="Package.Imports">func (pkg *Package) Imports() []*Package</span>
+    Imports returns the list of packages directly imported by pkg; the list is
+    in source order.
+
+    If pkg was loaded from export data, Imports includes packages that provide
+    package-level objects referenced by pkg. This may be more or less than the
+    set of packages directly imported by pkg&#x27;s source code.
+
+    If pkg uses cgo and the FakeImportC configuration option was enabled,
+    the imports list may contain a fake &quot;C&quot; package.
+
+<span id="Package.MarkComplete">func (pkg *Package) MarkComplete()</span>
+    MarkComplete marks a package as complete.
+
+<span id="Package.Name">func (pkg *Package) Name() string</span>
+    Name returns the package name.
+
+<span id="Package.Path">func (pkg *Package) Path() string</span>
+    Path returns the package path.
+
+<span id="Package.Scope">func (pkg *Package) Scope() *Scope</span>
+    Scope returns the (complete or incomplete) package scope holding the objects
+    declared at package level (TypeNames, Consts, Vars, and Funcs). For a nil
+    pkg receiver, Scope returns the Universe scope.
+
+<span id="Package.SetImports">func (pkg *Package) SetImports(list []*Package)</span>
+    SetImports sets the list of explicitly imported packages to list. It is the
+    caller&#x27;s responsibility to make sure list elements are unique.
+
+<span id="Package.SetName">func (pkg *Package) SetName(name string)</span>
+    SetName sets the package name.
+
+<span id="Package.String">func (pkg *Package) String() string</span>
+
+<span id="PkgName">type PkgName struct {</span>
+	// Has unexported fields.
+}
+    A PkgName represents an imported Go package. PkgNames don&#x27;t have a type.
+
+<span id="NewPkgName">func NewPkgName(pos token.Pos, pkg *Package, name string, imported *Package) *PkgName</span>
+    NewPkgName returns a new PkgName object representing an imported package.
+    The remaining arguments set the attributes found with all Objects.
+
+<span id="PkgName.Exported">func (obj *PkgName) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="PkgName.Id">func (obj *PkgName) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="PkgName.Imported">func (obj *PkgName) Imported() *Package</span>
+    Imported returns the package that was imported. It is distinct from Pkg(),
+    which is the package containing the import statement.
+
+<span id="PkgName.Name">func (obj *PkgName) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="PkgName.Parent">func (obj *PkgName) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="PkgName.Pkg">func (obj *PkgName) Pkg() *Package</span>
+    Pkg returns the package to which the object belongs. The result is nil for
+    labels and objects in the Universe scope.
+
+<span id="PkgName.Pos">func (obj *PkgName) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="PkgName.String">func (obj *PkgName) String() string</span>
+
+<span id="PkgName.Type">func (obj *PkgName) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="Pointer">type Pointer struct {</span>
+	// Has unexported fields.
+}
+    A Pointer represents a pointer type.
+
+<span id="NewPointer">func NewPointer(elem Type) *Pointer</span>
+    NewPointer returns a new pointer type for the given element (base) type.
+
+<span id="Pointer.Elem">func (p *Pointer) Elem() Type</span>
+    Elem returns the element type for the given pointer p.
+
+<span id="Pointer.String">func (p *Pointer) String() string</span>
+
+<span id="Pointer.Underlying">func (p *Pointer) Underlying() Type</span>
+
+<span id="Qualifier">type Qualifier func(*Package) string</span>
+    A Qualifier controls how named package-level objects are printed in calls to
+    TypeString, ObjectString, and SelectionString.
+
+    These three formatting routines call the Qualifier for each package-level
+    object O, and if the Qualifier returns a non-empty string p, the object is
+    printed in the form p.O. If it returns an empty string, only the object name
+    O is printed.
+
+    Using a nil Qualifier is equivalent to using (*Package).Path: the object is
+    qualified by the import path, e.g., &quot;encoding/json.Marshal&quot;.
+
+<span id="RelativeTo">func RelativeTo(pkg *Package) Qualifier</span>
+    RelativeTo returns a Qualifier that fully qualifies members of all packages
+    other than pkg.
+
+<span id="Scope">type Scope struct {</span>
+	// Has unexported fields.
+}
+    A Scope maintains a set of objects and links to its containing (parent) and
+    contained (children) scopes. Objects may be inserted and looked up by name.
+    The zero value for Scope is a ready-to-use empty scope.
+
+<span id="Universe">var Universe *Scope</span>
+    The Universe scope contains all predeclared objects of Go. It is the
+    outermost scope of any chain of nested scopes.
+
+<span id="NewScope">func NewScope(parent *Scope, pos, end token.Pos, comment string) *Scope</span>
+    NewScope returns a new, empty scope contained in the given parent scope,
+    if any. The comment is for debugging only.
+
+<span id="Scope.Child">func (s *Scope) Child(i int) *Scope</span>
+    Child returns the i&#x27;th child scope for 0 &lt;= i &lt; NumChildren().
+
+<span id="Scope.Children">func (s *Scope) Children() iter.Seq[*Scope]</span>
+    Children returns a go1.23 iterator over the child scopes nested within scope
+    s.
+
+    Example: for child := range scope.Children() { ... }
+
+<span id="Scope.Contains">func (s *Scope) Contains(pos token.Pos) bool</span>
+    Contains reports whether pos is within the scope&#x27;s extent. The result is
+    guaranteed to be valid only if the type-checked AST has complete position
+    information.
+
+<span id="Scope.End">func (s *Scope) End() token.Pos</span>
+
+<span id="Scope.Innermost">func (s *Scope) Innermost(pos token.Pos) *Scope</span>
+    Innermost returns the innermost (child) scope containing pos. If pos is not
+    within any scope, the result is nil. The result is also nil for the Universe
+    scope. The result is guaranteed to be valid only if the type-checked AST has
+    complete position information.
+
+<span id="Scope.Insert">func (s *Scope) Insert(obj Object) Object</span>
+    Insert attempts to insert an object obj into scope s. If s already contains
+    an alternative object alt with the same name, Insert leaves s unchanged and
+    returns alt. Otherwise it inserts obj, sets the object&#x27;s parent scope if not
+    already set, and returns nil.
+
+<span id="Scope.Len">func (s *Scope) Len() int</span>
+    Len returns the number of scope elements.
+
+<span id="Scope.Lookup">func (s *Scope) Lookup(name string) Object</span>
+    Lookup returns the object in scope s with the given name if such an object
+    exists; otherwise the result is nil.
+
+<span id="Scope.LookupParent">func (s *Scope) LookupParent(name string, pos token.Pos) (*Scope, Object)</span>
+    LookupParent follows the parent chain of scopes starting with s until it
+    finds a scope where Lookup(name) returns a non-nil object, and then returns
+    that scope and object. If a valid position pos is provided, only objects
+    that were declared at or before pos are considered. If no such scope and
+    object exists, the result is (nil, nil). The results are guaranteed to be
+    valid only if the type-checked AST has complete position information.
+
+    Note that obj.Parent() may be different from the returned scope if the
+    object was inserted into the scope and already had a parent at that time
+    (see Insert). This can only happen for dot-imported objects whose parent is
+    the scope of the package that exported them.
+
+<span id="Scope.Names">func (s *Scope) Names() []string</span>
+    Names returns the scope&#x27;s element names in sorted order.
+
+<span id="Scope.NumChildren">func (s *Scope) NumChildren() int</span>
+    NumChildren returns the number of scopes nested in s.
+
+<span id="Scope.Parent">func (s *Scope) Parent() *Scope</span>
+    Parent returns the scope&#x27;s containing (parent) scope.
+
+<span id="Scope.Pos">func (s *Scope) Pos() token.Pos</span>
+    Pos and End describe the scope&#x27;s source code extent [pos, end). The results
+    are guaranteed to be valid only if the type-checked AST has complete
+    position information. The extent is undefined for Universe and package
+    scopes.
+
+<span id="Scope.String">func (s *Scope) String() string</span>
+    String returns a string representation of the scope, for debugging.
+
+<span id="Scope.WriteTo">func (s *Scope) WriteTo(w io.Writer, n int, recurse bool)</span>
+    WriteTo writes a string representation of the scope to w, with the scope
+    elements sorted by name. The level of indentation is controlled by n &gt;= 0,
+    with n == 0 for no indentation. If recurse is set, it also writes nested
+    (children) scopes.
+
+<span id="Selection">type Selection struct {</span>
+	// Has unexported fields.
+}
+    A Selection describes a selector expression x.f. For the declarations:
+
+        type T struct{ x int; E }
+        type E struct{}
+        func (e E) m() {}
+        var p *T
+
+    the following relations exist:
+
+        Selector    Kind          Recv    Obj    Type       Index     Indirect
+
+        p.x         FieldVal      T       x      int        {0}       true
+        p.m         MethodVal     *T      m      func()     {1, 0}    true
+        T.m         MethodExpr    T       m      func(T)    {1, 0}    false
+
+<span id="LookupSelection">func LookupSelection(T Type, addressable bool, pkg *Package, name string) (Selection, bool)</span>
+    LookupSelection selects the field or method whose ID is Id(pkg, name),
+    on a value of type T. If addressable is set, T is the type of an addressable
+    variable (this matters only for method lookups). T must not be nil.
+
+    If the selection is valid:
+
+      - Selection.Obj returns the field (Var) or method (Func);
+      - Selection.Indirect reports whether there were any pointer indirections
+        on the path to the field or method.
+      - Selection.Index returns the index sequence, defined below.
+
+    The last index entry is the field or method index in the (possibly embedded)
+    type where the entry was found, either:
+
+     1. the list of declared methods of a named type; or
+     2. the list of all methods (method set) of an interface type; or
+     3. the list of fields of a struct type.
+
+    The earlier index entries are the indices of the embedded struct fields
+    traversed to get to the found entry, starting at depth 0.
+
+    See also LookupFieldOrMethod, which returns the components separately.
+
+<span id="Selection.Index">func (s *Selection) Index() []int</span>
+    Index describes the path from x to f in x.f. The last index entry is the
+    field or method index of the type declaring f; either:
+
+     1. the list of declared methods of a named type; or
+     2. the list of methods of an interface type; or
+     3. the list of fields of a struct type.
+
+    The earlier index entries are the indices of the embedded fields implicitly
+    traversed to get from (the type of) x to f, starting at embedding depth 0.
+
+<span id="Selection.Indirect">func (s *Selection) Indirect() bool</span>
+    Indirect reports whether any pointer indirection was required to get from x
+    to f in x.f.
+
+    Beware: Indirect spuriously returns true (Go issue #8353) for a MethodVal
+    selection in which the receiver argument and parameter both have type *T so
+    there is no indirection. Unfortunately, a fix is too risky.
+
+<span id="Selection.Kind">func (s *Selection) Kind() SelectionKind</span>
+    Kind returns the selection kind.
+
+<span id="Selection.Obj">func (s *Selection) Obj() Object</span>
+    Obj returns the object denoted by x.f; a *Var for a field selection,
+    and a *Func in all other cases.
+
+<span id="Selection.Recv">func (s *Selection) Recv() Type</span>
+    Recv returns the type of x in x.f.
+
+<span id="Selection.String">func (s *Selection) String() string</span>
+
+<span id="Selection.Type">func (s *Selection) Type() Type</span>
+    Type returns the type of x.f, which may be different from the type of f.
+    See Selection for more information.
+
+<span id="SelectionKind">type SelectionKind int</span>
+    SelectionKind describes the kind of a selector expression x.f (excluding
+    qualified identifiers).
+
+    If x is a struct or *struct, a selector expression x.f may denote a sequence
+    of selection operations x.a.b.c.f. The SelectionKind describes the kind of
+    the final (explicit) operation; all the previous (implicit) operations are
+    always field selections. Each element of Indices specifies an implicit field
+    (a, b, c) by its index in the struct type of the field selection operand.
+
+    For a FieldVal operation, the final selection refers to the field specified
+    by Selection.Obj.
+
+    For a MethodVal operation, the final selection refers to a method. If the
+    &quot;pointerness&quot; of the method&#x27;s declared receiver does not match that of the
+    effective receiver after implicit field selection, then an &amp; or * operation
+    is implicitly applied to the receiver variable or value. So, x.f denotes
+    (&amp;x.a.b.c).f when f requires a pointer receiver but x.a.b.c is a non-pointer
+    variable; and it denotes (*x.a.b.c).f when f requires a non-pointer receiver
+    but x.a.b.c is a pointer value.
+
+    All pointer indirections, whether due to implicit or explicit field
+    selections or * operations inserted for &quot;pointerness&quot;, panic if applied to a
+    nil pointer, so a method call x.f() may panic even before the function call.
+
+    By contrast, a MethodExpr operation T.f is essentially equivalent to a
+    function literal of the form:
+
+        func(x T, args) (results) { return x.f(args) }
+
+    Consequently, any implicit field selections and * operations inserted for
+    &quot;pointerness&quot; are not evaluated until the function is called, so a T.f or
+    (*T).f expression never panics.
+
+const (
+	FieldVal   SelectionKind = iota // x.f is a struct field selector
+	MethodVal                       // x.f is a method selector
+	MethodExpr                      // x.f is a method expression
+)
+<span id="Signature">type Signature struct {</span>
+	// Has unexported fields.
+}
+    A Signature represents a (non-builtin) function or method type. The receiver
+    is ignored when comparing signatures for identity.
+
+<span id="NewSignature">func NewSignature(recv *Var, params, results *Tuple, variadic bool) *Signature</span>
+    NewSignature returns a new function type for the given receiver, parameters,
+    and results, either of which may be nil. If variadic is set, the function is
+    variadic, it must have at least one parameter, and the last parameter must
+    be of unnamed slice type.
+
+    Deprecated: Use NewSignatureType instead which allows for type parameters.
+
+<span id="NewSignatureType">func NewSignatureType(recv *Var, recvTypeParams, typeParams []*TypeParam, params, results *Tuple, variadic bool) *Signature</span>
+    NewSignatureType creates a new function type for the given receiver,
+    receiver type parameters, type parameters, parameters, and results.
+
+    If variadic is set, params must hold at least one parameter and the last
+    parameter must be an unnamed slice or a type parameter whose type set has an
+    unnamed slice as common underlying type.
+
+    As a special case, to support append([]byte, str...), for variadic
+    signatures the last parameter may also be a string type, or a type parameter
+    containing a mix of byte slices and string types in its type set. It may
+    even be a named []byte slice type resulting from instantiation of such a
+    type parameter.
+
+    If recvTypeParams is non-empty, recv must be non-nil.
+
+<span id="Signature.Params">func (s *Signature) Params() *Tuple</span>
+    Params returns the parameters of signature s, or nil. See NewSignatureType
+    for details of variadic functions.
+
+<span id="Signature.Recv">func (s *Signature) Recv() *Var</span>
+    Recv returns the receiver of signature s (if a method), or nil if a
+    function. It is ignored when comparing signatures for identity.
+
+    For an abstract method, Recv returns the enclosing interface either as a
+    *Named or an *Interface. Due to embedding, an interface may contain methods
+    whose receiver type is a different interface.
+
+<span id="Signature.RecvTypeParams">func (s *Signature) RecvTypeParams() *TypeParamList</span>
+    RecvTypeParams returns the receiver type parameters of signature s, or nil.
+
+<span id="Signature.Results">func (s *Signature) Results() *Tuple</span>
+    Results returns the results of signature s, or nil.
+
+<span id="Signature.String">func (s *Signature) String() string</span>
+
+<span id="Signature.TypeParams">func (s *Signature) TypeParams() *TypeParamList</span>
+    TypeParams returns the type parameters of signature s, or nil.
+
+<span id="Signature.Underlying">func (s *Signature) Underlying() Type</span>
+
+<span id="Signature.Variadic">func (s *Signature) Variadic() bool</span>
+    Variadic reports whether the signature s is variadic.
+
+<span id="Sizes">type Sizes interface {</span>
+	// Alignof returns the alignment of a variable of type T.
+	// Alignof must implement the alignment guarantees required by the spec.
+	// The result must be &gt;= 1.
+	Alignof(T Type) int64
+
+	// Offsetsof returns the offsets of the given struct fields, in bytes.
+	// Offsetsof must implement the offset guarantees required by the spec.
+	// A negative entry in the result indicates that the struct is too large.
+	Offsetsof(fields []*Var) []int64
+
+	// Sizeof returns the size of a variable of type T.
+	// Sizeof must implement the size guarantees required by the spec.
+	// A negative result indicates that T is too large.
+	Sizeof(T Type) int64
+}
+    Sizes defines the sizing functions for package unsafe.
+
+<span id="SizesFor">func SizesFor(compiler, arch string) Sizes</span>
+    SizesFor returns the Sizes used by a compiler for an architecture.
+    The result is nil if a compiler/architecture pair is not known.
+
+    Supported architectures for compiler &quot;gc&quot;: &quot;386&quot;, &quot;amd64&quot;, &quot;amd64p32&quot;,
+    &quot;arm&quot;, &quot;arm64&quot;, &quot;loong64&quot;, &quot;mips&quot;, &quot;mipsle&quot;, &quot;mips64&quot;, &quot;mips64le&quot;, &quot;ppc64&quot;,
+    &quot;ppc64le&quot;, &quot;riscv64&quot;, &quot;s390x&quot;, &quot;sparc64&quot;, &quot;wasm&quot;.
+
+<span id="Slice">type Slice struct {</span>
+	// Has unexported fields.
+}
+    A Slice represents a slice type.
+
+<span id="NewSlice">func NewSlice(elem Type) *Slice</span>
+    NewSlice returns a new slice type for the given element type.
+
+<span id="Slice.Elem">func (s *Slice) Elem() Type</span>
+    Elem returns the element type of slice s.
+
+<span id="Slice.String">func (s *Slice) String() string</span>
+
+<span id="Slice.Underlying">func (s *Slice) Underlying() Type</span>
+
+<span id="StdSizes">type StdSizes struct {</span>
+	WordSize int64 // word size in bytes - must be &gt;= 4 (32bits)
+	MaxAlign int64 // maximum alignment in bytes - must be &gt;= 1
+}
+    StdSizes is a convenience type for creating commonly used Sizes. It makes
+    the following simplifying assumptions:
+
+      - The size of explicitly sized basic types (int16, etc.) is the specified
+        size.
+      - The size of strings and interfaces is 2*WordSize.
+      - The size of slices is 3*WordSize.
+      - The size of an array of n elements corresponds to the size of a struct
+        of n consecutive fields of the array&#x27;s element type.
+      - The size of a struct is the offset of the last field plus that field&#x27;s
+        size. As with all element types, if the struct is used in an array its
+        size must first be aligned to a multiple of the struct&#x27;s alignment.
+      - All other types have size WordSize.
+      - Arrays and structs are aligned per spec definition; all other types are
+        naturally aligned with a maximum alignment MaxAlign.
+
+    *StdSizes implements Sizes.
+
+<span id="StdSizes.Alignof">func (s *StdSizes) Alignof(T Type) (result int64)</span>
+
+<span id="StdSizes.Offsetsof">func (s *StdSizes) Offsetsof(fields []*Var) []int64</span>
+
+<span id="StdSizes.Sizeof">func (s *StdSizes) Sizeof(T Type) int64</span>
+
+<span id="Struct">type Struct struct {</span>
+	// Has unexported fields.
+}
+    A Struct represents a struct type.
+
+<span id="NewStruct">func NewStruct(fields []*Var, tags []string) *Struct</span>
+    NewStruct returns a new struct with the given fields and corresponding
+    field tags. If a field with index i has a tag, tags[i] must be that tag,
+    but len(tags) may be only as long as required to hold the tag with the
+    largest index i. Consequently, if no field has a tag, tags may be nil.
+
+<span id="Struct.Field">func (s *Struct) Field(i int) *Var</span>
+    Field returns the i&#x27;th field for 0 &lt;= i &lt; NumFields().
+
+<span id="Struct.Fields">func (s *Struct) Fields() iter.Seq[*Var]</span>
+    Fields returns a go1.23 iterator over the fields of a struct type.
+
+    Example: for field := range s.Fields() { ... }
+
+<span id="Struct.NumFields">func (s *Struct) NumFields() int</span>
+    NumFields returns the number of fields in the struct (including blank and
+    embedded fields).
+
+<span id="Struct.String">func (t *Struct) String() string</span>
+
+<span id="Struct.Tag">func (s *Struct) Tag(i int) string</span>
+    Tag returns the i&#x27;th field tag for 0 &lt;= i &lt; NumFields().
+
+<span id="Struct.Underlying">func (t *Struct) Underlying() Type</span>
+
+<span id="Term">type Term term</span>
+    A Term represents a term in a Union.
+
+<span id="NewTerm">func NewTerm(tilde bool, typ Type) *Term</span>
+    NewTerm returns a new union term.
+
+<span id="Term.String">func (t *Term) String() string</span>
+
+<span id="Term.Tilde">func (t *Term) Tilde() bool</span>
+
+<span id="Term.Type">func (t *Term) Type() Type</span>
+
+<span id="Tuple">type Tuple struct {</span>
+	// Has unexported fields.
+}
+    A Tuple represents an ordered list of variables; a nil *Tuple is a valid
+    (empty) tuple. Tuples are used as components of signatures and to represent
+    the type of multiple assignments; they are not first class types of Go.
+
+<span id="NewTuple">func NewTuple(x ...*Var) *Tuple</span>
+    NewTuple returns a new tuple for the given variables.
+
+<span id="Tuple.At">func (t *Tuple) At(i int) *Var</span>
+    At returns the i&#x27;th variable of tuple t.
+
+<span id="Tuple.Len">func (t *Tuple) Len() int</span>
+    Len returns the number variables of tuple t.
+
+<span id="Tuple.String">func (t *Tuple) String() string</span>
+
+<span id="Tuple.Underlying">func (t *Tuple) Underlying() Type</span>
+
+<span id="Tuple.Variables">func (t *Tuple) Variables() iter.Seq[*Var]</span>
+    Variables returns a go1.23 iterator over the variables of a tuple type.
+
+    Example: for v := range tuple.Variables() { ... }
+
+<span id="Type">type Type interface {</span>
+	// Underlying returns the underlying type of a type.
+	// Underlying types are never Named, TypeParam, or Alias types.
+	//
+	// See https://go.dev/ref/spec#Underlying_types.
+	Underlying() Type
+
+	// String returns a string representation of a type.
+	String() string
+}
+    A Type represents a type of Go. All types implement the Type interface.
+
+<span id="Default">func Default(t Type) Type</span>
+    Default returns the default &quot;typed&quot; type for an &quot;untyped&quot; type; it returns
+    the incoming type for all other types. The default type for untyped nil is
+    untyped nil.
+
+<span id="Instantiate">func Instantiate(ctxt *Context, orig Type, targs []Type, validate bool) (Type, error)</span>
+    Instantiate instantiates the type orig with the given type arguments targs.
+    orig must be a generic *Alias, *Named, or *Signature type. If there is no
+    error, the resulting Type is an instantiated type of the same kind (*Alias,
+    *Named or *Signature, respectively).
+
+    Methods attached to a *Named type are also instantiated, and associated
+    with a new *Func that has the same position as the original method, but nil
+    function scope.
+
+    If ctxt is non-nil, it may be used to de-duplicate the instance against
+    previous instances with the same identity. As a special case, generic
+    *Signature origin types are only considered identical if they are pointer
+    equivalent, so that instantiating distinct (but possibly identical)
+    signatures will yield different instances. The use of a shared context does
+    not guarantee that identical instances are deduplicated in all cases.
+
+    If validate is set, Instantiate verifies that the type orig is in
+    fact generic, that the number of type arguments and parameters match,
+    and that the type arguments satisfy their respective type constraints.
+    If verification fails, the resulting error may wrap an *ArgumentError
+    indicating which type argument did not satisfy its type parameter
+    constraint, and why.
+
+    If validate is not set, Instantiate does not check if orig is generic,
+    verify the type argument count, or check whether the type arguments satisfy
+    their constraints. Instantiate is guaranteed to not return an error,
+    but may panic. Specifically, for *Signature types, Instantiate will panic
+    immediately if the type argument count is incorrect; for *Named types,
+    a panic may occur later inside the *Named API.
+
+<span id="Unalias">func Unalias(t Type) Type</span>
+    Unalias returns t if it is not an alias type; otherwise it follows t&#x27;s
+    alias chain until it reaches a non-alias type which is then returned.
+    Consequently, the result is never an alias type. Returns nil if the alias is
+    incomplete.
+
+<span id="TypeAndValue">type TypeAndValue struct {</span>
+	Type  Type
+	Value constant.Value
+	// Has unexported fields.
+}
+    TypeAndValue reports the type and value (for constants) of the corresponding
+    expression.
+
+<span id="Eval">func Eval(fset *token.FileSet, pkg *Package, pos token.Pos, expr string) (_ TypeAndValue, err error)</span>
+    Eval returns the type and, if constant, the value for the expression expr,
+    evaluated at position pos of package pkg, which must have been derived from
+    type-checking an AST with complete position information relative to the
+    provided file set.
+
+    The meaning of the parameters fset, pkg, and pos is the same as in
+    CheckExpr. An error is returned if expr cannot be parsed successfully,
+    or the resulting expr AST cannot be type-checked.
+
+<span id="TypeAndValue.Addressable">func (tv TypeAndValue) Addressable() bool</span>
+    Addressable reports whether the corresponding expression is addressable
+    (https://golang.org/ref/spec#Address_operators).
+
+<span id="TypeAndValue.Assignable">func (tv TypeAndValue) Assignable() bool</span>
+    Assignable reports whether the corresponding expression is assignable to
+    (provided a value of the right type).
+
+<span id="TypeAndValue.HasOk">func (tv TypeAndValue) HasOk() bool</span>
+    HasOk reports whether the corresponding expression may be used on the rhs of
+    a comma-ok assignment.
+
+<span id="TypeAndValue.IsBuiltin">func (tv TypeAndValue) IsBuiltin() bool</span>
+    IsBuiltin reports whether the corresponding expression denotes a (possibly
+    parenthesized) built-in function.
+
+<span id="TypeAndValue.IsNil">func (tv TypeAndValue) IsNil() bool</span>
+    IsNil reports whether the corresponding expression denotes the predeclared
+    value nil.
+
+<span id="TypeAndValue.IsType">func (tv TypeAndValue) IsType() bool</span>
+    IsType reports whether the corresponding expression specifies a type.
+
+<span id="TypeAndValue.IsValue">func (tv TypeAndValue) IsValue() bool</span>
+    IsValue reports whether the corresponding expression is a value. Builtins
+    are not considered values. Constant values have a non- nil Value.
+
+<span id="TypeAndValue.IsVoid">func (tv TypeAndValue) IsVoid() bool</span>
+    IsVoid reports whether the corresponding expression is a function call
+    without results.
+
+<span id="TypeList">type TypeList struct {</span>
+	// Has unexported fields.
+}
+    TypeList holds a list of types.
+
+<span id="TypeList.At">func (l *TypeList) At(i int) Type</span>
+    At returns the i&#x27;th type in the list.
+
+<span id="TypeList.Len">func (l *TypeList) Len() int</span>
+    Len returns the number of types in the list. It is safe to call on a nil
+    receiver.
+
+<span id="TypeList.String">func (l *TypeList) String() string</span>
+
+<span id="TypeList.Types">func (l *TypeList) Types() iter.Seq[Type]</span>
+    Types returns a go1.23 iterator over the elements of a list of types.
+
+    Example: for t := range l.Types() { ... }
+
+<span id="TypeName">type TypeName struct {</span>
+	// Has unexported fields.
+}
+    A TypeName is an Object that represents a type with a name: a defined
+    type (Named), an alias type (Alias), a type parameter (TypeParam), or a
+    predeclared type such as int or error.
+
+<span id="NewTypeName">func NewTypeName(pos token.Pos, pkg *Package, name string, typ Type) *TypeName</span>
+    NewTypeName returns a new type name denoting the given typ. The remaining
+    arguments set the attributes found with all Objects.
+
+    The typ argument may be a defined (Named) type or an alias type. It may also
+    be nil such that the returned TypeName can be used as argument for NewNamed,
+    which will set the TypeName&#x27;s type as a side- effect.
+
+<span id="TypeName.Exported">func (obj *TypeName) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="TypeName.Id">func (obj *TypeName) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="TypeName.IsAlias">func (obj *TypeName) IsAlias() bool</span>
+    IsAlias reports whether obj is an alias name for a type.
+
+<span id="TypeName.Name">func (obj *TypeName) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="TypeName.Parent">func (obj *TypeName) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="TypeName.Pkg">func (obj *TypeName) Pkg() *Package</span>
+    Pkg returns the package to which the object belongs. The result is nil for
+    labels and objects in the Universe scope.
+
+<span id="TypeName.Pos">func (obj *TypeName) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="TypeName.String">func (obj *TypeName) String() string</span>
+
+<span id="TypeName.Type">func (obj *TypeName) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="TypeParam">type TypeParam struct {</span>
+	// Has unexported fields.
+}
+    A TypeParam represents the type of a type parameter in a generic
+    declaration.
+
+    A TypeParam has a name; use the TypeParam.Obj method to access its TypeName
+    object.
+
+<span id="NewTypeParam">func NewTypeParam(obj *TypeName, constraint Type) *TypeParam</span>
+    NewTypeParam returns a new TypeParam. Type parameters may be set on a Named
+    type by calling SetTypeParams. Setting a type parameter on more than one
+    type will result in a panic.
+
+    The constraint argument can be nil, and set later via SetConstraint.
+    If the constraint is non-nil, it must be fully defined.
+
+<span id="TypeParam.Constraint">func (t *TypeParam) Constraint() Type</span>
+    Constraint returns the type constraint specified for t.
+
+<span id="TypeParam.Index">func (t *TypeParam) Index() int</span>
+    Index returns the index of the type param within its param list, or -1 if
+    the type parameter has not yet been bound to a type.
+
+<span id="TypeParam.Obj">func (t *TypeParam) Obj() *TypeName</span>
+    Obj returns the type name for the type parameter t.
+
+<span id="TypeParam.SetConstraint">func (t *TypeParam) SetConstraint(bound Type)</span>
+    SetConstraint sets the type constraint for t.
+
+    It must be called by users of NewTypeParam after the bound&#x27;s underlying is
+    fully defined, and before using the type parameter in any way other than
+    to form other types. Once SetConstraint returns the receiver, t is safe for
+    concurrent use.
+
+<span id="TypeParam.String">func (t *TypeParam) String() string</span>
+
+<span id="TypeParam.Underlying">func (t *TypeParam) Underlying() Type</span>
+    Underlying returns the underlying type of the type parameter t, which is the
+    underlying type of its constraint. This type is always an interface.
+
+[underlying type]: https://go.dev/ref/spec#Underlying_types.
+
+<span id="TypeParamList">type TypeParamList struct {</span>
+	// Has unexported fields.
+}
+    TypeParamList holds a list of type parameters.
+
+<span id="TypeParamList.At">func (l *TypeParamList) At(i int) *TypeParam</span>
+    At returns the i&#x27;th type parameter in the list.
+
+<span id="TypeParamList.Len">func (l *TypeParamList) Len() int</span>
+    Len returns the number of type parameters in the list. It is safe to call on
+    a nil receiver.
+
+<span id="TypeParamList.String">func (l *TypeParamList) String() string</span>
+
+<span id="TypeParamList.TypeParams">func (l *TypeParamList) TypeParams() iter.Seq[*TypeParam]</span>
+    TypeParams returns a go1.23 iterator over a list of type parameters.
+
+    Example: for tparam := range l.TypeParams() { ... }
+
+<span id="Union">type Union struct {</span>
+	// Has unexported fields.
+}
+    A Union represents a union of terms embedded in an interface.
+
+<span id="NewUnion">func NewUnion(terms []*Term) *Union</span>
+    NewUnion returns a new Union type with the given terms. It is an error to
+    create an empty union; they are syntactically not possible.
+
+<span id="Union.Len">func (u *Union) Len() int</span>
+
+<span id="Union.String">func (u *Union) String() string</span>
+
+<span id="Union.Term">func (u *Union) Term(i int) *Term</span>
+
+<span id="Union.Terms">func (u *Union) Terms() iter.Seq[*Term]</span>
+    Terms returns a go1.23 iterator over the terms of a union.
+
+    Example: for term := range union.Terms() { ... }
+
+<span id="Union.Underlying">func (u *Union) Underlying() Type</span>
+
+<span id="Var">type Var struct {</span>
+	// Has unexported fields.
+}
+    A Var represents a declared variable (including function parameters and
+    results, and struct fields).
+
+<span id="NewField">func NewField(pos token.Pos, pkg *Package, name string, typ Type, embedded bool) *Var</span>
+    NewField returns a new variable representing a struct field. For embedded
+    fields, the name is the unqualified type name under which the field is
+    accessible.
+
+<span id="NewParam">func NewParam(pos token.Pos, pkg *Package, name string, typ Type) *Var</span>
+    NewParam returns a new variable representing a function parameter.
+
+    The caller must subsequently call Var.SetKind if the desired Var is not of
+    kind ParamVar: for example, RecvVar or ResultVar.
+
+<span id="NewVar">func NewVar(pos token.Pos, pkg *Package, name string, typ Type) *Var</span>
+    NewVar returns a new variable. The arguments set the attributes found with
+    all Objects.
+
+    The caller must subsequently call Var.SetKind if the desired Var is not of
+    kind PackageVar.
+
+<span id="Var.Anonymous">func (obj *Var) Anonymous() bool</span>
+    Anonymous reports whether the variable is an embedded field. Same as
+    Embedded; only present for backward-compatibility.
+
+<span id="Var.Embedded">func (obj *Var) Embedded() bool</span>
+    Embedded reports whether the variable is an embedded field.
+
+<span id="Var.Exported">func (obj *Var) Exported() bool</span>
+    Exported reports whether the object is exported (starts with a capital
+    letter). It doesn&#x27;t take into account whether the object is in a local
+    (function) scope or not.
+
+<span id="Var.Id">func (obj *Var) Id() string</span>
+    Id is a wrapper for Id(obj.Pkg(), obj.Name()).
+
+<span id="Var.IsField">func (obj *Var) IsField() bool</span>
+    IsField reports whether the variable is a struct field.
+
+<span id="Var.Kind">func (v *Var) Kind() VarKind</span>
+    Kind reports what kind of variable v is.
+
+<span id="Var.Name">func (obj *Var) Name() string</span>
+    Name returns the object&#x27;s (package-local, unqualified) name.
+
+<span id="Var.Origin">func (obj *Var) Origin() *Var</span>
+    Origin returns the canonical Var for its receiver, i.e. the Var object
+    recorded in Info.Defs.
+
+    For synthetic Vars created during instantiation (such as struct fields
+    or function parameters that depend on type arguments), this will be the
+    corresponding Var on the generic (uninstantiated) type. For all other Vars
+    Origin returns the receiver.
+
+<span id="Var.Parent">func (obj *Var) Parent() *Scope</span>
+    Parent returns the scope in which the object is declared. The result is nil
+    for methods and struct fields.
+
+<span id="Var.Pkg">func (obj *Var) Pkg() *Package</span>
+    Pkg returns the package to which the object belongs. The result is nil for
+    labels and objects in the Universe scope.
+
+<span id="Var.Pos">func (obj *Var) Pos() token.Pos</span>
+    Pos returns the declaration position of the object&#x27;s identifier.
+
+<span id="Var.SetKind">func (v *Var) SetKind(kind VarKind)</span>
+    SetKind sets the kind of the variable. It should be used only immediately
+    after NewVar or NewParam.
+
+<span id="Var.String">func (obj *Var) String() string</span>
+
+<span id="Var.Type">func (obj *Var) Type() Type</span>
+    Type returns the object&#x27;s type.
+
+<span id="VarKind">type VarKind uint8</span>
+    A VarKind discriminates the various kinds of variables.
+
+const (
+	PackageVar VarKind // a package-level variable
+	LocalVar           // a local variable
+	RecvVar            // a method receiver variable
+	ParamVar           // a function parameter variable
+	ResultVar          // a function result variable
+	FieldVar           // a struct field
+)
+<span id="VarKind.String">func (kind VarKind) String() string</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

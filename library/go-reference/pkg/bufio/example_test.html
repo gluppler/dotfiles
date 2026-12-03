@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>bufio · example_test.go</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>bufio · example_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2013 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package bufio_test
+
+import (
+	&quot;bufio&quot;
+	&quot;bytes&quot;
+	&quot;fmt&quot;
+	&quot;os&quot;
+	&quot;strconv&quot;
+	&quot;strings&quot;
+)
+
+func ExampleWriter() {
+	w := bufio.NewWriter(os.Stdout)
+	fmt.Fprint(w, &quot;Hello, &quot;)
+	fmt.Fprint(w, &quot;world!&quot;)
+	w.Flush() // Don&#x27;t forget to flush!
+	// Output: Hello, world!
+}
+
+func ExampleWriter_AvailableBuffer() {
+	w := bufio.NewWriter(os.Stdout)
+	for _, i := range []int64{1, 2, 3, 4} {
+		b := w.AvailableBuffer()
+		b = strconv.AppendInt(b, i, 10)
+		b = append(b, &#x27; &#x27;)
+		w.Write(b)
+	}
+	w.Flush()
+	// Output: 1 2 3 4
+}
+
+// ExampleWriter_ReadFrom demonstrates how to use the ReadFrom method of Writer.
+func ExampleWriter_ReadFrom() {
+	var buf bytes.Buffer
+	writer := bufio.NewWriter(&amp;buf)
+
+	data := &quot;Hello, world!\nThis is a ReadFrom example.&quot;
+	reader := strings.NewReader(data)
+
+	n, err := writer.ReadFrom(reader)
+	if err != nil {
+		fmt.Println(&quot;ReadFrom Error:&quot;, err)
+		return
+	}
+
+	if err = writer.Flush(); err != nil {
+		fmt.Println(&quot;Flush Error:&quot;, err)
+		return
+	}
+
+	fmt.Println(&quot;Bytes written:&quot;, n)
+	fmt.Println(&quot;Buffer contents:&quot;, buf.String())
+	// Output:
+	// Bytes written: 41
+	// Buffer contents: Hello, world!
+	// This is a ReadFrom example.
+}
+
+// The simplest use of a Scanner, to read standard input as a set of lines.
+func ExampleScanner_lines() {
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		fmt.Println(scanner.Text()) // Println will add back the final &#x27;\n&#x27;
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintln(os.Stderr, &quot;reading standard input:&quot;, err)
+	}
+}
+
+// Return the most recent call to Scan as a []byte.
+func ExampleScanner_Bytes() {
+	scanner := bufio.NewScanner(strings.NewReader(&quot;gopher&quot;))
+	for scanner.Scan() {
+		fmt.Println(len(scanner.Bytes()) == 6)
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintln(os.Stderr, &quot;shouldn&#x27;t see an error scanning a string&quot;)
+	}
+	// Output:
+	// true
+}
+
+// Use a Scanner to implement a simple word-count utility by scanning the
+// input as a sequence of space-delimited tokens.
+func ExampleScanner_words() {
+	// An artificial input source.
+	const input = &quot;Now is the winter of our discontent,\nMade glorious summer by this sun of York.\n&quot;
+	scanner := bufio.NewScanner(strings.NewReader(input))
+	// Set the split function for the scanning operation.
+	scanner.Split(bufio.ScanWords)
+	// Count the words.
+	count := 0
+	for scanner.Scan() {
+		count++
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintln(os.Stderr, &quot;reading input:&quot;, err)
+	}
+	fmt.Printf(&quot;%d\n&quot;, count)
+	// Output: 15
+}
+
+// Use a Scanner with a custom split function (built by wrapping ScanWords) to validate
+// 32-bit decimal input.
+func ExampleScanner_custom() {
+	// An artificial input source.
+	const input = &quot;1234 5678 1234567901234567890&quot;
+	scanner := bufio.NewScanner(strings.NewReader(input))
+	// Create a custom split function by wrapping the existing ScanWords function.
+	split := func(data []byte, atEOF bool) (advance int, token []byte, err error) {
+		advance, token, err = bufio.ScanWords(data, atEOF)
+		if err == nil &amp;&amp; token != nil {
+			_, err = strconv.ParseInt(string(token), 10, 32)
+		}
+		return
+	}
+	// Set the split function for the scanning operation.
+	scanner.Split(split)
+	// Validate the input
+	for scanner.Scan() {
+		fmt.Printf(&quot;%s\n&quot;, scanner.Text())
+	}
+
+	if err := scanner.Err(); err != nil {
+		fmt.Printf(&quot;Invalid input: %s&quot;, err)
+	}
+	// Output:
+	// 1234
+	// 5678
+	// Invalid input: strconv.ParseInt: parsing &quot;1234567901234567890&quot;: value out of range
+}
+
+// Use a Scanner with a custom split function to parse a comma-separated
+// list with an empty final value.
+func ExampleScanner_emptyFinalToken() {
+	// Comma-separated list; last entry is empty.
+	const input = &quot;1,2,3,4,&quot;
+	scanner := bufio.NewScanner(strings.NewReader(input))
+	// Define a split function that separates on commas.
+	onComma := func(data []byte, atEOF bool) (advance int, token []byte, err error) {
+		for i := 0; i &lt; len(data); i++ {
+			if data[i] == &#x27;,&#x27; {
+				return i + 1, data[:i], nil
+			}
+		}
+		if !atEOF {
+			return 0, nil, nil
+		}
+		// There is one final token to be delivered, which may be the empty string.
+		// Returning bufio.ErrFinalToken here tells Scan there are no more tokens after this
+		// but does not trigger an error to be returned from Scan itself.
+		return 0, data, bufio.ErrFinalToken
+	}
+	scanner.Split(onComma)
+	// Scan.
+	for scanner.Scan() {
+		fmt.Printf(&quot;%q &quot;, scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintln(os.Stderr, &quot;reading input:&quot;, err)
+	}
+	// Output: &quot;1&quot; &quot;2&quot; &quot;3&quot; &quot;4&quot; &quot;&quot;
+}
+
+// Use a Scanner with a custom split function to parse a comma-separated
+// list with an empty final value but stops at the token &quot;STOP&quot;.
+func ExampleScanner_earlyStop() {
+	onComma := func(data []byte, atEOF bool) (advance int, token []byte, err error) {
+		i := bytes.IndexByte(data, &#x27;,&#x27;)
+		if i == -1 {
+			if !atEOF {
+				return 0, nil, nil
+			}
+			// If we have reached the end, return the last token.
+			return 0, data, bufio.ErrFinalToken
+		}
+		// If the token is &quot;STOP&quot;, stop the scanning and ignore the rest.
+		if string(data[:i]) == &quot;STOP&quot; {
+			return i + 1, nil, bufio.ErrFinalToken
+		}
+		// Otherwise, return the token before the comma.
+		return i + 1, data[:i], nil
+	}
+	const input = &quot;1,2,STOP,4,&quot;
+	scanner := bufio.NewScanner(strings.NewReader(input))
+	scanner.Split(onComma)
+	for scanner.Scan() {
+		fmt.Printf(&quot;Got a token %q\n&quot;, scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		fmt.Fprintln(os.Stderr, &quot;reading input:&quot;, err)
+	}
+	// Output:
+	// Got a token &quot;1&quot;
+	// Got a token &quot;2&quot;
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

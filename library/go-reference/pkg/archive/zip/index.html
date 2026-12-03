@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>archive/zip</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>archive/zip</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#RegisterCompressor">RegisterCompressor</a></li><li><a href="#RegisterDecompressor">RegisterDecompressor</a></li><li><a href="#Compressor">Compressor</a></li><li><a href="#Decompressor">Decompressor</a></li><li><a href="#File">File</a></li><li><a href="#File.DataOffset">File.DataOffset</a></li><li><a href="#File.Open">File.Open</a></li><li><a href="#File.OpenRaw">File.OpenRaw</a></li><li><a href="#FileHeader">FileHeader</a></li><li><a href="#FileInfoHeader">FileInfoHeader</a></li><li><a href="#FileHeader.FileInfo">FileHeader.FileInfo</a></li><li><a href="#FileHeader.ModTime">FileHeader.ModTime</a></li><li><a href="#FileHeader.Mode">FileHeader.Mode</a></li><li><a href="#FileHeader.SetModTime">FileHeader.SetModTime</a></li><li><a href="#FileHeader.SetMode">FileHeader.SetMode</a></li><li><a href="#ReadCloser">ReadCloser</a></li><li><a href="#OpenReader">OpenReader</a></li><li><a href="#ReadCloser.Close">ReadCloser.Close</a></li><li><a href="#Reader">Reader</a></li><li><a href="#NewReader">NewReader</a></li><li><a href="#Reader.Open">Reader.Open</a></li><li><a href="#Reader.RegisterDecompressor">Reader.RegisterDecompressor</a></li><li><a href="#Writer">Writer</a></li><li><a href="#NewWriter">NewWriter</a></li><li><a href="#Writer.AddFS">Writer.AddFS</a></li><li><a href="#Writer.Close">Writer.Close</a></li><li><a href="#Writer.Copy">Writer.Copy</a></li><li><a href="#Writer.Create">Writer.Create</a></li><li><a href="#Writer.CreateHeader">Writer.CreateHeader</a></li><li><a href="#Writer.CreateRaw">Writer.CreateRaw</a></li><li><a href="#Writer.Flush">Writer.Flush</a></li><li><a href="#Writer.RegisterCompressor">Writer.RegisterCompressor</a></li><li><a href="#Writer.SetComment">Writer.SetComment</a></li><li><a href="#Writer.SetOffset">Writer.SetOffset</a></li></ul></details><pre>package zip // import &quot;archive/zip&quot;
+
+Package zip provides support for reading and writing ZIP archives.
+
+See the ZIP specification for details.
+
+This package does not support disk spanning.
+
+A note about ZIP64:
+
+To be backwards compatible the FileHeader has both 32 and 64 bit Size fields.
+The 64 bit fields will always contain the correct value and for normal archives
+both fields will be the same. For files requiring the ZIP64 format the 32 bit
+fields will be 0xffffffff and the 64 bit fields must be used instead.
+
+[ZIP specification]: https://support.pkware.com/pkzip/appnote
+
+CONSTANTS
+
+const (
+	Store   uint16 = 0 // no compression
+	Deflate uint16 = 8 // DEFLATE compressed
+)
+    Compression methods.
+
+
+VARIABLES
+
+var (
+	ErrFormat       = errors.New(&quot;zip: not a valid zip file&quot;)
+	ErrAlgorithm    = errors.New(&quot;zip: unsupported compression algorithm&quot;)
+	ErrChecksum     = errors.New(&quot;zip: checksum error&quot;)
+	ErrInsecurePath = errors.New(&quot;zip: insecure file path&quot;)
+)
+
+FUNCTIONS
+
+<span id="RegisterCompressor">func RegisterCompressor(method uint16, comp Compressor)</span>
+    RegisterCompressor registers custom compressors for a specified method ID.
+    The common methods Store and Deflate are built in.
+
+<span id="RegisterDecompressor">func RegisterDecompressor(method uint16, dcomp Decompressor)</span>
+    RegisterDecompressor allows custom decompressors for a specified method ID.
+    The common methods Store and Deflate are built in.
+
+
+TYPES
+
+<span id="Compressor">type Compressor func(w io.Writer) (io.WriteCloser, error)</span>
+    A Compressor returns a new compressing writer, writing to w.
+    The WriteCloser&#x27;s Close method must be used to flush pending data to w.
+    The Compressor itself must be safe to invoke from multiple goroutines
+    simultaneously, but each returned writer will be used only by one goroutine
+    at a time.
+
+<span id="Decompressor">type Decompressor func(r io.Reader) io.ReadCloser</span>
+    A Decompressor returns a new decompressing reader, reading from r. The
+    io.ReadCloser&#x27;s Close method must be used to release associated resources.
+    The Decompressor itself must be safe to invoke from multiple goroutines
+    simultaneously, but each returned reader will be used only by one goroutine
+    at a time.
+
+<span id="File">type File struct {</span>
+	FileHeader
+
+	// Has unexported fields.
+}
+    A File is a single file in a ZIP archive. The file information is in the
+    embedded FileHeader. The file content can be accessed by calling File.Open.
+
+<span id="File.DataOffset">func (f *File) DataOffset() (offset int64, err error)</span>
+    DataOffset returns the offset of the file&#x27;s possibly-compressed data,
+    relative to the beginning of the zip file.
+
+    Most callers should instead use File.Open, which transparently decompresses
+    data and verifies checksums.
+
+<span id="File.Open">func (f *File) Open() (io.ReadCloser, error)</span>
+    Open returns a ReadCloser that provides access to the File&#x27;s contents.
+    Multiple files may be read concurrently.
+
+<span id="File.OpenRaw">func (f *File) OpenRaw() (io.Reader, error)</span>
+    OpenRaw returns a Reader that provides access to the File&#x27;s contents without
+    decompression.
+
+<span id="FileHeader">type FileHeader struct {</span>
+	// Name is the name of the file.
+	//
+	// It must be a relative path, not start with a drive letter (such as &quot;C:&quot;),
+	// and must use forward slashes instead of back slashes. A trailing slash
+	// indicates that this file is a directory and should have no data.
+	Name string
+
+	// Comment is any arbitrary user-defined string shorter than 64KiB.
+	Comment string
+
+	// NonUTF8 indicates that Name and Comment are not encoded in UTF-8.
+	//
+	// By specification, the only other encoding permitted should be CP-437,
+	// but historically many ZIP readers interpret Name and Comment as whatever
+	// the system&#x27;s local character encoding happens to be.
+	//
+	// This flag should only be set if the user intends to encode a non-portable
+	// ZIP file for a specific localized region. Otherwise, the Writer
+	// automatically sets the ZIP format&#x27;s UTF-8 flag for valid UTF-8 strings.
+	NonUTF8 bool
+
+	CreatorVersion uint16
+	ReaderVersion  uint16
+	Flags          uint16
+
+	// Method is the compression method. If zero, Store is used.
+	Method uint16
+
+	// Modified is the modified time of the file.
+	//
+	// When reading, an extended timestamp is preferred over the legacy MS-DOS
+	// date field, and the offset between the times is used as the timezone.
+	// If only the MS-DOS date is present, the timezone is assumed to be UTC.
+	//
+	// When writing, an extended timestamp (which is timezone-agnostic) is
+	// always emitted. The legacy MS-DOS date field is encoded according to the
+	// location of the Modified time.
+	Modified time.Time
+
+	// ModifiedTime is an MS-DOS-encoded time.
+	//
+	// Deprecated: Use Modified instead.
+	ModifiedTime uint16
+
+	// ModifiedDate is an MS-DOS-encoded date.
+	//
+	// Deprecated: Use Modified instead.
+	ModifiedDate uint16
+
+	// CRC32 is the CRC32 checksum of the file content.
+	CRC32 uint32
+
+	// CompressedSize is the compressed size of the file in bytes.
+	// If either the uncompressed or compressed size of the file
+	// does not fit in 32 bits, CompressedSize is set to ^uint32(0).
+	//
+	// Deprecated: Use CompressedSize64 instead.
+	CompressedSize uint32
+
+	// UncompressedSize is the uncompressed size of the file in bytes.
+	// If either the uncompressed or compressed size of the file
+	// does not fit in 32 bits, UncompressedSize is set to ^uint32(0).
+	//
+	// Deprecated: Use UncompressedSize64 instead.
+	UncompressedSize uint32
+
+	// CompressedSize64 is the compressed size of the file in bytes.
+	CompressedSize64 uint64
+
+	// UncompressedSize64 is the uncompressed size of the file in bytes.
+	UncompressedSize64 uint64
+
+	// Extra are the extensible data fields. The writer automatically includes
+	// the appropriate Zip64 field if necessary, and [Writer.Close] appends the
+	// Central Directory version of the Zip64 field to Extra.
+	Extra []byte
+
+	ExternalAttrs uint32 // Meaning depends on CreatorVersion
+}
+    FileHeader describes a file within a ZIP file. See the ZIP specification for
+    details.
+
+[ZIP specification]: https://support.pkware.com/pkzip/appnote
+
+<span id="FileInfoHeader">func FileInfoHeader(fi fs.FileInfo) (*FileHeader, error)</span>
+    FileInfoHeader creates a partially-populated FileHeader from an fs.FileInfo.
+    Because fs.FileInfo&#x27;s Name method returns only the base name of the file
+    it describes, it may be necessary to modify the Name field of the returned
+    header to provide the full path name of the file. If compression is desired,
+    callers should set the FileHeader.Method field; it is unset by default.
+
+<span id="FileHeader.FileInfo">func (h *FileHeader) FileInfo() fs.FileInfo</span>
+    FileInfo returns an fs.FileInfo for the FileHeader.
+
+<span id="FileHeader.ModTime">func (h *FileHeader) ModTime() time.Time</span>
+    ModTime returns the modification time in UTC using the legacy [ModifiedDate]
+    and [ModifiedTime] fields.
+
+    Deprecated: Use [Modified] instead.
+
+<span id="FileHeader.Mode">func (h *FileHeader) Mode() (mode fs.FileMode)</span>
+    Mode returns the permission and mode bits for the FileHeader.
+
+<span id="FileHeader.SetModTime">func (h *FileHeader) SetModTime(t time.Time)</span>
+    SetModTime sets the [Modified], [ModifiedTime], and [ModifiedDate] fields to
+    the given time in UTC.
+
+    Deprecated: Use [Modified] instead.
+
+<span id="FileHeader.SetMode">func (h *FileHeader) SetMode(mode fs.FileMode)</span>
+    SetMode changes the permission and mode bits for the FileHeader.
+
+<span id="ReadCloser">type ReadCloser struct {</span>
+	Reader
+	// Has unexported fields.
+}
+    A ReadCloser is a Reader that must be closed when no longer needed.
+
+<span id="OpenReader">func OpenReader(name string) (*ReadCloser, error)</span>
+    OpenReader will open the Zip file specified by name and return a ReadCloser.
+
+    If any file inside the archive uses a non-local name (as defined by
+    filepath.IsLocal) or a name containing backslashes and the GODEBUG
+    environment variable contains `zipinsecurepath=0`, OpenReader returns the
+    reader with an ErrInsecurePath error. A future version of Go may introduce
+    this behavior by default. Programs that want to accept non-local names can
+    ignore the ErrInsecurePath error and use the returned reader.
+
+<span id="ReadCloser.Close">func (rc *ReadCloser) Close() error</span>
+    Close closes the Zip file, rendering it unusable for I/O.
+
+<span id="Reader">type Reader struct {</span>
+	File    []*File
+	Comment string
+
+	// Has unexported fields.
+}
+    A Reader serves content from a ZIP archive.
+
+<span id="NewReader">func NewReader(r io.ReaderAt, size int64) (*Reader, error)</span>
+    NewReader returns a new Reader reading from r, which is assumed to have the
+    given size in bytes.
+
+    If any file inside the archive uses a non-local name (as defined by
+    filepath.IsLocal) or a name containing backslashes and the GODEBUG
+    environment variable contains `zipinsecurepath=0`, NewReader returns the
+    reader with an ErrInsecurePath error. A future version of Go may introduce
+    this behavior by default. Programs that want to accept non-local names can
+    ignore the ErrInsecurePath error and use the returned reader.
+
+<span id="Reader.Open">func (r *Reader) Open(name string) (fs.File, error)</span>
+    Open opens the named file in the ZIP archive, using the semantics of
+    fs.FS.Open: paths are always slash separated, with no leading / or ../
+    elements.
+
+<span id="Reader.RegisterDecompressor">func (r *Reader) RegisterDecompressor(method uint16, dcomp Decompressor)</span>
+    RegisterDecompressor registers or overrides a custom decompressor for a
+    specific method ID. If a decompressor for a given method is not found,
+    Reader will default to looking up the decompressor at the package level.
+
+<span id="Writer">type Writer struct {</span>
+	// Has unexported fields.
+}
+    Writer implements a zip file writer.
+
+<span id="NewWriter">func NewWriter(w io.Writer) *Writer</span>
+    NewWriter returns a new Writer writing a zip file to w.
+
+    Note that the exact bytes written to w are not covered by the Go 1
+    compatibility promise. Callers, including tests, should not depend on the
+    exact written bytes.
+
+<span id="Writer.AddFS">func (w *Writer) AddFS(fsys fs.FS) error</span>
+    AddFS adds the files from fs.FS to the archive. It walks the directory tree
+    starting at the root of the filesystem adding each file to the zip using
+    deflate while maintaining the directory structure.
+
+<span id="Writer.Close">func (w *Writer) Close() error</span>
+    Close finishes writing the zip file by writing the central directory.
+    It does not close the underlying writer.
+
+<span id="Writer.Copy">func (w *Writer) Copy(f *File) error</span>
+    Copy copies the file f (obtained from a Reader) into w. It copies the raw
+    form directly bypassing decompression, compression, and validation.
+
+<span id="Writer.Create">func (w *Writer) Create(name string) (io.Writer, error)</span>
+    Create adds a file to the zip file using the provided name. It returns a
+    Writer to which the file contents should be written. The file contents will
+    be compressed using the Deflate method. The name must be a relative path:
+    it must not start with a drive letter (e.g. C:) or leading slash, and only
+    forward slashes are allowed. To create a directory instead of a file,
+    add a trailing slash to the name. Duplicate names will not overwrite
+    previous entries and are appended to the zip file. The file&#x27;s contents
+    must be written to the io.Writer before the next call to Writer.Create,
+    Writer.CreateHeader, or Writer.Close.
+
+<span id="Writer.CreateHeader">func (w *Writer) CreateHeader(fh *FileHeader) (io.Writer, error)</span>
+    CreateHeader adds a file to the zip archive using the provided FileHeader
+    for the file metadata. Writer takes ownership of fh and may mutate its
+    fields. The caller must not modify fh after calling Writer.CreateHeader.
+
+    This returns a Writer to which the file contents should be written.
+    The file&#x27;s contents must be written to the io.Writer before the next call to
+    Writer.Create, Writer.CreateHeader, Writer.CreateRaw, or Writer.Close.
+
+<span id="Writer.CreateRaw">func (w *Writer) CreateRaw(fh *FileHeader) (io.Writer, error)</span>
+    CreateRaw adds a file to the zip archive using the provided FileHeader
+    and returns a Writer to which the file contents should be written.
+    The file&#x27;s contents must be written to the io.Writer before the next call to
+    Writer.Create, Writer.CreateHeader, Writer.CreateRaw, or Writer.Close.
+
+    In contrast to Writer.CreateHeader, the bytes passed to Writer are not
+    compressed.
+
+    CreateRaw&#x27;s argument is stored in w. If the argument is a pointer to the
+    embedded FileHeader in a File obtained from a Reader created from in-memory
+    data, then w will refer to all of that memory.
+
+<span id="Writer.Flush">func (w *Writer) Flush() error</span>
+    Flush flushes any buffered data to the underlying writer. Calling Flush is
+    not normally necessary; calling Close is sufficient.
+
+<span id="Writer.RegisterCompressor">func (w *Writer) RegisterCompressor(method uint16, comp Compressor)</span>
+    RegisterCompressor registers or overrides a custom compressor for a specific
+    method ID. If a compressor for a given method is not found, Writer will
+    default to looking up the compressor at the package level.
+
+<span id="Writer.SetComment">func (w *Writer) SetComment(comment string) error</span>
+    SetComment sets the end-of-central-directory comment field. It can only be
+    called before Writer.Close.
+
+<span id="Writer.SetOffset">func (w *Writer) SetOffset(n int64)</span>
+    SetOffset sets the offset of the beginning of the zip data within the
+    underlying writer. It should be used when the zip data is appended to an
+    existing file, such as a binary executable. It must be called before any
+    data is written.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

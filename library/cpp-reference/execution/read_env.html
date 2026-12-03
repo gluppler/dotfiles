@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::execution::read_env</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::execution::</span>read_env</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/execution.html" title="cpp/header/execution">&lt;execution&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span> <span class="kw4">constexpr</span> <span class="coMULTI">/*unspecified*/</span> read_env<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> <br><span class="t-mark">(customization point object)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Call signature</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx26">
+<td> <div><span class="mw-geshi cpp source-cpp">execution<span class="sy4">::</span><span class="me2">sender</span> <span class="kw4">auto</span> read_env<span class="br0">(</span> <span class="kw4">auto</span><span class="sy3">&amp;&amp;</span> query <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx26">(since C++26)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>A sender factory that returns a sender that reaches into a receiver’s environment and pulls out the current value associated with a given <a href="../experimental/execution.html#Queries" title="cpp/execution">query object</a>.
+</p><p>For any query object <code>q</code>, the expression <span class="t-c"><span class="mw-geshi cpp source-cpp">read_env<span class="br0">(</span>q<span class="br0">)</span></span></span> is <a href="../language/expressions.html#Expression-equivalence" title="cpp/language/expressions">expression-equivalent</a> to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*make-sender*/</span><span class="br0">(</span>read_env, q<span class="br0">)</span></span></span>.
+</p>
+<h3> <span class="mw-headline" id="Customization_point_objects">Customization point objects</span></h3>
+<p>The name <code>execution::read_env</code> denotes a <i>customization point object</i>, which is a const <a href="../named_req/FunctionObject.html" title="cpp/named req/FunctionObject">function object</a> of a <a href="../named_req/LiteralType.html" title="cpp/named req/LiteralType">literal</a> <a href="../concepts/semiregular.html" title="cpp/concepts/semiregular"><code>semiregular</code></a> class type. For exposition purposes, the cv-unqualified version of its type is denoted as <code><i>__read_env_fn</i></code>.
+</p><p>All instances of <code><i>__read_env_fn</i></code> are equal. The effects of invoking different instances of type <code><i>__read_env_fn</i></code> on the same arguments are equivalent, regardless of whether the expression denoting the instance is an lvalue or rvalue, and is const-qualified or not (however, a volatile-qualified instance is not required to be invocable). Thus, <code>execution::read_env</code> can be copied freely and its copies can be used interchangeably.
+</p><p>Given a set of types <code>Args...</code>, if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../utility/declval.html"><span class="kw1128">std::<span class="me2">declval</span></span></a><span class="sy1">&lt;</span>Args<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span>...</span></span> meet the requirements for arguments to <code>execution::read_env</code> above, <code><i>__read_env_fn</i></code> models<br>
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__read_env_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __read_env_fn, Args...<span class="sy1">&gt;</span></span></span>,
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>__read_env_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>, and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> __read_env_fn<span class="sy3">&amp;</span>, Args...<span class="sy1">&gt;</span></span></span>.<br>
+</li></ul>
+<p>Otherwise, no function call operator of <code><i>__read_env_fn</i></code> participates in overload resolution.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<p>An example usage of this factory is to schedule dependent work on the receiver's scheduler, which can be obtained with <span class="t-c"><span class="mw-geshi cpp source-cpp">read_env<span class="br0">(</span>get_scheduler<span class="br0">)</span></span></span>:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1">std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">sender</span> <span class="kw4">auto</span> task <span class="sy1">=</span>
+  std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">read_env</span><span class="br0">(</span>std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">get_scheduler</span><span class="br0">)</span>
+    <span class="sy3">|</span> std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">let_value</span><span class="br0">(</span><span class="br0">[</span><span class="br0">]</span><span class="br0">(</span><span class="kw4">auto</span> sched<span class="br0">)</span> <span class="br0">{</span>
+        <span class="kw1">return</span> std<span class="sy4">::</span><span class="me2">execution</span><span class="sy4">::</span><span class="me2">starts_on</span><span class="br0">(</span>sched, <span class="coMULTI">/*some nested work here*/</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="br0">)</span><span class="sy4">;</span>
+
+std<span class="sy4">::</span><span class="me2">this_thread</span><span class="sy4">::</span><span class="me2">sync_wait</span><span class="br0">(</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span>task<span class="br0">)</span> <span class="br0">)</span><span class="sy4">;</span> <span class="co1">// wait for it to finish</span></pre></div></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/execution/read_env&amp;oldid=176811</code></footer>
+</main>
+</body>
+</html>

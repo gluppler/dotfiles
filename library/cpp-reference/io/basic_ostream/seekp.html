@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ostream&lt;CharT,Traits&gt;::seekp</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ostream&lt;CharT,Traits&gt;::</span>seekp</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">basic_ostream<span class="sy3">&amp;</span> seekp<span class="br0">(</span> pos_type pos <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">basic_ostream<span class="sy3">&amp;</span> seekp<span class="br0">(</span> off_type off, <a href="../ios_base/seekdir.html"><span class="kw1719">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">seekdir</span></span></a> dir <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Sets the output position indicator of the current associated <code>streambuf</code> object.
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<p>Behaves as <a href="../../named_req/UnformattedOutputFunction.html" title="cpp/named req/UnformattedOutputFunction"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UnformattedOutputFunction</span></a> (except without actually performing output). After constructing and checking the sentry object,
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<div class="t-li1"><span class="t-li">1)</span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">fail<span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="kw2">true</span></span></span>, sets the output position indicator to absolute (relative to the beginning of the file) value <span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span> by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>pubseekpos<span class="br0">(</span>pos, <a href="../ios_base/openmode.html"><span class="kw1692">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">out</span></span></a><span class="br0">)</span></span></span>. In case of failure, calls <span class="t-c"><span class="mw-geshi cpp source-cpp">setstate<span class="br0">(</span><a href="../ios_base/iostate.html"><span class="kw1717">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">failbit</span></span></a><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">fail<span class="br0">(</span><span class="br0">)</span> <span class="sy3">!</span><span class="sy1">=</span> <span class="kw2">true</span></span></span>, sets the output position indicator to offset <span class="t-c"><span class="mw-geshi cpp source-cpp">off</span></span> relative to <span class="t-c"><span class="mw-geshi cpp source-cpp">dir</span></span> by calling <span class="t-c"><span class="mw-geshi cpp source-cpp">rdbuf<span class="br0">(</span><span class="br0">)</span><span class="sy2">-</span><span class="sy1">&gt;</span>pubseekoff<span class="br0">(</span>off, dir, <a href="../ios_base/openmode.html"><span class="kw1692">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">out</span></span></a><span class="br0">)</span></span></span>. In case of failure, calls <span class="t-c"><span class="mw-geshi cpp source-cpp">setstate<span class="br0">(</span><a href="../ios_base/iostate.html"><span class="kw1717">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">failbit</span></span></a><span class="br0">)</span></span></span>.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> pos
+</td>
+<td> -
+</td>
+<td> absolute position to set the output position indicator to
+</td></tr>
+<tr class="t-par">
+<td> off
+</td>
+<td> -
+</td>
+<td> relative position (positive or negative) to set the output position indicator to
+</td></tr>
+<tr class="t-par">
+<td> dir
+</td>
+<td> -
+</td>
+<td> defines base position to apply the relative offset to. It can be one of the following constants:
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Constant
+</td>
+<td> Explanation
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir"><tt>beg</tt></a>
+</td>
+<td> the beginning of a stream
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir"><tt>end</tt></a>
+</td>
+<td> the ending of a stream
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <a href="../ios_base/seekdir.html" title="cpp/io/ios base/seekdir"><tt>cur</tt></a>
+</td>
+<td> the current position of stream position indicator
+</td></tr>
+
+</table>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<div class="t-li1"><span class="t-li">1,2)</span> May throw <span class="t-lc"><a href="../ios_base/failure.html" title="cpp/io/ios base/failure">std::ios_base::failure</a></span> in case of failure, if <span class="t-c"><span class="mw-geshi cpp source-cpp">exceptions<span class="br0">(</span><span class="br0">)</span> <span class="sy3">&amp;</span> failbit <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">0</span></span></span>.</div>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_ostringstream.html"><span class="kw1753">std::<span class="me2">ostringstream</span></span></a> os<span class="br0">(</span><span class="st0">"hello, world"</span><span class="br0">)</span><span class="sy4">;</span>
+    os.<span class="me1">seekp</span><span class="br0">(</span><span class="nu0">7</span><span class="br0">)</span><span class="sy4">;</span>
+    os <span class="sy1">&lt;&lt;</span> <span class="st0">'W'</span><span class="sy4">;</span>
+    os.<span class="me1">seekp</span><span class="br0">(</span><span class="nu0">0</span>, <a href="../ios_base/seekdir.html"><span class="kw1722">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">end</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    os <span class="sy1">&lt;&lt;</span> <span class="st0">'!'</span><span class="sy4">;</span>
+    os.<span class="me1">seekp</span><span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span><span class="sy4">;</span>
+    os <span class="sy1">&lt;&lt;</span> <span class="st0">'H'</span><span class="sy4">;</span>
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> os.<span class="me1">str</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Hello, World!</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 129</a>
+</td>
+<td>C++98
+</td>
+<td>there was no way to indicate a failure
+</td>
+<td>sets <code>failbit</code> on failure
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 136</a>
+</td>
+<td>C++98
+</td>
+<td><code>seekp</code> could set the input stream
+</td>
+<td>only sets the output stream
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 537</a>
+</td>
+<td>C++98
+</td>
+<td>1. the type of <span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span> was <code>pos_type&amp;</code><br>2. the type of <span class="t-c"><span class="mw-geshi cpp source-cpp">off</span></span> was <code>off_type&amp;</code>
+</td>
+<td>1. corrected to <code>pos_type</code><br>2. corrected to <code>off_type</code>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 2341</a>
+</td>
+<td>C++98
+</td>
+<td>the resolution of <a rel="nofollow" class="external text" href="#source-1">LWG issue 129</a> for overload (2) was removed
+</td>
+<td>restored
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="tellp.html" title="cpp/io/basic ostream/tellp"> <span class="t-lines"><span>tellp</span></span></a></div></div>
+</td>
+<td>  returns the output position indicator <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_istream/tellg.html" title="cpp/io/basic istream/tellg"> <span class="t-lines"><span>tellg</span></span></a></div></div>
+</td>
+<td>  returns the input position indicator <br> <span class="t-mark">(public member function of <code>std::basic_istream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_istream/seekg.html" title="cpp/io/basic istream/seekg"> <span class="t-lines"><span>seekg</span></span></a></div></div>
+</td>
+<td>  sets the input position indicator <br> <span class="t-mark">(public member function of <code>std::basic_istream&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue129</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue136</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue537</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue2341</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ostream/seekp&amp;oldid=158551</code></footer>
+</main>
+</body>
+</html>

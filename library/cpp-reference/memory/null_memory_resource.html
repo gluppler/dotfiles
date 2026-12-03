@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::pmr::null_memory_resource</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::pmr::</span>null_memory_resource</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory_resource.html" title="cpp/header/memory resource">&lt;memory_resource&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="memory_resource.html"><span class="kw712">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">memory_resource</span></span></a><span class="sy2">*</span> null_memory_resource<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns a pointer to a <code>memory_resource</code> that doesn't perform any allocation.
+</p>
+<h3><span class="mw-headline" id="Return_value"> Return value </span></h3>
+<p>Returns a pointer <code>p</code> to a static storage duration object of a type derived from <span class="t-lc"><a href="memory_resource.html" title="cpp/memory/memory resource">std::pmr::memory_resource</a></span>, with the following properties:
+</p>
+<ul><li> its <code>allocate()</code> function always throws <span class="t-lc"><a href="new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span>;
+</li><li> its <code>deallocate()</code> function has no effect;
+</li><li> for any <code>memory_resource</code> <code>r</code>, <span class="t-c"><span class="mw-geshi cpp source-cpp">p<span class="sy2">-</span><span class="sy1">&gt;</span>is_equal<span class="br0">(</span>r<span class="br0">)</span></span></span> returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span>r <span class="sy1">==</span> p</span></span>.
+</li></ul>
+<p>The same value is returned every time this function is called.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><p>The program demos the main usage of <code>null_memory_resource</code>: ensure that a memory pool which requires memory allocated on the stack will NOT allocate memory on the heap if it needs more memory.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;array&gt;</span>
+<span class="co2">#include &lt;cstddef&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory_resource&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+<span class="co2">#include &lt;unordered_map&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="co1">// allocate memory on the stack</span>
+    <a href="../container/array.html"><span class="kw1275">std::<span class="me2">array</span></span></a><span class="sy1">&lt;</span><a href="../types/byte.html"><span class="kw2658">std::<span class="me2">byte</span></span></a>, <span class="nu0">20000</span><span class="sy1">&gt;</span> buf<span class="sy4">;</span>
+
+    <span class="co1">// without fallback memory allocation on heap</span>
+    <a href="monotonic_buffer_resource.html"><span class="kw716">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">monotonic_buffer_resource</span></span></a> pool<span class="br0">{</span>buf.<span class="me1">data</span><span class="br0">(</span><span class="br0">)</span>, buf.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span>,
+                                             std<span class="sy4">::</span><span class="me2">pmr</span><span class="sy4">::</span><span class="me2">null_memory_resource</span><span class="br0">(</span><span class="br0">)</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="co1">// allocate too much memory</span>
+    <a href="../container/unordered_map.html"><span class="kw1301">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">unordered_map</span></span></a><span class="sy1">&lt;</span><span class="kw4">long</span>, <a href="../string/basic_string.html"><span class="kw1245">std::<span class="me2">pmr</span><span class="sy4">::</span><span class="me2">string</span></span></a><span class="sy1">&gt;</span> coll<span class="br0">{</span><span class="sy3">&amp;</span>pool<span class="br0">}</span><span class="sy4">;</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy1">&lt;</span> buf.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <span class="br0">{</span>
+            coll.<span class="me1">emplace</span><span class="br0">(</span>i, <span class="st0">"just a string with number "</span> <span class="sy2">+</span> <a href="../string/basic_string/to_string.html"><span class="kw1272">std::<span class="me2">to_string</span></span></a><span class="br0">(</span>i<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+
+            <span class="kw1">if</span> <span class="br0">(</span>i <span class="sy3">&amp;&amp;</span> i <span class="sy2">%</span> <span class="nu0">50</span> <span class="sy1">==</span> <span class="nu0">0</span><span class="br0">)</span>
+                <a href="../io/clog.html"><span class="kw1778">std::<span class="me2">clog</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"size: "</span> <span class="sy1">&lt;&lt;</span> i <span class="sy1">&lt;&lt;</span> <span class="st0">"...<span class="es1">\n</span>"</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="new/bad_alloc.html"><span class="kw698">std::<span class="me2">bad_alloc</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="../io/cerr.html"><span class="kw1776">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"size: "</span> <span class="sy1">&lt;&lt;</span> coll.<span class="me1">size</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">size: 50...
+size: 100...
+size: 150...
+std::bad_alloc
+size: 183</pre></div></div>
+</div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/null_memory_resource&amp;oldid=153366</code></footer>
+</main>
+</body>
+</html>

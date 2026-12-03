@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>alignas specifier (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><code>alignas</code> specifier <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Specifies the <a href="objects.html#Alignment" title="cpp/language/object">alignment requirement</a> of a type or an object.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>alignas(</b></code> <span class="t-spar">expression</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>alignas(</b></code> <span class="t-spar">type-id</span> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b>alignas(</b></code> <span class="t-spar">pack</span> <code><b>...</b></code> <code><b>)</b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<div class="t-li1"><span class="t-li">1)</span> <span class="t-spar">expression</span> must be an <a href="constant_expression.html#Integral_constant_expression" title="cpp/language/constant expression">integral constant expression</a> that evaluates to zero, or to a valid value for an <a href="objects.html#Alignment" title="cpp/language/object">alignment</a> or extended alignment.</div>
+<div class="t-li1"><span class="t-li">2)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">alignas<span class="br0">(</span>alignof<span class="br0">(</span></span> <span class="t-spar"><tt>type-id</tt></span> <span class="mw-geshi cpp source-cpp"><span class="br0">)</span><span class="br0">)</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Equivalent to multiple alignas specifiers applied to the same declaration, one for each member of the <a href="parameter_pack.html" title="cpp/language/parameter pack" class="mw-redirect">parameter pack</a>, which can be either type or non-type parameter pack.</div>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>The <span class="t-c"><span class="mw-geshi cpp source-cpp">alignas</span></span> specifier may be applied to:
+</p>
+<ul><li> the declaration or definition of a <a href="classes.html" title="cpp/language/classes">class</a>;
+</li><li> the declaration of a non-bitfield class data member;
+</li><li> the declaration of a variable, except that it cannot be applied to the following:
+<ul><li> a function parameter;
+</li><li> the exception parameter of a catch clause.
+</li></ul>
+</li></ul>
+<p>The object or the type declared by such a declaration will have its <a href="objects.html#Alignment" title="cpp/language/object">alignment requirement</a> equal to the strictest (largest) non-zero <span class="t-spar">expression</span> of all <code>alignas</code> specifiers used in the declaration, unless it would weaken the natural alignment of the type.
+</p><p>If the strictest (largest) <code>alignas</code> on a declaration is weaker than the alignment it would have without any <code>alignas</code> specifiers (that is, weaker than its natural alignment or weaker than <code>alignas</code> on another declaration of the same object or type), the program is ill-formed:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">struct</span> alignas<span class="br0">(</span><span class="nu0">8</span><span class="br0">)</span> S <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+<span class="kw1">struct</span> alignas<span class="br0">(</span><span class="nu0">1</span><span class="br0">)</span> U <span class="br0">{</span> S s<span class="sy4">;</span> <span class="br0">}</span><span class="sy4">;</span> <span class="co1">// error: alignment of U would have been 8 without alignas(1)</span></pre></div></div>
+<p>Invalid non-zero alignments, such as <span class="t-c"><span class="mw-geshi cpp source-cpp">alignas<span class="br0">(</span><span class="nu0">3</span><span class="br0">)</span></span></span> are ill-formed.
+</p><p>Valid non-zero alignments that are weaker than another <span class="t-c"><span class="mw-geshi cpp source-cpp">alignas</span></span> on the same declaration are ignored.
+</p><p><span class="t-c"><span class="mw-geshi cpp source-cpp">alignas<span class="br0">(</span><span class="nu0">0</span><span class="br0">)</span></span></span> is always ignored.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>As of the ISO C11 standard, the C language has the <span class="t-c"><span class="mw-geshi cpp source-cpp">_Alignas</span></span> keyword and defines <span class="t-c"><span class="mw-geshi cpp source-cpp">alignas</span></span> as a preprocessor macro expanding to the keyword in the header <a href="../../c-reference/types.html" title="c/types"><tt>&lt;stdalign.h&gt;</tt></a>.
+</p><p>In C++, this is a keyword, and
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p>the headers <a href="../header/cstdalign.html" title="cpp/header/cstdalign"><tt>&lt;stdalign.h&gt;</tt></a> and <a href="../header/cstdalign.html" title="cpp/header/cstdalign"><tt>&lt;cstdalign&gt;</tt></a> do not define such macro. They do, however, define the macro constant <span class="t-c"><span class="mw-geshi cpp source-cpp">__alignas_is_defined</span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p>the header <a href="../header/cstdalign.html" title="cpp/header/cstdalign"><tt>&lt;stdalign.h&gt;</tt></a> does not define such macro. It does, however, define the macro constant <span class="t-c"><span class="mw-geshi cpp source-cpp">__alignas_is_defined</span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/alignas.html" title="cpp/keyword/alignas"><tt>alignas</tt></a>
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="co1">// Every object of type struct_float will be aligned</span>
+<span class="co1">// to alignof(float) boundary (usually 4):</span>
+<span class="kw1">struct</span> alignas<span class="br0">(</span><span class="kw4">float</span><span class="br0">)</span> struct_float
+<span class="br0">{</span>
+    <span class="co1">// your definition here</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="co1">// Every object of type sse_t will be aligned to 32-byte boundary:</span>
+<span class="kw1">struct</span> alignas<span class="br0">(</span><span class="nu0">32</span><span class="br0">)</span> sse_t
+<span class="br0">{</span>
+    <span class="kw4">float</span> sse_data<span class="br0">[</span><span class="nu0">4</span><span class="br0">]</span><span class="sy4">;</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">struct</span> default_aligned
+    <span class="br0">{</span>
+        <span class="kw4">float</span> data<span class="br0">[</span><span class="nu0">4</span><span class="br0">]</span><span class="sy4">;</span>
+    <span class="br0">}</span> a, b, c<span class="sy4">;</span>
+    sse_t x, y, z<span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"alignof(struct_float) = "</span> <span class="sy1">&lt;&lt;</span> alignof<span class="br0">(</span>struct_float<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"sizeof(sse_t) = "</span> <span class="sy1">&lt;&lt;</span> sizeof<span class="br0">(</span>sse_t<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"alignof(sse_t) = "</span> <span class="sy1">&lt;&lt;</span> alignof<span class="br0">(</span>sse_t<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span>
+        <span class="sy1">&lt;&lt;</span> <a href="../io/manip/hex.html"><span class="kw1799">std::<span class="me2">hex</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../io/manip/showbase.html"><span class="kw1783">std::<span class="me2">showbase</span></span></a>
+        <span class="sy1">&lt;&lt;</span> <span class="st0">"&amp;a: "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>a <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span>
+           <span class="st0">"&amp;b: "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>b <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span>
+           <span class="st0">"&amp;c: "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>c <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span>
+           <span class="st0">"&amp;x: "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>x <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span>
+           <span class="st0">"&amp;y: "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>y <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span>
+           <span class="st0">"&amp;z: "</span> <span class="sy1">&lt;&lt;</span> <span class="sy3">&amp;</span>z <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">alignof(struct_float) = 4
+sizeof(sse_t) = 32
+alignof(sse_t) = 32
+&amp;a: 0x7fffcec89930
+&amp;b: 0x7fffcec89940
+&amp;c: 0x7fffcec89950
+&amp;x: 0x7fffcec89960
+&amp;y: 0x7fffcec89980
+&amp;z: 0x7fffcec899a0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 1437</a>
+</td>
+<td>C++11
+</td>
+<td>alignas could be used in alias declarations
+</td>
+<td>prohibited
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">CWG 2354</a>
+</td>
+<td>C++11
+</td>
+<td>alignas could be applied to the declaration of an enumeration
+</td>
+<td>prohibited
+</td></tr></table>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 9.12.4 Carries dependency attribute [dcl.attr.depend]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 9.12.3 Carries dependency attribute [dcl.attr.depend]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++17">
+<ul><li> C++17 standard (ISO/IEC 14882:2017):
+</li></ul>
+<dl><dd><ul><li> 10.6.3 Carries dependency attribute [dcl.attr.depend]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++14">
+<ul><li> C++14 standard (ISO/IEC 14882:2014):
+</li></ul>
+<dl><dd><ul><li> 7.6.4 Carries dependency attribute [dcl.attr.depend]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++11">
+<ul><li> C++11 standard (ISO/IEC 14882:2011):
+</li></ul>
+<dl><dd><ul><li> 7.6.4 Carries dependency attribute [dcl.attr.depend]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <code><b><a href="alignof.html" title="cpp/language/alignof">alignof</a></b></code> <span class="t-mark-rev t-since-cxx11">(C++11)</span>
+</td>
+<td> queries alignment requirements of a type<br><span class="t-mark">(operator)</span></td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../types/alignment_of.html" title="cpp/types/alignment of"> <span class="t-lines"><span>alignment_of</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>   obtains the type's alignment requirements  <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../c-reference/language/alignas.html" title="c/language/ Alignas">C documentation</a></span> for <span class="t-dsc-see-tt"><span>_Alignas, alignas</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/1437.html</code></li><li id="source-2"><code>https://cplusplus.github.io/CWG/issues/2354.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/alignas&amp;oldid=175531</code></footer>
+</main>
+</body>
+</html>

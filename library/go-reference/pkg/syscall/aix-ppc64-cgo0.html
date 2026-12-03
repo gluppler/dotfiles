@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>syscall</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>syscall</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">android/amd64, linux/amd64</a></li><li><a href="aix-ppc64-cgo0.html">aix/ppc64</a></li><li><a href="android-386-cgo0.html">android/386, linux/386</a></li><li><a href="android-arm-cgo0.html">android/arm, linux/arm</a></li><li><a href="android-arm64-cgo0.html">android/arm64, linux/arm64</a></li><li><a href="darwin-amd64-cgo0.html">darwin/amd64, ios/amd64</a></li><li><a href="darwin-arm64-cgo0.html">darwin/arm64, ios/arm64</a></li><li><a href="dragonfly-amd64-cgo0.html">dragonfly/amd64</a></li><li><a href="freebsd-386-cgo0.html">freebsd/386</a></li><li><a href="freebsd-amd64-cgo0.html">freebsd/amd64</a></li><li><a href="freebsd-arm-cgo0.html">freebsd/arm</a></li><li><a href="freebsd-arm64-cgo0.html">freebsd/arm64</a></li><li><a href="illumos-amd64-cgo0.html">illumos/amd64</a></li><li><a href="js-wasm-cgo0.html">js/wasm (cgo=0)</a></li><li><a href="linux-loong64-cgo0.html">linux/loong64</a></li><li><a href="linux-mips-cgo0.html">linux/mips, linux/mipsle</a></li><li><a href="linux-mips64-cgo0.html">linux/mips64, linux/mips64le</a></li><li><a href="linux-ppc64-cgo0.html">linux/ppc64</a></li><li><a href="linux-ppc64le-cgo0.html">linux/ppc64le</a></li><li><a href="linux-riscv64-cgo0.html">linux/riscv64</a></li><li><a href="linux-s390x-cgo0.html">linux/s390x</a></li><li><a href="netbsd-386-cgo0.html">netbsd/386</a></li><li><a href="netbsd-amd64-cgo0.html">netbsd/amd64, netbsd/arm64</a></li><li><a href="netbsd-arm-cgo0.html">netbsd/arm</a></li><li><a href="openbsd-386-cgo0.html">openbsd/386</a></li><li><a href="openbsd-amd64-cgo0.html">openbsd/amd64</a></li><li><a href="openbsd-arm-cgo0.html">openbsd/arm</a></li><li><a href="openbsd-arm64-cgo0.html">openbsd/arm64</a></li><li><a href="openbsd-ppc64-cgo0.html">openbsd/ppc64 (cgo=0)</a></li><li><a href="openbsd-riscv64-cgo0.html">openbsd/riscv64</a></li><li><a href="plan9-386-cgo0.html">plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0)</a></li><li><a href="solaris-amd64-cgo0.html">solaris/amd64</a></li><li><a href="wasip1-wasm-cgo0.html">wasip1/wasm (cgo=0)</a></li><li><a href="windows-386-cgo0.html">windows/386</a></li><li><a href="windows-amd64-cgo0.html">windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="syscall_windows_test.html">syscall_windows_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#ImplementsGetwd">ImplementsGetwd</a></li><li><a href="#ForkLock">ForkLock</a></li><li><a href="#SocketDisableIPv6">SocketDisableIPv6</a></li><li><a href="#Accept">Accept</a></li><li><a href="#Access">Access</a></li><li><a href="#Acct">Acct</a></li><li><a href="#Bind">Bind</a></li><li><a href="#BytePtrFromString">BytePtrFromString</a></li><li><a href="#ByteSliceFromString">ByteSliceFromString</a></li><li><a href="#Chdir">Chdir</a></li><li><a href="#Chmod">Chmod</a></li><li><a href="#Chown">Chown</a></li><li><a href="#Chroot">Chroot</a></li><li><a href="#Clearenv">Clearenv</a></li><li><a href="#Close">Close</a></li><li><a href="#CloseOnExec">CloseOnExec</a></li><li><a href="#CmsgLen">CmsgLen</a></li><li><a href="#CmsgSpace">CmsgSpace</a></li><li><a href="#Connect">Connect</a></li><li><a href="#Dup">Dup</a></li><li><a href="#Dup2">Dup2</a></li><li><a href="#Environ">Environ</a></li><li><a href="#Exec">Exec</a></li><li><a href="#Exit">Exit</a></li><li><a href="#Faccessat">Faccessat</a></li><li><a href="#Fchdir">Fchdir</a></li><li><a href="#Fchmod">Fchmod</a></li><li><a href="#Fchmodat">Fchmodat</a></li><li><a href="#Fchown">Fchown</a></li><li><a href="#Fchownat">Fchownat</a></li><li><a href="#FcntlFlock">FcntlFlock</a></li><li><a href="#ForkExec">ForkExec</a></li><li><a href="#Fpathconf">Fpathconf</a></li><li><a href="#Fstat">Fstat</a></li><li><a href="#Fstatfs">Fstatfs</a></li><li><a href="#Fsync">Fsync</a></li><li><a href="#Ftruncate">Ftruncate</a></li><li><a href="#Getcwd">Getcwd</a></li><li><a href="#Getegid">Getegid</a></li><li><a href="#Getenv">Getenv</a></li><li><a href="#Geteuid">Geteuid</a></li><li><a href="#Getgid">Getgid</a></li><li><a href="#Getgroups">Getgroups</a></li><li><a href="#Getkerninfo">Getkerninfo</a></li><li><a href="#Getpagesize">Getpagesize</a></li><li><a href="#Getpeername">Getpeername</a></li><li><a href="#Getpid">Getpid</a></li><li><a href="#Getppid">Getppid</a></li><li><a href="#Getpriority">Getpriority</a></li><li><a href="#Getrlimit">Getrlimit</a></li><li><a href="#Getrusage">Getrusage</a></li><li><a href="#Getsockname">Getsockname</a></li><li><a href="#GetsockoptInt">GetsockoptInt</a></li><li><a href="#Gettimeofday">Gettimeofday</a></li><li><a href="#Getuid">Getuid</a></li><li><a href="#Getwd">Getwd</a></li><li><a href="#Kill">Kill</a></li><li><a href="#Lchown">Lchown</a></li><li><a href="#Link">Link</a></li><li><a href="#Listen">Listen</a></li><li><a href="#Lstat">Lstat</a></li><li><a href="#Mkdir">Mkdir</a></li><li><a href="#Mkdirat">Mkdirat</a></li><li><a href="#Mknodat">Mknodat</a></li><li><a href="#Mmap">Mmap</a></li><li><a href="#Munmap">Munmap</a></li><li><a href="#Open">Open</a></li><li><a href="#Openat">Openat</a></li><li><a href="#ParseDirent">ParseDirent</a></li><li><a href="#ParseSocketControlMessage">ParseSocketControlMessage</a></li><li><a href="#ParseUnixRights">ParseUnixRights</a></li><li><a href="#Pipe">Pipe</a></li><li><a href="#Pread">Pread</a></li><li><a href="#PtraceAttach">PtraceAttach</a></li><li><a href="#PtraceCont">PtraceCont</a></li><li><a href="#PtraceDetach">PtraceDetach</a></li><li><a href="#PtracePeekData">PtracePeekData</a></li><li><a href="#PtracePeekText">PtracePeekText</a></li><li><a href="#PtracePokeData">PtracePokeData</a></li><li><a href="#PtracePokeText">PtracePokeText</a></li><li><a href="#PtraceSingleStep">PtraceSingleStep</a></li><li><a href="#Pwrite">Pwrite</a></li><li><a href="#RawSyscall">RawSyscall</a></li><li><a href="#RawSyscall6">RawSyscall6</a></li><li><a href="#Read">Read</a></li><li><a href="#ReadDirent">ReadDirent</a></li><li><a href="#Readlink">Readlink</a></li><li><a href="#Reboot">Reboot</a></li><li><a href="#Recvfrom">Recvfrom</a></li><li><a href="#Recvmsg">Recvmsg</a></li><li><a href="#Rename">Rename</a></li><li><a href="#Renameat">Renameat</a></li><li><a href="#Rmdir">Rmdir</a></li><li><a href="#Seek">Seek</a></li><li><a href="#Sendfile">Sendfile</a></li><li><a href="#Sendmsg">Sendmsg</a></li><li><a href="#SendmsgN">SendmsgN</a></li><li><a href="#Sendto">Sendto</a></li><li><a href="#SetNonblock">SetNonblock</a></li><li><a href="#Setegid">Setegid</a></li><li><a href="#Setenv">Setenv</a></li><li><a href="#Seteuid">Seteuid</a></li><li><a href="#Setgid">Setgid</a></li><li><a href="#Setgroups">Setgroups</a></li><li><a href="#Setpgid">Setpgid</a></li><li><a href="#Setpriority">Setpriority</a></li><li><a href="#Setregid">Setregid</a></li><li><a href="#Setreuid">Setreuid</a></li><li><a href="#Setrlimit">Setrlimit</a></li><li><a href="#SetsockoptByte">SetsockoptByte</a></li><li><a href="#SetsockoptICMPv6Filter">SetsockoptICMPv6Filter</a></li><li><a href="#SetsockoptIPMreq">SetsockoptIPMreq</a></li><li><a href="#SetsockoptIPv6Mreq">SetsockoptIPv6Mreq</a></li><li><a href="#SetsockoptInet4Addr">SetsockoptInet4Addr</a></li><li><a href="#SetsockoptInt">SetsockoptInt</a></li><li><a href="#SetsockoptLinger">SetsockoptLinger</a></li><li><a href="#SetsockoptString">SetsockoptString</a></li><li><a href="#SetsockoptTimeval">SetsockoptTimeval</a></li><li><a href="#Setuid">Setuid</a></li><li><a href="#Shutdown">Shutdown</a></li><li><a href="#SlicePtrFromStrings">SlicePtrFromStrings</a></li><li><a href="#Socket">Socket</a></li><li><a href="#Socketpair">Socketpair</a></li><li><a href="#StartProcess">StartProcess</a></li><li><a href="#Stat">Stat</a></li><li><a href="#Statfs">Statfs</a></li><li><a href="#StringBytePtr">StringBytePtr</a></li><li><a href="#StringByteSlice">StringByteSlice</a></li><li><a href="#StringSlicePtr">StringSlicePtr</a></li><li><a href="#Symlink">Symlink</a></li><li><a href="#Syscall">Syscall</a></li><li><a href="#Syscall6">Syscall6</a></li><li><a href="#TimespecToNsec">TimespecToNsec</a></li><li><a href="#TimevalToNsec">TimevalToNsec</a></li><li><a href="#Truncate">Truncate</a></li><li><a href="#Umask">Umask</a></li><li><a href="#Uname">Uname</a></li><li><a href="#UnixRights">UnixRights</a></li><li><a href="#Unlink">Unlink</a></li><li><a href="#Unlinkat">Unlinkat</a></li><li><a href="#Unsetenv">Unsetenv</a></li><li><a href="#Utimes">Utimes</a></li><li><a href="#UtimesNano">UtimesNano</a></li><li><a href="#Wait4">Wait4</a></li><li><a href="#Write">Write</a></li><li><a href="#Cmsghdr">Cmsghdr</a></li><li><a href="#Cmsghdr.SetLen">Cmsghdr.SetLen</a></li><li><a href="#Conn">Conn</a></li><li><a href="#Credential">Credential</a></li><li><a href="#Dirent">Dirent</a></li><li><a href="#Errno">Errno</a></li><li><a href="#Errno.Error">Errno.Error</a></li><li><a href="#Errno.Is">Errno.Is</a></li><li><a href="#Errno.Temporary">Errno.Temporary</a></li><li><a href="#Errno.Timeout">Errno.Timeout</a></li><li><a href="#Flock_t">Flock_t</a></li><li><a href="#Fsid64_t">Fsid64_t</a></li><li><a href="#ICMPv6Filter">ICMPv6Filter</a></li><li><a href="#IPMreq">IPMreq</a></li><li><a href="#IPv6Mreq">IPv6Mreq</a></li><li><a href="#IfMsgHdr">IfMsgHdr</a></li><li><a href="#Iovec">Iovec</a></li><li><a href="#Iovec.SetLen">Iovec.SetLen</a></li><li><a href="#Linger">Linger</a></li><li><a href="#Msghdr">Msghdr</a></li><li><a href="#Msghdr.SetControllen">Msghdr.SetControllen</a></li><li><a href="#ProcAttr">ProcAttr</a></li><li><a href="#RawConn">RawConn</a></li><li><a href="#RawSockaddr">RawSockaddr</a></li><li><a href="#RawSockaddrAny">RawSockaddrAny</a></li><li><a href="#RawSockaddrDatalink">RawSockaddrDatalink</a></li><li><a href="#RawSockaddrInet4">RawSockaddrInet4</a></li><li><a href="#RawSockaddrInet6">RawSockaddrInet6</a></li><li><a href="#RawSockaddrUnix">RawSockaddrUnix</a></li><li><a href="#Rlimit">Rlimit</a></li><li><a href="#Rusage">Rusage</a></li><li><a href="#Signal">Signal</a></li><li><a href="#Signal.Signal">Signal.Signal</a></li><li><a href="#Signal.String">Signal.String</a></li><li><a href="#Sockaddr">Sockaddr</a></li><li><a href="#SockaddrDatalink">SockaddrDatalink</a></li><li><a href="#SockaddrInet4">SockaddrInet4</a></li><li><a href="#SockaddrInet6">SockaddrInet6</a></li><li><a href="#SockaddrUnix">SockaddrUnix</a></li><li><a href="#SocketControlMessage">SocketControlMessage</a></li><li><a href="#StTimespec_t">StTimespec_t</a></li><li><a href="#StTimespec_t.Nano">StTimespec_t.Nano</a></li><li><a href="#StTimespec_t.Unix">StTimespec_t.Unix</a></li><li><a href="#Stat_t">Stat_t</a></li><li><a href="#Statfs_t">Statfs_t</a></li><li><a href="#SysProcAttr">SysProcAttr</a></li><li><a href="#Termios">Termios</a></li><li><a href="#Timespec">Timespec</a></li><li><a href="#NsecToTimespec">NsecToTimespec</a></li><li><a href="#Timespec.Nano">Timespec.Nano</a></li><li><a href="#Timespec.Unix">Timespec.Unix</a></li><li><a href="#Timeval">Timeval</a></li><li><a href="#NsecToTimeval">NsecToTimeval</a></li><li><a href="#Timeval.Nano">Timeval.Nano</a></li><li><a href="#Timeval.Unix">Timeval.Unix</a></li><li><a href="#Timeval32">Timeval32</a></li><li><a href="#Timezone">Timezone</a></li><li><a href="#Utsname">Utsname</a></li><li><a href="#WaitStatus">WaitStatus</a></li><li><a href="#WaitStatus.Continued">WaitStatus.Continued</a></li><li><a href="#WaitStatus.CoreDump">WaitStatus.CoreDump</a></li><li><a href="#WaitStatus.ExitStatus">WaitStatus.ExitStatus</a></li><li><a href="#WaitStatus.Exited">WaitStatus.Exited</a></li><li><a href="#WaitStatus.Signal">WaitStatus.Signal</a></li><li><a href="#WaitStatus.Signaled">WaitStatus.Signaled</a></li><li><a href="#WaitStatus.StopSignal">WaitStatus.StopSignal</a></li><li><a href="#WaitStatus.Stopped">WaitStatus.Stopped</a></li><li><a href="#WaitStatus.TrapCause">WaitStatus.TrapCause</a></li></ul></details><pre>package syscall // import &quot;syscall&quot;
+
+Package syscall contains an interface to the low-level operating system
+primitives. The details vary depending on the underlying system, and by default,
+godoc will display the syscall documentation for the current system. If you
+want godoc to display syscall documentation for another system, set $GOOS and
+$GOARCH to the desired system. For example, if you want to view documentation
+for freebsd/arm on linux/amd64, set $GOOS to freebsd and $GOARCH to arm.
+The primary use of syscall is inside other packages that provide a more portable
+interface to the system, such as &quot;os&quot;, &quot;time&quot; and &quot;net&quot;. Use those packages
+rather than this one if you can. For details of the functions and data types
+in this package consult the manuals for the appropriate operating system.
+These calls return err == nil to indicate success; otherwise err is an operating
+system error describing the failure. On most systems, that error has type Errno.
+
+NOTE: Most of the functions, types, and constants defined in this package are
+also available in the golang.org/x/sys package. That package has more system
+call support than this one, and most new code should prefer that package where
+possible. See https://golang.org/s/go1.4-syscall for more information.
+
+CONSTANTS
+
+const (
+	TIOCSCTTY
+	SYS_EXECVE
+	SYS_FCNTL
+)
+    Constant expected by package but not supported
+
+const (
+	F_DUPFD_CLOEXEC = 0
+	// AF_LOCAL doesn&#x27;t exist on AIX
+	AF_LOCAL = AF_UNIX
+)
+const (
+	AF_APPLETALK                  = 0x10
+	AF_BYPASS                     = 0x19
+	AF_CCITT                      = 0xa
+	AF_CHAOS                      = 0x5
+	AF_DATAKIT                    = 0x9
+	AF_DECnet                     = 0xc
+	AF_DLI                        = 0xd
+	AF_ECMA                       = 0x8
+	AF_HYLINK                     = 0xf
+	AF_IMPLINK                    = 0x3
+	AF_INET                       = 0x2
+	AF_INET6                      = 0x18
+	AF_INTF                       = 0x14
+	AF_ISO                        = 0x7
+	AF_LAT                        = 0xe
+	AF_LINK                       = 0x12
+	AF_MAX                        = 0x1e
+	AF_NDD                        = 0x17
+	AF_NETWARE                    = 0x16
+	AF_NS                         = 0x6
+	AF_OSI                        = 0x7
+	AF_PUP                        = 0x4
+	AF_RIF                        = 0x15
+	AF_ROUTE                      = 0x11
+	AF_SNA                        = 0xb
+	AF_UNIX                       = 0x1
+	AF_UNSPEC                     = 0x0
+	ARPHRD_802_3                  = 0x6
+	ARPHRD_802_5                  = 0x6
+	ARPHRD_ETHER                  = 0x1
+	ARPHRD_FDDI                   = 0x1
+	B0                            = 0x0
+	B110                          = 0x3
+	B1200                         = 0x9
+	B134                          = 0x4
+	B150                          = 0x5
+	B1800                         = 0xa
+	B19200                        = 0xe
+	B200                          = 0x6
+	B2400                         = 0xb
+	B300                          = 0x7
+	B38400                        = 0xf
+	B4800                         = 0xc
+	B50                           = 0x1
+	B600                          = 0x8
+	B75                           = 0x2
+	B9600                         = 0xd
+	BRKINT                        = 0x2
+	CFLUSH                        = 0xf
+	CLOCAL                        = 0x800
+	CREAD                         = 0x80
+	CS5                           = 0x0
+	CS6                           = 0x10
+	CS7                           = 0x20
+	CS8                           = 0x30
+	CSIOCGIFCONF                  = -0x3fef96dc
+	CSIZE                         = 0x30
+	CSMAP_DIR                     = &quot;/usr/lib/nls/csmap/&quot;
+	CSTART                        = &#x27;\021&#x27;
+	CSTOP                         = &#x27;\023&#x27;
+	CSTOPB                        = 0x40
+	CSUSP                         = 0x1a
+	ECHO                          = 0x8
+	ECHOCTL                       = 0x20000
+	ECHOE                         = 0x10
+	ECHOK                         = 0x20
+	ECHOKE                        = 0x80000
+	ECHONL                        = 0x40
+	ECHOPRT                       = 0x40000
+	ECH_ICMPID                    = 0x2
+	ETHERNET_CSMACD               = 0x6
+	EVENP                         = 0x80
+	EXCONTINUE                    = 0x0
+	EXDLOK                        = 0x3
+	EXIO                          = 0x2
+	EXPGIO                        = 0x0
+	EXRESUME                      = 0x2
+	EXRETURN                      = 0x1
+	EXSIG                         = 0x4
+	EXTA                          = 0xe
+	EXTB                          = 0xf
+	EXTRAP                        = 0x1
+	EYEC_RTENTRYA                 = 0x257274656e747241
+	EYEC_RTENTRYF                 = 0x257274656e747246
+	E_ACC                         = 0x0
+	FD_CLOEXEC                    = 0x1
+	FD_SETSIZE                    = 0xfffe
+	FLUSHBAND                     = 0x40
+	FLUSHLOW                      = 0x8
+	FLUSHO                        = 0x100000
+	FLUSHR                        = 0x1
+	FLUSHRW                       = 0x3
+	FLUSHW                        = 0x2
+	F_CLOSEM                      = 0xa
+	F_DUP2FD                      = 0xe
+	F_DUPFD                       = 0x0
+	F_GETFD                       = 0x1
+	F_GETFL                       = 0x3
+	F_GETLK                       = 0xb
+	F_GETLK64                     = 0xb
+	F_GETOWN                      = 0x8
+	F_LOCK                        = 0x1
+	F_OK                          = 0x0
+	F_RDLCK                       = 0x1
+	F_SETFD                       = 0x2
+	F_SETFL                       = 0x4
+	F_SETLK                       = 0xc
+	F_SETLK64                     = 0xc
+	F_SETLKW                      = 0xd
+	F_SETLKW64                    = 0xd
+	F_SETOWN                      = 0x9
+	F_TEST                        = 0x3
+	F_TLOCK                       = 0x2
+	F_TSTLK                       = 0xf
+	F_ULOCK                       = 0x0
+	F_UNLCK                       = 0x3
+	F_WRLCK                       = 0x2
+	HUPCL                         = 0x400
+	ICANON                        = 0x2
+	ICMP6_FILTER                  = 0x26
+	ICMP6_SEC_SEND_DEL            = 0x46
+	ICMP6_SEC_SEND_GET            = 0x47
+	ICMP6_SEC_SEND_SET            = 0x44
+	ICMP6_SEC_SEND_SET_CGA_ADDR   = 0x45
+	ICRNL                         = 0x100
+	IEXTEN                        = 0x200000
+	IFA_FIRSTALIAS                = 0x2000
+	IFA_ROUTE                     = 0x1
+	IFF_64BIT                     = 0x4000000
+	IFF_ALLCAST                   = 0x20000
+	IFF_ALLMULTI                  = 0x200
+	IFF_BPF                       = 0x8000000
+	IFF_BRIDGE                    = 0x40000
+	IFF_BROADCAST                 = 0x2
+	IFF_CANTCHANGE                = 0x80c52
+	IFF_CHECKSUM_OFFLOAD          = 0x10000000
+	IFF_D1                        = 0x8000
+	IFF_D2                        = 0x4000
+	IFF_D3                        = 0x2000
+	IFF_D4                        = 0x1000
+	IFF_DEBUG                     = 0x4
+	IFF_DEVHEALTH                 = 0x4000
+	IFF_DO_HW_LOOPBACK            = 0x10000
+	IFF_GROUP_ROUTING             = 0x2000000
+	IFF_IFBUFMGT                  = 0x800000
+	IFF_LINK0                     = 0x100000
+	IFF_LINK1                     = 0x200000
+	IFF_LINK2                     = 0x400000
+	IFF_LOOPBACK                  = 0x8
+	IFF_MULTICAST                 = 0x80000
+	IFF_NOARP                     = 0x80
+	IFF_NOECHO                    = 0x800
+	IFF_NOTRAILERS                = 0x20
+	IFF_OACTIVE                   = 0x400
+	IFF_POINTOPOINT               = 0x10
+	IFF_PROMISC                   = 0x100
+	IFF_PSEG                      = 0x40000000
+	IFF_RUNNING                   = 0x40
+	IFF_SIMPLEX                   = 0x800
+	IFF_SNAP                      = 0x8000
+	IFF_TCP_DISABLE_CKSUM         = 0x20000000
+	IFF_TCP_NOCKSUM               = 0x1000000
+	IFF_UP                        = 0x1
+	IFF_VIPA                      = 0x80000000
+	IFNAMSIZ                      = 0x10
+	IFO_FLUSH                     = 0x1
+	IFT_1822                      = 0x2
+	IFT_AAL5                      = 0x31
+	IFT_ARCNET                    = 0x23
+	IFT_ARCNETPLUS                = 0x24
+	IFT_ATM                       = 0x25
+	IFT_CEPT                      = 0x13
+	IFT_CLUSTER                   = 0x3e
+	IFT_DS3                       = 0x1e
+	IFT_EON                       = 0x19
+	IFT_ETHER                     = 0x6
+	IFT_FCS                       = 0x3a
+	IFT_FDDI                      = 0xf
+	IFT_FRELAY                    = 0x20
+	IFT_FRELAYDCE                 = 0x2c
+	IFT_GIFTUNNEL                 = 0x3c
+	IFT_HDH1822                   = 0x3
+	IFT_HF                        = 0x3d
+	IFT_HIPPI                     = 0x2f
+	IFT_HSSI                      = 0x2e
+	IFT_HY                        = 0xe
+	IFT_IB                        = 0xc7
+	IFT_ISDNBASIC                 = 0x14
+	IFT_ISDNPRIMARY               = 0x15
+	IFT_ISO88022LLC               = 0x29
+	IFT_ISO88023                  = 0x7
+	IFT_ISO88024                  = 0x8
+	IFT_ISO88025                  = 0x9
+	IFT_ISO88026                  = 0xa
+	IFT_LAPB                      = 0x10
+	IFT_LOCALTALK                 = 0x2a
+	IFT_LOOP                      = 0x18
+	IFT_MIOX25                    = 0x26
+	IFT_MODEM                     = 0x30
+	IFT_NSIP                      = 0x1b
+	IFT_OTHER                     = 0x1
+	IFT_P10                       = 0xc
+	IFT_P80                       = 0xd
+	IFT_PARA                      = 0x22
+	IFT_PPP                       = 0x17
+	IFT_PROPMUX                   = 0x36
+	IFT_PROPVIRTUAL               = 0x35
+	IFT_PTPSERIAL                 = 0x16
+	IFT_RS232                     = 0x21
+	IFT_SDLC                      = 0x11
+	IFT_SIP                       = 0x1f
+	IFT_SLIP                      = 0x1c
+	IFT_SMDSDXI                   = 0x2b
+	IFT_SMDSICIP                  = 0x34
+	IFT_SN                        = 0x38
+	IFT_SONET                     = 0x27
+	IFT_SONETPATH                 = 0x32
+	IFT_SONETVT                   = 0x33
+	IFT_SP                        = 0x39
+	IFT_STARLAN                   = 0xb
+	IFT_T1                        = 0x12
+	IFT_TUNNEL                    = 0x3b
+	IFT_ULTRA                     = 0x1d
+	IFT_V35                       = 0x2d
+	IFT_VIPA                      = 0x37
+	IFT_X25                       = 0x5
+	IFT_X25DDN                    = 0x4
+	IFT_X25PLE                    = 0x28
+	IFT_XETHER                    = 0x1a
+	IGNBRK                        = 0x1
+	IGNCR                         = 0x80
+	IGNPAR                        = 0x4
+	IMAXBEL                       = 0x10000
+	INLCR                         = 0x40
+	INPCK                         = 0x10
+	IN_CLASSA_HOST                = 0xffffff
+	IN_CLASSA_MAX                 = 0x80
+	IN_CLASSA_NET                 = 0xff000000
+	IN_CLASSA_NSHIFT              = 0x18
+	IN_CLASSB_HOST                = 0xffff
+	IN_CLASSB_MAX                 = 0x10000
+	IN_CLASSB_NET                 = 0xffff0000
+	IN_CLASSB_NSHIFT              = 0x10
+	IN_CLASSC_HOST                = 0xff
+	IN_CLASSC_NET                 = 0xffffff00
+	IN_CLASSC_NSHIFT              = 0x8
+	IN_CLASSD_HOST                = 0xfffffff
+	IN_CLASSD_NET                 = 0xf0000000
+	IN_CLASSD_NSHIFT              = 0x1c
+	IN_LOOPBACKNET                = 0x7f
+	IN_USE                        = 0x1
+	IPPROTO_AH                    = 0x33
+	IPPROTO_BIP                   = 0x53
+	IPPROTO_DSTOPTS               = 0x3c
+	IPPROTO_EGP                   = 0x8
+	IPPROTO_EON                   = 0x50
+	IPPROTO_ESP                   = 0x32
+	IPPROTO_FRAGMENT              = 0x2c
+	IPPROTO_GGP                   = 0x3
+	IPPROTO_GIF                   = 0x8c
+	IPPROTO_GRE                   = 0x2f
+	IPPROTO_HOPOPTS               = 0x0
+	IPPROTO_ICMP                  = 0x1
+	IPPROTO_ICMPV6                = 0x3a
+	IPPROTO_IDP                   = 0x16
+	IPPROTO_IGMP                  = 0x2
+	IPPROTO_IP                    = 0x0
+	IPPROTO_IPIP                  = 0x4
+	IPPROTO_IPV6                  = 0x29
+	IPPROTO_LOCAL                 = 0x3f
+	IPPROTO_MAX                   = 0x100
+	IPPROTO_MH                    = 0x87
+	IPPROTO_NONE                  = 0x3b
+	IPPROTO_PUP                   = 0xc
+	IPPROTO_QOS                   = 0x2d
+	IPPROTO_RAW                   = 0xff
+	IPPROTO_ROUTING               = 0x2b
+	IPPROTO_RSVP                  = 0x2e
+	IPPROTO_SCTP                  = 0x84
+	IPPROTO_TCP                   = 0x6
+	IPPROTO_TP                    = 0x1d
+	IPPROTO_UDP                   = 0x11
+	IPV6_ADDRFORM                 = 0x16
+	IPV6_ADDR_PREFERENCES         = 0x4a
+	IPV6_ADD_MEMBERSHIP           = 0xc
+	IPV6_AIXRAWSOCKET             = 0x39
+	IPV6_CHECKSUM                 = 0x27
+	IPV6_DONTFRAG                 = 0x2d
+	IPV6_DROP_MEMBERSHIP          = 0xd
+	IPV6_DSTOPTS                  = 0x36
+	IPV6_FLOWINFO_FLOWLABEL       = 0xffffff
+	IPV6_FLOWINFO_PRIFLOW         = 0xfffffff
+	IPV6_FLOWINFO_PRIORITY        = 0xf000000
+	IPV6_FLOWINFO_SRFLAG          = 0x10000000
+	IPV6_FLOWINFO_VERSION         = 0xf0000000
+	IPV6_HOPLIMIT                 = 0x28
+	IPV6_HOPOPTS                  = 0x34
+	IPV6_JOIN_GROUP               = 0xc
+	IPV6_LEAVE_GROUP              = 0xd
+	IPV6_MIPDSTOPTS               = 0x36
+	IPV6_MULTICAST_HOPS           = 0xa
+	IPV6_MULTICAST_IF             = 0x9
+	IPV6_MULTICAST_LOOP           = 0xb
+	IPV6_NEXTHOP                  = 0x30
+	IPV6_NOPROBE                  = 0x1c
+	IPV6_PATHMTU                  = 0x2e
+	IPV6_PKTINFO                  = 0x21
+	IPV6_PKTOPTIONS               = 0x24
+	IPV6_PRIORITY_10              = 0xa000000
+	IPV6_PRIORITY_11              = 0xb000000
+	IPV6_PRIORITY_12              = 0xc000000
+	IPV6_PRIORITY_13              = 0xd000000
+	IPV6_PRIORITY_14              = 0xe000000
+	IPV6_PRIORITY_15              = 0xf000000
+	IPV6_PRIORITY_8               = 0x8000000
+	IPV6_PRIORITY_9               = 0x9000000
+	IPV6_PRIORITY_BULK            = 0x4000000
+	IPV6_PRIORITY_CONTROL         = 0x7000000
+	IPV6_PRIORITY_FILLER          = 0x1000000
+	IPV6_PRIORITY_INTERACTIVE     = 0x6000000
+	IPV6_PRIORITY_RESERVED1       = 0x3000000
+	IPV6_PRIORITY_RESERVED2       = 0x5000000
+	IPV6_PRIORITY_UNATTENDED      = 0x2000000
+	IPV6_PRIORITY_UNCHARACTERIZED = 0x0
+	IPV6_RECVDSTOPTS              = 0x38
+	IPV6_RECVHOPLIMIT             = 0x29
+	IPV6_RECVHOPOPTS              = 0x35
+	IPV6_RECVHOPS                 = 0x22
+	IPV6_RECVIF                   = 0x1e
+	IPV6_RECVPATHMTU              = 0x2f
+	IPV6_RECVPKTINFO              = 0x23
+	IPV6_RECVRTHDR                = 0x33
+	IPV6_RECVSRCRT                = 0x1d
+	IPV6_RECVTCLASS               = 0x2a
+	IPV6_RTHDR                    = 0x32
+	IPV6_RTHDRDSTOPTS             = 0x37
+	IPV6_RTHDR_TYPE_0             = 0x0
+	IPV6_RTHDR_TYPE_2             = 0x2
+	IPV6_SENDIF                   = 0x1f
+	IPV6_SRFLAG_LOOSE             = 0x0
+	IPV6_SRFLAG_STRICT            = 0x10000000
+	IPV6_TCLASS                   = 0x2b
+	IPV6_TOKEN_LENGTH             = 0x40
+	IPV6_UNICAST_HOPS             = 0x4
+	IPV6_USE_MIN_MTU              = 0x2c
+	IPV6_V6ONLY                   = 0x25
+	IPV6_VERSION                  = 0x60000000
+	IP_ADDRFORM                   = 0x16
+	IP_ADD_MEMBERSHIP             = 0xc
+	IP_ADD_SOURCE_MEMBERSHIP      = 0x3c
+	IP_BLOCK_SOURCE               = 0x3a
+	IP_BROADCAST_IF               = 0x10
+	IP_CACHE_LINE_SIZE            = 0x80
+	IP_DEFAULT_MULTICAST_LOOP     = 0x1
+	IP_DEFAULT_MULTICAST_TTL      = 0x1
+	IP_DF                         = 0x4000
+	IP_DHCPMODE                   = 0x11
+	IP_DONTFRAG                   = 0x19
+	IP_DROP_MEMBERSHIP            = 0xd
+	IP_DROP_SOURCE_MEMBERSHIP     = 0x3d
+	IP_FINDPMTU                   = 0x1a
+	IP_HDRINCL                    = 0x2
+	IP_INC_MEMBERSHIPS            = 0x14
+	IP_INIT_MEMBERSHIP            = 0x14
+	IP_MAXPACKET                  = 0xffff
+	IP_MF                         = 0x2000
+	IP_MSS                        = 0x240
+	IP_MULTICAST_HOPS             = 0xa
+	IP_MULTICAST_IF               = 0x9
+	IP_MULTICAST_LOOP             = 0xb
+	IP_MULTICAST_TTL              = 0xa
+	IP_OPT                        = 0x1b
+	IP_OPTIONS                    = 0x1
+	IP_PMTUAGE                    = 0x1b
+	IP_RECVDSTADDR                = 0x7
+	IP_RECVIF                     = 0x14
+	IP_RECVIFINFO                 = 0xf
+	IP_RECVINTERFACE              = 0x20
+	IP_RECVMACHDR                 = 0xe
+	IP_RECVOPTS                   = 0x5
+	IP_RECVRETOPTS                = 0x6
+	IP_RECVTTL                    = 0x22
+	IP_RETOPTS                    = 0x8
+	IP_SOURCE_FILTER              = 0x48
+	IP_TOS                        = 0x3
+	IP_TTL                        = 0x4
+	IP_UNBLOCK_SOURCE             = 0x3b
+	IP_UNICAST_HOPS               = 0x4
+	ISIG                          = 0x1
+	ISTRIP                        = 0x20
+	IXANY                         = 0x1000
+	IXOFF                         = 0x400
+	IXON                          = 0x200
+	I_FLUSH                       = 0x20005305
+	LNOFLSH                       = 0x8000
+	LOCK_EX                       = 0x2
+	LOCK_NB                       = 0x4
+	LOCK_SH                       = 0x1
+	LOCK_UN                       = 0x8
+	MADV_DONTNEED                 = 0x4
+	MADV_NORMAL                   = 0x0
+	MADV_RANDOM                   = 0x1
+	MADV_SEQUENTIAL               = 0x2
+	MADV_SPACEAVAIL               = 0x5
+	MADV_WILLNEED                 = 0x3
+	MAP_ANON                      = 0x10
+	MAP_ANONYMOUS                 = 0x10
+	MAP_FILE                      = 0x0
+	MAP_FIXED                     = 0x100
+	MAP_PRIVATE                   = 0x2
+	MAP_SHARED                    = 0x1
+	MAP_TYPE                      = 0xf0
+	MAP_VARIABLE                  = 0x0
+	MCL_CURRENT                   = 0x100
+	MCL_FUTURE                    = 0x200
+	MSG_ANY                       = 0x4
+	MSG_ARGEXT                    = 0x400
+	MSG_BAND                      = 0x2
+	MSG_COMPAT                    = 0x8000
+	MSG_CTRUNC                    = 0x20
+	MSG_DONTROUTE                 = 0x4
+	MSG_EOR                       = 0x8
+	MSG_HIPRI                     = 0x1
+	MSG_MAXIOVLEN                 = 0x10
+	MSG_MPEG2                     = 0x80
+	MSG_NONBLOCK                  = 0x4000
+	MSG_NOSIGNAL                  = 0x100
+	MSG_OOB                       = 0x1
+	MSG_PEEK                      = 0x2
+	MSG_TRUNC                     = 0x10
+	MSG_WAITALL                   = 0x40
+	MSG_WAITFORONE                = 0x200
+	MS_ASYNC                      = 0x10
+	MS_EINTR                      = 0x80
+	MS_INVALIDATE                 = 0x40
+	MS_PER_SEC                    = 0x3e8
+	MS_SYNC                       = 0x20
+	NOFLSH                        = 0x80
+	NOFLUSH                       = 0x80000000
+	OCRNL                         = 0x8
+	OFDEL                         = 0x80
+	OFILL                         = 0x40
+	ONLCR                         = 0x4
+	ONLRET                        = 0x20
+	ONOCR                         = 0x10
+	ONOEOT                        = 0x80000
+	OPOST                         = 0x1
+	O_ACCMODE                     = 0x23
+	O_APPEND                      = 0x8
+	O_CIO                         = 0x80
+	O_CIOR                        = 0x800000000
+	O_CLOEXEC                     = 0x800000
+	O_CREAT                       = 0x100
+	O_DEFER                       = 0x2000
+	O_DELAY                       = 0x4000
+	O_DIRECT                      = 0x8000000
+	O_DIRECTORY                   = 0x80000
+	O_DSYNC                       = 0x400000
+	O_EFSOFF                      = 0x400000000
+	O_EFSON                       = 0x200000000
+	O_EXCL                        = 0x400
+	O_EXEC                        = 0x20
+	O_LARGEFILE                   = 0x4000000
+	O_NDELAY                      = 0x8000
+	O_NOCACHE                     = 0x100000
+	O_NOCTTY                      = 0x800
+	O_NOFOLLOW                    = 0x1000000
+	O_NONBLOCK                    = 0x4
+	O_NONE                        = 0x3
+	O_NSHARE                      = 0x10000
+	O_RAW                         = 0x100000000
+	O_RDONLY                      = 0x0
+	O_RDWR                        = 0x2
+	O_RSHARE                      = 0x1000
+	O_RSYNC                       = 0x200000
+	O_SEARCH                      = 0x20
+	O_SNAPSHOT                    = 0x40
+	O_SYNC                        = 0x10
+	O_TRUNC                       = 0x200
+	O_TTY_INIT                    = 0x0
+	O_WRONLY                      = 0x1
+	PARENB                        = 0x100
+	PAREXT                        = 0x100000
+	PARMRK                        = 0x8
+	PARODD                        = 0x200
+	PENDIN                        = 0x20000000
+	PRIO_PGRP                     = 0x1
+	PRIO_PROCESS                  = 0x0
+	PRIO_USER                     = 0x2
+	PROT_EXEC                     = 0x4
+	PROT_NONE                     = 0x0
+	PROT_READ                     = 0x1
+	PROT_WRITE                    = 0x2
+	PR_64BIT                      = 0x20
+	PR_ADDR                       = 0x2
+	PR_ARGEXT                     = 0x400
+	PR_ATOMIC                     = 0x1
+	PR_CONNREQUIRED               = 0x4
+	PR_FASTHZ                     = 0x5
+	PR_INP                        = 0x40
+	PR_INTRLEVEL                  = 0x8000
+	PR_MLS                        = 0x100
+	PR_MLS_1_LABEL                = 0x200
+	PR_NOEOR                      = 0x4000
+	PR_RIGHTS                     = 0x10
+	PR_SLOWHZ                     = 0x2
+	PR_WANTRCVD                   = 0x8
+	PT_ATTACH                     = 0x1e
+	PT_CLEAR                      = 0x26
+	PT_COMMAND_MAX                = 0x45
+	PT_CONTINUE                   = 0x7
+	PT_DETACH                     = 0x1f
+	PT_GET_UKEY                   = 0x40
+	PT_KILL                       = 0x8
+	PT_LDINFO                     = 0x22
+	PT_LDXINFO                    = 0x27
+	PT_MULTI                      = 0x23
+	PT_NEXT                       = 0x24
+	PT_QUERY                      = 0x28
+	PT_READ_BLOCK                 = 0x11
+	PT_READ_D                     = 0x2
+	PT_READ_FPR                   = 0xc
+	PT_READ_GPR                   = 0xb
+	PT_READ_I                     = 0x1
+	PT_REATT                      = 0x21
+	PT_REGSET                     = 0x20
+	PT_SET                        = 0x25
+	PT_STEP                       = 0x9
+	PT_TRACE_ME                   = 0x0
+	PT_WATCH                      = 0x29
+	PT_WRITE_BLOCK                = 0x13
+	PT_WRITE_D                    = 0x5
+	PT_WRITE_FPR                  = 0xf
+	PT_WRITE_GPR                  = 0xe
+	PT_WRITE_I                    = 0x4
+	RLIMIT_AS                     = 0x6
+	RLIMIT_CORE                   = 0x4
+	RLIMIT_CPU                    = 0x0
+	RLIMIT_DATA                   = 0x2
+	RLIMIT_FSIZE                  = 0x1
+	RLIMIT_NOFILE                 = 0x7
+	RLIMIT_STACK                  = 0x3
+	RLIM_INFINITY                 = 0x7fffffffffffffff
+	RTAX_AUTHOR                   = 0x6
+	RTAX_BRD                      = 0x7
+	RTAX_DST                      = 0x0
+	RTAX_GATEWAY                  = 0x1
+	RTAX_GENMASK                  = 0x3
+	RTAX_IFA                      = 0x5
+	RTAX_IFP                      = 0x4
+	RTAX_MAX                      = 0x8
+	RTAX_NETMASK                  = 0x2
+	RTA_AUTHOR                    = 0x40
+	RTA_BRD                       = 0x80
+	RTA_DOWNSTREAM                = 0x100
+	RTA_DST                       = 0x1
+	RTA_GATEWAY                   = 0x2
+	RTA_GENMASK                   = 0x8
+	RTA_IFA                       = 0x20
+	RTA_IFP                       = 0x10
+	RTA_NETMASK                   = 0x4
+	RTF_ACTIVE_DGD                = 0x1000000
+	RTF_BCE                       = 0x80000
+	RTF_BLACKHOLE                 = 0x1000
+	RTF_BROADCAST                 = 0x400000
+	RTF_BUL                       = 0x2000
+	RTF_CLONE                     = 0x10000
+	RTF_CLONED                    = 0x20000
+	RTF_CLONING                   = 0x100
+	RTF_DONE                      = 0x40
+	RTF_DYNAMIC                   = 0x10
+	RTF_FREE_IN_PROG              = 0x4000000
+	RTF_GATEWAY                   = 0x2
+	RTF_HOST                      = 0x4
+	RTF_LLINFO                    = 0x400
+	RTF_LOCAL                     = 0x200000
+	RTF_MASK                      = 0x80
+	RTF_MODIFIED                  = 0x20
+	RTF_MULTICAST                 = 0x800000
+	RTF_PERMANENT6                = 0x8000000
+	RTF_PINNED                    = 0x100000
+	RTF_PROTO1                    = 0x8000
+	RTF_PROTO2                    = 0x4000
+	RTF_PROTO3                    = 0x40000
+	RTF_REJECT                    = 0x8
+	RTF_SMALLMTU                  = 0x40000
+	RTF_STATIC                    = 0x800
+	RTF_STOPSRCH                  = 0x2000000
+	RTF_UNREACHABLE               = 0x10000000
+	RTF_UP                        = 0x1
+	RTF_XRESOLVE                  = 0x200
+	RTM_ADD                       = 0x1
+	RTM_CHANGE                    = 0x3
+	RTM_DELADDR                   = 0xd
+	RTM_DELETE                    = 0x2
+	RTM_EXPIRE                    = 0xf
+	RTM_GET                       = 0x4
+	RTM_GETNEXT                   = 0x11
+	RTM_IFINFO                    = 0xe
+	RTM_LOCK                      = 0x8
+	RTM_LOSING                    = 0x5
+	RTM_MISS                      = 0x7
+	RTM_NEWADDR                   = 0xc
+	RTM_OLDADD                    = 0x9
+	RTM_OLDDEL                    = 0xa
+	RTM_REDIRECT                  = 0x6
+	RTM_RESOLVE                   = 0xb
+	RTM_RTLOST                    = 0x10
+	RTM_RTTUNIT                   = 0xf4240
+	RTM_SAMEADDR                  = 0x12
+	RTM_SET                       = 0x13
+	RTM_VERSION                   = 0x2
+	RTM_VERSION_GR                = 0x4
+	RTM_VERSION_GR_COMPAT         = 0x3
+	RTM_VERSION_POLICY            = 0x5
+	RTM_VERSION_POLICY_EXT        = 0x6
+	RTM_VERSION_POLICY_PRFN       = 0x7
+	RTV_EXPIRE                    = 0x4
+	RTV_HOPCOUNT                  = 0x2
+	RTV_MTU                       = 0x1
+	RTV_RPIPE                     = 0x8
+	RTV_RTT                       = 0x40
+	RTV_RTTVAR                    = 0x80
+	RTV_SPIPE                     = 0x10
+	RTV_SSTHRESH                  = 0x20
+	RUSAGE_CHILDREN               = -0x1
+	RUSAGE_SELF                   = 0x0
+	RUSAGE_THREAD                 = 0x1
+	SCM_RIGHTS                    = 0x1
+	SHUT_RD                       = 0x0
+	SHUT_RDWR                     = 0x2
+	SHUT_WR                       = 0x1
+	SIGQUEUE_MAX                  = 0x20
+	SIOCADDIFVIPA                 = 0x20006942
+	SIOCADDMTU                    = -0x7ffb9690
+	SIOCADDMULTI                  = -0x7fdf96cf
+	SIOCADDNETID                  = -0x7fd796a9
+	SIOCADDRT                     = -0x7fc78df6
+	SIOCAIFADDR                   = -0x7fbf96e6
+	SIOCATMARK                    = 0x40047307
+	SIOCDARP                      = -0x7fb396e0
+	SIOCDELIFVIPA                 = 0x20006943
+	SIOCDELMTU                    = -0x7ffb968f
+	SIOCDELMULTI                  = -0x7fdf96ce
+	SIOCDELPMTU                   = -0x7fd78ff6
+	SIOCDELRT                     = -0x7fc78df5
+	SIOCDIFADDR                   = -0x7fd796e7
+	SIOCDNETOPT                   = -0x3ffe9680
+	SIOCDX25XLATE                 = -0x7fd7969b
+	SIOCFIFADDR                   = -0x7fdf966d
+	SIOCGARP                      = -0x3fb396da
+	SIOCGETMTUS                   = 0x2000696f
+	SIOCGETSGCNT                  = -0x3feb8acc
+	SIOCGETVIFCNT                 = -0x3feb8acd
+	SIOCGHIWAT                    = 0x40047301
+	SIOCGIFADDR                   = -0x3fd796df
+	SIOCGIFADDRS                  = 0x2000698c
+	SIOCGIFBAUDRATE               = -0x3fd79693
+	SIOCGIFBRDADDR                = -0x3fd796dd
+	SIOCGIFCONF                   = -0x3fef96bb
+	SIOCGIFCONFGLOB               = -0x3fef9670
+	SIOCGIFDSTADDR                = -0x3fd796de
+	SIOCGIFFLAGS                  = -0x3fd796ef
+	SIOCGIFGIDLIST                = 0x20006968
+	SIOCGIFHWADDR                 = -0x3fab966b
+	SIOCGIFMETRIC                 = -0x3fd796e9
+	SIOCGIFMTU                    = -0x3fd796aa
+	SIOCGIFNETMASK                = -0x3fd796db
+	SIOCGIFOPTIONS                = -0x3fd796d6
+	SIOCGISNO                     = -0x3fd79695
+	SIOCGLOADF                    = -0x3ffb967e
+	SIOCGLOWAT                    = 0x40047303
+	SIOCGNETOPT                   = -0x3ffe96a5
+	SIOCGNETOPT1                  = -0x3fdf967f
+	SIOCGNMTUS                    = 0x2000696e
+	SIOCGPGRP                     = 0x40047309
+	SIOCGSIZIFCONF                = 0x4004696a
+	SIOCGSRCFILTER                = -0x3fe796cb
+	SIOCGTUNEPHASE                = -0x3ffb9676
+	SIOCGX25XLATE                 = -0x3fd7969c
+	SIOCIFATTACH                  = -0x7fdf9699
+	SIOCIFDETACH                  = -0x7fdf969a
+	SIOCIFGETPKEY                 = -0x7fdf969b
+	SIOCIF_ATM_DARP               = -0x7fdf9683
+	SIOCIF_ATM_DUMPARP            = -0x7fdf9685
+	SIOCIF_ATM_GARP               = -0x7fdf9682
+	SIOCIF_ATM_IDLE               = -0x7fdf9686
+	SIOCIF_ATM_SARP               = -0x7fdf9681
+	SIOCIF_ATM_SNMPARP            = -0x7fdf9687
+	SIOCIF_ATM_SVC                = -0x7fdf9684
+	SIOCIF_ATM_UBR                = -0x7fdf9688
+	SIOCIF_DEVHEALTH              = -0x7ffb966c
+	SIOCIF_IB_ARP_INCOMP          = -0x7fdf9677
+	SIOCIF_IB_ARP_TIMER           = -0x7fdf9678
+	SIOCIF_IB_CLEAR_PINFO         = -0x3fdf966f
+	SIOCIF_IB_DEL_ARP             = -0x7fdf967f
+	SIOCIF_IB_DEL_PINFO           = -0x3fdf9670
+	SIOCIF_IB_DUMP_ARP            = -0x7fdf9680
+	SIOCIF_IB_GET_ARP             = -0x7fdf967e
+	SIOCIF_IB_GET_INFO            = -0x3f879675
+	SIOCIF_IB_GET_STATS           = -0x3f879672
+	SIOCIF_IB_NOTIFY_ADDR_REM     = -0x3f87966a
+	SIOCIF_IB_RESET_STATS         = -0x3f879671
+	SIOCIF_IB_RESIZE_CQ           = -0x7fdf9679
+	SIOCIF_IB_SET_ARP             = -0x7fdf967d
+	SIOCIF_IB_SET_PKEY            = -0x7fdf967c
+	SIOCIF_IB_SET_PORT            = -0x7fdf967b
+	SIOCIF_IB_SET_QKEY            = -0x7fdf9676
+	SIOCIF_IB_SET_QSIZE           = -0x7fdf967a
+	SIOCLISTIFVIPA                = 0x20006944
+	SIOCSARP                      = -0x7fb396e2
+	SIOCSHIWAT                    = 0xffffffff80047300
+	SIOCSIFADDR                   = -0x7fd796f4
+	SIOCSIFADDRORI                = -0x7fdb9673
+	SIOCSIFBRDADDR                = -0x7fd796ed
+	SIOCSIFDSTADDR                = -0x7fd796f2
+	SIOCSIFFLAGS                  = -0x7fd796f0
+	SIOCSIFGIDLIST                = 0x20006969
+	SIOCSIFMETRIC                 = -0x7fd796e8
+	SIOCSIFMTU                    = -0x7fd796a8
+	SIOCSIFNETDUMP                = -0x7fd796e4
+	SIOCSIFNETMASK                = -0x7fd796ea
+	SIOCSIFOPTIONS                = -0x7fd796d7
+	SIOCSIFSUBCHAN                = -0x7fd796e5
+	SIOCSISNO                     = -0x7fd79694
+	SIOCSLOADF                    = -0x3ffb967d
+	SIOCSLOWAT                    = 0xffffffff80047302
+	SIOCSNETOPT                   = -0x7ffe96a6
+	SIOCSPGRP                     = 0xffffffff80047308
+	SIOCSX25XLATE                 = -0x7fd7969d
+	SOCK_CONN_DGRAM               = 0x6
+	SOCK_DGRAM                    = 0x2
+	SOCK_RAW                      = 0x3
+	SOCK_RDM                      = 0x4
+	SOCK_SEQPACKET                = 0x5
+	SOCK_STREAM                   = 0x1
+	SOL_SOCKET                    = 0xffff
+	SOMAXCONN                     = 0x400
+	SO_ACCEPTCONN                 = 0x2
+	SO_AUDIT                      = 0x8000
+	SO_BROADCAST                  = 0x20
+	SO_CKSUMRECV                  = 0x800
+	SO_DEBUG                      = 0x1
+	SO_DONTROUTE                  = 0x10
+	SO_ERROR                      = 0x1007
+	SO_KEEPALIVE                  = 0x8
+	SO_KERNACCEPT                 = 0x2000
+	SO_LINGER                     = 0x80
+	SO_NOMULTIPATH                = 0x4000
+	SO_NOREUSEADDR                = 0x1000
+	SO_OOBINLINE                  = 0x100
+	SO_PEERID                     = 0x1009
+	SO_RCVBUF                     = 0x1002
+	SO_RCVLOWAT                   = 0x1004
+	SO_RCVTIMEO                   = 0x1006
+	SO_REUSEADDR                  = 0x4
+	SO_REUSEPORT                  = 0x200
+	SO_SNDBUF                     = 0x1001
+	SO_SNDLOWAT                   = 0x1003
+	SO_SNDTIMEO                   = 0x1005
+	SO_TIMESTAMPNS                = 0x100a
+	SO_TYPE                       = 0x1008
+	SO_USELOOPBACK                = 0x40
+	SO_USE_IFBUFS                 = 0x400
+	S_BANDURG                     = 0x400
+	S_EMODFMT                     = 0x3c000000
+	S_ENFMT                       = 0x400
+	S_ERROR                       = 0x100
+	S_HANGUP                      = 0x200
+	S_HIPRI                       = 0x2
+	S_ICRYPTO                     = 0x80000
+	S_IEXEC                       = 0x40
+	S_IFBLK                       = 0x6000
+	S_IFCHR                       = 0x2000
+	S_IFDIR                       = 0x4000
+	S_IFIFO                       = 0x1000
+	S_IFJOURNAL                   = 0x10000
+	S_IFLNK                       = 0xa000
+	S_IFMPX                       = 0x2200
+	S_IFMT                        = 0xf000
+	S_IFPDIR                      = 0x4000000
+	S_IFPSDIR                     = 0x8000000
+	S_IFPSSDIR                    = 0xc000000
+	S_IFREG                       = 0x8000
+	S_IFSOCK                      = 0xc000
+	S_IFSYSEA                     = 0x30000000
+	S_INPUT                       = 0x1
+	S_IREAD                       = 0x100
+	S_IRGRP                       = 0x20
+	S_IROTH                       = 0x4
+	S_IRUSR                       = 0x100
+	S_IRWXG                       = 0x38
+	S_IRWXO                       = 0x7
+	S_IRWXU                       = 0x1c0
+	S_ISGID                       = 0x400
+	S_ISUID                       = 0x800
+	S_ISVTX                       = 0x200
+	S_ITCB                        = 0x1000000
+	S_ITP                         = 0x800000
+	S_IWGRP                       = 0x10
+	S_IWOTH                       = 0x2
+	S_IWRITE                      = 0x80
+	S_IWUSR                       = 0x80
+	S_IXACL                       = 0x2000000
+	S_IXATTR                      = 0x40000
+	S_IXGRP                       = 0x8
+	S_IXINTERFACE                 = 0x100000
+	S_IXMOD                       = 0x40000000
+	S_IXOTH                       = 0x1
+	S_IXUSR                       = 0x40
+	S_MSG                         = 0x8
+	S_OUTPUT                      = 0x4
+	S_RDBAND                      = 0x20
+	S_RDNORM                      = 0x10
+	S_RESERVED1                   = 0x20000
+	S_RESERVED2                   = 0x200000
+	S_RESERVED3                   = 0x400000
+	S_RESERVED4                   = 0x80000000
+	S_RESFMT1                     = 0x10000000
+	S_RESFMT10                    = 0x34000000
+	S_RESFMT11                    = 0x38000000
+	S_RESFMT12                    = 0x3c000000
+	S_RESFMT2                     = 0x14000000
+	S_RESFMT3                     = 0x18000000
+	S_RESFMT4                     = 0x1c000000
+	S_RESFMT5                     = 0x20000000
+	S_RESFMT6                     = 0x24000000
+	S_RESFMT7                     = 0x28000000
+	S_RESFMT8                     = 0x2c000000
+	S_WRBAND                      = 0x80
+	S_WRNORM                      = 0x40
+	TCIFLUSH                      = 0x0
+	TCIOFLUSH                     = 0x2
+	TCOFLUSH                      = 0x1
+	TCP_24DAYS_WORTH_OF_SLOWTICKS = 0x3f4800
+	TCP_ACLADD                    = 0x23
+	TCP_ACLBIND                   = 0x26
+	TCP_ACLCLEAR                  = 0x22
+	TCP_ACLDEL                    = 0x24
+	TCP_ACLDENY                   = 0x8
+	TCP_ACLFLUSH                  = 0x21
+	TCP_ACLGID                    = 0x1
+	TCP_ACLLS                     = 0x25
+	TCP_ACLSUBNET                 = 0x4
+	TCP_ACLUID                    = 0x2
+	TCP_CWND_DF                   = 0x16
+	TCP_CWND_IF                   = 0x15
+	TCP_DELAY_ACK_FIN             = 0x2
+	TCP_DELAY_ACK_SYN             = 0x1
+	TCP_FASTNAME                  = 0x101080a
+	TCP_KEEPCNT                   = 0x13
+	TCP_KEEPIDLE                  = 0x11
+	TCP_KEEPINTVL                 = 0x12
+	TCP_LSPRIV                    = 0x29
+	TCP_LUID                      = 0x20
+	TCP_MAXBURST                  = 0x8
+	TCP_MAXDF                     = 0x64
+	TCP_MAXIF                     = 0x64
+	TCP_MAXSEG                    = 0x2
+	TCP_MAXWIN                    = 0xffff
+	TCP_MAXWINDOWSCALE            = 0xe
+	TCP_MAX_SACK                  = 0x4
+	TCP_MSS                       = 0x5b4
+	TCP_NODELAY                   = 0x1
+	TCP_NODELAYACK                = 0x14
+	TCP_NOREDUCE_CWND_EXIT_FRXMT  = 0x19
+	TCP_NOREDUCE_CWND_IN_FRXMT    = 0x18
+	TCP_NOTENTER_SSTART           = 0x17
+	TCP_OPT                       = 0x19
+	TCP_RFC1323                   = 0x4
+	TCP_SETPRIV                   = 0x27
+	TCP_STDURG                    = 0x10
+	TCP_TIMESTAMP_OPTLEN          = 0xc
+	TCP_UNSETPRIV                 = 0x28
+	TCSAFLUSH                     = 0x2
+	TIOCCBRK                      = 0x2000747a
+	TIOCCDTR                      = 0x20007478
+	TIOCCONS                      = 0xffffffff80047462
+	TIOCEXCL                      = 0x2000740d
+	TIOCFLUSH                     = 0xffffffff80047410
+	TIOCGETC                      = 0x40067412
+	TIOCGETD                      = 0x40047400
+	TIOCGETP                      = 0x40067408
+	TIOCGLTC                      = 0x40067474
+	TIOCGPGRP                     = 0x40047477
+	TIOCGSID                      = 0x40047448
+	TIOCGSIZE                     = 0x40087468
+	TIOCGWINSZ                    = 0x40087468
+	TIOCHPCL                      = 0x20007402
+	TIOCLBIC                      = 0xffffffff8004747e
+	TIOCLBIS                      = 0xffffffff8004747f
+	TIOCLGET                      = 0x4004747c
+	TIOCLSET                      = 0xffffffff8004747d
+	TIOCMBIC                      = 0xffffffff8004746b
+	TIOCMBIS                      = 0xffffffff8004746c
+	TIOCMGET                      = 0x4004746a
+	TIOCMIWAIT                    = 0xffffffff80047464
+	TIOCMODG                      = 0x40047403
+	TIOCMODS                      = 0xffffffff80047404
+	TIOCMSET                      = 0xffffffff8004746d
+	TIOCM_CAR                     = 0x40
+	TIOCM_CD                      = 0x40
+	TIOCM_CTS                     = 0x20
+	TIOCM_DSR                     = 0x100
+	TIOCM_DTR                     = 0x2
+	TIOCM_LE                      = 0x1
+	TIOCM_RI                      = 0x80
+	TIOCM_RNG                     = 0x80
+	TIOCM_RTS                     = 0x4
+	TIOCM_SR                      = 0x10
+	TIOCM_ST                      = 0x8
+	TIOCNOTTY                     = 0x20007471
+	TIOCNXCL                      = 0x2000740e
+	TIOCOUTQ                      = 0x40047473
+	TIOCPKT                       = 0xffffffff80047470
+	TIOCPKT_DATA                  = 0x0
+	TIOCPKT_DOSTOP                = 0x20
+	TIOCPKT_FLUSHREAD             = 0x1
+	TIOCPKT_FLUSHWRITE            = 0x2
+	TIOCPKT_NOSTOP                = 0x10
+	TIOCPKT_START                 = 0x8
+	TIOCPKT_STOP                  = 0x4
+	TIOCREMOTE                    = 0xffffffff80047469
+	TIOCSBRK                      = 0x2000747b
+	TIOCSDTR                      = 0x20007479
+	TIOCSETC                      = 0xffffffff80067411
+	TIOCSETD                      = 0xffffffff80047401
+	TIOCSETN                      = 0xffffffff8006740a
+	TIOCSETP                      = 0xffffffff80067409
+	TIOCSLTC                      = 0xffffffff80067475
+	TIOCSPGRP                     = 0xffffffff80047476
+	TIOCSSIZE                     = 0xffffffff80087467
+	TIOCSTART                     = 0x2000746e
+	TIOCSTI                       = 0xffffffff80017472
+	TIOCSTOP                      = 0x2000746f
+	TIOCSWINSZ                    = 0xffffffff80087467
+	TIOCUCNTL                     = 0xffffffff80047466
+	TOSTOP                        = 0x10000
+	VDISCRD                       = 0xc
+	VDSUSP                        = 0xa
+	VEOF                          = 0x4
+	VEOL                          = 0x5
+	VEOL2                         = 0x6
+	VERASE                        = 0x2
+	VINTR                         = 0x0
+	VKILL                         = 0x3
+	VLNEXT                        = 0xe
+	VMIN                          = 0x4
+	VQUIT                         = 0x1
+	VREPRINT                      = 0xb
+	VSTART                        = 0x7
+	VSTOP                         = 0x8
+	VSTRT                         = 0x7
+	VSUSP                         = 0x9
+	VT0                           = 0x0
+	VT1                           = 0x8000
+	VTDELAY                       = 0x2000
+	VTDLY                         = 0x8000
+	VTIME                         = 0x5
+	VWERSE                        = 0xd
+	WPARSTART                     = 0x1
+	WPARSTOP                      = 0x2
+	WPARTTYNAME                   = &quot;Global&quot;
+)
+const (
+	E2BIG           = Errno(0x7)
+	EACCES          = Errno(0xd)
+	EADDRINUSE      = Errno(0x43)
+	EADDRNOTAVAIL   = Errno(0x44)
+	EAFNOSUPPORT    = Errno(0x42)
+	EAGAIN          = Errno(0xb)
+	EALREADY        = Errno(0x38)
+	EBADF           = Errno(0x9)
+	EBADMSG         = Errno(0x78)
+	EBUSY           = Errno(0x10)
+	ECANCELED       = Errno(0x75)
+	ECHILD          = Errno(0xa)
+	ECHRNG          = Errno(0x25)
+	ECLONEME        = Errno(0x52)
+	ECONNABORTED    = Errno(0x48)
+	ECONNREFUSED    = Errno(0x4f)
+	ECONNRESET      = Errno(0x49)
+	ECORRUPT        = Errno(0x59)
+	EDEADLK         = Errno(0x2d)
+	EDESTADDREQ     = Errno(0x3a)
+	EDESTADDRREQ    = Errno(0x3a)
+	EDIST           = Errno(0x35)
+	EDOM            = Errno(0x21)
+	EDQUOT          = Errno(0x58)
+	EEXIST          = Errno(0x11)
+	EFAULT          = Errno(0xe)
+	EFBIG           = Errno(0x1b)
+	EFORMAT         = Errno(0x30)
+	EHOSTDOWN       = Errno(0x50)
+	EHOSTUNREACH    = Errno(0x51)
+	EIDRM           = Errno(0x24)
+	EILSEQ          = Errno(0x74)
+	EINPROGRESS     = Errno(0x37)
+	EINTR           = Errno(0x4)
+	EINVAL          = Errno(0x16)
+	EIO             = Errno(0x5)
+	EISCONN         = Errno(0x4b)
+	EISDIR          = Errno(0x15)
+	EL2HLT          = Errno(0x2c)
+	EL2NSYNC        = Errno(0x26)
+	EL3HLT          = Errno(0x27)
+	EL3RST          = Errno(0x28)
+	ELNRNG          = Errno(0x29)
+	ELOOP           = Errno(0x55)
+	EMEDIA          = Errno(0x6e)
+	EMFILE          = Errno(0x18)
+	EMLINK          = Errno(0x1f)
+	EMSGSIZE        = Errno(0x3b)
+	EMULTIHOP       = Errno(0x7d)
+	ENAMETOOLONG    = Errno(0x56)
+	ENETDOWN        = Errno(0x45)
+	ENETRESET       = Errno(0x47)
+	ENETUNREACH     = Errno(0x46)
+	ENFILE          = Errno(0x17)
+	ENOATTR         = Errno(0x70)
+	ENOBUFS         = Errno(0x4a)
+	ENOCONNECT      = Errno(0x32)
+	ENOCSI          = Errno(0x2b)
+	ENODATA         = Errno(0x7a)
+	ENODEV          = Errno(0x13)
+	ENOENT          = Errno(0x2)
+	ENOEXEC         = Errno(0x8)
+	ENOLCK          = Errno(0x31)
+	ENOLINK         = Errno(0x7e)
+	ENOMEM          = Errno(0xc)
+	ENOMSG          = Errno(0x23)
+	ENOPROTOOPT     = Errno(0x3d)
+	ENOSPC          = Errno(0x1c)
+	ENOSR           = Errno(0x76)
+	ENOSTR          = Errno(0x7b)
+	ENOSYS          = Errno(0x6d)
+	ENOTBLK         = Errno(0xf)
+	ENOTCONN        = Errno(0x4c)
+	ENOTDIR         = Errno(0x14)
+	ENOTEMPTY       = Errno(0x11)
+	ENOTREADY       = Errno(0x2e)
+	ENOTRECOVERABLE = Errno(0x5e)
+	ENOTRUST        = Errno(0x72)
+	ENOTSOCK        = Errno(0x39)
+	ENOTSUP         = Errno(0x7c)
+	ENOTTY          = Errno(0x19)
+	ENXIO           = Errno(0x6)
+	EOPNOTSUPP      = Errno(0x40)
+	EOVERFLOW       = Errno(0x7f)
+	EOWNERDEAD      = Errno(0x5f)
+	EPERM           = Errno(0x1)
+	EPFNOSUPPORT    = Errno(0x41)
+	EPIPE           = Errno(0x20)
+	EPROCLIM        = Errno(0x53)
+	EPROTO          = Errno(0x79)
+	EPROTONOSUPPORT = Errno(0x3e)
+	EPROTOTYPE      = Errno(0x3c)
+	ERANGE          = Errno(0x22)
+	EREMOTE         = Errno(0x5d)
+	ERESTART        = Errno(0x52)
+	EROFS           = Errno(0x1e)
+	ESAD            = Errno(0x71)
+	ESHUTDOWN       = Errno(0x4d)
+	ESOCKTNOSUPPORT = Errno(0x3f)
+	ESOFT           = Errno(0x6f)
+	ESPIPE          = Errno(0x1d)
+	ESRCH           = Errno(0x3)
+	ESTALE          = Errno(0x34)
+	ESYSERROR       = Errno(0x5a)
+	ETIME           = Errno(0x77)
+	ETIMEDOUT       = Errno(0x4e)
+	ETOOMANYREFS    = Errno(0x73)
+	ETXTBSY         = Errno(0x1a)
+	EUNATCH         = Errno(0x2a)
+	EUSERS          = Errno(0x54)
+	EWOULDBLOCK     = Errno(0xb)
+	EWRPROTECT      = Errno(0x2f)
+	EXDEV           = Errno(0x12)
+)
+    Errors
+
+const (
+	SIGABRT     = Signal(0x6)
+	SIGAIO      = Signal(0x17)
+	SIGALRM     = Signal(0xe)
+	SIGALRM1    = Signal(0x26)
+	SIGBUS      = Signal(0xa)
+	SIGCAPI     = Signal(0x31)
+	SIGCHLD     = Signal(0x14)
+	SIGCLD      = Signal(0x14)
+	SIGCONT     = Signal(0x13)
+	SIGCPUFAIL  = Signal(0x3b)
+	SIGDANGER   = Signal(0x21)
+	SIGEMT      = Signal(0x7)
+	SIGFPE      = Signal(0x8)
+	SIGGRANT    = Signal(0x3c)
+	SIGHUP      = Signal(0x1)
+	SIGILL      = Signal(0x4)
+	SIGINT      = Signal(0x2)
+	SIGIO       = Signal(0x17)
+	SIGIOINT    = Signal(0x10)
+	SIGIOT      = Signal(0x6)
+	SIGKAP      = Signal(0x3c)
+	SIGKILL     = Signal(0x9)
+	SIGLOST     = Signal(0x6)
+	SIGMAX      = Signal(0xff)
+	SIGMAX32    = Signal(0x3f)
+	SIGMAX64    = Signal(0xff)
+	SIGMIGRATE  = Signal(0x23)
+	SIGMSG      = Signal(0x1b)
+	SIGPIPE     = Signal(0xd)
+	SIGPOLL     = Signal(0x17)
+	SIGPRE      = Signal(0x24)
+	SIGPROF     = Signal(0x20)
+	SIGPTY      = Signal(0x17)
+	SIGPWR      = Signal(0x1d)
+	SIGQUIT     = Signal(0x3)
+	SIGRECONFIG = Signal(0x3a)
+	SIGRETRACT  = Signal(0x3d)
+	SIGSAK      = Signal(0x3f)
+	SIGSEGV     = Signal(0xb)
+	SIGSOUND    = Signal(0x3e)
+	SIGSTOP     = Signal(0x11)
+	SIGSYS      = Signal(0xc)
+	SIGSYSERROR = Signal(0x30)
+	SIGTALRM    = Signal(0x26)
+	SIGTERM     = Signal(0xf)
+	SIGTRAP     = Signal(0x5)
+	SIGTSTP     = Signal(0x12)
+	SIGTTIN     = Signal(0x15)
+	SIGTTOU     = Signal(0x16)
+	SIGURG      = Signal(0x10)
+	SIGUSR1     = Signal(0x1e)
+	SIGUSR2     = Signal(0x1f)
+	SIGVIRT     = Signal(0x25)
+	SIGVTALRM   = Signal(0x22)
+	SIGWAITING  = Signal(0x27)
+	SIGWINCH    = Signal(0x1c)
+	SIGXCPU     = Signal(0x18)
+	SIGXFSZ     = Signal(0x19)
+)
+    Signals
+
+const (
+	PathMax = 0x3ff
+)
+const (
+	SizeofSockaddrInet4    = 0x10
+	SizeofSockaddrInet6    = 0x1c
+	SizeofSockaddrAny      = 0x404
+	SizeofSockaddrUnix     = 0x401
+	SizeofSockaddrDatalink = 0x80
+	SizeofLinger           = 0x8
+	SizeofIPMreq           = 0x8
+	SizeofIPv6Mreq         = 0x14
+	SizeofMsghdr           = 0x30
+	SizeofCmsghdr          = 0xc
+	SizeofICMPv6Filter     = 0x20
+)
+const (
+	PTRACE_TRACEME = 0x0
+	PTRACE_CONT    = 0x7
+	PTRACE_KILL    = 0x8
+)
+<span id="ImplementsGetwd">const ImplementsGetwd = true</span>
+const (
+	SizeofIfMsghdr = 0x10
+)
+
+VARIABLES
+
+var (
+	Stdin  = 0
+	Stdout = 1
+	Stderr = 2
+)
+<span id="ForkLock">var ForkLock sync.RWMutex</span>
+    ForkLock is used to synchronize creation of new file descriptors with fork.
+
+    We want the child in a fork/exec sequence to inherit only the file
+    descriptors we intend. To do that, we mark all file descriptors
+    close-on-exec and then, in the child, explicitly unmark the ones we want the
+    exec&#x27;ed program to keep. Unix doesn&#x27;t make this easy: there is, in general,
+    no way to allocate a new file descriptor close-on-exec. Instead you have to
+    allocate the descriptor and then mark it close-on-exec. If a fork happens
+    between those two events, the child&#x27;s exec will inherit an unwanted file
+    descriptor.
+
+    This lock solves that race: the create new fd/mark close-on-exec operation
+    is done holding ForkLock for reading, and the fork itself is done
+    holding ForkLock for writing. At least, that&#x27;s the idea. There are some
+    complications.
+
+    Some system calls that create new file descriptors can block for arbitrarily
+    long times: open on a hung NFS server or named pipe, accept on a socket,
+    and so on. We can&#x27;t reasonably grab the lock across those operations.
+
+    It is worse to inherit some file descriptors than others. If a non-malicious
+    child accidentally inherits an open ordinary file, that&#x27;s not a big deal.
+    On the other hand, if a long-lived child accidentally inherits the write end
+    of a pipe, then the reader of that pipe will not see EOF until that child
+    exits, potentially causing the parent program to hang. This is a common
+    problem in threaded C programs that use popen.
+
+    Luckily, the file descriptors that are most important not to inherit
+    are not the ones that can take an arbitrarily long time to create: pipe
+    returns instantly, and the net package uses non-blocking I/O to accept on a
+    listening socket. The rules for which file descriptor-creating operations
+    use the ForkLock are as follows:
+
+      - Pipe. Use pipe2 if available. Otherwise, does not block, so use
+        ForkLock.
+      - Socket. Use SOCK_CLOEXEC if available. Otherwise, does not block,
+        so use ForkLock.
+      - Open. Use O_CLOEXEC if available. Otherwise, may block, so live with the
+        race.
+      - Dup. Use F_DUPFD_CLOEXEC or dup3 if available. Otherwise, does not
+        block, so use ForkLock.
+
+<span id="SocketDisableIPv6">var SocketDisableIPv6 bool</span>
+    For testing: clients can set this flag to force creation of IPv6 sockets to
+    return EAFNOSUPPORT.
+
+
+FUNCTIONS
+
+<span id="Accept">func Accept(fd int) (nfd int, sa Sockaddr, err error)</span>
+<span id="Access">func Access(path string, mode uint32) (err error)</span>
+<span id="Acct">func Acct(path string) (err error)</span>
+<span id="Bind">func Bind(fd int, sa Sockaddr) (err error)</span>
+<span id="BytePtrFromString">func BytePtrFromString(s string) (*byte, error)</span>
+    BytePtrFromString returns a pointer to a NUL-terminated array of bytes
+    containing the text of s. If s contains a NUL byte at any location,
+    it returns (nil, EINVAL).
+
+<span id="ByteSliceFromString">func ByteSliceFromString(s string) ([]byte, error)</span>
+    ByteSliceFromString returns a NUL-terminated slice of bytes containing
+    the text of s. If s contains a NUL byte at any location, it returns (nil,
+    EINVAL).
+
+<span id="Chdir">func Chdir(path string) (err error)</span>
+<span id="Chmod">func Chmod(path string, mode uint32) (err error)</span>
+<span id="Chown">func Chown(path string, uid int, gid int) (err error)</span>
+<span id="Chroot">func Chroot(path string) (err error)</span>
+<span id="Clearenv">func Clearenv()</span>
+<span id="Close">func Close(fd int) (err error)</span>
+<span id="CloseOnExec">func CloseOnExec(fd int)</span>
+<span id="CmsgLen">func CmsgLen(datalen int) int</span>
+    CmsgLen returns the value to store in the Len field of the Cmsghdr
+    structure, taking into account any necessary alignment.
+
+<span id="CmsgSpace">func CmsgSpace(datalen int) int</span>
+    CmsgSpace returns the number of bytes an ancillary element with payload of
+    the passed data length occupies.
+
+<span id="Connect">func Connect(fd int, sa Sockaddr) (err error)</span>
+<span id="Dup">func Dup(fd int) (nfd int, err error)</span>
+<span id="Dup2">func Dup2(old int, new int) (err error)</span>
+<span id="Environ">func Environ() []string</span>
+<span id="Exec">func Exec(argv0 string, argv []string, envv []string) (err error)</span>
+    Exec invokes the execve(2) system call.
+
+<span id="Exit">func Exit(code int)</span>
+<span id="Faccessat">func Faccessat(dirfd int, path string, mode uint32, flags int) (err error)</span>
+<span id="Fchdir">func Fchdir(fd int) (err error)</span>
+<span id="Fchmod">func Fchmod(fd int, mode uint32) (err error)</span>
+<span id="Fchmodat">func Fchmodat(dirfd int, path string, mode uint32, flags int) (err error)</span>
+<span id="Fchown">func Fchown(fd int, uid int, gid int) (err error)</span>
+<span id="Fchownat">func Fchownat(dirfd int, path string, uid int, gid int, flags int) (err error)</span>
+<span id="FcntlFlock">func FcntlFlock(fd uintptr, cmd int, lk *Flock_t) (err error)</span>
+    FcntlFlock performs a fcntl syscall for the F_GETLK, F_SETLK or F_SETLKW
+    command.
+
+<span id="ForkExec">func ForkExec(argv0 string, argv []string, attr *ProcAttr) (pid int, err error)</span>
+    Combination of fork and exec, careful to be thread safe.
+
+<span id="Fpathconf">func Fpathconf(fd int, name int) (val int, err error)</span>
+<span id="Fstat">func Fstat(fd int, stat *Stat_t) (err error)</span>
+<span id="Fstatfs">func Fstatfs(fd int, buf *Statfs_t) (err error)</span>
+<span id="Fsync">func Fsync(fd int) error</span>
+<span id="Ftruncate">func Ftruncate(fd int, length int64) (err error)</span>
+<span id="Getcwd">func Getcwd(buf []byte) (n int, err error)</span>
+<span id="Getegid">func Getegid() (egid int)</span>
+<span id="Getenv">func Getenv(key string) (value string, found bool)</span>
+<span id="Geteuid">func Geteuid() (euid int)</span>
+<span id="Getgid">func Getgid() (gid int)</span>
+<span id="Getgroups">func Getgroups() (gids []int, err error)</span>
+<span id="Getkerninfo">func Getkerninfo(op int32, where uintptr, size uintptr, arg int64) (i int32, err error)</span>
+<span id="Getpagesize">func Getpagesize() int</span>
+<span id="Getpeername">func Getpeername(fd int) (sa Sockaddr, err error)</span>
+<span id="Getpid">func Getpid() (pid int)</span>
+<span id="Getppid">func Getppid() (ppid int)</span>
+<span id="Getpriority">func Getpriority(which int, who int) (n int, err error)</span>
+<span id="Getrlimit">func Getrlimit(which int, lim *Rlimit) (err error)</span>
+<span id="Getrusage">func Getrusage(who int, rusage *Rusage) (err error)</span>
+<span id="Getsockname">func Getsockname(fd int) (sa Sockaddr, err error)</span>
+<span id="GetsockoptInt">func GetsockoptInt(fd, level, opt int) (value int, err error)</span>
+<span id="Gettimeofday">func Gettimeofday(tv *Timeval) (err error)</span>
+<span id="Getuid">func Getuid() (uid int)</span>
+<span id="Getwd">func Getwd() (ret string, err error)</span>
+<span id="Kill">func Kill(pid int, signum Signal) (err error)</span>
+<span id="Lchown">func Lchown(path string, uid int, gid int) (err error)</span>
+<span id="Link">func Link(path string, link string) (err error)</span>
+<span id="Listen">func Listen(s int, backlog int) (err error)</span>
+<span id="Lstat">func Lstat(path string, stat *Stat_t) (err error)</span>
+<span id="Mkdir">func Mkdir(path string, mode uint32) (err error)</span>
+<span id="Mkdirat">func Mkdirat(dirfd int, path string, mode uint32) (err error)</span>
+<span id="Mknodat">func Mknodat(dirfd int, path string, mode uint32, dev int) (err error)</span>
+<span id="Mmap">func Mmap(fd int, offset int64, length int, prot int, flags int) (data []byte, err error)</span>
+<span id="Munmap">func Munmap(b []byte) (err error)</span>
+<span id="Open">func Open(path string, mode int, perm uint32) (fd int, err error)</span>
+<span id="Openat">func Openat(dirfd int, path string, flags int, mode uint32) (fd int, err error)</span>
+<span id="ParseDirent">func ParseDirent(buf []byte, max int, names []string) (consumed int, count int, newnames []string)</span>
+    ParseDirent parses up to max directory entries in buf, appending the names
+    to names. It returns the number of bytes consumed from buf, the number of
+    entries added to names, and the new names slice.
+
+<span id="ParseSocketControlMessage">func ParseSocketControlMessage(b []byte) ([]SocketControlMessage, error)</span>
+    ParseSocketControlMessage parses b as an array of socket control messages.
+
+<span id="ParseUnixRights">func ParseUnixRights(m *SocketControlMessage) ([]int, error)</span>
+    ParseUnixRights decodes a socket control message that contains an integer
+    array of open file descriptors from another process.
+
+<span id="Pipe">func Pipe(p []int) (err error)</span>
+<span id="Pread">func Pread(fd int, p []byte, offset int64) (n int, err error)</span>
+<span id="PtraceAttach">func PtraceAttach(pid int) (err error)</span>
+<span id="PtraceCont">func PtraceCont(pid int, signal int) (err error)</span>
+<span id="PtraceDetach">func PtraceDetach(pid int) (err error)</span>
+<span id="PtracePeekData">func PtracePeekData(pid int, addr uintptr, out []byte) (count int, err error)</span>
+<span id="PtracePeekText">func PtracePeekText(pid int, addr uintptr, out []byte) (count int, err error)</span>
+<span id="PtracePokeData">func PtracePokeData(pid int, addr uintptr, data []byte) (count int, err error)</span>
+<span id="PtracePokeText">func PtracePokeText(pid int, addr uintptr, data []byte) (count int, err error)</span>
+<span id="PtraceSingleStep">func PtraceSingleStep(pid int) (err error)</span>
+<span id="Pwrite">func Pwrite(fd int, p []byte, offset int64) (n int, err error)</span>
+<span id="RawSyscall">func RawSyscall(trap, a1, a2, a3 uintptr) (r1, r2 uintptr, err Errno)</span>
+<span id="RawSyscall6">func RawSyscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2 uintptr, err Errno)</span>
+<span id="Read">func Read(fd int, p []byte) (n int, err error)</span>
+<span id="ReadDirent">func ReadDirent(fd int, buf []byte) (n int, err error)</span>
+<span id="Readlink">func Readlink(path string, buf []byte) (n int, err error)</span>
+<span id="Reboot">func Reboot(how int) (err error)</span>
+<span id="Recvfrom">func Recvfrom(fd int, p []byte, flags int) (n int, from Sockaddr, err error)</span>
+<span id="Recvmsg">func Recvmsg(fd int, p, oob []byte, flags int) (n, oobn int, recvflags int, from Sockaddr, err error)</span>
+<span id="Rename">func Rename(from string, to string) (err error)</span>
+<span id="Renameat">func Renameat(olddirfd int, oldpath string, newdirfd int, newpath string) (err error)</span>
+<span id="Rmdir">func Rmdir(path string) (err error)</span>
+<span id="Seek">func Seek(fd int, offset int64, whence int) (newoffset int64, err error)</span>
+<span id="Sendfile">func Sendfile(outfd int, infd int, offset *int64, count int) (written int, err error)</span>
+    Sendfile copies up to count bytes from file descriptor infd to file
+    descriptor outfd.
+
+    It wraps the sendfile system call. The behavior varies by operating system,
+    particularly regarding the offset argument and how partial writes are
+    reported.
+
+    On Linux, if offset is nil, Sendfile uses and updates the current file
+    position of infd. If offset is non-nil, the current file position is
+    unchanged, and the offset pointer is updated to reflect the bytes written.
+    A non-nil error typically implies that no bytes were written.
+
+    On BSD-derived systems (including macOS), if offset is nil, Sendfile panics.
+    The offset argument is not updated by the system call; the caller must
+    manually update the offset using the number of bytes written. These systems
+    may return a non-zero byte count together with an error (for example,
+    EAGAIN).
+
+    For precise semantics, see the system documentation (e.g., man 2 sendfile).
+
+<span id="Sendmsg">func Sendmsg(fd int, p, oob []byte, to Sockaddr, flags int) (err error)</span>
+<span id="SendmsgN">func SendmsgN(fd int, p, oob []byte, to Sockaddr, flags int) (n int, err error)</span>
+<span id="Sendto">func Sendto(fd int, p []byte, flags int, to Sockaddr) (err error)</span>
+<span id="SetNonblock">func SetNonblock(fd int, nonblocking bool) (err error)</span>
+<span id="Setegid">func Setegid(egid int) (err error)</span>
+<span id="Setenv">func Setenv(key, value string) error</span>
+<span id="Seteuid">func Seteuid(euid int) (err error)</span>
+<span id="Setgid">func Setgid(gid int) (err error)</span>
+<span id="Setgroups">func Setgroups(gids []int) (err error)</span>
+<span id="Setpgid">func Setpgid(pid int, pgid int) (err error)</span>
+<span id="Setpriority">func Setpriority(which int, who int, prio int) (err error)</span>
+<span id="Setregid">func Setregid(rgid int, egid int) (err error)</span>
+<span id="Setreuid">func Setreuid(ruid int, euid int) (err error)</span>
+<span id="Setrlimit">func Setrlimit(resource int, rlim *Rlimit) error</span>
+<span id="SetsockoptByte">func SetsockoptByte(fd, level, opt int, value byte) (err error)</span>
+<span id="SetsockoptICMPv6Filter">func SetsockoptICMPv6Filter(fd, level, opt int, filter *ICMPv6Filter) error</span>
+<span id="SetsockoptIPMreq">func SetsockoptIPMreq(fd, level, opt int, mreq *IPMreq) (err error)</span>
+<span id="SetsockoptIPv6Mreq">func SetsockoptIPv6Mreq(fd, level, opt int, mreq *IPv6Mreq) (err error)</span>
+<span id="SetsockoptInet4Addr">func SetsockoptInet4Addr(fd, level, opt int, value [4]byte) (err error)</span>
+<span id="SetsockoptInt">func SetsockoptInt(fd, level, opt int, value int) (err error)</span>
+<span id="SetsockoptLinger">func SetsockoptLinger(fd, level, opt int, l *Linger) (err error)</span>
+<span id="SetsockoptString">func SetsockoptString(fd, level, opt int, s string) (err error)</span>
+<span id="SetsockoptTimeval">func SetsockoptTimeval(fd, level, opt int, tv *Timeval) (err error)</span>
+<span id="Setuid">func Setuid(uid int) (err error)</span>
+<span id="Shutdown">func Shutdown(s int, how int) (err error)</span>
+<span id="SlicePtrFromStrings">func SlicePtrFromStrings(ss []string) ([]*byte, error)</span>
+    SlicePtrFromStrings converts a slice of strings to a slice of pointers to
+    NUL-terminated byte arrays. If any string contains a NUL byte, it returns
+    (nil, EINVAL).
+
+<span id="Socket">func Socket(domain, typ, proto int) (fd int, err error)</span>
+<span id="Socketpair">func Socketpair(domain, typ, proto int) (fd [2]int, err error)</span>
+<span id="StartProcess">func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error)</span>
+    StartProcess wraps ForkExec for package os.
+
+<span id="Stat">func Stat(path string, stat *Stat_t) (err error)</span>
+<span id="Statfs">func Statfs(path string, buf *Statfs_t) (err error)</span>
+<span id="StringBytePtr">func StringBytePtr(s string) *byte</span>
+    StringBytePtr returns a pointer to a NUL-terminated array of bytes. If s
+    contains a NUL byte this function panics instead of returning an error.
+
+    Deprecated: Use BytePtrFromString instead.
+
+<span id="StringByteSlice">func StringByteSlice(s string) []byte</span>
+    StringByteSlice converts a string to a NUL-terminated []byte, If s contains
+    a NUL byte this function panics instead of returning an error.
+
+    Deprecated: Use ByteSliceFromString instead.
+
+<span id="StringSlicePtr">func StringSlicePtr(ss []string) []*byte</span>
+    StringSlicePtr converts a slice of strings to a slice of pointers to
+    NUL-terminated byte arrays. If any string contains a NUL byte this function
+    panics instead of returning an error.
+
+    Deprecated: Use SlicePtrFromStrings instead.
+
+<span id="Symlink">func Symlink(path string, link string) (err error)</span>
+<span id="Syscall">func Syscall(trap, a1, a2, a3 uintptr) (r1, r2 uintptr, err Errno)</span>
+<span id="Syscall6">func Syscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2 uintptr, err Errno)</span>
+<span id="TimespecToNsec">func TimespecToNsec(ts Timespec) int64</span>
+    TimespecToNsec returns the time stored in ts as nanoseconds.
+
+<span id="TimevalToNsec">func TimevalToNsec(tv Timeval) int64</span>
+    TimevalToNsec returns the time stored in tv as nanoseconds.
+
+<span id="Truncate">func Truncate(path string, length int64) (err error)</span>
+<span id="Umask">func Umask(newmask int) (oldmask int)</span>
+<span id="Uname">func Uname(buf *Utsname) (err error)</span>
+<span id="UnixRights">func UnixRights(fds ...int) []byte</span>
+    UnixRights encodes a set of open file descriptors into a socket control
+    message for sending to another process.
+
+<span id="Unlink">func Unlink(path string) (err error)</span>
+<span id="Unlinkat">func Unlinkat(dirfd int, path string) (err error)</span>
+<span id="Unsetenv">func Unsetenv(key string) error</span>
+<span id="Utimes">func Utimes(path string, tv []Timeval) error</span>
+<span id="UtimesNano">func UtimesNano(path string, ts []Timespec) error</span>
+<span id="Wait4">func Wait4(pid int, wstatus *WaitStatus, options int, rusage *Rusage) (wpid int, err error)</span>
+<span id="Write">func Write(fd int, p []byte) (n int, err error)</span>
+
+TYPES
+
+<span id="Cmsghdr">type Cmsghdr struct {</span>
+	Len   uint32
+	Level int32
+	Type  int32
+}
+
+<span id="Cmsghdr.SetLen">func (cmsg *Cmsghdr) SetLen(length int)</span>
+
+<span id="Conn">type Conn interface {</span>
+	// SyscallConn returns a raw network connection.
+	SyscallConn() (RawConn, error)
+}
+    Conn is implemented by some types in the net and os packages to provide
+    access to the underlying file descriptor or handle.
+
+<span id="Credential">type Credential struct {</span>
+	Uid         uint32   // User ID.
+	Gid         uint32   // Group ID.
+	Groups      []uint32 // Supplementary group IDs.
+	NoSetGroups bool     // If true, don&#x27;t set supplementary groups
+}
+    Credential holds user and group identities to be assumed by a child process
+    started by StartProcess.
+
+<span id="Dirent">type Dirent struct {</span>
+	Offset    uint64
+	Ino       uint64
+	Reclen    uint16
+	Namlen    uint16
+	Name      [256]uint8
+	Pad_cgo_0 [4]byte
+}
+
+<span id="Errno">type Errno uintptr</span>
+    An Errno is an unsigned number describing an error condition. It implements
+    the error interface. The zero Errno is by convention a non-error, so code to
+    convert from Errno to error should use:
+
+        err = nil
+        if errno != 0 {
+        	err = errno
+        }
+
+    Errno values can be tested against error values using errors.Is. For
+    example:
+
+        _, _, err := syscall.Syscall(...)
+        if errors.Is(err, fs.ErrNotExist) ...
+
+<span id="Errno.Error">func (e Errno) Error() string</span>
+
+<span id="Errno.Is">func (e Errno) Is(target error) bool</span>
+
+<span id="Errno.Temporary">func (e Errno) Temporary() bool</span>
+
+<span id="Errno.Timeout">func (e Errno) Timeout() bool</span>
+
+<span id="Flock_t">type Flock_t struct {</span>
+	Type   int16
+	Whence int16
+	Sysid  uint32
+	Pid    int32
+	Vfs    int32
+	Start  int64
+	Len    int64
+}
+
+<span id="Fsid64_t">type Fsid64_t struct {</span>
+	Val [2]uint64
+}
+
+<span id="ICMPv6Filter">type ICMPv6Filter struct {</span>
+	Filt [8]uint32
+}
+
+<span id="IPMreq">type IPMreq struct {</span>
+	Multiaddr [4]byte /* in_addr */
+	Interface [4]byte /* in_addr */
+}
+
+<span id="IPv6Mreq">type IPv6Mreq struct {</span>
+	Multiaddr [16]byte /* in6_addr */
+	Interface uint32
+}
+
+<span id="IfMsgHdr">type IfMsgHdr struct {</span>
+	Msglen    uint16
+	Version   uint8
+	Type      uint8
+	Addrs     int32
+	Flags     int32
+	Index     uint16
+	Addrlen   uint8
+	Pad_cgo_0 [1]byte
+}
+
+<span id="Iovec">type Iovec struct {</span>
+	Base *byte
+	Len  uint64
+}
+
+<span id="Iovec.SetLen">func (iov *Iovec) SetLen(length int)</span>
+
+<span id="Linger">type Linger struct {</span>
+	Onoff  int32
+	Linger int32
+}
+
+<span id="Msghdr">type Msghdr struct {</span>
+	Name       *byte
+	Namelen    uint32
+	Iov        *Iovec
+	Iovlen     int32
+	Control    *byte
+	Controllen uint32
+	Flags      int32
+}
+
+<span id="Msghdr.SetControllen">func (msghdr *Msghdr) SetControllen(length int)</span>
+
+<span id="ProcAttr">type ProcAttr struct {</span>
+	Dir   string    // Current working directory.
+	Env   []string  // Environment.
+	Files []uintptr // File descriptors.
+	Sys   *SysProcAttr
+}
+    ProcAttr holds attributes that will be applied to a new process started by
+    StartProcess.
+
+<span id="RawConn">type RawConn interface {</span>
+	// Control invokes f on the underlying connection&#x27;s file
+	// descriptor or handle.
+	// The file descriptor fd is guaranteed to remain valid while
+	// f executes but not after f returns.
+	Control(f func(fd uintptr)) error
+
+	// Read invokes f on the underlying connection&#x27;s file
+	// descriptor or handle; f is expected to try to read from the
+	// file descriptor.
+	// If f returns true, Read returns. Otherwise Read blocks
+	// waiting for the connection to be ready for reading and
+	// tries again repeatedly.
+	// The file descriptor is guaranteed to remain valid while f
+	// executes but not after f returns.
+	Read(f func(fd uintptr) (done bool)) error
+
+	// Write is like Read but for writing.
+	Write(f func(fd uintptr) (done bool)) error
+}
+    A RawConn is a raw network connection.
+
+<span id="RawSockaddr">type RawSockaddr struct {</span>
+	Len    uint8
+	Family uint8
+	Data   [14]uint8
+}
+
+<span id="RawSockaddrAny">type RawSockaddrAny struct {</span>
+	Addr RawSockaddr
+	Pad  [1012]uint8
+}
+
+<span id="RawSockaddrDatalink">type RawSockaddrDatalink struct {</span>
+	Len    uint8
+	Family uint8
+	Index  uint16
+	Type   uint8
+	Nlen   uint8
+	Alen   uint8
+	Slen   uint8
+	Data   [120]uint8
+}
+
+<span id="RawSockaddrInet4">type RawSockaddrInet4 struct {</span>
+	Len    uint8
+	Family uint8
+	Port   uint16
+	Addr   [4]byte /* in_addr */
+	Zero   [8]uint8
+}
+
+<span id="RawSockaddrInet6">type RawSockaddrInet6 struct {</span>
+	Len      uint8
+	Family   uint8
+	Port     uint16
+	Flowinfo uint32
+	Addr     [16]byte /* in6_addr */
+	Scope_id uint32
+}
+
+<span id="RawSockaddrUnix">type RawSockaddrUnix struct {</span>
+	Len    uint8
+	Family uint8
+	Path   [1023]uint8
+}
+
+<span id="Rlimit">type Rlimit struct {</span>
+	Cur uint64
+	Max uint64
+}
+
+<span id="Rusage">type Rusage struct {</span>
+	Utime    Timeval
+	Stime    Timeval
+	Maxrss   int64
+	Ixrss    int64
+	Idrss    int64
+	Isrss    int64
+	Minflt   int64
+	Majflt   int64
+	Nswap    int64
+	Inblock  int64
+	Oublock  int64
+	Msgsnd   int64
+	Msgrcv   int64
+	Nsignals int64
+	Nvcsw    int64
+	Nivcsw   int64
+}
+
+<span id="Signal">type Signal int</span>
+    A Signal is a number describing a process signal. It implements the
+    os.Signal interface.
+
+<span id="Signal.Signal">func (s Signal) Signal()</span>
+
+<span id="Signal.String">func (s Signal) String() string</span>
+
+<span id="Sockaddr">type Sockaddr interface {</span>
+	// Has unexported methods.
+}
+
+<span id="SockaddrDatalink">type SockaddrDatalink struct {</span>
+	Len    uint8
+	Family uint8
+	Index  uint16
+	Type   uint8
+	Nlen   uint8
+	Alen   uint8
+	Slen   uint8
+	Data   [120]uint8
+	// Has unexported fields.
+}
+
+<span id="SockaddrInet4">type SockaddrInet4 struct {</span>
+	Port int
+	Addr [4]byte
+	// Has unexported fields.
+}
+
+<span id="SockaddrInet6">type SockaddrInet6 struct {</span>
+	Port   int
+	ZoneId uint32
+	Addr   [16]byte
+	// Has unexported fields.
+}
+
+<span id="SockaddrUnix">type SockaddrUnix struct {</span>
+	Name string
+	// Has unexported fields.
+}
+
+<span id="SocketControlMessage">type SocketControlMessage struct {</span>
+	Header Cmsghdr
+	Data   []byte
+}
+    SocketControlMessage represents a socket control message.
+
+<span id="StTimespec_t">type StTimespec_t struct {</span>
+	Sec       int64
+	Nsec      int32
+	Pad_cgo_0 [4]byte
+}
+
+<span id="StTimespec_t.Nano">func (ts *StTimespec_t) Nano() int64</span>
+
+<span id="StTimespec_t.Unix">func (ts *StTimespec_t) Unix() (sec int64, nsec int64)</span>
+
+<span id="Stat_t">type Stat_t struct {</span>
+	Dev      uint64
+	Ino      uint64
+	Mode     uint32
+	Nlink    int16
+	Flag     uint16
+	Uid      uint32
+	Gid      uint32
+	Rdev     uint64
+	Ssize    int32
+	Atim     StTimespec_t
+	Mtim     StTimespec_t
+	Ctim     StTimespec_t
+	Blksize  int64
+	Blocks   int64
+	Vfstype  int32
+	Vfs      uint32
+	Type     uint32
+	Gen      uint32
+	Reserved [9]uint32
+	Padto_ll uint32
+	Size     int64
+}
+
+<span id="Statfs_t">type Statfs_t struct {</span>
+	Version   int32
+	Type      int32
+	Bsize     uint64
+	Blocks    uint64
+	Bfree     uint64
+	Bavail    uint64
+	Files     uint64
+	Ffree     uint64
+	Fsid      Fsid64_t
+	Vfstype   int32
+	Fsize     uint64
+	Vfsnumber int32
+	Vfsoff    int32
+	Vfslen    int32
+	Vfsvers   int32
+	Fname     [32]uint8
+	Fpack     [32]uint8
+	Name_max  int32
+	Pad_cgo_0 [4]byte
+}
+
+<span id="SysProcAttr">type SysProcAttr struct {</span>
+	Chroot     string      // Chroot.
+	Credential *Credential // Credential.
+	Setsid     bool        // Create session.
+	// Setpgid sets the process group ID of the child to Pgid,
+	// or, if Pgid == 0, to the new child&#x27;s process ID.
+	Setpgid bool
+	// Setctty sets the controlling terminal of the child to
+	// file descriptor Ctty. Ctty must be a descriptor number
+	// in the child process: an index into ProcAttr.Files.
+	// This is only meaningful if Setsid is true.
+	Setctty bool
+	Noctty  bool // Detach fd 0 from controlling terminal
+	Ctty    int  // Controlling TTY fd
+	// Foreground places the child process group in the foreground.
+	// This implies Setpgid. The Ctty field must be set to
+	// the descriptor of the controlling TTY.
+	// Unlike Setctty, in this case Ctty must be a descriptor
+	// number in the parent process.
+	Foreground bool
+	Pgid       int // Child&#x27;s process group ID if Setpgid.
+}
+
+<span id="Termios">type Termios struct {</span>
+	Iflag uint32
+	Oflag uint32
+	Cflag uint32
+	Lflag uint32
+	Cc    [16]uint8
+}
+
+<span id="Timespec">type Timespec struct {</span>
+	Sec  int64
+	Nsec int64
+}
+
+<span id="NsecToTimespec">func NsecToTimespec(nsec int64) Timespec</span>
+    NsecToTimespec converts a number of nanoseconds into a Timespec.
+
+<span id="Timespec.Nano">func (ts *Timespec) Nano() int64</span>
+    Nano returns the time stored in ts as nanoseconds.
+
+<span id="Timespec.Unix">func (ts *Timespec) Unix() (sec int64, nsec int64)</span>
+    Unix returns the time stored in ts as seconds plus nanoseconds.
+
+<span id="Timeval">type Timeval struct {</span>
+	Sec       int64
+	Usec      int32
+	Pad_cgo_0 [4]byte
+}
+
+<span id="NsecToTimeval">func NsecToTimeval(nsec int64) Timeval</span>
+    NsecToTimeval converts a number of nanoseconds into a Timeval.
+
+<span id="Timeval.Nano">func (tv *Timeval) Nano() int64</span>
+    Nano returns the time stored in tv as nanoseconds.
+
+<span id="Timeval.Unix">func (tv *Timeval) Unix() (sec int64, nsec int64)</span>
+    Unix returns the time stored in tv as seconds plus nanoseconds.
+
+<span id="Timeval32">type Timeval32 struct {</span>
+	Sec  int32
+	Usec int32
+}
+
+<span id="Timezone">type Timezone struct {</span>
+	Minuteswest int32
+	Dsttime     int32
+}
+
+<span id="Utsname">type Utsname struct {</span>
+	Sysname  [32]uint8
+	Nodename [32]uint8
+	Release  [32]uint8
+	Version  [32]uint8
+	Machine  [32]uint8
+}
+
+<span id="WaitStatus">type WaitStatus uint32</span>
+
+<span id="WaitStatus.Continued">func (w WaitStatus) Continued() bool</span>
+
+<span id="WaitStatus.CoreDump">func (w WaitStatus) CoreDump() bool</span>
+
+<span id="WaitStatus.ExitStatus">func (w WaitStatus) ExitStatus() int</span>
+
+<span id="WaitStatus.Exited">func (w WaitStatus) Exited() bool</span>
+
+<span id="WaitStatus.Signal">func (w WaitStatus) Signal() Signal</span>
+
+<span id="WaitStatus.Signaled">func (w WaitStatus) Signaled() bool</span>
+
+<span id="WaitStatus.StopSignal">func (w WaitStatus) StopSignal() Signal</span>
+
+<span id="WaitStatus.Stopped">func (w WaitStatus) Stopped() bool</span>
+
+<span id="WaitStatus.TrapCause">func (w WaitStatus) TrapCause() int</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

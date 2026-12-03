@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_stacktrace&lt;Allocator&gt;::current</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_stacktrace&lt;Allocator&gt;::</span>current</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> basic_stacktrace current<span class="br0">(</span> <span class="kw4">const</span> allocator_type<span class="sy3">&amp;</span> alloc <span class="sy1">=</span><br>
+                                     allocator_type<span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> basic_stacktrace current<span class="br0">(</span> size_type skip, <span class="kw4">const</span> allocator_type<span class="sy3">&amp;</span> alloc <span class="sy1">=</span><br>
+                                     allocator_type<span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">static</span> basic_stacktrace current<span class="br0">(</span> size_type skip, size_type max_depth,<br>
+<p>                                 <span class="kw4">const</span> allocator_type<span class="sy3">&amp;</span> alloc <span class="sy1">=</span><br>
+</p>
+                                     allocator_type<span class="br0">(</span><span class="br0">)</span> <span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Let <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>i<span class="br0">]</span></span></span> (0 ≤ <code><i>i</i></code> &lt; <code><i>n</i></code>) denote the (<code><i>i</i>+1</code>)-th stacktrace entry in the stacktrace of the current evaluation in the current thread of execution, where <code><i>n</i></code> is the count of the stacktrace entries in the stackentry.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Attempts to create a <code>basic_stacktrace</code> consisting of <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span><span class="nu0">0</span><span class="br0">]</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span><span class="nu0">1</span><span class="br0">]</span></span></span>, ..., <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>n <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">]</span></span></span>.</div>
+<div class="t-li1"><span class="t-li">2)</span> Attempts to create a <code>basic_stacktrace</code> consisting of <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>m<span class="br0">]</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>m <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">]</span></span></span>, ..., <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>n <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">]</span></span></span>, where <code><i>m</i></code> is <code>min(skip, <i>n</i>)</code>.</div>
+<div class="t-li1"><span class="t-li">3)</span> Attempts to create a <code>basic_stacktrace</code> consisting of <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>m<span class="br0">]</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>m <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">]</span></span></span>, ..., <span class="t-c"><span class="mw-geshi cpp source-cpp">s<span class="br0">[</span>o <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">]</span></span></span>, where <code><i>m</i></code> is <code>min(skip, <i>n</i>)</code> and <code><i>o</i></code> is <code>min(skip + max_depth, <i>n</i>)</code>. The behavior is undefined if the <span class="t-c"><span class="mw-geshi cpp source-cpp">skip <span class="sy2">+</span> max_depth <span class="sy1">&lt;</span> skip</span></span> (i.e. the mathematical result of <span class="t-c"><span class="mw-geshi cpp source-cpp">skip <span class="sy2">+</span> max_depth</span></span> overflows).</div>
+<p>In all cases, <code>alloc</code> is stored into the created <code>basic_stacktrace</code> and used to allocate the storage for stacktrace entries.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  alloc
+</td>
+<td> -
+</td>
+<td>  allocator to use for all memory allocations of the constructed <code>basic_stacktrace</code>
+</td></tr>
+<tr class="t-par">
+<td>  skip
+</td>
+<td> -
+</td>
+<td>  the number of stacktrace entries to skip
+</td></tr>
+<tr class="t-par">
+<td>  max_depth
+</td>
+<td> -
+</td>
+<td>  the maximum depth of the stacktrace entries
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>If the allocation succeeds, the <code>basic_stacktrace</code> described above.
+</p><p>Otherwise, an empty <code>basic_stacktrace</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="basic_stacktrace.html" title="cpp/utility/basic stacktrace/basic stacktrace"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  creates a new <code>basic_stacktrace</code> <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../source_location/current.html" title="cpp/utility/source location/current"> <span class="t-lines"><span>current</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[static]</span></span></span></div></div>
+</td>
+<td>  constructs a new <code>source_location</code> corresponding to the location of the call site <br> <span class="t-mark">(public static member function of <code>std::source_location</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/basic_stacktrace/current&amp;oldid=139559</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ attribute: fallthrough (since C++17)</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ attribute:</span> fallthrough <span class="t-mark-rev t-since-cxx17">(since C++17)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Indicates that the fall through from the previous case label is intentional and should not be diagnosed by a compiler that warns on fallthrough.
+</p>
+<h3><span class="mw-headline" id="Syntax">Syntax</span></h3>
+<table class="t-sdsc-begin">
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr>
+<tr class="t-sdsc">
+<td class="t-sdsc-nopad"> <code><b><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span></span></b></code>
+</td>
+<td class="t-sdsc-nopad">
+</td>
+<td class="t-sdsc-nopad">
+</td></tr>
+
+
+
+<tr>
+<td colspan="10" class="t-sdsc-sep">
+</td></tr></table>
+<h3><span class="mw-headline" id="Explanation">Explanation</span></h3>
+<p>May only be applied to a <a href="../statements.html#Expression_statements" title="cpp/language/statements">null statement</a> to create a <i>fallthrough statement</i> (<span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span></span></span>).
+</p><p>A fallthrough statement may only be used in a <a href="../switch.html" title="cpp/language/switch">switch</a> statement, where the next statement to be executed is a statement with a case or default label for that switch statement. If the fallthrough statement is inside a loop, the next (labeled) statement must be part of the same iteration of that loop.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw4">void</span> f<span class="br0">(</span><span class="kw4">int</span> n<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">void</span> g<span class="br0">(</span><span class="br0">)</span>, h<span class="br0">(</span><span class="br0">)</span>, i<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">switch</span> <span class="br0">(</span>n<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">case</span> <span class="nu0">1</span><span class="sy4">:</span>
+        <span class="kw1">case</span> <span class="nu0">2</span><span class="sy4">:</span>
+            g<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+            <span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span>
+        <span class="kw1">case</span> <span class="nu0">3</span><span class="sy4">:</span> <span class="co1">// no warning on fallthrough</span>
+            h<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">case</span> <span class="nu0">4</span><span class="sy4">:</span> <span class="co1">// compiler may warn on fallthrough</span>
+            <span class="kw1">if</span> <span class="br0">(</span>n <span class="sy1">&lt;</span> <span class="nu0">3</span><span class="br0">)</span>
+            <span class="br0">{</span>
+                i<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+                <span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// OK</span>
+            <span class="br0">}</span>
+            <span class="kw1">else</span>
+            <span class="br0">{</span>
+                <span class="kw1">return</span><span class="sy4">;</span>
+            <span class="br0">}</span>
+        <span class="kw1">case</span> <span class="nu0">5</span><span class="sy4">:</span>
+            <span class="kw1">while</span> <span class="br0">(</span><span class="kw2">false</span><span class="br0">)</span>
+            <span class="br0">{</span>
+                <span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// ill-formed: next statement is not</span>
+                                 <span class="co1">//             part of the same iteration</span>
+            <span class="br0">}</span>
+        <span class="kw1">case</span> <span class="nu0">6</span><span class="sy4">:</span>
+            <span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span><span class="sy4">;</span> <span class="co1">// ill-formed, no subsequent case or default label</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">CWG 2406</a>
+</td>
+<td>C++17
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="br0">[</span><span class="br0">[</span>fallthrough<span class="br0">]</span><span class="br0">]</span></span></span> could appear in a loop<br>nested inside the target switch statement
+</td>
+<td>prohibited
+</td></tr></table>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-c++23">
+<ul><li> C++23 standard (ISO/IEC 14882:2024):
+</li></ul>
+<dl><dd><ul><li> 9.12.6 Fallthrough attribute [dcl.attr.fallthrough]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++20">
+<ul><li> C++20 standard (ISO/IEC 14882:2020):
+</li></ul>
+<dl><dd><ul><li> 9.12.5 Fallthrough attribute [dcl.attr.fallthrough]
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c++17">
+<ul><li> C++17 standard (ISO/IEC 14882:2017):
+</li></ul>
+<dl><dd><ul><li> 10.6.5 Fallthrough attribute [dcl.attr.fallthrough]
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../c-reference/language/attributes/fallthrough.html" title="c/language/attributes/fallthrough">C documentation</a></span> for <span class="t-dsc-see-tt"><span>fallthrough</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/CWG/issues/2406.html</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/language/attributes/fallthrough&amp;oldid=174651</code></footer>
+</main>
+</body>
+</html>

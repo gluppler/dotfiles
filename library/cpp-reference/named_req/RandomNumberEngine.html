@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: RandomNumberEngine (since C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span> <span class="t-mark-rev t-since-cxx11">(since C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A random number engine is a function object returning unsigned integer values such that each value in the range of possible results has (ideally) equal probability.
+</p><p>Any random number engine is also a <a href="UniformRandomBitGenerator.html" title="cpp/named req/UniformRandomBitGenerator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UniformRandomBitGenerator</span></a>, and therefore may be plugged into any <a href="../numeric/random.html" title="cpp/numeric/random">random number distribution</a> in order to obtain a random number (formally, a random variate).
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>A type satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span> if it satisfies <a href="UniformRandomBitGenerator.html" title="cpp/named req/UniformRandomBitGenerator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UniformRandomBitGenerator</span></a> and, given the following types and values, the semantic and complexity requirements in the table below are satisfied:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>E</code>
+</td>
+<td> a <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span> type
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>T</code>
+</td>
+<td> <code>E::result_type</code>
+</td></tr>
+
+
+<tr class="t-dsc-hitem">
+<td> Value
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>
+</td>
+<td> a value of type <code>E</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>
+</td>
+<td> an lvalue of type <code>E</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">y</span></span>
+</td>
+<td> values of type (possibly const-qualified) <code>E</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>
+</td>
+<td> a value of type <code>T</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span>
+</td>
+<td> a <a href="SeedSequence.html" title="cpp/named req/SeedSequence"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">SeedSequence</span></a> lvalue
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">z</span></span>
+</td>
+<td> a value of type <span class="mw-geshi cpp source-cpp"><span class="kw4">unsigned</span> <span class="kw4">long</span> <span class="kw4">long</span></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>
+</td>
+<td> an lvalue whose type is a specialization of <span class="t-lc"><a href="../io/basic_ostream.html" title="cpp/io/basic ostream">std::basic_ostream</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">is</span></span>
+</td>
+<td> an lvalue whose type is a specialization of <span class="t-lc"><a href="../io/basic_istream.html" title="cpp/io/basic istream">std::basic_istream</a></span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>
+</td>
+<td> the <a href="../numeric/random.html#Random_number_engines" title="cpp/numeric/random">size</a> of <code>E</code>'s state
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">TA</span></span>
+</td>
+<td> the <a href="../numeric/random.html#Random_number_engines" title="cpp/numeric/random">transition algorithm</a> of <code>E</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">GA</span></span>
+</td>
+<td> the <a href="../numeric/random.html#Random_number_engines" title="cpp/numeric/random">generation algorithm</a> of <code>E</code>
+</td></tr>
+
+</table>
+<table class="wikitable">
+
+<tr>
+<th>Expression
+</th>
+<th>Return type
+</th>
+<th>Semantics
+</th>
+<th>Complexity
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">E<span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td rowspan="4" style="background: #ececec; color: grey; vertical-align: middle; text-align: center;" class="table-na"> <small>N/A</small>
+</td>
+<td>Creates an engine with the same initial state as all other default-constructed engines of type <code>E</code>.
+</td>
+<td><span class="mjax" style="display:none">\(\scriptsize O(n)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(n)</span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">E<span class="br0">(</span>x<span class="br0">)</span></span></span>
+</td>
+<td>Creates an engine that compares equal to <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>.
+</td>
+<td><span class="mjax" style="display:none">\(\scriptsize O(n)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(n)</span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">E<span class="br0">(</span>s<span class="br0">)</span></span></span>
+</td>
+<td>Creates an engine whose initial state is determined by <span class="t-c"><span class="mw-geshi cpp source-cpp">s</span></span>.
+</td>
+<td><span class="mjax" style="display:none">\(\scriptsize O(n)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(n)</span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">E<span class="br0">(</span>q<span class="br0">)</span></span></span>
+</td>
+<td>Creates an engine whose initial state is determined by a single call to <code>q.generate</code>.
+</td>
+<td>same as the complexity of <code>q.generate</code> called on a sequence whose length is <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">seed</span><span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td>Postcondition: <span class="t-c"><span class="mw-geshi cpp source-cpp">e <span class="sy1">==</span> E<span class="br0">(</span><span class="br0">)</span></span></span>.
+</td>
+<td>same as <span class="t-c"><span class="mw-geshi cpp source-cpp">E<span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">seed</span><span class="br0">(</span>s<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td>Postcondition: <span class="t-c"><span class="mw-geshi cpp source-cpp">e <span class="sy1">==</span> E<span class="br0">(</span>s<span class="br0">)</span></span></span>.
+</td>
+<td>same as <span class="t-c"><span class="mw-geshi cpp source-cpp">E<span class="br0">(</span>s<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">seed</span><span class="br0">(</span>q<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td>Postcondition: <span class="t-c"><span class="mw-geshi cpp source-cpp">e <span class="sy1">==</span> E<span class="br0">(</span>q<span class="br0">)</span></span></span>.
+</td>
+<td>same as <span class="t-c"><span class="mw-geshi cpp source-cpp">E<span class="br0">(</span>q<span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">e<span class="br0">(</span><span class="br0">)</span></span></span>
+</td>
+<td><code>T</code>
+</td>
+<td>Advances <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>’s state from <span class="t-c"><code>e<span class="t-su t-su-b">i</span></code></span> to <span class="t-c"><code>e<span class="t-su t-su-b">i+1</span></code></span> (i.e. <span class="t-c"><span class="mw-geshi cpp source-cpp">TA<span class="br0">(</span>e</span><span class="t-su t-su-b"><code>i</code></span><span class="mw-geshi cpp source-cpp"><span class="br0">)</span></span></span>) and returns <span class="t-c"><span class="mw-geshi cpp source-cpp">GA<span class="br0">(</span>e</span><span class="t-su t-su-b"><code>i</code></span><span class="mw-geshi cpp source-cpp"><span class="br0">)</span></span></span>.
+</td>
+<td>amortized constant
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">e.<span class="me1">discard</span><span class="br0">(</span>z<span class="br0">)</span></span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span></span>
+</td>
+<td>Advances <span class="t-c"><span class="mw-geshi cpp source-cpp">e</span></span>’s state from <span class="t-c"><code>e<span class="t-su t-su-b">i</span></code></span> to <span class="t-c"><code>e<span class="t-su t-su-b">i+z</span></code></span> by any means equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp">z</span></span> consecutive calls of <span class="t-c"><span class="mw-geshi cpp source-cpp">e<span class="br0">(</span><span class="br0">)</span></span></span>.
+</td>
+<td>no worse than the complexity of <span class="t-c"><span class="mw-geshi cpp source-cpp">z</span></span> consecutive calls of <span class="t-c"><span class="mw-geshi cpp source-cpp">e<span class="br0">(</span><span class="br0">)</span></span></span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">x <span class="sy1">==</span> y</span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td>
+<td>For all positive integer <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>, if the <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>th consecutive calls of <span class="t-c"><span class="mw-geshi cpp source-cpp">x<span class="br0">(</span><span class="br0">)</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">y<span class="br0">(</span><span class="br0">)</span></span></span> return the same value, returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>. Otherwise returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span>.
+</td>
+<td><span class="mjax" style="display:none">\(\scriptsize O(n)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(n)</span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">x <span class="sy3">!</span><span class="sy1">=</span> y</span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span></span>
+</td>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy3">!</span><span class="br0">(</span>x <span class="sy1">==</span> y<span class="br0">)</span></span></span>
+</td>
+<td><span class="mjax" style="display:none">\(\scriptsize O(n)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(n)</span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">os <span class="sy1">&lt;&lt;</span> x</span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>os<span class="br0">)</span><span class="sy3">&amp;</span></span>
+</td>
+<td>With fmtflags set to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../io/ios_base/fmtflags.html"><span class="kw1696">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">dec</span></span></a> <span class="sy3">|</span> <a href="../io/ios_base/fmtflags.html"><span class="kw1700">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">left</span></span></a></span></span> and the fill character set to the space character, writes to <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span> the textual representation of <span class="t-c"><span class="mw-geshi cpp source-cpp">x</span></span>'s current state.<p>Postcondition: <span class="t-c"><span class="mw-geshi cpp source-cpp">os</span></span>'s fmtflags and the fill character are the same as before.</p>
+</td>
+<td><span class="mjax" style="display:none">\(\scriptsize O(n)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(n)</span>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">is <span class="sy1">&gt;&gt;</span> v</span></span>
+</td>
+<td><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>is<span class="br0">)</span><span class="sy3">&amp;</span></span>
+</td>
+<td>With fmtflags set to <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../io/ios_base/fmtflags.html"><span class="kw1696">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">dec</span></span></a></span></span>, reads from <span class="t-c"><span class="mw-geshi cpp source-cpp">is</span></span> the textual representation of <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>'s current state. If bad input is encountered, ensures that <span class="t-c"><span class="mw-geshi cpp source-cpp">v</span></span>’s state is unchanged by the operation and calls <span class="t-c"><span class="mw-geshi cpp source-cpp">is.<span class="me1">setstate</span><span class="br0">(</span><a href="../io/ios_base/iostate.html"><span class="kw1717">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">failbit</span></span></a><span class="br0">)</span></span></span> (which may throw <span class="t-lc"><a href="../io/ios_base/failure.html" title="cpp/io/ios base/failure">std::ios_base::failure</a></span>).<p>Precondition: <span class="t-c"><span class="mw-geshi cpp source-cpp">is</span></span> provides a textual representation that was previously written using an output stream <span class="t-c"><span class="mw-geshi cpp source-cpp">pr</span></span> satisfying all following conditions:</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">is.<span class="me1">getloc</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> pr.<span class="me1">getloc</span><span class="br0">(</span><span class="br0">)</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>is<span class="br0">)</span><span class="sy4">::</span><span class="me2">char_type</span>,</span><br><code>             </code><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>pr<span class="br0">)</span><span class="sy4">::</span><span class="me2">char_type</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_same.html"><span class="kw591">std::<span class="me2">is_same</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>is<span class="br0">)</span><span class="sy4">::</span><span class="me2">traits_type</span>,</span><br><code>             </code><span class="mw-geshi cpp source-cpp">decltype<span class="br0">(</span>pr<span class="br0">)</span><span class="sy4">::</span><span class="me2">traits_type</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</li></ul>
+<p>Postcondition: <span class="t-c"><span class="mw-geshi cpp source-cpp">is</span></span>'s fmtflags are the same as before.</p>
+</td>
+<td><span class="mjax" style="display:none">\(\scriptsize O(n)\)</span><span class="mjax-fallback texhtml" style="white-space: nowrap;">O(n)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library facilities satisfy <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/linear_congruential_engine.html" title="cpp/numeric/random/linear congruential engine"> <span class="t-lines"><span>linear_congruential_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  implements <a href="#source-1" class="extiw" title="enwiki:Linear congruential generator">linear congruential</a> algorithm <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/mersenne_twister_engine.html" title="cpp/numeric/random/mersenne twister engine"> <span class="t-lines"><span>mersenne_twister_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  implements <a href="#source-2" class="extiw" title="enwiki:Mersenne twister">Mersenne twister</a> algorithm <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/subtract_with_carry_engine.html" title="cpp/numeric/random/subtract with carry engine"> <span class="t-lines"><span>subtract_with_carry_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  implements a subtract-with-carry (<a href="#source-3" class="extiw" title="enwiki:Lagged Fibonacci generator">lagged Fibonacci</a>) algorithm <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/philox_engine.html" title="cpp/numeric/random/philox engine"> <span class="t-lines"><span>philox_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  a counter-based parallelizable generator <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/discard_block_engine.html" title="cpp/numeric/random/discard block engine"> <span class="t-lines"><span>discard_block_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  discards some output of a random number engine <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/independent_bits_engine.html" title="cpp/numeric/random/independent bits engine"> <span class="t-lines"><span>independent_bits_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  packs the output of a random number engine into blocks of a specified number of bits <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/shuffle_order_engine.html" title="cpp/numeric/random/shuffle order engine"> <span class="t-lines"><span>shuffle_order_engine</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  delivers the output of a random number engine in a different order <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+<p>The following standard library facilities satisfy <a href="UniformRandomBitGenerator.html" title="cpp/named req/UniformRandomBitGenerator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UniformRandomBitGenerator</span></a> but not <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">RandomNumberEngine</span>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../numeric/random/random_device.html" title="cpp/numeric/random/random device"> <span class="t-lines"><span>random_device</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  non-deterministic random number generator using hardware entropy source <br> <span class="t-mark">(class)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.wikipedia.org/wiki/Linear_congruential_generator</code></li><li id="source-2"><code>https://en.wikipedia.org/wiki/Mersenne_twister</code></li><li id="source-3"><code>https://en.wikipedia.org/wiki/Lagged_Fibonacci_generator</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/RandomNumberEngine&amp;oldid=179792</code></footer>
+</main>
+</body>
+</html>

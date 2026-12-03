@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::optional&lt;T&gt;::or_else</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::optional&lt;T&gt;::</span>or_else</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> optional or_else<span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span> <span class="kw4">const</span><span class="sy3">&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> F <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> optional or_else<span class="br0">(</span> F<span class="sy3">&amp;&amp;</span> f <span class="br0">)</span> <span class="sy3">&amp;&amp;</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> if it contains a value. Otherwise, returns the result of <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>.
+</p><p>The program is ill-formed if <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span><a href="../../types/result_of.html"><span class="kw3240">std::<span class="me2">invoke_result_t</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;&gt;</span></span></span> is not same as <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <span class="sy2">*</span>this <span class="sy4">?</span> <span class="sy2">*</span>this <span class="sy4">:</span> <a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>. This overload participates in overload resolution only if both <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/copy_constructible.html"><span class="kw2967">std::<span class="me2">copy_constructible</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span></span></span> are modeled.</div>
+<div class="t-li1"><span class="t-li">2)</span> Equivalent to <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw1">return</span> <span class="sy2">*</span>this <span class="sy4">?</span> std<span class="sy4">::</span><span class="me2">move</span><span class="br0">(</span><span class="sy2">*</span>this<span class="br0">)</span> <span class="sy4">:</span> <a href="../forward.html"><span class="kw1125">std::<span class="me2">forward</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span><span class="br0">(</span>f<span class="br0">)</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></span>. This overload participates in overload resolution only if both <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/move_constructible.html"><span class="kw2966">std::<span class="me2">move_constructible</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../../concepts/invocable.html"><span class="kw2976">std::<span class="me2">invocable</span></span></a><span class="sy1">&lt;</span>F<span class="sy1">&gt;</span></span></span> are modeled.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> f
+</td>
+<td> -
+</td>
+<td> a function or <a href="../../named_req/Callable.html" title="cpp/named req/Callable"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Callable</span></a> object that returns an <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span> or the result of <span class="t-c"><span class="mw-geshi cpp source-cpp">f</span></span>, as described above.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../../feature_test.html#cpp_lib_optional" title="cpp/feature test"><code>__cpp_lib_optional</code></a></td>
+<td><a href="../../compiler_support/23.html#cpp_lib_optional_202110L" title="cpp/compiler support/23"><code>202110L</code></a></td>
+<td><span class="t-mark">(C++23)</span></td>
+<td><a href="../optional.html#Monadic_operations" title="cpp/utility/optional">Monadic operations</a> in <span class="t-lc"><a href="../optional.html" title="cpp/utility/optional">std::optional</a></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;optional&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> maybe_int <span class="sy1">=</span> <a href="../optional.html"><span class="kw1082">std::<span class="me2">optional</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> valueless <span class="sy1">=</span> <span class="br0">[</span><span class="br0">]</span>
+    <span class="br0">{</span>
+        <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Valueless: "</span><span class="sy4">;</span>
+        <span class="kw1">return</span> maybe_int<span class="br0">{</span><span class="nu0">0</span><span class="br0">}</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    maybe_int x<span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> x.<span class="me1">or_else</span><span class="br0">(</span>valueless<span class="br0">)</span>.<span class="me1">value</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    x <span class="sy1">=</span> <span class="nu0">42</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Has value: "</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> x.<span class="me1">or_else</span><span class="br0">(</span>valueless<span class="br0">)</span>.<span class="me1">value</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    x.<span class="me1">reset</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> x.<span class="me1">or_else</span><span class="br0">(</span>valueless<span class="br0">)</span>.<span class="me1">value</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Valueless: 0
+Has value: 42
+Valueless: 0</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="value_or.html" title="cpp/utility/optional/value or"> <span class="t-lines"><span>value_or</span></span></a></div></div>
+</td>
+<td>  returns the contained value if available, another value otherwise <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="and_then.html" title="cpp/utility/optional/and then"> <span class="t-lines"><span>and_then</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  returns the result of the given function on the contained value if it exists, or an empty <code>optional</code> otherwise <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="transform.html" title="cpp/utility/optional/transform"> <span class="t-lines"><span>transform</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  returns an <code>optional</code> containing the transformed contained value if it exists, or an empty <code>optional</code> otherwise <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/optional/or_else&amp;oldid=171477</code></footer>
+</main>
+</body>
+</html>

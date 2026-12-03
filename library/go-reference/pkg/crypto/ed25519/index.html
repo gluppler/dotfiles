@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>crypto/ed25519</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>crypto/ed25519</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="ed25519_test.html">ed25519_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#GenerateKey">GenerateKey</a></li><li><a href="#Sign">Sign</a></li><li><a href="#Verify">Verify</a></li><li><a href="#VerifyWithOptions">VerifyWithOptions</a></li><li><a href="#Options">Options</a></li><li><a href="#Options.HashFunc">Options.HashFunc</a></li><li><a href="#PrivateKey">PrivateKey</a></li><li><a href="#NewKeyFromSeed">NewKeyFromSeed</a></li><li><a href="#PrivateKey.Equal">PrivateKey.Equal</a></li><li><a href="#PrivateKey.Public">PrivateKey.Public</a></li><li><a href="#PrivateKey.Seed">PrivateKey.Seed</a></li><li><a href="#PrivateKey.Sign">PrivateKey.Sign</a></li><li><a href="#PublicKey">PublicKey</a></li><li><a href="#PublicKey.Equal">PublicKey.Equal</a></li></ul></details><pre>package ed25519 // import &quot;crypto/ed25519&quot;
+
+Package ed25519 implements the Ed25519 signature algorithm. See
+https://ed25519.cr.yp.to/.
+
+These functions are also compatible with the “Ed25519” function defined in
+RFC 8032. However, unlike RFC 8032&#x27;s formulation, this package&#x27;s private key
+representation includes a public key suffix to make multiple signing operations
+with the same key more efficient. This package refers to the RFC 8032 private
+key as the “seed”.
+
+Operations involving private keys are implemented using constant-time
+algorithms.
+
+CONSTANTS
+
+const (
+	// PublicKeySize is the size, in bytes, of public keys as used in this package.
+	PublicKeySize = 32
+	// PrivateKeySize is the size, in bytes, of private keys as used in this package.
+	PrivateKeySize = 64
+	// SignatureSize is the size, in bytes, of signatures generated and verified by this package.
+	SignatureSize = 64
+	// SeedSize is the size, in bytes, of private key seeds. These are the private key representations used by RFC 8032.
+	SeedSize = 32
+)
+
+FUNCTIONS
+
+<span id="GenerateKey">func GenerateKey(random io.Reader) (PublicKey, PrivateKey, error)</span>
+    GenerateKey generates a public/private key pair using entropy from random.
+
+    If random is nil, a secure random source is used. (Before Go 1.26, a custom
+    crypto/rand.Reader was used if set by the application. That behavior can be
+    restored with GODEBUG=cryptocustomrand=1. This setting will be removed in a
+    future Go release. Instead, use testing/cryptotest.SetGlobalRandom.)
+
+    The output of this function is deterministic, and equivalent to reading
+    SeedSize bytes from random, and passing them to NewKeyFromSeed.
+
+<span id="Sign">func Sign(privateKey PrivateKey, message []byte) []byte</span>
+    Sign signs the message with privateKey and returns a signature. It will
+    panic if len(privateKey) is not PrivateKeySize.
+
+<span id="Verify">func Verify(publicKey PublicKey, message, sig []byte) bool</span>
+    Verify reports whether sig is a valid signature of message by publicKey.
+    It will panic if len(publicKey) is not PublicKeySize.
+
+    The inputs are not considered confidential, and may leak through timing side
+    channels, or if an attacker has control of part of the inputs.
+
+<span id="VerifyWithOptions">func VerifyWithOptions(publicKey PublicKey, message, sig []byte, opts *Options) error</span>
+    VerifyWithOptions reports whether sig is a valid signature of message by
+    publicKey. A valid signature is indicated by returning a nil error. It will
+    panic if len(publicKey) is not PublicKeySize.
+
+    If opts.Hash is crypto.SHA512, the pre-hashed variant Ed25519ph is used
+    and message is expected to be a SHA-512 hash, otherwise opts.Hash must be
+    crypto.Hash(0) and the message must not be hashed, as Ed25519 performs two
+    passes over messages to be signed.
+
+    The inputs are not considered confidential, and may leak through timing side
+    channels, or if an attacker has control of part of the inputs.
+
+
+TYPES
+
+<span id="Options">type Options struct {</span>
+	// Hash can be zero for regular Ed25519, or crypto.SHA512 for Ed25519ph.
+	Hash crypto.Hash
+
+	// Context, if not empty, selects Ed25519ctx or provides the context string
+	// for Ed25519ph. It can be at most 255 bytes in length.
+	Context string
+}
+    Options can be used with PrivateKey.Sign or VerifyWithOptions to select
+    Ed25519 variants.
+
+<span id="Options.HashFunc">func (o *Options) HashFunc() crypto.Hash</span>
+    HashFunc returns o.Hash.
+
+<span id="PrivateKey">type PrivateKey []byte</span>
+    PrivateKey is the type of Ed25519 private keys. It implements crypto.Signer.
+
+<span id="NewKeyFromSeed">func NewKeyFromSeed(seed []byte) PrivateKey</span>
+    NewKeyFromSeed calculates a private key from a seed. It will panic if
+    len(seed) is not SeedSize. This function is provided for interoperability
+    with RFC 8032. RFC 8032&#x27;s private keys correspond to seeds in this package.
+
+<span id="PrivateKey.Equal">func (priv PrivateKey) Equal(x crypto.PrivateKey) bool</span>
+    Equal reports whether priv and x have the same value.
+
+<span id="PrivateKey.Public">func (priv PrivateKey) Public() crypto.PublicKey</span>
+    Public returns the PublicKey corresponding to priv.
+
+<span id="PrivateKey.Seed">func (priv PrivateKey) Seed() []byte</span>
+    Seed returns the private key seed corresponding to priv. It is provided for
+    interoperability with RFC 8032. RFC 8032&#x27;s private keys correspond to seeds
+    in this package.
+
+<span id="PrivateKey.Sign">func (priv PrivateKey) Sign(rand io.Reader, message []byte, opts crypto.SignerOpts) (signature []byte, err error)</span>
+    Sign signs the given message with priv. rand is ignored and can be nil.
+
+    If opts.HashFunc() is crypto.SHA512, the pre-hashed variant Ed25519ph is
+    used and message is expected to be a SHA-512 hash, otherwise opts.HashFunc()
+    must be crypto.Hash(0) and the message must not be hashed, as Ed25519
+    performs two passes over messages to be signed.
+
+    A value of type Options can be used as opts, or crypto.Hash(0) or
+    crypto.SHA512 directly to select plain Ed25519 or Ed25519ph, respectively.
+
+<span id="PublicKey">type PublicKey []byte</span>
+    PublicKey is the type of Ed25519 public keys.
+
+<span id="PublicKey.Equal">func (pub PublicKey) Equal(x crypto.PublicKey) bool</span>
+    Equal reports whether pub and x have the same value.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

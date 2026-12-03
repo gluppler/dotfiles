@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>constexpr specifier (since C23)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>constexpr specifier <span class="t-mark-rev t-since-c23">(since C23)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>A scalar object declared with the <code>constexpr</code> storage-class specifier is a <a href="constant_expression.html" title="c/language/constant expression">constant</a>. It must be fully and explicitly initialized according to the static initialization rules. It still has linkage appropriate to its declaration and it exist at runtime to have its address taken; it simply cannot be modified at runtime in any way, i.e. the compiler can use its knowledge of the object’s fixed value in any other <a href="constant_expression.html" title="c/language/constant expression">constant expression</a>.
+</p><p>Additionally, the constant expression that is used for the initializer of such a constant is checked at compile time.
+</p><p>An initializer of floating-point type must be evaluated with the translation-time floating-point environment.
+</p><p>There are some restrictions on the type of an object that can be declared with <code>constexpr</code>. Namely, the following constructs are not allowed to be <code>constexpr</code>:
+</p>
+<ul><li> <a href="pointer.html" title="c/language/pointer">Pointers</a> (except that null pointers can be <code>constexpr</code>),
+</li><li> Variably modified types,
+</li><li> <a href="atomic.html" title="c/language/atomic">Atomic types</a>,
+</li><li> <a href="volatile.html" title="c/language/volatile"><code>volatile</code></a> types,
+</li><li> <a href="restrict.html" title="c/language/restrict"><code>restrict</code></a> pointers.
+</li></ul>
+<h3><span class="mw-headline" id="Keywords">Keywords</span></h3>
+<p><a href="../keyword/constexpr.html" title="c/keyword/constexpr"><tt>constexpr</tt></a>
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;fenv.h&gt;</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    constexpr <span class="kw4">float</span> f <span class="sy1">=</span> <span class="nu17">23.0f</span><span class="sy4">;</span>
+    constexpr <span class="kw4">float</span> g <span class="sy1">=</span> <span class="nu17">33.0f</span><span class="sy4">;</span>
+    <a href="../numeric/fenv/feround.html"><span class="kw724">fesetround</span></a><span class="br0">(</span><a href="../numeric/fenv/FE_round.html"><span class="kw737">FE_TOWARDZERO</span></a><span class="br0">)</span><span class="sy4">;</span>
+    constexpr <span class="kw4">float</span> h <span class="sy1">=</span> f <span class="sy2">/</span> g<span class="sy4">;</span> <span class="co1">// is not affected by fesetround() above</span>
+    <a href="../io/fprintf.html"><span class="kw851">printf</span></a><span class="br0">(</span><span class="st0">"%f<span class="es1">\n</span>"</span>, h<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">0.696969</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-23">
+<ul><li> C23 standard (ISO/IEC 9899:2024):
+</li></ul>
+<dl><dd><ul><li> TBD TBD (p: TBD)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../cpp-reference/language/constexpr.html" title="cpp/language/constexpr">C++ documentation</a></span> for <span class=""><span><code>constexpr</code> type specifier</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/language/constexpr&amp;oldid=164881</code></footer>
+</main>
+</body>
+</html>

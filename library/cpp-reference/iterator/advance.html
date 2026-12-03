@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::advance</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>advance</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-until-cxx17">
+<td><div><span id="1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt, <span class="kw1">class</span> Distance <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> advance<span class="br0">(</span> InputIt<span class="sy3">&amp;</span> it, Distance n <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-until-cxx17">(until C++17)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td><div><span id="2"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt, <span class="kw1">class</span> Distance <span class="sy1">&gt;</span><br>
+<span class="kw4">constexpr</span> <span class="kw4">void</span> advance<span class="br0">(</span> InputIt<span class="sy3">&amp;</span> it, Distance n <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Increments given iterator <span class="t-c"><span class="mw-geshi cpp source-cpp">it</span></span> by <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> elements.
+</p><p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> is negative, the iterator is decremented. In this case, <code>InputIt</code> must meet the requirements of <a href="../named_req/BidirectionalIterator.html" title="cpp/named req/BidirectionalIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyBidirectionalIterator</span></a>, otherwise the behavior is undefined.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> it
+</td>
+<td> -
+</td>
+<td> iterator to be advanced
+</td></tr>
+<tr class="t-par">
+<td> n
+</td>
+<td> -
+</td>
+<td> number of elements <span class="t-c"><span class="mw-geshi cpp source-cpp">it</span></span> should be advanced
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>InputIt</code> must meet the requirements of <a href="../named_req/InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></a>.
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear.
+</p><p>However, if <code>InputIt</code> additionally meets the requirements of <a href="../named_req/RandomAccessIterator.html" title="cpp/named req/RandomAccessIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyRandomAccessIterator</span></a>, complexity is constant.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>The behavior is undefined if the specified sequence of increments or decrements would require that a non-incrementable iterator (such as the past-the-end iterator) is incremented, or that a non-decrementable iterator (such as the front iterator or the <a href="../iterator.html#Dereferenceability_and_validity" title="cpp/iterator">singular</a> iterator) is decremented.
+</p>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<p>See also the implementations in <a rel="nofollow" class="external text" href="#source-1">libstdc++</a> and <a rel="nofollow" class="external text" href="#source-2">libc++</a>.
+</p><p><br>
+</p>
+<table class="eq-fun-cpp-table">
+
+<tr>
+<th><a href="advance.html">Non-constexpr version</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> detail
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> It<span class="sy1">&gt;</span>
+    <span class="kw4">void</span> do_advance<span class="br0">(</span>It<span class="sy3">&amp;</span> it, <span class="kw1">typename</span> <a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span> n,
+                    <a href="iterator_tags.html"><span class="kw657">std::<span class="me2">input_iterator_tag</span></span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">while</span> <span class="br0">(</span>n <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="sy2">--</span>n<span class="sy4">;</span>
+            <span class="sy2">++</span>it<span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> It<span class="sy1">&gt;</span>
+    <span class="kw4">void</span> do_advance<span class="br0">(</span>It<span class="sy3">&amp;</span> it, <span class="kw1">typename</span> <a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span> n,
+                    <a href="iterator_tags.html"><span class="kw660">std::<span class="me2">bidirectional_iterator_tag</span></span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">while</span> <span class="br0">(</span>n <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="sy2">--</span>n<span class="sy4">;</span>
+            <span class="sy2">++</span>it<span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">while</span> <span class="br0">(</span>n <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="sy2">++</span>n<span class="sy4">;</span>
+            <span class="sy2">--</span>it<span class="sy4">;</span>
+        <span class="br0">}</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> It<span class="sy1">&gt;</span>
+    <span class="kw4">void</span> do_advance<span class="br0">(</span>It<span class="sy3">&amp;</span> it, <span class="kw1">typename</span> <a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span> n,
+                    <a href="iterator_tags.html"><span class="kw661">std::<span class="me2">random_access_iterator_tag</span></span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+        it <span class="sy2">+</span><span class="sy1">=</span> n<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span> <span class="co1">// namespace detail</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> It, <span class="kw1">class</span> Distance<span class="sy1">&gt;</span>
+<span class="kw4">void</span> advance<span class="br0">(</span>It<span class="sy3">&amp;</span> it, Distance n<span class="br0">)</span>
+<span class="br0">{</span>
+    detail<span class="sy4">::</span><span class="me2">do_advance</span><span class="br0">(</span>it, <span class="kw1">typename</span> <a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span><span class="br0">(</span>n<span class="br0">)</span>,
+                       <span class="kw1">typename</span> <a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr>
+<tr>
+<th><a href="advance.html">constexpr version</a>
+</th></tr>
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> It, <span class="kw1">class</span> Distance<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> <span class="kw4">void</span> advance<span class="br0">(</span>It<span class="sy3">&amp;</span> it, Distance n<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> category <span class="sy1">=</span> <span class="kw1">typename</span> <a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">iterator_category</span><span class="sy4">;</span>
+    static_assert<span class="br0">(</span><a href="../types/is_base_of.html"><span class="kw594">std::<span class="me2">is_base_of_v</span></span></a><span class="sy1">&lt;</span><a href="iterator_tags.html"><span class="kw657">std::<span class="me2">input_iterator_tag</span></span></a>, category<span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> dist <span class="sy1">=</span> <span class="kw1">typename</span> <a href="iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>It<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">difference_type</span><span class="br0">(</span>n<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../types/is_base_of.html"><span class="kw594">std::<span class="me2">is_base_of_v</span></span></a><span class="sy1">&lt;</span><a href="iterator_tags.html"><span class="kw661">std::<span class="me2">random_access_iterator_tag</span></span></a>, category<span class="sy1">&gt;</span><span class="br0">)</span>
+        it <span class="sy2">+</span><span class="sy1">=</span> dist<span class="sy4">;</span>
+    <span class="kw1">else</span>
+    <span class="br0">{</span>
+        <span class="kw1">while</span> <span class="br0">(</span>dist <span class="sy1">&gt;</span> <span class="nu0">0</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            <span class="sy2">--</span>dist<span class="sy4">;</span>
+            <span class="sy2">++</span>it<span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">if</span> <span class="kw4">constexpr</span> <span class="br0">(</span><a href="../types/is_base_of.html"><span class="kw594">std::<span class="me2">is_base_of_v</span></span></a><span class="sy1">&lt;</span><a href="iterator_tags.html"><span class="kw660">std::<span class="me2">bidirectional_iterator_tag</span></span></a>, category<span class="sy1">&gt;</span><span class="br0">)</span>
+            <span class="kw1">while</span> <span class="br0">(</span>dist <span class="sy1">&lt;</span> <span class="nu0">0</span><span class="br0">)</span>
+            <span class="br0">{</span>
+                <span class="sy2">++</span>dist<span class="sy4">;</span>
+                <span class="sy2">--</span>it<span class="sy4">;</span>
+            <span class="br0">}</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+<span class="co2">#include &lt;vector&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../container/vector.html"><span class="kw1276">std::<span class="me2">vector</span></span></a><span class="sy1">&lt;</span><span class="kw4">int</span><span class="sy1">&gt;</span> v<span class="br0">{</span><span class="nu0">3</span>, <span class="nu0">1</span>, <span class="nu0">4</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> vi <span class="sy1">=</span> v.<span class="me1">begin</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">advance</span><span class="br0">(</span>vi, <span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>vi <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+
+    vi <span class="sy1">=</span> v.<span class="me1">end</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    std<span class="sy4">::</span><span class="me2">advance</span><span class="br0">(</span>vi, <span class="sy2">-</span><span class="nu0">2</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>vi <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">4 1</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="next.html" title="cpp/iterator/next"> <span class="t-lines"><span>next</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  increment an iterator <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="prev.html" title="cpp/iterator/prev"> <span class="t-lines"><span>prev</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  decrement an iterator <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="distance.html" title="cpp/iterator/distance"> <span class="t-lines"><span>distance</span></span></a></div></div>
+</td>
+<td>  returns the distance between two iterators <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/advance.html" title="cpp/iterator/ranges/advance"> <span class="t-lines"><span>ranges::advance</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> advances an iterator by given distance or to a given bound<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://github.com/gcc-mirror/gcc/blob/d9375e490072d1aae73a93949aa158fcd2a27018/libstdc%2B%2B-v3/include/bits/stl_iterator_base_funcs.h#L200</code></li><li id="source-2"><code>https://github.com/llvm-mirror/libcxx/blob/a12cb9d211019d99b5875b6d8034617cbc24c2cc/include/iterator#L582</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/advance&amp;oldid=159260</code></footer>
+</main>
+</body>
+</html>

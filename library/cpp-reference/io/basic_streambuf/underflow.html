@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_streambuf&lt;CharT,Traits&gt;::underflow</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_streambuf&lt;CharT,Traits&gt;::</span>underflow</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">protected</span><span class="sy4">:</span><br>
+<span class="kw1">virtual</span> int_type underflow<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Ensures that at least one character is available in the input area by updating the pointers to the input area (if needed) and reading more data in from the input sequence (if applicable). Returns the value of that character (converted to <code>int_type</code> with <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">to_int_type</span><span class="br0">(</span>c<span class="br0">)</span></span></span>) on success or <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> on failure.
+</p><p>The function may update <code>gptr</code>, <code>egptr</code> and <code>eback</code> pointers to define the location of newly loaded data (if any). On failure, the function ensures that either <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> nullptr</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> egptr</span></span>.
+</p><p>The base class version of the function does nothing. The derived classes may override this function to allow updates to the get area in the case of exhaustion.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The value of the character pointed to by the <i>get pointer</i> after the call on success, or <span class="t-c"><span class="mw-geshi cpp source-cpp">Traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span> otherwise.
+</p><p>The base class version of the function returns <span class="t-c"><span class="mw-geshi cpp source-cpp">traits<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Note">Note</span></h3>
+<p>The public functions of <span class="t-lc"><a href="../basic_streambuf.html" title="cpp/io/basic streambuf">std::streambuf</a></span> call this function only if <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">==</span> nullptr</span></span> or <span class="t-c"><span class="mw-geshi cpp source-cpp">gptr<span class="br0">(</span><span class="br0">)</span> <span class="sy1">&gt;=</span> egptr<span class="br0">(</span><span class="br0">)</span></span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;sstream&gt;</span>
+
+<span class="kw1">class</span> null_filter_buf <span class="sy4">:</span> <span class="kw1">public</span> <a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a>
+<span class="br0">{</span>
+    <a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a><span class="sy2">*</span> src<span class="sy4">;</span>
+    <span class="kw4">char</span> ch<span class="sy4">;</span> <span class="co1">// single-byte buffer</span>
+<span class="kw1">protected</span><span class="sy4">:</span>
+    <span class="kw4">int</span> underflow<span class="br0">(</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        traits_type<span class="sy4">::</span><span class="me2">int_type</span> i<span class="sy4">;</span>
+        <span class="kw1">while</span> <span class="br0">(</span><span class="br0">(</span>i <span class="sy1">=</span> src<span class="sy2">-</span><span class="sy1">&gt;</span>sbumpc<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="sy1">==</span> <span class="st0">'<span class="es5">\0</span>'</span><span class="br0">)</span>
+            <span class="sy4">;</span> <span class="co1">// skip zeroes</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="sy3">!</span>traits_type<span class="sy4">::</span><span class="me2">eq_int_type</span><span class="br0">(</span>i, traits_type<span class="sy4">::</span><span class="me2">eof</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+        <span class="br0">{</span>
+            ch <span class="sy1">=</span> traits_type<span class="sy4">::</span><span class="me2">to_char_type</span><span class="br0">(</span>i<span class="br0">)</span><span class="sy4">;</span>
+            setg<span class="br0">(</span><span class="sy3">&amp;</span>ch, <span class="sy3">&amp;</span>ch, <span class="sy3">&amp;</span>ch<span class="sy2">+</span><span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// make one read position available</span>
+        <span class="br0">}</span>
+        <span class="kw1">return</span> i<span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="kw1">public</span><span class="sy4">:</span>
+    null_filter_buf<span class="br0">(</span><a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a><span class="sy2">*</span> buf<span class="br0">)</span> <span class="sy4">:</span> src<span class="br0">(</span>buf<span class="br0">)</span>
+    <span class="br0">{</span>
+        setg<span class="br0">(</span><span class="sy3">&amp;</span>ch, <span class="sy3">&amp;</span>ch <span class="sy2">+</span> <span class="nu0">1</span>, <span class="sy3">&amp;</span>ch <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span> <span class="co1">// buffer is initially full</span>
+    <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+<span class="kw4">void</span> filtered_read<span class="br0">(</span><a href="../basic_istream.html"><span class="kw1744">std::<span class="me2">istream</span></span></a><span class="sy3">&amp;</span> in<span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_streambuf.html"><span class="kw1741">std::<span class="me2">streambuf</span></span></a><span class="sy2">*</span> orig <span class="sy1">=</span> in.<span class="me1">rdbuf</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    null_filter_buf buf<span class="br0">(</span>orig<span class="br0">)</span><span class="sy4">;</span>
+    in.<span class="me1">rdbuf</span><span class="br0">(</span><span class="sy3">&amp;</span>buf<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">char</span> c<span class="sy4">;</span> in.<span class="me1">get</span><span class="br0">(</span>c<span class="br0">)</span><span class="sy4">;</span><span class="br0">)</span>
+        <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> c<span class="sy4">;</span>
+    in.<span class="me1">rdbuf</span><span class="br0">(</span>orig<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> a<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"This i<span class="es5">\0</span>s <span class="es5">\0</span>an e<span class="es5">\0</span><span class="es5">\0</span><span class="es5">\0</span>xample"</span><span class="sy4">;</span>
+    <a href="../basic_istringstream.html"><span class="kw1752">std::<span class="me2">istringstream</span></span></a> in<span class="br0">(</span><a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a><span class="br0">(</span><a href="../../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>a<span class="br0">)</span>, <a href="../../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>a<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    filtered_read<span class="br0">(</span>in<span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">This is an example</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="uflow.html" title="cpp/io/basic streambuf/uflow"> <span class="t-lines"><span>uflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  reads characters from the associated input sequence to the get area and advances the next pointer <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="overflow.html" title="cpp/io/basic streambuf/overflow"> <span class="t-lines"><span>overflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  writes characters to the associated output sequence from the put area <br> <span class="t-mark">(virtual protected member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_filebuf/underflow.html" title="cpp/io/basic filebuf/underflow"> <span class="t-lines"><span>underflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  reads from the associated file <br> <span class="t-mark">(virtual protected member function of <code>std::basic_filebuf&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_stringbuf/underflow.html" title="cpp/io/basic stringbuf/underflow"> <span class="t-lines"><span>underflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  returns the next character available in the input sequence <br> <span class="t-mark">(virtual protected member function of <code>std::basic_stringbuf&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../strstreambuf/underflow.html" title="cpp/io/strstreambuf/underflow"> <span class="t-lines"><span>underflow</span></span></a></div><div><span class="t-lines"><span><span class="t-cmark">[virtual]</span></span></span></div></div>
+</td>
+<td>  reads a character from the input sequence without advancing the next pointer <br> <span class="t-mark">(virtual protected member function of <code>std::strstreambuf</code>)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_streambuf/underflow&amp;oldid=124722</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>expvar</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>expvar</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#Do">Do</a></li><li><a href="#Handler">Handler</a></li><li><a href="#Publish">Publish</a></li><li><a href="#Float">Float</a></li><li><a href="#NewFloat">NewFloat</a></li><li><a href="#Float.Add">Float.Add</a></li><li><a href="#Float.Set">Float.Set</a></li><li><a href="#Float.String">Float.String</a></li><li><a href="#Float.Value">Float.Value</a></li><li><a href="#Func">Func</a></li><li><a href="#Func.String">Func.String</a></li><li><a href="#Func.Value">Func.Value</a></li><li><a href="#Int">Int</a></li><li><a href="#NewInt">NewInt</a></li><li><a href="#Int.Add">Int.Add</a></li><li><a href="#Int.Set">Int.Set</a></li><li><a href="#Int.String">Int.String</a></li><li><a href="#Int.Value">Int.Value</a></li><li><a href="#KeyValue">KeyValue</a></li><li><a href="#Map">Map</a></li><li><a href="#NewMap">NewMap</a></li><li><a href="#Map.Add">Map.Add</a></li><li><a href="#Map.AddFloat">Map.AddFloat</a></li><li><a href="#Map.Delete">Map.Delete</a></li><li><a href="#Map.Do">Map.Do</a></li><li><a href="#Map.Get">Map.Get</a></li><li><a href="#Map.Init">Map.Init</a></li><li><a href="#Map.Set">Map.Set</a></li><li><a href="#Map.String">Map.String</a></li><li><a href="#String">String</a></li><li><a href="#NewString">NewString</a></li><li><a href="#String.Set">String.Set</a></li><li><a href="#String.String">String.String</a></li><li><a href="#String.Value">String.Value</a></li><li><a href="#Var">Var</a></li><li><a href="#Get">Get</a></li></ul></details><pre>package expvar // import &quot;expvar&quot;
+
+Package expvar provides a standardized interface to public variables,
+such as operation counters in servers. It exposes these variables via HTTP at
+/debug/vars in JSON format. As of Go 1.22, the /debug/vars request must use GET.
+
+Operations to set or modify these public variables are atomic.
+
+In addition to adding the HTTP handler, this package registers the following
+variables:
+
+    cmdline   os.Args
+    memstats  runtime.Memstats
+
+The package is sometimes only imported for the side effect of registering its
+HTTP handler and the above variables. To use it this way, link this package into
+your program:
+
+    import _ &quot;expvar&quot;
+
+FUNCTIONS
+
+<span id="Do">func Do(f func(KeyValue))</span>
+    Do calls f for each exported variable. The global variable map is locked
+    during the iteration, but existing entries may be concurrently updated.
+
+<span id="Handler">func Handler() http.Handler</span>
+    Handler returns the expvar HTTP Handler.
+
+    This is only needed to install the handler in a non-standard location.
+
+<span id="Publish">func Publish(name string, v Var)</span>
+    Publish declares a named exported variable. This should be called from a
+    package&#x27;s init function when it creates its Vars. If the name is already
+    registered then this will log.Panic.
+
+
+TYPES
+
+<span id="Float">type Float struct {</span>
+	// Has unexported fields.
+}
+    Float is a 64-bit float variable that satisfies the Var interface.
+
+<span id="NewFloat">func NewFloat(name string) *Float</span>
+
+<span id="Float.Add">func (v *Float) Add(delta float64)</span>
+    Add adds delta to v.
+
+<span id="Float.Set">func (v *Float) Set(value float64)</span>
+    Set sets v to value.
+
+<span id="Float.String">func (v *Float) String() string</span>
+
+<span id="Float.Value">func (v *Float) Value() float64</span>
+
+<span id="Func">type Func func() any</span>
+    Func implements Var by calling the function and formatting the returned
+    value using JSON.
+
+<span id="Func.String">func (f Func) String() string</span>
+
+<span id="Func.Value">func (f Func) Value() any</span>
+
+<span id="Int">type Int struct {</span>
+	// Has unexported fields.
+}
+    Int is a 64-bit integer variable that satisfies the Var interface.
+
+<span id="NewInt">func NewInt(name string) *Int</span>
+
+<span id="Int.Add">func (v *Int) Add(delta int64)</span>
+
+<span id="Int.Set">func (v *Int) Set(value int64)</span>
+
+<span id="Int.String">func (v *Int) String() string</span>
+
+<span id="Int.Value">func (v *Int) Value() int64</span>
+
+<span id="KeyValue">type KeyValue struct {</span>
+	Key   string
+	Value Var
+}
+    KeyValue represents a single entry in a Map.
+
+<span id="Map">type Map struct {</span>
+	// Has unexported fields.
+}
+    Map is a string-to-Var map variable that satisfies the Var interface.
+
+<span id="NewMap">func NewMap(name string) *Map</span>
+
+<span id="Map.Add">func (v *Map) Add(key string, delta int64)</span>
+    Add adds delta to the *Int value stored under the given map key.
+
+<span id="Map.AddFloat">func (v *Map) AddFloat(key string, delta float64)</span>
+    AddFloat adds delta to the *Float value stored under the given map key.
+
+<span id="Map.Delete">func (v *Map) Delete(key string)</span>
+    Delete deletes the given key from the map.
+
+<span id="Map.Do">func (v *Map) Do(f func(KeyValue))</span>
+    Do calls f for each entry in the map. The map is locked during the
+    iteration, but existing entries may be concurrently updated.
+
+<span id="Map.Get">func (v *Map) Get(key string) Var</span>
+
+<span id="Map.Init">func (v *Map) Init() *Map</span>
+    Init removes all keys from the map.
+
+<span id="Map.Set">func (v *Map) Set(key string, av Var)</span>
+
+<span id="Map.String">func (v *Map) String() string</span>
+
+<span id="String">type String struct {</span>
+	// Has unexported fields.
+}
+    String is a string variable, and satisfies the Var interface.
+
+<span id="NewString">func NewString(name string) *String</span>
+
+<span id="String.Set">func (v *String) Set(value string)</span>
+
+<span id="String.String">func (v *String) String() string</span>
+    String implements the Var interface. To get the unquoted string use
+    String.Value.
+
+<span id="String.Value">func (v *String) Value() string</span>
+
+<span id="Var">type Var interface {</span>
+	// String returns a valid JSON value for the variable.
+	// Types with String methods that do not return valid JSON
+	// (such as time.Time) must not be used as a Var.
+	String() string
+}
+    Var is an abstract type for all exported variables.
+
+<span id="Get">func Get(name string) Var</span>
+    Get retrieves a named exported variable. It returns nil if the name has not
+    been registered.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

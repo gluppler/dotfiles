@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>log/slog</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>log/slog</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_custom_levels_test.html">example_custom_levels_test.go</a></li><li><a href="example_discard_test.html">example_discard_test.go</a></li><li><a href="example_level_handler_test.html">example_level_handler_test.go</a></li><li><a href="example_log_level_test.html">example_log_level_test.go</a></li><li><a href="example_logvaluer_group_test.html">example_logvaluer_group_test.go</a></li><li><a href="example_logvaluer_secret_test.html">example_logvaluer_secret_test.go</a></li><li><a href="example_multi_handler_test.html">example_multi_handler_test.go</a></li><li><a href="example_test.html">example_test.go</a></li><li><a href="example_wrap_test.html">example_wrap_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#Debug">Debug</a></li><li><a href="#DebugContext">DebugContext</a></li><li><a href="#Error">Error</a></li><li><a href="#ErrorContext">ErrorContext</a></li><li><a href="#Info">Info</a></li><li><a href="#InfoContext">InfoContext</a></li><li><a href="#Log">Log</a></li><li><a href="#LogAttrs">LogAttrs</a></li><li><a href="#NewLogLogger">NewLogLogger</a></li><li><a href="#SetDefault">SetDefault</a></li><li><a href="#Warn">Warn</a></li><li><a href="#WarnContext">WarnContext</a></li><li><a href="#Attr">Attr</a></li><li><a href="#Any">Any</a></li><li><a href="#Bool">Bool</a></li><li><a href="#Duration">Duration</a></li><li><a href="#Float64">Float64</a></li><li><a href="#Group">Group</a></li><li><a href="#GroupAttrs">GroupAttrs</a></li><li><a href="#Int">Int</a></li><li><a href="#Int64">Int64</a></li><li><a href="#String">String</a></li><li><a href="#Time">Time</a></li><li><a href="#Uint64">Uint64</a></li><li><a href="#Attr.Equal">Attr.Equal</a></li><li><a href="#Attr.String">Attr.String</a></li><li><a href="#Handler">Handler</a></li><li><a href="#DiscardHandler">DiscardHandler</a></li><li><a href="#HandlerOptions">HandlerOptions</a></li><li><a href="#JSONHandler">JSONHandler</a></li><li><a href="#NewJSONHandler">NewJSONHandler</a></li><li><a href="#JSONHandler.Enabled">JSONHandler.Enabled</a></li><li><a href="#JSONHandler.Handle">JSONHandler.Handle</a></li><li><a href="#JSONHandler.WithAttrs">JSONHandler.WithAttrs</a></li><li><a href="#JSONHandler.WithGroup">JSONHandler.WithGroup</a></li><li><a href="#Kind">Kind</a></li><li><a href="#Kind.String">Kind.String</a></li><li><a href="#Level">Level</a></li><li><a href="#SetLogLoggerLevel">SetLogLoggerLevel</a></li><li><a href="#Level.AppendText">Level.AppendText</a></li><li><a href="#Level.Level">Level.Level</a></li><li><a href="#Level.MarshalJSON">Level.MarshalJSON</a></li><li><a href="#Level.MarshalText">Level.MarshalText</a></li><li><a href="#Level.String">Level.String</a></li><li><a href="#Level.UnmarshalJSON">Level.UnmarshalJSON</a></li><li><a href="#Level.UnmarshalText">Level.UnmarshalText</a></li><li><a href="#LevelVar">LevelVar</a></li><li><a href="#LevelVar.AppendText">LevelVar.AppendText</a></li><li><a href="#LevelVar.Level">LevelVar.Level</a></li><li><a href="#LevelVar.MarshalText">LevelVar.MarshalText</a></li><li><a href="#LevelVar.Set">LevelVar.Set</a></li><li><a href="#LevelVar.String">LevelVar.String</a></li><li><a href="#LevelVar.UnmarshalText">LevelVar.UnmarshalText</a></li><li><a href="#Leveler">Leveler</a></li><li><a href="#LogValuer">LogValuer</a></li><li><a href="#Logger">Logger</a></li><li><a href="#Default">Default</a></li><li><a href="#New">New</a></li><li><a href="#With">With</a></li><li><a href="#Logger.Debug">Logger.Debug</a></li><li><a href="#Logger.DebugContext">Logger.DebugContext</a></li><li><a href="#Logger.Enabled">Logger.Enabled</a></li><li><a href="#Logger.Error">Logger.Error</a></li><li><a href="#Logger.ErrorContext">Logger.ErrorContext</a></li><li><a href="#Logger.Handler">Logger.Handler</a></li><li><a href="#Logger.Info">Logger.Info</a></li><li><a href="#Logger.InfoContext">Logger.InfoContext</a></li><li><a href="#Logger.Log">Logger.Log</a></li><li><a href="#Logger.LogAttrs">Logger.LogAttrs</a></li><li><a href="#Logger.Warn">Logger.Warn</a></li><li><a href="#Logger.WarnContext">Logger.WarnContext</a></li><li><a href="#Logger.With">Logger.With</a></li><li><a href="#Logger.WithGroup">Logger.WithGroup</a></li><li><a href="#MultiHandler">MultiHandler</a></li><li><a href="#NewMultiHandler">NewMultiHandler</a></li><li><a href="#MultiHandler.Enabled">MultiHandler.Enabled</a></li><li><a href="#MultiHandler.Handle">MultiHandler.Handle</a></li><li><a href="#MultiHandler.WithAttrs">MultiHandler.WithAttrs</a></li><li><a href="#MultiHandler.WithGroup">MultiHandler.WithGroup</a></li><li><a href="#Record">Record</a></li><li><a href="#NewRecord">NewRecord</a></li><li><a href="#Record.Add">Record.Add</a></li><li><a href="#Record.AddAttrs">Record.AddAttrs</a></li><li><a href="#Record.Attrs">Record.Attrs</a></li><li><a href="#Record.Clone">Record.Clone</a></li><li><a href="#Record.NumAttrs">Record.NumAttrs</a></li><li><a href="#Record.Source">Record.Source</a></li><li><a href="#Source">Source</a></li><li><a href="#TextHandler">TextHandler</a></li><li><a href="#NewTextHandler">NewTextHandler</a></li><li><a href="#TextHandler.Enabled">TextHandler.Enabled</a></li><li><a href="#TextHandler.Handle">TextHandler.Handle</a></li><li><a href="#TextHandler.WithAttrs">TextHandler.WithAttrs</a></li><li><a href="#TextHandler.WithGroup">TextHandler.WithGroup</a></li><li><a href="#Value">Value</a></li><li><a href="#AnyValue">AnyValue</a></li><li><a href="#BoolValue">BoolValue</a></li><li><a href="#DurationValue">DurationValue</a></li><li><a href="#Float64Value">Float64Value</a></li><li><a href="#GroupValue">GroupValue</a></li><li><a href="#Int64Value">Int64Value</a></li><li><a href="#IntValue">IntValue</a></li><li><a href="#StringValue">StringValue</a></li><li><a href="#TimeValue">TimeValue</a></li><li><a href="#Uint64Value">Uint64Value</a></li><li><a href="#Value.Any">Value.Any</a></li><li><a href="#Value.Bool">Value.Bool</a></li><li><a href="#Value.Duration">Value.Duration</a></li><li><a href="#Value.Equal">Value.Equal</a></li><li><a href="#Value.Float64">Value.Float64</a></li><li><a href="#Value.Group">Value.Group</a></li><li><a href="#Value.Int64">Value.Int64</a></li><li><a href="#Value.Kind">Value.Kind</a></li><li><a href="#Value.LogValuer">Value.LogValuer</a></li><li><a href="#Value.Resolve">Value.Resolve</a></li><li><a href="#Value.String">Value.String</a></li><li><a href="#Value.Time">Value.Time</a></li><li><a href="#Value.Uint64">Value.Uint64</a></li></ul></details><pre>package slog // import &quot;log/slog&quot;
+
+Package slog provides structured logging, in which log records include a
+message, a severity level, and various other attributes expressed as key-value
+pairs.
+
+It defines a type, Logger, which provides several methods (such as Logger.Info
+and Logger.Error) for reporting events of interest.
+
+Each Logger is associated with a Handler. A Logger output method creates a
+Record from the method arguments and passes it to the Handler, which decides how
+to handle it. There is a default Logger accessible through top-level functions
+(such as Info and Error) that call the corresponding Logger methods.
+
+A log record consists of a time, a level, a message, and a set of key-value
+pairs, where the keys are strings and the values may be of any type. As an
+example,
+
+    slog.Info(&quot;hello&quot;, &quot;count&quot;, 3)
+
+creates a record containing the time of the call, a level of Info, the message
+&quot;hello&quot;, and a single pair with key &quot;count&quot; and value 3.
+
+The Info top-level function calls the Logger.Info method on the default Logger.
+In addition to Logger.Info, there are methods for Debug, Warn and Error levels.
+Besides these convenience methods for common levels, there is also a Logger.Log
+method which takes the level as an argument. Each of these methods has a
+corresponding top-level function that uses the default logger.
+
+The default handler formats the log record&#x27;s message, time, level, and
+attributes as a string and passes it to the log package.
+
+    2022/11/08 15:28:26 INFO hello count=3
+
+For more control over the output format, create a logger with a different
+handler. This statement uses New to create a new logger with a TextHandler that
+writes structured records in text form to standard error:
+
+    logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
+
+TextHandler output is a sequence of key=value pairs, easily and unambiguously
+parsed by machine. This statement:
+
+    logger.Info(&quot;hello&quot;, &quot;count&quot;, 3)
+
+produces this output:
+
+    time=2022-11-08T15:28:26.000-05:00 level=INFO msg=hello count=3
+
+The package also provides JSONHandler, whose output is line-delimited JSON:
+
+    logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+    logger.Info(&quot;hello&quot;, &quot;count&quot;, 3)
+
+produces this output:
+
+    {&quot;time&quot;:&quot;2022-11-08T15:28:26.000000000-05:00&quot;,&quot;level&quot;:&quot;INFO&quot;,&quot;msg&quot;:&quot;hello&quot;,&quot;count&quot;:3}
+
+Both TextHandler and JSONHandler can be configured with HandlerOptions.
+There are options for setting the minimum level (see Levels, below), displaying
+the source file and line of the log call, and modifying attributes before they
+are logged.
+
+Setting a logger as the default with
+
+    slog.SetDefault(logger)
+
+will cause the top-level functions like Info to use it. SetDefault also updates
+the default logger used by the log package, so that existing applications that
+use log.Printf and related functions will send log records to the logger&#x27;s
+handler without needing to be rewritten.
+
+Some attributes are common to many log calls. For example, you may wish to
+include the URL or trace identifier of a server request with all log events
+arising from the request. Rather than repeat the attribute with every log call,
+you can use Logger.With to construct a new Logger containing the attributes:
+
+    logger2 := logger.With(&quot;url&quot;, r.URL)
+
+The arguments to With are the same key-value pairs used in Logger.Info.
+The result is a new Logger with the same handler as the original, but additional
+attributes that will appear in the output of every call.
+
+# Levels
+
+A Level is an integer representing the importance or severity of a log event.
+The higher the level, the more severe the event. This package defines constants
+for the most common levels, but any int can be used as a level.
+
+In an application, you may wish to log messages only at a certain level or
+greater. One common configuration is to log messages at Info or higher levels,
+suppressing debug logging until it is needed. The built-in handlers can be
+configured with the minimum level to output by setting HandlerOptions.Level. The
+program&#x27;s `main` function typically does this. The default value is LevelInfo.
+
+Setting the HandlerOptions.Level field to a Level value fixes the handler&#x27;s
+minimum level throughout its lifetime. Setting it to a LevelVar allows the level
+to be varied dynamically. A LevelVar holds a Level and is safe to read or write
+from multiple goroutines. To vary the level dynamically for an entire program,
+first initialize a global LevelVar:
+
+    var programLevel = new(slog.LevelVar) // Info by default
+
+Then use the LevelVar to construct a handler, and make it the default:
+
+    h := slog.NewJSONHandler(os.Stderr, &amp;slog.HandlerOptions{Level: programLevel})
+    slog.SetDefault(slog.New(h))
+
+Now the program can change its logging level with a single statement:
+
+    programLevel.Set(slog.LevelDebug)
+
+# Groups
+
+Attributes can be collected into groups. A group has a name that is used to
+qualify the names of its attributes. How this qualification is displayed depends
+on the handler. TextHandler separates the group and attribute names with a dot.
+JSONHandler treats each group as a separate JSON object, with the group name as
+the key.
+
+Use Group to create a Group attribute from a name and a list of key-value pairs:
+
+    slog.Group(&quot;request&quot;,
+        &quot;method&quot;, r.Method,
+        &quot;url&quot;, r.URL)
+
+TextHandler would display this group as
+
+    request.method=GET request.url=http://example.com
+
+JSONHandler would display it as
+
+    &quot;request&quot;:{&quot;method&quot;:&quot;GET&quot;,&quot;url&quot;:&quot;http://example.com&quot;}
+
+Use Logger.WithGroup to qualify all of a Logger&#x27;s output with a group name.
+Calling WithGroup on a Logger results in a new Logger with the same Handler as
+the original, but with all its attributes qualified by the group name.
+
+This can help prevent duplicate attribute keys in large systems, where
+subsystems might use the same keys. Pass each subsystem a different Logger with
+its own group name so that potential duplicates are qualified:
+
+    logger := slog.Default().With(&quot;id&quot;, systemID)
+    parserLogger := logger.WithGroup(&quot;parser&quot;)
+    parseInput(input, parserLogger)
+
+When parseInput logs with parserLogger, its keys will be qualified with
+&quot;parser&quot;, so even if it uses the common key &quot;id&quot;, the log line will have
+distinct keys.
+
+# Contexts
+
+Some handlers may wish to include information from the context.Context that is
+available at the call site. One example of such information is the identifier
+for the current span when tracing is enabled.
+
+The Logger.Log and Logger.LogAttrs methods take a context as a first argument,
+as do their corresponding top-level functions.
+
+Although the convenience methods on Logger (Info and so on) and the
+corresponding top-level functions do not take a context, the alternatives ending
+in &quot;Context&quot; do. For example,
+
+    slog.InfoContext(ctx, &quot;message&quot;)
+
+It is recommended to pass a context to an output method if one is available.
+
+# Attrs and Values
+
+An Attr is a key-value pair. The Logger output methods accept Attrs as well as
+alternating keys and values. The statement
+
+    slog.Info(&quot;hello&quot;, slog.Int(&quot;count&quot;, 3))
+
+behaves the same as
+
+    slog.Info(&quot;hello&quot;, &quot;count&quot;, 3)
+
+There are convenience constructors for Attr such as Int, String, and Bool for
+common types, as well as the function Any for constructing Attrs of any type.
+
+The value part of an Attr is a type called Value. Like an [any], a Value can
+hold any Go value, but it can represent typical values, including all numbers
+and strings, without an allocation.
+
+For the most efficient log output, use Logger.LogAttrs. It is similar to
+Logger.Log but accepts only Attrs, not alternating keys and values; this allows
+it, too, to avoid allocation.
+
+The call
+
+    logger.LogAttrs(ctx, slog.LevelInfo, &quot;hello&quot;, slog.Int(&quot;count&quot;, 3))
+
+is the most efficient way to achieve the same output as
+
+    slog.InfoContext(ctx, &quot;hello&quot;, &quot;count&quot;, 3)
+
+# Customizing a type&#x27;s logging behavior
+
+If a type implements the LogValuer interface, the Value returned from its
+LogValue method is used for logging. You can use this to control how values
+of the type appear in logs. For example, you can redact secret information
+like passwords, or gather a struct&#x27;s fields in a Group. See the examples under
+LogValuer for details.
+
+A LogValue method may return a Value that itself implements LogValuer. The
+Value.Resolve method handles these cases carefully, avoiding infinite loops and
+unbounded recursion. Handler authors and others may wish to use Value.Resolve
+instead of calling LogValue directly.
+
+# Wrapping output methods
+
+The logger functions use reflection over the call stack to find the file name
+and line number of the logging call within the application. This can produce
+incorrect source information for functions that wrap slog. For instance,
+if you define this function in file mylog.go:
+
+    func Infof(logger *slog.Logger, format string, args ...any) {
+        logger.Info(fmt.Sprintf(format, args...))
+    }
+
+and you call it like this in main.go:
+
+    Infof(slog.Default(), &quot;hello, %s&quot;, &quot;world&quot;)
+
+then slog will report the source file as mylog.go, not main.go.
+
+A correct implementation of Infof will obtain the source location (pc) and
+pass it to NewRecord. The Infof function in the package-level example called
+&quot;wrapping&quot; demonstrates how to do this.
+
+# Working with Records
+
+Sometimes a Handler will need to modify a Record before passing it on to another
+Handler or backend. A Record contains a mixture of simple public fields (e.g.
+Time, Level, Message) and hidden fields that refer to state (such as attributes)
+indirectly. This means that modifying a simple copy of a Record (e.g. by calling
+Record.Add or Record.AddAttrs to add attributes) may have unexpected effects on
+the original. Before modifying a Record, use Record.Clone to create a copy that
+shares no state with the original, or create a new Record with NewRecord and
+build up its Attrs by traversing the old ones with Record.Attrs.
+
+# Performance considerations
+
+If profiling your application demonstrates that logging is taking significant
+time, the following suggestions may help.
+
+If many log lines have a common attribute, use Logger.With to create a Logger
+with that attribute. The built-in handlers will format that attribute only once,
+at the call to Logger.With. The Handler interface is designed to allow that
+optimization, and a well-written Handler should take advantage of it.
+
+The arguments to a log call are always evaluated, even if the log event is
+discarded. If possible, defer computation so that it happens only if the value
+is actually logged. For example, consider the call
+
+    slog.Info(&quot;starting request&quot;, &quot;url&quot;, r.URL.String())  // may compute String unnecessarily
+
+The URL.String method will be called even if the logger discards Info-level
+events. Instead, pass the URL directly:
+
+    slog.Info(&quot;starting request&quot;, &quot;url&quot;, &amp;r.URL) // calls URL.String only if needed
+
+The built-in TextHandler will call its String method, but only if the log event
+is enabled. Avoiding the call to String also preserves the structure of the
+underlying value. For example JSONHandler emits the components of the parsed
+URL as a JSON object. If you want to avoid eagerly paying the cost of the String
+call without causing the handler to potentially inspect the structure of the
+value, wrap the value in a fmt.Stringer implementation that hides its Marshal
+methods.
+
+You can also use the LogValuer interface to avoid unnecessary work in disabled
+log calls. Say you need to log some expensive value:
+
+    slog.Debug(&quot;frobbing&quot;, &quot;value&quot;, computeExpensiveValue(arg))
+
+Even if this line is disabled, computeExpensiveValue will be called. To avoid
+that, define a type implementing LogValuer:
+
+    type expensive struct { arg int }
+
+    func (e expensive) LogValue() slog.Value {
+        return slog.AnyValue(computeExpensiveValue(e.arg))
+    }
+
+Then use a value of that type in log calls:
+
+    slog.Debug(&quot;frobbing&quot;, &quot;value&quot;, expensive{arg})
+
+Now computeExpensiveValue will only be called when the line is enabled.
+
+The built-in handlers acquire a lock before calling io.Writer.Write to ensure
+that exactly one Record is written at a time in its entirety. Although each log
+record has a timestamp, the built-in handlers do not use that time to sort the
+written records. User-defined handlers are responsible for their own locking and
+sorting.
+
+# Writing a handler
+
+For a guide to writing a custom handler, see
+https://golang.org/s/slog-handler-guide.
+
+CONSTANTS
+
+const (
+	// TimeKey is the key used by the built-in handlers for the time
+	// when the log method is called. The associated Value is a [time.Time].
+	TimeKey = &quot;time&quot;
+	// LevelKey is the key used by the built-in handlers for the level
+	// of the log call. The associated value is a [Level].
+	LevelKey = &quot;level&quot;
+	// MessageKey is the key used by the built-in handlers for the
+	// message of the log call. The associated value is a string.
+	MessageKey = &quot;msg&quot;
+	// SourceKey is the key used by the built-in handlers for the source file
+	// and line of the log call. The associated value is a *[Source].
+	SourceKey = &quot;source&quot;
+)
+    Keys for &quot;built-in&quot; attributes.
+
+
+FUNCTIONS
+
+<span id="Debug">func Debug(msg string, args ...any)</span>
+    Debug calls Logger.Debug on the default logger. It uses context.Background
+    internally; to specify the context, use DebugContext.
+
+<span id="DebugContext">func DebugContext(ctx context.Context, msg string, args ...any)</span>
+    DebugContext calls Logger.DebugContext on the default logger.
+
+<span id="Error">func Error(msg string, args ...any)</span>
+    Error calls Logger.Error on the default logger. It uses context.Background
+    internally; to specify the context, use ErrorContext.
+
+<span id="ErrorContext">func ErrorContext(ctx context.Context, msg string, args ...any)</span>
+    ErrorContext calls Logger.ErrorContext on the default logger.
+
+<span id="Info">func Info(msg string, args ...any)</span>
+    Info calls Logger.Info on the default logger. It uses context.Background
+    internally; to specify the context, use InfoContext.
+
+<span id="InfoContext">func InfoContext(ctx context.Context, msg string, args ...any)</span>
+    InfoContext calls Logger.InfoContext on the default logger.
+
+<span id="Log">func Log(ctx context.Context, level Level, msg string, args ...any)</span>
+    Log calls Logger.Log on the default logger.
+
+<span id="LogAttrs">func LogAttrs(ctx context.Context, level Level, msg string, attrs ...Attr)</span>
+    LogAttrs calls Logger.LogAttrs on the default logger.
+
+<span id="NewLogLogger">func NewLogLogger(h Handler, level Level) *log.Logger</span>
+    NewLogLogger returns a new log.Logger such that each call to its Output
+    method dispatches a Record to the specified handler. The logger acts as a
+    bridge from the older log API to newer structured logging handlers.
+
+<span id="SetDefault">func SetDefault(l *Logger)</span>
+    SetDefault makes l the default Logger, which is used by the top-level
+    functions Info, Debug and so on. After this call, output from the log
+    package&#x27;s default Logger (as with log.Print, etc.) will be logged using l&#x27;s
+    Handler, at a level controlled by SetLogLoggerLevel.
+
+<span id="Warn">func Warn(msg string, args ...any)</span>
+    Warn calls Logger.Warn on the default logger. It uses context.Background
+    internally; to specify the context, use WarnContext.
+
+<span id="WarnContext">func WarnContext(ctx context.Context, msg string, args ...any)</span>
+    WarnContext calls Logger.WarnContext on the default logger.
+
+
+TYPES
+
+<span id="Attr">type Attr struct {</span>
+	Key   string
+	Value Value
+}
+    An Attr is a key-value pair.
+
+<span id="Any">func Any(key string, value any) Attr</span>
+    Any returns an Attr for the supplied value. See AnyValue for how values are
+    treated.
+
+<span id="Bool">func Bool(key string, v bool) Attr</span>
+    Bool returns an Attr for a bool.
+
+<span id="Duration">func Duration(key string, v time.Duration) Attr</span>
+    Duration returns an Attr for a time.Duration.
+
+<span id="Float64">func Float64(key string, v float64) Attr</span>
+    Float64 returns an Attr for a floating-point number.
+
+<span id="Group">func Group(key string, args ...any) Attr</span>
+    Group returns an Attr for a Group Value. The first argument is the key;
+    the remaining arguments are converted to Attrs as in Logger.Log.
+
+    Use Group to collect several key-value pairs under a single key on a
+    log line, or as the result of LogValue in order to log a single value as
+    multiple Attrs.
+
+<span id="GroupAttrs">func GroupAttrs(key string, attrs ...Attr) Attr</span>
+    GroupAttrs returns an Attr for a Group Value consisting of the given Attrs.
+
+    GroupAttrs is a more efficient version of Group that accepts only Attr
+    values.
+
+<span id="Int">func Int(key string, value int) Attr</span>
+    Int converts an int to an int64 and returns an Attr with that value.
+
+<span id="Int64">func Int64(key string, value int64) Attr</span>
+    Int64 returns an Attr for an int64.
+
+<span id="String">func String(key, value string) Attr</span>
+    String returns an Attr for a string value.
+
+<span id="Time">func Time(key string, v time.Time) Attr</span>
+    Time returns an Attr for a time.Time. It discards the monotonic portion.
+
+<span id="Uint64">func Uint64(key string, v uint64) Attr</span>
+    Uint64 returns an Attr for a uint64.
+
+<span id="Attr.Equal">func (a Attr) Equal(b Attr) bool</span>
+    Equal reports whether a and b have equal keys and values.
+
+<span id="Attr.String">func (a Attr) String() string</span>
+
+<span id="Handler">type Handler interface {</span>
+	// Enabled reports whether the handler handles records at the given level.
+	// The handler ignores records whose level is lower.
+	// It is called early, before any arguments are processed,
+	// to save effort if the log event should be discarded.
+	// If called from a Logger method, the first argument is the context
+	// passed to that method, or context.Background() if nil was passed
+	// or the method does not take a context.
+	// The context is passed so Enabled can use its values
+	// to make a decision.
+	Enabled(context.Context, Level) bool
+
+	// Handle handles the Record.
+	// It will only be called when Enabled returns true.
+	// The Context argument is as for Enabled.
+	// It is present solely to provide Handlers access to the context&#x27;s values.
+	// Canceling the context should not affect record processing.
+	// (Among other things, log messages may be necessary to debug a
+	// cancellation-related problem.)
+	//
+	// Handle methods that produce output should observe the following rules:
+	//   - If r.Time is the zero time, ignore the time.
+	//   - If r.PC is zero, ignore it.
+	//   - Attr&#x27;s values should be resolved.
+	//   - If an Attr&#x27;s key and value are both the zero value, ignore the Attr.
+	//     This can be tested with attr.Equal(Attr{}).
+	//   - If a group&#x27;s key is empty, inline the group&#x27;s Attrs.
+	//   - If a group has no Attrs (even if it has a non-empty key),
+	//     ignore it.
+	//
+	// [Logger] discards any errors from Handle. Wrap the Handle method to
+	// process any errors from Handlers.
+	Handle(context.Context, Record) error
+
+	// WithAttrs returns a new Handler whose attributes consist of
+	// both the receiver&#x27;s attributes and the arguments.
+	// The Handler owns the slice: it may retain, modify or discard it.
+	WithAttrs(attrs []Attr) Handler
+
+	// WithGroup returns a new Handler with the given group appended to
+	// the receiver&#x27;s existing groups.
+	// The keys of all subsequent attributes, whether added by With or in a
+	// Record, should be qualified by the sequence of group names.
+	//
+	// How this qualification happens is up to the Handler, so long as
+	// this Handler&#x27;s attribute keys differ from those of another Handler
+	// with a different sequence of group names.
+	//
+	// A Handler should treat WithGroup as starting a Group of Attrs that ends
+	// at the end of the log event. That is,
+	//
+	//     logger.WithGroup(&quot;s&quot;).LogAttrs(ctx, level, msg, slog.Int(&quot;a&quot;, 1), slog.Int(&quot;b&quot;, 2))
+	//
+	// should behave like
+	//
+	//     logger.LogAttrs(ctx, level, msg, slog.Group(&quot;s&quot;, slog.Int(&quot;a&quot;, 1), slog.Int(&quot;b&quot;, 2)))
+	//
+	// If the name is empty, WithGroup returns the receiver.
+	WithGroup(name string) Handler
+}
+    A Handler handles log records produced by a Logger.
+
+    A typical handler may print log records to standard error, or write them to
+    a file or database, or perhaps augment them with additional attributes and
+    pass them on to another handler.
+
+    Any of the Handler&#x27;s methods may be called concurrently with itself or
+    with other methods. It is the responsibility of the Handler to manage this
+    concurrency.
+
+    Users of the slog package should not invoke Handler methods directly.
+    They should use the methods of Logger instead.
+
+    Before implementing your own handler, consult
+    https://go.dev/s/slog-handler-guide.
+
+<span id="DiscardHandler">var DiscardHandler Handler = discardHandler{}</span>
+    DiscardHandler discards all log output. DiscardHandler.Enabled returns false
+    for all Levels.
+
+<span id="HandlerOptions">type HandlerOptions struct {</span>
+	// AddSource causes the handler to compute the source code position
+	// of the log statement and add a SourceKey attribute to the output.
+	AddSource bool
+
+	// Level reports the minimum record level that will be logged.
+	// The handler discards records with lower levels.
+	// If Level is nil, the handler assumes LevelInfo.
+	// The handler calls Level.Level for each record processed;
+	// to adjust the minimum level dynamically, use a LevelVar.
+	Level Leveler
+
+	// ReplaceAttr is called to rewrite each non-group attribute before it is logged.
+	// The attribute&#x27;s value has been resolved (see [Value.Resolve]).
+	// If ReplaceAttr returns a zero Attr, the attribute is discarded.
+	//
+	// The built-in attributes with keys &quot;time&quot;, &quot;level&quot;, &quot;source&quot;, and &quot;msg&quot;
+	// are passed to this function, except that time is omitted
+	// if zero, and source is omitted if AddSource is false.
+	//
+	// The first argument is a list of currently open groups that contain the
+	// Attr. It must not be retained or modified. ReplaceAttr is never called
+	// for Group attributes, only their contents. For example, the attribute
+	// list
+	//
+	//     Int(&quot;a&quot;, 1), Group(&quot;g&quot;, Int(&quot;b&quot;, 2)), Int(&quot;c&quot;, 3)
+	//
+	// results in consecutive calls to ReplaceAttr with the following arguments:
+	//
+	//     nil, Int(&quot;a&quot;, 1)
+	//     []string{&quot;g&quot;}, Int(&quot;b&quot;, 2)
+	//     nil, Int(&quot;c&quot;, 3)
+	//
+	// ReplaceAttr can be used to change the default keys of the built-in
+	// attributes, convert types (for example, to replace a `time.Time` with the
+	// integer seconds since the Unix epoch), sanitize personal information, or
+	// remove attributes from the output.
+	ReplaceAttr func(groups []string, a Attr) Attr
+}
+    HandlerOptions are options for a TextHandler or JSONHandler. A zero
+    HandlerOptions consists entirely of default values.
+
+<span id="JSONHandler">type JSONHandler struct {</span>
+	// Has unexported fields.
+}
+    JSONHandler is a Handler that writes Records to an io.Writer as
+    line-delimited JSON objects.
+
+<span id="NewJSONHandler">func NewJSONHandler(w io.Writer, opts *HandlerOptions) *JSONHandler</span>
+    NewJSONHandler creates a JSONHandler that writes to w, using the given
+    options. If opts is nil, the default options are used.
+
+<span id="JSONHandler.Enabled">func (h *JSONHandler) Enabled(_ context.Context, level Level) bool</span>
+    Enabled reports whether the handler handles records at the given level.
+    The handler ignores records whose level is lower.
+
+<span id="JSONHandler.Handle">func (h *JSONHandler) Handle(_ context.Context, r Record) error</span>
+    Handle formats its argument Record as a JSON object on a single line.
+
+    If the Record&#x27;s time is zero, the time is omitted. Otherwise, the key is
+    &quot;time&quot; and the value is output as with json.Marshal.
+
+    The level&#x27;s key is &quot;level&quot; and its value is the result of calling
+    Level.String.
+
+    If the AddSource option is set and source information is available, the key
+    is &quot;source&quot;, and the value is a record of type Source.
+
+    The message&#x27;s key is &quot;msg&quot;.
+
+    To modify these or other attributes, or remove them from the output,
+    use HandlerOptions.ReplaceAttr.
+
+    Values are formatted as with an encoding/json.Encoder with
+    SetEscapeHTML(false), with two exceptions.
+
+    First, an Attr whose Value is of type error is formatted as a string,
+    by calling its Error method. Only errors in Attrs receive this special
+    treatment, not errors embedded in structs, slices, maps or other data
+    structures that are processed by the encoding/json package.
+
+    Second, an encoding failure does not cause Handle to return an error.
+    Instead, the error message is formatted as a string.
+
+    Each call to Handle results in a single serialized call to io.Writer.Write.
+
+<span id="JSONHandler.WithAttrs">func (h *JSONHandler) WithAttrs(attrs []Attr) Handler</span>
+    WithAttrs returns a new JSONHandler whose attributes consists of h&#x27;s
+    attributes followed by attrs.
+
+<span id="JSONHandler.WithGroup">func (h *JSONHandler) WithGroup(name string) Handler</span>
+
+<span id="Kind">type Kind int</span>
+    Kind is the kind of a Value.
+
+const (
+	KindAny Kind = iota
+	KindBool
+	KindDuration
+	KindFloat64
+	KindInt64
+	KindString
+	KindTime
+	KindUint64
+	KindGroup
+	KindLogValuer
+)
+<span id="Kind.String">func (k Kind) String() string</span>
+
+<span id="Level">type Level int</span>
+    A Level is the importance or severity of a log event. The higher the level,
+    the more important or severe the event.
+
+const (
+	LevelDebug Level = -4
+	LevelInfo  Level = 0
+	LevelWarn  Level = 4
+	LevelError Level = 8
+)
+    Names for common levels.
+
+    Level numbers are inherently arbitrary, but we picked them to satisfy three
+    constraints. Any system can map them to another numbering scheme if it
+    wishes.
+
+    First, we wanted the default level to be Info, Since Levels are ints,
+    Info is the default value for int, zero.
+
+    Second, we wanted to make it easy to use levels to specify logger verbosity.
+    Since a larger level means a more severe event, a logger that accepts events
+    with smaller (or more negative) level means a more verbose logger. Logger
+    verbosity is thus the negation of event severity, and the default verbosity
+    of 0 accepts all events at least as severe as INFO.
+
+    Third, we wanted some room between levels to accommodate schemes with
+    named levels between ours. For example, Google Cloud Logging defines a
+    Notice level between Info and Warn. Since there are only a few of these
+    intermediate levels, the gap between the numbers need not be large.
+    Our gap of 4 matches OpenTelemetry&#x27;s mapping. Subtracting 9 from an
+    OpenTelemetry level in the DEBUG, INFO, WARN and ERROR ranges converts it to
+    the corresponding slog Level range. OpenTelemetry also has the names TRACE
+    and FATAL, which slog does not. But those OpenTelemetry levels can still be
+    represented as slog Levels by using the appropriate integers.
+
+<span id="SetLogLoggerLevel">func SetLogLoggerLevel(level Level) (oldLevel Level)</span>
+    SetLogLoggerLevel controls the level for the bridge to the log package.
+
+    Before SetDefault is called, slog top-level logging functions call the
+    default log.Logger. In that mode, SetLogLoggerLevel sets the minimum level
+    for those calls. By default, the minimum level is Info, so calls to Debug
+    (as well as top-level logging calls at lower levels) will not be passed to
+    the log.Logger. After calling
+
+        slog.SetLogLoggerLevel(slog.LevelDebug)
+
+    calls to Debug will be passed to the log.Logger.
+
+    After SetDefault is called, calls to the default log.Logger are passed to
+    the slog default handler. In that mode, SetLogLoggerLevel sets the level at
+    which those calls are logged. That is, after calling
+
+        slog.SetLogLoggerLevel(slog.LevelDebug)
+
+    A call to log.Printf will result in output at level LevelDebug.
+
+    SetLogLoggerLevel returns the previous value.
+
+<span id="Level.AppendText">func (l Level) AppendText(b []byte) ([]byte, error)</span>
+    AppendText implements encoding.TextAppender by calling Level.String.
+
+<span id="Level.Level">func (l Level) Level() Level</span>
+    Level returns the receiver. It implements Leveler.
+
+<span id="Level.MarshalJSON">func (l Level) MarshalJSON() ([]byte, error)</span>
+    MarshalJSON implements encoding/json.Marshaler by quoting the output of
+    Level.String.
+
+<span id="Level.MarshalText">func (l Level) MarshalText() ([]byte, error)</span>
+    MarshalText implements encoding.TextMarshaler by calling Level.AppendText.
+
+<span id="Level.String">func (l Level) String() string</span>
+    String returns a name for the level. If the level has a name, then that
+    name in uppercase is returned. If the level is between named values, then an
+    integer is appended to the uppercased name. Examples:
+
+        LevelWarn.String() =&gt; &quot;WARN&quot;
+        (LevelInfo+2).String() =&gt; &quot;INFO+2&quot;
+
+<span id="Level.UnmarshalJSON">func (l *Level) UnmarshalJSON(data []byte) error</span>
+    UnmarshalJSON implements encoding/json.Unmarshaler It accepts any string
+    produced by Level.MarshalJSON, ignoring case. It also accepts numeric
+    offsets that would result in a different string on output. For example,
+    &quot;Error-8&quot; would marshal as &quot;INFO&quot;.
+
+<span id="Level.UnmarshalText">func (l *Level) UnmarshalText(data []byte) error</span>
+    UnmarshalText implements encoding.TextUnmarshaler. It accepts any string
+    produced by Level.MarshalText, ignoring case. It also accepts numeric
+    offsets that would result in a different string on output. For example,
+    &quot;Error-8&quot; would marshal as &quot;INFO&quot;.
+
+<span id="LevelVar">type LevelVar struct {</span>
+	// Has unexported fields.
+}
+    A LevelVar is a Level variable, to allow a Handler level to change
+    dynamically. It implements Leveler as well as a Set method, and it is safe
+    for use by multiple goroutines. The zero LevelVar corresponds to LevelInfo.
+
+<span id="LevelVar.AppendText">func (v *LevelVar) AppendText(b []byte) ([]byte, error)</span>
+    AppendText implements encoding.TextAppender by calling Level.AppendText.
+
+<span id="LevelVar.Level">func (v *LevelVar) Level() Level</span>
+    Level returns v&#x27;s level.
+
+<span id="LevelVar.MarshalText">func (v *LevelVar) MarshalText() ([]byte, error)</span>
+    MarshalText implements encoding.TextMarshaler by calling
+    LevelVar.AppendText.
+
+<span id="LevelVar.Set">func (v *LevelVar) Set(l Level)</span>
+    Set sets v&#x27;s level to l.
+
+<span id="LevelVar.String">func (v *LevelVar) String() string</span>
+
+<span id="LevelVar.UnmarshalText">func (v *LevelVar) UnmarshalText(data []byte) error</span>
+    UnmarshalText implements encoding.TextUnmarshaler by calling
+    Level.UnmarshalText.
+
+<span id="Leveler">type Leveler interface {</span>
+	Level() Level
+}
+    A Leveler provides a Level value.
+
+    As Level itself implements Leveler, clients typically supply a Level value
+    wherever a Leveler is needed, such as in HandlerOptions. Clients who need to
+    vary the level dynamically can provide a more complex Leveler implementation
+    such as *LevelVar.
+
+<span id="LogValuer">type LogValuer interface {</span>
+	LogValue() Value
+}
+    A LogValuer is any Go value that can convert itself into a Value for
+    logging.
+
+    This mechanism may be used to defer expensive operations until they are
+    needed, or to expand a single value into a sequence of components.
+
+<span id="Logger">type Logger struct {</span>
+	// Has unexported fields.
+}
+    A Logger records structured information about each call to its Log, Debug,
+    Info, Warn, and Error methods. For each call, it creates a Record and passes
+    it to a Handler.
+
+    To create a new Logger, call New or a Logger method that begins &quot;With&quot;.
+
+<span id="Default">func Default() *Logger</span>
+    Default returns the default Logger.
+
+<span id="New">func New(h Handler) *Logger</span>
+    New creates a new Logger with the given non-nil Handler.
+
+<span id="With">func With(args ...any) *Logger</span>
+    With calls Logger.With on the default logger.
+
+<span id="Logger.Debug">func (l *Logger) Debug(msg string, args ...any)</span>
+    Debug logs at LevelDebug. It uses context.Background internally; to specify
+    the context, use Logger.DebugContext.
+
+<span id="Logger.DebugContext">func (l *Logger) DebugContext(ctx context.Context, msg string, args ...any)</span>
+    DebugContext logs at LevelDebug with the given context.
+
+<span id="Logger.Enabled">func (l *Logger) Enabled(ctx context.Context, level Level) bool</span>
+    Enabled reports whether l emits log records at the given context and level.
+
+<span id="Logger.Error">func (l *Logger) Error(msg string, args ...any)</span>
+    Error logs at LevelError. It uses context.Background internally; to specify
+    the context, use Logger.ErrorContext.
+
+<span id="Logger.ErrorContext">func (l *Logger) ErrorContext(ctx context.Context, msg string, args ...any)</span>
+    ErrorContext logs at LevelError with the given context.
+
+<span id="Logger.Handler">func (l *Logger) Handler() Handler</span>
+    Handler returns l&#x27;s Handler.
+
+<span id="Logger.Info">func (l *Logger) Info(msg string, args ...any)</span>
+    Info logs at LevelInfo. It uses context.Background internally; to specify
+    the context, use Logger.InfoContext.
+
+<span id="Logger.InfoContext">func (l *Logger) InfoContext(ctx context.Context, msg string, args ...any)</span>
+    InfoContext logs at LevelInfo with the given context.
+
+<span id="Logger.Log">func (l *Logger) Log(ctx context.Context, level Level, msg string, args ...any)</span>
+    Log emits a log record with the current time and the given level and
+    message. The Record&#x27;s Attrs consist of the Logger&#x27;s attributes followed by
+    the Attrs specified by args.
+
+    The attribute arguments are processed as follows:
+      - If an argument is an Attr, it is used as is.
+      - If an argument is a string and this is not the last argument, the
+        following argument is treated as the value and the two are combined into
+        an Attr.
+      - Otherwise, the argument is treated as a value with key &quot;!BADKEY&quot;.
+
+<span id="Logger.LogAttrs">func (l *Logger) LogAttrs(ctx context.Context, level Level, msg string, attrs ...Attr)</span>
+    LogAttrs is a more efficient version of Logger.Log that accepts only Attrs.
+
+<span id="Logger.Warn">func (l *Logger) Warn(msg string, args ...any)</span>
+    Warn logs at LevelWarn. It uses context.Background internally; to specify
+    the context, use Logger.WarnContext.
+
+<span id="Logger.WarnContext">func (l *Logger) WarnContext(ctx context.Context, msg string, args ...any)</span>
+    WarnContext logs at LevelWarn with the given context.
+
+<span id="Logger.With">func (l *Logger) With(args ...any) *Logger</span>
+    With returns a Logger that includes the given attributes in each output
+    operation. Arguments are converted to attributes as if by Logger.Log.
+
+<span id="Logger.WithGroup">func (l *Logger) WithGroup(name string) *Logger</span>
+    WithGroup returns a Logger that starts a group, if name is non-empty.
+    The keys of all attributes added to the Logger will be qualified by the
+    given name. (How that qualification happens depends on the Handler.WithGroup
+    method of the Logger&#x27;s Handler.)
+
+    If name is empty, WithGroup returns the receiver.
+
+<span id="MultiHandler">type MultiHandler struct {</span>
+	// Has unexported fields.
+}
+    MultiHandler is a Handler that invokes all the given Handlers. Its Enabled
+    method reports whether any of the handlers&#x27; Enabled methods return true.
+    Its Handle, WithAttrs and WithGroup methods call the corresponding method on
+    each of the enabled handlers.
+
+<span id="NewMultiHandler">func NewMultiHandler(handlers ...Handler) *MultiHandler</span>
+    NewMultiHandler creates a MultiHandler with the given Handlers.
+
+<span id="MultiHandler.Enabled">func (h *MultiHandler) Enabled(ctx context.Context, l Level) bool</span>
+
+<span id="MultiHandler.Handle">func (h *MultiHandler) Handle(ctx context.Context, r Record) error</span>
+
+<span id="MultiHandler.WithAttrs">func (h *MultiHandler) WithAttrs(attrs []Attr) Handler</span>
+
+<span id="MultiHandler.WithGroup">func (h *MultiHandler) WithGroup(name string) Handler</span>
+
+<span id="Record">type Record struct {</span>
+	// The time at which the output method (Log, Info, etc.) was called.
+	Time time.Time
+
+	// The log message.
+	Message string
+
+	// The level of the event.
+	Level Level
+
+	// The program counter at the time the record was constructed, as determined
+	// by runtime.Callers. If zero, no program counter is available.
+	//
+	// The only valid use for this value is as an argument to
+	// [runtime.CallersFrames]. In particular, it must not be passed to
+	// [runtime.FuncForPC].
+	PC uintptr
+
+	// Has unexported fields.
+}
+    A Record holds information about a log event. Copies of a Record share
+    state. Do not modify a Record after handing out a copy to it. Call NewRecord
+    to create a new Record. Use Record.Clone to create a copy with no shared
+    state.
+
+<span id="NewRecord">func NewRecord(t time.Time, level Level, msg string, pc uintptr) Record</span>
+    NewRecord creates a Record from the given arguments. Use Record.AddAttrs to
+    add attributes to the Record.
+
+    NewRecord is intended for logging APIs that want to support a Handler as a
+    backend.
+
+<span id="Record.Add">func (r *Record) Add(args ...any)</span>
+    Add converts the args to Attrs as described in Logger.Log, then appends the
+    Attrs to the Record&#x27;s list of Attrs. It omits empty groups.
+
+<span id="Record.AddAttrs">func (r *Record) AddAttrs(attrs ...Attr)</span>
+    AddAttrs appends the given Attrs to the Record&#x27;s list of Attrs. It omits
+    empty groups.
+
+<span id="Record.Attrs">func (r Record) Attrs(f func(Attr) bool)</span>
+    Attrs calls f on each Attr in the Record. Iteration stops if f returns
+    false.
+
+<span id="Record.Clone">func (r Record) Clone() Record</span>
+    Clone returns a copy of the record with no shared state. The original record
+    and the clone can both be modified without interfering with each other.
+
+<span id="Record.NumAttrs">func (r Record) NumAttrs() int</span>
+    NumAttrs returns the number of attributes in the Record.
+
+<span id="Record.Source">func (r Record) Source() *Source</span>
+    Source returns a new Source for the log event using r&#x27;s PC. If the PC field
+    is zero, meaning the Record was created without the necessary information or
+    the location is unavailable, then nil is returned.
+
+<span id="Source">type Source struct {</span>
+	// Function is the package path-qualified function name containing the
+	// source line. If non-empty, this string uniquely identifies a single
+	// function in the program. This may be the empty string if not known.
+	Function string `json:&quot;function&quot;`
+	// File and Line are the file name and line number (1-based) of the source
+	// line. These may be the empty string and zero, respectively, if not known.
+	File string `json:&quot;file&quot;`
+	Line int    `json:&quot;line&quot;`
+}
+    Source describes the location of a line of source code.
+
+<span id="TextHandler">type TextHandler struct {</span>
+	// Has unexported fields.
+}
+    TextHandler is a Handler that writes Records to an io.Writer as a sequence
+    of key=value pairs separated by spaces and followed by a newline.
+
+<span id="NewTextHandler">func NewTextHandler(w io.Writer, opts *HandlerOptions) *TextHandler</span>
+    NewTextHandler creates a TextHandler that writes to w, using the given
+    options. If opts is nil, the default options are used.
+
+<span id="TextHandler.Enabled">func (h *TextHandler) Enabled(_ context.Context, level Level) bool</span>
+    Enabled reports whether the handler handles records at the given level.
+    The handler ignores records whose level is lower.
+
+<span id="TextHandler.Handle">func (h *TextHandler) Handle(_ context.Context, r Record) error</span>
+    Handle formats its argument Record as a single line of space-separated
+    key=value items.
+
+    If the Record&#x27;s time is zero, the time is omitted. Otherwise, the key is
+    &quot;time&quot; and the value is output in RFC3339 format with millisecond precision.
+
+    The level&#x27;s key is &quot;level&quot; and its value is the result of calling
+    Level.String.
+
+    If the AddSource option is set and source information is available, the key
+    is &quot;source&quot; and the value is output as FILE:LINE.
+
+    The message&#x27;s key is &quot;msg&quot;.
+
+    To modify these or other attributes, or remove them from the output,
+    use HandlerOptions.ReplaceAttr.
+
+    If a value implements encoding.TextMarshaler, the result of MarshalText is
+    written. Otherwise, the result of fmt.Sprint is written.
+
+    Keys and values are quoted with strconv.Quote if they contain Unicode space
+    characters, non-printing characters, &#x27;&quot;&#x27; or &#x27;=&#x27;.
+
+    Keys inside groups consist of components (keys or group names) separated by
+    dots. No further escaping is performed. Thus there is no way to determine
+    from the key &quot;a.b.c&quot; whether there are two groups &quot;a&quot; and &quot;b&quot; and a key &quot;c&quot;,
+    or a single group &quot;a.b&quot; and a key &quot;c&quot;, or single group &quot;a&quot; and a key &quot;b.c&quot;.
+    If it is necessary to reconstruct the group structure of a key even in the
+    presence of dots inside components, use HandlerOptions.ReplaceAttr to encode
+    that information in the key.
+
+    Each call to Handle results in a single serialized call to io.Writer.Write.
+
+<span id="TextHandler.WithAttrs">func (h *TextHandler) WithAttrs(attrs []Attr) Handler</span>
+    WithAttrs returns a new TextHandler whose attributes consists of h&#x27;s
+    attributes followed by attrs.
+
+<span id="TextHandler.WithGroup">func (h *TextHandler) WithGroup(name string) Handler</span>
+
+<span id="Value">type Value struct {</span>
+	// Has unexported fields.
+}
+    A Value can represent any Go value, but unlike type any, it can represent
+    most small values without an allocation. The zero Value corresponds to nil.
+
+<span id="AnyValue">func AnyValue(v any) Value</span>
+    AnyValue returns a Value for the supplied value.
+
+    If the supplied value is of type Value, it is returned unmodified.
+
+    Given a value of one of Go&#x27;s predeclared string, bool, or (non-complex)
+    numeric types, AnyValue returns a Value of kind KindString, KindBool,
+    KindUint64, KindInt64, or KindFloat64. The width of the original numeric
+    type is not preserved.
+
+    Given a time.Time or time.Duration value, AnyValue returns a Value of kind
+    KindTime or KindDuration. The monotonic time is not preserved.
+
+    For nil, or values of all other types, including named types whose
+    underlying type is numeric, AnyValue returns a value of kind KindAny.
+
+<span id="BoolValue">func BoolValue(v bool) Value</span>
+    BoolValue returns a Value for a bool.
+
+<span id="DurationValue">func DurationValue(v time.Duration) Value</span>
+    DurationValue returns a Value for a time.Duration.
+
+<span id="Float64Value">func Float64Value(v float64) Value</span>
+    Float64Value returns a Value for a floating-point number.
+
+<span id="GroupValue">func GroupValue(as ...Attr) Value</span>
+    GroupValue returns a new Value for a list of Attrs. The caller must not
+    subsequently mutate the argument slice.
+
+<span id="Int64Value">func Int64Value(v int64) Value</span>
+    Int64Value returns a Value for an int64.
+
+<span id="IntValue">func IntValue(v int) Value</span>
+    IntValue returns a Value for an int.
+
+<span id="StringValue">func StringValue(value string) Value</span>
+    StringValue returns a new Value for a string.
+
+<span id="TimeValue">func TimeValue(v time.Time) Value</span>
+    TimeValue returns a Value for a time.Time. It discards the monotonic
+    portion.
+
+<span id="Uint64Value">func Uint64Value(v uint64) Value</span>
+    Uint64Value returns a Value for a uint64.
+
+<span id="Value.Any">func (v Value) Any() any</span>
+    Any returns v&#x27;s value as an any.
+
+<span id="Value.Bool">func (v Value) Bool() bool</span>
+    Bool returns v&#x27;s value as a bool. It panics if v is not a bool.
+
+<span id="Value.Duration">func (v Value) Duration() time.Duration</span>
+    Duration returns v&#x27;s value as a time.Duration. It panics if v is not a
+    time.Duration.
+
+<span id="Value.Equal">func (v Value) Equal(w Value) bool</span>
+    Equal reports whether v and w represent the same Go value.
+
+<span id="Value.Float64">func (v Value) Float64() float64</span>
+    Float64 returns v&#x27;s value as a float64. It panics if v is not a float64.
+
+<span id="Value.Group">func (v Value) Group() []Attr</span>
+    Group returns v&#x27;s value as a []Attr. It panics if v&#x27;s Kind is not KindGroup.
+
+<span id="Value.Int64">func (v Value) Int64() int64</span>
+    Int64 returns v&#x27;s value as an int64. It panics if v is not a signed integer.
+
+<span id="Value.Kind">func (v Value) Kind() Kind</span>
+    Kind returns v&#x27;s Kind.
+
+<span id="Value.LogValuer">func (v Value) LogValuer() LogValuer</span>
+    LogValuer returns v&#x27;s value as a LogValuer. It panics if v is not a
+    LogValuer.
+
+<span id="Value.Resolve">func (v Value) Resolve() (rv Value)</span>
+    Resolve repeatedly calls LogValue on v while it implements LogValuer,
+    and returns the result. If v resolves to a group, the group&#x27;s attributes&#x27;
+    values are not recursively resolved. If the number of LogValue calls exceeds
+    a threshold, a Value containing an error is returned. Resolve&#x27;s return value
+    is guaranteed not to be of Kind KindLogValuer.
+
+<span id="Value.String">func (v Value) String() string</span>
+    String returns Value&#x27;s value as a string, formatted like fmt.Sprint.
+    Unlike the methods Int64, Float64, and so on, which panic if v is of the
+    wrong kind, String never panics.
+
+<span id="Value.Time">func (v Value) Time() time.Time</span>
+    Time returns v&#x27;s value as a time.Time. It panics if v is not a time.Time.
+
+<span id="Value.Uint64">func (v Value) Uint64() uint64</span>
+    Uint64 returns v&#x27;s value as a uint64. It panics if v is not an unsigned
+    integer.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

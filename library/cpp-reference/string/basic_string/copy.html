@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_string&lt;CharT,Traits,Allocator&gt;::copy</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_string&lt;CharT,Traits,Allocator&gt;::</span>copy</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp">size_type copy<span class="br0">(</span> CharT<span class="sy2">*</span> dest, size_type count, size_type pos <span class="sy1">=</span> <span class="nu0">0</span> <span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(constexpr since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Copies a substring <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">pos <span class="sy2">+</span> count</span></span><code>)</code></span> to character string pointed to by <span class="t-c"><span class="mw-geshi cpp source-cpp">dest</span></span>. If the requested substring lasts past the end of the string, or if <span class="t-c"><span class="mw-geshi cpp source-cpp">count <span class="sy1">==</span> npos</span></span>, the copied substring is <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">pos</span></span><code>, </code><a href="size.html" title="cpp/string/basic string/size"><code>size()</code></a><code>)</code></span>.
+</p><p>The resulting character string is not null-terminated.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> dest
+</td>
+<td> -
+</td>
+<td> pointer to the destination character string
+</td></tr>
+<tr class="t-par">
+<td> count
+</td>
+<td> -
+</td>
+<td> length of the substring
+</td></tr>
+<tr class="t-par">
+<td> pos
+</td>
+<td> -
+</td>
+<td> position of the first character to include
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Number of characters copied.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p><span class="t-lc"><a href="../../error/out_of_range.html" title="cpp/error/out of range">std::out_of_range</a></span> if <span class="t-c"><span class="mw-geshi cpp source-cpp">pos <span class="sy1">&gt;</span> size<span class="br0">(</span><span class="br0">)</span></span></span>.
+</p><p>If an exception is thrown for any reason, this function has no effect (<a href="../../language/exceptions.html#Exception_safety" title="cpp/language/exceptions">strong exception safety guarantee</a>).
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in <span class="t-c"><span class="mw-geshi cpp source-cpp">count</span></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> foo<span class="br0">(</span><span class="st0">"WINE"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="co1">// brace-initialization initializes all characters to 0,</span>
+    <span class="co1">// providing a null-terminator</span>
+    <span class="kw4">char</span> bar<span class="br0">[</span><span class="nu0">4</span><span class="br0">]</span><span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="co1">// do not copy the last char, to guarantee null-termination</span>
+    foo.<span class="me1">copy</span><span class="br0">(</span>bar, sizeof bar <span class="sy2">-</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> bar <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span> <span class="co1">// requires bar to be null-terminated</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">WIN</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 847</a>
+</td>
+<td>C++98
+</td>
+<td>there was no exception safety guarantee
+</td>
+<td>added strong exception safety guarantee
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="substr.html" title="cpp/string/basic string/substr"> <span class="t-lines"><span>substr</span></span></a></div></div>
+</td>
+<td>  returns a substring <br> <span class="t-mark">(public member function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_string_view/copy.html" title="cpp/string/basic string view/copy"> <span class="t-lines"><span>copy</span></span></a></div></div>
+</td>
+<td>  copies characters <br> <span class="t-mark">(public member function of <code>std::basic_string_view&lt;CharT,Traits&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../../algorithm/copy.html" title="cpp/algorithm/copy"> <span class="t-lines"><span>copy</span><span>copy_if</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  copies a range of elements to a new location <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../byte/memcpy.html" title="cpp/string/byte/memcpy"> <span class="t-lines"><span>memcpy</span></span></a></div></div>
+</td>
+<td>  copies one buffer to another <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue847</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/string/basic_string/copy&amp;oldid=171090</code></footer>
+</main>
+</body>
+</html>

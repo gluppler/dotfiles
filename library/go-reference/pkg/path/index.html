@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>path</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>path</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="example_test.html">example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#ErrBadPattern">ErrBadPattern</a></li><li><a href="#Base">Base</a></li><li><a href="#Clean">Clean</a></li><li><a href="#Dir">Dir</a></li><li><a href="#Ext">Ext</a></li><li><a href="#IsAbs">IsAbs</a></li><li><a href="#Join">Join</a></li><li><a href="#Match">Match</a></li><li><a href="#Split">Split</a></li></ul></details><pre>package path // import &quot;path&quot;
+
+Package path implements utility routines for manipulating slash-separated paths.
+
+The path package should only be used for paths separated by forward slashes,
+such as the paths in URLs. This package does not deal with Windows paths with
+drive letters or backslashes; to manipulate operating system paths, use the
+path/filepath package.
+
+VARIABLES
+
+<span id="ErrBadPattern">var ErrBadPattern = errors.New(&quot;syntax error in pattern&quot;)</span>
+    ErrBadPattern indicates a pattern was malformed.
+
+
+FUNCTIONS
+
+<span id="Base">func Base(path string) string</span>
+    Base returns the last element of path. Trailing slashes are removed before
+    extracting the last element. If the path is empty, Base returns &quot;.&quot;.
+    If the path consists entirely of slashes, Base returns &quot;/&quot;.
+
+<span id="Clean">func Clean(path string) string</span>
+    Clean returns the shortest path name equivalent to path by purely lexical
+    processing. It applies the following rules iteratively until no further
+    processing can be done:
+
+     1. Replace multiple slashes with a single slash.
+     2. Eliminate each . path name element (the current directory).
+     3. Eliminate each inner .. path name element (the parent directory) along
+        with the non-.. element that precedes it.
+     4. Eliminate .. elements that begin a rooted path: that is, replace &quot;/..&quot;
+        by &quot;/&quot; at the beginning of a path.
+
+    The returned path ends in a slash only if it is the root &quot;/&quot;.
+
+    If the result of this process is an empty string, Clean returns the string
+    &quot;.&quot;.
+
+    See also Rob Pike, “Lexical File Names in Plan 9 or Getting Dot-Dot Right,”
+    https://9p.io/sys/doc/lexnames.html
+
+<span id="Dir">func Dir(path string) string</span>
+    Dir returns all but the last element of path, typically the path&#x27;s
+    directory. After dropping the final element using Split, the path is Cleaned
+    and trailing slashes are removed. If the path is empty, Dir returns &quot;.&quot;.
+    If the path consists entirely of slashes followed by non-slash bytes,
+    Dir returns a single slash. In any other case, the returned path does not
+    end in a slash.
+
+<span id="Ext">func Ext(path string) string</span>
+    Ext returns the file name extension used by path. The extension is the
+    suffix beginning at the final dot in the final slash-separated element of
+    path; it is empty if there is no dot.
+
+<span id="IsAbs">func IsAbs(path string) bool</span>
+    IsAbs reports whether the path is absolute.
+
+<span id="Join">func Join(elem ...string) string</span>
+    Join joins any number of path elements into a single path, separating them
+    with slashes. Empty elements are ignored. The result is Cleaned. However,
+    if the argument list is empty or all its elements are empty, Join returns an
+    empty string.
+
+<span id="Match">func Match(pattern, name string) (matched bool, err error)</span>
+    Match reports whether name matches the shell pattern. The pattern syntax is:
+
+        pattern:
+        	{ term }
+        term:
+        	&#x27;*&#x27;         matches any sequence of non-/ characters
+        	&#x27;?&#x27;         matches any single non-/ character
+        	&#x27;[&#x27; [ &#x27;^&#x27; ] { character-range } &#x27;]&#x27;
+        	            character class (must be non-empty)
+        	c           matches character c (c != &#x27;*&#x27;, &#x27;?&#x27;, &#x27;\\&#x27;, &#x27;[&#x27;)
+        	&#x27;\\&#x27; c      matches character c
+
+        character-range:
+        	c           matches character c (c != &#x27;\\&#x27;, &#x27;-&#x27;, &#x27;]&#x27;)
+        	&#x27;\\&#x27; c      matches character c
+        	lo &#x27;-&#x27; hi   matches character c for lo &lt;= c &lt;= hi
+
+    Match requires pattern to match all of name, not just a substring. The only
+    possible returned error is ErrBadPattern, when pattern is malformed.
+
+<span id="Split">func Split(path string) (dir, file string)</span>
+    Split splits path immediately following the final slash, separating it
+    into a directory and file name component. If there is no slash in path,
+    Split returns an empty dir and file set to path. The returned values have
+    the property that path = dir+file.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

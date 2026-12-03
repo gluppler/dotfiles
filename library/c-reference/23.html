@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C23</title>
+<link rel="stylesheet" href="reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="index.html">C reference</a><a href="../index.html">Library</a><a href="contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>C23</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p><b>ISO/IEC 9899:2024</b>, a.k.a. <b>C23</b>, is the current revision of the C standard.
+</p>
+<ul><li> <a rel="nofollow" class="external text" href="#source-1">The latest publicly available WD of C23</a> (n3435, 2025-01-03).
+</li><li> <a rel="nofollow" class="external text" href="#source-2">The latest WD of C23</a> (n3149, 2023-07-09, a password-protected zip archive, see <a rel="nofollow" class="external text" href="#source-3">n3150</a>).
+</li></ul>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: accepted changes included in the final draft </td></tr></table>
+<p>C23 bumps the predefined macro <span class="t-lc">__STDC_VERSION__</span> to <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">202311L</span></span></span>.
+</p>
+<h2><span class="mw-headline" id="Obsolete_features">Obsolete features</span></h2>
+<h3><span class="mw-headline" id="Removed_features">Removed features</span></h3>
+<ul><li> Old-style <a href="language/function_declaration.html" title="c/language/function declaration">function declarations</a> and <a href="language/function_definition.html" title="c/language/function definition">function definitions</a>
+</li><li> Representations for <a href="language/arithmetic_types.html" title="c/language/arithmetic types">signed integers</a> other than two's complement
+</li><li> Permission that <span class="t-c"><span class="mw-geshi c source-c">u</span></span>/<span class="t-c"><span class="mw-geshi c source-c">U</span></span>-prefixed <a href="language/character_constant.html" title="c/language/character constant">character constants</a> and <a href="language/string_literal.html" title="c/language/string literal">string literals</a> may be not UTF-16/32
+</li><li> Mixed wide <a href="language/string_literal.html" title="c/language/string literal">string literal</a> concatenation
+</li><li> Support for calling <a href="memory/realloc.html" title="c/memory/realloc"><tt>realloc()</tt></a> with zero size (the behavior becomes undefined)
+</li><li> <a href="types.html" title="c/types"><tt>__alignof_is_defined</tt></a> and <a href="types.html" title="c/types"><tt>__alignas_is_defined</tt></a>
+</li><li> <a href="error/static_assert.html" title="c/error/static assert"><tt>static_assert</tt></a> is not provided as a macro defined in <a href="error.html" title="c/error"><tt>&lt;assert.h&gt;</tt></a> (becomes a keyword)
+</li><li> <a href="thread/thread_local.html" title="c/thread/thread local"><tt>thread_local</tt></a> is not provided as a macro defined in <a href="thread.html" title="c/thread"><tt>&lt;threads.h&gt;</tt></a> (becomes a keyword)
+</li></ul>
+<h3><span class="mw-headline" id="Deprecated_features">Deprecated features</span></h3>
+<ul><li> <a href="language/_Noreturn.html" title="c/language/ Noreturn"><tt>&lt;stdnoreturn.h&gt;</tt></a>
+</li><li> Old feature-test macros
+<ul><li> <a href="preprocessor/replace.html" title="c/preprocessor/replace"><tt>__STDC_IEC_559__</tt></a>
+</li><li> <a href="preprocessor/replace.html" title="c/preprocessor/replace"><tt>__STDC_IEC_559_COMPLEX__</tt></a>
+</li></ul>
+</li><li> <a href="language/_Noreturn.html" title="c/language/ Noreturn"><tt>_Noreturn</tt></a> function specifier
+</li><li> <a href="language/attributes/noreturn.html" title="c/language/attributes/noreturn"><tt>_Noreturn</tt></a> attribute token
+</li><li> <span class="t-lc"><a href="chrono/asctime.html" title="c/chrono/asctime">asctime()</a></span>
+</li><li> <span class="t-lc"><a href="chrono/ctime.html" title="c/chrono/ctime">ctime()</a></span>
+</li><li> <a href="types/limits.html" title="c/types/limits"><tt>DECIMAL_DIG</tt></a> (use the appropriate type-specific macro (<a href="types/limits.html#Limits_of_floating-point_types" title="c/types/limits"><tt>FLT_DECIMAL_DIG</tt></a>, etc) instead)
+</li><li> Definition of following numeric limit macros in <a href="numeric/math.html" title="c/numeric/math"><tt>&lt;math.h&gt;</tt></a> (they should be used via <a href="types/limits.html#Limits_of_floating-point_types" title="c/types/limits"><tt>&lt;float.h&gt;</tt></a>)
+<ul><li> <a href="numeric/math.html" title="c/numeric/math"><tt>INFINITY</tt></a>
+</li><li> <a href="numeric/math.html" title="c/numeric/math"><tt>DEC_INFINITY</tt></a>
+</li><li> <a href="numeric/math.html" title="c/numeric/math"><tt>NAN</tt></a>
+</li><li> <a href="numeric/math.html" title="c/numeric/math"><tt>DEC_NAN</tt></a>
+</li></ul>
+</li><li> <a href="types.html" title="c/types"><tt>__bool_true_false_are_defined</tt></a>
+</li></ul>
+<h2><span class="mw-headline" id="New_language_features">New language features</span></h2>
+<ul><li> <a href="language/arithmetic_types.html" title="c/language/arithmetic types">Decimal floating-point types</a> (<a href="keyword/_Decimal32.html" title="c/keyword/ Decimal32"><tt>_Decimal32</tt></a>, <a href="keyword/_Decimal64.html" title="c/keyword/ Decimal64"><tt>_Decimal64</tt></a>, and <a href="keyword/_Decimal128.html" title="c/keyword/ Decimal128"><tt>_Decimal128</tt></a>)
+</li><li> <a href="language/arithmetic_types.html" title="c/language/arithmetic types">Bit-precise integers</a> (<a href="#source-4" class="new" title="c/keyword/ BitInt (page does not exist)"><tt>_BitInt</tt></a>)
+</li><li> <a href="language/integer_constant.html" title="c/language/integer constant">Binary integer constants</a>
+</li><li> <a href="language/character_constant.html" title="c/language/character constant"><code>u8</code> character constants</a>
+</li><li> Type change of <a href="language/string_literal.html" title="c/language/string literal"><code>u8</code> string literals</a>
+</li><li> Digit separator <code>'</code>
+</li><li> Empty <a href="language/initialization.html" title="c/language/initialization">initializer</a> <span class="t-c"><span class="mw-geshi c source-c"><span class="sy1">=</span><span class="br0">{</span><span class="br0">}</span></span></span>
+</li><li> <a href="language/attributes.html" title="c/language/attributes">Attributes</a>
+<ul><li> <code>[[<a href="language/attributes/deprecated.html" title="c/language/attributes/deprecated">deprecated</a>]]</code>
+</li><li> <code>[[<a href="language/attributes/fallthrough.html" title="c/language/attributes/fallthrough">fallthrough</a>]]</code>
+</li><li> <code>[[<a href="language/attributes/maybe_unused.html" title="c/language/attributes/maybe unused">maybe_unused</a>]]</code>
+</li><li> <code>[[<a href="language/attributes/nodiscard.html" title="c/language/attributes/nodiscard">nodiscard</a>]]</code>
+</li><li> <code>[[<a href="language/attributes/noreturn.html" title="c/language/attributes/noreturn">noreturn</a>]]</code>
+</li><li> <code>[[<a href="language/attributes/reproducible.html" title="c/language/attributes/reproducible" class="mw-redirect">reproducible</a>]]</code>
+</li><li> <code>[[<a href="language/attributes/reproducible.html" title="c/language/attributes/unsequenced">unsequenced</a>]]</code>
+</li></ul>
+</li><li> Unnamed parameters in <a href="language/function_definition.html" title="c/language/function definition">function definitions</a>
+</li><li> Identical cvr-qualifications for <a href="language/array.html" title="c/language/array">array types</a> and their element types
+</li><li> Single-argument <a href="language/static_assert.html" title="c/language/ Static assert"><tt>_Static_assert</tt></a>
+</li><li> <a href="keyword/static_assert.html" title="c/keyword/static assert"><tt>static_assert</tt></a> becomes a keyword (may be a predefined macro for compatibility reasons)
+</li><li> <a href="keyword/thread_local.html" title="c/keyword/thread local"><tt>thread_local</tt></a> becomes a keyword (may be a predefined macro for compatibility reasons)
+</li><li> <a href="language/goto.html" title="c/language/goto">Labels</a> followed by declarations and <code><b>}</b></code>
+</li><li> <a href="keyword/nullptr.html" title="c/keyword/nullptr"><tt>nullptr</tt></a> constant and the associated <a href="types/nullptr_t.html" title="c/types/nullptr t"><tt>nullptr_t</tt></a> type
+</li><li> <a href="keyword/true.html" title="c/keyword/true"><tt>true</tt></a> and <a href="keyword/false.html" title="c/keyword/false"><tt>false</tt></a> become keywords (may be predefined macros for compatibility reasons)
+</li><li> New preprocessor directives
+<ul><li> <a href="preprocessor/conditional.html" title="c/preprocessor/conditional"><tt>
+#elifdef</tt></a>
+</li><li> <a href="preprocessor/conditional.html" title="c/preprocessor/conditional"><tt>
+#elifndef</tt></a>
+</li><li> <a href="preprocessor/error.html" title="c/preprocessor/error"><tt>
+#warning</tt></a>
+</li><li> <a href="preprocessor/embed.html" title="c/preprocessor/embed"><tt>
+#embed</tt></a>
+</li></ul>
+</li><li> Pragmas for rounding direction
+<ul><li> <code>STDC</code> <a href="preprocessor/impl.html" title="c/preprocessor/impl"><tt>FENV_ROUND</tt></a>
+</li><li> <code>STDC</code> <a href="preprocessor/impl.html" title="c/preprocessor/impl"><tt>FENV_DEC_ROUND</tt></a>
+</li></ul>
+</li></ul>
+<h3><span class="mw-headline" id="Feature_test_macros_for_optional_features">Feature test macros for optional features</span></h3>
+<ul><li> <a href="preprocessor/replace.html" title="c/preprocessor/replace"><tt>__STDC_IEC_60559_BFP__</tt></a>
+<ul><li> Indicates IEEE-754 binary floating-point arithmetic and required math functions are supported.
+</li></ul>
+<dl><dd> This macro supersedes <a href="preprocessor/replace.html" title="c/preprocessor/replace"><tt>__STDC_IEC_559__</tt></a>.
+</dd></dl>
+</li><li> <a href="preprocessor/replace.html" title="c/preprocessor/replace"><tt>__STDC_IEC_60559_DFP__</tt></a>
+<ul><li> Indicates IEEE-754 decimal floating-point arithmetic and required math functions are supported.
+</li></ul>
+</li><li> <a href="preprocessor/replace.html" title="c/preprocessor/replace"><tt>__STDC_IEC_60559_COMPLEX__</tt></a>
+<ul><li> Indicates IEEE-754 complex arithmetic and required math functions are supported.
+</li></ul>
+<dl><dd> This macro supersedes <a href="preprocessor/replace.html" title="c/preprocessor/replace"><tt>__STDC_IEC_559_COMPLEX__</tt></a>.
+</dd></dl>
+</li></ul>
+<h2><span class="mw-headline" id="New_library_features">New library features</span></h2>
+<h3><span class="mw-headline" id="New_headers">New headers</span></h3>
+<ul><li> <a href="numeric.html#Bit_manipulation" title="c/numeric"><tt>&lt;stdbit.h&gt;</tt></a>
+</li><li> <a href="numeric.html#Checked_integer_arithmetic" title="c/numeric"><tt>&lt;stdckdint.h&gt;</tt></a>
+</li></ul>
+<h3><span class="mw-headline" id="Library_features">Library features</span></h3>
+<ul><li> Extended binary floating-point math functions
+<ul><li> <table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: List TBD </td></tr></table>
+</li></ul>
+</li><li> Decimal floating-point math functions
+<ul><li> -<code>d<i>N</i></code> variants for existing and new floating-point math functions
+</li><li> <a href="#source-5" class="new" title="c/numeric/math/quantize (page does not exist)"><tt>quantized<i>N</i>()</tt></a>
+</li><li> <a href="#source-6" class="new" title="c/numeric/math/samequantum (page does not exist)"><tt>samequantumd<i>N</i>()</tt></a>
+</li><li> <a href="#source-7" class="new" title="c/numeric/math/quantum (page does not exist)"><tt>quantumd<i>N</i>()</tt></a>
+</li><li> <a href="#source-8" class="new" title="c/numeric/math/llquantexp (page does not exist)"><tt>llquantexpd<i>N</i>()</tt></a>
+</li><li> <a href="#source-9" class="new" title="c/numeric/math/encodedec (page does not exist)"><tt>encodedecd<i>N</i>()</tt></a>
+</li><li> <a href="#source-10" class="new" title="c/numeric/math/decodedec (page does not exist)"><tt>decodedecd<i>N</i>()</tt></a>
+</li><li> <a href="#source-11" class="new" title="c/numeric/math/encodebin (page does not exist)"><tt>encodebind<i>N</i>()</tt></a>
+</li><li> <a href="#source-12" class="new" title="c/numeric/math/decodebin (page does not exist)"><tt>decodebind<i>N</i>()</tt></a>
+</li></ul>
+</li><li> <a href="string/byte/strfromf.html" title="c/string/byte/strfromf">Floating-point formatting functions</a>
+</li><li> Library support for UTF-8
+<ul><li> <code>char8_t</code> type alias
+</li><li> <a href="string/multibyte/mbrtoc8.html" title="c/string/multibyte/mbrtoc8"><tt>mbrtoc8()</tt></a>
+</li><li> <a href="string/multibyte/c8rtomb.html" title="c/string/multibyte/c8rtomb"><tt>c8rtomb()</tt></a>
+</li><li> <a href="thread.html" title="c/thread"><tt>atomic_char8_t</tt></a> type alias
+</li><li> <a href="atomic/ATOMIC_LOCK_FREE_consts.html" title="c/atomic/ATOMIC LOCK FREE consts"><tt>ATOMIC_CHAR8_T_LOCK_FREE</tt></a> test macro
+</li></ul>
+</li><li> <a href="string/byte/memset.html" title="c/string/byte/memset"><tt>memset_explicit()</tt></a>
+</li><li> POSIX functions
+<ul><li> <a href="string/byte/memccpy.html" title="c/string/byte/memccpy"><tt>memccpy()</tt></a>
+</li><li> <a href="string/byte/strdup.html" title="c/string/byte/strdup"><tt>strdup()</tt></a>
+</li><li> <a href="string/byte/strndup.html" title="c/string/byte/strndup"><tt>strndup()</tt></a>
+</li><li> <a href="chrono/gmtime.html" title="c/chrono/gmtime"><tt>gmtime_r()</tt></a>
+</li><li> <a href="chrono/localtime.html" title="c/chrono/localtime"><tt>localtime_r()</tt></a>
+</li><li> Extensions for <a href="chrono/strftime.html" title="c/chrono/strftime"><tt>strftime()</tt></a> and <a href="chrono/wcsftime.html" title="c/chrono/wcsftime"><tt>wcsftime()</tt></a>
+</li></ul>
+</li><li> Extensions for <a href="io/fscanf.html" title="c/io/fscanf"><tt>fscanf()</tt></a> and <a href="io/fprintf.html" title="c/io/fprintf"><tt>fprintf()</tt></a> function families
+<ul><li> <code>w<i>N</i></code> and <code>wf<i>N</i></code> length modifiers for <a href="types/integer.html" title="c/types/integer"><tt>[u]int<i>N</i>_t</tt></a> and <a href="types/integer.html" title="c/types/integer"><tt>[u]int_fast<i>N</i>_t</tt></a> respectively
+</li><li> <code>H</code>, <code>D</code>, and <code>DD</code> length modifiers for <span class="t-c"><span class="mw-geshi c source-c">_Decimal32</span></span>, <span class="t-c"><span class="mw-geshi c source-c">_Decimal64</span></span>, and <span class="t-c"><span class="mw-geshi c source-c">_Decimal128</span></span> respectively
+</li><li> <code>b</code> conversion specifier for unsigned integer types
+</li></ul>
+</li><li> <a href="chrono/timespec_getres.html" title="c/chrono/timespec getres"><tt>timespec_getres()</tt></a>
+</li><li> Macro constants for width of integer types
+</li><li> Additional numeric limit macros for floating-point types
+</li><li> Library version-test macros
+<ul><li> <a href="numeric/fenv.html" title="c/numeric/fenv"><tt>__STDC_VERSION_FENV_H__</tt></a>
+</li><li> <a href="numeric/math.html" title="c/numeric/math"><tt>__STDC_VERSION_MATH_H__</tt></a>
+</li><li> <a href="types/integer.html" title="c/types/integer"><tt>__STDC_VERSION_STDINT_H__</tt></a>
+</li><li> <a href="string/byte.html" title="c/string/byte"><tt>__STDC_VERSION_STDLIB_H__</tt></a>
+</li><li> <a href="numeric/tgmath.html" title="c/numeric/tgmath"><tt>__STDC_VERSION_TGMATH_H__</tt></a>
+</li><li> <a href="chrono.html" title="c/chrono"><tt>__STDC_VERSION_TIME_H__</tt></a>
+</li><li> <a href="#source-13" class="new" title="STDC VERSION STDCKDINT H (page does not exist)"><tt>__STDC_VERSION_STDCKDINT_H__</tt></a>
+</li><li> <a href="#source-14" class="new" title="STDC VERSION STDBIT H (page does not exist)"><tt>__STDC_VERSION_STDBIT_H__</tt></a>
+</li></ul>
+</li></ul>
+<h2><span class="mw-headline" id="Defect_reports">Defect reports</span></h2>
+<div style="margin-left:0px">
+<table class="mw-collapsible mw-collapsed" style="background: transparent; text-align: left; border: 1px solid silver; margin: 0.2em auto auto; width:100%; clear: both; padding: 1px;">
+
+<tr>
+<th style="background: #F0F2F5; font-size:87%; padding:0.2em 0.3em; text-align:center;"><span style="font-size:115%">Defect Reports fixed in C23 (? defects)</span>
+</th></tr>
+<tr>
+<td style="border: solid 1px silver; padding: 8px; background: white;">
+<div class="div-col columns column-count column-count-4" style="-moz-column-count: 4; -webkit-column-count: 4; column-count: 4;">
+<ul><li> <a rel="nofollow" class="external text" href="#source-15">DR 440</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-16">DR 432</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-16">DR 467</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-17">DR 476</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-18">DR 482</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-19">DR 488</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-20">DR 489</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-21">DR 494</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-22">DR 496</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-23">DR 497</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-24">DR 499</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-25">DR 500</a>
+</li><li> <a rel="nofollow" class="external text" href="#source-26">DR 501</a>
+</li></ul>
+</div>
+</td></tr></table></div>
+<h2><span class="mw-headline" id="Compiler_support">Compiler support</span></h2>
+<h3><span class="mw-headline" id="C23_core_language_features">C23 core language features</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: status for Apple Clang and other compilers supporting C2x </td></tr></table>
+<table class="wikitable tbody-scroll mw-collapsible t-compiler-support-top" style="font-size:0.8em; width:100%">
+
+<tr style="height:15em">
+<th style="vertical-align:bottom;">C23 feature<br><br>
+</th>
+<th style="vertical-align:bottom;">Paper(s)<br><br>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>GCC</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Clang</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>MSVC</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Apple Clang</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>EDG eccp</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Intel C++</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div><span title="ex Portland Group/PGI">Nvidia HPC C++ (ex PGI)*</span></div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Nvidia nvcc</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Cray</div></div>
+</th>
+<th>
+</th></tr>
+<tr>
+<td><a href="language/static_assert.html" title="c/language/ Static assert"><tt>static_assert</tt></a> with no message
+</td>
+<td><a rel="nofollow" class="external text" href="#source-27">N2265</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/nodiscard.html" title="c/language/attributes/nodiscard">nodiscard</a>]]</code>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-28">N2267</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.4
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/maybe_unused.html" title="c/language/attributes/maybe unused">maybe_unused</a>]]</code>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-29">N2270</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.4
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/deprecated.html" title="c/language/attributes/deprecated">deprecated</a>]]</code>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-30">N2334</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.4
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/attributes.html" title="c/language/attributes">Attributes</a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-31">N2335</a><br><a rel="nofollow" class="external text" href="#source-32">N2554</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.4
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>IEEE 754 decimal floating-point types
+</td>
+<td><a rel="nofollow" class="external text" href="#source-33">N2341</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">4.2 <span title="Only TR 24732 mentioned; some requirements in core language missing">(partial)*</span><br>12
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe">13.0 <span title="Only IEEE 754-2008 mentioned; the status of conformance is unknown">(partial)*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/fallthrough.html" title="c/language/attributes/fallthrough">fallthrough</a>]]</code>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-34">N2408</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.4
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/character_constant.html" title="c/language/character constant"><code>u8</code> character constants</a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-35">N2418</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Removal of <a href="language/function_definition.html" title="c/language/function definition">function definitions</a> without prototype
+</td>
+<td><a rel="nofollow" class="external text" href="#source-36">N2432</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/nodiscard.html" title="c/language/attributes/nodiscard">nodiscard</a>]]</code> with message
+</td>
+<td><a rel="nofollow" class="external text" href="#source-37">N2448</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">10
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.4
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Unnamed parameters in function definitions
+</td>
+<td><a rel="nofollow" class="external text" href="#source-38">N2480</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.4
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/statements.html#Labels" title="c/language/statements">Labels</a> before declarations and end of blocks
+</td>
+<td><a rel="nofollow" class="external text" href="#source-39">N2508</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">16
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension, missing support for labels before end of blocks">Partial*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">17.0<span title="Extension, would trigger warnings;
+missing support for labels before declarations in old versions">*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/integer_constant.html" title="c/language/integer constant">Binary integer constants</a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-40">N2549</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">4.3<span title="extension">*</span><br>11
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2.9<span title="extension">*</span><br>9
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="VS 2015">19.0 (2015)*</span><span title="extension">*</span>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11.0<span title="extension">*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/attributes.html#Attribute_testing" title="c/language/attributes"><tt>__has_c_attribute</tt></a> in preprocessor conditionals
+</td>
+<td><a rel="nofollow" class="external text" href="#source-41">N2553</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">9
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.1.2 (clang based)
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Allow duplicate attributes
+</td>
+<td><a rel="nofollow" class="external text" href="#source-42">N2557</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.4 (clang-based
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>IEEE 754 interchange and extended types
+</td>
+<td><a rel="nofollow" class="external text" href="#source-43">N2601</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">7 <span title="Only TS 18661-3 mentioned; the status of conformance is unknown">(partial)*</span><br>14
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe">6 <span title="Only _Float16 is supported">(partial)*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Only _Float16 is supported">Partial*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Digit separators
+</td>
+<td><a rel="nofollow" class="external text" href="#source-44">N2626</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">12
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="VS 2015">19.0 (2015)*</span><span title="extension">*</span>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">18.0<span title="extension">*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="preprocessor/conditional.html" title="c/preprocessor/conditional"><code>#elifdef</code> and <code>#elifndef</code></a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-45">N2645</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">12
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="VS 2022 17.10">19.40*</span>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="Xcode 13.3 (13E113)">13.1.6*</span>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2021.4
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Type change of <a href="language/string_literal.html" title="c/language/string literal"><code>u8</code> string literals</a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-46">N2653</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/maybe_unused.html" title="c/language/attributes/maybe unused">maybe_unused</a>]]</code> for labels
+</td>
+<td><a rel="nofollow" class="external text" href="#source-47">N2662</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">11
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">16
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="preprocessor/error.html" title="c/preprocessor/error"><tt>
+#warning</tt></a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-48">N2686</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Bit-precise integer types (<span class="t-c"><span class="mw-geshi c source-c">_BitInt</span></span>)
+</td>
+<td><a rel="nofollow" class="external text" href="#source-49">N2763</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">14 <span title="Only supported on IA-32, x86-64 and AArch64 LE">(partial)*</span>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/noreturn.html" title="c/language/attributes/noreturn">noreturn</a>]]</code>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-50">N2764</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Suffixes for bit-precise integer constants
+</td>
+<td><a rel="nofollow" class="external text" href="#source-51">N2775</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">14
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="preprocessor/include.html" title="c/preprocessor/include"><tt>__has_include</tt></a> in preprocessor conditionals
+</td>
+<td><a rel="nofollow" class="external text" href="#source-52">N2799</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="VS 2017 15.3">19.11*</span>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">Yes
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">18.0
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Identifier Syntax using Unicode Standard Annex 31
+</td>
+<td><a rel="nofollow" class="external text" href="#source-53">N2836</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Removal of <a href="language/function_declaration.html" title="c/language/function declaration">function declarations</a> without prototype
+</td>
+<td><a rel="nofollow" class="external text" href="#source-54">N2841</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/initialization.html#Empty_initialization" title="c/language/initialization">Empty initializers</a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-55">N2900</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="Extension; missing support for scalars and VLAs.">Partial*</span><br>13
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; missing support for scalars and VLAs.">Partial*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; missing support for scalars and VLAs.">Partial*</span>
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; missing support for scalars and VLAs.">Partial*</span>
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; missing support for scalars and VLAs.">Partial*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/typeof_unqual.html" title="c/language/typeof"><tt>typeof</tt></a> and <a href="language/typeof_unqual.html" title="c/language/typeof"><tt>typeof_unqual</tt></a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-56">N2927</a><br><a rel="nofollow" class="external text" href="#source-57">N2930</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="Extension; only typeof (and __typeof__ in strict modes).">Partial*</span><br>13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="Extension; only typeof (and __typeof__ in strict modes).">Partial*</span><br>16
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="VS 2022 17.9">19.39*</span>
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; only typeof (and __typeof__ in strict modes).">Partial*</span>
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; only typeof (and __typeof__ in strict modes).">Partial*</span>
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; only typeof (and __typeof__ in strict modes).">Partial*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe"><span title="Extension; only typeof (and __typeof__ in strict modes).">Partial*</span>
+</td></tr>
+<tr>
+<td>New spelling of keywords
+</td>
+<td><a rel="nofollow" class="external text" href="#source-58">N2934</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe">16
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Predefined <a href="language/bool_constant.html" title="c/language/bool constant"><span class="t-c"><span class="mw-geshi c source-c"><span class="kw2">true</span></span></span> and <span class="t-c"><span class="mw-geshi c source-c"><span class="kw2">false</span></span></span></a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-59">N2935</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2022.2
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><code>[[<a href="language/attributes/reproducible.html" title="c/language/attributes/unsequenced">unsequenced</a>]]</code> and <code>[[<a href="language/attributes/reproducible.html" title="c/language/attributes/reproducible" class="mw-redirect">reproducible</a>]]</code>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-60">N2956</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Relax requirements for <a href="language/variadic.html" title="c/language/variadic">variadic parameter list</a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-61">N2975</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">16
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">2023.1
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Type inference in object definitions
+</td>
+<td><a rel="nofollow" class="external text" href="#source-62">N3007</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">18
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="preprocessor/embed.html" title="c/preprocessor/embed"><tt>
+#embed</tt></a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-63">N3017</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">15
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">19
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/constexpr.html" title="c/language/constexpr"><tt>constexpr</tt></a> objects
+</td>
+<td><a rel="nofollow" class="external text" href="#source-64">N3018</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">19
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Improved Normal Enumerations
+</td>
+<td><a rel="nofollow" class="external text" href="#source-65">N3029</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">20<span title="Implemented as an extension with incomplete diagnostics in earlier versions.">*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Enumerations with fixed underlying types
+</td>
+<td><a rel="nofollow" class="external text" href="#source-66">N3030</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">20<span title="Implemented as an extension with incomplete diagnostics in earlier versions.">*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="preprocessor/replace.html#Function-like_macros" title="c/preprocessor/replace"><code>__VA_OPT__</code></a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-67">N3033</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">8<br>13
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe">12
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes"><span title="VS 2022 17.9">19.39*</span>
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">6.5
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td>Storage-class specifiers for compound literals
+</td>
+<td><a rel="nofollow" class="external text" href="#source-68">N3038</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr>
+<td><a href="language/nullptr.html" title="c/language/nullptr"><tt>nullptr</tt></a>
+</td>
+<td><a rel="nofollow" class="external text" href="#source-69">N3042</a>
+</td>
+<td style="background: #90ff90; color: black; vertical-align: middle; text-align: center;" class="table-yes">13
+</td>
+<td style="background: #ffff90; color: black; vertical-align: middle; text-align: center;" class="table-maybe">16
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td>
+<td style="background:#ff9090; color:black; vertical-align: middle; text-align: center;" class="table-no">
+</td></tr>
+<tr style="height:15em">
+<th style="vertical-align:top;"> <br><br>C23 feature
+</th>
+<th style="vertical-align:top;"> <br><br>Paper(s)
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>GCC</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Clang</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>MSVC</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Apple Clang</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>EDG eccp</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Intel C++</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div><span title="ex Portland Group/PGI">Nvidia HPC C++ (ex PGI)*</span></div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Nvidia nvcc</div></div>
+</th>
+<th style="width:40pt;"><div class="t-vertical"><div>Cray</div></div>
+</th></tr></table>
+<h3><span class="mw-headline" id="C23_library_features">C23 library features</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: a different list for C standard libraries </td></tr></table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3435.pdf</code></li><li id="source-2"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3149.zip</code></li><li id="source-3"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3150.htm</code></li><li id="source-4"><code>https://en.cppreference.com/mwiki/index.php?title=c/keyword/_BitInt&amp;action=edit&amp;redlink=1</code></li><li id="source-5"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/quantize&amp;action=edit&amp;redlink=1</code></li><li id="source-6"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/samequantum&amp;action=edit&amp;redlink=1</code></li><li id="source-7"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/quantum&amp;action=edit&amp;redlink=1</code></li><li id="source-8"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/llquantexp&amp;action=edit&amp;redlink=1</code></li><li id="source-9"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/encodedec&amp;action=edit&amp;redlink=1</code></li><li id="source-10"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/decodedec&amp;action=edit&amp;redlink=1</code></li><li id="source-11"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/encodebin&amp;action=edit&amp;redlink=1</code></li><li id="source-12"><code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/math/decodebin&amp;action=edit&amp;redlink=1</code></li><li id="source-13"><code>https://en.cppreference.com/mwiki/index.php?title=STDC_VERSION_STDCKDINT_H&amp;action=edit&amp;redlink=1</code></li><li id="source-14"><code>https://en.cppreference.com/mwiki/index.php?title=STDC_VERSION_STDBIT_H&amp;action=edit&amp;redlink=1</code></li><li id="source-15"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2379.htm</code></li><li id="source-16"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2326.htm</code></li><li id="source-17"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_476</code></li><li id="source-18"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2324.htm</code></li><li id="source-19"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_488</code></li><li id="source-20"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2713.htm</code></li><li id="source-21"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_494</code></li><li id="source-22"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_496</code></li><li id="source-23"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_497</code></li><li id="source-24"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_499</code></li><li id="source-25"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_500</code></li><li id="source-26"><code>https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_501</code></li><li id="source-27"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2265.pdf</code></li><li id="source-28"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2267.pdf</code></li><li id="source-29"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2270.pdf</code></li><li id="source-30"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2334.pdf</code></li><li id="source-31"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2335.pdf</code></li><li id="source-32"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2554.pdf</code></li><li id="source-33"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2341.pdf</code></li><li id="source-34"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2408.pdf</code></li><li id="source-35"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2418.pdf</code></li><li id="source-36"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2432.pdf</code></li><li id="source-37"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2448.pdf</code></li><li id="source-38"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2480.pdf</code></li><li id="source-39"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2508.pdf</code></li><li id="source-40"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2549.pdf</code></li><li id="source-41"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2553.pdf</code></li><li id="source-42"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2557.pdf</code></li><li id="source-43"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2601.pdf</code></li><li id="source-44"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2626.pdf</code></li><li id="source-45"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2645.pdf</code></li><li id="source-46"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2653.htm</code></li><li id="source-47"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2662.pdf</code></li><li id="source-48"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2686.pdf</code></li><li id="source-49"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2763.pdf</code></li><li id="source-50"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2764.pdf</code></li><li id="source-51"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2775.pdf</code></li><li id="source-52"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2799.pdf</code></li><li id="source-53"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2836.pdf</code></li><li id="source-54"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2841.htm</code></li><li id="source-55"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2900.htm</code></li><li id="source-56"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2927.htm</code></li><li id="source-57"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2930.pdf</code></li><li id="source-58"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2934.pdf</code></li><li id="source-59"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2935.pdf</code></li><li id="source-60"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2956.htm</code></li><li id="source-61"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n2975.pdf</code></li><li id="source-62"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3007.htm</code></li><li id="source-63"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3017.htm</code></li><li id="source-64"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3018.htm</code></li><li id="source-65"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3029.htm</code></li><li id="source-66"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3030.htm</code></li><li id="source-67"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3033.htm</code></li><li id="source-68"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3038.htm</code></li><li id="source-69"><code>https://open-std.org/JTC1/SC22/WG14/www/docs/n3042.htm</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/23&amp;oldid=179938</code></footer>
+</main>
+</body>
+</html>

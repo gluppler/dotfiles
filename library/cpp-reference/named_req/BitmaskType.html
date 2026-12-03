@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: BitmaskType</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BitmaskType</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>Defines a type that can be used to represent a set of constant values or any combination of those values. This trait is typically implemented by integer types, <span class="t-lc"><a href="../utility/bitset.html" title="cpp/utility/bitset">std::bitset</a></span>, or enumerations (scoped and unscoped) with additional operator overloads.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>The bitmask type supports a finite number of bitmask elements, which are distinct non-zero values of the bitmask type, such that, for any pair <span class="t-c"><span class="mw-geshi cpp source-cpp">Ci</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">Cj</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">Ci <span class="sy3">&amp;</span> Ci</span></span> is nonzero and <span class="t-c"><span class="mw-geshi cpp source-cpp">Ci <span class="sy3">&amp;</span> Cj</span></span> is zero. In addition, the value <span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span> is used to represent an empty bitmask, with no values set.
+</p><p>The bitwise operators <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">|</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">^</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator~</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;</span><span class="sy1">=</span></span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">|</span><span class="sy1">=</span></span></span>, and <span class="t-c"><span class="mw-geshi cpp source-cpp">operator<span class="sy3">^</span><span class="sy1">=</span></span></span> are defined for values of the bitmask type and have the same semantics as the corresponding built-in operators on unsigned integers would have if the bitmask elements were the distinct integer powers of two.
+</p><p>The following expressions are well-formed and have the following meaning for any <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BitmaskType</span>:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">X <span class="sy3">|</span><span class="sy1">=</span> Y</span></span>
+</td>
+<td> sets the value <code>Y</code> in the object <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">X <span class="sy3">&amp;</span><span class="sy1">=</span> ~Y</span></span>
+</td>
+<td> clears the value <code>Y</code> in the object <code>X</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">X <span class="sy3">&amp;</span> Y</span></span>
+</td>
+<td> nonzero result indicates that the value <code>Y</code> is set in the object <code>X</code>
+</td></tr>
+
+</table>
+<p>Each representable bitmask element is defined as a<span class="t-rev-inl t-since-cxx17"><span>n <span class="mw-geshi cpp source-cpp"><span class="kw1">inline</span></span></span><span><span class="t-mark-rev t-since-cxx17">(since C++17)</span></span></span> <span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> value of the bitmask type.
+</p>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library types satisfy <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BitmaskType</span>:
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> <a href="../utility/chars_format.html" title="cpp/utility/chars format"><tt>std::chars_format</tt></a>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<ul><li> <span class="t-lc"><a href="../locale/ctype_base.html" title="cpp/locale/ctype base">std::ctype_base::mask</a></span>
+</li><li> <span class="t-lc"><a href="../io/ios_base/fmtflags.html" title="cpp/io/ios base/fmtflags">std::ios_base::fmtflags</a></span>
+</li><li> <span class="t-lc"><a href="../io/ios_base/iostate.html" title="cpp/io/ios base/iostate">std::ios_base::iostate</a></span>
+</li><li> <span class="t-lc"><a href="../io/ios_base/openmode.html" title="cpp/io/ios base/openmode">std::ios_base::openmode</a></span>
+</li></ul>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <a href="../regex/regex_traits.html#Member_types" title="cpp/regex/regex traits"><tt>std::regex_traits::char_class_type</tt></a>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <span class="t-lc"><a href="../regex/syntax_option_type.html" title="cpp/regex/syntax option type">std::regex_constants::syntax_option_type</a></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <span class="t-lc"><a href="../regex/match_flag_type.html" title="cpp/regex/match flag type">std::regex_constants::match_flag_type</a></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx11"><td>
+<ul><li> <span class="t-lc"><a href="../thread/launch.html" title="cpp/thread/launch">std::launch</a></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> <span class="t-lc"><a href="../filesystem/perms.html" title="cpp/filesystem/perms">std::filesystem::perms</a></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> <a href="../filesystem/perm_options.html" title="cpp/filesystem/perm options"><tt>std::filesystem::perm_options</tt></a>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> <span class="t-lc"><a href="../filesystem/copy_options.html" title="cpp/filesystem/copy options">std::filesystem::copy_options</a></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx17"><td>
+<ul><li> <span class="t-lc"><a href="../filesystem/directory_options.html" title="cpp/filesystem/directory options">std::filesystem::directory_options</a></span>
+</li></ul>
+</td>
+<td><span class="t-mark-rev t-since-cxx17">(since C++17)</span></td></tr>
+</table>
+<p>Code that relies on some particular implementation option (e.g. <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw4">int</span> n <span class="sy1">=</span> <a href="../io/ios_base/fmtflags.html"><span class="kw1698">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">hex</span></span></a></span></span>) is non-portable because <span class="t-lc"><a href="../io/ios_base/fmtflags.html" title="cpp/io/ios base/fmtflags">std::ios_base::fmtflags</a></span> is not necessarily implicitly convertible to <span class="mw-geshi cpp source-cpp"><span class="kw4">int</span></span>.
+</p>
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/BitmaskType&amp;oldid=177802</code></footer>
+</main>
+</body>
+</html>

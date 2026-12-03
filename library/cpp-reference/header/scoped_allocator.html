@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Standard library header &lt;scoped_allocator&gt; (C++11)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">Standard library header</span> &lt;scoped_allocator&gt; <span class="t-mark-rev t-since-cxx11">(C++11)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>This header is part of the <a href="../memory.html" title="cpp/memory">dynamic memory management</a> library.
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Classes">Classes</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../memory/scoped_allocator_adaptor.html" title="cpp/memory/scoped allocator adaptor"> <span class="t-lines"><span>scoped_allocator_adaptor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  implements multi-level allocator for multi-level containers <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Functions">Functions</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../memory/scoped_allocator_adaptor/operator_cmp.html" title="cpp/memory/scoped allocator adaptor/operator cmp"> <span class="t-lines"><span>operator==</span><span>operator!=</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-until-cxx20">(removed in C++20)</span></span></span></div></div>
+</td>
+<td>  compares two <code>scoped_allocator_adaptor</code> objects <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Synopsis">Synopsis</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="co1">// class template scoped_allocator_adaptor</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OuterAlloc, <span class="kw1">class</span>... <span class="me1">InnerAlloc</span><span class="sy1">&gt;</span>
+    <span class="kw1">class</span> scoped_allocator_adaptor<span class="sy4">;</span>
+
+  <span class="co1">// scoped allocator operators</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OuterA1, <span class="kw1">class</span> OuterA2, <span class="kw1">class</span>... <span class="me1">InnerAllocs</span><span class="sy1">&gt;</span>
+    <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> scoped_allocator_adaptor<span class="sy1">&lt;</span>OuterA1, InnerAllocs...<span class="sy1">&gt;</span><span class="sy3">&amp;</span> a,
+                    <span class="kw4">const</span> scoped_allocator_adaptor<span class="sy1">&lt;</span>OuterA2, InnerAllocs...<span class="sy1">&gt;</span><span class="sy3">&amp;</span> b<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::scoped_allocator_adaptor">Class template <span class="t-lc"><a href="../memory/scoped_allocator_adaptor.html" title="cpp/memory/scoped allocator adaptor">std::scoped_allocator_adaptor</a></span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OuterAlloc, <span class="kw1">class</span>... <span class="me1">InnerAllocs</span><span class="sy1">&gt;</span>
+  <span class="kw1">class</span> scoped_allocator_adaptor <span class="sy4">:</span> <span class="kw1">public</span> OuterAlloc <span class="br0">{</span>
+  <span class="kw1">private</span><span class="sy4">:</span>
+    <span class="kw1">using</span> OuterTraits <span class="sy1">=</span> allocator_traits<span class="sy1">&lt;</span>OuterAlloc<span class="sy1">&gt;</span><span class="sy4">;</span>   <span class="co1">// exposition only</span>
+    scoped_allocator_adaptor<span class="sy1">&lt;</span>InnerAllocs...<span class="sy1">&gt;</span> inner<span class="sy4">;</span>     <span class="co1">// exposition only</span>
+
+  <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw1">using</span> outer_allocator_type <span class="sy1">=</span> OuterAlloc<span class="sy4">;</span>
+    <span class="kw1">using</span> inner_allocator_type <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> value_type           <span class="sy1">=</span> <span class="kw1">typename</span> OuterTraits<span class="sy4">::</span><span class="me2">value_type</span><span class="sy4">;</span>
+    <span class="kw1">using</span> size_type            <span class="sy1">=</span> <span class="kw1">typename</span> OuterTraits<span class="sy4">::</span><span class="me2">size_type</span><span class="sy4">;</span>
+    <span class="kw1">using</span> difference_type      <span class="sy1">=</span> <span class="kw1">typename</span> OuterTraits<span class="sy4">::</span><span class="me2">difference_type</span><span class="sy4">;</span>
+    <span class="kw1">using</span> pointer              <span class="sy1">=</span> <span class="kw1">typename</span> OuterTraits<span class="sy4">::</span><span class="me2">pointer</span><span class="sy4">;</span>
+    <span class="kw1">using</span> const_pointer        <span class="sy1">=</span> <span class="kw1">typename</span> OuterTraits<span class="sy4">::</span><span class="me2">const_pointer</span><span class="sy4">;</span>
+    <span class="kw1">using</span> void_pointer         <span class="sy1">=</span> <span class="kw1">typename</span> OuterTraits<span class="sy4">::</span><span class="me2">void_pointer</span><span class="sy4">;</span>
+    <span class="kw1">using</span> const_void_pointer   <span class="sy1">=</span> <span class="kw1">typename</span> OuterTraits<span class="sy4">::</span><span class="me2">const_void_pointer</span><span class="sy4">;</span>
+
+    <span class="kw1">using</span> propagate_on_container_copy_assignment <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+    <span class="kw1">using</span> propagate_on_container_move_assignment <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+    <span class="kw1">using</span> propagate_on_container_swap            <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+    <span class="kw1">using</span> is_always_equal                        <span class="sy1">=</span> <span class="coMULTI">/* see description */</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> Tp<span class="sy1">&gt;</span> <span class="kw1">struct</span> rebind <span class="br0">{</span>
+      <span class="kw1">using</span> other <span class="sy1">=</span> scoped_allocator_adaptor<span class="sy1">&lt;</span>
+        OuterTraits<span class="sy4">::</span><span class="kw1">template</span> rebind_alloc<span class="sy1">&lt;</span>Tp<span class="sy1">&gt;</span>, InnerAllocs...<span class="sy1">&gt;</span><span class="sy4">;</span>
+    <span class="br0">}</span><span class="sy4">;</span>
+
+    scoped_allocator_adaptor<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OuterA2<span class="sy1">&gt;</span>
+      scoped_allocator_adaptor<span class="br0">(</span>OuterA2<span class="sy3">&amp;&amp;</span> outerAlloc,
+                               <span class="kw4">const</span> InnerAllocs<span class="sy3">&amp;</span>... <span class="me1">innerAllocs</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    scoped_allocator_adaptor<span class="br0">(</span><span class="kw4">const</span> scoped_allocator_adaptor<span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    scoped_allocator_adaptor<span class="br0">(</span>scoped_allocator_adaptor<span class="sy3">&amp;&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OuterA2<span class="sy1">&gt;</span>
+      scoped_allocator_adaptor<span class="br0">(</span>
+        <span class="kw4">const</span> scoped_allocator_adaptor<span class="sy1">&lt;</span>OuterA2, InnerAllocs...<span class="sy1">&gt;</span><span class="sy3">&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OuterA2<span class="sy1">&gt;</span>
+      scoped_allocator_adaptor<span class="br0">(</span>
+        scoped_allocator_adaptor<span class="sy1">&lt;</span>OuterA2, InnerAllocs...<span class="sy1">&gt;</span><span class="sy3">&amp;&amp;</span> other<span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    scoped_allocator_adaptor<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> scoped_allocator_adaptor<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    scoped_allocator_adaptor<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>scoped_allocator_adaptor<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+
+    ~scoped_allocator_adaptor<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    inner_allocator_type<span class="sy3">&amp;</span> inner_allocator<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">const</span> inner_allocator_type<span class="sy3">&amp;</span> inner_allocator<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    outer_allocator_type<span class="sy3">&amp;</span> outer_allocator<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">const</span> outer_allocator_type<span class="sy3">&amp;</span> outer_allocator<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+
+    pointer allocate<span class="br0">(</span>size_type n<span class="br0">)</span><span class="sy4">;</span>
+    pointer allocate<span class="br0">(</span>size_type n, const_void_pointer hint<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> deallocate<span class="br0">(</span>pointer p, size_type n<span class="br0">)</span><span class="sy4">;</span>
+    size_type max_size<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span>... <span class="me1">Args</span><span class="sy1">&gt;</span>
+      <span class="kw4">void</span> construct<span class="br0">(</span>T<span class="sy2">*</span> p, Args<span class="sy3">&amp;&amp;</span>... <span class="me1">args</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+      <span class="kw4">void</span> destroy<span class="br0">(</span>T<span class="sy2">*</span> p<span class="br0">)</span><span class="sy4">;</span>
+
+    scoped_allocator_adaptor select_on_container_copy_construction<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> OuterAlloc, <span class="kw1">class</span>... <span class="me1">InnerAllocs</span><span class="sy1">&gt;</span>
+    scoped_allocator_adaptor<span class="br0">(</span>OuterAlloc, InnerAllocs...<span class="br0">)</span>
+      <span class="sy2">-</span><span class="sy1">&gt;</span> scoped_allocator_adaptor<span class="sy1">&lt;</span>OuterAlloc, InnerAllocs...<span class="sy1">&gt;</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/scoped_allocator&amp;oldid=164379</code></footer>
+</main>
+</body>
+</html>

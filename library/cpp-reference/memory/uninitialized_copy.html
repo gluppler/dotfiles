@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::uninitialized_copy</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>uninitialized_copy</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/memory.html" title="cpp/header/memory">&lt;memory&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td><div><span id="Version_1"></span><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> InputIt, <span class="kw1">class</span> NoThrowForwardIt <span class="sy1">&gt;</span><br>
+<p>NoThrowForwardIt uninitialized_copy<span class="br0">(</span> InputIt first, InputIt last,<br>
+</p>
+                                     NoThrowForwardIt d_first <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1)</td>
+<td><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl t-since-cxx17">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> ExecutionPolicy, <span class="kw1">class</span> ForwardIt,<br>
+<p>          <span class="kw1">class</span> NoThrowForwardIt <span class="sy1">&gt;</span><br>
+NoThrowForwardIt uninitialized_copy<span class="br0">(</span> ExecutionPolicy<span class="sy3">&amp;&amp;</span> policy,<br>
+                                     ForwardIt first, ForwardIt last,<br>
+</p>
+                                     NoThrowForwardIt d_first <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-cxx17">(since C++17)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Copies elements from the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span> to an uninitialized memory area beginning at <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span> as if by
+<p><span class="t-c">
+<span class="mw-geshi cpp source-cpp"><span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>d_first, <span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span> <span class="sy2">++</span>first<span class="br0">)</span></span><br>
+<code>    </code><span class="mw-geshi cpp source-cpp"><span class="sy4">::</span><span class="me2">new</span> <span class="br0">(</span></span><a href="voidify.html" title="cpp/memory/voidify"><code><i>voidify</i></code></a><span class="mw-geshi cpp source-cpp"><span class="br0">(</span><span class="sy2">*</span>d_first<span class="br0">)</span><span class="br0">)</span></span><br>
+<code>        </code><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>NoThrowForwardIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span><span class="br0">(</span><span class="sy2">*</span>first<span class="br0">)</span><span class="sy4">;</span></span>
+</span></p>
+</div>
+<div class="t-li1"><span class="t-li"></span> If an exception is thrown during the initialization, the objects already constructed are destroyed in an unspecified order.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, but executed according to <span class="t-c"><span class="mw-geshi cpp source-cpp">policy</span></span>.</div>
+<div class="t-li1"><span class="t-li"></span> This overload participates in overload resolution only if all following conditions are satisfied:
+<table class="t-rev-begin">
+<tr class="t-rev t-until-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../algorithm/is_execution_policy.html"><span class="kw1575">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/decay.html"><span class="kw634">std::<span class="me2">decay_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-until-cxx20">(until C++20)</span></td></tr>
+<tr class="t-rev t-since-cxx20"><td>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../algorithm/is_execution_policy.html"><span class="kw1575">std::<span class="me2">is_execution_policy_v</span></span></a><span class="sy1">&lt;</span><a href="../types/remove_cvref.html"><span class="kw2660">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>ExecutionPolicy<span class="sy1">&gt;&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table></div>
+<p><br>
+</p>
+<table class="t-rev-begin">
+<tr class="t-rev t-since-cxx20"><td>
+<p>If <span class="t-c"><span class="mw-geshi cpp source-cpp">d_first</span></span><code> + </code><span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../iterator/distance.html"><span class="kw678">std::<span class="me2">distance</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span></span></span><code>)</code></span> overlaps with <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span><code>)</code></span>, the behavior is undefined.
+</p>
+</td>
+<td><span class="t-mark-rev t-since-cxx20">(since C++20)</span></td></tr>
+</table>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> first, last
+</td>
+<td> -
+</td>
+<td> the range of the elements to copy
+</td></tr>
+<tr class="t-par">
+<td> d_first
+</td>
+<td> -
+</td>
+<td> the beginning of the destination range
+</td></tr>
+<tr class="t-par">
+<td> policy
+</td>
+<td> -
+</td>
+<td> the <a href="../algorithm/execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">execution policy</a> to use
+</td></tr>
+<tr class="t-par-hitem">
+<td colspan="3"> Type requirements
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>InputIt</code> must meet the requirements of <a href="../named_req/InputIterator.html" title="cpp/named req/InputIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyInputIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>ForwardIt</code> must meet the requirements of <a href="../named_req/ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div><code>NoThrowForwardIt</code> must meet the requirements of <a href="../named_req/ForwardIterator.html" title="cpp/named req/ForwardIterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyForwardIterator</span></a>.
+</td></tr>
+<tr class="t-par-req">
+<td colspan="3"> -<div class="spacer"></div>No increment, assignment, comparison, or indirection through valid instances of <code>NoThrowForwardIt</code> may throw exceptions.<span class="t-rev-inl t-until-cxx11"><span> Applying <span class="mw-geshi cpp source-cpp"><span class="sy3">&amp;</span><span class="sy2">*</span></span> to a <code>NoThrowForwardIt</code> value must yield a pointer to its value type.</span><span><span class="t-mark-rev t-until-cxx11">(until C++11)</span></span></span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>Iterator to the element past the last element copied.
+</p>
+<h3><span class="mw-headline" id="Complexity">Complexity</span></h3>
+<p>Linear in the distance between <span class="t-c"><span class="mw-geshi cpp source-cpp">first</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">last</span></span>.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>The overload with a template parameter named <code>ExecutionPolicy</code> reports errors as follows:
+</p>
+<ul><li> If execution of a function invoked as part of the algorithm throws an exception and <code>ExecutionPolicy</code> is one of the <a href="../algorithm/execution_policy_tag_t.html" title="cpp/algorithm/execution policy tag t">standard policies</a>, <span class="t-lc"><a href="../error/terminate.html" title="cpp/error/terminate">std::terminate</a></span> is called. For any other <code>ExecutionPolicy</code>, the behavior is implementation-defined.
+</li><li> If the algorithm fails to allocate memory, <span class="t-lc"><a href="new/bad_alloc.html" title="cpp/memory/new/bad alloc">std::bad_alloc</a></span> is thrown.
+</li></ul>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr></th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr></th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_raw_memory_algorithms" title="cpp/feature test"><code>__cpp_lib_raw_memory_algorithms</code></a></td>
+<td><a href="../compiler_support/26.html#cpp_lib_raw_memory_algorithms_202411L" title="cpp/compiler support/26"><code>202411L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> for <a href="../memory.html#Uninitialized_memory_algorithms" title="cpp/memory">specialized memory algorithms</a>, <span class="t-v">(<a href="uninitialized_copy.html#Version_1">1</a>)</span>
+</td></tr></table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> InputIt, <span class="kw1">class</span> NoThrowForwardIt<span class="sy1">&gt;</span>
+<span class="kw4">constexpr</span> NoThrowForwardIt uninitialized_copy<span class="br0">(</span>InputIt first, InputIt last,
+                                              NoThrowForwardIt d_first<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> T <span class="sy1">=</span> <span class="kw1">typename</span> <a href="../iterator/iterator_traits.html"><span class="kw656">std::<span class="me2">iterator_traits</span></span></a><span class="sy1">&lt;</span>NoThrowForwardIt<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value_type</span><span class="sy4">;</span>
+    NoThrowForwardIt current <span class="sy1">=</span> d_first<span class="sy4">;</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> first <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>first, <span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span> <span class="sy2">++</span>current<span class="br0">)</span>
+            <span class="sy4">::</span><span class="me2">new</span> <span class="br0">(</span><span class="kw1">static_cast</span><span class="sy1">&lt;</span><span class="kw4">void</span><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="addressof.html"><span class="kw760">std::<span class="me2">addressof</span></span></a><span class="br0">(</span><span class="sy2">*</span>current<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span> T<span class="br0">(</span><span class="sy2">*</span>first<span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">return</span> current<span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">for</span> <span class="br0">(</span><span class="sy4">;</span> d_first <span class="sy3">!</span><span class="sy1">=</span> current<span class="sy4">;</span> <span class="sy2">++</span>d_first<span class="br0">)</span>
+            d_first<span class="sy2">-</span><span class="sy1">&gt;</span>~T<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+        <span class="kw1">throw</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstdlib&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;memory&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">const</span> <span class="kw4">char</span> <span class="sy2">*</span>v<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="br0">{</span><span class="st0">"This"</span>, <span class="st0">"is"</span>, <span class="st0">"an"</span>, <span class="st0">"example"</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw4">auto</span> sz <span class="sy1">=</span> <a href="../iterator/size.html"><span class="kw689">std::<span class="me2">size</span></span></a><span class="br0">(</span>v<span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">void</span> <span class="sy2">*</span>pbuf <span class="sy1">=</span> <a href="c/aligned_alloc.html"><span class="kw763">std::<span class="me2">aligned_alloc</span></span></a><span class="br0">(</span>alignof<span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="br0">)</span>, sizeof<span class="br0">(</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="br0">)</span> <span class="sy2">*</span> sz<span class="br0">)</span><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">try</span>
+        <span class="br0">{</span>
+            <span class="kw4">auto</span> first <span class="sy1">=</span> <span class="kw1">static_cast</span><span class="sy1">&lt;</span><a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span>pbuf<span class="br0">)</span><span class="sy4">;</span>
+            <span class="kw4">auto</span> last <span class="sy1">=</span> std<span class="sy4">::</span><span class="me2">uninitialized_copy</span><span class="br0">(</span><a href="../iterator/begin.html"><span class="kw681">std::<span class="me2">begin</span></span></a><span class="br0">(</span>v<span class="br0">)</span>, <a href="../iterator/end.html"><span class="kw685">std::<span class="me2">end</span></span></a><span class="br0">(</span>v<span class="br0">)</span>, first<span class="br0">)</span><span class="sy4">;</span>
+
+            <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> it <span class="sy1">=</span> first<span class="sy4">;</span> it <span class="sy3">!</span><span class="sy1">=</span> last<span class="sy4">;</span> <span class="sy2">++</span>it<span class="br0">)</span>
+                <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="sy2">*</span>it <span class="sy1">&lt;&lt;</span> <span class="st0">'_'</span><span class="sy4">;</span>
+            <a href="../io/cout.html"><span class="kw1774">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+            <a href="destroy.html"><span class="kw730">std::<span class="me2">destroy</span></span></a><span class="br0">(</span>first, last<span class="br0">)</span><span class="sy4">;</span>
+        <span class="br0">}</span>
+        <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+        <a href="c/free.html"><span class="kw766">std::<span class="me2">free</span></span></a><span class="br0">(</span>pbuf<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">This_is_an_example_</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 866</a>
+</td>
+<td>C++98
+</td>
+<td>given <code>T</code> as the value type of <code>NoThrowForwardIt</code>, if<br><span class="mw-geshi cpp source-cpp">T<span class="sy4">::</span><a href="new/operator_new.html"><span class="kw692">operator new</span></a></span> exists, the program might be ill-formed
+</td>
+<td>uses global replacement-<br>new instead
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-2">LWG 2133</a>
+</td>
+<td>C++98
+</td>
+<td>the effect description used a <span class="mw-geshi cpp source-cpp"><span class="kw1">for</span></span> loop with the iteration<br>expression <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">++</span>d_first, <span class="sy2">++</span>first</span></span>, which results<br>in an argument-dependent lookup of <span class="mw-geshi cpp source-cpp">operator,</span>
+</td>
+<td>discards the value<br>of one operand<br>to disable that ADL
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-3">LWG 2433</a>
+</td>
+<td>C++11
+</td>
+<td>this algorithm might be hijacked by overloaded <span class="mw-geshi cpp source-cpp">operator<span class="sy3">&amp;</span></span>
+</td>
+<td>uses <span class="t-lc"><a href="addressof.html" title="cpp/memory/addressof">std::addressof</a></span>
+</td></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-4">LWG 3870</a>
+</td>
+<td>C++20
+</td>
+<td>this algorithm might create objects on a <span class="mw-geshi cpp source-cpp"><span class="kw4">const</span></span> storage
+</td>
+<td>kept disallowed
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="uninitialized_copy_n.html" title="cpp/memory/uninitialized copy n"> <span class="t-lines"><span>uninitialized_copy_n</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  copies a number of objects to an uninitialized area of memory <br> <span class="t-mark">(function template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-member-div"><div><a href="ranges/uninitialized_copy.html" title="cpp/memory/ranges/uninitialized copy"> <span class="t-lines"><span>ranges::uninitialized_copy</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> copies a range of objects to an uninitialized area of memory<br><span class="t-mark">(algorithm function object)</span></td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue866</code></li><li id="source-2"><code>https://cplusplus.github.io/LWG/issue2133</code></li><li id="source-3"><code>https://cplusplus.github.io/LWG/issue2433</code></li><li id="source-4"><code>https://cplusplus.github.io/LWG/issue3870</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/memory/uninitialized_copy&amp;oldid=179733</code></footer>
+</main>
+</body>
+</html>

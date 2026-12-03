@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>C++ named requirements: AccessorPolicy (since C++23)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">C++ named requirements:</span> <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AccessorPolicy</span> <span class="t-mark-rev t-since-cxx23">(since C++23)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p><strong class="selflink"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AccessorPolicy</span></strong> defines how elements are accessed from a given data handle to such elements and an index. It is used as a policy in <span class="mw-geshi cpp source-cpp"><a href="../container/mdspan.html"><span class="kw3364">std::<span class="me2">mdspan</span></span></a></span> to specify the access to a reference of an element using an underlying 1D index.
+</p>
+<h3><span class="mw-headline" id="Requirements">Requirements</span></h3>
+<p>A type <code>A</code> satisfies <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AccessorPolicy</span> if it models <a href="../concepts/copyable.html" title="cpp/concepts/copyable"><code>copyable</code></a>, and the following are <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>:
+</p>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span>A<span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_move_assignable.html"><span class="kw568">std::<span class="me2">is_nothrow_move_assignable_v</span></span></a><span class="sy1">&lt;</span>A<span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_swappable.html"><span class="kw580">std::<span class="me2">is_nothrow_swappable_v</span></span></a><span class="sy1">&lt;</span>A<span class="sy1">&gt;</span></span></span>
+</li></ul>
+<p>And, given the following types and values, the expressions shown in the table below are valid and have the indicated semantics:
+</p>
+<h4><span class="mw-headline" id="Legend">Legend</span></h4>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc-hitem">
+<td> Type
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>A</code>
+</td>
+<td> an accessor policy type
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <code>OP</code>
+</td>
+<td> an offset policy type
+</td></tr>
+
+
+<tr class="t-dsc-hitem">
+<td> Value
+</td>
+<td> Definition
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>
+</td>
+<td> a value of type (possibly const-qualified) <code>A</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span>
+</td>
+<td> a value of type (possibly const-qualified) <code>A::data_handle_type</code>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <span class="t-c"><span class="mw-geshi cpp source-cpp">i</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span>, <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span>
+</td>
+<td> values of type <span class="mw-geshi cpp source-cpp"><a href="../types/size_t.html"><span class="kw107">std::<span class="me2">size_t</span></span></a></span>
+</td></tr>
+
+</table>
+<h4><span class="mw-headline" id="Member_types">Member types</span></h4>
+<table class="wikitable">
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Requirements
+</th></tr>
+<tr>
+<td><code>A::element_type</code></td>
+<td><i>(unspecified)</i></td>
+<td>
+<ul><li> A complete object type that is not an abstract class type
+</li></ul>
+</td></tr>
+<tr>
+<td><code>A::data_handle_type</code></td>
+<td><i>(unspecified)</i> but the type need not be <span class="mw-geshi cpp source-cpp">element_type<span class="sy2">*</span></span></td>
+<td>
+<ul><li> Models <a href="../concepts/copyable.html" title="cpp/concepts/copyable"><code>copyable</code></a>
+</li><li> The following conditions are all <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>:
+</li></ul>
+<dl><dd><ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_move_constructible.html"><span class="kw550">std::<span class="me2">is_nothrow_move_constructible_v</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> A<span class="sy4">::</span><span class="me2">data_handle_type</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_move_assignable.html"><span class="kw568">std::<span class="me2">is_nothrow_move_assignable_v</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> A<span class="sy4">::</span><span class="me2">data_handle_type</span><span class="sy1">&gt;</span></span></span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../types/is_swappable.html"><span class="kw580">std::<span class="me2">is_nothrow_swappable_v</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> A<span class="sy4">::</span><span class="me2">data_handle_type</span><span class="sy1">&gt;</span></span></span>
+</li></ul>
+</dd></dl>
+</td></tr>
+<tr>
+<td><code>A::reference</code></td>
+<td><i>(unspecified)</i> but the type need not be <span class="mw-geshi cpp source-cpp">element_type<span class="sy3">&amp;</span></span></td>
+<td>
+<ul><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/common_reference_with.html"><span class="kw2954">std::<span class="me2">common_reference_with</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> A<span class="sy4">::</span><span class="me2">reference</span><span class="sy3">&amp;&amp;</span>, <span class="kw1">typename</span> A<span class="sy4">::</span><span class="me2">element_type</span><span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</li></ul>
+</td></tr>
+<tr>
+<td><code>A::offset_policy</code></td>
+<td><code>OP</code></td>
+<td>
+<ul><li> Satisfies the requirements of <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AccessorPolicy</span>
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="../concepts/constructible_from.html"><span class="kw2964">std::<span class="me2">constructible_from</span></span></a><span class="sy1">&lt;</span>OP, <span class="kw4">const</span> A<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span></span> is <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span>
+</li><li> <span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> OP​<span class="sy4">::</span>​element_type</span> and <span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> A​<span class="sy4">::</span>​element_type</span> are the same type
+</li></ul>
+</td></tr></table>
+<h4><span class="mw-headline" id="Member_functions">Member functions</span></h4>
+<table class="wikitable">
+<tr>
+<th>Expression</th>
+<th>Return type</th>
+<th>Semantics
+</th></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">access</span><span class="br0">(</span>p, i<span class="br0">)</span></span></span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> A<span class="sy4">::</span><span class="me2">reference</span></span></td>
+<td>
+<ul><li> The expression is <a href="../concepts.html#Equality_preservation" title="cpp/concepts">equality-preserving</a>.
+</li></ul>
+</td></tr>
+<tr>
+<td><span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">offset</span><span class="br0">(</span>p, i<span class="br0">)</span></span></span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw1">typename</span> A<span class="sy4">::</span><span class="me2">offset_policy</span><span class="sy4">::</span><span class="me2">data_handle_type</span></span></td>
+<td>
+<ul><li> A value <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span> such that for <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> being <span class="t-c"><span class="mw-geshi cpp source-cpp">A<span class="sy4">::</span><span class="me2">offset_policy</span><span class="br0">(</span>a<span class="br0">)</span></span></span>, and any integer <span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span> for which <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n</span></span><code>)</code></span> is an accessible range<sup id="cite_ref-1" class="reference"><a href="AccessorPolicy.html#cite_note-1">[note 1]</a></sup> of <span class="t-c"><span class="mw-geshi cpp source-cpp">p</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span>.
+</li></ul>
+<dl><dd><ul><li> <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n <span class="sy2">-</span> i</span></span><code>)</code></span> is an accessible range of <span class="t-c"><span class="mw-geshi cpp source-cpp">q</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span>; and
+</li><li> <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">access</span><span class="br0">(</span>q, j<span class="br0">)</span></span></span> provides access to the same element as <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">access</span><span class="br0">(</span>p, i <span class="sy2">+</span> j<span class="br0">)</span></span></span>, for every <span class="t-c"><span class="mw-geshi cpp source-cpp">j</span></span> in the range <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">n <span class="sy2">-</span> i</span></span><code>)</code></span>.
+</li></ul>
+</dd></dl>
+<ul><li> The expression is <a href="../concepts.html#Equality_preservation" title="cpp/concepts">equality-preserving</a>.
+</li></ul>
+</td></tr></table>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="AccessorPolicy.html#cite_ref-1">↑</a></span> <span class="reference-text">A range of indices <span style="display: inline-block;"><code>[</code><span class="t-c"><span class="mw-geshi cpp source-cpp">​<span class="nu0">0</span>​</span></span><code>, </code><span class="t-c"><span class="mw-geshi cpp source-cpp">N</span></span><code>)</code></span> is an <i>accessible range</i> of a given data handle and an accessor if, for each index in the range, the <span class="t-c"><span class="mw-geshi cpp source-cpp">access</span></span> member function produces a valid reference to an element.</span>
+</li>
+</ol>
+<h3><span class="mw-headline" id="Standard_library">Standard library</span></h3>
+<p>The following standard library types satisfy <span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">AccessorPolicy</span> requirements:
+</p>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../container/mdspan/default_accessor.html" title="cpp/container/mdspan/default accessor"> <span class="t-lines"><span>default_accessor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx23">(C++23)</span></span></span></div></div>
+</td>
+<td>  a type for indexed access to elements of <code>mdspan</code> <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-1" class="new" title="cpp/container/mdspan/aligned accessor (page does not exist)"> <span class="t-lines"><span>aligned_accessor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  a type for aligned access to elements of <code>mdspan</code> <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc-header">
+<td colspan="2"> <div>Defined in  namespace <code>std::linalg</code> </div>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-2" class="new" title="cpp/numeric/linalg/scaled accessor (page does not exist)"> <span class="t-lines"><span>scaled_accessor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  <span class="t-lc">std::mdspan</span> accessor policy whose reference represents the product of a scaling factor that is fixed and its nested <span class="t-lc">std::mdspan</span> accessor's reference <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-3" class="new" title="cpp/numeric/linalg/conjugated accessor (page does not exist)"> <span class="t-lines"><span>conjugated_accessor</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  <span class="t-lc">std::mdspan</span> accessor policy whose reference represents the complex conjugate of its nested <span class="t-lc">std::mdspan</span> accessor's reference <br> <span class="t-mark">(class template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/container/mdspan/aligned_accessor&amp;action=edit&amp;redlink=1</code></li><li id="source-2"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/scaled_accessor&amp;action=edit&amp;redlink=1</code></li><li id="source-3"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/numeric/linalg/conjugated_accessor&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/named_req/AccessorPolicy&amp;oldid=178030</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>syscall</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>syscall</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">android/amd64, linux/amd64</a></li><li><a href="aix-ppc64-cgo0.html">aix/ppc64</a></li><li><a href="android-386-cgo0.html">android/386, linux/386</a></li><li><a href="android-arm-cgo0.html">android/arm, linux/arm</a></li><li><a href="android-arm64-cgo0.html">android/arm64, linux/arm64</a></li><li><a href="darwin-amd64-cgo0.html">darwin/amd64, ios/amd64</a></li><li><a href="darwin-arm64-cgo0.html">darwin/arm64, ios/arm64</a></li><li><a href="dragonfly-amd64-cgo0.html">dragonfly/amd64</a></li><li><a href="freebsd-386-cgo0.html">freebsd/386</a></li><li><a href="freebsd-amd64-cgo0.html">freebsd/amd64</a></li><li><a href="freebsd-arm-cgo0.html">freebsd/arm</a></li><li><a href="freebsd-arm64-cgo0.html">freebsd/arm64</a></li><li><a href="illumos-amd64-cgo0.html">illumos/amd64</a></li><li><a href="js-wasm-cgo0.html">js/wasm (cgo=0)</a></li><li><a href="linux-loong64-cgo0.html">linux/loong64</a></li><li><a href="linux-mips-cgo0.html">linux/mips, linux/mipsle</a></li><li><a href="linux-mips64-cgo0.html">linux/mips64, linux/mips64le</a></li><li><a href="linux-ppc64-cgo0.html">linux/ppc64</a></li><li><a href="linux-ppc64le-cgo0.html">linux/ppc64le</a></li><li><a href="linux-riscv64-cgo0.html">linux/riscv64</a></li><li><a href="linux-s390x-cgo0.html">linux/s390x</a></li><li><a href="netbsd-386-cgo0.html">netbsd/386</a></li><li><a href="netbsd-amd64-cgo0.html">netbsd/amd64, netbsd/arm64</a></li><li><a href="netbsd-arm-cgo0.html">netbsd/arm</a></li><li><a href="openbsd-386-cgo0.html">openbsd/386</a></li><li><a href="openbsd-amd64-cgo0.html">openbsd/amd64</a></li><li><a href="openbsd-arm-cgo0.html">openbsd/arm</a></li><li><a href="openbsd-arm64-cgo0.html">openbsd/arm64</a></li><li><a href="openbsd-ppc64-cgo0.html">openbsd/ppc64 (cgo=0)</a></li><li><a href="openbsd-riscv64-cgo0.html">openbsd/riscv64</a></li><li><a href="plan9-386-cgo0.html">plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0)</a></li><li><a href="solaris-amd64-cgo0.html">solaris/amd64</a></li><li><a href="wasip1-wasm-cgo0.html">wasip1/wasm (cgo=0)</a></li><li><a href="windows-386-cgo0.html">windows/386</a></li><li><a href="windows-amd64-cgo0.html">windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="syscall_windows_test.html">syscall_windows_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#APPLICATION_ERROR">APPLICATION_ERROR</a></li><li><a href="#ImplementsGetwd">ImplementsGetwd</a></li><li><a href="#InvalidHandle">InvalidHandle</a></li><li><a href="#MAXLEN_IFDESCR">MAXLEN_IFDESCR</a></li><li><a href="#MAXLEN_PHYSADDR">MAXLEN_PHYSADDR</a></li><li><a href="#MAX_ADAPTER_ADDRESS_LENGTH">MAX_ADAPTER_ADDRESS_LENGTH</a></li><li><a href="#MAX_ADAPTER_DESCRIPTION_LENGTH">MAX_ADAPTER_DESCRIPTION_LENGTH</a></li><li><a href="#MAX_ADAPTER_NAME_LENGTH">MAX_ADAPTER_NAME_LENGTH</a></li><li><a href="#MAX_INTERFACE_NAME_LEN">MAX_INTERFACE_NAME_LEN</a></li><li><a href="#SIO_GET_INTERFACE_LIST">SIO_GET_INTERFACE_LIST</a></li><li><a href="#UNIX_PATH_MAX">UNIX_PATH_MAX</a></li><li><a href="#ForkLock">ForkLock</a></li><li><a href="#SocketDisableIPv6">SocketDisableIPv6</a></li><li><a href="#WSAID_CONNECTEX">WSAID_CONNECTEX</a></li><li><a href="#Accept">Accept</a></li><li><a href="#AcceptEx">AcceptEx</a></li><li><a href="#Bind">Bind</a></li><li><a href="#BytePtrFromString">BytePtrFromString</a></li><li><a href="#ByteSliceFromString">ByteSliceFromString</a></li><li><a href="#CancelIo">CancelIo</a></li><li><a href="#CancelIoEx">CancelIoEx</a></li><li><a href="#CertAddCertificateContextToStore">CertAddCertificateContextToStore</a></li><li><a href="#CertCloseStore">CertCloseStore</a></li><li><a href="#CertCreateCertificateContext">CertCreateCertificateContext</a></li><li><a href="#CertEnumCertificatesInStore">CertEnumCertificatesInStore</a></li><li><a href="#CertFreeCertificateChain">CertFreeCertificateChain</a></li><li><a href="#CertFreeCertificateContext">CertFreeCertificateContext</a></li><li><a href="#CertGetCertificateChain">CertGetCertificateChain</a></li><li><a href="#CertOpenStore">CertOpenStore</a></li><li><a href="#CertOpenSystemStore">CertOpenSystemStore</a></li><li><a href="#CertVerifyCertificateChainPolicy">CertVerifyCertificateChainPolicy</a></li><li><a href="#Chdir">Chdir</a></li><li><a href="#Chmod">Chmod</a></li><li><a href="#Chown">Chown</a></li><li><a href="#Clearenv">Clearenv</a></li><li><a href="#Close">Close</a></li><li><a href="#CloseHandle">CloseHandle</a></li><li><a href="#CloseOnExec">CloseOnExec</a></li><li><a href="#Closesocket">Closesocket</a></li><li><a href="#CommandLineToArgv">CommandLineToArgv</a></li><li><a href="#ComputerName">ComputerName</a></li><li><a href="#Connect">Connect</a></li><li><a href="#ConnectEx">ConnectEx</a></li><li><a href="#ConvertSidToStringSid">ConvertSidToStringSid</a></li><li><a href="#ConvertStringSidToSid">ConvertStringSidToSid</a></li><li><a href="#CopySid">CopySid</a></li><li><a href="#CreateDirectory">CreateDirectory</a></li><li><a href="#CreateFile">CreateFile</a></li><li><a href="#CreateFileMapping">CreateFileMapping</a></li><li><a href="#CreateHardLink">CreateHardLink</a></li><li><a href="#CreateIoCompletionPort">CreateIoCompletionPort</a></li><li><a href="#CreatePipe">CreatePipe</a></li><li><a href="#CreateProcess">CreateProcess</a></li><li><a href="#CreateProcessAsUser">CreateProcessAsUser</a></li><li><a href="#CreateSymbolicLink">CreateSymbolicLink</a></li><li><a href="#CreateToolhelp32Snapshot">CreateToolhelp32Snapshot</a></li><li><a href="#CryptAcquireContext">CryptAcquireContext</a></li><li><a href="#CryptGenRandom">CryptGenRandom</a></li><li><a href="#CryptReleaseContext">CryptReleaseContext</a></li><li><a href="#DeleteFile">DeleteFile</a></li><li><a href="#DeviceIoControl">DeviceIoControl</a></li><li><a href="#DnsNameCompare">DnsNameCompare</a></li><li><a href="#DnsQuery">DnsQuery</a></li><li><a href="#DnsRecordListFree">DnsRecordListFree</a></li><li><a href="#DuplicateHandle">DuplicateHandle</a></li><li><a href="#Environ">Environ</a></li><li><a href="#EscapeArg">EscapeArg</a></li><li><a href="#Exec">Exec</a></li><li><a href="#Exit">Exit</a></li><li><a href="#ExitProcess">ExitProcess</a></li><li><a href="#Fchdir">Fchdir</a></li><li><a href="#Fchmod">Fchmod</a></li><li><a href="#Fchown">Fchown</a></li><li><a href="#FindClose">FindClose</a></li><li><a href="#FindFirstFile">FindFirstFile</a></li><li><a href="#FindNextFile">FindNextFile</a></li><li><a href="#FlushFileBuffers">FlushFileBuffers</a></li><li><a href="#FlushViewOfFile">FlushViewOfFile</a></li><li><a href="#FormatMessage">FormatMessage</a></li><li><a href="#FreeAddrInfoW">FreeAddrInfoW</a></li><li><a href="#FreeEnvironmentStrings">FreeEnvironmentStrings</a></li><li><a href="#FreeLibrary">FreeLibrary</a></li><li><a href="#Fsync">Fsync</a></li><li><a href="#Ftruncate">Ftruncate</a></li><li><a href="#FullPath">FullPath</a></li><li><a href="#GetAcceptExSockaddrs">GetAcceptExSockaddrs</a></li><li><a href="#GetAdaptersInfo">GetAdaptersInfo</a></li><li><a href="#GetAddrInfoW">GetAddrInfoW</a></li><li><a href="#GetCommandLine">GetCommandLine</a></li><li><a href="#GetComputerName">GetComputerName</a></li><li><a href="#GetConsoleMode">GetConsoleMode</a></li><li><a href="#GetCurrentDirectory">GetCurrentDirectory</a></li><li><a href="#GetCurrentProcess">GetCurrentProcess</a></li><li><a href="#GetEnvironmentStrings">GetEnvironmentStrings</a></li><li><a href="#GetEnvironmentVariable">GetEnvironmentVariable</a></li><li><a href="#GetExitCodeProcess">GetExitCodeProcess</a></li><li><a href="#GetFileAttributes">GetFileAttributes</a></li><li><a href="#GetFileAttributesEx">GetFileAttributesEx</a></li><li><a href="#GetFileInformationByHandle">GetFileInformationByHandle</a></li><li><a href="#GetFileType">GetFileType</a></li><li><a href="#GetFullPathName">GetFullPathName</a></li><li><a href="#GetHostByName">GetHostByName</a></li><li><a href="#GetIfEntry">GetIfEntry</a></li><li><a href="#GetLastError">GetLastError</a></li><li><a href="#GetLengthSid">GetLengthSid</a></li><li><a href="#GetLongPathName">GetLongPathName</a></li><li><a href="#GetProcAddress">GetProcAddress</a></li><li><a href="#GetProcessTimes">GetProcessTimes</a></li><li><a href="#GetProtoByName">GetProtoByName</a></li><li><a href="#GetQueuedCompletionStatus">GetQueuedCompletionStatus</a></li><li><a href="#GetServByName">GetServByName</a></li><li><a href="#GetShortPathName">GetShortPathName</a></li><li><a href="#GetStartupInfo">GetStartupInfo</a></li><li><a href="#GetStdHandle">GetStdHandle</a></li><li><a href="#GetSystemTimeAsFileTime">GetSystemTimeAsFileTime</a></li><li><a href="#GetTempPath">GetTempPath</a></li><li><a href="#GetTimeZoneInformation">GetTimeZoneInformation</a></li><li><a href="#GetTokenInformation">GetTokenInformation</a></li><li><a href="#GetUserNameEx">GetUserNameEx</a></li><li><a href="#GetUserProfileDirectory">GetUserProfileDirectory</a></li><li><a href="#GetVersion">GetVersion</a></li><li><a href="#Getegid">Getegid</a></li><li><a href="#Getenv">Getenv</a></li><li><a href="#Geteuid">Geteuid</a></li><li><a href="#Getgid">Getgid</a></li><li><a href="#Getgroups">Getgroups</a></li><li><a href="#Getpagesize">Getpagesize</a></li><li><a href="#Getpeername">Getpeername</a></li><li><a href="#Getpid">Getpid</a></li><li><a href="#Getppid">Getppid</a></li><li><a href="#Getsockname">Getsockname</a></li><li><a href="#Getsockopt">Getsockopt</a></li><li><a href="#GetsockoptInt">GetsockoptInt</a></li><li><a href="#Gettimeofday">Gettimeofday</a></li><li><a href="#Getuid">Getuid</a></li><li><a href="#Getwd">Getwd</a></li><li><a href="#Lchown">Lchown</a></li><li><a href="#Link">Link</a></li><li><a href="#Listen">Listen</a></li><li><a href="#LoadCancelIoEx">LoadCancelIoEx</a></li><li><a href="#LoadConnectEx">LoadConnectEx</a></li><li><a href="#LoadCreateSymbolicLink">LoadCreateSymbolicLink</a></li><li><a href="#LoadDLL">LoadDLL</a></li><li><a href="#LoadGetAddrInfo">LoadGetAddrInfo</a></li><li><a href="#LoadLibrary">LoadLibrary</a></li><li><a href="#LoadSetFileCompletionNotificationModes">LoadSetFileCompletionNotificationModes</a></li><li><a href="#LocalFree">LocalFree</a></li><li><a href="#LookupAccountName">LookupAccountName</a></li><li><a href="#LookupAccountSid">LookupAccountSid</a></li><li><a href="#LookupSID">LookupSID</a></li><li><a href="#MapViewOfFile">MapViewOfFile</a></li><li><a href="#Mkdir">Mkdir</a></li><li><a href="#MoveFile">MoveFile</a></li><li><a href="#NetApiBufferFree">NetApiBufferFree</a></li><li><a href="#NetGetJoinInformation">NetGetJoinInformation</a></li><li><a href="#NetUserGetInfo">NetUserGetInfo</a></li><li><a href="#NewCallback">NewCallback</a></li><li><a href="#NewCallbackCDecl">NewCallbackCDecl</a></li><li><a href="#Ntohs">Ntohs</a></li><li><a href="#Open">Open</a></li><li><a href="#OpenCurrentProcessToken">OpenCurrentProcessToken</a></li><li><a href="#OpenProcess">OpenProcess</a></li><li><a href="#OpenProcessToken">OpenProcessToken</a></li><li><a href="#Pipe">Pipe</a></li><li><a href="#PostQueuedCompletionStatus">PostQueuedCompletionStatus</a></li><li><a href="#Process32First">Process32First</a></li><li><a href="#Process32Next">Process32Next</a></li><li><a href="#Read">Read</a></li><li><a href="#ReadConsole">ReadConsole</a></li><li><a href="#ReadDirectoryChanges">ReadDirectoryChanges</a></li><li><a href="#ReadFile">ReadFile</a></li><li><a href="#Readlink">Readlink</a></li><li><a href="#Recvfrom">Recvfrom</a></li><li><a href="#RegCloseKey">RegCloseKey</a></li><li><a href="#RegEnumKeyEx">RegEnumKeyEx</a></li><li><a href="#RegOpenKeyEx">RegOpenKeyEx</a></li><li><a href="#RegQueryInfoKey">RegQueryInfoKey</a></li><li><a href="#RegQueryValueEx">RegQueryValueEx</a></li><li><a href="#RemoveDirectory">RemoveDirectory</a></li><li><a href="#Rename">Rename</a></li><li><a href="#Rmdir">Rmdir</a></li><li><a href="#Seek">Seek</a></li><li><a href="#Sendto">Sendto</a></li><li><a href="#SetCurrentDirectory">SetCurrentDirectory</a></li><li><a href="#SetEndOfFile">SetEndOfFile</a></li><li><a href="#SetEnvironmentVariable">SetEnvironmentVariable</a></li><li><a href="#SetFileAttributes">SetFileAttributes</a></li><li><a href="#SetFileCompletionNotificationModes">SetFileCompletionNotificationModes</a></li><li><a href="#SetFilePointer">SetFilePointer</a></li><li><a href="#SetFileTime">SetFileTime</a></li><li><a href="#SetHandleInformation">SetHandleInformation</a></li><li><a href="#SetNonblock">SetNonblock</a></li><li><a href="#Setenv">Setenv</a></li><li><a href="#Setsockopt">Setsockopt</a></li><li><a href="#SetsockoptIPMreq">SetsockoptIPMreq</a></li><li><a href="#SetsockoptIPv6Mreq">SetsockoptIPv6Mreq</a></li><li><a href="#SetsockoptInet4Addr">SetsockoptInet4Addr</a></li><li><a href="#SetsockoptInt">SetsockoptInt</a></li><li><a href="#SetsockoptLinger">SetsockoptLinger</a></li><li><a href="#SetsockoptTimeval">SetsockoptTimeval</a></li><li><a href="#Shutdown">Shutdown</a></li><li><a href="#Socket">Socket</a></li><li><a href="#StartProcess">StartProcess</a></li><li><a href="#StringBytePtr">StringBytePtr</a></li><li><a href="#StringByteSlice">StringByteSlice</a></li><li><a href="#StringToSid">StringToSid</a></li><li><a href="#StringToUTF16">StringToUTF16</a></li><li><a href="#StringToUTF16Ptr">StringToUTF16Ptr</a></li><li><a href="#Symlink">Symlink</a></li><li><a href="#Syscall">Syscall</a></li><li><a href="#Syscall12">Syscall12</a></li><li><a href="#Syscall15">Syscall15</a></li><li><a href="#Syscall18">Syscall18</a></li><li><a href="#Syscall6">Syscall6</a></li><li><a href="#Syscall9">Syscall9</a></li><li><a href="#SyscallN">SyscallN</a></li><li><a href="#TerminateProcess">TerminateProcess</a></li><li><a href="#TimespecToNsec">TimespecToNsec</a></li><li><a href="#TranslateAccountName">TranslateAccountName</a></li><li><a href="#TranslateName">TranslateName</a></li><li><a href="#TransmitFile">TransmitFile</a></li><li><a href="#UTF16FromString">UTF16FromString</a></li><li><a href="#UTF16PtrFromString">UTF16PtrFromString</a></li><li><a href="#UTF16ToString">UTF16ToString</a></li><li><a href="#Unlink">Unlink</a></li><li><a href="#UnmapViewOfFile">UnmapViewOfFile</a></li><li><a href="#Unsetenv">Unsetenv</a></li><li><a href="#Utimes">Utimes</a></li><li><a href="#UtimesNano">UtimesNano</a></li><li><a href="#VirtualLock">VirtualLock</a></li><li><a href="#VirtualUnlock">VirtualUnlock</a></li><li><a href="#WSACleanup">WSACleanup</a></li><li><a href="#WSAEnumProtocols">WSAEnumProtocols</a></li><li><a href="#WSAIoctl">WSAIoctl</a></li><li><a href="#WSARecv">WSARecv</a></li><li><a href="#WSARecvFrom">WSARecvFrom</a></li><li><a href="#WSASend">WSASend</a></li><li><a href="#WSASendTo">WSASendTo</a></li><li><a href="#WSASendto">WSASendto</a></li><li><a href="#WSAStartup">WSAStartup</a></li><li><a href="#WaitForSingleObject">WaitForSingleObject</a></li><li><a href="#Write">Write</a></li><li><a href="#WriteConsole">WriteConsole</a></li><li><a href="#WriteFile">WriteFile</a></li><li><a href="#AddrinfoW">AddrinfoW</a></li><li><a href="#ByHandleFileInformation">ByHandleFileInformation</a></li><li><a href="#CertChainContext">CertChainContext</a></li><li><a href="#CertChainElement">CertChainElement</a></li><li><a href="#CertChainPara">CertChainPara</a></li><li><a href="#CertChainPolicyPara">CertChainPolicyPara</a></li><li><a href="#CertChainPolicyStatus">CertChainPolicyStatus</a></li><li><a href="#CertContext">CertContext</a></li><li><a href="#CertEnhKeyUsage">CertEnhKeyUsage</a></li><li><a href="#CertInfo">CertInfo</a></li><li><a href="#CertRevocationCrlInfo">CertRevocationCrlInfo</a></li><li><a href="#CertRevocationInfo">CertRevocationInfo</a></li><li><a href="#CertSimpleChain">CertSimpleChain</a></li><li><a href="#CertTrustListInfo">CertTrustListInfo</a></li><li><a href="#CertTrustStatus">CertTrustStatus</a></li><li><a href="#CertUsageMatch">CertUsageMatch</a></li><li><a href="#Conn">Conn</a></li><li><a href="#DLL">DLL</a></li><li><a href="#MustLoadDLL">MustLoadDLL</a></li><li><a href="#DLL.FindProc">DLL.FindProc</a></li><li><a href="#DLL.MustFindProc">DLL.MustFindProc</a></li><li><a href="#DLL.Release">DLL.Release</a></li><li><a href="#DLLError">DLLError</a></li><li><a href="#DLLError.Error">DLLError.Error</a></li><li><a href="#DLLError.Unwrap">DLLError.Unwrap</a></li><li><a href="#DNSMXData">DNSMXData</a></li><li><a href="#DNSPTRData">DNSPTRData</a></li><li><a href="#DNSRecord">DNSRecord</a></li><li><a href="#DNSSRVData">DNSSRVData</a></li><li><a href="#DNSTXTData">DNSTXTData</a></li><li><a href="#Errno">Errno</a></li><li><a href="#Errno.Error">Errno.Error</a></li><li><a href="#Errno.Is">Errno.Is</a></li><li><a href="#Errno.Temporary">Errno.Temporary</a></li><li><a href="#Errno.Timeout">Errno.Timeout</a></li><li><a href="#FileNotifyInformation">FileNotifyInformation</a></li><li><a href="#Filetime">Filetime</a></li><li><a href="#NsecToFiletime">NsecToFiletime</a></li><li><a href="#Filetime.Nanoseconds">Filetime.Nanoseconds</a></li><li><a href="#GUID">GUID</a></li><li><a href="#Handle">Handle</a></li><li><a href="#Hostent">Hostent</a></li><li><a href="#IPMreq">IPMreq</a></li><li><a href="#IPv6Mreq">IPv6Mreq</a></li><li><a href="#InterfaceInfo">InterfaceInfo</a></li><li><a href="#IpAdapterInfo">IpAdapterInfo</a></li><li><a href="#IpAddrString">IpAddrString</a></li><li><a href="#IpAddressString">IpAddressString</a></li><li><a href="#IpMaskString">IpMaskString</a></li><li><a href="#LazyDLL">LazyDLL</a></li><li><a href="#NewLazyDLL">NewLazyDLL</a></li><li><a href="#LazyDLL.Handle">LazyDLL.Handle</a></li><li><a href="#LazyDLL.Load">LazyDLL.Load</a></li><li><a href="#LazyDLL.NewProc">LazyDLL.NewProc</a></li><li><a href="#LazyProc">LazyProc</a></li><li><a href="#LazyProc.Addr">LazyProc.Addr</a></li><li><a href="#LazyProc.Call">LazyProc.Call</a></li><li><a href="#LazyProc.Find">LazyProc.Find</a></li><li><a href="#Linger">Linger</a></li><li><a href="#MibIfRow">MibIfRow</a></li><li><a href="#Overlapped">Overlapped</a></li><li><a href="#Pointer">Pointer</a></li><li><a href="#Proc">Proc</a></li><li><a href="#Proc.Addr">Proc.Addr</a></li><li><a href="#Proc.Call">Proc.Call</a></li><li><a href="#ProcAttr">ProcAttr</a></li><li><a href="#ProcessEntry32">ProcessEntry32</a></li><li><a href="#ProcessInformation">ProcessInformation</a></li><li><a href="#Protoent">Protoent</a></li><li><a href="#RawConn">RawConn</a></li><li><a href="#RawSockaddr">RawSockaddr</a></li><li><a href="#RawSockaddrAny">RawSockaddrAny</a></li><li><a href="#RawSockaddrAny.Sockaddr">RawSockaddrAny.Sockaddr</a></li><li><a href="#RawSockaddrInet4">RawSockaddrInet4</a></li><li><a href="#RawSockaddrInet6">RawSockaddrInet6</a></li><li><a href="#RawSockaddrUnix">RawSockaddrUnix</a></li><li><a href="#Rusage">Rusage</a></li><li><a href="#SID">SID</a></li><li><a href="#SID.Copy">SID.Copy</a></li><li><a href="#SID.Len">SID.Len</a></li><li><a href="#SID.LookupAccount">SID.LookupAccount</a></li><li><a href="#SID.String">SID.String</a></li><li><a href="#SIDAndAttributes">SIDAndAttributes</a></li><li><a href="#SSLExtraCertChainPolicyPara">SSLExtraCertChainPolicyPara</a></li><li><a href="#SecurityAttributes">SecurityAttributes</a></li><li><a href="#Servent">Servent</a></li><li><a href="#Signal">Signal</a></li><li><a href="#Signal.Signal">Signal.Signal</a></li><li><a href="#Signal.String">Signal.String</a></li><li><a href="#Sockaddr">Sockaddr</a></li><li><a href="#SockaddrGen">SockaddrGen</a></li><li><a href="#SockaddrInet4">SockaddrInet4</a></li><li><a href="#SockaddrInet6">SockaddrInet6</a></li><li><a href="#SockaddrUnix">SockaddrUnix</a></li><li><a href="#StartupInfo">StartupInfo</a></li><li><a href="#SysProcAttr">SysProcAttr</a></li><li><a href="#Systemtime">Systemtime</a></li><li><a href="#TCPKeepalive">TCPKeepalive</a></li><li><a href="#Timespec">Timespec</a></li><li><a href="#NsecToTimespec">NsecToTimespec</a></li><li><a href="#Timespec.Nano">Timespec.Nano</a></li><li><a href="#Timespec.Unix">Timespec.Unix</a></li><li><a href="#Timeval">Timeval</a></li><li><a href="#NsecToTimeval">NsecToTimeval</a></li><li><a href="#Timeval.Nano">Timeval.Nano</a></li><li><a href="#Timeval.Nanoseconds">Timeval.Nanoseconds</a></li><li><a href="#Timeval.Unix">Timeval.Unix</a></li><li><a href="#Timezoneinformation">Timezoneinformation</a></li><li><a href="#Token">Token</a></li><li><a href="#Token.Close">Token.Close</a></li><li><a href="#Token.GetTokenPrimaryGroup">Token.GetTokenPrimaryGroup</a></li><li><a href="#Token.GetTokenUser">Token.GetTokenUser</a></li><li><a href="#Token.GetUserProfileDirectory">Token.GetUserProfileDirectory</a></li><li><a href="#Tokenprimarygroup">Tokenprimarygroup</a></li><li><a href="#Tokenuser">Tokenuser</a></li><li><a href="#TransmitFileBuffers">TransmitFileBuffers</a></li><li><a href="#UserInfo10">UserInfo10</a></li><li><a href="#WSABuf">WSABuf</a></li><li><a href="#WSAData">WSAData</a></li><li><a href="#WSAProtocolChain">WSAProtocolChain</a></li><li><a href="#WSAProtocolInfo">WSAProtocolInfo</a></li><li><a href="#WaitStatus">WaitStatus</a></li><li><a href="#WaitStatus.Continued">WaitStatus.Continued</a></li><li><a href="#WaitStatus.CoreDump">WaitStatus.CoreDump</a></li><li><a href="#WaitStatus.ExitStatus">WaitStatus.ExitStatus</a></li><li><a href="#WaitStatus.Exited">WaitStatus.Exited</a></li><li><a href="#WaitStatus.Signal">WaitStatus.Signal</a></li><li><a href="#WaitStatus.Signaled">WaitStatus.Signaled</a></li><li><a href="#WaitStatus.StopSignal">WaitStatus.StopSignal</a></li><li><a href="#WaitStatus.Stopped">WaitStatus.Stopped</a></li><li><a href="#WaitStatus.TrapCause">WaitStatus.TrapCause</a></li><li><a href="#Win32FileAttributeData">Win32FileAttributeData</a></li><li><a href="#Win32finddata">Win32finddata</a></li></ul></details><pre>package syscall // import &quot;syscall&quot;
+
+Package syscall contains an interface to the low-level operating system
+primitives. The details vary depending on the underlying system, and by default,
+godoc will display the syscall documentation for the current system. If you
+want godoc to display syscall documentation for another system, set $GOOS and
+$GOARCH to the desired system. For example, if you want to view documentation
+for freebsd/arm on linux/amd64, set $GOOS to freebsd and $GOARCH to arm.
+The primary use of syscall is inside other packages that provide a more portable
+interface to the system, such as &quot;os&quot;, &quot;time&quot; and &quot;net&quot;. Use those packages
+rather than this one if you can. For details of the functions and data types
+in this package consult the manuals for the appropriate operating system.
+These calls return err == nil to indicate success; otherwise err is an operating
+system error describing the failure. On most systems, that error has type Errno.
+
+NOTE: Most of the functions, types, and constants defined in this package are
+also available in the golang.org/x/sys package. That package has more system
+call support than this one, and most new code should prefer that package where
+possible. See https://golang.org/s/go1.4-syscall for more information.
+
+CONSTANTS
+
+const (
+	STANDARD_RIGHTS_REQUIRED = 0xf0000
+	STANDARD_RIGHTS_READ     = 0x20000
+	STANDARD_RIGHTS_WRITE    = 0x20000
+	STANDARD_RIGHTS_EXECUTE  = 0x20000
+	STANDARD_RIGHTS_ALL      = 0x1F0000
+)
+const (
+	NameUnknown          = 0
+	NameFullyQualifiedDN = 1
+	NameSamCompatible    = 2
+	NameDisplay          = 3
+	NameUniqueId         = 6
+	NameCanonical        = 7
+	NameUserPrincipal    = 8
+	NameCanonicalEx      = 9
+	NameServicePrincipal = 10
+	NameDnsDomain        = 12
+)
+const (
+	// do not reorder
+	NetSetupUnknownStatus = iota
+	NetSetupUnjoined
+	NetSetupWorkgroupName
+	NetSetupDomainName
+)
+const (
+	// do not reorder
+	SidTypeUser = 1 + iota
+	SidTypeGroup
+	SidTypeDomain
+	SidTypeAlias
+	SidTypeWellKnownGroup
+	SidTypeDeletedAccount
+	SidTypeInvalid
+	SidTypeUnknown
+	SidTypeComputer
+	SidTypeLabel
+)
+const (
+	// do not reorder
+	TOKEN_ASSIGN_PRIMARY = 1 &lt;&lt; iota
+	TOKEN_DUPLICATE
+	TOKEN_IMPERSONATE
+	TOKEN_QUERY
+	TOKEN_QUERY_SOURCE
+	TOKEN_ADJUST_PRIVILEGES
+	TOKEN_ADJUST_GROUPS
+	TOKEN_ADJUST_DEFAULT
+	TOKEN_ADJUST_SESSIONID
+
+	TOKEN_ALL_ACCESS = STANDARD_RIGHTS_REQUIRED |
+		TOKEN_ASSIGN_PRIMARY |
+		TOKEN_DUPLICATE |
+		TOKEN_IMPERSONATE |
+		TOKEN_QUERY |
+		TOKEN_QUERY_SOURCE |
+		TOKEN_ADJUST_PRIVILEGES |
+		TOKEN_ADJUST_GROUPS |
+		TOKEN_ADJUST_DEFAULT |
+		TOKEN_ADJUST_SESSIONID
+	TOKEN_READ  = STANDARD_RIGHTS_READ | TOKEN_QUERY
+	TOKEN_WRITE = STANDARD_RIGHTS_WRITE |
+		TOKEN_ADJUST_PRIVILEGES |
+		TOKEN_ADJUST_GROUPS |
+		TOKEN_ADJUST_DEFAULT
+	TOKEN_EXECUTE = STANDARD_RIGHTS_EXECUTE
+)
+const (
+	// do not reorder
+	TokenUser = 1 + iota
+	TokenGroups
+	TokenPrivileges
+	TokenOwner
+	TokenPrimaryGroup
+	TokenDefaultDacl
+	TokenSource
+	TokenType
+	TokenImpersonationLevel
+	TokenStatistics
+	TokenRestrictedSids
+	TokenSessionId
+	TokenGroupsAndPrivileges
+	TokenSessionReference
+	TokenSandBoxInert
+	TokenAuditPolicy
+	TokenOrigin
+	TokenElevationType
+	TokenLinkedToken
+	TokenElevation
+	TokenHasRestrictions
+	TokenAccessInformation
+	TokenVirtualizationAllowed
+	TokenVirtualizationEnabled
+	TokenIntegrityLevel
+	TokenUIAccess
+	TokenMandatoryPolicy
+	TokenLogonSid
+	MaxTokenInfoClass
+)
+const (
+	// Invented values to support what package os expects.
+	O_RDONLY   = 0x00000
+	O_WRONLY   = 0x00001
+	O_RDWR     = 0x00002
+	O_CREAT    = 0x00040
+	O_EXCL     = 0x00080
+	O_NOCTTY   = 0x00100
+	O_TRUNC    = 0x00200
+	O_NONBLOCK = 0x00800
+	O_APPEND   = 0x00400
+	O_SYNC     = 0x01000
+	O_ASYNC    = 0x02000
+
+	O_CLOEXEC = 0x80000
+)
+const (
+	// More invented values for signals
+	SIGHUP  = Signal(0x1)
+	SIGINT  = Signal(0x2)
+	SIGQUIT = Signal(0x3)
+	SIGILL  = Signal(0x4)
+	SIGTRAP = Signal(0x5)
+	SIGABRT = Signal(0x6)
+	SIGBUS  = Signal(0x7)
+	SIGFPE  = Signal(0x8)
+	SIGKILL = Signal(0x9)
+	SIGSEGV = Signal(0xb)
+	SIGPIPE = Signal(0xd)
+	SIGALRM = Signal(0xe)
+	SIGTERM = Signal(0xf)
+)
+const (
+	GENERIC_READ    = 0x80000000
+	GENERIC_WRITE   = 0x40000000
+	GENERIC_EXECUTE = 0x20000000
+	GENERIC_ALL     = 0x10000000
+
+	FILE_LIST_DIRECTORY = 0x00000001
+	FILE_APPEND_DATA    = 0x00000004
+
+	FILE_WRITE_ATTRIBUTES = 0x00000100
+
+	FILE_SHARE_READ              = 0x00000001
+	FILE_SHARE_WRITE             = 0x00000002
+	FILE_SHARE_DELETE            = 0x00000004
+	FILE_ATTRIBUTE_READONLY      = 0x00000001
+	FILE_ATTRIBUTE_HIDDEN        = 0x00000002
+	FILE_ATTRIBUTE_SYSTEM        = 0x00000004
+	FILE_ATTRIBUTE_DIRECTORY     = 0x00000010
+	FILE_ATTRIBUTE_ARCHIVE       = 0x00000020
+	FILE_ATTRIBUTE_NORMAL        = 0x00000080
+	FILE_ATTRIBUTE_REPARSE_POINT = 0x00000400
+
+	INVALID_FILE_ATTRIBUTES = 0xffffffff
+
+	CREATE_NEW        = 1
+	CREATE_ALWAYS     = 2
+	OPEN_EXISTING     = 3
+	OPEN_ALWAYS       = 4
+	TRUNCATE_EXISTING = 5
+
+	FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
+
+	FILE_FLAG_BACKUP_SEMANTICS = 0x02000000
+
+	FILE_FLAG_OVERLAPPED = 0x40000000
+
+	HANDLE_FLAG_INHERIT    = 0x00000001
+	STARTF_USESTDHANDLES   = 0x00000100
+	STARTF_USESHOWWINDOW   = 0x00000001
+	DUPLICATE_CLOSE_SOURCE = 0x00000001
+	DUPLICATE_SAME_ACCESS  = 0x00000002
+
+	STD_INPUT_HANDLE  = -10
+	STD_OUTPUT_HANDLE = -11
+	STD_ERROR_HANDLE  = -12
+
+	FILE_BEGIN   = 0
+	FILE_CURRENT = 1
+	FILE_END     = 2
+
+	LANG_ENGLISH       = 0x09
+	SUBLANG_ENGLISH_US = 0x01
+
+	FORMAT_MESSAGE_ALLOCATE_BUFFER = 256
+	FORMAT_MESSAGE_IGNORE_INSERTS  = 512
+	FORMAT_MESSAGE_FROM_STRING     = 1024
+	FORMAT_MESSAGE_FROM_HMODULE    = 2048
+	FORMAT_MESSAGE_FROM_SYSTEM     = 4096
+	FORMAT_MESSAGE_ARGUMENT_ARRAY  = 8192
+	FORMAT_MESSAGE_MAX_WIDTH_MASK  = 255
+
+	MAX_PATH      = 260
+	MAX_LONG_PATH = 32768
+
+	MAX_COMPUTERNAME_LENGTH = 15
+
+	TIME_ZONE_ID_UNKNOWN  = 0
+	TIME_ZONE_ID_STANDARD = 1
+
+	TIME_ZONE_ID_DAYLIGHT = 2
+	IGNORE                = 0
+	INFINITE              = 0xffffffff
+
+	WAIT_TIMEOUT   = 258
+	WAIT_ABANDONED = 0x00000080
+	WAIT_OBJECT_0  = 0x00000000
+	WAIT_FAILED    = 0xFFFFFFFF
+
+	CREATE_NEW_PROCESS_GROUP   = 0x00000200
+	CREATE_UNICODE_ENVIRONMENT = 0x00000400
+
+	PROCESS_TERMINATE         = 1
+	PROCESS_QUERY_INFORMATION = 0x00000400
+	SYNCHRONIZE               = 0x00100000
+
+	PAGE_READONLY          = 0x02
+	PAGE_READWRITE         = 0x04
+	PAGE_WRITECOPY         = 0x08
+	PAGE_EXECUTE_READ      = 0x20
+	PAGE_EXECUTE_READWRITE = 0x40
+	PAGE_EXECUTE_WRITECOPY = 0x80
+
+	FILE_MAP_COPY    = 0x01
+	FILE_MAP_WRITE   = 0x02
+	FILE_MAP_READ    = 0x04
+	FILE_MAP_EXECUTE = 0x20
+
+	CTRL_C_EVENT        = 0
+	CTRL_BREAK_EVENT    = 1
+	CTRL_CLOSE_EVENT    = 2
+	CTRL_LOGOFF_EVENT   = 5
+	CTRL_SHUTDOWN_EVENT = 6
+)
+const (
+	// flags for CreateToolhelp32Snapshot
+	TH32CS_SNAPHEAPLIST = 0x01
+	TH32CS_SNAPPROCESS  = 0x02
+	TH32CS_SNAPTHREAD   = 0x04
+	TH32CS_SNAPMODULE   = 0x08
+	TH32CS_SNAPMODULE32 = 0x10
+	TH32CS_SNAPALL      = TH32CS_SNAPHEAPLIST | TH32CS_SNAPMODULE | TH32CS_SNAPPROCESS | TH32CS_SNAPTHREAD
+	TH32CS_INHERIT      = 0x80000000
+)
+const (
+	// do not reorder
+	FILE_NOTIFY_CHANGE_FILE_NAME = 1 &lt;&lt; iota
+	FILE_NOTIFY_CHANGE_DIR_NAME
+	FILE_NOTIFY_CHANGE_ATTRIBUTES
+	FILE_NOTIFY_CHANGE_SIZE
+	FILE_NOTIFY_CHANGE_LAST_WRITE
+	FILE_NOTIFY_CHANGE_LAST_ACCESS
+	FILE_NOTIFY_CHANGE_CREATION
+)
+const (
+	// do not reorder
+	FILE_ACTION_ADDED = iota + 1
+	FILE_ACTION_REMOVED
+	FILE_ACTION_MODIFIED
+	FILE_ACTION_RENAMED_OLD_NAME
+	FILE_ACTION_RENAMED_NEW_NAME
+)
+const (
+	// wincrypt.h
+	PROV_RSA_FULL                    = 1
+	PROV_RSA_SIG                     = 2
+	PROV_DSS                         = 3
+	PROV_FORTEZZA                    = 4
+	PROV_MS_EXCHANGE                 = 5
+	PROV_SSL                         = 6
+	PROV_RSA_SCHANNEL                = 12
+	PROV_DSS_DH                      = 13
+	PROV_EC_ECDSA_SIG                = 14
+	PROV_EC_ECNRA_SIG                = 15
+	PROV_EC_ECDSA_FULL               = 16
+	PROV_EC_ECNRA_FULL               = 17
+	PROV_DH_SCHANNEL                 = 18
+	PROV_SPYRUS_LYNKS                = 20
+	PROV_RNG                         = 21
+	PROV_INTEL_SEC                   = 22
+	PROV_REPLACE_OWF                 = 23
+	PROV_RSA_AES                     = 24
+	CRYPT_VERIFYCONTEXT              = 0xF0000000
+	CRYPT_NEWKEYSET                  = 0x00000008
+	CRYPT_DELETEKEYSET               = 0x00000010
+	CRYPT_MACHINE_KEYSET             = 0x00000020
+	CRYPT_SILENT                     = 0x00000040
+	CRYPT_DEFAULT_CONTAINER_OPTIONAL = 0x00000080
+
+	USAGE_MATCH_TYPE_AND = 0
+	USAGE_MATCH_TYPE_OR  = 1
+
+	X509_ASN_ENCODING   = 0x00000001
+	PKCS_7_ASN_ENCODING = 0x00010000
+
+	CERT_STORE_PROV_MEMORY = 2
+
+	CERT_STORE_ADD_ALWAYS = 4
+
+	CERT_STORE_DEFER_CLOSE_UNTIL_LAST_FREE_FLAG = 0x00000004
+
+	CERT_TRUST_NO_ERROR                          = 0x00000000
+	CERT_TRUST_IS_NOT_TIME_VALID                 = 0x00000001
+	CERT_TRUST_IS_REVOKED                        = 0x00000004
+	CERT_TRUST_IS_NOT_SIGNATURE_VALID            = 0x00000008
+	CERT_TRUST_IS_NOT_VALID_FOR_USAGE            = 0x00000010
+	CERT_TRUST_IS_UNTRUSTED_ROOT                 = 0x00000020
+	CERT_TRUST_REVOCATION_STATUS_UNKNOWN         = 0x00000040
+	CERT_TRUST_IS_CYCLIC                         = 0x00000080
+	CERT_TRUST_INVALID_EXTENSION                 = 0x00000100
+	CERT_TRUST_INVALID_POLICY_CONSTRAINTS        = 0x00000200
+	CERT_TRUST_INVALID_BASIC_CONSTRAINTS         = 0x00000400
+	CERT_TRUST_INVALID_NAME_CONSTRAINTS          = 0x00000800
+	CERT_TRUST_HAS_NOT_SUPPORTED_NAME_CONSTRAINT = 0x00001000
+	CERT_TRUST_HAS_NOT_DEFINED_NAME_CONSTRAINT   = 0x00002000
+	CERT_TRUST_HAS_NOT_PERMITTED_NAME_CONSTRAINT = 0x00004000
+	CERT_TRUST_HAS_EXCLUDED_NAME_CONSTRAINT      = 0x00008000
+	CERT_TRUST_IS_OFFLINE_REVOCATION             = 0x01000000
+	CERT_TRUST_NO_ISSUANCE_CHAIN_POLICY          = 0x02000000
+	CERT_TRUST_IS_EXPLICIT_DISTRUST              = 0x04000000
+	CERT_TRUST_HAS_NOT_SUPPORTED_CRITICAL_EXT    = 0x08000000
+
+	CERT_CHAIN_POLICY_BASE              = 1
+	CERT_CHAIN_POLICY_AUTHENTICODE      = 2
+	CERT_CHAIN_POLICY_AUTHENTICODE_TS   = 3
+	CERT_CHAIN_POLICY_SSL               = 4
+	CERT_CHAIN_POLICY_BASIC_CONSTRAINTS = 5
+	CERT_CHAIN_POLICY_NT_AUTH           = 6
+	CERT_CHAIN_POLICY_MICROSOFT_ROOT    = 7
+	CERT_CHAIN_POLICY_EV                = 8
+
+	CERT_E_EXPIRED       = 0x800B0101
+	CERT_E_ROLE          = 0x800B0103
+	CERT_E_PURPOSE       = 0x800B0106
+	CERT_E_UNTRUSTEDROOT = 0x800B0109
+	CERT_E_CN_NO_MATCH   = 0x800B010F
+
+	AUTHTYPE_CLIENT = 1
+	AUTHTYPE_SERVER = 2
+)
+const (
+	GetFileExInfoStandard = 0
+	GetFileExMaxInfoLevel = 1
+)
+const (
+	// winuser.h
+	SW_HIDE            = 0
+	SW_NORMAL          = 1
+	SW_SHOWNORMAL      = 1
+	SW_SHOWMINIMIZED   = 2
+	SW_SHOWMAXIMIZED   = 3
+	SW_MAXIMIZE        = 3
+	SW_SHOWNOACTIVATE  = 4
+	SW_SHOW            = 5
+	SW_MINIMIZE        = 6
+	SW_SHOWMINNOACTIVE = 7
+	SW_SHOWNA          = 8
+	SW_RESTORE         = 9
+	SW_SHOWDEFAULT     = 10
+	SW_FORCEMINIMIZE   = 11
+)
+    ShowWindow constants
+
+const (
+	AF_UNSPEC  = 0
+	AF_UNIX    = 1
+	AF_INET    = 2
+	AF_INET6   = 23
+	AF_NETBIOS = 17
+
+	SOCK_STREAM    = 1
+	SOCK_DGRAM     = 2
+	SOCK_RAW       = 3
+	SOCK_SEQPACKET = 5
+
+	IPPROTO_IP   = 0
+	IPPROTO_IPV6 = 0x29
+	IPPROTO_TCP  = 6
+	IPPROTO_UDP  = 17
+
+	SOL_SOCKET                = 0xffff
+	SO_REUSEADDR              = 4
+	SO_KEEPALIVE              = 8
+	SO_DONTROUTE              = 16
+	SO_BROADCAST              = 32
+	SO_LINGER                 = 128
+	SO_RCVBUF                 = 0x1002
+	SO_SNDBUF                 = 0x1001
+	SO_UPDATE_ACCEPT_CONTEXT  = 0x700b
+	SO_UPDATE_CONNECT_CONTEXT = 0x7010
+
+	IOC_OUT                            = 0x40000000
+	IOC_IN                             = 0x80000000
+	IOC_VENDOR                         = 0x18000000
+	IOC_INOUT                          = IOC_IN | IOC_OUT
+	IOC_WS2                            = 0x08000000
+	SIO_GET_EXTENSION_FUNCTION_POINTER = IOC_INOUT | IOC_WS2 | 6
+	SIO_KEEPALIVE_VALS                 = IOC_IN | IOC_VENDOR | 4
+	SIO_UDP_CONNRESET                  = IOC_IN | IOC_VENDOR | 12
+
+	IP_TOS             = 0x3
+	IP_TTL             = 0x4
+	IP_MULTICAST_IF    = 0x9
+	IP_MULTICAST_TTL   = 0xa
+	IP_MULTICAST_LOOP  = 0xb
+	IP_ADD_MEMBERSHIP  = 0xc
+	IP_DROP_MEMBERSHIP = 0xd
+
+	IPV6_V6ONLY         = 0x1b
+	IPV6_UNICAST_HOPS   = 0x4
+	IPV6_MULTICAST_IF   = 0x9
+	IPV6_MULTICAST_HOPS = 0xa
+	IPV6_MULTICAST_LOOP = 0xb
+	IPV6_JOIN_GROUP     = 0xc
+	IPV6_LEAVE_GROUP    = 0xd
+
+	SOMAXCONN = 0x7fffffff
+
+	TCP_NODELAY = 1
+
+	SHUT_RD   = 0
+	SHUT_WR   = 1
+	SHUT_RDWR = 2
+
+	WSADESCRIPTION_LEN = 256
+	WSASYS_STATUS_LEN  = 128
+)
+const (
+	S_IFMT   = 0x1f000
+	S_IFIFO  = 0x1000
+	S_IFCHR  = 0x2000
+	S_IFDIR  = 0x4000
+	S_IFBLK  = 0x6000
+	S_IFREG  = 0x8000
+	S_IFLNK  = 0xa000
+	S_IFSOCK = 0xc000
+	S_ISUID  = 0x800
+	S_ISGID  = 0x400
+	S_ISVTX  = 0x200
+	S_IRUSR  = 0x100
+	S_IWRITE = 0x80
+	S_IWUSR  = 0x80
+	S_IXUSR  = 0x40
+)
+    Invented values to support what package os expects.
+
+const (
+	FILE_TYPE_CHAR    = 0x0002
+	FILE_TYPE_DISK    = 0x0001
+	FILE_TYPE_PIPE    = 0x0003
+	FILE_TYPE_REMOTE  = 0x8000
+	FILE_TYPE_UNKNOWN = 0x0000
+)
+const (
+	DNS_TYPE_A       = 0x0001
+	DNS_TYPE_NS      = 0x0002
+	DNS_TYPE_MD      = 0x0003
+	DNS_TYPE_MF      = 0x0004
+	DNS_TYPE_CNAME   = 0x0005
+	DNS_TYPE_SOA     = 0x0006
+	DNS_TYPE_MB      = 0x0007
+	DNS_TYPE_MG      = 0x0008
+	DNS_TYPE_MR      = 0x0009
+	DNS_TYPE_NULL    = 0x000a
+	DNS_TYPE_WKS     = 0x000b
+	DNS_TYPE_PTR     = 0x000c
+	DNS_TYPE_HINFO   = 0x000d
+	DNS_TYPE_MINFO   = 0x000e
+	DNS_TYPE_MX      = 0x000f
+	DNS_TYPE_TEXT    = 0x0010
+	DNS_TYPE_RP      = 0x0011
+	DNS_TYPE_AFSDB   = 0x0012
+	DNS_TYPE_X25     = 0x0013
+	DNS_TYPE_ISDN    = 0x0014
+	DNS_TYPE_RT      = 0x0015
+	DNS_TYPE_NSAP    = 0x0016
+	DNS_TYPE_NSAPPTR = 0x0017
+	DNS_TYPE_SIG     = 0x0018
+	DNS_TYPE_KEY     = 0x0019
+	DNS_TYPE_PX      = 0x001a
+	DNS_TYPE_GPOS    = 0x001b
+	DNS_TYPE_AAAA    = 0x001c
+	DNS_TYPE_LOC     = 0x001d
+	DNS_TYPE_NXT     = 0x001e
+	DNS_TYPE_EID     = 0x001f
+	DNS_TYPE_NIMLOC  = 0x0020
+	DNS_TYPE_SRV     = 0x0021
+	DNS_TYPE_ATMA    = 0x0022
+	DNS_TYPE_NAPTR   = 0x0023
+	DNS_TYPE_KX      = 0x0024
+	DNS_TYPE_CERT    = 0x0025
+	DNS_TYPE_A6      = 0x0026
+	DNS_TYPE_DNAME   = 0x0027
+	DNS_TYPE_SINK    = 0x0028
+	DNS_TYPE_OPT     = 0x0029
+	DNS_TYPE_DS      = 0x002B
+	DNS_TYPE_RRSIG   = 0x002E
+	DNS_TYPE_NSEC    = 0x002F
+	DNS_TYPE_DNSKEY  = 0x0030
+	DNS_TYPE_DHCID   = 0x0031
+	DNS_TYPE_UINFO   = 0x0064
+	DNS_TYPE_UID     = 0x0065
+	DNS_TYPE_GID     = 0x0066
+	DNS_TYPE_UNSPEC  = 0x0067
+	DNS_TYPE_ADDRS   = 0x00f8
+	DNS_TYPE_TKEY    = 0x00f9
+	DNS_TYPE_TSIG    = 0x00fa
+	DNS_TYPE_IXFR    = 0x00fb
+	DNS_TYPE_AXFR    = 0x00fc
+	DNS_TYPE_MAILB   = 0x00fd
+	DNS_TYPE_MAILA   = 0x00fe
+	DNS_TYPE_ALL     = 0x00ff
+	DNS_TYPE_ANY     = 0x00ff
+	DNS_TYPE_WINS    = 0xff01
+	DNS_TYPE_WINSR   = 0xff02
+	DNS_TYPE_NBSTAT  = 0xff01
+)
+const (
+	// flags inside DNSRecord.Dw
+	DnsSectionQuestion   = 0x0000
+	DnsSectionAnswer     = 0x0001
+	DnsSectionAuthority  = 0x0002
+	DnsSectionAdditional = 0x0003
+)
+const (
+	TF_DISCONNECT         = 1
+	TF_REUSE_SOCKET       = 2
+	TF_WRITE_BEHIND       = 4
+	TF_USE_DEFAULT_WORKER = 0
+	TF_USE_SYSTEM_THREAD  = 16
+	TF_USE_KERNEL_APC     = 32
+)
+const (
+	IFF_UP           = 1
+	IFF_BROADCAST    = 2
+	IFF_LOOPBACK     = 4
+	IFF_POINTTOPOINT = 8
+	IFF_MULTICAST    = 16
+)
+const (
+	// do not reorder
+	HKEY_CLASSES_ROOT = 0x80000000 + iota
+	HKEY_CURRENT_USER
+	HKEY_LOCAL_MACHINE
+	HKEY_USERS
+	HKEY_PERFORMANCE_DATA
+	HKEY_CURRENT_CONFIG
+	HKEY_DYN_DATA
+
+	KEY_QUERY_VALUE        = 1
+	KEY_SET_VALUE          = 2
+	KEY_CREATE_SUB_KEY     = 4
+	KEY_ENUMERATE_SUB_KEYS = 8
+	KEY_NOTIFY             = 16
+	KEY_CREATE_LINK        = 32
+	KEY_WRITE              = 0x20006
+	KEY_EXECUTE            = 0x20019
+	KEY_READ               = 0x20019
+	KEY_WOW64_64KEY        = 0x0100
+	KEY_WOW64_32KEY        = 0x0200
+	KEY_ALL_ACCESS         = 0xf003f
+)
+const (
+	// do not reorder
+	REG_NONE = iota
+	REG_SZ
+	REG_EXPAND_SZ
+	REG_BINARY
+	REG_DWORD_LITTLE_ENDIAN
+	REG_DWORD_BIG_ENDIAN
+	REG_LINK
+	REG_MULTI_SZ
+	REG_RESOURCE_LIST
+	REG_FULL_RESOURCE_DESCRIPTOR
+	REG_RESOURCE_REQUIREMENTS_LIST
+	REG_QWORD_LITTLE_ENDIAN
+	REG_DWORD = REG_DWORD_LITTLE_ENDIAN
+	REG_QWORD = REG_QWORD_LITTLE_ENDIAN
+)
+const (
+	AI_PASSIVE     = 1
+	AI_CANONNAME   = 2
+	AI_NUMERICHOST = 4
+)
+const (
+	FILE_SKIP_COMPLETION_PORT_ON_SUCCESS = 1
+	FILE_SKIP_SET_EVENT_ON_HANDLE        = 2
+)
+const (
+	WSAPROTOCOL_LEN    = 255
+	MAX_PROTOCOL_CHAIN = 7
+	BASE_PROTOCOL      = 1
+	LAYERED_PROTOCOL   = 0
+
+	XP1_CONNECTIONLESS           = 0x00000001
+	XP1_GUARANTEED_DELIVERY      = 0x00000002
+	XP1_GUARANTEED_ORDER         = 0x00000004
+	XP1_MESSAGE_ORIENTED         = 0x00000008
+	XP1_PSEUDO_STREAM            = 0x00000010
+	XP1_GRACEFUL_CLOSE           = 0x00000020
+	XP1_EXPEDITED_DATA           = 0x00000040
+	XP1_CONNECT_DATA             = 0x00000080
+	XP1_DISCONNECT_DATA          = 0x00000100
+	XP1_SUPPORT_BROADCAST        = 0x00000200
+	XP1_SUPPORT_MULTIPOINT       = 0x00000400
+	XP1_MULTIPOINT_CONTROL_PLANE = 0x00000800
+	XP1_MULTIPOINT_DATA_PLANE    = 0x00001000
+	XP1_QOS_SUPPORTED            = 0x00002000
+	XP1_UNI_SEND                 = 0x00008000
+	XP1_UNI_RECV                 = 0x00010000
+	XP1_IFS_HANDLES              = 0x00020000
+	XP1_PARTIAL_MESSAGE          = 0x00040000
+	XP1_SAN_SUPPORT_SDP          = 0x00080000
+
+	PFL_MULTIPLE_PROTO_ENTRIES  = 0x00000001
+	PFL_RECOMMENDED_PROTO_ENTRY = 0x00000002
+	PFL_HIDDEN                  = 0x00000004
+	PFL_MATCHES_PROTOCOL_ZERO   = 0x00000008
+	PFL_NETWORKDIRECT_PROVIDER  = 0x00000010
+)
+const (
+	FSCTL_GET_REPARSE_POINT          = 0x900A8
+	MAXIMUM_REPARSE_DATA_BUFFER_SIZE = 16 * 1024
+
+	IO_REPARSE_TAG_SYMLINK       = 0xA000000C
+	SYMBOLIC_LINK_FLAG_DIRECTORY = 0x1
+)
+<span id="APPLICATION_ERROR">const APPLICATION_ERROR = 1 &lt;&lt; 29</span>
+    Windows reserves errors &gt;= 1&lt;&lt;29 for application use.
+
+const (
+	DNS_INFO_NO_RECORDS = 0x251D
+)
+<span id="ImplementsGetwd">const ImplementsGetwd = true</span>
+<span id="InvalidHandle">const InvalidHandle = ^Handle(0)</span>
+<span id="MAXLEN_IFDESCR">const MAXLEN_IFDESCR = 256</span>
+<span id="MAXLEN_PHYSADDR">const MAXLEN_PHYSADDR = 8</span>
+<span id="MAX_ADAPTER_ADDRESS_LENGTH">const MAX_ADAPTER_ADDRESS_LENGTH = 8</span>
+<span id="MAX_ADAPTER_DESCRIPTION_LENGTH">const MAX_ADAPTER_DESCRIPTION_LENGTH = 128</span>
+<span id="MAX_ADAPTER_NAME_LENGTH">const MAX_ADAPTER_NAME_LENGTH = 256</span>
+<span id="MAX_INTERFACE_NAME_LEN">const MAX_INTERFACE_NAME_LEN = 256</span>
+<span id="SIO_GET_INTERFACE_LIST">const SIO_GET_INTERFACE_LIST = 0x4004747F</span>
+<span id="UNIX_PATH_MAX">const UNIX_PATH_MAX = 108 // defined in afunix.h</span>
+
+VARIABLES
+
+var (
+	Stdin  = getStdHandle(STD_INPUT_HANDLE)
+	Stdout = getStdHandle(STD_OUTPUT_HANDLE)
+	Stderr = getStdHandle(STD_ERROR_HANDLE)
+)
+var (
+	OID_PKIX_KP_SERVER_AUTH = []byte(&quot;1.3.6.1.5.5.7.3.1\x00&quot;)
+	OID_SERVER_GATED_CRYPTO = []byte(&quot;1.3.6.1.4.1.311.10.3.3\x00&quot;)
+	OID_SGC_NETSCAPE        = []byte(&quot;2.16.840.1.113730.4.1\x00&quot;)
+)
+<span id="ForkLock">var ForkLock sync.RWMutex</span>
+    ForkLock is not used on Windows.
+
+<span id="SocketDisableIPv6">var SocketDisableIPv6 bool</span>
+    For testing: clients can set this flag to force creation of IPv6 sockets to
+    return EAFNOSUPPORT.
+
+<span id="WSAID_CONNECTEX">var WSAID_CONNECTEX = GUID{</span>
+	0x25a207b9,
+	0xddf3,
+	0x4660,
+	[8]byte{0x8e, 0xe9, 0x76, 0xe5, 0x8c, 0x74, 0x06, 0x3e},
+}
+
+FUNCTIONS
+
+<span id="Accept">func Accept(fd Handle) (nfd Handle, sa Sockaddr, err error)</span>
+<span id="AcceptEx">func AcceptEx(ls Handle, as Handle, buf *byte, rxdatalen uint32, laddrlen uint32, raddrlen uint32, recvd *uint32, overlapped *Overlapped) (err error)</span>
+<span id="Bind">func Bind(fd Handle, sa Sockaddr) (err error)</span>
+<span id="BytePtrFromString">func BytePtrFromString(s string) (*byte, error)</span>
+    BytePtrFromString returns a pointer to a NUL-terminated array of bytes
+    containing the text of s. If s contains a NUL byte at any location,
+    it returns (nil, EINVAL).
+
+<span id="ByteSliceFromString">func ByteSliceFromString(s string) ([]byte, error)</span>
+    ByteSliceFromString returns a NUL-terminated slice of bytes containing
+    the text of s. If s contains a NUL byte at any location, it returns (nil,
+    EINVAL).
+
+<span id="CancelIo">func CancelIo(s Handle) (err error)</span>
+<span id="CancelIoEx">func CancelIoEx(s Handle, o *Overlapped) (err error)</span>
+<span id="CertAddCertificateContextToStore">func CertAddCertificateContextToStore(store Handle, certContext *CertContext, addDisposition uint32, storeContext **CertContext) (err error)</span>
+<span id="CertCloseStore">func CertCloseStore(store Handle, flags uint32) (err error)</span>
+<span id="CertCreateCertificateContext">func CertCreateCertificateContext(certEncodingType uint32, certEncoded *byte, encodedLen uint32) (context *CertContext, err error)</span>
+<span id="CertEnumCertificatesInStore">func CertEnumCertificatesInStore(store Handle, prevContext *CertContext) (context *CertContext, err error)</span>
+<span id="CertFreeCertificateChain">func CertFreeCertificateChain(ctx *CertChainContext)</span>
+<span id="CertFreeCertificateContext">func CertFreeCertificateContext(ctx *CertContext) (err error)</span>
+<span id="CertGetCertificateChain">func CertGetCertificateChain(engine Handle, leaf *CertContext, time *Filetime, additionalStore Handle, para *CertChainPara, flags uint32, reserved uintptr, chainCtx **CertChainContext) (err error)</span>
+<span id="CertOpenStore">func CertOpenStore(storeProvider uintptr, msgAndCertEncodingType uint32, cryptProv uintptr, flags uint32, para uintptr) (handle Handle, err error)</span>
+<span id="CertOpenSystemStore">func CertOpenSystemStore(hprov Handle, name *uint16) (store Handle, err error)</span>
+<span id="CertVerifyCertificateChainPolicy">func CertVerifyCertificateChainPolicy(policyOID uintptr, chain *CertChainContext, para *CertChainPolicyPara, status *CertChainPolicyStatus) (err error)</span>
+<span id="Chdir">func Chdir(path string) (err error)</span>
+<span id="Chmod">func Chmod(path string, mode uint32) (err error)</span>
+<span id="Chown">func Chown(path string, uid int, gid int) (err error)</span>
+<span id="Clearenv">func Clearenv()</span>
+<span id="Close">func Close(fd Handle) (err error)</span>
+<span id="CloseHandle">func CloseHandle(handle Handle) (err error)</span>
+<span id="CloseOnExec">func CloseOnExec(fd Handle)</span>
+<span id="Closesocket">func Closesocket(s Handle) (err error)</span>
+<span id="CommandLineToArgv">func CommandLineToArgv(cmd *uint16, argc *int32) (argv *[8192]*[8192]uint16, err error)</span>
+<span id="ComputerName">func ComputerName() (name string, err error)</span>
+<span id="Connect">func Connect(fd Handle, sa Sockaddr) (err error)</span>
+<span id="ConnectEx">func ConnectEx(fd Handle, sa Sockaddr, sendBuf *byte, sendDataLen uint32, bytesSent *uint32, overlapped *Overlapped) error</span>
+<span id="ConvertSidToStringSid">func ConvertSidToStringSid(sid *SID, stringSid **uint16) (err error)</span>
+<span id="ConvertStringSidToSid">func ConvertStringSidToSid(stringSid *uint16, sid **SID) (err error)</span>
+<span id="CopySid">func CopySid(destSidLen uint32, destSid *SID, srcSid *SID) (err error)</span>
+<span id="CreateDirectory">func CreateDirectory(path *uint16, sa *SecurityAttributes) (err error)</span>
+<span id="CreateFile">func CreateFile(name *uint16, access uint32, mode uint32, sa *SecurityAttributes, createmode uint32, attrs uint32, templatefile int32) (handle Handle, err error)</span>
+<span id="CreateFileMapping">func CreateFileMapping(fhandle Handle, sa *SecurityAttributes, prot uint32, maxSizeHigh uint32, maxSizeLow uint32, name *uint16) (handle Handle, err error)</span>
+<span id="CreateHardLink">func CreateHardLink(filename *uint16, existingfilename *uint16, reserved uintptr) (err error)</span>
+<span id="CreateIoCompletionPort">func CreateIoCompletionPort(filehandle Handle, cphandle Handle, key uint32, threadcnt uint32) (Handle, error)</span>
+    Deprecated: CreateIoCompletionPort has the wrong function signature.
+    Use x/sys/windows.CreateIoCompletionPort.
+
+<span id="CreatePipe">func CreatePipe(readhandle *Handle, writehandle *Handle, sa *SecurityAttributes, size uint32) (err error)</span>
+<span id="CreateProcess">func CreateProcess(appName *uint16, commandLine *uint16, procSecurity *SecurityAttributes, threadSecurity *SecurityAttributes, inheritHandles bool, creationFlags uint32, env *uint16, currentDir *uint16, startupInfo *StartupInfo, outProcInfo *ProcessInformation) (err error)</span>
+<span id="CreateProcessAsUser">func CreateProcessAsUser(token Token, appName *uint16, commandLine *uint16, procSecurity *SecurityAttributes, threadSecurity *SecurityAttributes, inheritHandles bool, creationFlags uint32, env *uint16, currentDir *uint16, startupInfo *StartupInfo, outProcInfo *ProcessInformation) (err error)</span>
+<span id="CreateSymbolicLink">func CreateSymbolicLink(symlinkfilename *uint16, targetfilename *uint16, flags uint32) (err error)</span>
+<span id="CreateToolhelp32Snapshot">func CreateToolhelp32Snapshot(flags uint32, processId uint32) (handle Handle, err error)</span>
+<span id="CryptAcquireContext">func CryptAcquireContext(provhandle *Handle, container *uint16, provider *uint16, provtype uint32, flags uint32) (err error)</span>
+<span id="CryptGenRandom">func CryptGenRandom(provhandle Handle, buflen uint32, buf *byte) (err error)</span>
+<span id="CryptReleaseContext">func CryptReleaseContext(provhandle Handle, flags uint32) (err error)</span>
+<span id="DeleteFile">func DeleteFile(path *uint16) (err error)</span>
+<span id="DeviceIoControl">func DeviceIoControl(handle Handle, ioControlCode uint32, inBuffer *byte, inBufferSize uint32, outBuffer *byte, outBufferSize uint32, bytesReturned *uint32, overlapped *Overlapped) (err error)</span>
+<span id="DnsNameCompare">func DnsNameCompare(name1 *uint16, name2 *uint16) (same bool)</span>
+<span id="DnsQuery">func DnsQuery(name string, qtype uint16, options uint32, extra *byte, qrs **DNSRecord, pr *byte) (status error)</span>
+<span id="DnsRecordListFree">func DnsRecordListFree(rl *DNSRecord, freetype uint32)</span>
+<span id="DuplicateHandle">func DuplicateHandle(hSourceProcessHandle Handle, hSourceHandle Handle, hTargetProcessHandle Handle, lpTargetHandle *Handle, dwDesiredAccess uint32, bInheritHandle bool, dwOptions uint32) (err error)</span>
+<span id="Environ">func Environ() []string</span>
+<span id="EscapeArg">func EscapeArg(s string) string</span>
+    EscapeArg rewrites command line argument s as prescribed in
+    https://msdn.microsoft.com/en-us/library/ms880421. This function returns &quot;&quot;
+    (2 double quotes) if s is empty. Alternatively, these transformations are
+    done:
+      - every back slash (\) is doubled, but only if immediately followed by
+        double quote (&quot;);
+      - every double quote (&quot;) is escaped by back slash (\);
+      - finally, s is wrapped with double quotes (arg -&gt; &quot;arg&quot;), but only if
+        there is space or tab inside s.
+
+<span id="Exec">func Exec(argv0 string, argv []string, envv []string) (err error)</span>
+<span id="Exit">func Exit(code int)</span>
+<span id="ExitProcess">func ExitProcess(exitcode uint32)</span>
+<span id="Fchdir">func Fchdir(fd Handle) (err error)</span>
+<span id="Fchmod">func Fchmod(fd Handle, mode uint32) (err error)</span>
+<span id="Fchown">func Fchown(fd Handle, uid int, gid int) (err error)</span>
+<span id="FindClose">func FindClose(handle Handle) (err error)</span>
+<span id="FindFirstFile">func FindFirstFile(name *uint16, data *Win32finddata) (handle Handle, err error)</span>
+<span id="FindNextFile">func FindNextFile(handle Handle, data *Win32finddata) (err error)</span>
+<span id="FlushFileBuffers">func FlushFileBuffers(handle Handle) (err error)</span>
+<span id="FlushViewOfFile">func FlushViewOfFile(addr uintptr, length uintptr) (err error)</span>
+<span id="FormatMessage">func FormatMessage(flags uint32, msgsrc uint32, msgid uint32, langid uint32, buf []uint16, args *byte) (n uint32, err error)</span>
+    FormatMessage is deprecated (msgsrc should be uintptr, not uint32, but can
+    not be changed due to the Go 1 compatibility guarantee).
+
+    Deprecated: Use FormatMessage from golang.org/x/sys/windows instead.
+
+<span id="FreeAddrInfoW">func FreeAddrInfoW(addrinfo *AddrinfoW)</span>
+<span id="FreeEnvironmentStrings">func FreeEnvironmentStrings(envs *uint16) (err error)</span>
+<span id="FreeLibrary">func FreeLibrary(handle Handle) (err error)</span>
+<span id="Fsync">func Fsync(fd Handle) (err error)</span>
+<span id="Ftruncate">func Ftruncate(fd Handle, length int64) (err error)</span>
+<span id="FullPath">func FullPath(name string) (path string, err error)</span>
+    FullPath retrieves the full path of the specified file.
+
+<span id="GetAcceptExSockaddrs">func GetAcceptExSockaddrs(buf *byte, rxdatalen uint32, laddrlen uint32, raddrlen uint32, lrsa **RawSockaddrAny, lrsalen *int32, rrsa **RawSockaddrAny, rrsalen *int32)</span>
+<span id="GetAdaptersInfo">func GetAdaptersInfo(ai *IpAdapterInfo, ol *uint32) (errcode error)</span>
+<span id="GetAddrInfoW">func GetAddrInfoW(nodename *uint16, servicename *uint16, hints *AddrinfoW, result **AddrinfoW) (sockerr error)</span>
+<span id="GetCommandLine">func GetCommandLine() (cmd *uint16)</span>
+<span id="GetComputerName">func GetComputerName(buf *uint16, n *uint32) (err error)</span>
+<span id="GetConsoleMode">func GetConsoleMode(console Handle, mode *uint32) (err error)</span>
+<span id="GetCurrentDirectory">func GetCurrentDirectory(buflen uint32, buf *uint16) (n uint32, err error)</span>
+<span id="GetCurrentProcess">func GetCurrentProcess() (pseudoHandle Handle, err error)</span>
+<span id="GetEnvironmentStrings">func GetEnvironmentStrings() (envs *uint16, err error)</span>
+<span id="GetEnvironmentVariable">func GetEnvironmentVariable(name *uint16, buffer *uint16, size uint32) (n uint32, err error)</span>
+<span id="GetExitCodeProcess">func GetExitCodeProcess(handle Handle, exitcode *uint32) (err error)</span>
+<span id="GetFileAttributes">func GetFileAttributes(name *uint16) (attrs uint32, err error)</span>
+<span id="GetFileAttributesEx">func GetFileAttributesEx(name *uint16, level uint32, info *byte) (err error)</span>
+<span id="GetFileInformationByHandle">func GetFileInformationByHandle(handle Handle, data *ByHandleFileInformation) (err error)</span>
+<span id="GetFileType">func GetFileType(filehandle Handle) (n uint32, err error)</span>
+<span id="GetFullPathName">func GetFullPathName(path *uint16, buflen uint32, buf *uint16, fname **uint16) (n uint32, err error)</span>
+<span id="GetHostByName">func GetHostByName(name string) (h *Hostent, err error)</span>
+<span id="GetIfEntry">func GetIfEntry(pIfRow *MibIfRow) (errcode error)</span>
+<span id="GetLastError">func GetLastError() (lasterr error)</span>
+<span id="GetLengthSid">func GetLengthSid(sid *SID) (len uint32)</span>
+<span id="GetLongPathName">func GetLongPathName(path *uint16, buf *uint16, buflen uint32) (n uint32, err error)</span>
+<span id="GetProcAddress">func GetProcAddress(module Handle, procname string) (proc uintptr, err error)</span>
+<span id="GetProcessTimes">func GetProcessTimes(handle Handle, creationTime *Filetime, exitTime *Filetime, kernelTime *Filetime, userTime *Filetime) (err error)</span>
+<span id="GetProtoByName">func GetProtoByName(name string) (p *Protoent, err error)</span>
+<span id="GetQueuedCompletionStatus">func GetQueuedCompletionStatus(cphandle Handle, qty *uint32, key *uint32, overlapped **Overlapped, timeout uint32) error</span>
+    Deprecated: GetQueuedCompletionStatus has the wrong function signature.
+    Use x/sys/windows.GetQueuedCompletionStatus.
+
+<span id="GetServByName">func GetServByName(name string, proto string) (s *Servent, err error)</span>
+<span id="GetShortPathName">func GetShortPathName(longpath *uint16, shortpath *uint16, buflen uint32) (n uint32, err error)</span>
+<span id="GetStartupInfo">func GetStartupInfo(startupInfo *StartupInfo) error</span>
+<span id="GetStdHandle">func GetStdHandle(stdhandle int) (handle Handle, err error)</span>
+<span id="GetSystemTimeAsFileTime">func GetSystemTimeAsFileTime(time *Filetime)</span>
+<span id="GetTempPath">func GetTempPath(buflen uint32, buf *uint16) (n uint32, err error)</span>
+<span id="GetTimeZoneInformation">func GetTimeZoneInformation(tzi *Timezoneinformation) (rc uint32, err error)</span>
+<span id="GetTokenInformation">func GetTokenInformation(t Token, infoClass uint32, info *byte, infoLen uint32, returnedLen *uint32) (err error)</span>
+<span id="GetUserNameEx">func GetUserNameEx(nameFormat uint32, nameBuffre *uint16, nSize *uint32) (err error)</span>
+<span id="GetUserProfileDirectory">func GetUserProfileDirectory(t Token, dir *uint16, dirLen *uint32) (err error)</span>
+<span id="GetVersion">func GetVersion() (ver uint32, err error)</span>
+<span id="Getegid">func Getegid() (egid int)</span>
+<span id="Getenv">func Getenv(key string) (value string, found bool)</span>
+<span id="Geteuid">func Geteuid() (euid int)</span>
+<span id="Getgid">func Getgid() (gid int)</span>
+<span id="Getgroups">func Getgroups() (gids []int, err error)</span>
+<span id="Getpagesize">func Getpagesize() int</span>
+<span id="Getpeername">func Getpeername(fd Handle) (sa Sockaddr, err error)</span>
+<span id="Getpid">func Getpid() (pid int)</span>
+<span id="Getppid">func Getppid() (ppid int)</span>
+<span id="Getsockname">func Getsockname(fd Handle) (sa Sockaddr, err error)</span>
+<span id="Getsockopt">func Getsockopt(s Handle, level int32, optname int32, optval *byte, optlen *int32) (err error)</span>
+<span id="GetsockoptInt">func GetsockoptInt(fd Handle, level, opt int) (int, error)</span>
+<span id="Gettimeofday">func Gettimeofday(tv *Timeval) (err error)</span>
+<span id="Getuid">func Getuid() (uid int)</span>
+<span id="Getwd">func Getwd() (wd string, err error)</span>
+<span id="Lchown">func Lchown(path string, uid int, gid int) (err error)</span>
+<span id="Link">func Link(oldpath, newpath string) (err error)</span>
+    TODO(brainman): fix all needed for os
+
+<span id="Listen">func Listen(s Handle, n int) (err error)</span>
+<span id="LoadCancelIoEx">func LoadCancelIoEx() error</span>
+<span id="LoadConnectEx">func LoadConnectEx() error</span>
+<span id="LoadCreateSymbolicLink">func LoadCreateSymbolicLink() error</span>
+<span id="LoadDLL">func LoadDLL(name string) (*DLL, error)</span>
+    LoadDLL loads the named DLL file into memory.
+
+    If name is not an absolute path and is not a known system DLL used by Go,
+    Windows will search for the named DLL in many locations, causing potential
+    DLL preloading attacks.
+
+    Use LazyDLL in golang.org/x/sys/windows for a secure way to load system
+    DLLs.
+
+<span id="LoadGetAddrInfo">func LoadGetAddrInfo() error</span>
+<span id="LoadLibrary">func LoadLibrary(libname string) (handle Handle, err error)</span>
+<span id="LoadSetFileCompletionNotificationModes">func LoadSetFileCompletionNotificationModes() error</span>
+<span id="LocalFree">func LocalFree(hmem Handle) (handle Handle, err error)</span>
+<span id="LookupAccountName">func LookupAccountName(systemName *uint16, accountName *uint16, sid *SID, sidLen *uint32, refdDomainName *uint16, refdDomainNameLen *uint32, use *uint32) (err error)</span>
+<span id="LookupAccountSid">func LookupAccountSid(systemName *uint16, sid *SID, name *uint16, nameLen *uint32, refdDomainName *uint16, refdDomainNameLen *uint32, use *uint32) (err error)</span>
+<span id="LookupSID">func LookupSID(system, account string) (sid *SID, domain string, accType uint32, err error)</span>
+    LookupSID retrieves a security identifier sid for the account and the name
+    of the domain on which the account was found. System specify target computer
+    to search.
+
+<span id="MapViewOfFile">func MapViewOfFile(handle Handle, access uint32, offsetHigh uint32, offsetLow uint32, length uintptr) (addr uintptr, err error)</span>
+<span id="Mkdir">func Mkdir(path string, mode uint32) (err error)</span>
+<span id="MoveFile">func MoveFile(from *uint16, to *uint16) (err error)</span>
+<span id="NetApiBufferFree">func NetApiBufferFree(buf *byte) (neterr error)</span>
+<span id="NetGetJoinInformation">func NetGetJoinInformation(server *uint16, name **uint16, bufType *uint32) (neterr error)</span>
+<span id="NetUserGetInfo">func NetUserGetInfo(serverName *uint16, userName *uint16, level uint32, buf **byte) (neterr error)</span>
+<span id="NewCallback">func NewCallback(fn any) uintptr</span>
+    NewCallback converts a Go function to a function pointer conforming to the
+    stdcall calling convention. This is useful when interoperating with Windows
+    code requiring callbacks. The argument is expected to be a function with
+    one uintptr-sized result. The function must not have arguments with size
+    larger than the size of uintptr. Only a limited number of callbacks may be
+    created in a single Go process, and any memory allocated for these callbacks
+    is never released. Between NewCallback and NewCallbackCDecl, at least 1024
+    callbacks can always be created.
+
+<span id="NewCallbackCDecl">func NewCallbackCDecl(fn any) uintptr</span>
+    NewCallbackCDecl converts a Go function to a function pointer conforming
+    to the cdecl calling convention. This is useful when interoperating with
+    Windows code requiring callbacks. The argument is expected to be a function
+    with one uintptr-sized result. The function must not have arguments with
+    size larger than the size of uintptr. Only a limited number of callbacks
+    may be created in a single Go process, and any memory allocated for these
+    callbacks is never released. Between NewCallback and NewCallbackCDecl,
+    at least 1024 callbacks can always be created.
+
+<span id="Ntohs">func Ntohs(netshort uint16) (u uint16)</span>
+<span id="Open">func Open(name string, flag int, perm uint32) (fd Handle, err error)</span>
+<span id="OpenCurrentProcessToken">func OpenCurrentProcessToken() (Token, error)</span>
+    OpenCurrentProcessToken opens the access token associated with current
+    process.
+
+<span id="OpenProcess">func OpenProcess(da uint32, inheritHandle bool, pid uint32) (handle Handle, err error)</span>
+<span id="OpenProcessToken">func OpenProcessToken(h Handle, access uint32, token *Token) (err error)</span>
+<span id="Pipe">func Pipe(p []Handle) (err error)</span>
+<span id="PostQueuedCompletionStatus">func PostQueuedCompletionStatus(cphandle Handle, qty uint32, key uint32, overlapped *Overlapped) error</span>
+    Deprecated: PostQueuedCompletionStatus has the wrong function signature.
+    Use x/sys/windows.PostQueuedCompletionStatus.
+
+<span id="Process32First">func Process32First(snapshot Handle, procEntry *ProcessEntry32) (err error)</span>
+<span id="Process32Next">func Process32Next(snapshot Handle, procEntry *ProcessEntry32) (err error)</span>
+<span id="Read">func Read(fd Handle, p []byte) (n int, err error)</span>
+<span id="ReadConsole">func ReadConsole(console Handle, buf *uint16, toread uint32, read *uint32, inputControl *byte) (err error)</span>
+<span id="ReadDirectoryChanges">func ReadDirectoryChanges(handle Handle, buf *byte, buflen uint32, watchSubTree bool, mask uint32, retlen *uint32, overlapped *Overlapped, completionRoutine uintptr) (err error)</span>
+<span id="ReadFile">func ReadFile(fd Handle, p []byte, done *uint32, overlapped *Overlapped) error</span>
+<span id="Readlink">func Readlink(path string, buf []byte) (n int, err error)</span>
+    Readlink returns the destination of the named symbolic link.
+
+<span id="Recvfrom">func Recvfrom(fd Handle, p []byte, flags int) (n int, from Sockaddr, err error)</span>
+<span id="RegCloseKey">func RegCloseKey(key Handle) (regerrno error)</span>
+<span id="RegEnumKeyEx">func RegEnumKeyEx(key Handle, index uint32, name *uint16, nameLen *uint32, reserved *uint32, class *uint16, classLen *uint32, lastWriteTime *Filetime) (regerrno error)</span>
+    RegEnumKeyEx enumerates the subkeys of an open registry key. Each call
+    retrieves information about one subkey. name is a buffer that should
+    be large enough to hold the name of the subkey plus a null terminating
+    character. nameLen is its length. On return, nameLen will contain the actual
+    length of the subkey.
+
+    Should name not be large enough to hold the subkey, this function will
+    return ERROR_MORE_DATA, and must be called again with an appropriately sized
+    buffer.
+
+    reserved must be nil. class and classLen behave like name and nameLen but
+    for the class of the subkey, except that they are optional. lastWriteTime,
+    if not nil, will be populated with the time the subkey was last written.
+
+    The caller must enumerate all subkeys in order. That is RegEnumKeyEx
+    must be called with index starting at 0, incrementing the index until the
+    function returns ERROR_NO_MORE_ITEMS, or with the index of the last subkey
+    (obtainable from RegQueryInfoKey), decrementing until index 0 is enumerated.
+
+    Successive calls to this API must happen on the same OS thread, so call
+    runtime.LockOSThread before calling this function.
+
+<span id="RegOpenKeyEx">func RegOpenKeyEx(key Handle, subkey *uint16, options uint32, desiredAccess uint32, result *Handle) (regerrno error)</span>
+<span id="RegQueryInfoKey">func RegQueryInfoKey(key Handle, class *uint16, classLen *uint32, reserved *uint32, subkeysLen *uint32, maxSubkeyLen *uint32, maxClassLen *uint32, valuesLen *uint32, maxValueNameLen *uint32, maxValueLen *uint32, saLen *uint32, lastWriteTime *Filetime) (regerrno error)</span>
+<span id="RegQueryValueEx">func RegQueryValueEx(key Handle, name *uint16, reserved *uint32, valtype *uint32, buf *byte, buflen *uint32) (regerrno error)</span>
+<span id="RemoveDirectory">func RemoveDirectory(path *uint16) (err error)</span>
+<span id="Rename">func Rename(oldpath, newpath string) (err error)</span>
+<span id="Rmdir">func Rmdir(path string) (err error)</span>
+<span id="Seek">func Seek(fd Handle, offset int64, whence int) (newoffset int64, err error)</span>
+<span id="Sendto">func Sendto(fd Handle, p []byte, flags int, to Sockaddr) (err error)</span>
+<span id="SetCurrentDirectory">func SetCurrentDirectory(path *uint16) (err error)</span>
+<span id="SetEndOfFile">func SetEndOfFile(handle Handle) (err error)</span>
+<span id="SetEnvironmentVariable">func SetEnvironmentVariable(name *uint16, value *uint16) (err error)</span>
+<span id="SetFileAttributes">func SetFileAttributes(name *uint16, attrs uint32) (err error)</span>
+<span id="SetFileCompletionNotificationModes">func SetFileCompletionNotificationModes(handle Handle, flags uint8) (err error)</span>
+<span id="SetFilePointer">func SetFilePointer(handle Handle, lowoffset int32, highoffsetptr *int32, whence uint32) (newlowoffset uint32, err error)</span>
+<span id="SetFileTime">func SetFileTime(handle Handle, ctime *Filetime, atime *Filetime, wtime *Filetime) (err error)</span>
+<span id="SetHandleInformation">func SetHandleInformation(handle Handle, mask uint32, flags uint32) (err error)</span>
+<span id="SetNonblock">func SetNonblock(fd Handle, nonblocking bool) (err error)</span>
+<span id="Setenv">func Setenv(key, value string) error</span>
+<span id="Setsockopt">func Setsockopt(s Handle, level int32, optname int32, optval *byte, optlen int32) (err error)</span>
+<span id="SetsockoptIPMreq">func SetsockoptIPMreq(fd Handle, level, opt int, mreq *IPMreq) (err error)</span>
+<span id="SetsockoptIPv6Mreq">func SetsockoptIPv6Mreq(fd Handle, level, opt int, mreq *IPv6Mreq) (err error)</span>
+<span id="SetsockoptInet4Addr">func SetsockoptInet4Addr(fd Handle, level, opt int, value [4]byte) (err error)</span>
+<span id="SetsockoptInt">func SetsockoptInt(fd Handle, level, opt int, value int) (err error)</span>
+<span id="SetsockoptLinger">func SetsockoptLinger(fd Handle, level, opt int, l *Linger) (err error)</span>
+<span id="SetsockoptTimeval">func SetsockoptTimeval(fd Handle, level, opt int, tv *Timeval) (err error)</span>
+<span id="Shutdown">func Shutdown(fd Handle, how int) (err error)</span>
+<span id="Socket">func Socket(domain, typ, proto int) (fd Handle, err error)</span>
+<span id="StartProcess">func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error)</span>
+<span id="StringBytePtr">func StringBytePtr(s string) *byte</span>
+    StringBytePtr returns a pointer to a NUL-terminated array of bytes. If s
+    contains a NUL byte this function panics instead of returning an error.
+
+    Deprecated: Use BytePtrFromString instead.
+
+<span id="StringByteSlice">func StringByteSlice(s string) []byte</span>
+    StringByteSlice converts a string to a NUL-terminated []byte, If s contains
+    a NUL byte this function panics instead of returning an error.
+
+    Deprecated: Use ByteSliceFromString instead.
+
+<span id="StringToSid">func StringToSid(s string) (*SID, error)</span>
+    StringToSid converts a string-format security identifier sid into a valid,
+    functional sid.
+
+<span id="StringToUTF16">func StringToUTF16(s string) []uint16</span>
+    StringToUTF16 returns the UTF-16 encoding of the UTF-8 string s, with a
+    terminating NUL added. If s contains a NUL byte this function panics instead
+    of returning an error.
+
+    Deprecated: Use UTF16FromString instead.
+
+<span id="StringToUTF16Ptr">func StringToUTF16Ptr(s string) *uint16</span>
+    StringToUTF16Ptr returns pointer to the UTF-16 encoding of the UTF-8 string
+    s, with a terminating NUL added. If s contains a NUL byte this function
+    panics instead of returning an error.
+
+    Deprecated: Use UTF16PtrFromString instead.
+
+<span id="Symlink">func Symlink(path, link string) (err error)</span>
+<span id="Syscall">func Syscall(trap, nargs, a1, a2, a3 uintptr) (r1, r2 uintptr, err Errno)</span>
+    Deprecated: Use SyscallN instead.
+
+<span id="Syscall12">func Syscall12(trap, nargs, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12 uintptr) (r1, r2 uintptr, err Errno)</span>
+    Deprecated: Use SyscallN instead.
+
+<span id="Syscall15">func Syscall15(trap, nargs, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15 uintptr) (r1, r2 uintptr, err Errno)</span>
+    Deprecated: Use SyscallN instead.
+
+<span id="Syscall18">func Syscall18(trap, nargs, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18 uintptr) (r1, r2 uintptr, err Errno)</span>
+    Deprecated: Use SyscallN instead.
+
+<span id="Syscall6">func Syscall6(trap, nargs, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2 uintptr, err Errno)</span>
+    Deprecated: Use SyscallN instead.
+
+<span id="Syscall9">func Syscall9(trap, nargs, a1, a2, a3, a4, a5, a6, a7, a8, a9 uintptr) (r1, r2 uintptr, err Errno)</span>
+    Deprecated: Use SyscallN instead.
+
+<span id="SyscallN">func SyscallN(p uintptr, args ...uintptr) (r1, r2 uintptr, err Errno)</span>
+    SyscallN executes procedure p with arguments args.
+
+    See Proc.Call for more information.
+
+<span id="TerminateProcess">func TerminateProcess(handle Handle, exitcode uint32) (err error)</span>
+<span id="TimespecToNsec">func TimespecToNsec(ts Timespec) int64</span>
+<span id="TranslateAccountName">func TranslateAccountName(username string, from, to uint32, initSize int) (string, error)</span>
+    TranslateAccountName converts a directory service object name from one
+    format to another.
+
+<span id="TranslateName">func TranslateName(accName *uint16, accNameFormat uint32, desiredNameFormat uint32, translatedName *uint16, nSize *uint32) (err error)</span>
+<span id="TransmitFile">func TransmitFile(s Handle, handle Handle, bytesToWrite uint32, bytsPerSend uint32, overlapped *Overlapped, transmitFileBuf *TransmitFileBuffers, flags uint32) (err error)</span>
+<span id="UTF16FromString">func UTF16FromString(s string) ([]uint16, error)</span>
+    UTF16FromString returns the UTF-16 encoding of the UTF-8 string s,
+    with a terminating NUL added. If s contains a NUL byte at any location,
+    it returns (nil, EINVAL). Unpaired surrogates are encoded using WTF-8.
+
+<span id="UTF16PtrFromString">func UTF16PtrFromString(s string) (*uint16, error)</span>
+    UTF16PtrFromString returns pointer to the UTF-16 encoding of the UTF-8
+    string s, with a terminating NUL added. If s contains a NUL byte at any
+    location, it returns (nil, EINVAL). Unpaired surrogates are encoded using
+    WTF-8.
+
+<span id="UTF16ToString">func UTF16ToString(s []uint16) string</span>
+    UTF16ToString returns the UTF-8 encoding of the UTF-16 sequence s, with a
+    terminating NUL removed. Unpaired surrogates are decoded using WTF-8 instead
+    of UTF-8 encoding.
+
+<span id="Unlink">func Unlink(path string) (err error)</span>
+<span id="UnmapViewOfFile">func UnmapViewOfFile(addr uintptr) (err error)</span>
+<span id="Unsetenv">func Unsetenv(key string) error</span>
+<span id="Utimes">func Utimes(path string, tv []Timeval) (err error)</span>
+<span id="UtimesNano">func UtimesNano(path string, ts []Timespec) (err error)</span>
+<span id="VirtualLock">func VirtualLock(addr uintptr, length uintptr) (err error)</span>
+<span id="VirtualUnlock">func VirtualUnlock(addr uintptr, length uintptr) (err error)</span>
+<span id="WSACleanup">func WSACleanup() (err error)</span>
+<span id="WSAEnumProtocols">func WSAEnumProtocols(protocols *int32, protocolBuffer *WSAProtocolInfo, bufferLength *uint32) (n int32, err error)</span>
+<span id="WSAIoctl">func WSAIoctl(s Handle, iocc uint32, inbuf *byte, cbif uint32, outbuf *byte, cbob uint32, cbbr *uint32, overlapped *Overlapped, completionRoutine uintptr) (err error)</span>
+<span id="WSARecv">func WSARecv(s Handle, bufs *WSABuf, bufcnt uint32, recvd *uint32, flags *uint32, overlapped *Overlapped, croutine *byte) (err error)</span>
+<span id="WSARecvFrom">func WSARecvFrom(s Handle, bufs *WSABuf, bufcnt uint32, recvd *uint32, flags *uint32, from *RawSockaddrAny, fromlen *int32, overlapped *Overlapped, croutine *byte) (err error)</span>
+<span id="WSASend">func WSASend(s Handle, bufs *WSABuf, bufcnt uint32, sent *uint32, flags uint32, overlapped *Overlapped, croutine *byte) (err error)</span>
+<span id="WSASendTo">func WSASendTo(s Handle, bufs *WSABuf, bufcnt uint32, sent *uint32, flags uint32, to *RawSockaddrAny, tolen int32, overlapped *Overlapped, croutine *byte) (err error)</span>
+<span id="WSASendto">func WSASendto(s Handle, bufs *WSABuf, bufcnt uint32, sent *uint32, flags uint32, to Sockaddr, overlapped *Overlapped, croutine *byte) (err error)</span>
+<span id="WSAStartup">func WSAStartup(verreq uint32, data *WSAData) (sockerr error)</span>
+<span id="WaitForSingleObject">func WaitForSingleObject(handle Handle, waitMilliseconds uint32) (event uint32, err error)</span>
+<span id="Write">func Write(fd Handle, p []byte) (n int, err error)</span>
+<span id="WriteConsole">func WriteConsole(console Handle, buf *uint16, towrite uint32, written *uint32, reserved *byte) (err error)</span>
+<span id="WriteFile">func WriteFile(fd Handle, p []byte, done *uint32, overlapped *Overlapped) error</span>
+
+TYPES
+
+<span id="AddrinfoW">type AddrinfoW struct {</span>
+	Flags     int32
+	Family    int32
+	Socktype  int32
+	Protocol  int32
+	Addrlen   uintptr
+	Canonname *uint16
+	Addr      Pointer
+	Next      *AddrinfoW
+}
+
+<span id="ByHandleFileInformation">type ByHandleFileInformation struct {</span>
+	FileAttributes     uint32
+	CreationTime       Filetime
+	LastAccessTime     Filetime
+	LastWriteTime      Filetime
+	VolumeSerialNumber uint32
+	FileSizeHigh       uint32
+	FileSizeLow        uint32
+	NumberOfLinks      uint32
+	FileIndexHigh      uint32
+	FileIndexLow       uint32
+}
+
+<span id="CertChainContext">type CertChainContext struct {</span>
+	Size                       uint32
+	TrustStatus                CertTrustStatus
+	ChainCount                 uint32
+	Chains                     **CertSimpleChain
+	LowerQualityChainCount     uint32
+	LowerQualityChains         **CertChainContext
+	HasRevocationFreshnessTime uint32
+	RevocationFreshnessTime    uint32
+}
+
+<span id="CertChainElement">type CertChainElement struct {</span>
+	Size              uint32
+	CertContext       *CertContext
+	TrustStatus       CertTrustStatus
+	RevocationInfo    *CertRevocationInfo
+	IssuanceUsage     *CertEnhKeyUsage
+	ApplicationUsage  *CertEnhKeyUsage
+	ExtendedErrorInfo *uint16
+}
+
+<span id="CertChainPara">type CertChainPara struct {</span>
+	Size                         uint32
+	RequestedUsage               CertUsageMatch
+	RequstedIssuancePolicy       CertUsageMatch
+	URLRetrievalTimeout          uint32
+	CheckRevocationFreshnessTime uint32
+	RevocationFreshnessTime      uint32
+	CacheResync                  *Filetime
+}
+
+<span id="CertChainPolicyPara">type CertChainPolicyPara struct {</span>
+	Size            uint32
+	Flags           uint32
+	ExtraPolicyPara Pointer
+}
+
+<span id="CertChainPolicyStatus">type CertChainPolicyStatus struct {</span>
+	Size              uint32
+	Error             uint32
+	ChainIndex        uint32
+	ElementIndex      uint32
+	ExtraPolicyStatus Pointer
+}
+
+<span id="CertContext">type CertContext struct {</span>
+	EncodingType uint32
+	EncodedCert  *byte
+	Length       uint32
+	CertInfo     *CertInfo
+	Store        Handle
+}
+
+<span id="CertEnhKeyUsage">type CertEnhKeyUsage struct {</span>
+	Length           uint32
+	UsageIdentifiers **byte
+}
+
+<span id="CertInfo">type CertInfo struct {</span>
+}
+
+<span id="CertRevocationCrlInfo">type CertRevocationCrlInfo struct {</span>
+}
+
+<span id="CertRevocationInfo">type CertRevocationInfo struct {</span>
+	Size             uint32
+	RevocationResult uint32
+	RevocationOid    *byte
+	OidSpecificInfo  Pointer
+	HasFreshnessTime uint32
+	FreshnessTime    uint32
+	CrlInfo          *CertRevocationCrlInfo
+}
+
+<span id="CertSimpleChain">type CertSimpleChain struct {</span>
+	Size                       uint32
+	TrustStatus                CertTrustStatus
+	NumElements                uint32
+	Elements                   **CertChainElement
+	TrustListInfo              *CertTrustListInfo
+	HasRevocationFreshnessTime uint32
+	RevocationFreshnessTime    uint32
+}
+
+<span id="CertTrustListInfo">type CertTrustListInfo struct {</span>
+}
+
+<span id="CertTrustStatus">type CertTrustStatus struct {</span>
+	ErrorStatus uint32
+	InfoStatus  uint32
+}
+
+<span id="CertUsageMatch">type CertUsageMatch struct {</span>
+	Type  uint32
+	Usage CertEnhKeyUsage
+}
+
+<span id="Conn">type Conn interface {</span>
+	// SyscallConn returns a raw network connection.
+	SyscallConn() (RawConn, error)
+}
+    Conn is implemented by some types in the net and os packages to provide
+    access to the underlying file descriptor or handle.
+
+<span id="DLL">type DLL struct {</span>
+	Name   string
+	Handle Handle
+}
+    A DLL implements access to a single DLL.
+
+<span id="MustLoadDLL">func MustLoadDLL(name string) *DLL</span>
+    MustLoadDLL is like LoadDLL but panics if load operation fails.
+
+<span id="DLL.FindProc">func (d *DLL) FindProc(name string) (proc *Proc, err error)</span>
+    FindProc searches DLL d for procedure named name and returns *Proc if found.
+    It returns an error if search fails.
+
+<span id="DLL.MustFindProc">func (d *DLL) MustFindProc(name string) *Proc</span>
+    MustFindProc is like DLL.FindProc but panics if search fails.
+
+<span id="DLL.Release">func (d *DLL) Release() (err error)</span>
+    Release unloads DLL d from memory.
+
+<span id="DLLError">type DLLError struct {</span>
+	Err     error
+	ObjName string
+	Msg     string
+}
+    DLLError describes reasons for DLL load failures.
+
+<span id="DLLError.Error">func (e *DLLError) Error() string</span>
+
+<span id="DLLError.Unwrap">func (e *DLLError) Unwrap() error</span>
+
+<span id="DNSMXData">type DNSMXData struct {</span>
+	NameExchange *uint16
+	Preference   uint16
+	Pad          uint16
+}
+
+<span id="DNSPTRData">type DNSPTRData struct {</span>
+	Host *uint16
+}
+
+<span id="DNSRecord">type DNSRecord struct {</span>
+	Next     *DNSRecord
+	Name     *uint16
+	Type     uint16
+	Length   uint16
+	Dw       uint32
+	Ttl      uint32
+	Reserved uint32
+	Data     [40]byte
+}
+
+<span id="DNSSRVData">type DNSSRVData struct {</span>
+	Target   *uint16
+	Priority uint16
+	Weight   uint16
+	Port     uint16
+	Pad      uint16
+}
+
+<span id="DNSTXTData">type DNSTXTData struct {</span>
+	StringCount uint16
+	StringArray [1]*uint16
+}
+
+<span id="Errno">type Errno uintptr</span>
+    Errno is the Windows error number.
+
+    Errno values can be tested against error values using errors.Is. For
+    example:
+
+        _, _, err := syscall.Syscall(...)
+        if errors.Is(err, fs.ErrNotExist) ...
+
+const (
+	// Windows errors.
+	ERROR_FILE_NOT_FOUND      Errno = 2
+	ERROR_PATH_NOT_FOUND      Errno = 3
+	ERROR_ACCESS_DENIED       Errno = 5
+	ERROR_NO_MORE_FILES       Errno = 18
+	ERROR_HANDLE_EOF          Errno = 38
+	ERROR_NETNAME_DELETED     Errno = 64
+	ERROR_FILE_EXISTS         Errno = 80
+	ERROR_BROKEN_PIPE         Errno = 109
+	ERROR_BUFFER_OVERFLOW     Errno = 111
+	ERROR_INSUFFICIENT_BUFFER Errno = 122
+	ERROR_MOD_NOT_FOUND       Errno = 126
+	ERROR_PROC_NOT_FOUND      Errno = 127
+	ERROR_DIR_NOT_EMPTY       Errno = 145
+	ERROR_ALREADY_EXISTS      Errno = 183
+	ERROR_ENVVAR_NOT_FOUND    Errno = 203
+	ERROR_MORE_DATA           Errno = 234
+	ERROR_OPERATION_ABORTED   Errno = 995
+	ERROR_IO_PENDING          Errno = 997
+	ERROR_NOT_FOUND           Errno = 1168
+	ERROR_PRIVILEGE_NOT_HELD  Errno = 1314
+	WSAEACCES                 Errno = 10013
+	WSAENOPROTOOPT            Errno = 10042
+	WSAECONNABORTED           Errno = 10053
+	WSAECONNRESET             Errno = 10054
+)
+const (
+	ENOENT  Errno = ERROR_FILE_NOT_FOUND
+	ENOTDIR Errno = ERROR_PATH_NOT_FOUND
+)
+    Go names for Windows errors.
+
+const (
+	E2BIG Errno = APPLICATION_ERROR + iota
+	EACCES
+	EADDRINUSE
+	EADDRNOTAVAIL
+	EADV
+	EAFNOSUPPORT
+	EAGAIN
+	EALREADY
+	EBADE
+	EBADF
+	EBADFD
+	EBADMSG
+	EBADR
+	EBADRQC
+	EBADSLT
+	EBFONT
+	EBUSY
+	ECANCELED
+	ECHILD
+	ECHRNG
+	ECOMM
+	ECONNABORTED
+	ECONNREFUSED
+	ECONNRESET
+	EDEADLK
+	EDEADLOCK
+	EDESTADDRREQ
+	EDOM
+	EDOTDOT
+	EDQUOT
+	EEXIST
+	EFAULT
+	EFBIG
+	EHOSTDOWN
+	EHOSTUNREACH
+	EIDRM
+	EILSEQ
+	EINPROGRESS
+	EINTR
+	EINVAL
+	EIO
+	EISCONN
+	EISDIR
+	EISNAM
+	EKEYEXPIRED
+	EKEYREJECTED
+	EKEYREVOKED
+	EL2HLT
+	EL2NSYNC
+	EL3HLT
+	EL3RST
+	ELIBACC
+	ELIBBAD
+	ELIBEXEC
+	ELIBMAX
+	ELIBSCN
+	ELNRNG
+	ELOOP
+	EMEDIUMTYPE
+	EMFILE
+	EMLINK
+	EMSGSIZE
+	EMULTIHOP
+	ENAMETOOLONG
+	ENAVAIL
+	ENETDOWN
+	ENETRESET
+	ENETUNREACH
+	ENFILE
+	ENOANO
+	ENOBUFS
+	ENOCSI
+	ENODATA
+	ENODEV
+	ENOEXEC
+	ENOKEY
+	ENOLCK
+	ENOLINK
+	ENOMEDIUM
+	ENOMEM
+	ENOMSG
+	ENONET
+	ENOPKG
+	ENOPROTOOPT
+	ENOSPC
+	ENOSR
+	ENOSTR
+	ENOSYS
+	ENOTBLK
+	ENOTCONN
+	ENOTEMPTY
+	ENOTNAM
+	ENOTRECOVERABLE
+	ENOTSOCK
+	ENOTSUP
+	ENOTTY
+	ENOTUNIQ
+	ENXIO
+	EOPNOTSUPP
+	EOVERFLOW
+	EOWNERDEAD
+	EPERM
+	EPFNOSUPPORT
+	EPIPE
+	EPROTO
+	EPROTONOSUPPORT
+	EPROTOTYPE
+	ERANGE
+	EREMCHG
+	EREMOTE
+	EREMOTEIO
+	ERESTART
+	EROFS
+	ESHUTDOWN
+	ESOCKTNOSUPPORT
+	ESPIPE
+	ESRCH
+	ESRMNT
+	ESTALE
+	ESTRPIPE
+	ETIME
+	ETIMEDOUT
+	ETOOMANYREFS
+	ETXTBSY
+	EUCLEAN
+	EUNATCH
+	EUSERS
+	EWOULDBLOCK
+	EXDEV
+	EXFULL
+	EWINDOWS
+)
+    Invented values to support what package os and others expects.
+
+<span id="Errno.Error">func (e Errno) Error() string</span>
+
+<span id="Errno.Is">func (e Errno) Is(target error) bool</span>
+
+<span id="Errno.Temporary">func (e Errno) Temporary() bool</span>
+
+<span id="Errno.Timeout">func (e Errno) Timeout() bool</span>
+
+<span id="FileNotifyInformation">type FileNotifyInformation struct {</span>
+	NextEntryOffset uint32
+	Action          uint32
+	FileNameLength  uint32
+	FileName        uint16
+}
+
+<span id="Filetime">type Filetime struct {</span>
+	LowDateTime  uint32
+	HighDateTime uint32
+}
+
+<span id="NsecToFiletime">func NsecToFiletime(nsec int64) (ft Filetime)</span>
+
+<span id="Filetime.Nanoseconds">func (ft *Filetime) Nanoseconds() int64</span>
+    Nanoseconds returns Filetime ft in nanoseconds since Epoch (00:00:00 UTC,
+    January 1, 1970).
+
+<span id="GUID">type GUID struct {</span>
+	Data1 uint32
+	Data2 uint16
+	Data3 uint16
+	Data4 [8]byte
+}
+
+<span id="Handle">type Handle uintptr</span>
+
+<span id="Hostent">type Hostent struct {</span>
+	Name     *byte
+	Aliases  **byte
+	AddrType uint16
+	Length   uint16
+	AddrList **byte
+}
+
+<span id="IPMreq">type IPMreq struct {</span>
+	Multiaddr [4]byte /* in_addr */
+	Interface [4]byte /* in_addr */
+}
+
+<span id="IPv6Mreq">type IPv6Mreq struct {</span>
+	Multiaddr [16]byte /* in6_addr */
+	Interface uint32
+}
+
+<span id="InterfaceInfo">type InterfaceInfo struct {</span>
+	Flags            uint32
+	Address          SockaddrGen
+	BroadcastAddress SockaddrGen
+	Netmask          SockaddrGen
+}
+
+<span id="IpAdapterInfo">type IpAdapterInfo struct {</span>
+	Next                *IpAdapterInfo
+	ComboIndex          uint32
+	AdapterName         [MAX_ADAPTER_NAME_LENGTH + 4]byte
+	Description         [MAX_ADAPTER_DESCRIPTION_LENGTH + 4]byte
+	AddressLength       uint32
+	Address             [MAX_ADAPTER_ADDRESS_LENGTH]byte
+	Index               uint32
+	Type                uint32
+	DhcpEnabled         uint32
+	CurrentIpAddress    *IpAddrString
+	IpAddressList       IpAddrString
+	GatewayList         IpAddrString
+	DhcpServer          IpAddrString
+	HaveWins            bool
+	PrimaryWinsServer   IpAddrString
+	SecondaryWinsServer IpAddrString
+	LeaseObtained       int64
+	LeaseExpires        int64
+}
+
+<span id="IpAddrString">type IpAddrString struct {</span>
+	Next      *IpAddrString
+	IpAddress IpAddressString
+	IpMask    IpMaskString
+	Context   uint32
+}
+
+<span id="IpAddressString">type IpAddressString struct {</span>
+	String [16]byte
+}
+
+<span id="IpMaskString">type IpMaskString IpAddressString</span>
+
+<span id="LazyDLL">type LazyDLL struct {</span>
+	Name string
+	// Has unexported fields.
+}
+    A LazyDLL implements access to a single DLL. It will delay the load of
+    the DLL until the first call to its LazyDLL.Handle method or to one of its
+    LazyProc&#x27;s Addr method.
+
+    LazyDLL is subject to the same DLL preloading attacks as documented on
+    LoadDLL.
+
+    Use LazyDLL in golang.org/x/sys/windows for a secure way to load system
+    DLLs.
+
+<span id="NewLazyDLL">func NewLazyDLL(name string) *LazyDLL</span>
+    NewLazyDLL creates new LazyDLL associated with DLL file.
+
+<span id="LazyDLL.Handle">func (d *LazyDLL) Handle() uintptr</span>
+    Handle returns d&#x27;s module handle.
+
+<span id="LazyDLL.Load">func (d *LazyDLL) Load() error</span>
+    Load loads DLL file d.Name into memory. It returns an error if fails.
+    Load will not try to load DLL, if it is already loaded into memory.
+
+<span id="LazyDLL.NewProc">func (d *LazyDLL) NewProc(name string) *LazyProc</span>
+    NewProc returns a LazyProc for accessing the named procedure in the DLL d.
+
+<span id="LazyProc">type LazyProc struct {</span>
+	Name string
+
+	// Has unexported fields.
+}
+    A LazyProc implements access to a procedure inside a LazyDLL. It delays the
+    lookup until the LazyProc.Addr, LazyProc.Call, or LazyProc.Find method is
+    called.
+
+<span id="LazyProc.Addr">func (p *LazyProc) Addr() uintptr</span>
+    Addr returns the address of the procedure represented by p. The return value
+    can be passed to Syscall to run the procedure.
+
+<span id="LazyProc.Call">func (p *LazyProc) Call(a ...uintptr) (r1, r2 uintptr, lastErr error)</span>
+    Call executes procedure p with arguments a. See the documentation of
+    Proc.Call for more information.
+
+<span id="LazyProc.Find">func (p *LazyProc) Find() error</span>
+    Find searches DLL for procedure named p.Name. It returns an error if search
+    fails. Find will not search procedure, if it is already found and loaded
+    into memory.
+
+<span id="Linger">type Linger struct {</span>
+	Onoff  int32
+	Linger int32
+}
+
+<span id="MibIfRow">type MibIfRow struct {</span>
+	Name            [MAX_INTERFACE_NAME_LEN]uint16
+	Index           uint32
+	Type            uint32
+	Mtu             uint32
+	Speed           uint32
+	PhysAddrLen     uint32
+	PhysAddr        [MAXLEN_PHYSADDR]byte
+	AdminStatus     uint32
+	OperStatus      uint32
+	LastChange      uint32
+	InOctets        uint32
+	InUcastPkts     uint32
+	InNUcastPkts    uint32
+	InDiscards      uint32
+	InErrors        uint32
+	InUnknownProtos uint32
+	OutOctets       uint32
+	OutUcastPkts    uint32
+	OutNUcastPkts   uint32
+	OutDiscards     uint32
+	OutErrors       uint32
+	OutQLen         uint32
+	DescrLen        uint32
+	Descr           [MAXLEN_IFDESCR]byte
+}
+
+<span id="Overlapped">type Overlapped struct {</span>
+	Internal     uintptr
+	InternalHigh uintptr
+	Offset       uint32
+	OffsetHigh   uint32
+	HEvent       Handle
+}
+
+<span id="Pointer">type Pointer *struct{}</span>
+    Pointer represents a pointer to an arbitrary Windows type.
+
+    Pointer-typed fields may point to one of many different types. It&#x27;s up to
+    the caller to provide a pointer to the appropriate type, cast to Pointer.
+    The caller must obey the unsafe.Pointer rules while doing so.
+
+<span id="Proc">type Proc struct {</span>
+	Dll  *DLL
+	Name string
+	// Has unexported fields.
+}
+    A Proc implements access to a procedure inside a DLL.
+
+<span id="Proc.Addr">func (p *Proc) Addr() uintptr</span>
+    Addr returns the address of the procedure represented by p. The return value
+    can be passed to Syscall to run the procedure.
+
+<span id="Proc.Call">func (p *Proc) Call(a ...uintptr) (uintptr, uintptr, error)</span>
+    Call executes procedure p with arguments a.
+
+    The returned error is always non-nil, constructed from the result of
+    GetLastError. Callers must inspect the primary return value to decide
+    whether an error occurred (according to the semantics of the specific
+    function being called) before consulting the error. The error always has
+    type Errno.
+
+    On amd64, Call can pass and return floating-point values. To pass an
+    argument x with C type &quot;float&quot;, use uintptr(math.Float32bits(x)).
+    To pass an argument with C type &quot;double&quot;, use uintptr(math.Float64bits(x)).
+    Floating-point return values are returned in r2. The return value for C
+    type &quot;float&quot; is math.Float32frombits(uint32(r2)). For C type &quot;double&quot;,
+    it is math.Float64frombits(uint64(r2)).
+
+<span id="ProcAttr">type ProcAttr struct {</span>
+	Dir   string
+	Env   []string
+	Files []uintptr
+	Sys   *SysProcAttr
+}
+
+<span id="ProcessEntry32">type ProcessEntry32 struct {</span>
+	Size            uint32
+	Usage           uint32
+	ProcessID       uint32
+	DefaultHeapID   uintptr
+	ModuleID        uint32
+	Threads         uint32
+	ParentProcessID uint32
+	PriClassBase    int32
+	Flags           uint32
+	ExeFile         [MAX_PATH]uint16
+}
+
+<span id="ProcessInformation">type ProcessInformation struct {</span>
+	Process   Handle
+	Thread    Handle
+	ProcessId uint32
+	ThreadId  uint32
+}
+
+<span id="Protoent">type Protoent struct {</span>
+	Name    *byte
+	Aliases **byte
+	Proto   uint16
+}
+
+<span id="RawConn">type RawConn interface {</span>
+	// Control invokes f on the underlying connection&#x27;s file
+	// descriptor or handle.
+	// The file descriptor fd is guaranteed to remain valid while
+	// f executes but not after f returns.
+	Control(f func(fd uintptr)) error
+
+	// Read invokes f on the underlying connection&#x27;s file
+	// descriptor or handle; f is expected to try to read from the
+	// file descriptor.
+	// If f returns true, Read returns. Otherwise Read blocks
+	// waiting for the connection to be ready for reading and
+	// tries again repeatedly.
+	// The file descriptor is guaranteed to remain valid while f
+	// executes but not after f returns.
+	Read(f func(fd uintptr) (done bool)) error
+
+	// Write is like Read but for writing.
+	Write(f func(fd uintptr) (done bool)) error
+}
+    A RawConn is a raw network connection.
+
+<span id="RawSockaddr">type RawSockaddr struct {</span>
+	Family uint16
+	Data   [14]int8
+}
+
+<span id="RawSockaddrAny">type RawSockaddrAny struct {</span>
+	Addr RawSockaddr
+	Pad  [100]int8
+}
+
+<span id="RawSockaddrAny.Sockaddr">func (rsa *RawSockaddrAny) Sockaddr() (Sockaddr, error)</span>
+
+<span id="RawSockaddrInet4">type RawSockaddrInet4 struct {</span>
+	Family uint16
+	Port   uint16
+	Addr   [4]byte /* in_addr */
+	Zero   [8]uint8
+}
+
+<span id="RawSockaddrInet6">type RawSockaddrInet6 struct {</span>
+	Family   uint16
+	Port     uint16
+	Flowinfo uint32
+	Addr     [16]byte /* in6_addr */
+	Scope_id uint32
+}
+
+<span id="RawSockaddrUnix">type RawSockaddrUnix struct {</span>
+	Family uint16
+	Path   [UNIX_PATH_MAX]int8
+}
+
+<span id="Rusage">type Rusage struct {</span>
+	CreationTime Filetime
+	ExitTime     Filetime
+	KernelTime   Filetime
+	UserTime     Filetime
+}
+    Invented structures to support what package os expects.
+
+<span id="SID">type SID struct{}</span>
+    The security identifier (SID) structure is a variable-length structure used
+    to uniquely identify users or groups.
+
+<span id="SID.Copy">func (sid *SID) Copy() (*SID, error)</span>
+    Copy creates a duplicate of security identifier sid.
+
+<span id="SID.Len">func (sid *SID) Len() int</span>
+    Len returns the length, in bytes, of a valid security identifier sid.
+
+<span id="SID.LookupAccount">func (sid *SID) LookupAccount(system string) (account, domain string, accType uint32, err error)</span>
+    LookupAccount retrieves the name of the account for this sid and the name of
+    the first domain on which this sid is found. System specify target computer
+    to search for.
+
+<span id="SID.String">func (sid *SID) String() (string, error)</span>
+    String converts sid to a string format suitable for display, storage,
+    or transmission.
+
+<span id="SIDAndAttributes">type SIDAndAttributes struct {</span>
+	Sid        *SID
+	Attributes uint32
+}
+
+<span id="SSLExtraCertChainPolicyPara">type SSLExtraCertChainPolicyPara struct {</span>
+	Size       uint32
+	AuthType   uint32
+	Checks     uint32
+	ServerName *uint16
+}
+
+<span id="SecurityAttributes">type SecurityAttributes struct {</span>
+	Length             uint32
+	SecurityDescriptor uintptr
+	InheritHandle      uint32
+}
+
+<span id="Servent">type Servent struct {</span>
+	Name    *byte
+	Aliases **byte
+	Port    uint16
+	Proto   *byte
+}
+
+<span id="Signal">type Signal int</span>
+
+<span id="Signal.Signal">func (s Signal) Signal()</span>
+
+<span id="Signal.String">func (s Signal) String() string</span>
+
+<span id="Sockaddr">type Sockaddr interface {</span>
+	// Has unexported methods.
+}
+
+<span id="SockaddrGen">type SockaddrGen [24]byte</span>
+
+<span id="SockaddrInet4">type SockaddrInet4 struct {</span>
+	Port int
+	Addr [4]byte
+	// Has unexported fields.
+}
+
+<span id="SockaddrInet6">type SockaddrInet6 struct {</span>
+	Port   int
+	ZoneId uint32
+	Addr   [16]byte
+	// Has unexported fields.
+}
+
+<span id="SockaddrUnix">type SockaddrUnix struct {</span>
+	Name string
+	// Has unexported fields.
+}
+
+<span id="StartupInfo">type StartupInfo struct {</span>
+	Cb uint32
+
+	Desktop       *uint16
+	Title         *uint16
+	X             uint32
+	Y             uint32
+	XSize         uint32
+	YSize         uint32
+	XCountChars   uint32
+	YCountChars   uint32
+	FillAttribute uint32
+	Flags         uint32
+	ShowWindow    uint16
+
+	StdInput  Handle
+	StdOutput Handle
+	StdErr    Handle
+	// Has unexported fields.
+}
+
+<span id="SysProcAttr">type SysProcAttr struct {</span>
+	HideWindow                 bool
+	CmdLine                    string // used if non-empty, else the windows command line is built by escaping the arguments passed to StartProcess
+	CreationFlags              uint32
+	Token                      Token               // if set, runs new process in the security context represented by the token
+	ProcessAttributes          *SecurityAttributes // if set, applies these security attributes as the descriptor for the new process
+	ThreadAttributes           *SecurityAttributes // if set, applies these security attributes as the descriptor for the main thread of the new process
+	NoInheritHandles           bool                // if set, no handles are inherited by the new process, not even the standard handles, contained in ProcAttr.Files, nor the ones contained in AdditionalInheritedHandles
+	AdditionalInheritedHandles []Handle            // a list of additional handles, already marked as inheritable, that will be inherited by the new process
+	ParentProcess              Handle              // if non-zero, the new process regards the process given by this handle as its parent process, and AdditionalInheritedHandles, if set, should exist in this parent process
+}
+
+<span id="Systemtime">type Systemtime struct {</span>
+	Year         uint16
+	Month        uint16
+	DayOfWeek    uint16
+	Day          uint16
+	Hour         uint16
+	Minute       uint16
+	Second       uint16
+	Milliseconds uint16
+}
+
+<span id="TCPKeepalive">type TCPKeepalive struct {</span>
+	OnOff    uint32
+	Time     uint32
+	Interval uint32
+}
+
+<span id="Timespec">type Timespec struct {</span>
+	Sec  int64
+	Nsec int64
+}
+    Timespec is an invented structure on Windows, but here for consistency with
+    the syscall package for other operating systems.
+
+<span id="NsecToTimespec">func NsecToTimespec(nsec int64) (ts Timespec)</span>
+
+<span id="Timespec.Nano">func (ts *Timespec) Nano() int64</span>
+    Nano returns the time stored in ts as nanoseconds.
+
+<span id="Timespec.Unix">func (ts *Timespec) Unix() (sec int64, nsec int64)</span>
+    Unix returns the time stored in ts as seconds plus nanoseconds.
+
+<span id="Timeval">type Timeval struct {</span>
+	Sec  int32
+	Usec int32
+}
+    Invented values to support what package os expects.
+
+<span id="NsecToTimeval">func NsecToTimeval(nsec int64) (tv Timeval)</span>
+
+<span id="Timeval.Nano">func (tv *Timeval) Nano() int64</span>
+    Nano returns the time stored in tv as nanoseconds.
+
+<span id="Timeval.Nanoseconds">func (tv *Timeval) Nanoseconds() int64</span>
+
+<span id="Timeval.Unix">func (tv *Timeval) Unix() (sec int64, nsec int64)</span>
+    Unix returns the time stored in tv as seconds plus nanoseconds.
+
+<span id="Timezoneinformation">type Timezoneinformation struct {</span>
+	Bias         int32
+	StandardName [32]uint16
+	StandardDate Systemtime
+	StandardBias int32
+	DaylightName [32]uint16
+	DaylightDate Systemtime
+	DaylightBias int32
+}
+
+<span id="Token">type Token Handle</span>
+    An access token contains the security information for a logon session.
+    The system creates an access token when a user logs on, and every process
+    executed on behalf of the user has a copy of the token. The token identifies
+    the user, the user&#x27;s groups, and the user&#x27;s privileges. The system uses the
+    token to control access to securable objects and to control the ability of
+    the user to perform various system-related operations on the local computer.
+
+<span id="Token.Close">func (t Token) Close() error</span>
+    Close releases access to access token.
+
+<span id="Token.GetTokenPrimaryGroup">func (t Token) GetTokenPrimaryGroup() (*Tokenprimarygroup, error)</span>
+    GetTokenPrimaryGroup retrieves access token t primary group information.
+    A pointer to a SID structure representing a group that will become the
+    primary group of any objects created by a process using this access token.
+
+<span id="Token.GetTokenUser">func (t Token) GetTokenUser() (*Tokenuser, error)</span>
+    GetTokenUser retrieves access token t user account information.
+
+<span id="Token.GetUserProfileDirectory">func (t Token) GetUserProfileDirectory() (string, error)</span>
+    GetUserProfileDirectory retrieves path to the root directory of the access
+    token t user&#x27;s profile.
+
+<span id="Tokenprimarygroup">type Tokenprimarygroup struct {</span>
+	PrimaryGroup *SID
+}
+
+<span id="Tokenuser">type Tokenuser struct {</span>
+	User SIDAndAttributes
+}
+
+<span id="TransmitFileBuffers">type TransmitFileBuffers struct {</span>
+	Head       uintptr
+	HeadLength uint32
+	Tail       uintptr
+	TailLength uint32
+}
+
+<span id="UserInfo10">type UserInfo10 struct {</span>
+	Name       *uint16
+	Comment    *uint16
+	UsrComment *uint16
+	FullName   *uint16
+}
+
+<span id="WSABuf">type WSABuf struct {</span>
+	Len uint32
+	Buf *byte
+}
+
+<span id="WSAData">type WSAData struct {</span>
+	Version      uint16
+	HighVersion  uint16
+	Description  [WSADESCRIPTION_LEN + 1]byte
+	SystemStatus [WSASYS_STATUS_LEN + 1]byte
+	MaxSockets   uint16
+	MaxUdpDg     uint16
+	VendorInfo   *byte
+}
+
+<span id="WSAProtocolChain">type WSAProtocolChain struct {</span>
+	ChainLen     int32
+	ChainEntries [MAX_PROTOCOL_CHAIN]uint32
+}
+
+<span id="WSAProtocolInfo">type WSAProtocolInfo struct {</span>
+	ServiceFlags1     uint32
+	ServiceFlags2     uint32
+	ServiceFlags3     uint32
+	ServiceFlags4     uint32
+	ProviderFlags     uint32
+	ProviderId        GUID
+	CatalogEntryId    uint32
+	ProtocolChain     WSAProtocolChain
+	Version           int32
+	AddressFamily     int32
+	MaxSockAddr       int32
+	MinSockAddr       int32
+	SocketType        int32
+	Protocol          int32
+	ProtocolMaxOffset int32
+	NetworkByteOrder  int32
+	SecurityScheme    int32
+	MessageSize       uint32
+	ProviderReserved  uint32
+	ProtocolName      [WSAPROTOCOL_LEN + 1]uint16
+}
+
+<span id="WaitStatus">type WaitStatus struct {</span>
+	ExitCode uint32
+}
+
+<span id="WaitStatus.Continued">func (w WaitStatus) Continued() bool</span>
+
+<span id="WaitStatus.CoreDump">func (w WaitStatus) CoreDump() bool</span>
+
+<span id="WaitStatus.ExitStatus">func (w WaitStatus) ExitStatus() int</span>
+
+<span id="WaitStatus.Exited">func (w WaitStatus) Exited() bool</span>
+
+<span id="WaitStatus.Signal">func (w WaitStatus) Signal() Signal</span>
+
+<span id="WaitStatus.Signaled">func (w WaitStatus) Signaled() bool</span>
+
+<span id="WaitStatus.StopSignal">func (w WaitStatus) StopSignal() Signal</span>
+
+<span id="WaitStatus.Stopped">func (w WaitStatus) Stopped() bool</span>
+
+<span id="WaitStatus.TrapCause">func (w WaitStatus) TrapCause() int</span>
+
+<span id="Win32FileAttributeData">type Win32FileAttributeData struct {</span>
+	FileAttributes uint32
+	CreationTime   Filetime
+	LastAccessTime Filetime
+	LastWriteTime  Filetime
+	FileSizeHigh   uint32
+	FileSizeLow    uint32
+}
+
+<span id="Win32finddata">type Win32finddata struct {</span>
+	FileAttributes    uint32
+	CreationTime      Filetime
+	LastAccessTime    Filetime
+	LastWriteTime     Filetime
+	FileSizeHigh      uint32
+	FileSizeLow       uint32
+	Reserved0         uint32
+	Reserved1         uint32
+	FileName          [MAX_PATH - 1]uint16
+	AlternateFileName [13]uint16
+}
+
+
+BUG: The definition of Linger is not appropriate for direct use
+with Setsockopt and Getsockopt.
+Use SetsockoptLinger instead.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

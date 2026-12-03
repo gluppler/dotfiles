@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::chrono::duration&lt;Rep,Period&gt;::operator=</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::chrono::duration&lt;Rep,Period&gt;::</span>operator=</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl t-since-cxx11">
+<td> <div><span class="mw-geshi cpp source-cpp">duration<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span> <span class="kw4">const</span> duration <span class="sy3">&amp;</span>other <span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx11">(since C++11)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Assigns the contents of one <code>duration</code> to another.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> other
+</td>
+<td> -
+</td>
+<td> <code>duration</code> to copy from
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;chrono&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">using</span> <span class="kw1">namespace</span> std<span class="sy4">::</span><span class="me2">chrono_literals</span><span class="sy4">;</span>
+
+    <a href="../duration.html"><span class="kw1003">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">hours</span></span></a> z_hours<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+    <a href="../duration.html"><span class="kw1001">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">seconds</span></span></a> z_seconds<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+    z_hours <span class="sy1">=</span> 2h<span class="sy4">;</span> <span class="co1">// ok, no conversion needed</span>
+
+    z_seconds <span class="sy1">=</span> z_hours<span class="sy4">;</span>
+    <span class="co1">// First, the converting ctor is used to create a temporary object of `lhs`s type.</span>
+    <span class="co1">// This ctor implicitly invokes the casting function</span>
+    <span class="co1">// chrono::duration_cast&lt;std::seconds&gt;(z_hours). The resulting `rhs` rvalue</span>
+    <span class="co1">// has the same type as `lhs`, and the `operator=` finally performs the assignment.</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"hours: "</span> <span class="sy1">&lt;&lt;</span> z_hours.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"seconds: "</span> <span class="sy1">&lt;&lt;</span> z_seconds.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    z_seconds <span class="sy2">-</span><span class="sy1">=</span> 42s<span class="sy4">;</span>
+
+<span class="co1">//  z_hours = z_seconds; // compile-time error (which is good): incompatible types.</span>
+    <span class="co1">// The library avoids the implicit cast to prevent a potential precision loss.</span>
+
+    z_hours <span class="sy1">=</span> <a href="duration_cast.html"><span class="kw1008">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration_cast</span></span></a><span class="sy1">&lt;</span><a href="../duration.html"><span class="kw1003">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">hours</span></span></a><span class="sy1">&gt;</span><span class="br0">(</span>z_seconds<span class="br0">)</span><span class="sy4">;</span> <span class="co1">// ok</span>
+    z_hours <span class="sy1">=</span> <a href="duration_cast.html"><span class="kw1008">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration_cast</span></span></a><span class="sy1">&lt;</span>decltype<span class="br0">(</span>z_hours<span class="br0">)</span><span class="sy1">&gt;</span><span class="br0">(</span>z_seconds<span class="br0">)</span><span class="sy4">;</span>  <span class="co1">// ditto</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"hours: "</span> <span class="sy1">&lt;&lt;</span> z_hours.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"seconds: "</span> <span class="sy1">&lt;&lt;</span> z_seconds.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+
+    <a href="../duration.html"><span class="kw997">std::<span class="me2">chrono</span><span class="sy4">::</span><span class="me2">duration</span></span></a><span class="sy1">&lt;</span><span class="kw4">double</span>, <a href="../../numeric/ratio/ratio.html"><span class="kw1533">std::<span class="me2">ratio</span></span></a><span class="sy1">&lt;</span><span class="nu0">3600</span><span class="sy1">&gt;&gt;</span> z2_hours<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+    z2_hours <span class="sy1">=</span> z_seconds<span class="sy4">;</span> <span class="co1">// ok, no truncation, implicit cast</span>
+
+    <a href="../../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"hours: "</span> <span class="sy1">&lt;&lt;</span> z2_hours.<span class="me1">count</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">hours: 2
+seconds: 7200
+hours: 1
+seconds: 7158
+hours: 1.98833</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="duration.html" title="cpp/chrono/duration/duration"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs new duration <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/chrono/duration/operator%3D&amp;oldid=157078</code></footer>
+</main>
+</body>
+</html>

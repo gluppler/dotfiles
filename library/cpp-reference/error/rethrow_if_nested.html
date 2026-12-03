@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::rethrow_if_nested</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>rethrow_if_nested</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/exception.html" title="cpp/header/exception">&lt;exception&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx11">
+<td><div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> E <span class="sy1">&gt;</span><br>
+<span class="kw4">void</span> rethrow_if_nested<span class="br0">(</span> <span class="kw4">const</span> E<span class="sy3">&amp;</span> e <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad"> </td>
+<td><span class="t-mark-rev t-since-cxx11">(since C++11)</span> <br><span class="t-mark-rev t-since-cxx26">(constexpr since C++26)</span></td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>If <code>E</code> is not a polymorphic class type, or if <span class="t-lc"><a href="nested_exception.html" title="cpp/error/nested exception">std::nested_exception</a></span> is an inaccessible or ambiguous base class of <code>E</code>, there is no effect.
+</p><p>Otherwise, performs
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">if</span> <span class="br0">(</span><span class="kw4">auto</span> p <span class="sy1">=</span> <span class="kw1">dynamic_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="nested_exception.html"><span class="kw784">std::<span class="me2">nested_exception</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>e<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+    p<span class="sy2">-</span><span class="sy1">&gt;</span>rethrow_nested<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> e
+</td>
+<td> -
+</td>
+<td> the exception object to rethrow
+</td></tr></table>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Unlike many related functions, this function is <i>not</i> intended to be called with a <span class="t-c"><span class="mw-geshi cpp source-cpp"><a href="exception_ptr.html"><span class="kw780">std::<span class="me2">exception_ptr</span></span></a></span></span> but rather an actual exception reference.
+</p>
+<table class="wikitable ftm-begin ftm-has-value">
+
+<tr>
+<th><a href="../utility/feature_test.html" title="cpp/utility/feature test">Feature-test</a> macro
+</th>
+<th><abbr title="The year/month in which the feature was adopted. The hyperlink under each value opens a compiler support page with entry for given feature.">Value</abbr>
+</th>
+<th><abbr title="Standard in which the feature is introduced; DR means defect report against that revision">Std</abbr>
+</th>
+<th>Feature
+</th></tr>
+<tr>
+<td><a href="../feature_test.html#cpp_lib_constexpr_exceptions" title="cpp/feature test"><code>__cpp_lib_constexpr_exceptions</code></a></td>
+<td><a href="../compiler_support/26.html#cpp_lib_constexpr_exceptions_202411L" title="cpp/compiler support/26"><code>202411L</code></a></td>
+<td><span class="t-mark">(C++26)</span></td>
+<td><span class="mw-geshi cpp source-cpp"><span class="kw4">constexpr</span></span> for exception types
+</td></tr></table>
+<h3><span class="mw-headline" id="Possible_implementation">Possible implementation</span></h3>
+<table class="eq-fun-cpp-table">
+
+
+<tr>
+<td>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> details
+<span class="br0">{</span>
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> E<span class="sy1">&gt;</span>
+    <span class="kw1">struct</span> can_dynamic_cast
+        <span class="sy4">:</span> <a href="../types/integral_constant.html"><span class="kw652">std::<span class="me2">integral_constant</span></span></a><span class="sy1">&lt;</span><span class="kw4">bool</span>,
+              <a href="../types/is_polymorphic.html"><span class="kw517">std::<span class="me2">is_polymorphic</span></span></a><span class="sy1">&lt;</span>E<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">&amp;&amp;</span>
+              <span class="br0">(</span><span class="sy3">!</span><a href="../types/is_base_of.html"><span class="kw593">std::<span class="me2">is_base_of</span></span></a><span class="sy1">&lt;</span><a href="nested_exception.html"><span class="kw784">std::<span class="me2">nested_exception</span></span></a>, E<span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span> <span class="sy3">||</span>
+                <a href="../types/is_convertible.html"><span class="kw597">std::<span class="me2">is_convertible</span></span></a><span class="sy1">&lt;</span>E<span class="sy2">*</span>, <a href="nested_exception.html"><span class="kw784">std::<span class="me2">nested_exception</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="sy4">::</span><span class="me2">value</span><span class="br0">)</span>
+          <span class="sy1">&gt;</span> <span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+    <span class="kw4">void</span> rethrow_if_nested_impl<span class="br0">(</span><span class="kw4">const</span> T<span class="sy3">&amp;</span> e, <a href="../types/integral_constant.html"><span class="kw654">std::<span class="me2">true_type</span></span></a><span class="br0">)</span>
+    <span class="br0">{</span>
+        <span class="kw1">if</span> <span class="br0">(</span><span class="kw4">auto</span> nep <span class="sy1">=</span> <span class="kw1">dynamic_cast</span><span class="sy1">&lt;</span><span class="kw4">const</span> <a href="nested_exception.html"><span class="kw784">std::<span class="me2">nested_exception</span></span></a><span class="sy2">*</span><span class="sy1">&gt;</span><span class="br0">(</span><a href="../memory/addressof.html"><span class="kw761">std::<span class="me2">addressof</span></span></a><span class="br0">(</span>e<span class="br0">)</span><span class="br0">)</span><span class="br0">)</span>
+            nep<span class="sy2">-</span><span class="sy1">&gt;</span>rethrow_nested<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+
+    <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+    <span class="kw4">void</span> rethrow_if_nested_impl<span class="br0">(</span><span class="kw4">const</span> T<span class="sy3">&amp;</span>, <a href="../types/integral_constant.html"><span class="kw655">std::<span class="me2">false_type</span></span></a><span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T<span class="sy1">&gt;</span>
+<span class="kw4">void</span> rethrow_if_nested<span class="br0">(</span><span class="kw4">const</span> T<span class="sy3">&amp;</span> t<span class="br0">)</span>
+<span class="br0">{</span>
+    details<span class="sy4">::</span><span class="me2">rethrow_if_nested_impl</span><span class="br0">(</span>t, details<span class="sy4">::</span><span class="me2">can_dynamic_cast</span><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span><span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+</td></tr></table>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-template-editlink" style="">
+</div><div class="t-example"><p>Demonstrates construction and recursion through a nested exception object.</p><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;exception&gt;</span>
+<span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;stdexcept&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="co1">// prints the explanatory string of an exception. If the exception is nested,</span>
+<span class="co1">// recurses to print the explanatory string of the exception it holds</span>
+<span class="kw4">void</span> print_exception<span class="br0">(</span><span class="kw4">const</span> <a href="exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span> e, <span class="kw4">int</span> level <span class="sy1">=</span>  <span class="nu0">0</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../io/cerr.html"><span class="kw1776">std::<span class="me2">cerr</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="br0">(</span>level, <span class="st0">' '</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"exception: "</span> <span class="sy1">&lt;&lt;</span> e.<span class="me1">what</span><span class="br0">(</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        std<span class="sy4">::</span><span class="me2">rethrow_if_nested</span><span class="br0">(</span>e<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span> nestedException<span class="br0">)</span>
+    <span class="br0">{</span>
+        print_exception<span class="br0">(</span>nestedException, level <span class="sy2">+</span> <span class="nu0">1</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span> <span class="br0">{</span><span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="co1">// sample function that catches an exception and wraps it in a nested exception</span>
+<span class="kw4">void</span> open_file<span class="br0">(</span><span class="kw4">const</span> <a href="../string/basic_string.html"><span class="kw1237">std::<span class="me2">string</span></span></a><span class="sy3">&amp;</span> s<span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        <a href="../io/basic_ifstream.html"><span class="kw1748">std::<span class="me2">ifstream</span></span></a> file<span class="br0">(</span>s<span class="br0">)</span><span class="sy4">;</span>
+        file.<span class="me1">exceptions</span><span class="br0">(</span><a href="../io/ios_base/iostate.html"><span class="kw1716">std::<span class="me2">ios_base</span><span class="sy4">::</span><span class="me2">failbit</span></span></a><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="throw_with_nested.html"><span class="kw785">std::<span class="me2">throw_with_nested</span></span></a><span class="br0">(</span><a href="runtime_error.html"><span class="kw774">std::<span class="me2">runtime_error</span></span></a><span class="br0">(</span><span class="st0">"Couldn't open "</span> <span class="sy2">+</span> s<span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="co1">// sample function that catches an exception and wraps it in a nested exception</span>
+<span class="kw4">void</span> run<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        open_file<span class="br0">(</span><span class="st0">"nonexistent.file"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span>...<span class="br0">)</span>
+    <span class="br0">{</span>
+        <a href="throw_with_nested.html"><span class="kw785">std::<span class="me2">throw_with_nested</span></span></a><span class="br0">(</span><a href="runtime_error.html"><span class="kw774">std::<span class="me2">runtime_error</span></span></a><span class="br0">(</span><span class="st0">"run() failed"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span>
+
+<span class="co1">// runs the sample function above and prints the caught exception</span>
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw1">try</span>
+    <span class="br0">{</span>
+        run<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+    <span class="kw1">catch</span> <span class="br0">(</span><span class="kw4">const</span> <a href="exception.html"><span class="kw768">std::<span class="me2">exception</span></span></a><span class="sy3">&amp;</span> e<span class="br0">)</span>
+    <span class="br0">{</span>
+        print_exception<span class="br0">(</span>e<span class="br0">)</span><span class="sy4">;</span>
+    <span class="br0">}</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">exception: run() failed
+ exception: Couldn't open nonexistent.file
+  exception: basic_ios::clear</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="nested_exception.html" title="cpp/error/nested exception"> <span class="t-lines"><span>nested_exception</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  a mixin type to capture and store current exceptions <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="throw_with_nested.html" title="cpp/error/throw with nested"> <span class="t-lines"><span>throw_with_nested</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx11">(C++11)</span></span></span></div></div>
+</td>
+<td>  throws its argument with <span class="t-lc"><a href="nested_exception.html" title="cpp/error/nested exception">std::nested_exception</a></span> mixed in <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/error/rethrow_if_nested&amp;oldid=177873</code></footer>
+</main>
+</body>
+</html>

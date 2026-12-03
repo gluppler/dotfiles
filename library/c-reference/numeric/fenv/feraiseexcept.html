@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>feraiseexcept</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>feraiseexcept</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../fenv.html" title="c/numeric/fenv"><tt>&lt;fenv.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-c99">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">int</span> feraiseexcept<span class="br0">(</span> <span class="kw4">int</span> excepts <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-c99">(since C99)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Attempts to raise all floating-point exceptions listed in <code>excepts</code> (a bitwise OR of the <a href="FE_exceptions.html" title="c/numeric/fenv/FE exceptions">floating-point exception macros</a>). If one of the exceptions is <span class="t-lc"><a href="FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_OVERFLOW</a></span> or <span class="t-c"><span class="mw-geshi c source-c"><a href="FE_exceptions.html"><span class="kw733">FE_UNDERFLOW</span></a></span></span>, this function may additionally raise <span class="t-lc"><a href="FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INEXACT</a></span>. The order in which the exceptions are raised is unspecified, except that <span class="t-lc"><a href="FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_OVERFLOW</a></span> and <span class="t-c"><span class="mw-geshi c source-c"><a href="FE_exceptions.html"><span class="kw733">FE_UNDERFLOW</span></a></span></span> are always raised before <span class="t-lc"><a href="FE_exceptions.html" title="c/numeric/fenv/FE exceptions">FE_INEXACT</a></span>.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  excepts
+</td>
+<td> -
+</td>
+<td>  bitmask listing the exception flags to raise
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi c source-c">​<span class="nu0">0</span>​</span></span> if all listed exceptions were raised, non-zero value otherwise.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;fenv.h&gt;</span>
+
+<span class="co2">#pragma STDC FENV_ACCESS ON</span>
+
+<span class="kw4">void</span> show_fe_exceptions<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"current exceptions raised: "</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><a href="fetestexcept.html"><span class="kw719">fetestexcept</span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw729">FE_DIVBYZERO</span></a><span class="br0">)</span><span class="br0">)</span>     <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">" FE_DIVBYZERO"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><a href="fetestexcept.html"><span class="kw719">fetestexcept</span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw730">FE_INEXACT</span></a><span class="br0">)</span><span class="br0">)</span>       <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">" FE_INEXACT"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><a href="fetestexcept.html"><span class="kw719">fetestexcept</span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw731">FE_INVALID</span></a><span class="br0">)</span><span class="br0">)</span>       <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">" FE_INVALID"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><a href="fetestexcept.html"><span class="kw719">fetestexcept</span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw732">FE_OVERFLOW</span></a><span class="br0">)</span><span class="br0">)</span>      <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">" FE_OVERFLOW"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><a href="fetestexcept.html"><span class="kw719">fetestexcept</span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw733">FE_UNDERFLOW</span></a><span class="br0">)</span><span class="br0">)</span>     <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">" FE_UNDERFLOW"</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">if</span><span class="br0">(</span><a href="fetestexcept.html"><span class="kw719">fetestexcept</span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw728">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy1">==</span><span class="nu0">0</span><span class="br0">)</span> <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">" none"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="feclearexcept.html"><span class="kw718">feclearexcept</span></a><span class="br0">(</span><a href="FE_exceptions.html"><span class="kw728">FE_ALL_EXCEPT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"<span class="es1">\n</span>"</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">double</span> some_computation<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="coMULTI">/* Computation reaches a state that causes overflow. */</span>
+    <span class="kw4">int</span> r <span class="sy1">=</span> feraiseexcept<span class="br0">(</span><a href="FE_exceptions.html"><span class="kw732">FE_OVERFLOW</span></a> <span class="sy3">|</span> <a href="FE_exceptions.html"><span class="kw730">FE_INEXACT</span></a><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"feraiseexcept() %s<span class="es1">\n</span>"</span>, <span class="br0">(</span>r<span class="sy4">?</span><span class="st0">"fails"</span><span class="sy4">:</span><span class="st0">"succeeds"</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw1">return</span> <span class="nu16">0.0</span><span class="sy4">;</span>
+<span class="br0">}</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    some_computation<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    show_fe_exceptions<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <span class="kw1">return</span> <span class="nu0">0</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">feraiseexcept() succeeds
+current exceptions raised:  FE_INEXACT FE_OVERFLOW</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.6.2.3 The feraiseexcept function (p: 210)
+</li></ul>
+</dd></dl>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.6.2.3 The feraiseexcept function (p: 191)
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="feclearexcept.html" title="c/numeric/fenv/feclearexcept"> <span class="t-lines"><span>feclearexcept</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   clears the specified floating-point status flags <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="fetestexcept.html" title="c/numeric/fenv/fetestexcept"> <span class="t-lines"><span>fetestexcept</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c99">(C99)</span></span></span></div></div>
+</td>
+<td>   determines which of the specified floating-point status flags are set <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/numeric/fenv/feraiseexcept.html" title="cpp/numeric/fenv/feraiseexcept">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>feraiseexcept</span></span></div>
+</td></tr>
+
+</table></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/numeric/fenv/feraiseexcept&amp;oldid=133795</code></footer>
+</main>
+</body>
+</html>

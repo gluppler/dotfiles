@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>image</title>
+<link rel="stylesheet" href="../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Go reference</a><a href="../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>image</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><h2>Examples</h2><ul class="toc"><li><a href="decode_example_test.html">decode_example_test.go</a></li></ul><details><summary>Declarations</summary><ul class="toc"><li><a href="#ErrFormat">ErrFormat</a></li><li><a href="#RegisterFormat">RegisterFormat</a></li><li><a href="#Alpha">Alpha</a></li><li><a href="#NewAlpha">NewAlpha</a></li><li><a href="#Alpha.AlphaAt">Alpha.AlphaAt</a></li><li><a href="#Alpha.At">Alpha.At</a></li><li><a href="#Alpha.Bounds">Alpha.Bounds</a></li><li><a href="#Alpha.ColorModel">Alpha.ColorModel</a></li><li><a href="#Alpha.Opaque">Alpha.Opaque</a></li><li><a href="#Alpha.PixOffset">Alpha.PixOffset</a></li><li><a href="#Alpha.RGBA64At">Alpha.RGBA64At</a></li><li><a href="#Alpha.Set">Alpha.Set</a></li><li><a href="#Alpha.SetAlpha">Alpha.SetAlpha</a></li><li><a href="#Alpha.SetRGBA64">Alpha.SetRGBA64</a></li><li><a href="#Alpha.SubImage">Alpha.SubImage</a></li><li><a href="#Alpha16">Alpha16</a></li><li><a href="#NewAlpha16">NewAlpha16</a></li><li><a href="#Alpha16.Alpha16At">Alpha16.Alpha16At</a></li><li><a href="#Alpha16.At">Alpha16.At</a></li><li><a href="#Alpha16.Bounds">Alpha16.Bounds</a></li><li><a href="#Alpha16.ColorModel">Alpha16.ColorModel</a></li><li><a href="#Alpha16.Opaque">Alpha16.Opaque</a></li><li><a href="#Alpha16.PixOffset">Alpha16.PixOffset</a></li><li><a href="#Alpha16.RGBA64At">Alpha16.RGBA64At</a></li><li><a href="#Alpha16.Set">Alpha16.Set</a></li><li><a href="#Alpha16.SetAlpha16">Alpha16.SetAlpha16</a></li><li><a href="#Alpha16.SetRGBA64">Alpha16.SetRGBA64</a></li><li><a href="#Alpha16.SubImage">Alpha16.SubImage</a></li><li><a href="#CMYK">CMYK</a></li><li><a href="#NewCMYK">NewCMYK</a></li><li><a href="#CMYK.At">CMYK.At</a></li><li><a href="#CMYK.Bounds">CMYK.Bounds</a></li><li><a href="#CMYK.CMYKAt">CMYK.CMYKAt</a></li><li><a href="#CMYK.ColorModel">CMYK.ColorModel</a></li><li><a href="#CMYK.Opaque">CMYK.Opaque</a></li><li><a href="#CMYK.PixOffset">CMYK.PixOffset</a></li><li><a href="#CMYK.RGBA64At">CMYK.RGBA64At</a></li><li><a href="#CMYK.Set">CMYK.Set</a></li><li><a href="#CMYK.SetCMYK">CMYK.SetCMYK</a></li><li><a href="#CMYK.SetRGBA64">CMYK.SetRGBA64</a></li><li><a href="#CMYK.SubImage">CMYK.SubImage</a></li><li><a href="#Config">Config</a></li><li><a href="#DecodeConfig">DecodeConfig</a></li><li><a href="#Gray">Gray</a></li><li><a href="#NewGray">NewGray</a></li><li><a href="#Gray.At">Gray.At</a></li><li><a href="#Gray.Bounds">Gray.Bounds</a></li><li><a href="#Gray.ColorModel">Gray.ColorModel</a></li><li><a href="#Gray.GrayAt">Gray.GrayAt</a></li><li><a href="#Gray.Opaque">Gray.Opaque</a></li><li><a href="#Gray.PixOffset">Gray.PixOffset</a></li><li><a href="#Gray.RGBA64At">Gray.RGBA64At</a></li><li><a href="#Gray.Set">Gray.Set</a></li><li><a href="#Gray.SetGray">Gray.SetGray</a></li><li><a href="#Gray.SetRGBA64">Gray.SetRGBA64</a></li><li><a href="#Gray.SubImage">Gray.SubImage</a></li><li><a href="#Gray16">Gray16</a></li><li><a href="#NewGray16">NewGray16</a></li><li><a href="#Gray16.At">Gray16.At</a></li><li><a href="#Gray16.Bounds">Gray16.Bounds</a></li><li><a href="#Gray16.ColorModel">Gray16.ColorModel</a></li><li><a href="#Gray16.Gray16At">Gray16.Gray16At</a></li><li><a href="#Gray16.Opaque">Gray16.Opaque</a></li><li><a href="#Gray16.PixOffset">Gray16.PixOffset</a></li><li><a href="#Gray16.RGBA64At">Gray16.RGBA64At</a></li><li><a href="#Gray16.Set">Gray16.Set</a></li><li><a href="#Gray16.SetGray16">Gray16.SetGray16</a></li><li><a href="#Gray16.SetRGBA64">Gray16.SetRGBA64</a></li><li><a href="#Gray16.SubImage">Gray16.SubImage</a></li><li><a href="#Image">Image</a></li><li><a href="#Decode">Decode</a></li><li><a href="#NRGBA">NRGBA</a></li><li><a href="#NewNRGBA">NewNRGBA</a></li><li><a href="#NRGBA.At">NRGBA.At</a></li><li><a href="#NRGBA.Bounds">NRGBA.Bounds</a></li><li><a href="#NRGBA.ColorModel">NRGBA.ColorModel</a></li><li><a href="#NRGBA.NRGBAAt">NRGBA.NRGBAAt</a></li><li><a href="#NRGBA.Opaque">NRGBA.Opaque</a></li><li><a href="#NRGBA.PixOffset">NRGBA.PixOffset</a></li><li><a href="#NRGBA.RGBA64At">NRGBA.RGBA64At</a></li><li><a href="#NRGBA.Set">NRGBA.Set</a></li><li><a href="#NRGBA.SetNRGBA">NRGBA.SetNRGBA</a></li><li><a href="#NRGBA.SetRGBA64">NRGBA.SetRGBA64</a></li><li><a href="#NRGBA.SubImage">NRGBA.SubImage</a></li><li><a href="#NRGBA64">NRGBA64</a></li><li><a href="#NewNRGBA64">NewNRGBA64</a></li><li><a href="#NRGBA64.At">NRGBA64.At</a></li><li><a href="#NRGBA64.Bounds">NRGBA64.Bounds</a></li><li><a href="#NRGBA64.ColorModel">NRGBA64.ColorModel</a></li><li><a href="#NRGBA64.NRGBA64At">NRGBA64.NRGBA64At</a></li><li><a href="#NRGBA64.Opaque">NRGBA64.Opaque</a></li><li><a href="#NRGBA64.PixOffset">NRGBA64.PixOffset</a></li><li><a href="#NRGBA64.RGBA64At">NRGBA64.RGBA64At</a></li><li><a href="#NRGBA64.Set">NRGBA64.Set</a></li><li><a href="#NRGBA64.SetNRGBA64">NRGBA64.SetNRGBA64</a></li><li><a href="#NRGBA64.SetRGBA64">NRGBA64.SetRGBA64</a></li><li><a href="#NRGBA64.SubImage">NRGBA64.SubImage</a></li><li><a href="#NYCbCrA">NYCbCrA</a></li><li><a href="#NewNYCbCrA">NewNYCbCrA</a></li><li><a href="#NYCbCrA.AOffset">NYCbCrA.AOffset</a></li><li><a href="#NYCbCrA.At">NYCbCrA.At</a></li><li><a href="#NYCbCrA.ColorModel">NYCbCrA.ColorModel</a></li><li><a href="#NYCbCrA.NYCbCrAAt">NYCbCrA.NYCbCrAAt</a></li><li><a href="#NYCbCrA.Opaque">NYCbCrA.Opaque</a></li><li><a href="#NYCbCrA.RGBA64At">NYCbCrA.RGBA64At</a></li><li><a href="#NYCbCrA.SubImage">NYCbCrA.SubImage</a></li><li><a href="#Paletted">Paletted</a></li><li><a href="#NewPaletted">NewPaletted</a></li><li><a href="#Paletted.At">Paletted.At</a></li><li><a href="#Paletted.Bounds">Paletted.Bounds</a></li><li><a href="#Paletted.ColorIndexAt">Paletted.ColorIndexAt</a></li><li><a href="#Paletted.ColorModel">Paletted.ColorModel</a></li><li><a href="#Paletted.Opaque">Paletted.Opaque</a></li><li><a href="#Paletted.PixOffset">Paletted.PixOffset</a></li><li><a href="#Paletted.RGBA64At">Paletted.RGBA64At</a></li><li><a href="#Paletted.Set">Paletted.Set</a></li><li><a href="#Paletted.SetColorIndex">Paletted.SetColorIndex</a></li><li><a href="#Paletted.SetRGBA64">Paletted.SetRGBA64</a></li><li><a href="#Paletted.SubImage">Paletted.SubImage</a></li><li><a href="#PalettedImage">PalettedImage</a></li><li><a href="#Point">Point</a></li><li><a href="#ZP">ZP</a></li><li><a href="#Pt">Pt</a></li><li><a href="#Point.Add">Point.Add</a></li><li><a href="#Point.Div">Point.Div</a></li><li><a href="#Point.Eq">Point.Eq</a></li><li><a href="#Point.In">Point.In</a></li><li><a href="#Point.Mod">Point.Mod</a></li><li><a href="#Point.Mul">Point.Mul</a></li><li><a href="#Point.String">Point.String</a></li><li><a href="#Point.Sub">Point.Sub</a></li><li><a href="#RGBA">RGBA</a></li><li><a href="#NewRGBA">NewRGBA</a></li><li><a href="#RGBA.At">RGBA.At</a></li><li><a href="#RGBA.Bounds">RGBA.Bounds</a></li><li><a href="#RGBA.ColorModel">RGBA.ColorModel</a></li><li><a href="#RGBA.Opaque">RGBA.Opaque</a></li><li><a href="#RGBA.PixOffset">RGBA.PixOffset</a></li><li><a href="#RGBA.RGBA64At">RGBA.RGBA64At</a></li><li><a href="#RGBA.RGBAAt">RGBA.RGBAAt</a></li><li><a href="#RGBA.Set">RGBA.Set</a></li><li><a href="#RGBA.SetRGBA">RGBA.SetRGBA</a></li><li><a href="#RGBA.SetRGBA64">RGBA.SetRGBA64</a></li><li><a href="#RGBA.SubImage">RGBA.SubImage</a></li><li><a href="#RGBA64">RGBA64</a></li><li><a href="#NewRGBA64">NewRGBA64</a></li><li><a href="#RGBA64.At">RGBA64.At</a></li><li><a href="#RGBA64.Bounds">RGBA64.Bounds</a></li><li><a href="#RGBA64.ColorModel">RGBA64.ColorModel</a></li><li><a href="#RGBA64.Opaque">RGBA64.Opaque</a></li><li><a href="#RGBA64.PixOffset">RGBA64.PixOffset</a></li><li><a href="#RGBA64.RGBA64At">RGBA64.RGBA64At</a></li><li><a href="#RGBA64.Set">RGBA64.Set</a></li><li><a href="#RGBA64.SetRGBA64">RGBA64.SetRGBA64</a></li><li><a href="#RGBA64.SubImage">RGBA64.SubImage</a></li><li><a href="#RGBA64Image">RGBA64Image</a></li><li><a href="#Rectangle">Rectangle</a></li><li><a href="#ZR">ZR</a></li><li><a href="#Rect">Rect</a></li><li><a href="#Rectangle.Add">Rectangle.Add</a></li><li><a href="#Rectangle.At">Rectangle.At</a></li><li><a href="#Rectangle.Bounds">Rectangle.Bounds</a></li><li><a href="#Rectangle.Canon">Rectangle.Canon</a></li><li><a href="#Rectangle.ColorModel">Rectangle.ColorModel</a></li><li><a href="#Rectangle.Dx">Rectangle.Dx</a></li><li><a href="#Rectangle.Dy">Rectangle.Dy</a></li><li><a href="#Rectangle.Empty">Rectangle.Empty</a></li><li><a href="#Rectangle.Eq">Rectangle.Eq</a></li><li><a href="#Rectangle.In">Rectangle.In</a></li><li><a href="#Rectangle.Inset">Rectangle.Inset</a></li><li><a href="#Rectangle.Intersect">Rectangle.Intersect</a></li><li><a href="#Rectangle.Overlaps">Rectangle.Overlaps</a></li><li><a href="#Rectangle.RGBA64At">Rectangle.RGBA64At</a></li><li><a href="#Rectangle.Size">Rectangle.Size</a></li><li><a href="#Rectangle.String">Rectangle.String</a></li><li><a href="#Rectangle.Sub">Rectangle.Sub</a></li><li><a href="#Rectangle.Union">Rectangle.Union</a></li><li><a href="#Uniform">Uniform</a></li><li><a href="#NewUniform">NewUniform</a></li><li><a href="#Uniform.At">Uniform.At</a></li><li><a href="#Uniform.Bounds">Uniform.Bounds</a></li><li><a href="#Uniform.ColorModel">Uniform.ColorModel</a></li><li><a href="#Uniform.Convert">Uniform.Convert</a></li><li><a href="#Uniform.Opaque">Uniform.Opaque</a></li><li><a href="#Uniform.RGBA">Uniform.RGBA</a></li><li><a href="#Uniform.RGBA64At">Uniform.RGBA64At</a></li><li><a href="#YCbCr">YCbCr</a></li><li><a href="#NewYCbCr">NewYCbCr</a></li><li><a href="#YCbCr.At">YCbCr.At</a></li><li><a href="#YCbCr.Bounds">YCbCr.Bounds</a></li><li><a href="#YCbCr.COffset">YCbCr.COffset</a></li><li><a href="#YCbCr.ColorModel">YCbCr.ColorModel</a></li><li><a href="#YCbCr.Opaque">YCbCr.Opaque</a></li><li><a href="#YCbCr.RGBA64At">YCbCr.RGBA64At</a></li><li><a href="#YCbCr.SubImage">YCbCr.SubImage</a></li><li><a href="#YCbCr.YCbCrAt">YCbCr.YCbCrAt</a></li><li><a href="#YCbCr.YOffset">YCbCr.YOffset</a></li><li><a href="#YCbCrSubsampleRatio">YCbCrSubsampleRatio</a></li><li><a href="#YCbCrSubsampleRatio.String">YCbCrSubsampleRatio.String</a></li></ul></details><pre>package image // import &quot;image&quot;
+
+Package image implements a basic 2-D image library.
+
+The fundamental interface is called Image. An Image contains colors, which are
+described in the image/color package.
+
+Values of the Image interface are created either by calling functions such as
+NewRGBA and NewPaletted, or by calling Decode on an io.Reader containing image
+data in a format such as GIF, JPEG or PNG. Decoding any particular image format
+requires the prior registration of a decoder function. Registration is typically
+automatic as a side effect of initializing that format&#x27;s package so that,
+to decode a PNG image, it suffices to have
+
+    import _ &quot;image/png&quot;
+
+in a program&#x27;s main package. The _ means to import a package purely for its
+initialization side effects.
+
+See &quot;The Go image package&quot; for more details:
+https://golang.org/doc/articles/image_package.html
+
+# Security Considerations
+
+The image package can be used to parse arbitrarily large images, which can cause
+resource exhaustion on machines which do not have enough memory to store them.
+When operating on arbitrary images, DecodeConfig should be called before Decode,
+so that the program can decide whether the image, as defined in the returned
+header, can be safely decoded with the available resources. A call to Decode
+which produces an extremely large image, as defined in the header returned by
+DecodeConfig, is not considered a security issue, regardless of whether the
+image is itself malformed or not. A call to DecodeConfig which returns a header
+which does not match the image returned by Decode may be considered a security
+issue, and should be reported per the Go Security Policy.
+
+[Go Security Policy]: https://go.dev/security/policy
+
+VARIABLES
+
+var (
+	// Black is an opaque black uniform image.
+	Black = NewUniform(color.Black)
+	// White is an opaque white uniform image.
+	White = NewUniform(color.White)
+	// Transparent is a fully transparent uniform image.
+	Transparent = NewUniform(color.Transparent)
+	// Opaque is a fully opaque uniform image.
+	Opaque = NewUniform(color.Opaque)
+)
+<span id="ErrFormat">var ErrFormat = errors.New(&quot;image: unknown format&quot;)</span>
+    ErrFormat indicates that decoding encountered an unknown format.
+
+
+FUNCTIONS
+
+<span id="RegisterFormat">func RegisterFormat(name, magic string, decode func(io.Reader) (Image, error), decodeConfig func(io.Reader) (Config, error))</span>
+    RegisterFormat registers an image format for use by Decode. Name is the
+    name of the format, like &quot;jpeg&quot; or &quot;png&quot;. Magic is the magic prefix
+    that identifies the format&#x27;s encoding. The magic string can contain &quot;?&quot;
+    wildcards that each match any one byte. Decode is the function that decodes
+    the encoded image. DecodeConfig is the function that decodes just its
+    configuration.
+
+
+TYPES
+
+<span id="Alpha">type Alpha struct {</span>
+	// Pix holds the image&#x27;s pixels, as alpha values. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*1].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    Alpha is an in-memory image whose At method returns color.Alpha values.
+
+<span id="NewAlpha">func NewAlpha(r Rectangle) *Alpha</span>
+    NewAlpha returns a new Alpha image with the given bounds.
+
+<span id="Alpha.AlphaAt">func (p *Alpha) AlphaAt(x, y int) color.Alpha</span>
+
+<span id="Alpha.At">func (p *Alpha) At(x, y int) color.Color</span>
+
+<span id="Alpha.Bounds">func (p *Alpha) Bounds() Rectangle</span>
+
+<span id="Alpha.ColorModel">func (p *Alpha) ColorModel() color.Model</span>
+
+<span id="Alpha.Opaque">func (p *Alpha) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="Alpha.PixOffset">func (p *Alpha) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="Alpha.RGBA64At">func (p *Alpha) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="Alpha.Set">func (p *Alpha) Set(x, y int, c color.Color)</span>
+
+<span id="Alpha.SetAlpha">func (p *Alpha) SetAlpha(x, y int, c color.Alpha)</span>
+
+<span id="Alpha.SetRGBA64">func (p *Alpha) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="Alpha.SubImage">func (p *Alpha) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="Alpha16">type Alpha16 struct {</span>
+	// Pix holds the image&#x27;s pixels, as alpha values in big-endian format. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*2].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    Alpha16 is an in-memory image whose At method returns color.Alpha16 values.
+
+<span id="NewAlpha16">func NewAlpha16(r Rectangle) *Alpha16</span>
+    NewAlpha16 returns a new Alpha16 image with the given bounds.
+
+<span id="Alpha16.Alpha16At">func (p *Alpha16) Alpha16At(x, y int) color.Alpha16</span>
+
+<span id="Alpha16.At">func (p *Alpha16) At(x, y int) color.Color</span>
+
+<span id="Alpha16.Bounds">func (p *Alpha16) Bounds() Rectangle</span>
+
+<span id="Alpha16.ColorModel">func (p *Alpha16) ColorModel() color.Model</span>
+
+<span id="Alpha16.Opaque">func (p *Alpha16) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="Alpha16.PixOffset">func (p *Alpha16) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="Alpha16.RGBA64At">func (p *Alpha16) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="Alpha16.Set">func (p *Alpha16) Set(x, y int, c color.Color)</span>
+
+<span id="Alpha16.SetAlpha16">func (p *Alpha16) SetAlpha16(x, y int, c color.Alpha16)</span>
+
+<span id="Alpha16.SetRGBA64">func (p *Alpha16) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="Alpha16.SubImage">func (p *Alpha16) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="CMYK">type CMYK struct {</span>
+	// Pix holds the image&#x27;s pixels, in C, M, Y, K order. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*4].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    CMYK is an in-memory image whose At method returns color.CMYK values.
+
+<span id="NewCMYK">func NewCMYK(r Rectangle) *CMYK</span>
+    NewCMYK returns a new CMYK image with the given bounds.
+
+<span id="CMYK.At">func (p *CMYK) At(x, y int) color.Color</span>
+
+<span id="CMYK.Bounds">func (p *CMYK) Bounds() Rectangle</span>
+
+<span id="CMYK.CMYKAt">func (p *CMYK) CMYKAt(x, y int) color.CMYK</span>
+
+<span id="CMYK.ColorModel">func (p *CMYK) ColorModel() color.Model</span>
+
+<span id="CMYK.Opaque">func (p *CMYK) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="CMYK.PixOffset">func (p *CMYK) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="CMYK.RGBA64At">func (p *CMYK) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="CMYK.Set">func (p *CMYK) Set(x, y int, c color.Color)</span>
+
+<span id="CMYK.SetCMYK">func (p *CMYK) SetCMYK(x, y int, c color.CMYK)</span>
+
+<span id="CMYK.SetRGBA64">func (p *CMYK) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="CMYK.SubImage">func (p *CMYK) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="Config">type Config struct {</span>
+	ColorModel    color.Model
+	Width, Height int
+}
+    Config holds an image&#x27;s color model and dimensions.
+
+<span id="DecodeConfig">func DecodeConfig(r io.Reader) (Config, string, error)</span>
+    DecodeConfig decodes the color model and dimensions of an image that has
+    been encoded in a registered format. The string returned is the format name
+    used during format registration. Format registration is typically done by an
+    init function in the codec-specific package.
+
+    DecodeConfig reads only format headers and does not allocate a full-size
+    pixel buffer, so it can be used to check dimensions before calling Decode.
+
+<span id="Gray">type Gray struct {</span>
+	// Pix holds the image&#x27;s pixels, as gray values. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*1].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    Gray is an in-memory image whose At method returns color.Gray values.
+
+<span id="NewGray">func NewGray(r Rectangle) *Gray</span>
+    NewGray returns a new Gray image with the given bounds.
+
+<span id="Gray.At">func (p *Gray) At(x, y int) color.Color</span>
+
+<span id="Gray.Bounds">func (p *Gray) Bounds() Rectangle</span>
+
+<span id="Gray.ColorModel">func (p *Gray) ColorModel() color.Model</span>
+
+<span id="Gray.GrayAt">func (p *Gray) GrayAt(x, y int) color.Gray</span>
+
+<span id="Gray.Opaque">func (p *Gray) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="Gray.PixOffset">func (p *Gray) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="Gray.RGBA64At">func (p *Gray) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="Gray.Set">func (p *Gray) Set(x, y int, c color.Color)</span>
+
+<span id="Gray.SetGray">func (p *Gray) SetGray(x, y int, c color.Gray)</span>
+
+<span id="Gray.SetRGBA64">func (p *Gray) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="Gray.SubImage">func (p *Gray) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="Gray16">type Gray16 struct {</span>
+	// Pix holds the image&#x27;s pixels, as gray values in big-endian format. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*2].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    Gray16 is an in-memory image whose At method returns color.Gray16 values.
+
+<span id="NewGray16">func NewGray16(r Rectangle) *Gray16</span>
+    NewGray16 returns a new Gray16 image with the given bounds.
+
+<span id="Gray16.At">func (p *Gray16) At(x, y int) color.Color</span>
+
+<span id="Gray16.Bounds">func (p *Gray16) Bounds() Rectangle</span>
+
+<span id="Gray16.ColorModel">func (p *Gray16) ColorModel() color.Model</span>
+
+<span id="Gray16.Gray16At">func (p *Gray16) Gray16At(x, y int) color.Gray16</span>
+
+<span id="Gray16.Opaque">func (p *Gray16) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="Gray16.PixOffset">func (p *Gray16) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="Gray16.RGBA64At">func (p *Gray16) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="Gray16.Set">func (p *Gray16) Set(x, y int, c color.Color)</span>
+
+<span id="Gray16.SetGray16">func (p *Gray16) SetGray16(x, y int, c color.Gray16)</span>
+
+<span id="Gray16.SetRGBA64">func (p *Gray16) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="Gray16.SubImage">func (p *Gray16) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="Image">type Image interface {</span>
+	// ColorModel returns the Image&#x27;s color model.
+	ColorModel() color.Model
+	// Bounds returns the domain for which At can return non-zero color.
+	// The bounds do not necessarily contain the point (0, 0).
+	Bounds() Rectangle
+	// At returns the color of the pixel at (x, y).
+	// At(Bounds().Min.X, Bounds().Min.Y) returns the upper-left pixel of the grid.
+	// At(Bounds().Max.X-1, Bounds().Max.Y-1) returns the lower-right one.
+	At(x, y int) color.Color
+}
+    Image is a finite rectangular grid of color.Color values taken from a color
+    model.
+
+<span id="Decode">func Decode(r io.Reader) (Image, string, error)</span>
+    Decode decodes an image that has been encoded in a registered format.
+    The string returned is the format name used during format registration.
+    Format registration is typically done by an init function in the codec-
+    specific package.
+
+    Decoding may allocate memory proportional to the width and height in the
+    image header before all pixel data is consumed or validated. When decoding
+    untrusted input, call DecodeConfig first to inspect dimensions and reject
+    images that would exceed resource limits; see the &quot;Security Considerations&quot;
+    section in the image package documentation.
+
+<span id="NRGBA">type NRGBA struct {</span>
+	// Pix holds the image&#x27;s pixels, in R, G, B, A order. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*4].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    NRGBA is an in-memory image whose At method returns color.NRGBA values.
+
+<span id="NewNRGBA">func NewNRGBA(r Rectangle) *NRGBA</span>
+    NewNRGBA returns a new NRGBA image with the given bounds.
+
+<span id="NRGBA.At">func (p *NRGBA) At(x, y int) color.Color</span>
+
+<span id="NRGBA.Bounds">func (p *NRGBA) Bounds() Rectangle</span>
+
+<span id="NRGBA.ColorModel">func (p *NRGBA) ColorModel() color.Model</span>
+
+<span id="NRGBA.NRGBAAt">func (p *NRGBA) NRGBAAt(x, y int) color.NRGBA</span>
+
+<span id="NRGBA.Opaque">func (p *NRGBA) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="NRGBA.PixOffset">func (p *NRGBA) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="NRGBA.RGBA64At">func (p *NRGBA) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="NRGBA.Set">func (p *NRGBA) Set(x, y int, c color.Color)</span>
+
+<span id="NRGBA.SetNRGBA">func (p *NRGBA) SetNRGBA(x, y int, c color.NRGBA)</span>
+
+<span id="NRGBA.SetRGBA64">func (p *NRGBA) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="NRGBA.SubImage">func (p *NRGBA) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="NRGBA64">type NRGBA64 struct {</span>
+	// Pix holds the image&#x27;s pixels, in R, G, B, A order and big-endian format. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*8].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    NRGBA64 is an in-memory image whose At method returns color.NRGBA64 values.
+
+<span id="NewNRGBA64">func NewNRGBA64(r Rectangle) *NRGBA64</span>
+    NewNRGBA64 returns a new NRGBA64 image with the given bounds.
+
+<span id="NRGBA64.At">func (p *NRGBA64) At(x, y int) color.Color</span>
+
+<span id="NRGBA64.Bounds">func (p *NRGBA64) Bounds() Rectangle</span>
+
+<span id="NRGBA64.ColorModel">func (p *NRGBA64) ColorModel() color.Model</span>
+
+<span id="NRGBA64.NRGBA64At">func (p *NRGBA64) NRGBA64At(x, y int) color.NRGBA64</span>
+
+<span id="NRGBA64.Opaque">func (p *NRGBA64) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="NRGBA64.PixOffset">func (p *NRGBA64) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="NRGBA64.RGBA64At">func (p *NRGBA64) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="NRGBA64.Set">func (p *NRGBA64) Set(x, y int, c color.Color)</span>
+
+<span id="NRGBA64.SetNRGBA64">func (p *NRGBA64) SetNRGBA64(x, y int, c color.NRGBA64)</span>
+
+<span id="NRGBA64.SetRGBA64">func (p *NRGBA64) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="NRGBA64.SubImage">func (p *NRGBA64) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="NYCbCrA">type NYCbCrA struct {</span>
+	YCbCr
+	A       []uint8
+	AStride int
+}
+    NYCbCrA is an in-memory image of non-alpha-premultiplied Y&#x27;CbCr-with-alpha
+    colors. A and AStride are analogous to the Y and YStride fields of the
+    embedded YCbCr.
+
+<span id="NewNYCbCrA">func NewNYCbCrA(r Rectangle, subsampleRatio YCbCrSubsampleRatio) *NYCbCrA</span>
+    NewNYCbCrA returns a new NYCbCrA image with the given bounds and subsample
+    ratio.
+
+<span id="NYCbCrA.AOffset">func (p *NYCbCrA) AOffset(x, y int) int</span>
+    AOffset returns the index of the first element of A that corresponds to the
+    pixel at (x, y).
+
+<span id="NYCbCrA.At">func (p *NYCbCrA) At(x, y int) color.Color</span>
+
+<span id="NYCbCrA.ColorModel">func (p *NYCbCrA) ColorModel() color.Model</span>
+
+<span id="NYCbCrA.NYCbCrAAt">func (p *NYCbCrA) NYCbCrAAt(x, y int) color.NYCbCrA</span>
+
+<span id="NYCbCrA.Opaque">func (p *NYCbCrA) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="NYCbCrA.RGBA64At">func (p *NYCbCrA) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="NYCbCrA.SubImage">func (p *NYCbCrA) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="Paletted">type Paletted struct {</span>
+	// Pix holds the image&#x27;s pixels, as palette indices. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*1].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+	// Palette is the image&#x27;s palette.
+	Palette color.Palette
+}
+    Paletted is an in-memory image of uint8 indices into a given palette.
+
+<span id="NewPaletted">func NewPaletted(r Rectangle, p color.Palette) *Paletted</span>
+    NewPaletted returns a new Paletted image with the given width, height and
+    palette.
+
+<span id="Paletted.At">func (p *Paletted) At(x, y int) color.Color</span>
+
+<span id="Paletted.Bounds">func (p *Paletted) Bounds() Rectangle</span>
+
+<span id="Paletted.ColorIndexAt">func (p *Paletted) ColorIndexAt(x, y int) uint8</span>
+
+<span id="Paletted.ColorModel">func (p *Paletted) ColorModel() color.Model</span>
+
+<span id="Paletted.Opaque">func (p *Paletted) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="Paletted.PixOffset">func (p *Paletted) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="Paletted.RGBA64At">func (p *Paletted) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="Paletted.Set">func (p *Paletted) Set(x, y int, c color.Color)</span>
+
+<span id="Paletted.SetColorIndex">func (p *Paletted) SetColorIndex(x, y int, index uint8)</span>
+
+<span id="Paletted.SetRGBA64">func (p *Paletted) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="Paletted.SubImage">func (p *Paletted) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="PalettedImage">type PalettedImage interface {</span>
+	// ColorIndexAt returns the palette index of the pixel at (x, y).
+	ColorIndexAt(x, y int) uint8
+	Image
+}
+    PalettedImage is an image whose colors may come from a limited palette.
+    If m is a PalettedImage and m.ColorModel() returns a color.Palette p, then
+    m.At(x, y) should be equivalent to p[m.ColorIndexAt(x, y)]. If m&#x27;s color
+    model is not a color.Palette, then ColorIndexAt&#x27;s behavior is undefined.
+
+<span id="Point">type Point struct {</span>
+	X, Y int
+}
+    A Point is an X, Y coordinate pair. The axes increase right and down.
+
+<span id="ZP">var ZP Point</span>
+    ZP is the zero Point.
+
+    Deprecated: Use a literal image.Point instead.
+
+<span id="Pt">func Pt(X, Y int) Point</span>
+    Pt is shorthand for Point{X, Y}.
+
+<span id="Point.Add">func (p Point) Add(q Point) Point</span>
+    Add returns the vector p+q.
+
+<span id="Point.Div">func (p Point) Div(k int) Point</span>
+    Div returns the vector p/k.
+
+<span id="Point.Eq">func (p Point) Eq(q Point) bool</span>
+    Eq reports whether p and q are equal.
+
+<span id="Point.In">func (p Point) In(r Rectangle) bool</span>
+    In reports whether p is in r.
+
+<span id="Point.Mod">func (p Point) Mod(r Rectangle) Point</span>
+    Mod returns the point q in r such that p.X-q.X is a multiple of r&#x27;s width
+    and p.Y-q.Y is a multiple of r&#x27;s height.
+
+<span id="Point.Mul">func (p Point) Mul(k int) Point</span>
+    Mul returns the vector p*k.
+
+<span id="Point.String">func (p Point) String() string</span>
+    String returns a string representation of p like &quot;(3,4)&quot;.
+
+<span id="Point.Sub">func (p Point) Sub(q Point) Point</span>
+    Sub returns the vector p-q.
+
+<span id="RGBA">type RGBA struct {</span>
+	// Pix holds the image&#x27;s pixels, in R, G, B, A order. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*4].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    RGBA is an in-memory image whose At method returns color.RGBA values.
+
+<span id="NewRGBA">func NewRGBA(r Rectangle) *RGBA</span>
+    NewRGBA returns a new RGBA image with the given bounds.
+
+<span id="RGBA.At">func (p *RGBA) At(x, y int) color.Color</span>
+
+<span id="RGBA.Bounds">func (p *RGBA) Bounds() Rectangle</span>
+
+<span id="RGBA.ColorModel">func (p *RGBA) ColorModel() color.Model</span>
+
+<span id="RGBA.Opaque">func (p *RGBA) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="RGBA.PixOffset">func (p *RGBA) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="RGBA.RGBA64At">func (p *RGBA) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="RGBA.RGBAAt">func (p *RGBA) RGBAAt(x, y int) color.RGBA</span>
+
+<span id="RGBA.Set">func (p *RGBA) Set(x, y int, c color.Color)</span>
+
+<span id="RGBA.SetRGBA">func (p *RGBA) SetRGBA(x, y int, c color.RGBA)</span>
+
+<span id="RGBA.SetRGBA64">func (p *RGBA) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="RGBA.SubImage">func (p *RGBA) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="RGBA64">type RGBA64 struct {</span>
+	// Pix holds the image&#x27;s pixels, in R, G, B, A order and big-endian format. The pixel at
+	// (x, y) starts at Pix[(y-Rect.Min.Y)*Stride + (x-Rect.Min.X)*8].
+	Pix []uint8
+	// Stride is the Pix stride (in bytes) between vertically adjacent pixels.
+	Stride int
+	// Rect is the image&#x27;s bounds.
+	Rect Rectangle
+}
+    RGBA64 is an in-memory image whose At method returns color.RGBA64 values.
+
+<span id="NewRGBA64">func NewRGBA64(r Rectangle) *RGBA64</span>
+    NewRGBA64 returns a new RGBA64 image with the given bounds.
+
+<span id="RGBA64.At">func (p *RGBA64) At(x, y int) color.Color</span>
+
+<span id="RGBA64.Bounds">func (p *RGBA64) Bounds() Rectangle</span>
+
+<span id="RGBA64.ColorModel">func (p *RGBA64) ColorModel() color.Model</span>
+
+<span id="RGBA64.Opaque">func (p *RGBA64) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="RGBA64.PixOffset">func (p *RGBA64) PixOffset(x, y int) int</span>
+    PixOffset returns the index of the first element of Pix that corresponds to
+    the pixel at (x, y).
+
+<span id="RGBA64.RGBA64At">func (p *RGBA64) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="RGBA64.Set">func (p *RGBA64) Set(x, y int, c color.Color)</span>
+
+<span id="RGBA64.SetRGBA64">func (p *RGBA64) SetRGBA64(x, y int, c color.RGBA64)</span>
+
+<span id="RGBA64.SubImage">func (p *RGBA64) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="RGBA64Image">type RGBA64Image interface {</span>
+	// RGBA64At returns the RGBA64 color of the pixel at (x, y). It is
+	// equivalent to calling At(x, y).RGBA() and converting the resulting
+	// 32-bit return values to a color.RGBA64, but it can avoid allocations
+	// from converting concrete color types to the color.Color interface type.
+	RGBA64At(x, y int) color.RGBA64
+	Image
+}
+    RGBA64Image is an Image whose pixels can be converted directly to a
+    color.RGBA64.
+
+<span id="Rectangle">type Rectangle struct {</span>
+	Min, Max Point
+}
+    A Rectangle contains the points with Min.X &lt;= X &lt; Max.X, Min.Y &lt;= Y &lt; Max.Y.
+    It is well-formed if Min.X &lt;= Max.X and likewise for Y. Points are always
+    well-formed. A rectangle&#x27;s methods always return well-formed outputs for
+    well-formed inputs.
+
+    A Rectangle is also an Image whose bounds are the rectangle itself.
+    At returns color.Opaque for points in the rectangle and color.Transparent
+    otherwise.
+
+<span id="ZR">var ZR Rectangle</span>
+    ZR is the zero Rectangle.
+
+    Deprecated: Use a literal image.Rectangle instead.
+
+<span id="Rect">func Rect(x0, y0, x1, y1 int) Rectangle</span>
+    Rect is shorthand for Rectangle{Pt(x0, y0), Pt(x1, y1)}. The returned
+    rectangle has minimum and maximum coordinates swapped if necessary so that
+    it is well-formed.
+
+<span id="Rectangle.Add">func (r Rectangle) Add(p Point) Rectangle</span>
+    Add returns the rectangle r translated by p.
+
+<span id="Rectangle.At">func (r Rectangle) At(x, y int) color.Color</span>
+    At implements the Image interface.
+
+<span id="Rectangle.Bounds">func (r Rectangle) Bounds() Rectangle</span>
+    Bounds implements the Image interface.
+
+<span id="Rectangle.Canon">func (r Rectangle) Canon() Rectangle</span>
+    Canon returns the canonical version of r. The returned rectangle has minimum
+    and maximum coordinates swapped if necessary so that it is well-formed.
+
+<span id="Rectangle.ColorModel">func (r Rectangle) ColorModel() color.Model</span>
+    ColorModel implements the Image interface.
+
+<span id="Rectangle.Dx">func (r Rectangle) Dx() int</span>
+    Dx returns r&#x27;s width.
+
+<span id="Rectangle.Dy">func (r Rectangle) Dy() int</span>
+    Dy returns r&#x27;s height.
+
+<span id="Rectangle.Empty">func (r Rectangle) Empty() bool</span>
+    Empty reports whether the rectangle contains no points.
+
+<span id="Rectangle.Eq">func (r Rectangle) Eq(s Rectangle) bool</span>
+    Eq reports whether r and s contain the same set of points. All empty
+    rectangles are considered equal.
+
+<span id="Rectangle.In">func (r Rectangle) In(s Rectangle) bool</span>
+    In reports whether every point in r is in s.
+
+<span id="Rectangle.Inset">func (r Rectangle) Inset(n int) Rectangle</span>
+    Inset returns the rectangle r inset by n, which may be negative. If either
+    of r&#x27;s dimensions is less than 2*n then an empty rectangle near the center
+    of r will be returned.
+
+<span id="Rectangle.Intersect">func (r Rectangle) Intersect(s Rectangle) Rectangle</span>
+    Intersect returns the largest rectangle contained by both r and s. If the
+    two rectangles do not overlap then the zero rectangle will be returned.
+
+<span id="Rectangle.Overlaps">func (r Rectangle) Overlaps(s Rectangle) bool</span>
+    Overlaps reports whether r and s have a non-empty intersection.
+
+<span id="Rectangle.RGBA64At">func (r Rectangle) RGBA64At(x, y int) color.RGBA64</span>
+    RGBA64At implements the RGBA64Image interface.
+
+<span id="Rectangle.Size">func (r Rectangle) Size() Point</span>
+    Size returns r&#x27;s width and height.
+
+<span id="Rectangle.String">func (r Rectangle) String() string</span>
+    String returns a string representation of r like &quot;(3,4)-(6,5)&quot;.
+
+<span id="Rectangle.Sub">func (r Rectangle) Sub(p Point) Rectangle</span>
+    Sub returns the rectangle r translated by -p.
+
+<span id="Rectangle.Union">func (r Rectangle) Union(s Rectangle) Rectangle</span>
+    Union returns the smallest rectangle that contains both r and s.
+
+<span id="Uniform">type Uniform struct {</span>
+	C color.Color
+}
+    Uniform is an infinite-sized Image of uniform color. It implements the
+    color.Color, color.Model, and Image interfaces.
+
+<span id="NewUniform">func NewUniform(c color.Color) *Uniform</span>
+    NewUniform returns a new Uniform image of the given color.
+
+<span id="Uniform.At">func (c *Uniform) At(x, y int) color.Color</span>
+
+<span id="Uniform.Bounds">func (c *Uniform) Bounds() Rectangle</span>
+
+<span id="Uniform.ColorModel">func (c *Uniform) ColorModel() color.Model</span>
+
+<span id="Uniform.Convert">func (c *Uniform) Convert(color.Color) color.Color</span>
+
+<span id="Uniform.Opaque">func (c *Uniform) Opaque() bool</span>
+    Opaque scans the entire image and reports whether it is fully opaque.
+
+<span id="Uniform.RGBA">func (c *Uniform) RGBA() (r, g, b, a uint32)</span>
+
+<span id="Uniform.RGBA64At">func (c *Uniform) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="YCbCr">type YCbCr struct {</span>
+	Y, Cb, Cr      []uint8
+	YStride        int
+	CStride        int
+	SubsampleRatio YCbCrSubsampleRatio
+	Rect           Rectangle
+}
+    YCbCr is an in-memory image of Y&#x27;CbCr colors. There is one Y sample per
+    pixel, but each Cb and Cr sample can span one or more pixels. YStride is
+    the Y slice index delta between vertically adjacent pixels. CStride is the
+    Cb and Cr slice index delta between vertically adjacent pixels that map to
+    separate chroma samples. It is not an absolute requirement, but YStride and
+    len(Y) are typically multiples of 8, and:
+
+        For 4:4:4, CStride == YStride/1 &amp;&amp; len(Cb) == len(Cr) == len(Y)/1.
+        For 4:2:2, CStride == YStride/2 &amp;&amp; len(Cb) == len(Cr) == len(Y)/2.
+        For 4:2:0, CStride == YStride/2 &amp;&amp; len(Cb) == len(Cr) == len(Y)/4.
+        For 4:4:0, CStride == YStride/1 &amp;&amp; len(Cb) == len(Cr) == len(Y)/2.
+        For 4:1:1, CStride == YStride/4 &amp;&amp; len(Cb) == len(Cr) == len(Y)/4.
+        For 4:1:0, CStride == YStride/4 &amp;&amp; len(Cb) == len(Cr) == len(Y)/8.
+
+<span id="NewYCbCr">func NewYCbCr(r Rectangle, subsampleRatio YCbCrSubsampleRatio) *YCbCr</span>
+    NewYCbCr returns a new YCbCr image with the given bounds and subsample
+    ratio.
+
+<span id="YCbCr.At">func (p *YCbCr) At(x, y int) color.Color</span>
+
+<span id="YCbCr.Bounds">func (p *YCbCr) Bounds() Rectangle</span>
+
+<span id="YCbCr.COffset">func (p *YCbCr) COffset(x, y int) int</span>
+    COffset returns the index of the first element of Cb or Cr that corresponds
+    to the pixel at (x, y).
+
+<span id="YCbCr.ColorModel">func (p *YCbCr) ColorModel() color.Model</span>
+
+<span id="YCbCr.Opaque">func (p *YCbCr) Opaque() bool</span>
+
+<span id="YCbCr.RGBA64At">func (p *YCbCr) RGBA64At(x, y int) color.RGBA64</span>
+
+<span id="YCbCr.SubImage">func (p *YCbCr) SubImage(r Rectangle) Image</span>
+    SubImage returns an image representing the portion of the image p visible
+    through r. The returned value shares pixels with the original image.
+
+<span id="YCbCr.YCbCrAt">func (p *YCbCr) YCbCrAt(x, y int) color.YCbCr</span>
+
+<span id="YCbCr.YOffset">func (p *YCbCr) YOffset(x, y int) int</span>
+    YOffset returns the index of the first element of Y that corresponds to the
+    pixel at (x, y).
+
+<span id="YCbCrSubsampleRatio">type YCbCrSubsampleRatio int</span>
+    YCbCrSubsampleRatio is the chroma subsample ratio used in a YCbCr image.
+
+const (
+	YCbCrSubsampleRatio444 YCbCrSubsampleRatio = iota
+	YCbCrSubsampleRatio422
+	YCbCrSubsampleRatio420
+	YCbCrSubsampleRatio440
+	YCbCrSubsampleRatio411
+	YCbCrSubsampleRatio410
+)
+<span id="YCbCrSubsampleRatio.String">func (s YCbCrSubsampleRatio) String() string</span>
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

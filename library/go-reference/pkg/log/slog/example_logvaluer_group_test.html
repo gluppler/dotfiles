@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>log/slog · example_logvaluer_group_test.go</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>log/slog · example_logvaluer_group_test.go</h1>
+<p><a href="index.html">Package documentation</a></p><pre>// Copyright 2022 The Go Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package slog_test
+
+import &quot;log/slog&quot;
+
+type Name struct {
+	First, Last string
+}
+
+// LogValue implements slog.LogValuer.
+// It returns a group containing the fields of
+// the Name, so that they appear together in the log output.
+func (n Name) LogValue() slog.Value {
+	return slog.GroupValue(
+		slog.String(&quot;first&quot;, n.First),
+		slog.String(&quot;last&quot;, n.Last))
+}
+
+func ExampleLogValuer_group() {
+	n := Name{&quot;Perry&quot;, &quot;Platypus&quot;}
+	slog.Info(&quot;mission accomplished&quot;, &quot;agent&quot;, n)
+
+	// JSON Output would look in part like:
+	// {
+	//     ...
+	//     &quot;msg&quot;: &quot;mission accomplished&quot;,
+	//     &quot;agent&quot;: {
+	//         &quot;first&quot;: &quot;Perry&quot;,
+	//         &quot;last&quot;: &quot;Platypus&quot;
+	//     }
+	// }
+}
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

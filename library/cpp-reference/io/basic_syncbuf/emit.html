@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_syncbuf&lt;CharT,Traits,Allocator&gt;::emit</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_syncbuf&lt;CharT,Traits,Allocator&gt;::</span>emit</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td class="t-dcl-nopad"> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">bool</span> emit<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Atomically transmits all pending output to the wrapped stream.
+</p><p>All <span class="t-c"><span class="mw-geshi cpp source-cpp">emit<span class="br0">(</span><span class="br0">)</span></span></span> calls transferring characters to the same wrapped stream buffer object appear to execute in a total order, where each <span class="t-c"><span class="mw-geshi cpp source-cpp">emit<span class="br0">(</span><span class="br0">)</span></span></span> call <a href="../../atomic/memory_order.html" title="cpp/atomic/memory order">synchronizes-with</a> subsequent <span class="t-c"><span class="mw-geshi cpp source-cpp">emit<span class="br0">(</span><span class="br0">)</span></span></span> calls in that total order, even if these calls are made through difference instances of <span class="t-lc">std::basic_syncbuf</span>/<span class="t-lc">std::basic_osyncstream</span>. In practice, this means that emit() takes a lock uniquely associated with the wrapped stream object: for example, it could be held in a static hash map where the address of the wrapped stream is used as the key.
+</p><p>If a call had been made to <a href="sync.html" title="cpp/io/basic syncbuf/sync"><tt>sync</tt></a> since the last call to <span class="t-c"><span class="mw-geshi cpp source-cpp">emit<span class="br0">(</span><span class="br0">)</span></span></span>, then also flushes the wrapped stream by calling <a href="../basic_streambuf/pubsync.html" title="cpp/io/basic streambuf/pubsync"><tt>pubsync()</tt></a> on it.
+</p>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<p>(none)
+</p>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p><span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">true</span></span></span> if all of the following is true:
+</p>
+<ul><li> there is a wrapped stream (the wrapped streambuf pointer is not null)
+</li><li> all characters from the temporary storage were successfully sent into the wrapped stream
+</li><li> the call to <a href="../basic_streambuf/pubsync.html" title="cpp/io/basic streambuf/pubsync"><tt>pubsync()</tt></a>, if requested, also completed successfully.
+</li></ul>
+<p>Returns <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="kw2">false</span></span></span> otherwise.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>Normally called by the destructor or move assignment of the owning <span class="t-lc">std::basic_osyncstream</span>, or by <a href="../basic_osyncstream/emit.html" title="cpp/io/basic osyncstream/emit"><tt>std::basic_osyncstream::emit</tt></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<table class="metadata plainlinks ambox mbox-small-left ambox-notice" style=""><tr><td class="mbox-empty-cell"></td><td class="mbox-text" style="">This section is incomplete<br>Reason: no example </td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="../basic_osyncstream/~basic_osyncstream.html" title="cpp/io/basic osyncstream/~basic osyncstream"> <span class="t-lines"><span>(destructor)</span></span></a></div></div>
+</td>
+<td>  destroys the <code>basic_osyncstream</code> and emits its internal buffer <br> <span class="t-mark">(public member function of <code>std::basic_osyncstream&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../basic_osyncstream/emit.html" title="cpp/io/basic osyncstream/emit"> <span class="t-lines"><span>emit</span></span></a></div></div>
+</td>
+<td>  calls <strong class="selflink"><tt>emit()</tt></strong> on the underlying <code>basic_syncbuf</code> to transmit its internal data to the final destination <br> <span class="t-mark">(public member function of <code>std::basic_osyncstream&lt;CharT,Traits,Allocator&gt;</code>)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div t-dsc-member-nobold-div"><div><a href="basic_syncbuf.html" title="cpp/io/basic syncbuf/basic syncbuf"> <span class="t-lines"><span>(constructor)</span></span></a></div></div>
+</td>
+<td>  constructs a <code>basic_syncbuf</code> object <br> <span class="t-mark">(public member function)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_syncbuf/emit&amp;oldid=157267</code></footer>
+</main>
+</body>
+</html>

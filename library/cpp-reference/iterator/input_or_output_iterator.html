@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::input_or_output_iterator</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>input_or_output_iterator</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../header/iterator.html" title="cpp/header/iterator">&lt;iterator&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx20">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> I <span class="sy1">&gt;</span><br>
+<p>    concept input_or_output_iterator <span class="sy1">=</span><br>
+        requires<span class="br0">(</span>I i<span class="br0">)</span> <span class="br0">{</span><br>
+            <span class="br0">{</span> <span class="sy2">*</span>i <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <span class="coMULTI">/*can-reference*/</span><span class="sy4">;</span><br>
+        <span class="br0">}</span> <span class="sy3">&amp;&amp;</span><br>
+</p>
+        <a href="weakly_incrementable.html"><span class="kw2877">std::<span class="me2">weakly_incrementable</span></span></a><span class="sy1">&lt;</span>I<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td class="t-dcl-nopad">  </td>
+<td> <span class="t-mark-rev t-since-cxx20">(since C++20)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The <code>input_or_output_iterator</code> concept forms the basis of the iterator concept taxonomy; every iterator type satisfies the <code>input_or_output_iterator</code> requirements.
+</p><p>The exposition-only concept <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="coMULTI">/*can-reference*/</span></span></span> is satisfied if and only if the type is <a href="../meta.html#Definitions" title="cpp/meta">referenceable</a>.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>input_or_output_iterator</code> itself only specifies operations for dereferencing and incrementing an iterator. Most algorithms will require additional operations, for example:
+</p>
+<ul><li> comparing iterators with sentinels (see <a href="sentinel_for.html" title="cpp/iterator/sentinel for"><code>sentinel_for</code></a>);
+</li><li> reading values from an iterator (see <a href="indirectly_readable.html" title="cpp/iterator/indirectly readable"><code>indirectly_readable</code></a> and <a href="input_iterator.html" title="cpp/iterator/input iterator"><code>input_iterator</code></a>);
+</li><li> writing values to an iterator (see <a href="indirectly_writable.html" title="cpp/iterator/indirectly writable"><code>indirectly_writable</code></a> and <a href="output_iterator.html" title="cpp/iterator/output iterator"><code>output_iterator</code></a>);
+</li><li> a richer set of iterator movements (see <a href="forward_iterator.html" title="cpp/iterator/forward iterator"><code>forward_iterator</code></a>, <a href="bidirectional_iterator.html" title="cpp/iterator/bidirectional iterator"><code>bidirectional_iterator</code></a>, <a href="random_access_iterator.html" title="cpp/iterator/random access iterator"><code>random_access_iterator</code></a>).
+</li></ul>
+<p>Unlike the <a href="../named_req/Iterator.html" title="cpp/named req/Iterator"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">LegacyIterator</span></a> requirements, the <code>input_or_output_iterator</code> concept does not require copyability.
+</p><p><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>i</span> is required to be equality-preserving, although the increment operations required by <a href="weakly_incrementable.html" title="cpp/iterator/weakly incrementable"><code>weakly_incrementable</code></a> are not.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<p>A minimum iterator.
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;cstddef&gt;</span>
+<span class="co2">#include &lt;iterator&gt;</span>
+
+<span class="kw1">struct</span> SimpleIterator
+<span class="br0">{</span>
+    <span class="kw1">using</span> difference_type <span class="sy1">=</span> <a href="../types/ptrdiff_t.html"><span class="kw108">std::<span class="me2">ptrdiff_t</span></span></a><span class="sy4">;</span>
+
+    <span class="kw4">int</span> operator<span class="sy2">*</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    SimpleIterator<span class="sy3">&amp;</span> operator<span class="sy2">++</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">void</span> operator<span class="sy2">++</span><span class="br0">(</span><span class="kw4">int</span><span class="br0">)</span> <span class="br0">{</span> <span class="sy2">++*</span>this<span class="sy4">;</span> <span class="br0">}</span>
+<span class="br0">}</span><span class="sy4">;</span>
+
+static_assert<span class="br0">(</span>std<span class="sy4">::</span><span class="me2">input_or_output_iterator</span><span class="sy1">&lt;</span>SimpleIterator<span class="sy1">&gt;</span><span class="br0">)</span><span class="sy4">;</span></pre></div></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/iterator/input_or_output_iterator&amp;oldid=179973</code></footer>
+</main>
+</body>
+</html>

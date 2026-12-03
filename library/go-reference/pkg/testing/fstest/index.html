@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>testing/fstest</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>testing/fstest</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#TestFS">TestFS</a></li><li><a href="#MapFS">MapFS</a></li><li><a href="#MapFS.Glob">MapFS.Glob</a></li><li><a href="#MapFS.Lstat">MapFS.Lstat</a></li><li><a href="#MapFS.Open">MapFS.Open</a></li><li><a href="#MapFS.ReadDir">MapFS.ReadDir</a></li><li><a href="#MapFS.ReadFile">MapFS.ReadFile</a></li><li><a href="#MapFS.ReadLink">MapFS.ReadLink</a></li><li><a href="#MapFS.Stat">MapFS.Stat</a></li><li><a href="#MapFS.Sub">MapFS.Sub</a></li><li><a href="#MapFile">MapFile</a></li></ul></details><pre>package fstest // import &quot;testing/fstest&quot;
+
+Package fstest implements support for testing implementations and users of file
+systems.
+
+FUNCTIONS
+
+<span id="TestFS">func TestFS(fsys fs.FS, expected ...string) error</span>
+    TestFS tests a file system implementation. It walks the entire tree of
+    files in fsys, opening and checking that each file behaves correctly.
+    Symbolic links are not followed, but their Lstat values are checked if the
+    file system implements fs.ReadLinkFS. It also checks that the file system
+    contains at least the expected files. As a special case, if no expected
+    files are listed, fsys must be empty. Otherwise, fsys must contain at least
+    the listed files; it can also contain others. The contents of fsys must not
+    change concurrently with TestFS.
+
+    If TestFS finds any misbehaviors, it returns either the first error or a
+    list of errors. Use errors.Is or errors.AsType to inspect.
+
+    Typical usage inside a test is:
+
+        if err := fstest.TestFS(myFS, &quot;file/that/should/be/present&quot;); err != nil {
+        	t.Fatal(err)
+        }
+
+
+TYPES
+
+<span id="MapFS">type MapFS map[string]*MapFile</span>
+    A MapFS is a simple in-memory file system for use in tests, represented as
+    a map from path names (arguments to Open) to information about the files,
+    directories, or symbolic links they represent.
+
+    The map need not include parent directories for files contained in the map;
+    those will be synthesized if needed. But a directory can still be included
+    by setting the MapFile.Mode&#x27;s fs.ModeDir bit; this may be necessary for
+    detailed control over the directory&#x27;s fs.FileInfo or to create an empty
+    directory.
+
+    File system operations read directly from the map, so that the file system
+    can be changed by editing the map as needed. An implication is that file
+    system operations must not run concurrently with changes to the map, which
+    would be a race. Another implication is that opening or reading a directory
+    requires iterating over the entire map, so a MapFS should typically be used
+    with not more than a few hundred entries or directory reads.
+
+<span id="MapFS.Glob">func (fsys MapFS) Glob(pattern string) ([]string, error)</span>
+
+<span id="MapFS.Lstat">func (fsys MapFS) Lstat(name string) (fs.FileInfo, error)</span>
+    Lstat returns a FileInfo describing the named file. If the file is a
+    symbolic link, the returned FileInfo describes the symbolic link. Lstat
+    makes no attempt to follow the link.
+
+<span id="MapFS.Open">func (fsys MapFS) Open(name string) (fs.File, error)</span>
+    Open opens the named file after following any symbolic links.
+
+<span id="MapFS.ReadDir">func (fsys MapFS) ReadDir(name string) ([]fs.DirEntry, error)</span>
+
+<span id="MapFS.ReadFile">func (fsys MapFS) ReadFile(name string) ([]byte, error)</span>
+
+<span id="MapFS.ReadLink">func (fsys MapFS) ReadLink(name string) (string, error)</span>
+    ReadLink returns the destination of the named symbolic link.
+
+<span id="MapFS.Stat">func (fsys MapFS) Stat(name string) (fs.FileInfo, error)</span>
+
+<span id="MapFS.Sub">func (fsys MapFS) Sub(dir string) (fs.FS, error)</span>
+
+<span id="MapFile">type MapFile struct {</span>
+	Data    []byte      // file content or symlink destination
+	Mode    fs.FileMode // fs.FileInfo.Mode
+	ModTime time.Time   // fs.FileInfo.ModTime
+	Sys     any         // fs.FileInfo.Sys
+}
+    A MapFile describes a single file in a MapFS.
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

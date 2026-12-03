@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Standard library header &lt;rcu&gt; (C++26)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">Standard library header</span> &lt;rcu&gt; <span class="t-mark-rev t-since-cxx26">(C++26)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>This header is part of the <a href="../atomic.html" title="cpp/thread">thread support</a> library.
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Classes">Classes</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-1" class="new" title="cpp/thread/rcu obj base (page does not exist)"> <span class="t-lines"><span>rcu_obj_base</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  allows an object to be protected by RCU <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-2" class="new" title="cpp/thread/rcu domain (page does not exist)"> <span class="t-lines"><span>rcu_domain</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  provides regions of RCU protection <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Functions">Functions</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-3" class="new" title="cpp/thread/rcu default domain (page does not exist)"> <span class="t-lines"><span>rcu_default_domain</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  returns a reference to a static-duration object of type <code>std::rcu_domain</code> <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-4" class="new" title="cpp/thread/rcu synchronize (page does not exist)"> <span class="t-lines"><span>rcu_synchronize</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  blocks until a protection region unlocks on a RCU domain <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-5" class="new" title="cpp/thread/rcu barrier (page does not exist)"> <span class="t-lines"><span>rcu_barrier</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  may evaluate scheduled operations on a RCU domain and blocks until all preceding evaluations are complete <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="#source-6" class="new" title="cpp/thread/rcu retire (page does not exist)"> <span class="t-lines"><span>rcu_retire</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx26">(C++26)</span></span></span></div></div>
+</td>
+<td>  schedules the evaluation of a specified function on a RCU domain, potentially allocating memory, and invoking scheduled evaluations <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Synopsis">Synopsis</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> D <span class="sy1">=</span> default_delete<span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span> <span class="kw1">class</span> rcu_obj_base<span class="sy4">;</span>
+
+  <span class="kw1">class</span> rcu_domain<span class="sy4">;</span>
+
+  rcu_domain<span class="sy3">&amp;</span> rcu_default_domain<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+  <span class="kw4">void</span> rcu_synchronize<span class="br0">(</span>rcu_domain<span class="sy3">&amp;</span> dom <span class="sy1">=</span> rcu_default_domain<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+  <span class="kw4">void</span> rcu_barrier<span class="br0">(</span>rcu_domain<span class="sy3">&amp;</span> dom <span class="sy1">=</span> rcu_default_domain<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> D <span class="sy1">=</span> default_delete<span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span>
+    <span class="kw4">void</span> rcu_retire<span class="br0">(</span>T<span class="sy2">*</span> p, D d <span class="sy1">=</span> D<span class="br0">(</span><span class="br0">)</span>, rcu_domain<span class="sy3">&amp;</span> dom <span class="sy1">=</span> rcu_default_domain<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_template_std::rcu_obj_base">Class template <span class="t-lc">std::rcu_obj_base</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">template</span><span class="sy1">&lt;</span><span class="kw1">class</span> T, <span class="kw1">class</span> D <span class="sy1">=</span> default_delete<span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span>
+  <span class="kw1">class</span> rcu_obj_base <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    <span class="kw4">void</span> retire<span class="br0">(</span>D d <span class="sy1">=</span> D<span class="br0">(</span><span class="br0">)</span>, rcu_domain<span class="sy3">&amp;</span> dom <span class="sy1">=</span> rcu_default_domain<span class="br0">(</span><span class="br0">)</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+  <span class="kw1">protected</span><span class="sy4">:</span>
+    rcu_obj_base<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    rcu_obj_base<span class="br0">(</span><span class="kw4">const</span> rcu_obj_base<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    rcu_obj_base<span class="br0">(</span>rcu_obj_base<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    rcu_obj_base<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> rcu_obj_base<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    rcu_obj_base<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span>rcu_obj_base<span class="sy3">&amp;&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    ~rcu_obj_base<span class="br0">(</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+  <span class="kw1">private</span><span class="sy4">:</span>
+    D deleter<span class="sy4">;</span>            <span class="co1">// exposition only</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<h4><span class="mw-headline" id="Class_std::rcu_domain">Class <span class="t-lc">std::rcu_domain</span></span></h4>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="kw1">class</span> rcu_domain <span class="br0">{</span>
+  <span class="kw1">public</span><span class="sy4">:</span>
+    rcu_domain<span class="br0">(</span><span class="kw4">const</span> rcu_domain<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+    rcu_domain<span class="sy3">&amp;</span> operator<span class="sy1">=</span><span class="br0">(</span><span class="kw4">const</span> rcu_domain<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+
+    <span class="kw4">void</span> lock<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">bool</span> try_lock<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+    <span class="kw4">void</span> unlock<span class="br0">(</span><span class="br0">)</span> <span class="kw1">noexcept</span><span class="sy4">;</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/rcu_obj_base&amp;action=edit&amp;redlink=1</code></li><li id="source-2"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/rcu_domain&amp;action=edit&amp;redlink=1</code></li><li id="source-3"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/rcu_default_domain&amp;action=edit&amp;redlink=1</code></li><li id="source-4"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/rcu_synchronize&amp;action=edit&amp;redlink=1</code></li><li id="source-5"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/rcu_barrier&amp;action=edit&amp;redlink=1</code></li><li id="source-6"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/thread/rcu_retire&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/rcu&amp;oldid=163897</code></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::experimental::reseed</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::experimental::</span>reseed</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="#source-1" class="new" title="cpp/header/experimental/random (page does not exist)">&lt;experimental/random&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> reseed<span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl t-since-libfund_ts_2">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw4">void</span> reseed<span class="br0">(</span> std<span class="sy4">::</span><span class="me2">default_random_engine</span><span class="sy4">::</span><span class="me2">result_type</span> value <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-libfund-ts-2 t-mark-ts">(library fundamentals TS v2)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Reseeds the <a href="lib_extensions_2.html#per-thread_engine" title="cpp/experimental/lib extensions 2">per-thread random number engine</a> and any <span class="t-lc"><a href="../numeric/random/uniform_int_distribution.html" title="cpp/numeric/random/uniform int distribution">std::uniform_int_distribution</a></span> instances used by <a href="randint.html" title="cpp/experimental/randint"><tt>randint</tt></a>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Sets the per-thread engine to an unpredictable state.</div>
+<div class="t-li1"><span class="t-li">2)</span> Seeds the per-thread engine <code>g</code> as if by <span class="t-c"><span class="mw-geshi cpp source-cpp">g.<span class="me1">seed</span><span class="br0">(</span>value<span class="br0">)</span></span></span>. </div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> value
+</td>
+<td> -
+</td>
+<td> value of the new seed
+</td></tr></table>
+<h3><span class="mw-headline" id="Remarks">Remarks</span></h3>
+<p>Subsequent calls to <code>randint</code> do not depend on values produced by the per-thread engine prior to calling <code>reseed</code>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;experimental/random&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    std<span class="sy4">::</span><span class="me2">experimental</span><span class="sy4">::</span><span class="me2">reseed</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Random 2-digit decimal numbers: "</span><span class="sy4">;</span>
+
+    <span class="kw1">for</span> <span class="br0">(</span><span class="kw4">auto</span> i <span class="sy1">=</span> <span class="nu0">0</span><span class="sy4">;</span> i <span class="sy3">!</span><span class="sy1">=</span> <span class="nu0">3</span><span class="sy4">;</span> <span class="sy2">++</span>i<span class="br0">)</span>
+        <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <a href="randint.html"><span class="kw2451">std::<span class="me2">experimental</span><span class="sy4">::</span><span class="me2">randint</span></span></a><span class="br0">(</span><span class="nu0">10</span>, <span class="nu0">99</span><span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">' '</span><span class="sy4">;</span>
+    <a href="../io/cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">'<span class="es1">\n</span>'</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Random 2-digit decimal numbers: 41 60 56</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="randint.html" title="cpp/experimental/randint"> <span class="t-lines"><span>randint</span></span></a></div></div>
+</td>
+<td>   generates a random integer in the specified range  <br> <span class="t-mark">(function template)</span> </td></tr>
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/experimental/random&amp;action=edit&amp;redlink=1</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/experimental/reseed&amp;oldid=155684</code></footer>
+</main>
+</body>
+</html>

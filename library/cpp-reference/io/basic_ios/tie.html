@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::basic_ios&lt;CharT,Traits&gt;::tie</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::basic_ios&lt;CharT,Traits&gt;::</span>tie</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> tie<span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><a href="../basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> tie<span class="br0">(</span> <a href="../basic_ostream.html"><span class="kw1732">std::<span class="me2">basic_ostream</span></span></a><span class="sy1">&lt;</span>CharT, Traits<span class="sy1">&gt;</span><span class="sy2">*</span> str <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>Manages the tied stream. A tied stream is an output stream which is synchronized with the sequence controlled by the stream buffer (<span class="t-lc"><a href="rdbuf.html" title="cpp/io/basic ios/rdbuf">rdbuf()</a></span>), that is, <span class="t-c"><span class="mw-geshi cpp source-cpp">flush<span class="br0">(</span><span class="br0">)</span></span></span> is called on the tied stream before any input/output operation on <span class="t-c"><span class="mw-geshi cpp source-cpp"><span class="sy2">*</span>this</span></span>.
+</p>
+<div class="t-li1"><span class="t-li">1)</span> Returns the current tied stream. If there is no tied stream, a null pointer is returned.</div>
+<div class="t-li1"><span class="t-li">2)</span> Sets the current tied stream to <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span>. Returns the tied stream before the operation. If there is no tied stream, a null pointer is returned. If <span class="t-c"><span class="mw-geshi cpp source-cpp">str</span></span> is not null and <span class="t-c"><span class="mw-geshi cpp source-cpp">tie<span class="br0">(</span><span class="br0">)</span></span></span> is reachable by traversing the linked list of tied stream objects starting from <span class="t-c"><span class="mw-geshi cpp source-cpp">str<span class="sy2">-</span><span class="sy1">&gt;</span>tie<span class="br0">(</span><span class="br0">)</span></span></span>, the behavior is undefined.</div>
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td> str
+</td>
+<td> -
+</td>
+<td> an output stream to set as the tied stream
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<p>The tied stream, or a null pointer if there was no tied stream.
+</p>
+<h3><span class="mw-headline" id="Exceptions">Exceptions</span></h3>
+<p>May throw implementation-defined exceptions.
+</p>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p>By default, the standard stream <span class="t-lc"><a href="../cout.html" title="cpp/io/cout">std::cout</a></span> is tied to <span class="t-lc"><a href="../cin.html" title="cpp/io/cin">std::cin</a></span> and <span class="t-lc"><a href="../cerr.html" title="cpp/io/cerr">std::cerr</a></span>. Similarly, its wide counterpart <span class="t-lc"><a href="../cout.html" title="cpp/io/cout">std::wcout</a></span> is tied to <span class="t-lc"><a href="../cin.html" title="cpp/io/cin">std::wcin</a></span> and <span class="t-lc"><a href="../cerr.html" title="cpp/io/cerr">std::wcerr</a></span>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="co2">#include &lt;fstream&gt;</span>
+<span class="co2">#include &lt;iomanip&gt;</span>
+<span class="co2">#include &lt;iostream&gt;</span>
+<span class="co2">#include &lt;string&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <a href="../basic_ofstream.html"><span class="kw1750">std::<span class="me2">ofstream</span></span></a> os<span class="br0">(</span><span class="st0">"test.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../basic_ifstream.html"><span class="kw1749">std::<span class="me2">ifstream</span></span></a> is<span class="br0">(</span><span class="st0">"test.txt"</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../string/basic_string.html"><span class="kw1238">std::<span class="me2">string</span></span></a> value<span class="br0">(</span><span class="st0">"0"</span><span class="br0">)</span><span class="sy4">;</span>
+
+    os <span class="sy1">&lt;&lt;</span> <span class="st0">"Hello"</span><span class="sy4">;</span>
+    is <span class="sy1">&gt;&gt;</span> value<span class="sy4">;</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Result before tie(): "</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>value<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span><span class="sy4">;</span>
+    is.<span class="me1">clear</span><span class="br0">(</span><span class="br0">)</span><span class="sy4">;</span>
+    is.<span class="me1">tie</span><span class="br0">(</span><span class="sy3">&amp;</span>os<span class="br0">)</span><span class="sy4">;</span>
+
+    is <span class="sy1">&gt;&gt;</span> value<span class="sy4">;</span>
+
+    <a href="../cout.html"><span class="kw1775">std::<span class="me2">cout</span></span></a> <span class="sy1">&lt;&lt;</span> <span class="st0">"Result after tie(): "</span> <span class="sy1">&lt;&lt;</span> <a href="../manip/quoted.html"><span class="kw1819">std::<span class="me2">quoted</span></span></a><span class="br0">(</span>value<span class="br0">)</span> <span class="sy1">&lt;&lt;</span> <span class="st0">"<span class="es1">\n</span>"</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+<p>Output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">Result before tie(): "0"
+Result after tie(): "Hello"</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 835</a>
+</td>
+<td>C++98
+</td>
+<td>two streams could be tied to each other<sup id="cite_ref-1" class="reference"><a href="tie.html#cite_note-1">[1]</a></sup><br>(either directly or through another intermediate stream object)
+</td>
+<td>the behavior is undefined in this case
+</td></tr></table>
+<ol class="references">
+<li id="cite_note-1"><span class="mw-cite-backlink"><a href="tie.html#cite_ref-1">↑</a></span> <span class="reference-text"><a href="../basic_ostream/flush.html" title="cpp/io/basic ostream/flush"><tt>std::basic_ostream::flush()</tt></a> is an <a href="../../named_req/UnformattedOutputFunction.html" title="cpp/named req/UnformattedOutputFunction"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">UnformattedOutputFunction</span></a>, so it creates a sentry object while being called. When <code>flush()</code> is called on a stream object, the <a href="../basic_ostream/sentry.html" title="cpp/io/basic ostream/sentry">constructor of the sentry object</a> will call <code>flush()</code> on its tied stream, and that <code>flush()</code> will construct another sentry object and its constructor will call <code>flush()</code> on the tied stream of that stream and so on. Therefore, if streams <span class="t-c"><span class="mw-geshi cpp source-cpp">a</span></span> and <span class="t-c"><span class="mw-geshi cpp source-cpp">b</span></span> are (directly or indirectly) tied to each other, calling <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">flush</span><span class="br0">(</span><span class="br0">)</span></span></span> will eventually call <span class="t-c"><span class="mw-geshi cpp source-cpp">b.<span class="me1">flush</span><span class="br0">(</span><span class="br0">)</span></span></span>, which will eventually call <span class="t-c"><span class="mw-geshi cpp source-cpp">a.<span class="me1">flush</span><span class="br0">(</span><span class="br0">)</span></span></span>, and will result in an infinite loop.</span>
+</li>
+</ol>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue835</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/io/basic_ios/tie&amp;oldid=149634</code></footer>
+</main>
+</body>
+</html>

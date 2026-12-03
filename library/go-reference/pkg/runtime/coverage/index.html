@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'"/>
+<title>runtime/coverage</title>
+<link rel="stylesheet" href="../../../style.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Go reference</a><a href="../../../../index.html">Library</a><span class="grow"></span></header>
+<main>
+<h1>runtime/coverage</h1>
+<details><summary>Documentation by build target</summary><ul class="toc"><li><a href="index.html">aix/ppc64, android/386, android/amd64, android/arm, android/arm64, darwin/amd64, darwin/arm64, dragonfly/amd64, freebsd/386, freebsd/amd64, freebsd/arm, freebsd/arm64, illumos/amd64, ios/amd64, ios/arm64, js/wasm (cgo=0), linux/386, linux/amd64, linux/arm, linux/arm64, linux/loong64, linux/mips, linux/mips64, linux/mips64le, linux/mipsle, linux/ppc64, linux/ppc64le, linux/riscv64, linux/s390x, netbsd/386, netbsd/amd64, netbsd/arm, netbsd/arm64, openbsd/386, openbsd/amd64, openbsd/arm, openbsd/arm64, openbsd/ppc64 (cgo=0), openbsd/riscv64, plan9/386 (cgo=0), plan9/amd64 (cgo=0), plan9/arm (cgo=0), solaris/amd64, wasip1/wasm (cgo=0), windows/386, windows/amd64, windows/arm64</a></li></ul></details><details><summary>Declarations</summary><ul class="toc"><li><a href="#ClearCounters">ClearCounters</a></li><li><a href="#WriteCounters">WriteCounters</a></li><li><a href="#WriteCountersDir">WriteCountersDir</a></li><li><a href="#WriteMeta">WriteMeta</a></li><li><a href="#WriteMetaDir">WriteMetaDir</a></li></ul></details><pre>package coverage // import &quot;runtime/coverage&quot;
+
+Package coverage contains APIs for writing coverage profile data at runtime from
+long-running and/or server programs that do not terminate via os.Exit.
+
+FUNCTIONS
+
+<span id="ClearCounters">func ClearCounters() error</span>
+    ClearCounters clears/resets all coverage counter variables in the currently
+    running program. It returns an error if the program in question was not
+    built with the &quot;-cover&quot; flag. Clearing of coverage counters is also not
+    supported for programs not using atomic counter mode (see more detailed
+    comments below for the rationale here).
+
+<span id="WriteCounters">func WriteCounters(w io.Writer) error</span>
+    WriteCounters writes coverage counter-data content for the currently running
+    program to the writer &#x27;w&#x27;. An error will be returned if the operation can&#x27;t
+    be completed successfully (for example, if the currently running program was
+    not built with &quot;-cover&quot;, or if a write fails). The counter data written will
+    be a snapshot taken at the point of the invocation.
+
+<span id="WriteCountersDir">func WriteCountersDir(dir string) error</span>
+    WriteCountersDir writes a coverage counter-data file for the currently
+    running program to the directory specified in &#x27;dir&#x27;. An error will be
+    returned if the operation can&#x27;t be completed successfully (for example,
+    if the currently running program was not built with &quot;-cover&quot;, or if the
+    directory does not exist). The counter data written will be a snapshot taken
+    at the point of the call.
+
+<span id="WriteMeta">func WriteMeta(w io.Writer) error</span>
+    WriteMeta writes the meta-data content (the payload that would normally
+    be emitted to a meta-data file) for the currently running program to the
+    writer &#x27;w&#x27;. An error will be returned if the operation can&#x27;t be completed
+    successfully (for example, if the currently running program was not built
+    with &quot;-cover&quot;, or if a write fails).
+
+<span id="WriteMetaDir">func WriteMetaDir(dir string) error</span>
+    WriteMetaDir writes a coverage meta-data file for the currently running
+    program to the directory specified in &#x27;dir&#x27;. An error will be returned if
+    the operation can&#x27;t be completed successfully (for example, if the currently
+    running program was not built with &quot;-cover&quot;, or if the directory does not
+    exist).
+</pre>
+<footer>The Go Authors · 1.27.4 · <a href="../../../LICENSE.txt">License</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Standard library header &lt;charconv&gt; (C++17)</title>
+<link rel="stylesheet" href="../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">C++ reference</a><a href="../../index.html">Library</a><a href="../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">Standard library header</span> &lt;charconv&gt; <span class="t-mark-rev t-since-cxx17">(C++17)</span></h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<p>This header is part of the <a href="../text.html" title="cpp/text">text processing</a> library.
+</p>
+<table class="t-dsc-begin">
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Classes">Classes</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/chars_format.html" title="cpp/utility/chars format"> <span class="t-lines"><span>chars_format</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  specifies formatting for <span class="t-lc">std::to_chars</span> and <span class="t-lc">std::from_chars</span> <br> <span class="t-mark">(enum)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/from_chars_result.html" title="cpp/utility/from chars result"> <span class="t-lines"><span>from_chars_result</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  the return type of <a href="../utility/from_chars.html" title="cpp/utility/from chars"><tt>std::from_chars</tt></a> <br> <span class="t-mark">(class)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/to_chars_result.html" title="cpp/utility/to chars result"> <span class="t-lines"><span>to_chars_result</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  the return type of <a href="../utility/to_chars.html" title="cpp/utility/to chars"><tt>std::to_chars</tt></a> <br> <span class="t-mark">(class)</span> </td></tr>
+
+
+<tr>
+<td colspan="2"> <h3> <span class="mw-headline" id="Functions">Functions</span></h3>
+</td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/from_chars.html" title="cpp/utility/from chars"> <span class="t-lines"><span>from_chars</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  converts a character sequence to an integer or floating-point value <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../utility/to_chars.html" title="cpp/utility/to chars"> <span class="t-lines"><span>to_chars</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx17">(C++17)</span></span></span></div></div>
+</td>
+<td>  converts an integer or floating-point value to a character sequence <br> <span class="t-mark">(function)</span> </td></tr>
+</table>
+<h3><span class="mw-headline" id="Synopsis">Synopsis</span></h3>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="cpp source-cpp"><pre class="de1"><span class="kw1">namespace</span> std <span class="br0">{</span>
+  <span class="co1">// floating-point format for primitive numerical conversion</span>
+  <span class="kw2">enum</span> <span class="kw1">class</span> chars_format <span class="br0">{</span>
+    scientific <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,
+    fixed <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,
+    hex <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span>,
+    general <span class="sy1">=</span> fixed <span class="sy3">|</span> scientific
+  <span class="br0">}</span><span class="sy4">;</span>
+
+
+  <span class="co1">// primitive numerical output conversion</span>
+  <span class="kw1">struct</span> to_chars_result <span class="br0">{</span> <span class="co1">// freestanding</span>
+    <span class="kw4">char</span><span class="sy2">*</span> ptr<span class="sy4">;</span>
+    errc ec<span class="sy4">;</span>
+    <span class="kw1">friend</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> to_chars_result<span class="sy3">&amp;</span>, <span class="kw4">const</span> to_chars_result<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span> operator <span class="kw4">bool</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span> <span class="kw1">return</span> ec <span class="sy1">==</span> errc<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw4">constexpr</span>
+  to_chars_result to_chars<span class="br0">(</span><span class="kw4">char</span><span class="sy2">*</span> first, <span class="kw4">char</span><span class="sy2">*</span> last, <span class="co1">// freestanding</span>
+                           <span class="coMULTI">/* integer-type */</span> value, <span class="kw4">int</span> base <span class="sy1">=</span> <span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span>
+  to_chars_result to_chars<span class="br0">(</span><span class="kw4">char</span><span class="sy2">*</span> first, <span class="kw4">char</span><span class="sy2">*</span> last, <span class="co1">// freestanding</span>
+                           <span class="kw4">bool</span> value, <span class="kw4">int</span> base <span class="sy1">=</span> <span class="nu0">10</span><span class="br0">)</span> <span class="sy1">=</span> delete<span class="sy4">;</span>
+  to_chars_result to_chars<span class="br0">(</span><span class="kw4">char</span><span class="sy2">*</span> first, <span class="kw4">char</span><span class="sy2">*</span> last, <span class="co1">// freestanding-deleted</span>
+                           <span class="coMULTI">/* floating-point-type */</span> value<span class="br0">)</span><span class="sy4">;</span>
+  to_chars_result to_chars<span class="br0">(</span><span class="kw4">char</span><span class="sy2">*</span> first, <span class="kw4">char</span><span class="sy2">*</span> last, <span class="co1">// freestanding-deleted</span>
+                           <span class="coMULTI">/* floating-point-type */</span> value, chars_format fmt<span class="br0">)</span><span class="sy4">;</span>
+  to_chars_result to_chars<span class="br0">(</span><span class="kw4">char</span><span class="sy2">*</span> first, <span class="kw4">char</span><span class="sy2">*</span> last, <span class="co1">// freestanding-deleted</span>
+                           <span class="coMULTI">/* floating-point-type */</span> value,
+                           chars_format fmt, <span class="kw4">int</span> precision<span class="br0">)</span><span class="sy4">;</span>
+
+  <span class="co1">// primitive numerical input conversion</span>
+  <span class="kw1">struct</span> from_chars_result <span class="br0">{</span> <span class="co1">// freestanding</span>
+    <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> ptr<span class="sy4">;</span>
+    errc ec<span class="sy4">;</span>
+    <span class="kw1">friend</span> <span class="kw4">bool</span> operator<span class="sy1">==</span><span class="br0">(</span><span class="kw4">const</span> from_chars_result<span class="sy3">&amp;</span>, <span class="kw4">const</span> from_chars_result<span class="sy3">&amp;</span><span class="br0">)</span> <span class="sy1">=</span> <span class="kw1">default</span><span class="sy4">;</span>
+    <span class="kw4">constexpr</span> <span class="kw1">explicit</span> operator <span class="kw4">bool</span><span class="br0">(</span><span class="br0">)</span> <span class="kw4">const</span> <span class="kw1">noexcept</span> <span class="br0">{</span> <span class="kw1">return</span> ec <span class="sy1">==</span> errc<span class="br0">{</span><span class="br0">}</span><span class="sy4">;</span> <span class="br0">}</span>
+  <span class="br0">}</span><span class="sy4">;</span>
+
+  <span class="kw4">constexpr</span>
+  from_chars_result from_chars<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> first, <span class="co1">// freestanding</span>
+                               <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> last, <span class="coMULTI">/* integer-type */</span><span class="sy3">&amp;</span> value,
+                               <span class="kw4">int</span> base <span class="sy1">=</span> <span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span>
+  from_chars_result from_chars<span class="br0">(</span><span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> first, <span class="co1">// freestanding-deleted</span>
+                               <span class="kw4">const</span> <span class="kw4">char</span><span class="sy2">*</span> last, <span class="coMULTI">/* floating-point-type */</span><span class="sy3">&amp;</span> value,
+                               chars_format fmt <span class="sy1">=</span> chars_format<span class="sy4">::</span><span class="me2">general</span><span class="br0">)</span><span class="sy4">;</span>
+<span class="br0">}</span></pre></div></div>
+
+
+
+
+</div>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/header/charconv&amp;oldid=179095</code></footer>
+</main>
+</body>
+</html>

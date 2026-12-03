@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>memset, memset_explicit, memset_s</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1>memset, memset_explicit, memset_s</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../byte.html" title="c/string/byte"><tt>&lt;string.h&gt;</tt></a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">void</span> <span class="sy2">*</span>memset<span class="br0">(</span> <span class="kw4">void</span> <span class="sy2">*</span>dest, <span class="kw4">int</span> ch, <a href="../../types/size_t.html"><span class="kw100">size_t</span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td class="t-dcl-nopad">  </td>
+</tr>
+<tr class="t-dcl t-since-c23">
+<td> <div><span class="mw-geshi c source-c"><span class="kw4">void</span> <span class="sy2">*</span>memset_explicit<span class="br0">(</span> <span class="kw4">void</span> <span class="sy2">*</span>dest, <span class="kw4">int</span> ch, <a href="../../types/size_t.html"><span class="kw100">size_t</span></a> count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark-rev t-since-c23">(since C23)</span> </td>
+</tr>
+<tr class="t-dcl t-since-c11">
+<td> <div><span class="mw-geshi c source-c">errno_t memset_s<span class="br0">(</span> <span class="kw4">void</span> <span class="sy2">*</span>dest, rsize_t destsz, <span class="kw4">int</span> ch, rsize_t count <span class="br0">)</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark-rev t-since-c11">(since C11)</span> </td>
+</tr>
+
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<div class="t-li1"><span class="t-li">1)</span> Copies the value <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">(</span><span class="kw4">unsigned</span> <span class="kw4">char</span><span class="br0">)</span>ch</span></span> into each of the first <code>count</code> characters of the object pointed to by <code>dest</code>.</div>
+<div class="t-li1"><span class="t-li"></span> The behavior is undefined if access occurs beyond the end of the dest array. The behavior is undefined if <code>dest</code> is a null pointer.</div>
+<div class="t-li1"><span class="t-li">2)</span> Same as <span class="t-v">(1)</span>, except that is safe for sensitive information.</div>
+<div class="t-li1"><span class="t-li">3)</span> Same as <span class="t-v">(1)</span>, except that the following errors are detected at runtime and call the currently installed <a href="../../error/set_constraint_handler_s.html" title="c/error/set constraint handler s">constraint handler</a> function after storing <code>ch</code> in every location of the destination range <span class="t-c"><span class="mw-geshi c source-c"><span class="br0">[</span>dest, dest<span class="sy2">+</span>destsz<span class="br0">)</span></span></span> if <code>dest</code> and <code>destsz</code> are themselves valid:
+<dl><dd><ul><li> <code>dest</code> is a null pointer
+</li><li> <code>destsz</code> or <code>count</code> is greater than <span class="t-lc">RSIZE_MAX</span>
+</li><li> <code>count</code> is greater than <code>destsz</code> (buffer overflow would occur)</li></ul></dd></dl></div>
+
+
+<div class="t-li1"><span class="t-li"></span> The behavior is undefined if the size of the character array pointed to by <code>dest</code> &lt; <code>count</code> &lt;= <code>destsz</code>; in other words, an erroneous value of <code>destsz</code> does not expose the impending buffer overflow.
+<dl><dd>As with all bounds-checked functions, <code>memset_s</code> is only guaranteed to be available if <span class="t-c"><span class="mw-geshi c source-c">__STDC_LIB_EXT1__</span></span> is defined by the implementation and if the user defines <span class="t-c"><span class="mw-geshi c source-c">__STDC_WANT_LIB_EXT1__</span></span> to the integer constant <span class="t-c"><span class="mw-geshi c source-c"><span class="nu0">1</span></span></span> before including <a href="../byte.html" title="c/string/byte"><tt>&lt;string.h&gt;</tt></a>.</dd></dl></div>
+
+<h3><span class="mw-headline" id="Parameters">Parameters</span></h3>
+<table class="t-par-begin">
+
+
+<tr class="t-par">
+<td>  dest
+</td>
+<td> -
+</td>
+<td>  pointer to the object to fill
+</td></tr>
+<tr class="t-par">
+<td>  ch
+</td>
+<td> -
+</td>
+<td>  fill byte
+</td></tr>
+<tr class="t-par">
+<td>  count
+</td>
+<td> -
+</td>
+<td>  number of bytes to fill
+</td></tr>
+<tr class="t-par">
+<td>  destsz
+</td>
+<td> -
+</td>
+<td>  size of the destination array
+</td></tr></table>
+<h3><span class="mw-headline" id="Return_value">Return value</span></h3>
+<div class="t-li1"><span class="t-li">1,2)</span> A copy of <code>dest</code></div>
+<div class="t-li1"><span class="t-li">3)</span> zero on success, non-zero on error. Also on error, if <code>dest</code> is not a null pointer and <code>destsz</code> is valid, writes <code>destsz</code> fill bytes <code>ch</code> to the destination array.</div>
+<h3><span class="mw-headline" id="Notes">Notes</span></h3>
+<p><code>memset</code> may be optimized away (under the <a href="../../language/as_if.html" title="c/language/as if">as-if</a> rules) if the object modified by this function is not accessed again for the rest of its lifetime (e.g., <a rel="nofollow" class="external text" href="#source-1">gcc bug 8537</a>). For that reason, this function cannot be used to scrub memory (e.g., to fill an array that stored a password with zeroes).
+</p><p>This optimization is prohibited for <code>memset_explicit</code> and <code>memset_s</code>: they are guaranteed to perform the memory write.
+</p><p>Third-party solutions for that include FreeBSD <a rel="nofollow" class="external text" href="#source-2"><code>explicit_bzero</code></a> or Microsoft <a rel="nofollow" class="external text" href="#source-3"><code>SecureZeroMemory</code></a>.
+</p>
+<h3><span class="mw-headline" id="Example">Example</span></h3>
+<div class="t-example"><div class="t-example-live-link"><div class="coliru-btn coliru-btn-run-init">Run this code</div></div>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="c source-c"><pre class="de1"><span class="co2">#define __STDC_WANT_LIB_EXT1__ 1</span>
+<span class="co2">#include &lt;stdio.h&gt;</span>
+<span class="co2">#include &lt;string.h&gt;</span>
+<span class="co2">#include &lt;stdlib.h&gt;</span>
+
+<span class="kw4">int</span> main<span class="br0">(</span><span class="kw4">void</span><span class="br0">)</span>
+<span class="br0">{</span>
+    <span class="kw4">char</span> str<span class="br0">[</span><span class="br0">]</span> <span class="sy1">=</span> <span class="st0">"ghghghghghghghghghghgh"</span><span class="sy4">;</span>
+    <a href="../../io/puts.html"><span class="kw835">puts</span></a><span class="br0">(</span>str<span class="br0">)</span><span class="sy4">;</span>
+    memset<span class="br0">(</span>str,<span class="st0">'a'</span>,<span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/puts.html"><span class="kw835">puts</span></a><span class="br0">(</span>str<span class="br0">)</span><span class="sy4">;</span>
+
+<span class="co2">#ifdef __STDC_LIB_EXT1__</span>
+    set_constraint_handler_s<span class="br0">(</span>ignore_handler_s<span class="br0">)</span><span class="sy4">;</span>
+    <span class="kw4">int</span> r <span class="sy1">=</span> memset_s<span class="br0">(</span>str, <span class="kw4">sizeof</span> str, <span class="st0">'b'</span>, <span class="nu0">5</span><span class="br0">)</span><span class="sy4">;</span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"str = <span class="es1">\"</span>%s<span class="es1">\"</span>, r = %d<span class="es1">\n</span>"</span>, str, r<span class="br0">)</span><span class="sy4">;</span>
+    r <span class="sy1">=</span> memset_s<span class="br0">(</span>str, <span class="nu0">5</span>, <span class="st0">'c'</span>, <span class="nu0">10</span><span class="br0">)</span><span class="sy4">;</span>   <span class="co1">// count is greater than destsz  </span>
+    <a href="../../io/fprintf.html"><span class="kw850">printf</span></a><span class="br0">(</span><span class="st0">"str = <span class="es1">\"</span>%s<span class="es1">\"</span>, r = %d<span class="es1">\n</span>"</span>, str, r<span class="br0">)</span><span class="sy4">;</span>
+<span class="co2">#endif</span>
+<span class="br0">}</span></pre></div></div>
+<p>Possible output:
+</p>
+<div dir="ltr" class="mw-geshi" style="text-align: left;"><div class="text source-text"><pre class="de1">ghghghghghghghghghghgh
+aaaaahghghghghghghghgh
+str = "bbbbbhghghghghghghghgh", r = 0
+str = "ccccchghghghghghghghgh", r = 22</pre></div></div>
+</div>
+<h3><span class="mw-headline" id="References">References</span></h3>
+<div class="t-ref-std-17">
+<ul><li> C17 standard (ISO/IEC 9899:2018):
+</li></ul>
+<dl><dd><ul><li> 7.24.6.1 The memset function (p: 270)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> K.3.7.4.1 The memset_s function (p: 451)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-11">
+<ul><li> C11 standard (ISO/IEC 9899:2011):
+</li></ul>
+<dl><dd><ul><li> 7.24.6.1 The memset function (p: 371)
+</li></ul>
+</dd></dl>
+<dl><dd><ul><li> K.3.7.4.1 The memset_s function (p: 621-622)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c99">
+<ul><li> C99 standard (ISO/IEC 9899:1999):
+</li></ul>
+<dl><dd><ul><li> 7.21.6.1 The memset function (p: 333)
+</li></ul>
+</dd></dl>
+</div>
+<div class="t-ref-std-c89">
+<ul><li> C89/C90 standard (ISO/IEC 9899:1990):
+</li></ul>
+<dl><dd><ul><li> 4.11.6.1 The memset function
+</li></ul>
+</dd></dl>
+</div>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="memcpy.html" title="c/string/byte/memcpy"> <span class="t-lines"><span>memcpy</span><span>memcpy_s</span></span></a></div><div><span class="t-lines"><span></span><span><span class="t-mark-rev t-since-c11">(C11)</span></span></span></div></div>
+</td>
+<td>   copies one buffer to another <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="../wide/wmemset.html" title="c/string/wide/wmemset"> <span class="t-lines"><span>wmemset</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-c95">(C95)</span></span></span></div></div>
+</td>
+<td>   copies the given wide character to every position in a wide character array <br> <span class="t-mark">(function)</span> </td></tr>
+
+<tr class="t-dsc">
+<td colspan="2"> <div class="t-dsc-see"><span><a href="../../../cpp-reference/string/byte/memset.html" title="cpp/string/byte/memset">C++ documentation</a></span> for <span class="t-dsc-see-tt"><span>memset</span></span></div>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://gcc.gnu.org/bugzilla/show_bug.cgi?id=8537</code></li><li id="source-2"><code>https://www.freebsd.org/cgi/man.cgi?query=explicit_bzero</code></li><li id="source-3"><code>https://msdn.microsoft.com/en-us/library/windows/desktop/aa366877.aspx</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=c/string/byte/memset&amp;oldid=144402</code></footer>
+</main>
+</body>
+</html>

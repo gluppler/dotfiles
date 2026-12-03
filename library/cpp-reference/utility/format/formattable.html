@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>std::formattable</title>
+<link rel="stylesheet" href="../../reference.css"/>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">C++ reference</a><a href="../../../index.html">Library</a><a href="../../contents.html">All articles</a><span class="grow"></span></header>
+<main>
+<h1><span style="font-size:0.7em; line-height:130%">std::</span>formattable</h1>
+<div id="mw-content-text" lang="en" dir="ltr" class="mw-content-ltr">
+<table class="t-dcl-begin"><tbody>
+<tr class="t-dsc-header">
+<td> <div>Defined in header <code><a href="../../header/format.html" title="cpp/header/format">&lt;format&gt;</a></code>
+ </div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl t-since-cxx23">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> CharT <span class="sy1">&gt;</span><br>
+<p>concept formattable <span class="sy1">=</span> <span class="coMULTI">/* formattable_with */</span><span class="sy1">&lt;</span><br>
+  <a href="../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>,<br>
+  <a href="basic_format_context.html"><span class="kw3176">std::<span class="me2">basic_format_context</span></span></a><span class="sy1">&lt;</span><span class="coMULTI">/* fmt_iter_for */</span><span class="sy1">&lt;</span>CharT<span class="sy1">&gt;</span>, CharT<span class="sy1">&gt;</span><br>
+</p>
+<span class="sy1">&gt;</span><span class="sy4">;</span></span></div></td>
+<td> (1) </td>
+<td> <span class="t-mark-rev t-since-cxx23">(since C++23)</span> </td>
+</tr>
+<tr class="t-dcl-h">
+<td> <div>Helper templates</div></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> CharT <span class="sy1">&gt;</span><br>
+<span class="kw1">using</span> <span class="coMULTI">/* fmt_iter_for */</span> <span class="sy1">=</span> <span class="coMULTI">/* unspecified */</span><span class="sy4">;</span></span></div></td>
+<td> (2) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl">
+<td> <div><span class="mw-geshi cpp source-cpp"><span class="kw1">template</span><span class="sy1">&lt;</span> <span class="kw1">class</span> T, <span class="kw1">class</span> Context, <br>
+<p>          <span class="kw1">class</span> Formatter <span class="sy1">=</span><br>
+              <span class="kw1">typename</span> Context<span class="sy4">::</span><span class="kw1">template</span><br>
+                  formatter_type<span class="sy1">&lt;</span><a href="../../types/remove_cv.html"><span class="kw603">std::<span class="me2">remove_const_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;&gt;</span> <span class="sy1">&gt;</span><br>
+concept <span class="coMULTI">/* formattable_with */</span> <span class="sy1">=</span> <br>
+  <a href="../../concepts/semiregular.html"><span class="kw2974">std::<span class="me2">semiregular</span></span></a><span class="sy1">&lt;</span>Formatter<span class="sy1">&gt;</span> <span class="sy3">&amp;&amp;</span><br>
+  requires <span class="br0">(</span>Formatter<span class="sy3">&amp;</span> f, <span class="kw4">const</span> Formatter<span class="sy3">&amp;</span> cf, T<span class="sy3">&amp;&amp;</span> t, Context fc, <br>
+            <a href="basic_format_parse_context.html"><span class="kw3173">std::<span class="me2">basic_format_parse_context</span></span></a><span class="sy1">&lt;</span><br>
+                <span class="kw1">typename</span> Context<span class="sy4">::</span><span class="me2">char_type</span><br>
+            <span class="sy1">&gt;</span> pc<span class="br0">)</span> <span class="br0">{</span><br>
+    <span class="br0">{</span> f.<span class="me1">parse</span><span class="br0">(</span>pc<span class="br0">)</span> <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> decltype<span class="br0">(</span>pc<span class="br0">)</span><span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+    <span class="br0">{</span> cf.<span class="me1">format</span><span class="br0">(</span>t, fc<span class="br0">)</span> <span class="br0">}</span> <span class="sy2">-</span><span class="sy1">&gt;</span> <a href="../../concepts/same_as.html"><span class="kw2951">std::<span class="me2">same_as</span></span></a><span class="sy1">&lt;</span><span class="kw1">typename</span> Context<span class="sy4">::</span><span class="me2">iterator</span><span class="sy1">&gt;</span><span class="sy4">;</span><br>
+</p>
+  <span class="br0">}</span><span class="sy4">;</span></span></div></td>
+<td> (3) </td>
+<td> <span class="t-mark t-mark-expos">(<span title="This definition is for illustration purposes only. An implementation does not need to define an entity in this manner. The name of this entity is unspecified.">exposition only*</span>)</span> </td>
+</tr>
+<tr class="t-dcl-sep"><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>The concept <code>formattable</code> specifies that <span class="mw-geshi cpp source-cpp"><a href="formatter.html"><span class="kw3172">std::<span class="me2">formatter</span></span></a><span class="sy1">&lt;</span><a href="../../types/remove_cvref.html"><span class="kw2661">std::<span class="me2">remove_cvref_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span>, CharT<span class="sy1">&gt;</span></span> meets the requirements of <a href="../../named_req/BasicFormatter.html" title="cpp/named req/BasicFormatter"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">BasicFormatter</span></a> and <a href="../../named_req/Formatter.html" title="cpp/named req/Formatter"><span style="font-family: Georgia, 'DejaVu Serif', serif; font-style:italic">Formatter</span></a> (if <span class="mw-geshi cpp source-cpp"><a href="../../types/remove_reference.html"><span class="kw612">std::<span class="me2">remove_reference_t</span></span></a><span class="sy1">&lt;</span>T<span class="sy1">&gt;</span></span> is const-qualified).
+</p><p>The exposition-only alias template <span class="mw-geshi cpp source-cpp"><span class="coMULTI">/* fmt_iter_for */</span></span> yields an unspecified type that satisfies <span class="mw-geshi cpp source-cpp"><a href="../../iterator/output_iterator.html"><span class="kw2883">std::<span class="me2">output_iterator</span></span></a><span class="sy1">&lt;</span><span class="kw4">const</span> CharT<span class="sy3">&amp;</span><span class="sy1">&gt;</span></span>.
+</p>
+<h3><span class="mw-headline" id="Defect_reports">Defect reports</span></h3>
+<p>The following behavior-changing defect reports were applied retroactively to previously published C++ standards.
+</p>
+<table class="dsctable" style="font-size:0.8em">
+<tr>
+<th>DR
+</th>
+<th>Applied to
+</th>
+<th>Behavior as published
+</th>
+<th>Correct behavior
+</th></tr>
+<tr>
+<td><a rel="nofollow" class="external text" href="#source-1">LWG 3925</a>
+</td>
+<td>C++23
+</td>
+<td>the second template argument of <span class="t-lc"><a href="basic_format_context.html" title="cpp/utility/format/basic format context">std::basic_format_context</a></span> was not provided
+</td>
+<td>provided
+</td></tr></table>
+<h3><span class="mw-headline" id="See_also">See also</span></h3>
+<table class="t-dsc-begin">
+
+<tr class="t-dsc">
+<td>  <div class="t-dsc-member-div"><div><a href="formatter.html" title="cpp/utility/format/formatter"> <span class="t-lines"><span>formatter</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td>  defines formatting rules for a given type <br> <span class="t-mark">(class template)</span> </td></tr>
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-named-req-div"><div><a href="../../named_req/BasicFormatter.html" title="cpp/named req/BasicFormatter"><span class="t-lines"><span>BasicFormatter</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> abstracts formatting operations for a given formatting argument type and character type<br><span class="t-mark">(named requirement)</span>
+</td></tr>
+
+
+<tr class="t-dsc">
+<td> <div class="t-dsc-named-req-div"><div><a href="../../named_req/Formatter.html" title="cpp/named req/Formatter"><span class="t-lines"><span>Formatter</span></span></a></div><div><span class="t-lines"><span><span class="t-mark-rev t-since-cxx20">(C++20)</span></span></span></div></div>
+</td>
+<td> defines functions used by the <a href="../format.html" title="cpp/utility/format">formatting library</a><br><span class="t-mark">(named requirement)</span>
+</td></tr>
+
+</table>
+
+
+
+
+</div>
+<section><h2>External sources</h2><ol><li id="source-1"><code>https://cplusplus.github.io/LWG/issue3925</code></li></ol></section>
+<footer>Adapted from cppreference.com contributors · February 2025 · CC BY-SA 3.0. <a href="../../NOTICE.txt">Attribution and license</a><br>Source revision: <code>https://en.cppreference.com/mwiki/index.php?title=cpp/utility/format/formattable&amp;oldid=162178</code></footer>
+</main>
+</body>
+</html>
