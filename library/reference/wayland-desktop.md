@@ -7,7 +7,7 @@ approved compositor candidates.
 ## Core Wayland protocols and utilities
 
 - **`xdg-shell`**: standard surface lifecycle for application windows (toplevels and popups).
-- **`wlr-layer-shell`**: anchors panels, overlays, notification toasts, and lock/command menus (`KeyboardFocus.None`, `OnDemand`, or `Exclusive`).
+- **`wlr-layer-shell`**: anchors panels, overlays, notification toasts, and lock/command menus (`keyboard_interactivity`: `none`, `on_demand`, or `exclusive`).
 - **`xdg-desktop-portal`**: mediates screen sharing, file pickers, and URI opening across portals (`xdg-desktop-portal-wlr` / `xdg-desktop-portal-gnome` + `xdg-desktop-portal-gtk`).
 - **`wl-clipboard`**: `wl-copy` and `wl-paste` for terminal (`foot`, `tmux`) and browser clipboard integration.
 
@@ -45,4 +45,4 @@ Use one Quickshell runtime with shared QML singletons and event-driven IPC:
 - `Quickshell.Io.Process` for supervised line-oriented streams (such as `mmsg watch`).
 - `Quickshell.Wayland.WlrLayershell` for Command Menu (`KeyboardFocus.Exclusive` only while open) and non-focus-stealing HUD surfaces (`KeyboardFocus.None`).
 
-Always release exclusive keyboard focus on cancel (`Esc`) and invalidate cached window IDs on IPC reconnect.
+Always release exclusive keyboard focus on cancel (`Esc`) and invalidate cached window IDs on IPC reconnect. Verify exact `niri msg` CLI flags and Quickshell `v0.3.2` QML types against the Nix-pinned builds.

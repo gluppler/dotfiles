@@ -130,7 +130,7 @@ reviewer is blind to the proposal, then [task 2](egm/pending/codex-task-2.md).
 Record reports, unresolved findings and decisions in this ledger and
 [decisions.md](decisions.md).
 
-## Next step
+### Prior next step (2026-12-02)
 
 The offline library is the main priority (charter A9). The chapters on
 parts asked for on 2026-12-01 are done: 14, resistors; 15, capacitors; 16,

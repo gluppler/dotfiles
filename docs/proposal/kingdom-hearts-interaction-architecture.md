@@ -15,6 +15,25 @@
 
 ---
 
+## Conflict-Free Keybinding Summary
+
+| Mechanic | Primary Binding | Secondary / Cancel |
+| --- | --- | --- |
+| 1. Command Menu | `Super+Space` | `j`/`k`/`Up`/`Down`, `l`/`Enter`, `h`/`Esc`, `1`–`4` (inside menu) |
+| 2. Shortcut Menu / Command Deck | `Super+Alt+1..4` (or `Super+Alt+Space` toggle) | Hold-reveal fallback *(unverified; see below)* |
+| 3. Lock-On & Target Switching | `Super+T` | `Super+]` / `Super+[` cycle targets |
+| 4. Shotlock Multi-Target Batch | `Super+Shift+T` | `Space` mark, `Enter` confirm, `Esc` cancel |
+| 5. Reaction & Situation Command | `Super+R` | `Super+Shift+R` dismiss/cycle |
+| 6. Drive Forms / Workflow Modes | `Super+D` | `1`–`4` (inside selector), `Super+Shift+D` revert to Base |
+| 7. World Map & Workspaces | `Super+1..9` direct jump, `Super+W` World Map | `h`/`j`/`k`/`l` + `Enter` (inside World Map) |
+| 8. HP / MP / Focus Gauges | `Super+H` toggle Zen HUD | Inspect via Pause Menu |
+| 9. Save Points | `Super+S` | `Enter` confirm, `Esc` cancel |
+| 10. Journal (Offline Library) | `Super+J` | Type to filter, `Enter` open |
+| 11. Pause Menu | `Super+Escape` | `Tab`/`Shift+Tab`, `h`/`j`/`k`/`l`, `Enter` |
+| 12. Notifications & Audio | `Super+N` focus/dismiss | `Super+Shift+N` clear all |
+
+---
+
 ## Mechanic Specifications (Constitution §6)
 
 ### 1. Command Menu (KH1 / KH2 / KH3)
@@ -34,12 +53,12 @@
 ### 2. Shortcut Menu / Command Deck (KH2 / KH3 / BBS)
 - **Original game & behavior:** Hold `L1` (KH2/KH3) to reveal 4 instant-cast shortcuts mapped to face buttons, or cycle a linear Command Deck (BBS) with cooldowns.
 - **Verified reference material:** `Kingdom Hearts ReCollection/Detailed/` & `Minimal/` ability/magic icons.
-- **Desktop equivalent:** Hold-to-reveal `Super` chord overlay showing 4–8 pinned instant actions (`foot`, `Yazi`, browser, `Command Menu`, audio mute, screenshot) plus active dev-shell/build tasks.
-- **Practical productivity value:** Zero-menu-navigation muscle memory for frequent actions with discoverable on-screen hints when held `> 250 ms`.
-- **Input requirements:** Hold `Super` + tap `1`–`4` / `a`,`s`,`d`,`f` (configurable); releasing `Super` dismisses without action if no key pressed.
-- **State transitions:** `IDLE -> HELD_PENDING(250ms) -> REVEALED -> TRIGGERED -> IDLE` (or instant `IDLE -> TRIGGERED -> IDLE` on fast chord).
-- **Required compositor functionality:** Modifier-release detection or compositor keybind pass-through; non-focus-stealing overlay (`KeyboardFocus.None`).
-- **Required Quickshell functionality:** Lightweight `WlrLayershell` HUD anchored bottom-left, timer-gated visibility.
+- **Desktop equivalent:** Instant-cast shortcut deck (`Super+Alt+1..4`) for pinned actions (`foot`, `Yazi`, browser, audio mute) plus an explicit toggle overlay (`Super+Alt+Space`) or optional modifier hold-reveal.
+- **Practical productivity value:** Zero-menu-navigation muscle memory for frequent actions with discoverable on-screen hints.
+- **Input requirements:** `Super+Alt+1..4` triggers slots directly; `Super+Alt+Space` toggles deck visibility. Bare `Super` hold-release detection (`> 250 ms`) is *(unverified on MangoWM and Niri because unfocused Wayland layer surfaces do not receive global modifier events; only enable if compositor keybind press/release hooks are verified)*.
+- **State transitions:** `IDLE -> REVEALED -> TRIGGERED -> IDLE` (or direct `IDLE -> TRIGGERED -> IDLE` on `Super+Alt+1..4`).
+- **Required compositor functionality:** Keybind pass-through for `Super+Alt+*`; optional compositor press/release hook if hold-to-reveal is enabled *(unverified)*.
+- **Required Quickshell functionality:** Lightweight `WlrLayershell` HUD anchored bottom-left (`KeyboardFocus.None` on direct chord, `OnDemand` when toggled).
 - **Runtime resource costs:** Zero polling; timer runs only while modifier is held.
 - **Accessibility & reduced-motion:** Clear keycap badges; optional toggle-mode (`Super+Shift+/` to pin) for users who cannot hold modifiers.
 - **Failure & recovery behavior:** Stuck modifier or compositor reconnect forces `IDLE` and hides HUD.
@@ -66,12 +85,12 @@
 - **Practical productivity value:** Fast workspace cleanup and multi-window rearrangement without mouse dragging.
 - **Input requirements:** `Super+Shift+T` enters multi-select; `Space` toggles mark on highlighted window; `Enter` opens batch action confirm; `Esc` clears selection.
 - **State transitions:** `IDLE -> SELECTING(set<id>) -> CONFIRMING(action) -> EXECUTING -> IDLE`.
-- **Required compositor functionality:** Per-ID window move/close/focus actions; window list event stream.
-- **Required Quickshell functionality:** Shared `TargetModel` selection set + `CommandRegistry` batch action filter (disables actions unsupported on active compositor).
+- **Required compositor functionality:** Focus-by-ID is verified on both candidates; per-ID window move/close/workspace actions are *(unverified on MangoWM `7489df10` and Niri `81367d1c` — capability-gated in `CompositorAdapter` and disabled if unsupported)*.
+- **Required Quickshell functionality:** Shared `TargetModel` selection set + `CommandRegistry` batch action filter (exposes only actions verified on the active compositor).
 - **Runtime resource costs:** Bounded to open window count; zero background work when `IDLE`.
 - **Accessibility & reduced-motion:** Numbered selection badges (`[1]`, `[2]`) and explicit confirmation prompt before destructive batch close.
 - **Failure & recovery behavior:** If any selected window closes mid-selection, remove it from `set<id>` automatically; abort batch if set becomes empty.
-- **Acceptance criteria:** Multi-select accurately applies move/focus across >= 2 windows on both compositors; closed windows are pruned before dispatch.
+- **Acceptance criteria:** Multi-select accurately applies verified batch focus/gather actions across >= 2 windows on both compositors; unsupported batch actions are disabled rather than silently failing; closed windows are pruned before dispatch.
 
 ### 5. Reaction & Situation Commands (KH2 / KH3)
 - **Original game & behavior:** Triangle (`Δ`) prompt appears contextually above the Command Menu for high-priority situational actions (e.g., open chest, parry, finisher) with a countdown bar.
@@ -81,7 +100,7 @@
 - **Input requirements:** `Super+R` executes active Situation Command; `Super+Shift+R` dismisses/cycles queue.
 - **State transitions:** `EMPTY -> ACTIVE(action, ttl) -> EXECUTING -> EMPTY` (or `-> EMPTY` on TTL expiry).
 - **Required compositor functionality:** None beyond optional urgency/notification signals.
-- **Required Quickshell functionality:** `SituationQueue` fed by D-Bus notifications, UPower/udev events, and user-approved IPC hooks.
+- **Required Quickshell functionality:** `SituationQueue` fed by D-Bus notifications, UPower/udev events, and user-approved IPC hooks *(D-Bus server/client availability in Nix-pinned Quickshell `v0.3.2` unverified; fall back to supervised CLI/FIFO bridge if absent)*.
 - **Runtime resource costs:** Event-driven D-Bus/IPC listeners; bounded queue (max 8 items).
 - **Accessibility & reduced-motion:** Static prompt strip with remaining seconds text; no flashing required.
 - **Failure & recovery behavior:** Command failure logs error to Journal/notification and pops item safely.
@@ -168,7 +187,7 @@
 - **Input requirements:** `Super+Escape` toggles; `Tab`/`Shift+Tab` switches tabs; `h`/`j`/`k`/`l` adjusts controls; `Enter` confirms power actions with two-step confirm.
 - **State transitions:** `CLOSED -> PAUSED(tab) -> CONFIRM_POWER -> EXECUTED` (or `-> CLOSED`).
 - **Required compositor functionality:** Exclusive layer-shell keyboard focus; DPMS/lock handoff on lock/suspend.
-- **Required Quickshell functionality:** PipeWire/BlueZ/iwd D-Bus or on-demand CLI adapters instantiated only while `PAUSED`.
+- **Required Quickshell functionality:** PipeWire/BlueZ/iwd D-Bus or on-demand CLI adapters (`wpctl`, `bluetoothctl`, `iwctl`) instantiated only while `PAUSED` *(native D-Bus bindings in Nix-pinned Quickshell `v0.3.2` unverified; CLI adapters remain the baseline fallback)*.
 - **Runtime resource costs:** Zero polling when `CLOSED`; adapters torn down on close.
 - **Accessibility & reduced-motion:** Two-step confirmation for poweroff/reboot; clear text labels for all toggles.
 - **Failure & recovery behavior:** Missing `iwd` or `BlueZ` daemon disables that tab cleanly with status message.
@@ -182,8 +201,18 @@
 - **Input requirements:** `Super+N` focuses/dismisses latest notification; `Super+Shift+N` clears all.
 - **State transitions:** `IDLE -> TOAST_VISIBLE(ttl) -> HISTORY` (or `-> DISMISSED`).
 - **Required compositor functionality:** Layer-shell top-right toast surface (`KeyboardFocus.None`).
-- **Required Quickshell functionality:** `org.freedesktop.Notifications` D-Bus server in the single Quickshell runtime (replacing `dunst`).
+- **Required Quickshell functionality:** `org.freedesktop.Notifications` D-Bus server in the single Quickshell runtime *(unverified in Nix-pinned Quickshell `v0.3.2`; if unsupported, retain minimal `dunst`/CLI bridge until verified)*.
 - **Runtime resource costs:** Bounded toast cache (`<= 50` entries); zero audio daemon overhead when muted.
 - **Accessibility & reduced-motion:** All feedback is 100% legible visually without audio; reduced motion disables slide/fade.
 - **Failure & recovery behavior:** Audio playback failure never blocks UI state transitions.
 - **Acceptance criteria:** `notify-send` renders themed toast, supports keyboard dismiss and Situation Command (`Super+R`) action invocation.
+
+---
+
+## Deferred / Excluded Constitution §6 Candidate Mechanics
+
+To preserve a coherent, keyboard-first interaction language without decorative bloat (Constitution §6), the following franchise mechanics are deferred or excluded from the initial desktop specification:
+
+- **D-Links & Party Systems:** Cooperative multi-user/remote-peer session sharing is out of scope for a single-user workstation; Tailscale peer status lives in the Pause Menu network tab.
+- **Flowmotion:** Spatial momentum/wall-kick traversal has no non-gimmicky keyboard desktop equivalent beyond Niri's scrollable strip and World Map (`Super+W`).
+- **Inventory, Equipment & Synthesis:** Arbitrary file/package/dotfile management is already handled cleanly by `Yazi`, declarative Nix flakes, and `Neovim`; wrapping them in RPG inventory metaphors would obscure real system state.
