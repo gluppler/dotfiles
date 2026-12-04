@@ -24,10 +24,11 @@
   outputs = { self, nixpkgs, home-manager, quickshell, niri, mangowm, ... }@inputs:
     let
       khPalette = import ./theme/kingdom-hearts/palette.nix;
-      mkVmSystem = compositorModule: nixpkgs.lib.nixosSystem {
+      mkSystem = { hostModule, compositorModule, system }: nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs khPalette; };
         modules = [
-          ./hosts/vm/default.nix
+          { nixpkgs.hostPlatform = system; }
+          hostModule
           home-manager.nixosModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
@@ -46,8 +47,36 @@
       };
     in {
       nixosConfigurations = {
-        vm-niri = mkVmSystem ./modules/home/compositor/niri/default.nix;
-        vm-mangowm = mkVmSystem ./modules/home/compositor/mangowm/default.nix;
+        vm-niri = mkSystem {
+          hostModule = ./hosts/vm/default.nix;
+          compositorModule = ./modules/home/compositor/niri/default.nix;
+          system = "aarch64-linux";
+        };
+        vm-mangowm = mkSystem {
+          hostModule = ./hosts/vm/default.nix;
+          compositorModule = ./modules/home/compositor/mangowm/default.nix;
+          system = "aarch64-linux";
+        };
+        vm-niri-x86_64 = mkSystem {
+          hostModule = ./hosts/vm/default.nix;
+          compositorModule = ./modules/home/compositor/niri/default.nix;
+          system = "x86_64-linux";
+        };
+        vm-mangowm-x86_64 = mkSystem {
+          hostModule = ./hosts/vm/default.nix;
+          compositorModule = ./modules/home/compositor/mangowm/default.nix;
+          system = "x86_64-linux";
+        };
+        t14-niri = mkSystem {
+          hostModule = ./hosts/t14/default.nix;
+          compositorModule = ./modules/home/compositor/niri/default.nix;
+          system = "x86_64-linux";
+        };
+        t14-mangowm = mkSystem {
+          hostModule = ./hosts/t14/default.nix;
+          compositorModule = ./modules/home/compositor/mangowm/default.nix;
+          system = "x86_64-linux";
+        };
       };
     };
 }
