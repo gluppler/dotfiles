@@ -11,6 +11,10 @@ class HostVmTests(unittest.TestCase):
             "aarch64-linux",
             "limine",
             "btrfs",
+            "vfat",
+            "/dev/disk/by-label/ESP",
+            "console=ttyAMA0,115200",
+            "console=ttyS0,115200",
             'networking.hostName = lib.mkDefault "nixos"',
         ):
             self.assertIn(token, src)

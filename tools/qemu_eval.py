@@ -2,12 +2,20 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+import fcntl
 import json
+import os
 import platform
 import re
 import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
+
+DEFAULT_VM_DIR = Path("/tmp/dotfiles-nixos-vm")
+LOCK_FILENAME = "nixos-vm.lock"
+DISK_FILENAME = "nixos-vm.qcow2"
+EFIVARS_FILENAME = "nixos-efivars.fd"
 
 EDK2_CANDIDATES = {
     "aarch64": (
@@ -67,18 +75,74 @@ def parse_smaps_pss_mib(text: str) -> float:
     return round(total_kb / 1024.0, 2)
 
 
+@contextmanager
+def vm_session_lock(vm_dir: Path = DEFAULT_VM_DIR, owner: str = "unknown") -> Iterator[Path]:
+    vm_dir.mkdir(parents=True, exist_ok=True)
+    lock_path = vm_dir / LOCK_FILENAME
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("Another NixOS VM session is already active") from exc
+        os.ftruncate(fd, 0)
+        payload = json.dumps({"pid": os.getpid(), "owner": owner})
+        os.write(fd, payload.encode("utf-8"))
+        yield lock_path
+    finally:
+        try:
+            os.ftruncate(fd, 0)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+
+def cleanup_vm_session(vm_dir: Path = DEFAULT_VM_DIR, purge_disk: bool = False) -> dict[str, Any]:
+    removed: list[str] = []
+    if not vm_dir.exists():
+        return {"vm_dir": str(vm_dir), "removed": removed, "purged_disk": False}
+    lock_path = vm_dir / LOCK_FILENAME
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("Refusing cleanup while NixOS VM session lock is held") from exc
+        targets = [vm_dir / EFIVARS_FILENAME]
+        targets.extend(vm_dir.glob("*.pid"))
+        targets.extend(vm_dir.glob("*.sock"))
+        if purge_disk:
+            targets.append(vm_dir / DISK_FILENAME)
+        for target in targets:
+            if target.exists():
+                target.unlink()
+                removed.append(target.name)
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    finally:
+        os.close(fd)
+    if lock_path.exists():
+        lock_path.unlink()
+        removed.append(LOCK_FILENAME)
+    return {"vm_dir": str(vm_dir), "removed": sorted(removed), "purged_disk": purge_disk}
+
+
 def build_qemu_cmd(
     arch: str,
-    iso: Path,
+    iso: Path | None,
     repo: Path,
     memory_mb: int = 2048,
     cpus: int = 4,
     ssh_port: int = 2222,
     graphical: bool = False,
+    headless_gpu: bool = False,
+    disk: Path | None = None,
+    efivars: Path | None = None,
     firmware: str | None = None,
 ) -> list[str]:
     if arch not in EDK2_CANDIDATES:
         raise ValueError(f"Unsupported arch: {arch}")
+    if iso is None and disk is None:
+        raise ValueError("Either iso or disk must be provided")
     fw = resolve_firmware(arch, firmware)
     if arch == "aarch64":
         cmd = ["qemu-system-aarch64", "-M", "virt"]
@@ -91,16 +155,28 @@ def build_qemu_cmd(
 
     cmd.extend(["-m", str(memory_mb), "-smp", str(cpus)])
     cmd.extend(["-drive", f"if=pflash,format=raw,readonly=on,file={fw}"])
-    cmd.extend(
-        [
-            "-device",
-            "virtio-scsi-pci,id=scsi0",
-            "-drive",
-            f"id=cd0,if=none,format=raw,media=cdrom,readonly=on,file={iso}",
-            "-device",
-            "scsi-cd,drive=cd0,bus=scsi0.0",
-        ]
-    )
+    if efivars is not None:
+        cmd.extend(["-drive", f"if=pflash,format=raw,file={efivars}"])
+    if disk is not None:
+        cmd.extend(
+            [
+                "-drive",
+                f"id=hd0,if=none,format=qcow2,file={disk}",
+                "-device",
+                "virtio-blk-pci,drive=hd0",
+            ]
+        )
+    if iso is not None:
+        cmd.extend(
+            [
+                "-device",
+                "virtio-scsi-pci,id=scsi0",
+                "-drive",
+                f"id=cd0,if=none,format=raw,media=cdrom,readonly=on,file={iso}",
+                "-device",
+                "scsi-cd,drive=cd0,bus=scsi0.0",
+            ]
+        )
     cmd.extend(
         [
             "-virtfs",
@@ -117,6 +193,8 @@ def build_qemu_cmd(
     )
     if graphical:
         cmd.extend(["-device", "virtio-gpu-pci", "-display", "cocoa"])
+    elif headless_gpu:
+        cmd.extend(["-device", "virtio-gpu-pci", "-display", "none", "-serial", "stdio"])
     else:
         cmd.extend(["-nographic", "-serial", "mon:stdio"])
     return cmd
@@ -136,6 +214,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="QEMU NixOS evaluation and MiB memory parser.")
     parser.add_argument("--arch", choices=("aarch64", "x86_64"), default="x86_64")
     parser.add_argument("--iso", type=Path)
+    parser.add_argument("--disk", type=Path)
+    parser.add_argument("--efivars", type=Path)
+    parser.add_argument("--vm-dir", type=Path, default=DEFAULT_VM_DIR)
     parser.add_argument("--repo", type=Path, default=Path("."))
     parser.add_argument("--memory-mb", type=int, default=2048)
     parser.add_argument("--cpus", type=int, default=4)
@@ -143,10 +224,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--firmware", type=str, default=None)
     parser.add_argument("--target-mib", type=float, default=512.0)
     parser.add_argument("--graphical", action="store_true")
+    parser.add_argument("--headless-gpu", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--cleanup", action="store_true")
+    parser.add_argument("--purge-disk", action="store_true")
     parser.add_argument("--parse-meminfo", type=Path)
     parser.add_argument("--guest-script", action="store_true")
     args = parser.parse_args(argv)
+
+    if args.cleanup:
+        res = cleanup_vm_session(args.vm_dir, purge_disk=args.purge_disk)
+        print(json.dumps(res, indent=2))
+        return 0
 
     if args.parse_meminfo:
         res = parse_meminfo_mib(args.parse_meminfo.read_text(encoding="utf-8"), target_mib=args.target_mib)
@@ -157,8 +246,8 @@ def main(argv: list[str] | None = None) -> int:
         print(guest_eval_script(), end="")
         return 0
 
-    if not args.iso:
-        parser.error("--iso is required when launching or dry-running QEMU")
+    if not args.iso and not args.disk:
+        parser.error("--iso or --disk is required when launching or dry-running QEMU")
 
     cmd = build_qemu_cmd(
         arch=args.arch,
@@ -168,14 +257,29 @@ def main(argv: list[str] | None = None) -> int:
         cpus=args.cpus,
         ssh_port=args.ssh_port,
         graphical=args.graphical,
+        headless_gpu=args.headless_gpu,
+        disk=args.disk,
+        efivars=args.efivars,
         firmware=args.firmware,
     )
     if args.dry_run:
         print(json.dumps({"cmd": cmd}, indent=2))
         return 0
 
-    proc = subprocess.run(cmd, check=False)
-    return proc.returncode
+    with vm_session_lock(args.vm_dir):
+        proc = subprocess.Popen(cmd)
+        try:
+            rc = proc.wait()
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+    cleanup_vm_session(args.vm_dir, purge_disk=False)
+    return rc
 
 
 if __name__ == "__main__":

@@ -4,20 +4,24 @@ The physical reference is the ThinkPad T14 Gen 2 Intel with 24 GB RAM.
 These initial budgets are pending measurement and the acquisition of
 authorized hardware access.
 
-| Measure | Budget |
-| --- | --- |
-| Full idle system | **Updated (Decision 0015):** Well below 1 GiB (measured in hundreds of MiB on idle; prior 1.5 GiB target / 2 GiB ceiling superseded) |
-| Compositor | 256 MiB PSS target ceiling |
-| Quickshell and Kingdom Hearts UI | 256 MiB PSS target ceiling |
-| Desktop support services combined | 256 MiB PSS target ceiling |
+| Measure | Stretch Goal | Target | Hard Ceiling |
+| --- | --- | --- | --- |
+| Full idle desktop (compositor + Quickshell + system services) | `<= 256–320 MiB` | `<= 384 MiB` | `< 512 MiB` |
+| Active core desktop (`foot`, `tmux`, `Zsh`, `Neovim`, `Yazi`, Quickshell Command Menu/HUD open) | `<= 512 MiB` | `<= 640 MiB` | `< 900 MiB` (strictly MiB-range) |
+| Compositor (Niri or MangoWM) | `<= 64 MiB` PSS | `<= 96 MiB` PSS | `<= 128 MiB` PSS |
+| Quickshell Kingdom Hearts UI | `<= 80 MiB` PSS | `<= 128 MiB` PSS | `<= 160 MiB` PSS |
+| Desktop support services combined (`seatd`, `systemd`, `dbus`, `iwd`, `resolved`, `networkd`, `pipewire`, `polkit`) | `<= 80 MiB` PSS | `<= 128 MiB` PSS | `<= 160 MiB` PSS |
+| Opt-in heavy workloads (multi-tab `LibreWolf`, VMs, `KiCad`) | Tracked separately | — | Must not inflate idle base |
 
 Capture the exact system build, hardware, kernel, display and refresh rate,
 power source and profile, enabled services and visual profile. Use identical
 inputs and test actions on MangoWC and Niri. Compare historical Hyprland
 measurements when their conditions and scope match. Run
-repeated cold starts, a settled idle sample, a scripted interaction sequence,
+repeated cold starts, a settled idle sample (30s post-boot), an **active core desktop**
+sequence (`Command Menu` open, `foot` + `tmux` + `Zsh` + `Neovim` + `Yazi` active),
 a battery run and a sustained session. Exclude unrelated foreground apps,
-VMs and development workloads from idle desktop runs. Record the measurement
+VMs and development workloads from idle and core-active runs, and track
+`LibreWolf`, VMs, and `KiCad` as a separate opt-in workload tier. Record the measurement
 method, duration, sample counts and ranges. Record unavailable counters with
 their reason.
 

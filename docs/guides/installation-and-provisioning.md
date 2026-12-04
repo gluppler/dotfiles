@@ -45,7 +45,9 @@ Record exact findings for:
 On the MacBook M2 development host, Nix does not need to be installed on macOS to evaluate or test NixOS configurations. Verified local QEMU tooling:
 - `qemu-system-aarch64` (`-accel hvf`) with `/opt/homebrew/share/qemu/edk2-aarch64-code.fd` for native-speed AArch64 NixOS evaluation/session VMs.
 - `qemu-system-x86_64` with `/opt/homebrew/share/qemu/edk2-x86_64-code.fd` for x86_64 emulation when needed.
-- `qemu-img` for disposable qcow2 VM disks.
+- `qemu-img` for a single shared disposable qcow2 VM disk under `/tmp/dotfiles-nixos-vm/`.
+
+Per Decision `0016`, all agents share that single NixOS VM directory (`/tmp/dotfiles-nixos-vm/nixos-vm.qcow2`, guarded by `nixos-vm.lock` in `tools/qemu_eval.py`) and must clean up after every session (`python3 tools/qemu_eval.py --cleanup` after each run, or `--cleanup --purge-disk` at the end of a test campaign) so no orphaned VMs or stray `qemu-system-*` processes remain.
 
 Inside the AArch64 Linux evaluation guest, run
 `nix flake check --no-build --no-write-lock-file` from the project

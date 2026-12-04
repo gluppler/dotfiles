@@ -1,9 +1,9 @@
 # Kingdom Hearts Interaction Architecture Specification
 
 - **Status:** Working specification for EGM Goldfish review and owner approval (M0).
-- **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 6, 7, 8, 9, 10, 11.
-- **Reference Inventory:** [kingdom-hearts-inventory.md](kingdom-hearts-inventory.md) and local `<primary_worktree>/kingdom-hearts/`.
-- **Confirmed Baseline:** Quickshell + QML unified runtime, native keyboard-driven desktop, MangoWM or Niri (TBD, D18; Hyprland superseded), `foot`, `tmux`, `Zsh`, `Yazi`, `Neovim`, Televo Re:Collection assets (licensed/local-only).
+- **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 6, 7, 8, 9, 10, 11; [Decision 0017](../decisions.md#0017--mib-range-idle--active-ram-budgets-exact-kingdom-hearts-visual-fidelity-openmono-nerd-font-terminal-typography-and-design-before-build-gate-accepted-by-owner-2026-12-04).
+- **Visual Design & Asset Spec:** [kingdom-hearts-visual-design.md](kingdom-hearts-visual-design.md) and [kingdom-hearts-inventory.md](kingdom-hearts-inventory.md).
+- **Confirmed Baseline:** Quickshell + QML unified runtime, native keyboard-driven desktop, MangoWM or Niri (TBD, D18; Hyprland superseded), `foot` (`OpenMono Nerd Font / Symbols Nerd Font Mono`), `tmux`, `Zsh`, `Neovim`, `Yazi`, Televo Re:Collection assets (licensed/local-only), MiB-range idle (`<= 384 MiB` target, `< 512 MiB` ceiling) & active core desktop (`<= 640 MiB` target, `< 900 MiB` ceiling) RAM.
 
 ---
 

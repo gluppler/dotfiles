@@ -126,3 +126,32 @@ The owner tightened the idle memory target from `1.5 GiB` (`2 GiB` ceiling) to *
 
 - **Measurement:** Phase 7 QEMU and ThinkPad T14 Gen 2 benchmarks (`D18`) must report full idle `MemTotal - MemAvailable` as well as per-process `Pss`/`Rss` in **MiB** for the compositor (MangoWM vs Niri), Quickshell (`Qt6/QML`), and support services.
 - **Service discipline:** Optional daemons (`tailscaled`, `wg-quick`, `openvpn`, etc.) stay stopped at idle and activate on demand.
+
+## 0016 — Single shared NixOS VM and mandatory session cleanup (accepted by owner, 2026-12-04)
+
+Only **one** NixOS VM instance and one canonical shared VM directory (`/tmp/dotfiles-nixos-vm/`, disk `/tmp/dotfiles-nixos-vm/nixos-vm.qcow2`, lock `/tmp/dotfiles-nixos-vm/nixos-vm.lock`) may exist or run on the development host across all agents (Claude Code, Codex CLI, Google Antigravity CLI) and all testing:
+
+- **Single-VM lock:** All VM runs must serialize through `tools/qemu_eval.py` (`vm_session_lock`), never spawning duplicate NixOS VMs or additional disk images.
+- **Mandatory session cleanup:** Every QEMU session must cleanly terminate and reap its QEMU process, clear ephemeral runtime files (`nixos-efivars.fd`, stale `.pid`/`.sock` files), and verify zero stray `qemu-system-*` processes remain when finished. When a test campaign completes, purge `/tmp/dotfiles-nixos-vm/nixos-vm.qcow2` (`python3 tools/qemu_eval.py --cleanup --purge-disk`) so no orphaned VM remains.
+
+## 0017 — MiB-range idle & active RAM budgets, exact Kingdom Hearts visual fidelity, OpenMono Nerd Font terminal typography, and design-before-build gate (accepted by owner, 2026-12-04)
+
+All agents (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the following confirmed architecture and visual design decisions before any further OS/UI/VM building:
+
+- **Lowest-possible MiB RAM budgets (idle AND active):** Push both idle and active core desktop RAM as low as possible within MiB range without losing overall visual quality or Kingdom Hearts experience (`docs/engineering/resources.md`):
+  - **Full idle desktop** (compositor + Quickshell + system services): stretch `<= 256–320 MiB`, target `<= 384 MiB`, hard ceiling `< 512 MiB`.
+  - **Active core desktop** (+ Quickshell Command Menu/HUD active, `foot`, `tmux`, `Zsh`, `Neovim`, `Yazi`): stretch `<= 512 MiB`, target `<= 640 MiB`, hard ceiling `< 900 MiB` (strictly sub-GiB / MiB-range).
+  - **Per-component PSS ceilings:** Compositor `<= 96 MiB` (stretch `<= 64 MiB`), Quickshell KH UI `<= 128 MiB` (stretch `<= 80 MiB`), Desktop support services combined `<= 128 MiB` (stretch `<= 80 MiB`). Heavy opt-in workloads (multi-tab browser, VMs, KiCad) are measured separately.
+- **Exact Kingdom Hearts visual fidelity & OpenMono typography:** All UI/boot/terminal/browser surfaces must faithfully match `<primary_worktree>/kingdom-hearts/` (`Opening_Menu_KH.png`, `Opening_Menu_KHFM.png`, `kh-menu-reference.jpg`, `Kingdom Hearts ReCollection/`) per [docs/proposal/kingdom-hearts-visual-design.md](proposal/kingdom-hearts-visual-design.md):
+  - **Light Title-Screen System:** Bootloader (Limine/GRUB), Plymouth, SDDM, Browser Start Page.
+  - **Dark Midnight Battle/HUD System:** Desktop Quickshell HUD (HP/MP/Drive gauges), Command Menu (KH3 sky-blue gradient bar, glowing amber cursor, lower description strip), terminal, editor, browser chrome.
+  - **Typography:** Televo Re:Collection fonts (`KHMenu`, `KHGummi`, `KHTitle`, `KHData`) for KH UI; **OpenMono Nerd Font / Symbols Nerd Font Mono** for terminal, editor, and monospace surfaces; `Inter` for dense body UI; Jon's Arm clean layout preserved on `library/` technical pages with KH styling on the library portal/start page.
+- **KH Event Sounds:** Enabled by default on a dedicated PipeWire stream with single mute/DND keybind; terminal bell visual-only (never `Menu Denied.wav` on Zsh completion).
+- **Release channel (`D3`):** Locked `nixos-unstable` for latest compositor/Quickshell support (option to evaluate stable `26.11` base + pinned compositor inputs once `26.11` ships).
+- **Bootloader, storage & recovery (`D2`, `D4`, `B2`, `B4`):** Limine + LUKS2 + Btrfs (`compress=zstd`), `>= 1 GiB` `/boot` ESP, count-based GC retaining last 5–8 generations with commit-SHA labels (`system.configurationRevision`), and a theme-free recovery `specialisation` (Plymouth off, stock TTY/greeter) on every generation; GRUB + ext4 remains documented fallback.
+- **Neovim & dev shells (`D7`, `M18`, `M19`):** Offline-ready Nixpkgs-managed Neovim plugins + Treesitter grammars (zero runtime `git clone` or Mason), plus per-project `devshells/` with offline-pinned scratch shells on disk.
+- **Secrets, login & fingerprint (`D8`, `M9`):** KeePassXC (offline `.kdbx`, sole Secret Service provider — no duplicate `gnome-keyring`), max 2 boot prompts (LUKS -> SDDM), fingerprint optional for sudo/lock only, vault synced via NAS/WireGuard or encrypted `restic` backup.
+- **Browser (`D15`, `D16`, `M8`):** LibreWolf with two declarative overrides (keep local `file://` site data/localStorage for library & start page; allow local KH fonts) + KH theme add-on + minimal `userChrome.css`; DuckDuckGo/Startpage default search.
+- **Backups, diagnosis, hardware & apps (`D10`, `D11`, `D13`, `B5`, `M3`):** Encrypted `restic` to NAS over WireGuard + periodic external SSD snapshot before T14 wipe; safe Magic SysRq subset + SSH off by default (opt-in over WireGuard/Tailscale only); T14 first then Omen 15 (Omen wipe vs dual-boot decided during Omen discovery); KiCad opt-in profile; no bundled chat/communication bloat by default.
+- **Offline library & practice layer (`B3`, `D12`, `D17`, `M5`, `M6`):** Decoupled from NixOS system generations (separate user package/profile); static worked-answer practice pages first (zero-JS fallback), then hash-pinned interactive quiz/exam JS with JSON progress export/import; Transmission Lines + Smith Chart prioritized first (`D17`).
+- **Design-Before-Build Gate & verification route (`B6`, `B7`, `D18`):** No further OS/UI/VM building until the revised Architecture Proposal and Exact Kingdom Hearts Visual Design Specification are Goldfish-reviewed and owner-approved; rapid flake/UI/MiB iteration on the single shared HVF aarch64 QEMU VM (`D0016`) + native x86_64 verification on T14 live USB (with external SSD store) before physical install.

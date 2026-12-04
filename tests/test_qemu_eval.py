@@ -33,6 +33,47 @@ class QemuEvalTests(unittest.TestCase):
         self.assertIn("if=pflash,format=raw,readonly=on,file=/tmp/ovmf.fd", x86_str)
         self.assertIn("cocoa", x86_cmd)
 
+        disk_cmd = qemu_eval.build_qemu_cmd(
+            "aarch64",
+            None,
+            repo,
+            memory_mb=2048,
+            cpus=4,
+            headless_gpu=True,
+            disk=Path("/tmp/vm.qcow2"),
+            efivars=Path("/tmp/efivars.fd"),
+        )
+        disk_str = " ".join(disk_cmd)
+        self.assertIn("virtio-blk-pci,drive=hd0", disk_str)
+        self.assertIn("virtio-gpu-pci", disk_cmd)
+        self.assertIn("-display none", disk_str)
+        self.assertIn("-serial stdio", disk_str)
+        self.assertNotIn("-nographic", disk_cmd)
+
+    def test_single_vm_lock_and_cleanup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vm_dir = Path(tmp) / "vm"
+            vm_dir.mkdir()
+            (vm_dir / qemu_eval.EFIVARS_FILENAME).write_bytes(b"efi")
+            (vm_dir / qemu_eval.DISK_FILENAME).write_bytes(b"disk")
+            (vm_dir / "vm.pid").write_text("123", encoding="utf-8")
+
+            with qemu_eval.vm_session_lock(vm_dir, owner="Gemini"):
+                with self.assertRaises(RuntimeError):
+                    with qemu_eval.vm_session_lock(vm_dir, owner="Codex"):
+                        pass
+                with self.assertRaises(RuntimeError):
+                    qemu_eval.cleanup_vm_session(vm_dir, purge_disk=False)
+
+            res = qemu_eval.cleanup_vm_session(vm_dir, purge_disk=False)
+            self.assertIn(qemu_eval.EFIVARS_FILENAME, res["removed"])
+            self.assertIn("vm.pid", res["removed"])
+            self.assertTrue((vm_dir / qemu_eval.DISK_FILENAME).exists())
+
+            res_purge = qemu_eval.cleanup_vm_session(vm_dir, purge_disk=True)
+            self.assertIn(qemu_eval.DISK_FILENAME, res_purge["removed"])
+            self.assertFalse((vm_dir / qemu_eval.DISK_FILENAME).exists())
+
     def test_parse_meminfo_mib_and_smaps_pss_boundaries(self) -> None:
         sample_ok = "MemTotal:       2048000 kB\r\nMemFree:         512000 kB\r\nMemAvailable:   1638400 kB\r\n"
         res_ok = qemu_eval.parse_meminfo_mib(sample_ok, target_mib=512.0)

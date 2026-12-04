@@ -2,8 +2,8 @@
 
 * **Author:** gluppler, drafted by Claude (Elephant)
 * **Date:** 2026-12-04
-* **Status:** Working draft for the EGM design checkpoint. Owner approval is pending for this proposal. The earlier brainstorm remains recorded in [concepts_brief.md](../egm/concepts_brief.md) for commit `2166026`.
-* **Inputs:** [Constitution](../CONSTITUTION.md), [historical charter](../CHARTER.md) (A1–A15), [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md) and [enforcement design](engineering-enforcement.md).
+* **Status:** Revised complete architecture specification (resolves [concepts_brief.md](../egm/concepts_brief.md) Blockers `B1`–`B7` and Majors `M1`–`M24`; incorporates owner Decisions `0013`–`0017`; awaiting final owner sign-off before Phase 10 build/benchmark).
+* **Inputs:** [Constitution](../CONSTITUTION.md), [historical charter](../CHARTER.md) (A1–A15), [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md), [enforcement design](engineering-enforcement.md), and [Kingdom Hearts Visual Design](kingdom-hearts-visual-design.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
 Home Manager before implementation. Nix is not installed on the development
@@ -42,28 +42,19 @@ if the owner asks for it.
 
 ## 3. Release and inputs
 
-**Release.** NixOS 26.05 "Yarara" is the current stable release and is
-supported until **2026-12-31**. NixOS 26.11 "Zokor" has not been released as of
-2026-12-01. ([26.05 announcement](https://nixos.org/blog/announcements/2026/nixos-2605/),
-[26.11 cycle](https://discourse.nixos.org/t/let-s-have-a-great-26-11-release-cycle/80323))
+**Release (`D3`, confirmed 2026-12-04).** Locked `nixos-unstable` (`flake.lock`) provides current `niri`, `mangowm`, `quickshell`, and `limine` support, with the option to evaluate a stable `nixos-26.11` base + pinned compositor inputs once `26.11` ships. `system.stateVersion` and `home.stateVersion` are set once per host at install time and never raised afterwards.
 
-Proposal: start design-time evaluation on `nixos-26.05` with the matching
-`release-26.05` Home Manager. Move to 26.11 as the first maintenance task once
-it is released, and before any physical install, so no machine is installed on
-a release that is a month from end of support. `system.stateVersion` and
-`home.stateVersion` are set once, at each machine's install, to that release,
-and never raised afterwards.
-
-**Flake inputs (default: two).**
+**Flake inputs:**
 
 | Input | Purpose | Status |
 | --- | --- | --- |
-| `nixpkgs` (`nixos-26.05`, later `nixos-26.11`) | Packages and NixOS modules | Required |
-| `home-manager` (matching release, `inputs.nixpkgs.follows = "nixpkgs"`) | User configuration | Required |
-| `nixos-hardware` | Only if a machine has a documented problem one of its modules fixes | Not added by default |
-| `lanzaboote` | Secure Boot; needs systemd-boot | Only if decision D2 chooses Secure Boot |
-| `sops-nix` or `agenix` | Declared secrets | Not added: no secret needs to be declared yet |
-| `disko` | Declared disk partitioning | Only if decision D4 chooses it |
+| `nixpkgs` (`nixos-unstable`, pinned in `flake.lock`) | Packages and NixOS modules | Required |
+| `home-manager` (`inputs.nixpkgs.follows = "nixpkgs"`) | User configuration (`backupFileExtension` enabled per `M4`) | Required |
+| `quickshell` (`inputs.nixpkgs.follows = "nixpkgs"`) | Unified Kingdom Hearts QML shell (`v0.3.2`) | Required |
+| `mangowm` (`inputs.nixpkgs.follows = "nixpkgs"`) | Candidate compositor alongside `pkgs.niri` (`D18`) | Required during evaluation |
+| `nixos-hardware` | Only if hardware discovery uncovers a quirk needing it | Not added by default |
+| `sops-nix` or `agenix` | Declared secrets | Not added: secrets stay outside Nix store |
+| `disko` | Declared disk partitioning (optional) | Not added unless needed |
 
 Rejected: `flake-parts`, `flake-utils`, Snowfall and similar frameworks (an
 extra layer to learn for a two-host repository); Stylix (a theming framework
@@ -110,14 +101,15 @@ Monitor layouts remain host settings.
 | --- | --- | --- | --- |
 | Compositor, tiling, floating, workspaces, monitors, scaling, input | MangoWM or Niri (TBD via equivalent trial, D18; Hyprland superseded) | Constitution Section 3, D18 | Monitor layouts are per host |
 | Custom desktop UI, bar, launcher, notifications, Command Menu | Quickshell + QML unified desktop shell (shared state, gauges, notifications) | Constitution Sections 2, 8 | Single runtime; no per-widget daemons |
-| Login | SDDM with the Kingdom Hearts QML greeter and menu sounds | A1 | |
-| Boot splash | Plymouth Kingdom Hearts script theme | A1 | |
-| Boot menu | Limine (under evaluation) or GRUB with Kingdom Hearts theme | Constitution Section 2, D2 | Evaluate Limine compatibility |
-| Terminal | foot | A1, Constitution Section 2 | See D6 |
-| File manager | Yazi (primary keyboard-driven); optional GUI file manager TBD | Constitution Section 2 | |
-| Browser | LibreWolf or Firefox ESR (D15), themed; see "Browser" below | A1, A6 | No wrapper script |
-| Networking | systemd-networkd + systemd-resolved + iwd (subject to verified compatibility); Tailscale VPN (A5) | Constitution Section 2, A5 | See section 10 |
-| Wallpaper, lock screen, idle, authentication prompts | Compositor-neutral Wayland components (`swaylock`/`quickshell` lock evaluation, `swayidle` or equivalent, `polkit` agent) | Constitution Section 3 | Lock before suspend; Hyprland-specific daemons superseded |
+| Login | SDDM on its own lightweight Wayland compositor with Light KH Title-Screen QML greeter (`B4`) and explicit error/power strip | A1, D0017 | Never runs inside Niri/MangoWM |
+| Boot splash | Plymouth Light KH script theme with `Esc` plain-text fallback | A1, B4 | Disabled in recovery `specialisation` |
+| Boot menu | Limine (`D2`, >= 1 GiB `/boot` ESP, countdown, commit-SHA labels, recovery `specialisation`); GRUB + ext4 documented fallback | Constitution §2, B2, B4, D2 | Theme-free recovery entry on every generation |
+| Terminal & Fonts | `foot` + **OpenMono Nerd Font / Symbols Nerd Font Mono**; visual bell only | A1, D6, D0017 | WCAG-checked dark KH terminal palette |
+| File manager | Yazi (primary keyboard-driven) | Constitution §2 | |
+| Browser | LibreWolf (`D15`) with local `file://` persistence & local KH font overrides + unsigned KH theme add-on + minimal `userChrome.css`; DuckDuckGo/Startpage (`D16`) | A1, A6, M8 | No wrapper script |
+| Networking & VPN | `systemd-networkd` + `systemd-resolved` (split DNS) + `iwd`; mutually-exclusive on-demand `networking.vpnAlternatives` (`wireguard` primary, `tailscale` fallback, `openvpn` fallback via `vpn-switch`) | Constitution §2, D0014 | All VPN daemons stopped at idle (`D0015`) |
+| Idle, lock, polkit, supervisor | Supervised `systemd --user` units (`M12`): `quickshell`, `swayidle`, `swaylock`, `polkit` agent; writable runtime override include (`M11`) | Constitution §3, M10–M12 | Pause Menu (`Super+Escape`) for Lock/Logout/Suspend/Reboot/Poweroff |
+| Secret storage | **KeePassXC** (`.kdbx`, sole Secret Service provider — no duplicate `gnome-keyring`), max 2 boot prompts (LUKS -> SDDM), optional fingerprint for sudo/lock only | D8, M9 | Vault synced via NAS/WireGuard or encrypted `restic` |
 | Secret storage | gnome-keyring Secret Service, unlocked at login | New | Or the password manager's own; see D8 |
 | Screenshots | grim and slurp, bound to keys | New | |
 | Clipboard | wl-clipboard; cliphist history optional | New | |
@@ -187,27 +179,18 @@ pinned build, Firefox ESR becomes the better choice.
 
 ## 6. Kingdom Hearts theme, without limits
 
-Built in three layers so it can go everywhere (A4) and still follow charter
-section 13.
-Use the owner-supplied [local design references](compositor-prototype.md#owner-provided-design-references)
-when comparing menu states and theme treatments.
+Built in three layers so it can go everywhere (A4) while staying strictly within **MiB-range** idle and active RAM budgets (`D0017`). The complete visual specification — covering **System A (Light Title-Screen)** for boot/login/start-page and **System B (Dark Midnight Battle & HUD)** for desktop/terminal/editor, exact verified Televo Re:Collection asset filenames, OpenMono Nerd Font/Symbols terminal typography, and `Nit 12`–`14` fixes — lives in **[kingdom-hearts-visual-design.md](kingdom-hearts-visual-design.md)**.
 
-1. **Palette and type (always on, committed).** `theme/kingdom-hearts/palette.nix` holds the colours from linux-dotfiles once: navy `#10182b`, panel `#18233c`, field `#202d4a`/`#263553`, selection `#334b78`, cream text `#f3f1e8`, warm white `#fff5cd`, gold `#f4cf70`, dark gold `#c5a659`, sky `#76b5ed`, plus the 16 terminal colours. Every module reads from it: compositor borders, Quickshell QML shell, lock/idle surfaces, foot, tmux, the Zsh prompt, Neovim, Yazi, fzf, btop, fastfetch, GTK, Qt, browser, SDDM, Plymouth and bootloader.
-2. **Asset pack (on for real machines, never committed).** The owner's own `Kingdom-Hearts-ReCollection.zip` is added to the Nix store once per machine (`nix-store --add-fixed sha256 <zip>`); a fixed-hash derivation (`requireFile`) refers to it by checksum. A Nix build extracts fonts, cursors, icon mappings, sounds, and boot/greeter art *(exact `recollection.json`, `stage.py`, and `artwork.py` layout unverified against the inspected 402 MB Televo archive)*. If the ZIP is missing, the build stops with a message saying how to add it. Test machines turn this layer off and fall back to free fonts and the palette, so tests never need copyrighted files.
-3. **Effects (on by default, each switchable).** Animations, rounding, gradient borders, blur, sounds. Turning any of them off changes looks only.
+1. **Palette and type (always on, committed).** `theme/kingdom-hearts/palette.nix` holds the canonical semantic tokens for both Dark HUD (`#10182b`, `#18233c`, `#202d4a`, `#263553`, `#334b78`, `#f3f1e8`, `#fff5cd`, `#f4cf70`, `#c5a659`, `#76b5ed`, plus HP Emerald `#46d66d`, MP Cobalt `#3b82f6`, Drive Cyan `#38bdf8`, Danger `#ef4444`) and Light Title-Screen surfaces. Terminal typography uses **OpenMono Nerd Font / Symbols Nerd Font Mono**; dense UI uses `Inter`.
+2. **Asset pack lifecycle (`B1`, on for real machines, never committed).** `theme/kingdom-hearts/recollection.json` commits exact hashes/sizes without copyrighted bytes. Real hosts stage `Kingdom-Hearts-ReCollection.zip` and Square Enix screenshots in a fixed local path pinned by `system.extraDependencies` (surviving Nix GC); automated VM/CI runs use a deterministic generated **stand-in pack** (silent WAVs, free placeholder fonts, solid-color PNGs) plus an emergency `khAssets.enable = false` palette-only switch. Wallpapers are pre-scaled to panel resolution at build time.
+3. **Effects & runtime overrides (`M11`).** Visual profiles (`Lightweight` default for MiB target, `Balanced`, `Cinematic`) toggle non-essential animations/effects while preserving identical keyboard semantics; active wallpaper, monitor layout, and profile live in a writable user include applied without `nixos-rebuild`.
 
-Wallpapers stay the owner's choice (linux-dotfiles rule). Square Enix artwork
-for the greeter and boot screens comes from files the owner supplies the same
-way as the ZIP. Not decided yet: Qt styling (proposal: follow GTK), and the
-base icon theme under the KH icon mappings *(choose during implementation, shown to the owner)*.
+## 7. Offline library and practice (`B3`, `M5`, `M6`, `D17`)
 
-## 7. Offline library and practice
-
-* `library/` is packaged as a Nix derivation and installed under `share/doc`. A Quickshell Command Menu entry opens the electronics guide contents in the configured browser. There is no reader program (A2).
-* The 58 pinned downloads in `library/sources.lock` become an opt-in module that fetches each file by its SHA256 at build time. They stay out of Git and out of any public binary cache.
-* Language and system manuals come from Nix: `man-pages`, `man-pages-posix`, `documentation.dev.enable`, and per-toolchain documentation inside each dev shell. Which reference archives (cppreference, stdman, Python HTML) exist in the pinned Nixpkgs is *(unverified)*.
-* **Practice layer (A3).** Finishing the quizzes, tests and exams is its own work track, separate from the OS: wire `runtime.js` and `expr.py` into the page builder, write questions with worked answers and hints per chapter, add timed exams, keep every page working without the script, and extend `build.py --check`. One open question: whether the browser keeps `localStorage` progress for `file://` pages across restarts *(unverified)*; LibreWolf's clear-on-close default would erase it unless overridden.
-* **Coverage (A7).** The guide has no Smith chart, transmission-line theory, RF, high-speed signal integrity, signals-and-systems mathematics, measurement or hardware-hacking chapters. [library-coverage.md](library-coverage.md) lists the gaps and ten proposed chapters, starting with transmission lines and an interactive Smith chart (D17).
+* **Decoupled from OS generations (`B3`, `M5`):** `library/` (and optional opt-in fetched `sources.lock` documents) builds as a separate flake package / user profile installed at a stable path (`/run/current-system/sw/share/doc/kh-library` or user profile symlink) so library edits never churn NixOS boot generations or block OS rebuilds.
+* **Layout:** Jon's Arm clean technical reference layout is preserved across all top-level `library/<topic>-reference/` directories and `library/electronics/`, while the unified library portal / browser start page uses Kingdom Hearts System A styling.
+* **Practice layer (`A3`, `B3`, `M6`):** Ships static worked-answer `<details>` exercises first (zero-JS baseline), then layers hash-pinned (`A12`) interactive quiz/exam JS with versioned schema and JSON progress export/import (`build.py --check` enforces CSP & ID stability).
+* **New chapters (`A7`, `D17`):** Prioritize **Transmission Lines** and an interactive **Smith Chart** first, followed by RF, high-speed signal integrity, and hardware-hacking topics.
 
 ## 8. Machines
 
@@ -232,90 +215,74 @@ hosts.
 
 ## 9. Shell, editor and development
 
-* **Zsh** through Home Manager: the archived settings (XDG paths, 10k shared history, emacs keys, completion cache), fzf, zoxide, autosuggestions and syntax highlighting with no plugin manager; prompt in KH colours. Startup time is measured with `hyperfine 'zsh -i -c exit'`.
-* **tmux** with the archived keys, KH colours, and `wl-copy` for copying.
-* **Neovim with LazyVim.** LazyVim downloads its plugins at runtime. Proposal: keep it, commit `lazy-lock.json` so plugin versions are pinned, and turn off Mason, whose downloaded binaries do not run on NixOS. Language servers come from each project's dev shell through direnv and nix-direnv. Alternative: Nix-managed plugins (D7).
-* **Dev shells** in `devshells/` for C/C++, Rust, Go, Python, ARM assembly and bare metal, WebAssembly, kernel work, and reverse engineering. Nothing language-specific is installed globally beyond Git, Neovim and manuals.
-* **Profiles** (opt-in per host): `virtualisation` (libvirt, virt-manager, QEMU; Podman rootless with Docker compatibility, no Docker daemon), `security-research` (Wireshark capture group; tools such as Ghidra, radare2, GDB with pwndbg, binwalk live in the dev shell; vulnerable labs run only in VMs on an isolated libvirt network), `embedded` (udev rules for named debug probes and USB serial adapters only, `dialout` group), `electronics` (KiCad; see D11).
+* **Zsh** through Home Manager: XDG paths, 10k shared history, emacs keys, completion cache, fzf, zoxide, autosuggestions and syntax highlighting with no plugin manager; prompt in KH colours; visual bell only. Startup time measured with `hyperfine 'zsh -i -c exit'`.
+* **tmux** with KH colours, **OpenMono Nerd Font / Symbols Nerd Font Mono**, and `wl-copy` for copying.
+* **Neovim (`D7`, `M18`, confirmed):** Offline-ready **Nixpkgs-managed Neovim plugins and Treesitter grammars** (`mini.base16` KH palette, zero runtime `git clone`, Mason disabled) so Neovim launches cleanly offline within strict MiB RAM budgets. Language servers enter from each project's dev shell via `direnv` + `nix-direnv`.
+* **Dev shells (`M19`)** in `devshells/` for C/C++, Rust, Go, Python, ARM assembly and bare metal, WebAssembly, kernel work, and reverse engineering. Projects own their own lockfiles (`nix flake init -t`); a small per-host list of scratch shells is pinned via `system.extraDependencies` for offline readiness.
+* **Prebuilt binaries (`M15`):** `programs.nix-ld.enable = true` with a bounded core library set plus documented `udev` rule steps for unknown USB probes.
+* **Profiles** (opt-in per host): `virtualisation` (libvirt, QEMU, rootless Podman), `security-research` (Wireshark capture group; Ghidra/radare2/pwndbg in dev shells; isolated VM labs), `embedded` (named debug probe `udev` rules, `dialout` group), `electronics` (KiCad opt-in per `D11`).
 
-## 10. Security, storage, boot
+## 10. Security, storage, boot (`B2`, `B4`, `B5`, `M1`, `M3`, `M4`)
 
-* Firewall on with no inbound ports. SSH server off by default; per host, keys only, when needed.
-* **Tailscale (A5):** `services.tailscale.enable` on every host that needs it. Each machine logs in once with `tailscale up` in a browser, so no auth key is ever stored in the repository or the Nix store. The firewall opens only Tailscale's UDP port; `tailscale0` is not marked as a trusted interface, so services still need explicit rules. Tailscale SSH, exit-node use and subnet routing stay off unless a host needs them. MagicDNS must work alongside `systemd-networkd` + `systemd-resolved` *(verify in the VM)*. Tailscale's coordination service is run by Tailscale Inc.; self-hosted Headscale is an alternative only if the owner wants it.
-* Admin user in `wheel` with a password for sudo. Users are mutable; the password is set with `passwd` at install, never in the store.
-* Full-disk encryption with LUKS2. Evaluate Btrfs vs ext4 and swap/hibernation requirements under D4.
-* Boot menu keeps 10 generations.
-* Default kernel of the release, no hardened kernel, no blanket sysctl hardening; any addition is tested against debugging (ptrace for GDB), virtualisation and hardware.
-* Unfree packages through an explicit allow-list (NVIDIA driver on the Omen; others only by decision).
-* Secrets: none are declared yet. SSH and GPG keys, browser profiles and VPN keys are personal data, kept out of Git and covered by backups (D13).
-* Backup and restore guide: restic, with caches and the Nix store excluded. NixOS generations are not a backup.
+* **Firewall & remote diagnosis (`M3`):** Firewall on with no inbound ports. SSH server off by default (opt-in listening on WireGuard/Tailscale interfaces only, keys only). Safe Magic SysRq subset (`sync`, `remount-ro`, `reboot`) enabled for frozen-session diagnostics alongside persistent `journald` (capped at `32M` runtime / `128M` disk in `modules/system/memory.nix`).
+* **Multi-VPN alternatives (`D0014`):** `networking.vpnAlternatives` provides `wg-quick` (WireGuard primary), `tailscaled` (Tailscale secondary fallback, `autostart = false`), and `openvpn` + `update-systemd-resolved` (tertiary fallback), switched mutually-exclusively via `vpn-switch`. All VPN daemons remain stopped at idle (`D0015`/`D0017`). `systemd-resolved` handles split DNS cleanly.
+* **Storage, LUKS2 & ESP (`D2`, `D4`, `M1`):** Full-disk encryption with LUKS2 + Btrfs (`compress=zstd`, `noatime`, `@` subvolume; ext4 documented fallback) and a **`>= 1 GiB` FAT32 `/boot` ESP** (`hosts/t14/default.nix`). Filesystems mount by label (`cryptroot`, `ESP`, `nixos`).
+* **Count-based GC & traceability (`B2`):** Retain the last **5–8 generations** by count (never age-based `--delete-older-than` deletion that wipes rollback targets), rewrite the Limine/GRUB boot menu after GC, verify every listed generation path exists, and label entries with `system.configurationRevision` short commit SHA. Every generation includes a **theme-free recovery `specialisation`** (`B4`) and an on-system TTY recovery runbook.
+* **Pre-install capture (`B5`, `D13`):** Before touching any physical disk on T14, complete hardware discovery, migrate `tpass` -> KeePassXC, image the existing disk to external SSD, verify restore on another host, and record owner sign-off. Primary backups use encrypted **`restic`** to the NAS over WireGuard plus periodic external SSD snapshots (excluding Nix store and caches). Omen 15 wipe vs dual-boot is decided during Omen discovery.
+* **Home Manager safety (`M4`):** Set `home-manager.backupFileExtension`; any nonzero activation exit fails fast and checks `systemctl --failed` and `systemctl --user --failed`.
+* **Secrets & unfree (`D9`):** Unfree allow-list restricted to NVIDIA drivers on Omen 15; secrets stay out of Git and `/nix/store`.
 
-## 11. Testing
+## 11. Testing & Verification Route (`B6`, `D0016`, `D0017`)
 
-Each level proves only what it says:
+Each level proves only what it says (emulated vs native hardware claims are never conflated):
 
-| Level | Check | Proves | Where it can run |
+| Level | Check | Proves | Where it runs |
 | --- | --- | --- | --- |
-| 0 | `tools/check_size.py`, `tools/check_policy.py`, `tests/`, `build.py --check`, `nixfmt` check (when Nix is available) | Size/policy gates, unit tests, guide in sync, formatting | Mac (Python checks without Nix; Nix checks when Nix is installed) |
-| 1 | `nix flake check --no-build` for evaluation and built flake checks in CI | Option types and, after builds, the declared source and deployment size gates | Nix host and builders for applicable systems |
-| 2 | Build each host's system and home closure | Packages build for x86_64-linux | Linux builder |
-| 3 | NixOS VM tests: boot, SDDM, login, equivalent MangoWM and Niri session tests, foot, PipeWire, `systemd-networkd` / `systemd-resolved`, firewall, dev shell entry, rollback to the previous generation | Those behaviours in a VM | Linux builder with KVM, or the aarch64 VM on the Mac |
-| 4 | Manual QEMU session with the asset pack | Visual acceptance of the theme | Mac |
-| 5 | Physical acceptance per machine: GPU acceleration, Wi-Fi, suspend and resume, battery, fingerprint, external displays and desktop resource budgets | Real hardware | Each machine, with authorization |
-
-The Mac has QEMU (`/opt/homebrew/bin/qemu-system-aarch64` with `-accel hvf`, `/opt/homebrew/bin/qemu-system-x86_64`, `/opt/homebrew/bin/qemu-img`, and EDK2 firmware `/opt/homebrew/share/qemu/edk2-aarch64-code.fd`, `edk2-x86_64-code.fd`) but no host Nix install. Running NixOS inside a local QEMU VM evaluates and tests Nix flakes without installing Nix on macOS (D5). Project-local size checks and mocked quota tests also run independently on macOS; see [engineering acceptance](../engineering/acceptance.md). An aarch64-linux NixOS VM runs at native speed under HVF on the M2 and covers flake evaluation and session tests; x86_64 builds run under TCG emulation on the Mac or on an x86_64 Linux builder (a NixOS live session on the T14).
+| 0 | `tools/check_size.py`, `tools/check_policy.py`, `tests/`, `build.py --check` | Size/policy gates (`<= 65,536 B`), unit tests, offline library sync | Mac host |
+| 1 | `nix flake check --no-build --no-write-lock-file` | Locked flake & all 6 `nixosConfigurations` evaluate | Single shared HVF QEMU NixOS VM (`D0016`) |
+| 2–3 | Single-VM boot, Limine + recovery `specialisation`, stand-in assets, Niri vs MangoWM idle + active MiB RAM (`D0017`), `vpn-switch` | Session parity, exact KH Quickshell UI, MiB budgets on `aarch64` | Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleaned up after every session) |
+| 4 | Native `x86_64-linux` closure build & live USB test (`t14-niri` / `t14-mangowm`) | Real `x86_64` closure & drivers before wiping disk | ThinkPad T14 live USB + external SSD store (`B6`) |
+| 5 | Physical acceptance: iGPU, Wi-Fi, sleep, battery, T14 MiB idle/active RAM | Real hardware acceptance | ThinkPad T14, then HP Omen 15 (authorized) |
 
 ## 12. Maintenance
 
-1. On a branch: `nix flake update`, then `nix flake check`, builds and VM tests.
-2. Review the change with `nix store diff-closures` (or `nvd`) and the release notes for removed or renamed options.
-3. On the machine: `nixos-rebuild test`, then `nixos-rebuild switch` (or `boot`), only with authorization.
-4. Roll back with `nixos-rebuild switch --rollback` or by choosing an older generation in the bootloader (Limine or GRUB).
-5. Garbage collection by hand, or weekly with `--delete-older-than 30d` if approved; never removes the kept boot generations. Store optimisation on.
-6. No automatic upgrades. Release upgrades follow the same steps; `stateVersion` is never changed.
+1. On a branch: `nix flake update`, `nix flake check`, and single-VM verification (`D0016` cleanup after every session).
+2. Inspect closure diffs with `nix store diff-closures` / `nvd` and fail on deprecation warnings (`M23`).
+3. On physical hosts (authorized only): `nixos-rebuild test`, then `nixos-rebuild boot` / `switch`.
+4. Roll back via `nixos-rebuild switch --rollback` or Limine/GRUB boot menu generation entry (or theme-free recovery `specialisation`).
+5. Run count-based GC (`+5` to `+8` generations) + `nix-store --optimise` and verify boot menu entries afterward.
 
-## 13. Roadmap
+## 13. Roadmap (`B7`, Design-Before-Build Gate)
 
-| Milestone | Acceptance | Needs |
+| Phase | Gate / Deliverable | Needs |
 | --- | --- | --- |
-| M0 | This design approved after fresh EGM review and independent engineering review | Owner |
-| M1 | NixOS QEMU evaluation VM on the M2 Mac (or host Nix if authorized) | D5 / M0 authorization |
-| M2 | Flake with the `vm` host evaluates, builds and boots to a console in a VM test | |
-| M3 | Complete equivalent MangoWM and Niri interaction prototypes in the VM | |
-| M4 | Asset pack derivation; bootloader (Limine/GRUB), Plymouth, SDDM, cursor, icons, sounds themed; visual check in QEMU | Owner's ZIP and artwork |
-| M5 | Shell, tmux, Neovim, dev shells; startup times measured | |
-| M6 | Library packaged; pinned downloads opt-in | |
-| P1 | Practice layer: quizzes, tests, exams (parallel track) | |
-| P2 | New guide chapters, starting with transmission lines and the Smith chart (parallel track) | D17 |
-| M7 | Profiles: virtualisation, security research, embedded, electronics | |
-| M8 | T14 hardware discovery from a live USB; `hosts/t14` | Owner at the machine |
-| M9 | T14 install and physical acceptance; baseline measurements | Explicit authorization |
-| M10 | Omen 15 discovery, host config, install | Explicit authorization |
+| **Design Gate (Current)** | Complete Architecture (`B1`–`B7`/`M1`–`M24`), Exact KH Visual Design (`kingdom-hearts-visual-design.md`), Lowest-Possible MiB Idle/Active Budgets (`D0017`), Cross-Agent Rules (`D0016`–`D0017`) | Goldfish review + Owner sign-off before building |
+| **Vertical Slice (Next)** | Exact KH Light/Dark theme + Quickshell + `foot` (`OpenMono Nerd Font`) + single-VM MiB idle/active benchmark (Niri vs MangoWM -> finalize `D18`) | Design Gate sign-off; single VM (`D0016`) |
+| **Boot/Login/Assets** | `recollection.json` manifest + stand-in pack (`B1`), Limine + Plymouth + SDDM Light KH theme + recovery `specialisation` (`B4`) | Owner ZIP/art on real hosts |
+| **T14 Capture & Discovery** | Live USB hardware discovery (`hosts/t14/hardware.nix`), `x86_64` native closure build (`B6`), full disk image + verified restore (`B5`) | Owner at T14 |
+| **T14 Physical Install** | Authorized encrypted LUKS2 + Btrfs install & physical MiB acceptance | Explicit owner authorization |
+| **Omen 15 & Profiles** | Omen discovery (wipe vs dual-boot), NVIDIA PRIME, opt-in profiles | Explicit owner authorization |
+| **Library Track (Parallel)** | Decoupled user package, static -> interactive practice (`B3`), Transmission Lines + Smith Chart (`D17`) | Independent of OS critical path |
 
-Record exact candidate commits for independent peer review in an isolated
-worktree. Use the [task ledger](../PROGRESS.md) and
-[model-routing policy](../engineering/model-routing.md) for claims, transfers,
-quota gating and temporary integration ownership.
+## 14. Decisions Status (`D1`–`D17` Confirmed; `D18` Pending Live Trial)
 
-## 14. Decisions for the owner
-
-| # | Decision | Recommendation | Why |
+| # | Decision | Status / Selection | Authority |
 | --- | --- | --- | --- |
-| D1 | Desktop shell / bar | Quickshell + QML (confirmed in Constitution Section 2) | Unified custom Kingdom Hearts UI, Command Menu, gauges, and notifications in one runtime; Waybar/xfce4-panel superseded |
-| D2 | Boot: Limine (under evaluation) or GRUB with KH theme, or systemd-boot with Secure Boot (lanzaboote) | Evaluate Limine compatibility vs GRUB KH theme | Constitution Section 2 requires evaluating Limine; systemd-boot cannot be themed |
-| D3 | Release | Evaluate on 26.05, move to 26.11 before any install | 26.05 support ends 2026-12-31 |
-| D4 | Storage: LUKS2 + Btrfs (under evaluation) or LUKS2 + ext4; disko or manual partitioning; hibernation | Evaluate Btrfs vs ext4 and LUKS2/hibernation requirements | Constitution Section 2 requires evaluating Btrfs and swap/hibernation |
-| D5 | Nix evaluation & build route on the M2 Mac | Run NixOS inside local QEMU (`qemu-system-aarch64 -accel hvf` + `edk2-aarch64-code.fd`) without installing Nix on macOS; x86_64 builds via QEMU TCG or T14 live USB | Evaluates and tests NixOS flakes cleanly without modifying macOS (`/nix` volume) |
-| D6 | Terminal: foot only, or also Alacritty | foot only | A1 uses foot; no Alacritty config exists to keep |
-| D7 | Neovim: LazyVim with a lock file, or Nix-managed plugins | LazyVim with `lazy-lock.json` | Keeps the familiar setup; adds no input |
-| D8 | Password manager and secret storage | KeePassXC (offline file, Secret Service) | Works offline; replaces tpass |
-| D9 | Unfree allow-list | NVIDIA driver only | Charter section 21 |
-| D10 | Install order | T14 first, then Omen 15 | Most hardware notes exist for the T14 |
-| D11 | KiCad profile and communication apps | KiCad as an opt-in profile; communication: owner to name the apps | The FreeBSD project dropped KiCad; the charter lists it |
-| D12 | Practice layer priority | Parallel track starting at M2 | Independent of the OS |
-| D13 | Backup target | Owner to choose (external disk, home server, or a cloud bucket) | |
-| D14 | How KH assets reach each machine | Add the ZIP and artwork to the Nix store by checksum | Nothing copyrighted in Git; builds stay reproducible |
-| D15 | Browser: LibreWolf or Firefox ESR | LibreWolf, with overrides for site data and fonts on local pages | Allows a local unsigned KH theme add-on; privacy by default; see "Browser" in section 5 |
-| D16 | Default web search engine | Owner to choose (for example DuckDuckGo, Startpage, Kagi, Google) | Set once, declaratively |
-| D17 | Guide chapters to add, and their order | The ten in [library-coverage.md](library-coverage.md), transmission lines and the Smith chart first | Confirms what "the full electrical engineering content" means |
-| D18 | Select one daily-driver compositor, MangoWM or Niri | Open. Niri is a suggestion for the first trial. | [Peer debate list](compositor-prototype.md#open-compositor-decision), equivalent trials and owner approval. |
+| D1 | Desktop shell / bar | **Confirmed:** Quickshell + QML unified Kingdom Hearts runtime | Constitution §2 |
+| D2 | Bootloader | **Confirmed:** Limine + theme-free recovery `specialisation` (`>= 1 GiB` ESP); GRUB fallback | Decision 0013 / 0017 |
+| D3 | Release channel | **Confirmed:** Locked `nixos-unstable` (evaluate `26.11` base option when released) | Decision 0017 |
+| D4 | Storage & encryption | **Confirmed:** LUKS2 + Btrfs (`compress=zstd`); ext4 fallback | Decision 0013 / 0017 |
+| D5 | Mac QEMU evaluation route | **Confirmed:** Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleanup after every session) + T14 live USB for `x86_64` | Decision 0013 / 0016 / 0017 |
+| D6 | Terminal & font | **Confirmed:** `foot` only + **OpenMono Nerd Font / Symbols Nerd Font Mono** | Decision 0017 |
+| D7 | Neovim plugins | **Confirmed:** Offline Nixpkgs-managed plugins + Treesitter grammars (`mini.base16` KH palette) | Decision 0017 |
+| D8 | Secrets & login | **Confirmed:** KeePassXC (`.kdbx`, sole Secret Service provider), max 2 boot prompts, optional sudo/lock fingerprint | Decision 0017 |
+| D9 | Unfree allow-list | **Confirmed:** NVIDIA driver on Omen 15 only | Decision 0017 |
+| D10 | Install order | **Confirmed:** ThinkPad T14 Gen 2 first, then HP Omen 15 | Decision 0017 |
+| D11 | Profiles & apps | **Confirmed:** KiCad opt-in profile; no bundled chat/communication bloat | Decision 0017 |
+| D12 | Practice layer priority | **Confirmed:** Decoupled parallel track (static worked answers first, then hash-pinned JS + JSON export) | Decision 0017 |
+| D13 | Backup target | **Confirmed:** Encrypted `restic` to NAS over WireGuard + periodic external SSD snapshot | Decision 0017 |
+| D14 | KH asset staging | **Confirmed:** Local fixed path + `system.extraDependencies` GC root + `recollection.json` stand-in pack for VM/CI | Decision 0017 |
+| D15 | Browser | **Confirmed:** LibreWolf with local `file://` persistence & KH font overrides + unsigned KH theme add-on | Decision 0013 / 0017 |
+| D16 | Default search engine | **Confirmed:** DuckDuckGo / Startpage | Decision 0013 / 0017 |
+| D17 | Library new chapters | **Confirmed:** Transmission Lines + interactive Smith Chart first | Decision 0017 |
+| D18 | Compositor (MangoWM vs Niri) | **Open:** Pending single-VM MiB idle/active benchmark + peer sign-off after Design Gate | [compositor-prototype.md](compositor-prototype.md) |
