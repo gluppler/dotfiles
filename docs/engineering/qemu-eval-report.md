@@ -1,0 +1,34 @@
+# Live QEMU NixOS Evaluation Report
+
+- **Baseline commit:** `a3a11e11feed2a47eeec3f4013c09e1fe86bd708` (`main`)
+- **Date:** 2026-12-04
+- **Host:** Apple Silicon (`arm64`), `/opt/homebrew/bin/qemu-system-aarch64 -M virt -accel hvf -cpu host -m 4096 -smp 4`
+- **Guest ISO:** `nixos-minimal-27.05pre1133805.c555305170f8-aarch64-linux.iso` (`Linux nixos 6.18.66 aarch64`, `nix (Nix) 2.35.6`)
+
+## 1. Live Flake & Derivation Evaluation Results
+
+All checks ran inside the live NixOS guest against the locked repository (`flake.lock` untouched, `--no-write-lock-file`):
+
+| Check / Target | Exit Code | Verified Output |
+| --- | --- | --- |
+| `nix flake check --no-build --no-write-lock-file` | `0` | Passed all `aarch64-linux` checks |
+| `nixosConfigurations.vm-niri` `.drvPath` | `0` | `/nix/store/y41gy0qaxkigk3nbyg4640i358f4w5yf-nixos-system-nixos-27.05.20261201.c555305.drv` |
+| `nixosConfigurations.vm-mangowm` `.drvPath` | `0` | `/nix/store/vg7lw8mm5c7bv23cbf7ih5vv2fa5d166-nixos-system-nixos-27.05.20261201.c555305.drv` |
+| `nixosConfigurations.vm-niri-x86_64` `.drvPath` | `0` | `/nix/store/0m26n5i3npr8kh1xz0gab3s4d211ial2-nixos-system-nixos-27.05.20261201.c555305.drv` |
+| `nixosConfigurations.vm-mangowm-x86_64` `.drvPath` | `0` | `/nix/store/86v71wchzldvvizqsmyllkl0bcy1f839-nixos-system-nixos-27.05.20261201.c555305.drv` |
+| `nixosConfigurations.t14-niri` `.drvPath` | `0` | `/nix/store/phvj7i27387c97s02hp6gc8x9w4nvblf-nixos-system-nixos-27.05.20261201.c555305.drv` |
+| `nixosConfigurations.t14-mangowm` `.drvPath` | `0` | `/nix/store/hp853shnl1cadnq1nwawbvflzhlgb73j-nixos-system-nixos-27.05.20261201.c555305.drv` |
+
+## 2. Dry-Run Closure Comparison (`vm-niri` vs `vm-mangowm`)
+
+| Profile | Build Derivations | Store Paths to Fetch | Download Size | Unpacked Closure | Exit Code |
+| --- | --- | --- | --- | --- | --- |
+| `vm-niri` | 209 | 585 | `749.6 MiB` | `3.4 GiB` | `0` |
+| `vm-mangowm` | 211 | 601 | `746.7 MiB` | `3.4 GiB` | `0` |
+
+## 3. Guest Memory & Scope Limitations
+
+- **Pre-eval live ISO shell (`/proc/meminfo`):** `MemTotal: 3979596 kB`, `MemAvailable: 3603580 kB` (`367.20 MiB` used).
+- **Post-eval (with Nix eval cache in RAM):** `MemTotal: 3979596 kB`, `MemAvailable: 2858292 kB` (`1095.02 MiB` used).
+- **Important scope note:** This run verifies full Nix evaluation and closure resolution, and measures the minimal live ISO shell only. It does **not** boot a disk-backed graphical Niri or MangoWM + Quickshell session; live compositor PSS, Quickshell RSS, and settled graphical idle MiB measurements remain pending for the disk-backed QEMU session benchmark before final `D18` selection.
+- **Warnings resolved in Phase 8c:** Silenced Home Manager 26.05 deprecation warnings (`programs.neovim.withRuby = false`, `programs.neovim.withPython3 = false`, `programs.yazi.shellWrapperName = "y"`) in [modules/home/shell.nix](../../modules/home/shell.nix).

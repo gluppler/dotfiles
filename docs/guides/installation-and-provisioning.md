@@ -49,9 +49,11 @@ On the MacBook M2 development host, Nix does not need to be installed on macOS t
 
 Inside the AArch64 Linux evaluation guest, run
 `nix flake check --no-build --no-write-lock-file` from the project
-checkout. The flake checks force evaluation of both system derivations
-using the same lockfile. Use `nix flake check --no-write-lock-file`
-when the guest has a store with space to build both outputs. A successful
+checkout. The flake checks force evaluation of both `aarch64-linux` VM
+derivations (`vm-niri` and `vm-mangowm`) using the same lockfile (and
+`checks.x86_64-linux` covers `vm-niri-x86_64`, `vm-mangowm-x86_64`,
+`t14-niri`, and `t14-mangowm`). Use `nix flake check --no-write-lock-file`
+when the guest has a store with space to build the outputs. A successful
 evaluation alone does not verify the compositor session or its resource use.
 
 ---
@@ -63,13 +65,14 @@ evaluation alone does not verify the compositor session or its resource use.
    - Partition and initialize LUKS2 + chosen filesystem (manual documented steps or `disko` if D4 selects it).
    - Mount root/boot at `/mnt`, generate `hardware.nix` (`nixos-generate-config --no-filesystems --root /mnt`), and install from the pinned flake:
      ```sh
-     nixos-install --flake .#t14
+     nixos-install --flake .#t14-niri
      ```
+   - *(or `.#t14-mangowm`, depending on D18 selection)*
    - Set user password interactively with `passwd` (never in Nix files).
 3. **Existing-system configuration activation (authorized only):**
    ```sh
-   nixos-rebuild test --flake .#t14
-   nixos-rebuild switch --flake .#t14
+   nixos-rebuild test --flake .#t14-niri
+   nixos-rebuild switch --flake .#t14-niri
    ```
 4. **Kingdom Hearts local asset staging (D14):**
    - Add owner-supplied `Kingdom-Hearts-ReCollection.zip` and artwork to the local Nix store by SHA-256 checksum (`nix-store --add-fixed sha256 <file>`).

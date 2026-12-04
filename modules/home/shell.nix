@@ -9,7 +9,6 @@
     shellAliases = {
       ll = "ls -la";
       v = "nvim";
-      y = "yazi";
     };
   };
 
@@ -38,6 +37,7 @@
   programs.yazi = {
     enable = true;
     enableZshIntegration = true;
+    shellWrapperName = "y";
   };
 
   programs.neovim = {
@@ -45,6 +45,8 @@
     defaultEditor = true;
     viAlias = true;
     vimAlias = true;
+    withRuby = false;
+    withPython3 = false;
   };
 
   programs.librewolf = {
