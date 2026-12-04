@@ -85,45 +85,36 @@ def vm_session_lock(vm_dir: Path = DEFAULT_VM_DIR, owner: str = "unknown") -> It
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise RuntimeError("Another NixOS VM session is already active") from exc
-        os.ftruncate(fd, 0)
-        payload = json.dumps({"pid": os.getpid(), "owner": owner})
-        os.write(fd, payload.encode("utf-8"))
-        yield lock_path
-    finally:
         try:
             os.ftruncate(fd, 0)
-            fcntl.flock(fd, fcntl.LOCK_UN)
+            payload = json.dumps({"pid": os.getpid(), "owner": owner})
+            os.write(fd, payload.encode("utf-8"))
+            yield lock_path
         finally:
-            os.close(fd)
+            os.ftruncate(fd, 0)
+    finally:
+        os.close(fd)
+
+
+def _cleanup_vm_files(vm_dir: Path, purge_disk: bool) -> dict[str, Any]:
+    removed: list[str] = []
+    targets = [vm_dir / EFIVARS_FILENAME, *vm_dir.glob("*.pid"), *vm_dir.glob("*.sock")]
+    if purge_disk:
+        targets.append(vm_dir / DISK_FILENAME)
+    for target in targets:
+        if target.exists():
+            target.unlink()
+            removed.append(target.name)
+    return {
+        "vm_dir": str(vm_dir), "removed": sorted(removed), "purged_disk": DISK_FILENAME in removed,
+    }
 
 
 def cleanup_vm_session(vm_dir: Path = DEFAULT_VM_DIR, purge_disk: bool = False) -> dict[str, Any]:
-    removed: list[str] = []
     if not vm_dir.exists():
-        return {"vm_dir": str(vm_dir), "removed": removed, "purged_disk": False}
-    lock_path = vm_dir / LOCK_FILENAME
-    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
-    try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise RuntimeError("Refusing cleanup while NixOS VM session lock is held") from exc
-        targets = [vm_dir / EFIVARS_FILENAME]
-        targets.extend(vm_dir.glob("*.pid"))
-        targets.extend(vm_dir.glob("*.sock"))
-        if purge_disk:
-            targets.append(vm_dir / DISK_FILENAME)
-        for target in targets:
-            if target.exists():
-                target.unlink()
-                removed.append(target.name)
-        fcntl.flock(fd, fcntl.LOCK_UN)
-    finally:
-        os.close(fd)
-    if lock_path.exists():
-        lock_path.unlink()
-        removed.append(LOCK_FILENAME)
-    return {"vm_dir": str(vm_dir), "removed": sorted(removed), "purged_disk": purge_disk}
+        return {"vm_dir": str(vm_dir), "removed": [], "purged_disk": False}
+    with vm_session_lock(vm_dir, owner="cleanup"):
+        return _cleanup_vm_files(vm_dir, purge_disk)
 
 
 def build_qemu_cmd(
@@ -232,6 +223,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--guest-script", action="store_true")
     args = parser.parse_args(argv)
 
+    if args.cleanup or not (args.parse_meminfo or args.guest_script or args.dry_run):
+        canonical = DEFAULT_VM_DIR.resolve()
+        for actual, expected in (
+            (args.vm_dir, canonical),
+            (args.disk, canonical / DISK_FILENAME),
+            (args.efivars, canonical / EFIVARS_FILENAME),
+        ):
+            if actual is not None and actual.resolve() != expected:
+                parser.error(f"Use the shared NixOS VM path {expected}")
+
     if args.cleanup:
         res = cleanup_vm_session(args.vm_dir, purge_disk=args.purge_disk)
         print(json.dumps(res, indent=2))
@@ -267,19 +268,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     with vm_session_lock(args.vm_dir):
-        proc = subprocess.Popen(cmd)
         try:
-            rc = proc.wait()
+            proc = subprocess.Popen(cmd)
+            try:
+                return proc.wait()
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait()
         finally:
-            if proc.poll() is None:
-                proc.terminate()
-                try:
-                    proc.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait()
-    cleanup_vm_session(args.vm_dir, purge_disk=False)
-    return rc
+            _cleanup_vm_files(args.vm_dir, purge_disk=False)
 
 
 if __name__ == "__main__":

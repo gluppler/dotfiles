@@ -1,10 +1,12 @@
+import fcntl
 import io
 import json
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -57,15 +59,25 @@ class QemuEvalTests(unittest.TestCase):
             (vm_dir / qemu_eval.EFIVARS_FILENAME).write_bytes(b"efi")
             (vm_dir / qemu_eval.DISK_FILENAME).write_bytes(b"disk")
             (vm_dir / "vm.pid").write_text("123", encoding="utf-8")
+            lock = vm_dir / qemu_eval.LOCK_FILENAME
 
             with qemu_eval.vm_session_lock(vm_dir, owner="Gemini"):
+                holder = json.loads(lock.read_text(encoding="utf-8"))
                 with self.assertRaises(RuntimeError):
                     with qemu_eval.vm_session_lock(vm_dir, owner="Codex"):
                         pass
+                self.assertEqual(json.loads(lock.read_text(encoding="utf-8")), holder)
                 with self.assertRaises(RuntimeError):
                     qemu_eval.cleanup_vm_session(vm_dir, purge_disk=False)
 
-            res = qemu_eval.cleanup_vm_session(vm_dir, purge_disk=False)
+            with lock.open("r+") as previous_descriptor:
+                inode = lock.stat().st_ino
+                res = qemu_eval.cleanup_vm_session(vm_dir, purge_disk=False)
+                self.assertEqual(lock.stat().st_ino, inode)
+                with qemu_eval.vm_session_lock(vm_dir):
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(previous_descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
             self.assertIn(qemu_eval.EFIVARS_FILENAME, res["removed"])
             self.assertIn("vm.pid", res["removed"])
             self.assertTrue((vm_dir / qemu_eval.DISK_FILENAME).exists())
@@ -73,6 +85,43 @@ class QemuEvalTests(unittest.TestCase):
             res_purge = qemu_eval.cleanup_vm_session(vm_dir, purge_disk=True)
             self.assertIn(qemu_eval.DISK_FILENAME, res_purge["removed"])
             self.assertFalse((vm_dir / qemu_eval.DISK_FILENAME).exists())
+
+    def test_launch_keeps_the_lock_through_process_cleanup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vm_dir = Path(tmp) / "canonical"
+            cleanup = qemu_eval._cleanup_vm_files
+
+            def require_lock(path, purge_disk):
+                with self.assertRaises(RuntimeError):
+                    with qemu_eval.vm_session_lock(path, owner="contender"):
+                        pass
+                return cleanup(path, purge_disk)
+
+            with (
+                patch.object(qemu_eval, "DEFAULT_VM_DIR", vm_dir),
+                patch.object(qemu_eval.subprocess, "Popen") as popen,
+                patch.object(qemu_eval, "_cleanup_vm_files", side_effect=require_lock) as cleanup_call,
+            ):
+                process = popen.return_value
+                process.wait.return_value = 0
+                process.poll.return_value = 0
+                self.assertEqual(qemu_eval.main(["--iso", "/tmp/nixos.iso"]), 0)
+                process.wait.assert_called_once()
+                cleanup_call.assert_called_once_with(vm_dir, purge_disk=False)
+
+    def test_cli_refuses_alternate_vm_paths_without_running_qemu(self) -> None:
+        cases = (
+            ["--iso", "/tmp/nixos.iso", "--vm-dir", "/tmp/another-vm"],
+            ["--disk", "/tmp/another-vm.qcow2"],
+            ["--iso", "/tmp/nixos.iso", "--efivars", "/tmp/another-vars.fd"],
+            ["--cleanup", "--purge-disk", "--vm-dir", "/tmp/another-vm"],
+        )
+        with patch.object(qemu_eval.subprocess, "Popen") as popen, redirect_stderr(io.StringIO()):
+            for args in cases:
+                with self.subTest(args=args), self.assertRaises(SystemExit) as error:
+                    qemu_eval.main(args)
+                self.assertEqual(error.exception.code, 2)
+            popen.assert_not_called()
 
     def test_parse_meminfo_mib_and_smaps_pss_boundaries(self) -> None:
         sample_ok = "MemTotal:       2048000 kB\r\nMemFree:         512000 kB\r\nMemAvailable:   1638400 kB\r\n"
