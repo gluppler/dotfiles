@@ -20,8 +20,16 @@
 
   services.seatd.enable = true;
   security.polkit.enable = true;
+  security.pam.services.swaylock = { };
   security.rtkit.enable = true;
   hardware.graphics.enable = lib.mkDefault true;
+
+  services.displayManager.sessionPackages = [ pkgs.niri ];
+  systemd.packages = [ pkgs.niri ];
+  systemd.user.services.niri = {
+    enableDefaultPath = false;
+    restartIfChanged = false;
+  };
 
   services.pipewire = {
     enable = true;
@@ -46,6 +54,7 @@
   users.defaultUserShell = pkgs.zsh;
 
   environment.systemPackages = with pkgs; [
+    niri
     foot
     tmux
     yazi

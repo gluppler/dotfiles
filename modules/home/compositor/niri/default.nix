@@ -3,10 +3,49 @@
 let
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
   backlight = lib.getExe pkgs.brightnessctl;
+  lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
 in
 
 {
-  home.packages = with pkgs; [ niri brightnessctl wl-clipboard grim slurp ];
+  home.packages = with pkgs; [ brightnessctl wl-clipboard grim slurp ];
+
+  services.polkit-gnome.enable = true;
+
+  programs.swaylock = {
+    enable = true;
+    settings.color = lib.removePrefix "#" khPalette.surface0;
+  };
+
+  services.swayidle = {
+    enable = true;
+    systemdTargets = [ "graphical-session.target" ];
+    events = {
+      before-sleep = lockSession;
+      lock = lockSession;
+    };
+    timeouts = [
+      {
+        timeout = 300;
+        command = lockSession;
+      }
+    ];
+  };
+
+  systemd.user.services.swaylock = {
+    Unit = {
+      Description = "Lock the Niri session";
+      Requisite = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "forking";
+      ExitType = "cgroup";
+      GuessMainPID = false;
+      ExecStart = "${lib.getExe pkgs.swaylock} --daemonize";
+      TimeoutStartSec = 4;
+    };
+  };
 
   xdg.configFile."quickshell/Adapter.qml".source = ./Adapter.qml;
 

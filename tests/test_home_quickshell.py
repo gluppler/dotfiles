@@ -1,4 +1,8 @@
+import json
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -6,6 +10,30 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class HomeQuickshellTests(unittest.TestCase):
+    def test_pause_menu_suspend_requires_successful_lock(self) -> None:
+        pause = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
+        command = json.loads(re.search(r'label: "Suspend".*?command: (\[[^]]+\])', pause, re.S)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            systemctl = root / "systemctl"
+            systemctl.write_text(
+                '#!/bin/sh\nprintf "%s\\n" "$*" >> trace\n'
+                'if [ "$1" = --user ]; then exit "$LOCK_STATUS"; fi\n'
+            )
+            systemctl.chmod(0o700)
+            trace = root / "trace"
+            for status in (1, 0):
+                with self.subTest(lock_status=status):
+                    trace.write_text("")
+                    result = subprocess.run(command, cwd=root, env={
+                        **os.environ, "PATH": f"{root}:{os.environ['PATH']}", "LOCK_STATUS": str(status),
+                    })
+                    expected = ["--user start swaylock.service"]
+                    if status == 0:
+                        expected.append("suspend")
+                    self.assertEqual(trace.read_text().splitlines(), expected)
+                    self.assertEqual(result.returncode, status)
+
     def test_quickshell_loader_components_focus_and_no_hex(self) -> None:
         shell_src = (ROOT / "modules/home/quickshell/shell.qml").read_text("utf-8")
         for token in (

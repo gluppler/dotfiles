@@ -29,6 +29,7 @@ python3 tools/check_policy.py
 
 | Input | Action |
 | --- | --- |
+| `Super+Escape` | Open the Pause Menu. Choose **Lock** or **Suspend**. |
 | Volume up, volume down, speaker mute, microphone mute | Control the default PipeWire audio devices. |
 | Brightness up and down | Adjust the local backlight. |
 | `Print` | Open Niri's screenshot selection. |
@@ -38,6 +39,9 @@ python3 tools/check_policy.py
 
 Use `wl-copy` and `wl-paste` from the terminal. Niri starts
 `xwayland-satellite` when the first X11 client connects.
+
+Start the desktop with `niri-session` from a text login. The session locks
+after five minutes of inactivity. Use your login password to unlock it.
 
 ## Documentation & Library
 

@@ -9,9 +9,10 @@ Rectangle {
     property int selectedIndex: 0
     property int pendingConfirmIndex: -1
     readonly property var slots: [
-        { label: "Lock", desc: "Lock Wayland session cleanly", confirm: false, command: ["swaylock"] },
+        { label: "Lock", desc: "Lock the session", confirm: false, command: ["systemctl", "--user", "start", "swaylock.service"] },
         { label: "Log Out", desc: "Exit Niri session and return to greeter", confirm: true, command: ["niri", "msg", "action", "quit", "--skip-confirmation"] },
-        { label: "Suspend", desc: "Suspend host to RAM", confirm: false, command: ["systemctl", "suspend"] },
+        { label: "Suspend", desc: "Lock the session and suspend to RAM", confirm: false,
+          command: ["sh", "-c", "systemctl --user start swaylock.service && systemctl suspend"] },
         { label: "Reboot", desc: "Restart system cleanly", confirm: true, command: ["systemctl", "reboot"] },
         { label: "Power Off", desc: "Shut down system cleanly", confirm: true, command: ["systemctl", "poweroff"] }
     ]
