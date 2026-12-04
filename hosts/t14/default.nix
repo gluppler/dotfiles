@@ -8,6 +8,7 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   networking.hostName = lib.mkDefault "nixos";
 
+  hardware.enableRedistributableFirmware = lib.mkDefault true;
   hardware.cpu.intel.updateMicrocode = lib.mkDefault true;
   hardware.graphics = {
     enable = true;
@@ -19,6 +20,7 @@
 
   services.thermald.enable = lib.mkDefault true;
   services.fwupd.enable = lib.mkDefault true;
+  services.power-profiles-daemon.enable = lib.mkDefault false;
   services.tlp = {
     enable = lib.mkDefault true;
     settings = {
@@ -29,10 +31,19 @@
     };
   };
 
+  boot.initrd.availableKernelModules = [
+    "xhci_pci"
+    "thunderbolt"
+    "nvme"
+    "usb_storage"
+    "sd_mod"
+  ];
+
   boot.loader.limine = {
     enable = lib.mkDefault true;
     efiSupport = lib.mkDefault true;
   };
+  boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
 
   boot.initrd.luks.devices.cryptroot.device = lib.mkDefault "/dev/disk/by-label/cryptroot";
 

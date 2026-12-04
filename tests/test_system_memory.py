@@ -12,13 +12,19 @@ class SystemMemoryTests(unittest.TestCase):
             'algorithm = lib.mkDefault "zstd"',
             "services.avahi.enable = lib.mkDefault false",
             "services.printing.enable = lib.mkDefault false",
-            "RuntimeMaxUse=32M",
+            "services.journald.settings.Journal",
+            'RuntimeMaxUse = lib.mkDefault "32M"',
             "vm.swappiness",
         ):
             self.assertIn(token, src)
 
         base_src = (ROOT / "modules/system/base.nix").read_text("utf-8")
-        self.assertIn("./memory.nix", base_src)
+        for token in (
+            "./memory.nix",
+            "boot.loader.grub.enable = lib.mkDefault false",
+            "config.common.default",
+        ):
+            self.assertIn(token, base_src)
 
 
 if __name__ == "__main__":

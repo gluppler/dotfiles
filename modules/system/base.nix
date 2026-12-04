@@ -9,6 +9,7 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   boot.loader.limine.enable = lib.mkDefault true;
+  boot.loader.grub.enable = lib.mkDefault false;
 
   networking.networkmanager.enable = false;
   networking.wireless.iwd.enable = lib.mkDefault true;
@@ -23,6 +24,7 @@
 
   xdg.portal = {
     enable = true;
+    config.common.default = lib.mkDefault [ "gtk" "wlr" ];
     extraPortals = [
       pkgs.xdg-desktop-portal-wlr
       pkgs.xdg-desktop-portal-gtk

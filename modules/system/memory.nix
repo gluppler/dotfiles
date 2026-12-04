@@ -14,10 +14,10 @@
   documentation.nixos.enable = lib.mkDefault false;
   programs.command-not-found.enable = lib.mkDefault false;
 
-  services.journald.extraConfig = lib.mkDefault ''
-    RuntimeMaxUse=32M
-    SystemMaxUse=128M
-  '';
+  services.journald.settings.Journal = {
+    RuntimeMaxUse = lib.mkDefault "32M";
+    SystemMaxUse = lib.mkDefault "128M";
+  };
 
   boot.kernel.sysctl = {
     "vm.swappiness" = lib.mkDefault 10;

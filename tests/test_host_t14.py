@@ -9,10 +9,15 @@ class HostT14Tests(unittest.TestCase):
         src = (ROOT / "hosts/t14/default.nix").read_text("utf-8")
         for token in (
             "x86_64-linux",
+            "hardware.enableRedistributableFirmware = lib.mkDefault true",
+            "hardware.cpu.intel.updateMicrocode = lib.mkDefault true",
             "intel-media-driver",
             "services.tlp",
+            "services.power-profiles-daemon.enable = lib.mkDefault false",
             "services.thermald",
+            "boot.initrd.availableKernelModules",
             "boot.loader.limine",
+            "boot.loader.efi.canTouchEfiVariables",
             "cryptroot",
             "btrfs",
             "compress=zstd",
