@@ -23,12 +23,16 @@
       mkSystem = { hostModule, compositorModule, system }: nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs khPalette; };
         modules = [
-          { nixpkgs.hostPlatform = system; }
+          {
+            nixpkgs.hostPlatform = system;
+            system.configurationRevision = self.rev or self.dirtyRev or "dirty";
+          }
           hostModule
           home-manager.nixosModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "hm-bak";
             home-manager.extraSpecialArgs = { inherit inputs khPalette; };
             home-manager.users.gluppler = {
               imports = [

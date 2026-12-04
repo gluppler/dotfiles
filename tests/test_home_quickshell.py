@@ -11,20 +11,34 @@ class HomeQuickshellTests(unittest.TestCase):
         for token in (
             "IpcHandler",
             'target: "commandMenu"',
+            'target: "pauseMenu"',
             'target: "lockOn"',
             "paletteReady",
+            "pauseMenuOpen",
             "Component {",
             "WlrLayershell.keyboardFocus",
+            "active: root.paletteReady && compositorAdapter.commandMenuOpen",
+            "active: root.paletteReady && root.pauseMenuOpen",
         ):
             self.assertIn(token, shell_src)
 
         menu_src = (ROOT / "modules/home/quickshell/CommandMenu.qml").read_text("utf-8")
-        self.assertIn('["foot", "-e", "yazi"]', menu_src)
-        self.assertIn('["foot", "-e", "tmux"]', menu_src)
-        self.assertIn("forceActiveFocus()", menu_src)
+        for token in (
+            '["foot", "-e", "yazi"]',
+            '["foot", "-e", "tmux"]',
+            "forceActiveFocus()",
+            "lightCursorGlow",
+            "COMMAND",
+        ):
+            self.assertIn(token, menu_src)
 
         hud_src = (ROOT / "modules/home/quickshell/HudGauges.qml").read_text("utf-8")
-        self.assertIn("adapter.driveGauge", hud_src)
+        for token in ("adapter.driveGauge", "gaugeHpEmerald", "gaugeMpCobalt", "gaugeDriveCyan"):
+            self.assertIn(token, hud_src)
+
+        pause_src = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
+        for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()"):
+            self.assertIn(token, pause_src)
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
         for qml in (ROOT / "modules/home/quickshell").glob("*.qml"):

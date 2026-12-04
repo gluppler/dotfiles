@@ -1,7 +1,7 @@
 { config, lib, pkgs, inputs, khPalette, ... }:
 
 let
-  quickshellPkg = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default or pkgs.quickshell;
+  quickshellPkg = pkgs.quickshell or inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   home.packages = [ quickshellPkg ];
@@ -11,4 +11,5 @@ in
   xdg.configFile."quickshell/TargetModel.qml".source = ./TargetModel.qml;
   xdg.configFile."quickshell/CommandMenu.qml".source = ./CommandMenu.qml;
   xdg.configFile."quickshell/HudGauges.qml".source = ./HudGauges.qml;
+  xdg.configFile."quickshell/PauseMenu.qml".source = ./PauseMenu.qml;
 }

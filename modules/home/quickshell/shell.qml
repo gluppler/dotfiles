@@ -8,6 +8,7 @@ ShellRoot {
 
     property var palette: ({})
     property bool paletteReady: false
+    property bool pauseMenuOpen: false
 
     FileView {
         id: paletteFile
@@ -33,7 +34,18 @@ ShellRoot {
     IpcHandler {
         target: "commandMenu"
         function toggle(): void {
+            root.pauseMenuOpen = false
             compositorAdapter.toggleCommandMenu()
+        }
+    }
+
+    IpcHandler {
+        target: "pauseMenu"
+        function toggle(): void {
+            if (compositorAdapter.commandMenuOpen) {
+                compositorAdapter.toggleCommandMenu()
+            }
+            root.pauseMenuOpen = !root.pauseMenuOpen
         }
     }
 
@@ -60,6 +72,15 @@ ShellRoot {
         }
     }
 
+    Component {
+        id: pauseMenuComp
+        PauseMenu {
+            palette: root.palette
+            adapter: compositorAdapter
+            onCloseRequested: root.pauseMenuOpen = false
+        }
+    }
+
     PanelWindow {
         anchors {
             top: true
@@ -70,8 +91,8 @@ ShellRoot {
             left: 12
         }
         visible: root.paletteReady
-        implicitWidth: 280
-        implicitHeight: 96
+        implicitWidth: 300
+        implicitHeight: 116
         color: "transparent"
 
         Loader {
@@ -92,14 +113,34 @@ ShellRoot {
         }
         visible: root.paletteReady && compositorAdapter.commandMenuOpen
         WlrLayershell.keyboardFocus: compositorAdapter.commandMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        implicitWidth: 240
-        implicitHeight: 184
+        implicitWidth: 268
+        implicitHeight: 226
         color: "transparent"
 
         Loader {
-            active: root.paletteReady
+            active: root.paletteReady && compositorAdapter.commandMenuOpen
             anchors.fill: parent
             sourceComponent: cmdMenuComp
+        }
+    }
+
+    PanelWindow {
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+        visible: root.paletteReady && root.pauseMenuOpen
+        WlrLayershell.keyboardFocus: root.pauseMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        implicitWidth: 280
+        implicitHeight: 256
+        color: "transparent"
+
+        Loader {
+            active: root.paletteReady && root.pauseMenuOpen
+            anchors.centerIn: parent
+            sourceComponent: pauseMenuComp
         }
     }
 }

@@ -14,6 +14,18 @@ CANONICAL_HEX = (
     "#f4cf70",
     "#c5a659",
     "#76b5ed",
+    "#46d66d",
+    "#3b82f6",
+    "#38bdf8",
+    "#ef4444",
+    "#2b395c",
+    "#6d7ea8",
+    "#f8f9fb",
+    "#d2dce2",
+    "#181923",
+    "#6ab0f3",
+    "#ffaa33",
+    "#d7e2ef",
 )
 
 
@@ -22,6 +34,8 @@ class ThemeKhTests(unittest.TestCase):
         src = (ROOT / "theme/kingdom-hearts/palette.nix").read_text("utf-8")
         for color in CANONICAL_HEX:
             self.assertIn(color, src)
+        for font_tok in ("OpenMono Nerd Font", "Symbols Nerd Font Mono", "KHMenu", "KHGummi", "KHTitle", "KHData"):
+            self.assertIn(font_tok, src)
 
 
 if __name__ == "__main__":

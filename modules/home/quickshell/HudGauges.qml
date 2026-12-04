@@ -5,35 +5,48 @@ Rectangle {
     id: root
     required property var palette
     required property var adapter
+    property real hpRatio: 1.0
+    property real mpRatio: 0.85
     property real driveLoad: adapter ? adapter.driveGauge : 0.0
+    readonly property string lockedId: adapter && adapter.lockOnTargetId ? adapter.lockOnTargetId : ""
 
-    width: 280
-    height: 96
+    width: 300
+    height: 116
     color: palette.surface0
-    border.color: palette.border
+    border.color: lockedId !== "" ? palette.accentGold : palette.border
     border.width: palette.borderWidth
     radius: palette.radius
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 10
-        spacing: 6
+        spacing: 5
 
         RowLayout {
             Layout.fillWidth: true
             Text {
-                text: adapter ? adapter.compositorName.toUpperCase() : "SHELL"
+                text: adapter ? adapter.compositorName.toUpperCase() : "NIRI"
                 color: root.palette.accentGold
-                font.family: root.palette.fontMono
+                font.family: root.palette.fontMenu || root.palette.fontMono
                 font.pixelSize: 12
+                font.bold: true
+                font.letterSpacing: 1.2
+            }
+            Text {
+                visible: root.lockedId !== ""
+                text: "LOCKED #" + root.lockedId
+                color: root.palette.lightCursorGlow
+                font.family: root.palette.fontData || root.palette.fontMono
+                font.pixelSize: 11
                 font.bold: true
             }
             Item { Layout.fillWidth: true }
             Text {
                 text: "WS " + (adapter && adapter.activeWorkspace > 0 ? adapter.activeWorkspace : "—")
                 color: root.palette.textHighlight
-                font.family: root.palette.fontMono
+                font.family: root.palette.fontGummi || root.palette.fontMono
                 font.pixelSize: 12
+                font.bold: true
             }
         }
 
@@ -46,16 +59,78 @@ Rectangle {
             font.pixelSize: 11
         }
 
-        Rectangle {
+        RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 10
-            radius: 2
-            color: root.palette.surface2
+            spacing: 6
+            Text {
+                text: "HP"
+                color: root.palette.gaugeHpEmerald
+                font.family: root.palette.fontGummi || root.palette.fontMono
+                font.pixelSize: 10
+                font.bold: true
+                Layout.preferredWidth: 26
+            }
             Rectangle {
-                width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.driveLoad)))
-                height: parent.height
+                Layout.fillWidth: true
+                Layout.preferredHeight: 8
                 radius: 2
-                color: root.palette.accentInfo
+                color: root.palette.surface2
+                Rectangle {
+                    width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.hpRatio)))
+                    height: parent.height
+                    radius: 2
+                    color: root.palette.gaugeHpEmerald
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            Text {
+                text: "MP"
+                color: root.palette.gaugeMpCobalt
+                font.family: root.palette.fontGummi || root.palette.fontMono
+                font.pixelSize: 10
+                font.bold: true
+                Layout.preferredWidth: 26
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 8
+                radius: 2
+                color: root.palette.surface2
+                Rectangle {
+                    width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.mpRatio)))
+                    height: parent.height
+                    radius: 2
+                    color: root.palette.gaugeMpCobalt
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            Text {
+                text: "DR"
+                color: root.palette.gaugeDriveCyan
+                font.family: root.palette.fontGummi || root.palette.fontMono
+                font.pixelSize: 10
+                font.bold: true
+                Layout.preferredWidth: 26
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 8
+                radius: 2
+                color: root.palette.surface2
+                Rectangle {
+                    width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.driveLoad)))
+                    height: parent.height
+                    radius: 2
+                    color: root.driveLoad >= 0.75 ? root.palette.accentGold : root.palette.gaugeDriveCyan
+                }
             }
         }
     }

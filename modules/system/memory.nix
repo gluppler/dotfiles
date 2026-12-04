@@ -7,6 +7,8 @@
     memoryPercent = lib.mkDefault 25;
   };
 
+  nix.settings.auto-optimise-store = lib.mkDefault true;
+
   services.avahi.enable = lib.mkDefault false;
   services.printing.enable = lib.mkDefault false;
   services.speechd.enable = lib.mkDefault false;
@@ -22,5 +24,7 @@
   boot.kernel.sysctl = {
     "vm.swappiness" = lib.mkDefault 10;
     "vm.vfs_cache_pressure" = lib.mkDefault 50;
+    "kernel.sysrq" = lib.mkDefault 176;
+    "kernel.nmi_watchdog" = lib.mkDefault 0;
   };
 }

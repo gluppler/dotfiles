@@ -15,6 +15,7 @@ class HostVmTests(unittest.TestCase):
             "/dev/disk/by-label/ESP",
             "console=ttyAMA0,115200",
             "console=ttyS0,115200",
+            "specialisation.recovery.configuration",
             'networking.hostName = lib.mkDefault "nixos"',
         ):
             self.assertIn(token, src)

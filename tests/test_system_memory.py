@@ -15,6 +15,9 @@ class SystemMemoryTests(unittest.TestCase):
             "services.journald.settings.Journal",
             'RuntimeMaxUse = lib.mkDefault "32M"',
             "vm.swappiness",
+            "kernel.sysrq",
+            "kernel.nmi_watchdog",
+            "auto-optimise-store",
         ):
             self.assertIn(token, src)
 

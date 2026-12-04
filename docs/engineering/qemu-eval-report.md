@@ -32,3 +32,14 @@ All checks ran inside the live NixOS guest against the locked repository (`flake
 - **Post-eval (with Nix eval cache in RAM):** `MemTotal: 3979596 kB`, `MemAvailable: 2858292 kB` (`1095.02 MiB` used).
 - **Important scope note:** This run verifies full Nix evaluation and closure resolution, and measures the minimal live ISO shell only. It does **not** boot a disk-backed graphical Niri or MangoWM + Quickshell session; live compositor PSS, Quickshell RSS, and settled graphical idle MiB measurements remain pending for the disk-backed QEMU session benchmark before final `D18` selection.
 - **Warnings resolved in Phase 8c:** Silenced Home Manager 26.05 deprecation warnings (`programs.neovim.withRuby = false`, `programs.neovim.withPython3 = false`, `programs.yazi.shellWrapperName = "y"`) in [modules/home/shell.nix](../../modules/home/shell.nix).
+
+## 4. Phase 10a Live HVF Re-Evaluation (Post-Design-Gate Implementation)
+
+- **Packages resolved from locked `nixpkgs` (`c555305170f8`):**
+  - `pkgs.nerd-fonts.symbols-only` -> `/nix/store/h8ll0b7g1v7kbxf1hvsvfc70dkap0hfi-nerd-fonts-symbols-only-3.5.0.drv`
+  - `pkgs.quickshell` -> `/nix/store/szlfc6cpcqxyvz9p0ijxcqg28787kcqd-quickshell-0.3.2.drv`
+- **Evaluated Niri profiles & flake check (ISO-only HVF session, zero disk retained):**
+  - `nixosConfigurations.vm-niri` -> `/nix/store/byg9yqp8ffrq1m7192djx34r52nmmfxh-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
+  - `nixosConfigurations.vm-niri-x86_64` -> `/nix/store/qqjgjaj60j34bici3s47vxnzjqn56i1i-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
+  - `nixosConfigurations.t14-niri` -> `/nix/store/lksad2pc9gj9f6r6q21nzh4sn31igvar-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
+  - `nix flake check --no-build --no-write-lock-file path:/mnt/dotfiles` -> `FLAKE_CHECK_RC=0` (zero warnings across all 6 profiles).

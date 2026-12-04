@@ -40,5 +40,9 @@
 
   services.getty.autologinUser = "gluppler";
 
+  specialisation.recovery.configuration = {
+    boot.plymouth.enable = lib.mkForce false;
+  };
+
   system.stateVersion = "24.11";
 }
