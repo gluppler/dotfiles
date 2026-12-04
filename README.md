@@ -30,6 +30,7 @@ python3 tools/check_policy.py
 | Input | Action |
 | --- | --- |
 | `Super+Escape` | Open the Pause Menu. Choose **Lock** or **Suspend**. |
+| `Super+N` | Open pending notifications. Use the arrow keys to browse, Delete to dismiss, and Escape to close. |
 | Volume up, volume down, speaker mute, microphone mute | Control the default PipeWire audio devices. |
 | Brightness up and down | Adjust the local backlight. |
 | `Print` | Open Niri's screenshot selection. |

@@ -65,6 +65,7 @@ in
     }
 
     layout {
+      background-color "transparent"
       gaps ${toString khPalette.spacing}
       focus-ring {
         width ${toString khPalette.borderWidth}
@@ -78,6 +79,15 @@ in
         offset x=0 y=4
         color "${khPalette.surface0}99"
       }
+    }
+
+    overview {
+      backdrop-color "${khPalette.surface0}"
+    }
+
+    layer-rule {
+      match namespace="^workstation-wallpaper$"
+      place-within-backdrop true
     }
 
     window-rule {
@@ -108,6 +118,7 @@ in
       Mod+Space { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+D { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Escape { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }
+      Mod+N { spawn "quickshell" "ipc" "call" "notifications" "toggle"; }
       Mod+T { spawn "quickshell" "ipc" "call" "lockOn" "cycle"; }
       Mod+W { toggle-overview; }
       Mod+Left { focus-column-left; }

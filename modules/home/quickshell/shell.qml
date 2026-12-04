@@ -35,6 +35,7 @@ ShellRoot {
         target: "commandMenu"
         function toggle(): void {
             root.pauseMenuOpen = false
+            notifications.open = false
             compositorAdapter.toggleCommandMenu()
         }
     }
@@ -45,7 +46,19 @@ ShellRoot {
             if (compositorAdapter.commandMenuOpen) {
                 compositorAdapter.toggleCommandMenu()
             }
+            notifications.open = false
             root.pauseMenuOpen = !root.pauseMenuOpen
+        }
+    }
+
+    IpcHandler {
+        target: "notifications"
+        function toggle(): void {
+            if (compositorAdapter.commandMenuOpen) {
+                compositorAdapter.toggleCommandMenu()
+            }
+            root.pauseMenuOpen = false
+            notifications.open = !notifications.open
         }
     }
 
@@ -79,6 +92,37 @@ ShellRoot {
             adapter: compositorAdapter
             onCloseRequested: root.pauseMenuOpen = false
         }
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            required property ShellScreen modelData
+            screen: modelData
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Background
+            WlrLayershell.namespace: "workstation-wallpaper"
+            visible: root.paletteReady
+            mask: Region {}
+            color: root.palette.surface0 ?? "black"
+
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0; color: root.palette.surface1 ?? "black" }
+                    GradientStop { position: 1; color: root.palette.surface0 ?? "black" }
+                }
+            }
+        }
+    }
+
+    Notifications {
+        id: notifications
+        palette: root.palette
+        ready: root.paletteReady
+        menuOpen: root.pauseMenuOpen || compositorAdapter.commandMenuOpen
     }
 
     PanelWindow {
