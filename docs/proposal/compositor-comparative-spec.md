@@ -71,6 +71,7 @@ Both prototypes will be evaluated using identical controlled inputs: same Nixpkg
 | Support services PSS | Combined `systemd` user/system desktop services `Pss` | Stretch `<= 80 MiB`, target `<= 128 MiB`, hard ceiling `<= 160 MiB` |
 | iGPU & shared DRAM | Separate sysfs/DRM/debugfs reporting (never double-counted) | Recorded separately |
 | Idle & active CPU / GPU utilization | Sampled during settled idle and scripted interaction sequence | Recorded with sample counts and ranges |
+| Whole-system CPU, per-core, wakeup, GPU, & I/O efficiency | Idle + multi-process active CPU (`mpstat`/`pidstat`), wakeups, GPU, disk/net I/O | **Decision `0018`:** `<= 1%` idle CPU, zero first-party polling, zero unjustified spikes/ballooning |
 | Cold startup & key-to-visible latency | Timestamps from session start & `Super+Space` keypress to frame | Recorded across 5 cold runs |
 | Frame times & background wakeups | Compositor frame stats + `powertop`/wakeups over 10-min idle | Zero first-party Quickshell idle polling wakeups |
 | Long-duration stability | Sustained session soak test tracking PSS/private memory growth | Zero unbounded memory growth |

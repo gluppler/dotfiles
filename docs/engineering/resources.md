@@ -13,11 +13,24 @@ authorized hardware access.
 | Desktop support services combined (`seatd`, `systemd`, `dbus`, `iwd`, `resolved`, `networkd`, `pipewire`, `polkit`) | `<= 80 MiB` PSS | `<= 128 MiB` PSS | `<= 160 MiB` PSS |
 | Opt-in heavy workloads (multi-tab `LibreWolf`, VMs, `KiCad`) | Tracked separately | — | Must not inflate idle base |
 
+## Whole-System Computing Resource Efficiency (Non-Negotiable, Decision 0018)
+
+All computing resources share the exact same strict zero-spike, zero-ballooning, justified-use-only rules without sacrificing quality, interactivity, or Kingdom Hearts experience:
+
+| Resource Dimension | Idle Rule | Multi-Process Active Rule | Anti-Ballooning / Anti-Spike Invariant |
+| --- | --- | --- | --- |
+| **CPU & Per-Core Utilization** | `<= 1%` total across all cores; deep C-states preserved | Lowest possible sustained CPU; zero runaway single-core pinning | Event-driven IPC (`$NIRI_SOCKET` / D-Bus); `kernel.nmi_watchdog = 0`; no background indexers/polls |
+| **Timer & IRQ Wakeups** | `0` first-party polling timers; minimal OS wakeups | Coalesced vsync/event-driven wakeups only | Zero QML `Timer` polling; `Loader { active: false }` when overlays closed |
+| **GPU / iGPU / VRAM** | Zero off-screen or hidden-surface rendering | Frame-paced tear-free atomic DRM/KMS presentation | Pre-scaled panel textures; no continuous fullscreen shaders/blur on idle |
+| **Disk I/O & Swap** | Minimal journal writes; zero zram thrash | `zstd` zram + `compress=zstd,noatime` Btrfs | `journald` capped (`32M` runtime / `128M` system); no periodic background scans |
+| **Network & VPN** | `0` active VPN tunnels or telemetry sockets | Explicit user/workspace traffic only | `vpnAlternatives` (`wireguard`, `tailscale`, `openvpn`) stay stopped at idle (`vpn-switch`) |
+| **Battery & Thermals** | Minimal idle discharge & cool chassis | `thermald` + TLP governor scaling without lag | No unjustified wakeups or GPU spin keeping dGPU/iGPU awake |
+
 Capture the exact system build, hardware, kernel, display and refresh rate,
 power source and profile, enabled services and visual profile. Use identical
 inputs and test actions on MangoWC and Niri. Compare historical Hyprland
 measurements when their conditions and scope match. Run
-repeated cold starts, a settled idle sample (30s post-boot), an **active core desktop**
+repeated cold starts, a settled idle sample (`60s` post-boot settle), an **active core desktop**
 sequence (`Command Menu` open, `foot` + `tmux` + `Zsh` + `Neovim` + `Yazi` active),
 a battery run and a sustained session. Exclude unrelated foreground apps,
 VMs and development workloads from idle and core-active runs, and track
