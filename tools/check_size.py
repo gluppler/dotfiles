@@ -16,6 +16,7 @@ import stat
 import subprocess
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -381,7 +382,7 @@ def _evaluate_outputs(
                 p = root / Path(p_str)
                 try:
                     sz = _measure_uncompressed_path(p)
-                except (OSError, zipfile.BadZipFile, EOFError, lzma.LZMAError) as exc:
+                except (OSError, zipfile.BadZipFile, EOFError, lzma.LZMAError, zlib.error) as exc:
                     errors.append(f"Module {mid} ({variant}) output error: {exc}")
                     sz = 0
                 total_bytes += sz
@@ -481,16 +482,16 @@ def check_size(
             ex_cat = matched_ex[0]["category"]
             ext = Path(rel).suffix.lower()
             is_exec = fmeta["mode"] == "100755"
+            if fmeta["mode"] == "120000":
+                try:
+                    _resolve_payload_size(root, rel, mode, files)
+                except (OSError, ValueError) as exc:
+                    errors.append(str(exc))
             if ex_cat in {"documentation", "repository_metadata", "lockfile", "reference_metadata"}:
                 if ext in CODE_EXTS or is_exec:
                     errors.append(
                         f"Disguised implementation/executable under {ex_cat} exemption: {rel}"
                     )
-            elif ex_cat == "upstream" and fmeta["mode"] == "120000":
-                try:
-                    _resolve_payload_size(root, rel, mode, files)
-                except (OSError, ValueError) as exc:
-                    errors.append(str(exc))
             continue
 
         errors.append(f"Unclassified file in checkout: {rel}")
@@ -504,7 +505,7 @@ def check_size(
             if p in files:
                 try:
                     src_bytes += _resolve_payload_size(root, p, mode, files, inflate_compressed=True)
-                except (OSError, ValueError, zipfile.BadZipFile, EOFError, lzma.LZMAError) as exc:
+                except (OSError, ValueError, zipfile.BadZipFile, EOFError, lzma.LZMAError, zlib.error) as exc:
                     errors.append(str(exc))
         for p in mod["tests"]:
             if p in files:

@@ -230,6 +230,23 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertFalse(coord.dispatch(sdir, "req-c1", codex_rid, "work", stub_transport, now_iso=now)["dispatched"])
             self.assertFalse(coord.dispatch(sdir, "req-c2", codex_alt, "work", stub_transport, now_iso=now)["dispatched"])
             self.assertFalse(coord.dispatch(sdir, "req-p1", codex_rid, "probe", stub_transport, now_iso=now)["dispatched"])
+
+            with coord._state_lock(sdir):
+                st = coord._load_state(sdir)
+                st["routes"][codex_alt]["account_scope"] = "acct-o-known"
+                st["routes"][codex_alt]["quota_pools"] = ["pool-openai-known"]
+                st["routes"][codex_alt]["observations"] = [
+                    {
+                        "window": "5h",
+                        "remaining_pct": 90.0,
+                        "observed_at": "2026-12-04T00:00:00Z",
+                        "expires_at": "2026-12-04T06:00:00Z",
+                        "source": "mock",
+                        "reliability": "verified",
+                    }
+                ]
+                coord._save_state(sdir, st)
+            self.assertFalse(coord.dispatch(sdir, "req-c2-known", codex_alt, "work", stub_transport, now_iso=now)["dispatched"])
             self.assertEqual(len(calls), 0)
 
             coord.trip_circuit_breaker(sdir, "route", rid, "authentication_failed", "test", at=now)
@@ -320,6 +337,10 @@ class CoordQuotaTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 coord.record_review(sdir, "t-1", cand_sha, "Gemini", "approved")
 
+            coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved")
+            coord.record_review(sdir, "t-1", cand_sha, "Codex", "blocked")
+            with self.assertRaises(RuntimeError):
+                coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
             coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved")
 
             (repo / "dirty.txt").write_text("user work\n", encoding="utf-8")

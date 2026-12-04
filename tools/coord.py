@@ -244,10 +244,11 @@ def record_observation(
             }
         )
         route["observations"] = obs
-        route["spent_since_obs"] = 0.0
-        for other in state["routes"].values():
-            if _route_pools(other) & _route_pools(route):
-                other["spent_since_obs"] = 0.0
+        if reliability in TRUSTED_RELIABILITIES:
+            route["spent_since_obs"] = 0.0
+            for other in state["routes"].values():
+                if _route_pools(other) & _route_pools(route):
+                    other["spent_since_obs"] = 0.0
         if val <= 0.0:
             _trip_in_state(state, "route", route_id, "quota_exhausted", source, at=observed_at)
         _save_state(state_dir, state)
@@ -273,7 +274,9 @@ def _matches_scope(route: dict[str, Any], scope_type: str, scope_id: str | None)
 def _correlates_fail_closed(a: dict[str, Any], b: dict[str, Any]) -> bool:
     if _route_pools(a) & _route_pools(b):
         return True
-    if (a.get("account_scope") is None or not _route_pools(a)) and (
+    a_unknown = a.get("account_scope") is None or not _route_pools(a)
+    b_unknown = b.get("account_scope") is None or not _route_pools(b)
+    if (a_unknown or b_unknown) and (
         (a.get("peer") and a.get("peer") == b.get("peer"))
         or (a.get("provider") and a.get("provider") == b.get("provider"))
     ):
@@ -716,6 +719,8 @@ def record_review(
     verdict: str,
     report_path: str | None = None,
 ) -> dict[str, Any]:
+    if verdict not in {"approved", "blocked"}:
+        raise ValueError(f"Invalid review verdict: {verdict!r}")
     with _state_lock(state_dir):
         state = _load_state(state_dir)
         if task_id not in state["tasks"]:
@@ -726,8 +731,7 @@ def record_review(
         task["reviewer"] = reviewer
         task["review_verdict"] = verdict
         task["review_report_path"] = report_path
-        if verdict == "approved":
-            task["review_approved_sha"] = candidate_sha
+        task["review_approved_sha"] = candidate_sha if verdict == "approved" else None
         task["updated_at"] = _now_iso()
         _save_state(state_dir, state)
         return task
@@ -869,7 +873,9 @@ def integrate_candidate(
                 raise RuntimeError("Specification SHA-256 mismatch")
             if candidate_sha == task.get("baseline_sha"):
                 raise RuntimeError("candidate_sha equals baseline_sha; nothing new to integrate")
-            if require_review and task.get("review_approved_sha") != candidate_sha:
+            if require_review and (
+                task.get("review_verdict") != "approved" or task.get("review_approved_sha") != candidate_sha
+            ):
                 raise RuntimeError(f"Candidate {candidate_sha} lacks independent review approval")
 
             state["integration_lock"] = {
