@@ -119,3 +119,10 @@ Supersedes Entry 0005 on VPN client selection. The owner approved supporting thr
 - **Secondary fallback (Tailscale):** Activated on demand when WireGuard is blocked or inconvenient (`tailscaled.wantedBy` forced empty when `autostart = false` to preserve the 1.5 GiB idle memory target and avoid route/DNS conflicts).
 - **Tertiary fallback (OpenVPN):** Kept available via `openvpn` + `update-systemd-resolved` (`autoStart = false`, `script-security 2`) as a last-resort fallback.
 - **Switching & secrets:** `vpn-switch` stops all active competing VPN units before starting the requested client (escalating via `sudo` when invoked unprivileged); private keys and `.ovpn`/`.conf` files stay out of Git.
+
+## 0015 — Sub-GiB (MiB-scale) idle memory target (accepted by owner, 2026-12-04)
+
+The owner tightened the idle memory target from `1.5 GiB` (`2 GiB` ceiling) to **well below 1 GiB — measured in hundreds of MiB on idle**:
+
+- **Measurement:** Phase 7 QEMU and ThinkPad T14 Gen 2 benchmarks (`D18`) must report full idle `MemTotal - MemAvailable` as well as per-process `Pss`/`Rss` in **MiB** for the compositor (MangoWM vs Niri), Quickshell (`Qt6/QML`), and support services.
+- **Service discipline:** Optional daemons (`tailscaled`, `wg-quick`, `openvpn`, etc.) stay stopped at idle and activate on demand.

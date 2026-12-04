@@ -74,9 +74,7 @@ file. Nothing has been built; these are claims about the package definitions.
 
 ## Local language-reference candidates (2026-12-03)
 
-These expanded shelves are present in the Codex worktree as untracked
-artifacts. The committed [reference shelf](reference/index.html) still
-provides the twelve short tool and language guides.
+All twelve topic guides previously under `library/reference/` now live in dedicated top-level `library/<topic>-reference/` directories styled after Jon's Arm Reference, and `library/reference/` has been removed.
 
 | Candidate | Source and reproduction evidence | Local output bytes |
 | --- | --- | --- |

@@ -1,38 +1,27 @@
 #!/usr/bin/env python3
-"""Build HTML pages, in the look of the electronics guide, from the library's Markdown notes.
+"""Build HTML pages in Jon's Arm Reference layout from library/notes-src/topics/* and secret-knowledge/*.md.
 
-Reads reference/*.md and secret-knowledge/*.md and writes an .html page beside each one,
-an index.html for each folder, and the library's home page, library/index.html. The
-Markdown stays the source. Pages carry no scripts and load nothing from the network;
-web addresses are shown as text, not links, because the library is read offline.
+Reads topics/<topic>/{topic.json,*.md} -> ../<topic>-reference/{index.html,<page>.html},
+reads ../secret-knowledge/*.md -> ../secret-knowledge/*.html, and writes ../index.html.
+Pages carry no scripts and load nothing from the network; web addresses appear as text.
 
     python3 build.py           write the pages
-    python3 build.py --check   rebuild in memory; exit 1 if any page differs
-
-Standard library only. Covers the Markdown these notes use: headings, paragraphs, nested
-lists, pipe tables, fenced code, quoted notes, links, autolinks, code spans, bold, italic.
+    python3 build.py --check   rebuild in memory; exit 1 if any page differs or library/reference exists
 """
 import html
+import json
 import os
 import posixpath
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TOPICS_DIR = os.path.join(HERE, 'topics')
 LIBRARY = os.path.dirname(HERE)
 sys.path.insert(0, LIBRARY)
 from reference_layout import CSS, document
 
 NOTE_CSS = CSS + '.url { overflow-wrap: anywhere; }\n'
-
-FOLDERS = (
-    ('reference', 'Language and tool notes',
-     'Notes and example templates for assembly, C, C++, embedded development, Go, hardware optimization, KiCad, Neovim, '
-     'NixOS, Python, Rust, security hardening, shell, systemd/networking, Wayland/Quickshell and Zephyr.'),
-    ('secret-knowledge', 'The Book of Secret Knowledge',
-     'Chapters selected from The Book of Secret Knowledge by trimstray: one-liners, shell tricks, tools, '
-     'services, networks, how-tos and lists, under the MIT license.'),
-)
 
 HEAD = re.compile(r'^(#{1,6}) (.*)$')
 LIST = re.compile(r'^([-*]|\d+\.) (.*)$')
@@ -50,7 +39,6 @@ def slug(text):
 
 
 def plain(markdown):
-    """Heading text with Markdown marks removed."""
     text = ESCAPE.sub(r'\1', markdown.replace('`', ''))
     text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text)
     return re.sub(r'\*+', '', text).strip()
@@ -69,16 +57,9 @@ def cells(row):
     return [part.strip().replace('\\|', '|') for part in re.split(r'(?<!\\)\|', row)]
 
 
-def page_path(folder, name):
-    stem = name[:-3]
-    return f'{folder}/{stem}/index.html' if folder == 'reference' else f'{folder}/{stem}.html'
-
-
 class Page:
-    """One Markdown note while it is converted."""
-
-    def __init__(self, folder, name, known, output):
-        self.folder, self.name, self.known, self.output = folder, name, known, output
+    def __init__(self, folder, name, known_rel, output):
+        self.folder, self.name, self.known_rel, self.output = folder, name, known_rel, output
         self.ids, self.heads, self.addresses, self.missing = set(), [], 0, []
 
     def anchor(self, text):
@@ -90,22 +71,22 @@ class Page:
         return sid
 
     def target(self, address):
-        """A local page for a link, or None for a web address (shown as text)."""
         if re.match(r'[a-z]+:', address):
             return None
         path, _, frag = address.partition('#')
         if not path:
             return address
-        local = os.path.normpath(os.path.join(self.folder, path))
-        if not path.endswith('.md') or local not in self.known:
-            self.missing.append(address)
-            return False
-        target = page_path(posixpath.dirname(local), posixpath.basename(local))
-        return posixpath.relpath(target, posixpath.dirname(self.output)) + (f'#{frag}' if frag else '')
+        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(self.output), path))
+        if resolved in self.known_rel:
+            return path + (f'#{frag}' if frag else '')
+        local_md = posixpath.normpath(posixpath.join(self.folder, path))
+        if path.endswith('.md') and local_md in self.known_rel:
+            target = self.known_rel[local_md]
+            return posixpath.relpath(target, posixpath.dirname(self.output)) + (f'#{frag}' if frag else '')
+        self.missing.append(address)
+        return False
 
     def inline(self, text, kept=None):
-        """Inline Markdown to HTML. Finished fragments wait in kept as placeholders, shared with the
-        recursion into link labels, and are put back only at the top level."""
         top = kept is None
         kept = [] if top else kept
 
@@ -118,47 +99,26 @@ class Page:
             return f'<span class="url">{esc(address)}</span>'
 
         text = re.sub(r'`([^`]+)`', lambda m: keep(f'<code>{esc(m.group(1))}</code>'), text)
-        text = AUTOLINK.sub(lambda m: keep(web(m.group(1))), text)
         text = ESCAPE.sub(lambda m: keep(esc(m.group(1))), text)
-        text = self.links(text, kept, keep, web)
+        text = AUTOLINK.sub(lambda m: keep(web(m.group(1))), text)
+
+        def link(match):
+            label, addr = match.group(1), match.group(2).strip()
+            href = self.target(addr)
+            if href is None:
+                return keep(f'{self.inline(label, kept)} ({web(addr)})')
+            if href is False:
+                return keep(self.inline(label, kept))
+            return keep(f'<a href="{esc(href)}">{self.inline(label, kept)}</a>')
+
+        text = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', link, text)
         text = esc(text)
         text = re.sub(r'\*\*(?=\S)(.+?)(?<=\S)\*\*', r'<strong>\1</strong>', text)
         text = re.sub(r'(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])', r'<em>\1</em>', text)
-        text = re.sub(r'(?<![\w_])_(?=[^\s_])(.+?)(?<=[^\s_])_(?![\w_])', r'<em>\1</em>', text)
-        while top and '\ue000' in text:
-            text = re.sub('\ue000(\\d+)\ue001', lambda m: kept[int(m.group(1))], text)
+        if top:
+            while '\ue000' in text:
+                text = re.sub('\ue000(\\d+)\ue001', lambda m: kept[int(m.group(1))], text)
         return text
-
-    def links(self, text, kept, keep, web):
-        out, i = [], 0
-        while True:
-            j = text.find('[', i)
-            if j < 0:
-                break
-            depth, k = 0, j
-            while k < len(text):
-                depth += {'[': 1, ']': -1}.get(text[k], 0)
-                if depth == 0:
-                    break
-                k += 1
-            end = text.find(')', k) if k + 1 < len(text) and text[k + 1] == '(' else -1
-            if depth or end < 0:
-                out.append(text[i:j + 1])
-                i = j + 1
-                continue
-            label, address = text[j + 1:k], text[k + 2:end].strip()
-            out.append(text[i:j])
-            href = self.target(address)
-            shown = self.inline(label, kept)
-            if href:
-                out.append(keep(f'<a href="{html.escape(href)}">{shown}</a>'))
-            elif href is False:
-                out.append(keep(f'{shown} <span class="url">({esc(address)}, not in this library)</span>'))
-            else:
-                out.append(keep(f'{shown} {web(address)}'))
-            i = end + 1
-        out.append(text[i:])
-        return ''.join(out)
 
     def blocks(self, lines, tight=False):
         out, i, n = [], 0, len(lines)
@@ -166,78 +126,60 @@ class Page:
             line = lines[i]
             if not line.strip():
                 i += 1
-                continue
-            if line.startswith('```'):
-                lang, body, i = line[3:].strip(), [], i + 1
+            elif line.startswith('```'):
+                i += 1
+                code = []
                 while i < n and not lines[i].startswith('```'):
-                    body.append(lines[i])
+                    code.append(lines[i])
                     i += 1
-                if i == n:
-                    raise ValueError(f'{self.folder}/{self.name}: unclosed code fence')
-                cls = f' class="{slug(lang)}"' if lang else ''
-                out.append(f'<pre{cls}><code>{esc(chr(10).join(body))}</code></pre>')
                 i += 1
-                continue
-            head = HEAD.match(line)
-            if head:
-                text = head.group(2).strip()
-                level, sid = len(head.group(1)), self.anchor(plain(text))
-                self.heads.append((level, sid, text))
-                out.append(f'<h{level} id="{sid}">{self.inline(text)}</h{level}>')
+                out.append(f'<pre><code>{esc(chr(10).join(code))}</code></pre>')
+            elif m := HEAD.match(line):
+                level = min(len(m.group(1)), 5)
+                sid = self.anchor(plain(m.group(2)))
+                self.heads.append((level, sid, m.group(2).strip()))
+                out.append(f'<h{level} id="{sid}">{self.inline(m.group(2).strip())}</h{level}>')
                 i += 1
-                continue
-            if line.startswith('>'):
-                inner = []
+            elif line.startswith('>'):
+                quote = []
                 while i < n and lines[i].startswith('>'):
-                    inner.append(lines[i][2:] if lines[i].startswith('> ') else lines[i][1:])
+                    quote.append(lines[i][2:] if lines[i].startswith('> ') else lines[i][1:])
                     i += 1
-                out.append(f'<div class="note">{self.blocks(inner)}</div>')
-                continue
-            if line.startswith('|') and i + 1 < n and RULE.match(lines[i + 1]):
+                out.append(f'<div class="note">{self.blocks(quote)}</div>')
+            elif LIST.match(line):
+                i = self.listing(lines, i, out)
+            elif line.startswith('|') and i + 1 < n and RULE.match(lines[i + 1]):
                 rows = []
                 while i < n and lines[i].startswith('|'):
                     rows.append(lines[i])
                     i += 1
                 out.append(self.table(rows))
-                continue
-            if LIST.match(line):
-                i = self.list(lines, i, out)
-                continue
-            para = []
-            while i < n and lines[i].strip() and not starts_block(lines, i):
-                para.append(lines[i].strip())
-                i += 1
-            if not para:
-                raise ValueError(f'{self.folder}/{self.name}: line {i + 1} not understood: {line!r}')
-            text = self.inline(' '.join(para))
-            out.append(text if tight else f'<p>{text}</p>')
-        return ''.join(out)
-
-    def list(self, lines, i, out):
-        n = len(lines)
-        ordered = LIST.match(lines[i]).group(1)[0].isdigit()
-        items, loose = [], False
-        while i < n:
-            if not lines[i].strip():
-                k = i
-                while k < n and not lines[k].strip():
-                    k += 1
-                m = LIST.match(lines[k]) if k < n else None
-                if not m or m.group(1)[0].isdigit() != ordered:
-                    break
-                loose, i = True, k
-            m = LIST.match(lines[i])
-            if not m or m.group(1)[0].isdigit() != ordered:
-                break
-            item, i = [m.group(2)], i + 1
-            while i < n:
-                if lines[i].startswith('  '):
-                    item.append(lines[i][4:] if lines[i].startswith('    ') and ordered else lines[i][2:])
+            else:
+                para = []
+                while i < n and lines[i].strip() and not starts_block(lines, i):
+                    para.append(lines[i].strip())
                     i += 1
-                elif not lines[i].strip():
+                text = self.inline(' '.join(para))
+                out.append(text if tight else f'<p>{text}</p>')
+        return '\n'.join(out)
+
+    def listing(self, lines, i, out):
+        ordered = lines[i][0].isdigit()
+        items, loose, n = [], False, len(lines)
+        while i < n and (m := LIST.match(lines[i])) and m.group(1)[0].isdigit() == ordered:
+            item = [m.group(2)]
+            i += 1
+            while True:
+                if i < n and lines[i].startswith('  '):
+                    item.append(lines[i][2:])
+                    i += 1
+                elif i < n and not lines[i].strip():
                     k = i
                     while k < n and not lines[k].strip():
                         k += 1
+                    if k < n and (m2 := LIST.match(lines[k])) and m2.group(1)[0].isdigit() == ordered:
+                        loose, i = True, k
+                        break
                     if k < n and lines[k].startswith('  '):
                         item.extend([''] * (k - i))
                         i = k
@@ -258,70 +200,142 @@ class Page:
         return f'<div class="wide"><table><thead>{thead}</thead><tbody>{tbody}</tbody></table></div>'
 
 
+def load_topics():
+    topics = []
+    for name in sorted(os.listdir(TOPICS_DIR)):
+        tdir = os.path.join(TOPICS_DIR, name)
+        meta_path = os.path.join(tdir, 'topic.json')
+        if os.path.isdir(tdir) and os.path.isfile(meta_path):
+            meta = json.loads(open(meta_path, encoding='utf-8').read())
+            topics.append((tdir, meta))
+    return topics
+
+
 def build():
-    """Every page, as {path relative to the library: text}."""
-    known = {os.path.join(folder, name) for folder, _, _ in FOLDERS
-             for name in os.listdir(os.path.join(LIBRARY, folder)) if name.endswith('.md')}
-    pages, shelves = {}, []
-    for folder, heading, what in FOLDERS:
-        names = sorted(name for name in os.listdir(os.path.join(LIBRARY, folder)) if name.endswith('.md'))
-        names = [n for n in names if n != 'LICENSE.md'] + [n for n in names if n == 'LICENSE.md']
-        titles = []
-        for name in names:
-            with open(os.path.join(LIBRARY, folder, name), encoding='utf-8') as handle:
-                lines = handle.read().split('\n')
-            canonical = page_path(folder, name)
-            title = Page(folder, name, known, canonical).inline(lines[0][2:].strip()) if name != 'LICENSE.md' else 'License'
-            titles.append((canonical, title, lines))
-        for k, (canonical, title, lines) in enumerate(titles):
-            name = names[k]
-            legacy = f'{folder}/{name[:-3]}.html'
-            for output in dict.fromkeys((canonical, legacy)):
-                page = Page(folder, name, known, output)
-                if name == 'LICENSE.md':
-                    body = f'<pre>{esc(chr(10).join(lines).strip())}</pre>'
-                elif lines[0].startswith('# '):
-                    body = page.blocks(lines[1:])
-                else:
-                    raise ValueError(f'{folder}/{name}: no title line')
-                h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
-                toc = ''
-                if len(h2) >= 3:
-                    toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>'
-                                                       for sid, t in h2) + '</ul>'
+    topics = load_topics()
+    known_rel = {
+        'arm-reference/index.html': 'arm-reference/index.html',
+        'electronics/00-contents.html': 'electronics/00-contents.html',
+    }
+    for _, meta in topics:
+        dname = meta['dir_name']
+        known_rel[f'{dname}/index.html'] = f'{dname}/index.html'
+        for sec in meta['sections']:
+            for p in sec['pages']:
+                out = f"{dname}/{p['file'][:-3]}.html"
+                known_rel[out] = out
 
-                def go(target, label, style=''):
-                    href = posixpath.relpath(target, posixpath.dirname(output))
-                    return f'<a{style} href="{href}">{label}</a>'
+    sk_dir = os.path.join(LIBRARY, 'secret-knowledge')
+    sk_names = sorted(n for n in os.listdir(sk_dir) if n.endswith('.md'))
+    sk_names = [n for n in sk_names if n != 'LICENSE.md'] + [n for n in sk_names if n == 'LICENSE.md']
+    for n in sk_names:
+        known_rel[f'secret-knowledge/{n}'] = f'secret-knowledge/{n[:-3]}.html'
 
-                before = titles[k - 1] if k else None
-                after = titles[k + 1] if k + 1 < len(titles) else None
-                bar = go('index.html', 'Library', ' class="site"')
-                bar += go(f'{folder}/index.html', esc(heading)) + '<span class="grow"></span>'
-                bar += (go(before[0], '← previous') if before else '') + (go(after[0], 'next →') if after else '')
-                pager = ('<nav class="pager">' +
-                         (go(before[0], f'← {before[1]}') if before else '<span></span>') +
-                         (go(after[0], f'{after[1]} →') if after else '<span></span>') + '</nav>')
-                footer = f'{esc(heading)}. Built from <code>{folder}/{name}</code>, which stays the source.'
-                pages[output] = document(title, bar, f'<h1>{title}</h1>\n{toc}\n{body}\n{pager}', footer, css=NOTE_CSS)
-        shelf = ''.join(f'<li><a href="{posixpath.relpath(href, folder)}">{title}</a></li>' for href, title, _ in titles)
+    pages = {}
+
+    for tdir, meta in topics:
+        dname = meta['dir_name']
+        flat_pages = [p for sec in meta['sections'] for p in sec['pages']]
+        for idx, pmeta in enumerate(flat_pages):
+            md_name = pmeta['file']
+            output = f'{dname}/{md_name[:-3]}.html'
+            lines = open(os.path.join(tdir, md_name), encoding='utf-8').read().split('\n')
+            page = Page(dname, md_name, known_rel, output)
+            body = page.blocks(lines[1:] if lines[0].startswith('# ') else lines)
+            h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
+            toc = ''
+            if len(h2) >= 3:
+                toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>'
+
+            def go(target, label, style=''):
+                href = posixpath.relpath(target, posixpath.dirname(output))
+                return f'<a{style} href="{href}">{label}</a>'
+
+            before = flat_pages[idx - 1] if idx > 0 else None
+            after = flat_pages[idx + 1] if idx + 1 < len(flat_pages) else None
+            bar = go('index.html', 'Library', ' class="site"')
+            bar += go(f'{dname}/index.html', esc(meta['short_title'])) + '<span class="grow"></span>'
+            bar += (go(f"{dname}/{before['file'][:-3]}.html", '← previous') if before else '')
+            bar += (go(f"{dname}/{after['file'][:-3]}.html", 'next →') if after else '')
+            pager = ('<nav class="pager">' +
+                     (go(f"{dname}/{before['file'][:-3]}.html", f"← {esc(before['title'])}") if before else '<span></span>') +
+                     (go(f"{dname}/{after['file'][:-3]}.html", f"{esc(after['title'])} →") if after else '<span></span>') +
+                     '</nav>')
+            footer = f"{esc(meta['title'])}. Offline reference built from <code>notes-src/topics/{esc(meta['id'])}/{esc(md_name)}</code>."
+            pages[output] = document(pmeta['title'], bar, f"<h1>{esc(pmeta['title'])}</h1>\n{toc}\n{body}\n{pager}", footer, css=NOTE_CSS)
+
+        sec_html = []
+        for sec in meta['sections']:
+            sid = slug(sec['heading'])
+            items = ''.join(f'<li><a href="{esc(p["file"][:-3])}.html">{esc(p["title"])}</a></li>' for p in sec['pages'])
+            sec_html.append(f'<h2 id="{sid}">{esc(sec["heading"])}</h2><ul>{items}</ul>')
         bar = f'<a class="site" href="../index.html">Library</a><span class="grow"></span>'
-        pages[f'{folder}/index.html'] = document(
-            heading, bar, f'<h1>{esc(heading)}</h1>\n<p class="lede">{esc(what)}</p>\n<ul>{shelf}</ul>',
-            f'{esc(heading)}: {len(titles)} pages.')
-        shelves.append((f'{folder}/index.html', heading, what))
-    books = [('electronics/00-contents.html', 'Electronics guide',
-              'An illustrated, animated guide from schematic symbols through circuits, signals, robotics, interfaces, '
-              'PCB design, transmission lines and the parts on a board, with worked programs in several languages '
-              'and a formula sheet.'),
-             ('arm-reference/index.html', "Jon's Arm Reference",
-              'Every Armv8-A and Armv9-A instruction and system register.')] + shelves
-    shelf = ''.join(f'<li><a href="{href}">{esc(name)}</a> <span class="lede">{esc(what)}</span></li>'
-                    for href, name, what in books)
+        idx_body = f"<h1>{esc(meta['title'])}</h1>\n<p class=\"lede\">{esc(meta['lede'])}</p>\n{''.join(sec_html)}"
+        pages[f'{dname}/index.html'] = document(meta['title'], bar, idx_body, f"{esc(meta['title'])}: {len(flat_pages)} pages.")
+
+    sk_titles = []
+    for name in sk_names:
+        lines = open(os.path.join(sk_dir, name), encoding='utf-8').read().split('\n')
+        out = f'secret-knowledge/{name[:-3]}.html'
+        title = Page('secret-knowledge', name, known_rel, out).inline(lines[0][2:].strip()) if name != 'LICENSE.md' else 'License'
+        sk_titles.append((out, title, lines))
+    for k, (output, title, lines) in enumerate(sk_titles):
+        name = sk_names[k]
+        page = Page('secret-knowledge', name, known_rel, output)
+        body = f'<pre>{esc(chr(10).join(lines).strip())}</pre>' if name == 'LICENSE.md' else page.blocks(lines[1:])
+        h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
+        toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>' if len(h2) >= 3 else ''
+
+        def go_sk(target, label, style=''):
+            return f'<a{style} href="{posixpath.relpath(target, posixpath.dirname(output))}">{label}</a>'
+
+        before = sk_titles[k - 1] if k else None
+        after = sk_titles[k + 1] if k + 1 < len(sk_titles) else None
+        bar = go_sk('index.html', 'Library', ' class="site"') + go_sk('secret-knowledge/index.html', 'The Book of Secret Knowledge') + '<span class="grow"></span>'
+        bar += (go_sk(before[0], '← previous') if before else '') + (go_sk(after[0], 'next →') if after else '')
+        pager = ('<nav class="pager">' +
+                 (go_sk(before[0], f'← {before[1]}') if before else '<span></span>') +
+                 (go_sk(after[0], f'{after[1]} →') if after else '<span></span>') + '</nav>')
+        pages[output] = document(title, bar, f'<h1>{title}</h1>\n{toc}\n{body}\n{pager}', f'The Book of Secret Knowledge. Built from <code>secret-knowledge/{name}</code>.', css=NOTE_CSS)
+
+    sk_shelf = ''.join(f'<li><a href="{posixpath.relpath(href, "secret-knowledge")}">{title}</a></li>' for href, title, _ in sk_titles)
+    pages['secret-knowledge/index.html'] = document(
+        'The Book of Secret Knowledge', '<a class="site" href="../index.html">Library</a><span class="grow"></span>',
+        f'<h1>The Book of Secret Knowledge</h1>\n<p class="lede">Selected chapters by trimstray under the MIT license.</p>\n<ul>{sk_shelf}</ul>',
+        f'The Book of Secret Knowledge: {len(sk_titles)} pages.')
+
+    core_items = [
+        ('electronics/00-contents.html', 'Electronics guide', 'Illustrated, animated guide from schematic symbols through circuits, signals, robotics, PCB design, transmission lines, and parts.'),
+        ('arm-reference/index.html', "Jon's Arm Reference", 'Every Armv8-A and Armv9-A instruction and system register (version 2026.09).'),
+        ('c-reference/index.html', 'C Reference', 'Full offline C standard library and language reference (cppreference snapshot).'),
+        ('cpp-reference/index.html', 'C++ Reference', 'Full offline C++ standard library and language reference (cppreference snapshot).'),
+        ('go-reference/index.html', 'Go Reference', 'Offline Go 1.27.4 specification, memory model, standard library, and tooling reference.'),
+        ('rust-reference/index.html', 'Rust Reference', 'Offline Rust 1.95.0 Book, Standard Library, and reference documentation.'),
+    ]
+    topic_by_cat = {}
+    for _, meta in topics:
+        topic_by_cat.setdefault(meta['category'], []).append((f"{meta['dir_name']}/index.html", meta['title'], meta['lede']))
+
+    sections_html = [
+        '<h2>Core References &amp; Full Language Shelves</h2><ul>' +
+        ''.join(f'<li><a href="{href}">{esc(name)}</a> <span class="lede">{esc(desc)}</span></li>' for href, name, desc in core_items) +
+        '</ul>'
+    ]
+    for cat in ('Languages', 'System & Hardware', 'Desktop & UI', 'Tools & Editors', 'Hardware & Firmware'):
+        entries = topic_by_cat.get(cat, [])
+        if entries:
+            sections_html.append(
+                f'<h2>{esc(cat)}</h2><ul>' +
+                ''.join(f'<li><a href="{href}">{esc(name)}</a> <span class="lede">{esc(desc)}</span></li>' for href, name, desc in entries) +
+                '</ul>'
+            )
+    sections_html.append(
+        '<h2>Collections</h2><ul><li><a href="secret-knowledge/index.html">The Book of Secret Knowledge</a> '
+        '<span class="lede">Systems programming, networking, security, and CLI reference chapters (MIT license).</span></li></ul>'
+    )
     pages['index.html'] = document(
         'Offline library', '<a class="site" href="index.html">Library</a><span class="grow"></span>',
-        '<h1>Offline library</h1>\n<p class="lede">Everything here reads with the network unplugged: the pages link '
-        'only to each other and load nothing from outside.</p>\n' f'<ul>{shelf}</ul>',
+        '<h1>Offline library</h1>\n<p class="lede">Everything here reads with the network unplugged: every topic has its own top-level reference directory styled after Jon\'s Arm Reference.</p>\n' + '\n'.join(sections_html),
         'Offline library.')
     return pages
 
@@ -331,6 +345,9 @@ def main(argv):
     if argv[1:] and not check:
         print(__doc__.strip().split('\n\n')[2])
         return 2
+    if check and os.path.exists(os.path.join(LIBRARY, 'reference')):
+        print('Legacy library/reference/ directory must be removed', file=sys.stderr)
+        return 1
     pages = build()
     differ = []
     for rel, text in sorted(pages.items()):

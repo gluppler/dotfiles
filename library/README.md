@@ -1,10 +1,11 @@
 # Offline reference library
 
-Open the [language and tool references](reference/index.html) for the NixOS
-workflow. Start with [Neovim](reference/neovim/index.html) for editing,
-[Zephyr](reference/zephyr/index.html) for firmware, or [KiCad](reference/kicad/index.html)
-for schematic and board checks. Use [NixOS](reference/nixos/index.html) for
-configuration checks and closure measurement.
+Open the [offline library home page](index.html) for the NixOS daily-driver
+workflow. Start with [Neovim](neovim-reference/index.html) for editing,
+[Zephyr](zephyr-reference/index.html) for firmware, [KiCad](kicad-reference/index.html)
+for schematic and board checks, or [NixOS](nixos-reference/index.html) for
+configuration checks and closure measurement. Every topic has its own top-level
+`library/<topic>-reference/` directory styled after Jon's Arm Reference.
 
 The [library home page](index.html) also opens the electronics guide, Arm
 reference and The Book of Secret Knowledge. These pages work offline and can
@@ -18,8 +19,7 @@ be read independently of the system configuration.
 | `index.html` | The library's home page: open it first. It links the four collections below. | Project-authored |
 | `electronics/` | Illustrated, animated electronics guide in 21 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, chapters on the parts themselves (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and the other parts on a board), and a formula sheet. Worked programs print the same results in every language they are given in. Some figures turn in 3D with the mouse, a finger or the arrow keys, using one inline script allowed by its hash; every page reads without it. Pages link only to each other and load nothing from the network. | Project-authored |
 | `electronics-src/` | Python generator for `electronics/` (standard library only). `code/` holds the worked programs and their conventions (`code/README.md`). `asmvm.py` builds and runs the x86-64 and AArch64 programs with gcc in small Alpine Linux virtual machines; `asmvm.lock` pins what they are made from. `armref.py` checks every AArch64 instruction against Jon's Arm Reference and links it there. `runtime.js` and `expr.py` are the unfinished practice layer. | Project-authored |
-| `reference/` | Language and tool notes with example templates: assembly, C, C++, embedded development, Go, KiCad, Neovim, NixOS, Python, Rust, shell, and Zephyr, as Markdown with a dedicated HTML directory per guide (open `reference/index.html`). | Project-authored |
-| `notes-src/` | Python generator (standard library only) for the HTML pages of `reference/` and `secret-knowledge/` and for `index.html`. The Markdown stays the source; web addresses appear as text, not links. | Project-authored |
+| `notes-src/` | Python generator (standard library only) for the 12 top-level `<topic>-reference/` directories (`notes-src/topics/`), `secret-knowledge/`, and `index.html`. Markdown stays the source; web addresses appear as text, not links. | Project-authored |
 | `arm-reference/` | Jon's Arm Reference, version 2026.09: every Armv8-A and Armv9-A instruction (base, SIMD and floating point, SVE, SME) and system register, as 4,285 pages in the guide's look. Open `arm-reference/index.html`. Built from the Markdown archive in `arm-src/` by `arm-src/build.py`; see `arm-src/NOTICE.md`. | Arm Limited's copyright, no licence; included by owner decision (charter A10) |
 | `secret-knowledge/` | Seven chapters selected from The Book of Secret Knowledge, as Markdown with an HTML page beside each (open `secret-knowledge/index.html`). | MIT, see `secret-knowledge/LICENSE.md` |
 | `sources.lock` | Pinned downloads: name, archive root or file, SHA256 and URL. Only the records are committed. | Records only; each document keeps its publisher's terms |
@@ -63,16 +63,21 @@ A pass there is a test in a virtual machine, not on any physical machine.
 
 ```sh
 cd library/notes-src
-python3 -B build.py --check   # exit 0: reference/, secret-knowledge/ and index.html match the Markdown
+python3 -B build.py --check   # exit 0: <topic>-reference/, secret-knowledge/ and index.html match the Markdown
 python3 -B build.py           # rewrite them
 ```
 
 ## Build the full language references locally
 
 Non-electronics references use the layout from the local Jon’s Arm Reference
-edition, defined in `reference_layout.py`. Each short guide has a directory
-under `reference/`. The C, C++, Go and Rust shelves build into separate
-local directories. Generate them before opening their `index.html` files.
+edition, defined in `reference_layout.py`. Every topic now has its own top-level
+`<topic>-reference/` directory (`assembly-reference/`, `embedded-reference/`,
+`hardware-optimization-reference/`, `kicad-reference/`, `neovim-reference/`,
+`nixos-reference/`, `python-reference/`, `security-hardening-reference/`,
+`shell-reference/`, `systemd-network-reference/`, `wayland-desktop-reference/`,
+`zephyr-reference/` alongside `arm-reference/`, `c-reference/`, `cpp-reference/`,
+`go-reference/`, and `rust-reference/`). The C, C++, Go and Rust shelves build
+into separate local directories; generate them before opening their `index.html` files.
 
 | Reference | Reproduction instructions |
 | --- | --- |

@@ -63,7 +63,7 @@ Both prototypes will be evaluated using identical controlled inputs: same Nixpkg
 
 | Metric / Capability | Measurement Method | Acceptance / Comparison Gate |
 | --- | --- | --- |
-| Full graphical idle RAM | `MemTotal - MemAvailable` (`/proc/meminfo`) after 60s settle | Target `~1.5 GiB`, acceptance ceiling `<= 2.0 GiB` |
+| Full graphical idle RAM | `MemTotal - MemAvailable` (`/proc/meminfo`) after 60s settle | **Updated (Decision 0015):** Well below `1 GiB` (measured in hundreds of MiB on idle; prior `1.5 GiB` / `2.0 GiB` ceiling superseded) |
 | Compositor PSS | `/proc/<pid>/smaps_rollup` `Pss` | Target ceiling `<= 256 MiB` |
 | Quickshell + IPC helpers PSS | Sum of Quickshell + `mmsg` watch `Pss` | Target ceiling `<= 256 MiB` |
 | XWayland / `xwayland-satellite` PSS | Separate `/proc/<pid>/smaps_rollup` `Pss` for X11 compatibility layer | Recorded separately for fair MangoWM vs Niri parity |
