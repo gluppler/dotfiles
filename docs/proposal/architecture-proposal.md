@@ -2,7 +2,7 @@
 
 * **Author:** gluppler, drafted by Claude (Elephant)
 * **Date:** 2026-12-04
-* **Status:** Revised complete architecture specification (resolves [concepts_brief.md](../egm/concepts_brief.md) Blockers `B1`–`B7` and Majors `M1`–`M24`; incorporates owner Decisions `0013`–`0017`; awaiting final owner sign-off before Phase 10 build/benchmark).
+* **Status:** Approved by owner (2026-12-04; Decisions `0013`–`0018`, including `D18 = Niri` and the Non-Negotiable 4-Pillar Gate). Ready for Phase 10 vertical-slice implementation.
 * **Inputs:** [Constitution](../CONSTITUTION.md), [historical charter](../CHARTER.md) (A1–A15), [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md), [enforcement design](engineering-enforcement.md), and [Kingdom Hearts Visual Design](kingdom-hearts-visual-design.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
@@ -255,15 +255,15 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 
 | Phase | Gate / Deliverable | Needs |
 | --- | --- | --- |
-| **Design Gate (Current)** | Complete Architecture (`B1`–`B7`/`M1`–`M24`), Exact KH Visual Design (`kingdom-hearts-visual-design.md`), Lowest-Possible MiB Idle/Active Budgets (`D0017`), Cross-Agent Rules (`D0016`–`D0017`) | Goldfish review + Owner sign-off before building |
-| **Vertical Slice (Next)** | Exact KH Light/Dark theme + Quickshell + `foot` (`OpenMono Nerd Font`) + single-VM MiB idle/active benchmark (Niri vs MangoWM -> finalize `D18`) | Design Gate sign-off; single VM (`D0016`) |
+| **Design Gate (2026-12-04)** | Complete Architecture (`B1`–`B7`/`M1`–`M24`), Exact KH Visual Design (`kingdom-hearts-visual-design.md`), Lowest-Possible MiB Idle/Active Budgets (`D0017`), `D18 = Niri` + Non-Negotiable 4-Pillar Gate (`D0018`), Cross-Agent Rules (`D0016`–`D0018`) | **Approved by owner (2026-12-04)** |
+| **Vertical Slice (Phase 10)** | Exact KH Light/Dark theme + Quickshell + Niri (`D18`) + `foot` (`OpenMono Nerd Font`) + single-VM MiB idle/active & 4-pillar verification | Design Gate approved; single VM (`D0016`) |
 | **Boot/Login/Assets** | `recollection.json` manifest + stand-in pack (`B1`), Limine + Plymouth + SDDM Light KH theme + recovery `specialisation` (`B4`) | Owner ZIP/art on real hosts |
 | **T14 Capture & Discovery** | Live USB hardware discovery (`hosts/t14/hardware.nix`), `x86_64` native closure build (`B6`), full disk image + verified restore (`B5`) | Owner at T14 |
 | **T14 Physical Install** | Authorized encrypted LUKS2 + Btrfs install & physical MiB acceptance | Explicit owner authorization |
 | **Omen 15 & Profiles** | Omen discovery (wipe vs dual-boot), NVIDIA PRIME, opt-in profiles | Explicit owner authorization |
 | **Library Track (Parallel)** | Decoupled user package, static -> interactive practice (`B3`), Transmission Lines + Smith Chart (`D17`) | Independent of OS critical path |
 
-## 14. Decisions Status (`D1`–`D17` Confirmed; `D18` Pending Live Trial)
+## 14. Decisions Status (`D1`–`D18` Confirmed)
 
 | # | Decision | Status / Selection | Authority |
 | --- | --- | --- | --- |
@@ -284,4 +284,4 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 | D15 | Browser | **Confirmed:** LibreWolf with local `file://` persistence & KH font overrides + unsigned KH theme add-on | Decision 0013 / 0017 |
 | D16 | Default search engine | **Confirmed:** DuckDuckGo / Startpage | Decision 0013 / 0017 |
 | D17 | Library new chapters | **Confirmed:** Transmission Lines + interactive Smith Chart first | Decision 0017 |
-| D18 | Compositor (MangoWM vs Niri) | **Open:** Pending single-VM MiB idle/active benchmark + peer sign-off after Design Gate | [compositor-prototype.md](compositor-prototype.md) |
+| D18 | Compositor (`MangoWM` vs `Niri`) | **Confirmed:** **Niri** (`pkgs.niri`) + Quickshell (`Qt6/QML`); MangoWM emergency fallback only; **Non-Negotiable 4-Pillar Gate** (zero compromises) | Decision `0018` |

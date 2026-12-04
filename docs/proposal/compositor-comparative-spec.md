@@ -1,6 +1,6 @@
 # MangoWM vs Niri Comparative Specification
 
-- **Status:** Working comparative specification for Milestone 6 / Decision D18 (awaiting equivalent prototypes, VM/T14 benchmarks, and owner approval).
+- **Status:** Approved (`D18 = Niri`, Decision `0018`, 2026-12-04; MangoWM retained strictly as emergency fallback only).
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 3, 8, 9, 10, 11, 38.
 - **Verified IPC Evidence:** [compositor-prototype.md](compositor-prototype.md) (MangoWM `7489df105e834e80b5a58d3bb90b86ac39d0236d`, Niri `81367d1c9ba94ad7b137ef4efab6549057e7b7e3`, Quickshell `v0.3.2`).
 - **Compliance:** Hyprland is permanently superseded for production and excluded from the candidate set.
@@ -84,4 +84,4 @@ Both prototypes will be evaluated using identical controlled inputs: same Nixpkg
 
 - **Preliminary leaning (subject to prototype & benchmark evidence):** **Niri** is the preferred first prototype candidate for its single newline-delimited JSON `EventStream` over a Unix socket (avoiding multiple `mmsg` watch processes) and scrollable-tiling spatial model that naturally complements Kingdom Hearts World Map traversal and Lock-On targeting.
 - **Strongest case against Niri:** Dynamic workspace reindexing and reliance on `xwayland-satellite` for X11 apps may add complexity or memory overhead compared to MangoWM's native wlroots tag model and flexible per-tag layouts (which include both scrolling and traditional tiling).
-- **Decision status:** **OPEN.** Neither compositor is selected until equivalent prototypes are built, VM/T14 benchmarks are recorded, independent peer verdicts are logged, and the owner approves D18.
+- **Decision status (`Decision 0018`, accepted 2026-12-04):** **Approved: `Niri`** (`pkgs.niri`) + Quickshell (`Qt6/QML`) under the **Non-Negotiable 4-Pillar Gate** (exact KH fidelity, full 12-mechanic interactivity, tear-free/lag-free presentation, and strict MiB idle/active RAM). MangoWM remains documented solely as an emergency fallback if Niri fails any hard measurement gate.

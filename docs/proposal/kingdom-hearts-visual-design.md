@@ -1,7 +1,7 @@
 # Kingdom Hearts Exact Visual Design Specification
 
-- **Status:** Complete specification for EGM Goldfish review and owner approval (Decisions `0016` and `0017`).
-- **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 6, 13, 41; [Decision 0017](../decisions.md#0017--mib-range-idle--active-ram-budgets-exact-kingdom-hearts-visual-fidelity-openmono-nerd-font-terminal-typography-and-design-before-build-gate-accepted-by-owner-2026-12-04); [Resource Budgets](../engineering/resources.md).
+- **Status:** Approved by owner (2026-12-04; Decisions `0017`–`0018`, `D18 = Niri`, Non-Negotiable 4-Pillar Acceptance Gate).
+- **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 6, 13, 41; [Decision 0017](../decisions.md#0017--mib-range-idle--active-ram-budgets-exact-kingdom-hearts-visual-fidelity-openmono-nerd-font-terminal-typography-and-design-before-build-gate-accepted-by-owner-2026-12-04); [Decision 0018](../decisions.md#0018--compositor-selection-d18--niri-non-negotiable-4-pillar-acceptance-gate-and-design-before-build-gate-approval-accepted-by-owner-2026-12-04); [Resource Budgets](../engineering/resources.md).
 - **Inspected Local References (`<primary_worktree>/kingdom-hearts/`):**
   - `Opening_Menu_KH.png` (Kingdom Hearts 1 title/menu layout)
   - `Opening_Menu_KHFM.png` (Kingdom Hearts Final Mix title/menu layout)
