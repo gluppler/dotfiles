@@ -60,9 +60,9 @@
 - **Required compositor functionality:** Keybind pass-through for `Super+Alt+*`; optional compositor press/release hook if hold-to-reveal is enabled *(unverified)*.
 - **Required Quickshell functionality:** Lightweight `WlrLayershell` HUD anchored bottom-left (`KeyboardFocus.None` on direct chord, `OnDemand` when toggled).
 - **Runtime resource costs:** Zero polling; timer runs only while modifier is held.
-- **Accessibility & reduced-motion:** Clear keycap badges; optional toggle-mode (`Super+Shift+/` to pin) for users who cannot hold modifiers.
+- **Accessibility & reduced-motion:** Clear keycap badges; explicit `Super+Alt+Space` toggle mode for users who cannot hold modifiers.
 - **Failure & recovery behavior:** Stuck modifier or compositor reconnect forces `IDLE` and hides HUD.
-- **Acceptance criteria:** Fast chords execute without flicker; holding `> 250 ms` displays deck without stealing application input focus.
+- **Acceptance criteria:** Fast chords (`Super+Alt+1..4`) execute without flicker; `Super+Alt+Space` toggles the deck without stealing application input focus (and holding `> 250 ms` displays the deck when hold-reveal is supported and enabled).
 
 ### 3. Lock-On & Target Switching (KH1 / KH2)
 - **Original game & behavior:** `R1` locks the camera/reticle onto a specific enemy; `R2`/`L2` cycles targets; lock persists while moving until enemy is defeated or unlocked.

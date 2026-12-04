@@ -1,0 +1,64 @@
+# Installation, Provisioning and Hardware Onboarding Guide
+
+- **Status:** Draft technical guide (awaiting owner approval M0, D2, D4, D5, D14, and physical hardware discovery).
+- **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 35, 36.
+
+> [!CAUTION]
+> Never partition, format, encrypt, change boot entries, or activate NixOS configurations on physical machines without explicit human authorization.
+
+---
+
+## 1. Read-Only Live-USB Hardware Discovery
+
+Before creating or deploying `hosts/t14` or `hosts/omen15`, boot a NixOS live USB and run read-only discovery:
+
+```sh
+nixos-generate-config --show-hardware-config
+lspci -nnk
+lsusb
+dmidecode -t memory
+fwupdmgr get-devices
+lsblk -f
+ip link
+cat /sys/power/mem_sleep
+```
+
+Record exact findings for:
+- **ThinkPad T14 Gen 2 Intel:** installed RAM (24 GB target), Wi-Fi chip (`iwd` compatibility), fingerprint reader ID, `/sys/power/mem_sleep` (`s2idle` vs `deep`), NVMe disk layout, and panel resolution/refresh rate.
+- **HP Omen 15:** CPU/iGPU vendor, NVIDIA GTX 1650 PCI bus IDs for PRIME offload, Wi-Fi chip, and panel.
+
+---
+
+## 2. Storage, Encryption, Bootloader and Swap Evaluation
+
+| Area | Options Under Evaluation | Notes & Criteria |
+| --- | --- | --- |
+| **Filesystem (D4)** | **Btrfs** (subvolumes, compression, `btrfs scrub`) vs **ext4** | Constitution §2 requires evaluating Btrfs; keep layout simple without unnecessary impermanence complexity. |
+| **Encryption (D4)** | **LUKS2** full-disk encryption | Verify existing disk encryption state before provisioning; never store passphrases or keys in Git or `/nix/store`. |
+| **Bootloader (D2)** | **Limine** vs **GRUB** (KH theme) vs **systemd-boot + lanzaboote** | Constitution §2 requires evaluating Limine compatibility with NixOS generations and theme assets. |
+| **Swap & Hibernation (D4)** | `zramSwap` + optional swap file/partition | Measure T14 24 GB RAM workload and hibernation resume reliability on LUKS2 before deciding. |
+
+---
+
+## 3. Declarative Installation & Activation Workflow
+
+1. **VM validation first:** Evaluate and boot the `vm` host in QEMU before touching any physical disk.
+2. **Fresh installation (after explicit owner authorization):**
+   - Partition and initialize LUKS2 + chosen filesystem (manual documented steps or `disko` if D4 selects it).
+   - Mount root/boot at `/mnt`, generate `hardware.nix` (`nixos-generate-config --no-filesystems --root /mnt`), and install from the pinned flake:
+     ```sh
+     nixos-install --flake .#t14
+     ```
+   - Set user password interactively with `passwd` (never in Nix files).
+3. **Existing-system configuration activation (authorized only):**
+   ```sh
+   nixos-rebuild test --flake .#t14
+   nixos-rebuild switch --flake .#t14
+   ```
+4. **Kingdom Hearts local asset staging (D14):**
+   - Add owner-supplied `Kingdom-Hearts-ReCollection.zip` and artwork to the local Nix store by SHA-256 checksum (`nix-store --add-fixed sha256 <file>`).
+   - Keep `kingdom-hearts/` out of Git and out of public binary caches; use the asset-free fallback profile in automated CI/VM tests.
+5. **New-machine onboarding:**
+   - Copy `hosts/<template>/` to `hosts/<new-host>/`, set `system.stateVersion` and `home.stateVersion` once at install time, import only required `modules/hardware/*` and `profiles/*`, and register any new first-party modules in `docs/engineering/functional-modules.json` (`<= 65,536 B`).
+6. **Personal data restoration:**
+   - Restore SSH/GPG keys, browser profiles, local databases, and documents from encrypted `restic` backups (see [maintenance-and-recovery.md](maintenance-and-recovery.md)).

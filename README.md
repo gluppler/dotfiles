@@ -5,7 +5,8 @@ A reproducible NixOS daily driver designed around Kingdom Hearts interaction mec
 - [Constitution](docs/CONSTITUTION.md): sole authoritative engineering constitution
 - [Charter](docs/CHARTER.md): historical requirements and owner amendments A1–A15
 - [Progress](docs/PROGRESS.md): current state and next executable actions
-- [Engineering standards](docs/engineering/sizecoding.md) and [model routing](docs/engineering/model-routing.md)
+- [Engineering standards](docs/engineering/sizecoding.md), [model routing](docs/engineering/model-routing.md), and [agent evaluation](docs/engineering/agent-evaluation.md)
+- [Technical guides](docs/guides/installation-and-provisioning.md): installation, optimization, maintenance and recovery
 - [Architecture proposal](docs/proposal/architecture-proposal.md) (not approved)
 - [Historical audit](docs/audit/historical-audit.md)
 - [Offline library](library/README.md)

@@ -5,7 +5,8 @@
 | Task | Work owner | State | Next executable action |
 | --- | --- | --- | --- |
 | Phase 1: Canonical constitution, drift cleanup & deterministic enforcement (`tools/check_size.py`, `tools/check_policy.py`, `tools/coord.py`, `tests/`) | Gemini (Antigravity CLI) | **Integrated into `main` at `e84ac8fc5192b0200b49f504e97b7c21ffc1c3d8`** after fresh-context Goldfish sign-off (`7219c0a5`). Cross-provider review pending Claude/Codex reactivation. | Cross-provider audit when Claude/Codex reactivate. |
-| Phase 2: Kingdom Hearts interaction architecture, MangoWM vs Niri comparative spec, recurring-failure record, and offline library guides (`wayland-desktop`, `systemd-network`) | Gemini (Antigravity CLI) | Candidate in `agy` worktree; awaiting fresh-context Goldfish review before integration into `main`. | Run Goldfish review on `agy` candidate and integrate via `tools/coord.py`. |
+| Phase 2: Kingdom Hearts interaction architecture, MangoWM vs Niri comparative spec, recurring-failure record, and offline library guides (`wayland-desktop`, `systemd-network`) | Gemini (Antigravity CLI) | **Integrated into `main` at `851e0233433fe8f46e48e87686e9a305d520e523`** after fresh-context Goldfish sign-off (`1948e55c`). | Cross-provider audit when Claude/Codex reactivate. |
+| Phase 3: Technical guides (`docs/guides/*`), comparative agent evaluation (`docs/engineering/agent-evaluation.md`), offline hardware/security notes, and Phase 2 NITs | Gemini (Antigravity CLI) | Candidate in `agy` worktree; awaiting fresh-context Goldfish review before integration into `main`. | Run Goldfish review on `agy` candidate and integrate via `tools/coord.py`. |
 | Compositor selection (D18) & parity prototypes | Open (Gemini recorded preliminary Niri leaning in `docs/proposal/compositor-comparative-spec.md`) | Hyprland superseded. MangoWM and Niri remain open pending equivalent prototypes, benchmarks, and owner approval. | Owner approval (M0) + Linux/Nix builder (D5) to build and benchmark prototypes. |
 | NixOS & Home Manager implementation (Milestones 9–15) | Unclaimed | **Blocked on owner design approval (M0, D1–D18) and Nix availability on macOS M2 (D5).** | Owner reviews proposals (`architecture-proposal.md`, `kingdom-hearts-interaction-architecture.md`, `compositor-comparative-spec.md`) and authorizes D5. |
 | Upstream Pstack skills & hooks | Blocked | Only `setup-pstack` is installed; `no-comments`, `deslop`, `correct`, etc. are absent across all harnesses (`docs/engineering/telemetry.md`). | Install upstream Pstack bundle when authorized; local `tools/check_policy.py` enforces `no-comments`. |
@@ -13,9 +14,9 @@
 
 ### Verified Validation Summary (2026-12-04)
 
-- **On canonical `main` (`e84ac8fc5192b0200b49f504e97b7c21ffc1c3d8`):** `unittest` (18/18 passed, exit 0), `tools/check_size.py --mode head` (`ok=True`, `84,684 B` across 3 modules, exit 0), `tools/check_policy.py` (`ok=True`, exit 0).
-- **Offline library checks:** `library/notes-src/build.py --check` (exit 0), `library/arm-src/build.py --check` (exit 0; 4,285 pages), `library/electronics-src/build.py --check` (exit 1: pre-existing `Out of date: library/electronics/13-transmission-lines.html`).
-- **Gemini quota (`agy usage --json` at `2026-12-04T04:52:42Z`):** `gemini-5h` `62.66%` remaining, `gemini-weekly` `90.66%` remaining.
+- **On canonical `main` (`851e0233433fe8f46e48e87686e9a305d520e523`):** `unittest` (18/18 passed, exit 0), `tools/check_size.py --mode head` (`ok=True`, `84,684 B` across 3 modules, exit 0), `tools/check_policy.py --check-worktrees` (`ok=True`, exit 0).
+- **Offline library checks:** `library/notes-src/build.py --check` (exit 0; 43 pages), `library/arm-src/build.py --check` (exit 0; 4,285 pages), `library/electronics-src/build.py --check` (exit 0 on host Python 3.13.13; Python 3.15.2 differs by 1 floating-point ULP on `13-transmission-lines.html`).
+- **Gemini quota (`agy usage --json` at `2026-12-04T05:07:29Z`):** `gemini-5h` `45.48%` remaining, `gemini-weekly` `86.37%` remaining.
 
 ---
 
