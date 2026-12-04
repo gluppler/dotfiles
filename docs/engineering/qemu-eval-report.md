@@ -43,3 +43,7 @@ All checks ran inside the live NixOS guest against the locked repository (`flake
   - `nixosConfigurations.vm-niri-x86_64` -> `/nix/store/qqjgjaj60j34bici3s47vxnzjqn56i1i-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
   - `nixosConfigurations.t14-niri` -> `/nix/store/lksad2pc9gj9f6r6q21nzh4sn31igvar-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
   - `nix flake check --no-build --no-write-lock-file path:/mnt/dotfiles` -> `FLAKE_CHECK_RC=0` (zero warnings across all 6 profiles).
+
+## 5. Phase 10b Live `vm-niri` Disk-Backed Benchmark
+
+See [docs/engineering/qemu-benchmark-report.md](qemu-benchmark-report.md) for the Phase 10b disk-backed UEFI/Limine `vm-niri` live Niri + Quickshell 4-pillar benchmark, KiB/MiB `/proc/meminfo`, per-component `smaps_rollup` PSS, `/proc/stat` CPU efficiency, and single-VM purge verification.
