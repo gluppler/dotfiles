@@ -20,7 +20,18 @@
 
   services.seatd.enable = true;
   security.polkit.enable = true;
+  security.rtkit.enable = true;
   hardware.graphics.enable = lib.mkDefault true;
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+    wireplumber.enable = true;
+  };
+
+  services.upower.enable = true;
+  services.udev.packages = [ pkgs.brightnessctl ];
 
   xdg.portal = {
     enable = true;

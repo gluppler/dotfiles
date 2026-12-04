@@ -25,6 +25,20 @@ python3 tools/check_size.py --mode head
 python3 tools/check_policy.py
 ```
 
+## Desktop controls
+
+| Input | Action |
+| --- | --- |
+| Volume up, volume down, speaker mute, microphone mute | Control the default PipeWire audio devices. |
+| Brightness up and down | Adjust the local backlight. |
+| `Print` | Open Niri's screenshot selection. |
+| `Ctrl+Print` | Capture the current output. |
+| `Alt+Print` | Capture the focused window. |
+| `Super+Print` | Select a region with `slurp` and save it with `grim`. |
+
+Use `wl-copy` and `wl-paste` from the terminal. Niri starts
+`xwayland-satellite` when the first X11 client connects.
+
 ## Documentation & Library
 
 - [Constitution](docs/CONSTITUTION.md): sole authoritative engineering constitution

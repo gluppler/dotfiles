@@ -1,12 +1,21 @@
-{ pkgs, khPalette, ... }:
+{ lib, pkgs, khPalette, ... }:
+
+let
+  wpctl = "${pkgs.wireplumber}/bin/wpctl";
+  backlight = lib.getExe pkgs.brightnessctl;
+in
 
 {
-  home.packages = [ pkgs.niri ];
+  home.packages = with pkgs; [ niri brightnessctl wl-clipboard grim slurp ];
 
   xdg.configFile."quickshell/Adapter.qml".source = ./Adapter.qml;
 
   xdg.configFile."niri/config.kdl".text = ''
     prefer-no-csd
+
+    xwayland-satellite {
+      path "${lib.getExe pkgs.xwayland-satellite}"
+    }
 
     input {
       keyboard {
@@ -44,6 +53,18 @@
     spawn-at-startup "quickshell"
 
     binds {
+      XF86AudioRaiseVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+      XF86AudioLowerVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+      XF86AudioMute allow-when-locked=true { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+      XF86AudioMicMute allow-when-locked=true { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+      XF86MonBrightnessUp allow-when-locked=true { spawn "${backlight}" "--class=backlight" "set" "+5%"; }
+      XF86MonBrightnessDown allow-when-locked=true { spawn "${backlight}" "--class=backlight" "set" "5%-"; }
+
+      Print { screenshot; }
+      Ctrl+Print { screenshot-screen; }
+      Alt+Print { screenshot-window; }
+      Mod+Print { spawn-sh "region=$(${lib.getExe pkgs.slurp}) && ${lib.getExe pkgs.grim} -g \"$region\""; }
+
       Mod+Return { spawn "foot"; }
       Mod+Space { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+D { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
