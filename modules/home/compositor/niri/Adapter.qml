@@ -11,10 +11,22 @@ QtObject {
     property real driveGauge: 0.0
     property bool commandMenuOpen: false
     property string lockOnTargetId: ""
+    property var _actionQueue: []
+
+    property var _reconnectTimer: Timer {
+        interval: 1000
+        repeat: false
+        onTriggered: {
+            _streamProc.running = true
+        }
+    }
 
     property var _streamProc: Process {
         command: ["niri", "msg", "--json", "event-stream"]
         running: true
+        onExited: function(code, status) {
+            _reconnectTimer.start()
+        }
         stdout: SplitParser {
             onRead: function(line) {
                 if (!line || line.length === 0) return
@@ -29,17 +41,66 @@ QtObject {
                             }
                         }
                     } else if (ev.WorkspaceActivated) {
-                        root.activeWorkspace = ev.WorkspaceActivated.id || root.activeWorkspace
+                        var targetId = ev.WorkspaceActivated.id
+                        for (var w = 0; w < root.workspaces.length; w++) {
+                            if (root.workspaces[w].id === targetId) {
+                                root.activeWorkspace = root.workspaces[w].idx || (w + 1)
+                                break
+                            }
+                        }
                     } else if (ev.WindowsChanged && ev.WindowsChanged.windows) {
                         root.windows = ev.WindowsChanged.windows
+                        root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
                         for (var j = 0; j < root.windows.length; j++) {
                             if (root.windows[j].is_focused) {
                                 root.focusedWindowTitle = root.windows[j].title || ""
                                 break
                             }
                         }
+                    } else if (ev.WindowOpenedOrChanged && ev.WindowOpenedOrChanged.window) {
+                        var win = ev.WindowOpenedOrChanged.window
+                        var nextWins = root.windows.slice()
+                        var found = false
+                        for (var k = 0; k < nextWins.length; k++) {
+                            if (nextWins[k].id === win.id) {
+                                nextWins[k] = win
+                                found = true
+                                break
+                            }
+                        }
+                        if (!found) {
+                            nextWins.push(win)
+                        }
+                        root.windows = nextWins
+                        root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
+                        if (win.is_focused) {
+                            root.focusedWindowTitle = win.title || ""
+                        }
+                    } else if (ev.WindowClosed) {
+                        var closedId = ev.WindowClosed.id
+                        var filtered = []
+                        for (var m = 0; m < root.windows.length; m++) {
+                            if (root.windows[m].id !== closedId) {
+                                filtered.push(root.windows[m])
+                            }
+                        }
+                        root.windows = filtered
+                        root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
+                        if (String(closedId) === root.lockOnTargetId) {
+                            root.lockOnTargetId = ""
+                        }
                     } else if (ev.WindowFocusChanged) {
-                        root.lockOnTargetId = ev.WindowFocusChanged.id ? String(ev.WindowFocusChanged.id) : ""
+                        var fid = ev.WindowFocusChanged.id
+                        if (!fid) {
+                            root.focusedWindowTitle = ""
+                        } else {
+                            for (var p = 0; p < root.windows.length; p++) {
+                                if (root.windows[p].id === fid) {
+                                    root.focusedWindowTitle = root.windows[p].title || ""
+                                    break
+                                }
+                            }
+                        }
                     }
                 } catch (e) {
                 }
@@ -49,11 +110,21 @@ QtObject {
 
     property var _actionProc: Process {
         running: false
+        onExited: function(code, status) {
+            root._drainQueue()
+        }
+    }
+
+    function _drainQueue() {
+        if (_actionProc.running || _actionQueue.length === 0) return
+        var next = _actionQueue.shift()
+        _actionProc.command = next
+        _actionProc.running = true
     }
 
     function _exec(args) {
-        _actionProc.command = args
-        _actionProc.running = true
+        _actionQueue.push(args)
+        _drainQueue()
     }
 
     function focusWorkspace(id) {
@@ -65,7 +136,8 @@ QtObject {
     }
 
     function spawnCommand(cmd) {
-        _exec(["niri", "msg", "action", "spawn", "--", cmd])
+        var argv = Array.isArray(cmd) ? cmd : [String(cmd)]
+        _exec(["niri", "msg", "action", "spawn", "--"].concat(argv))
     }
 
     function toggleCommandMenu() {

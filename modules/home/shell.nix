@@ -49,8 +49,10 @@
 
   programs.librewolf = {
     enable = true;
+    policies.SearchEngines = {
+      Default = "DuckDuckGo";
+    };
     settings = {
-      "browser.search.defaultenginename" = "DuckDuckGo";
       "privacy.resistFingerprinting" = true;
     };
   };

@@ -5,10 +5,21 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class HomeShellTests(unittest.TestCase):
-    def test_home_shell_configures_expected_tools(self) -> None:
+    def test_home_shell_configures_expected_tools_and_librewolf_policy(self) -> None:
         src = (ROOT / "modules/home/shell.nix").read_text("utf-8")
-        for token in ("zsh", "tmux", "foot", "yazi", "neovim", "librewolf", "khPalette"):
+        for token in (
+            "zsh",
+            "tmux",
+            "foot",
+            "yazi",
+            "neovim",
+            "librewolf",
+            "SearchEngines",
+            "DuckDuckGo",
+            "khPalette",
+        ):
             self.assertIn(token, src)
+        self.assertNotIn("browser.search.defaultenginename", src)
 
 
 if __name__ == "__main__":

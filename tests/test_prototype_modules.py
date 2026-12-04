@@ -100,14 +100,16 @@ class PrototypeModulesTests(unittest.TestCase):
 
         vpn_src = (ROOT / "modules/system/vpn.nix").read_text("utf-8")
         for token in (
+            "networking.vpnAlternatives",
             "wireguard",
             "tailscale",
             "openvpn",
             "autostart = false",
             "update-systemd-resolved",
-            "kh-vpn",
+            "vpn-switch",
         ):
             self.assertIn(token, vpn_src)
+        self.assertNotIn("kh-vpn", vpn_src)
         self.assertNotIn("BEGIN PRIVATE KEY", vpn_src)
 
 

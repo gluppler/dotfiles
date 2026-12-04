@@ -18,6 +18,7 @@
 
   services.seatd.enable = true;
   security.polkit.enable = true;
+  hardware.graphics.enable = lib.mkDefault true;
 
   xdg.portal = {
     enable = true;

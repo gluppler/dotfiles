@@ -18,7 +18,7 @@
     options = [ "compress=zstd" "noatime" ];
   };
 
-  networking.hostName = "kh-vm";
+  networking.hostName = lib.mkDefault "nixos";
 
   users.users.gluppler = {
     isNormalUser = true;

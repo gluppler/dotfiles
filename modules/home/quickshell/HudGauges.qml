@@ -5,11 +5,10 @@ Rectangle {
     id: root
     required property var palette
     required property var adapter
-    property real cpuLoad: 0.25
-    property real memLoad: 0.35
+    property real driveLoad: adapter ? adapter.driveGauge : 0.0
 
     width: 280
-    height: 84
+    height: 96
     color: palette.surface0
     border.color: palette.border
     border.width: palette.borderWidth
@@ -38,17 +37,13 @@ Rectangle {
             }
         }
 
-        Rectangle {
+        Text {
             Layout.fillWidth: true
-            Layout.preferredHeight: 10
-            radius: 2
-            color: root.palette.surface2
-            Rectangle {
-                width: Math.max(4, parent.width * Math.min(1, root.cpuLoad))
-                height: parent.height
-                radius: 2
-                color: root.palette.accentInfo
-            }
+            elide: Text.ElideRight
+            text: adapter && adapter.focusedWindowTitle ? adapter.focusedWindowTitle : "Desktop"
+            color: root.palette.textPrimary
+            font.family: root.palette.fontUi
+            font.pixelSize: 11
         }
 
         Rectangle {
@@ -57,10 +52,10 @@ Rectangle {
             radius: 2
             color: root.palette.surface2
             Rectangle {
-                width: Math.max(4, parent.width * Math.min(1, root.memLoad))
+                width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.driveLoad)))
                 height: parent.height
                 radius: 2
-                color: root.palette.accentMutedGold
+                color: root.palette.accentInfo
             }
         }
     }

@@ -111,11 +111,11 @@ The owner approved the Milestone 0 / Phase 5 evaluation architecture:
 - **D2 & D4:** Evaluate Limine + LUKS2 + Btrfs first, retaining GRUB + ext4 as the documented fallback if hardware or VM boot constraints require it.
 - **D15 & D16:** Select LibreWolf with local privacy/keyboard overrides and DuckDuckGo / Startpage as the default browser and search baseline.
 
-## 0014 — Multi-VPN client alternatives (accepted by owner, 2026-12-04)
+## 0014 — Multi-VPN client alternatives and default hostname (accepted by owner, 2026-12-04)
 
-The owner approved supporting three mutually-exclusive on-demand VPN client alternatives in `modules/system/vpn.nix`:
+Supersedes Entry 0005 on VPN client selection. The owner approved supporting three mutually-exclusive on-demand VPN client alternatives in `modules/system/vpn.nix` (`networking.vpnAlternatives`) and retaining the default `nixos` hostname in `hosts/vm/default.nix`:
 
 - **Primary (WireGuard):** Default tunnel for laptop, server, and NAS connectivity (`wg-quick`, `autostart = false`).
 - **Secondary fallback (Tailscale):** Activated on demand when WireGuard is blocked or inconvenient (`tailscaled.wantedBy` forced empty when `autostart = false` to preserve the 1.5 GiB idle memory target and avoid route/DNS conflicts).
-- **Tertiary fallback (OpenVPN):** Kept available via `openvpn` + `update-systemd-resolved` (`autoStart = false`) as a last-resort fallback.
-- **Switching & secrets:** `kh-vpn` stops competing VPN units before starting the requested client; private keys and `.ovpn`/`.conf` files stay out of Git.
+- **Tertiary fallback (OpenVPN):** Kept available via `openvpn` + `update-systemd-resolved` (`autoStart = false`, `script-security 2`) as a last-resort fallback.
+- **Switching & secrets:** `vpn-switch` stops all active competing VPN units before starting the requested client (escalating via `sudo` when invoked unprivileged); private keys and `.ovpn`/`.conf` files stay out of Git.

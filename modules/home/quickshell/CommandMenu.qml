@@ -7,12 +7,13 @@ Rectangle {
     required property var adapter
     property int selectedIndex: 0
     readonly property var slots: [
-        { label: "Attack", command: "foot" },
-        { label: "Magic", command: "yazi" },
-        { label: "Items", command: "librewolf" },
-        { label: "Drive", command: "tmux" }
+        { label: "Attack", command: ["foot"] },
+        { label: "Magic", command: ["foot", "-e", "yazi"] },
+        { label: "Items", command: ["librewolf"] },
+        { label: "Drive", command: ["foot", "-e", "tmux"] }
     ]
 
+    focus: true
     visible: adapter ? adapter.commandMenuOpen : false
     width: 240
     height: slots.length * 40 + 24
@@ -20,6 +21,18 @@ Rectangle {
     border.color: palette.border
     border.width: palette.borderWidth
     radius: palette.radius
+
+    onVisibleChanged: {
+        if (visible) {
+            forceActiveFocus()
+        }
+    }
+
+    Component.onCompleted: {
+        if (visible) {
+            forceActiveFocus()
+        }
+    }
 
     Keys.onUpPressed: selectedIndex = (selectedIndex - 1 + slots.length) % slots.length
     Keys.onDownPressed: selectedIndex = (selectedIndex + 1) % slots.length

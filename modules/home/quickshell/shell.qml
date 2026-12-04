@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 
 ShellRoot {
@@ -36,6 +37,29 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "lockOn"
+        function cycle(): void {
+            compositorAdapter.cycleTarget(1)
+        }
+    }
+
+    Component {
+        id: hudComp
+        HudGauges {
+            palette: root.palette
+            adapter: compositorAdapter
+        }
+    }
+
+    Component {
+        id: cmdMenuComp
+        CommandMenu {
+            palette: root.palette
+            adapter: compositorAdapter
+        }
+    }
+
     PanelWindow {
         anchors {
             top: true
@@ -47,16 +71,13 @@ ShellRoot {
         }
         visible: root.paletteReady
         implicitWidth: 280
-        implicitHeight: 84
+        implicitHeight: 96
         color: "transparent"
 
         Loader {
             active: root.paletteReady
             anchors.fill: parent
-            sourceComponent: HudGauges {
-                palette: root.palette
-                adapter: compositorAdapter
-            }
+            sourceComponent: hudComp
         }
     }
 
@@ -70,6 +91,7 @@ ShellRoot {
             left: 16
         }
         visible: root.paletteReady && compositorAdapter.commandMenuOpen
+        WlrLayershell.keyboardFocus: compositorAdapter.commandMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         implicitWidth: 240
         implicitHeight: 184
         color: "transparent"
@@ -77,10 +99,7 @@ ShellRoot {
         Loader {
             active: root.paletteReady
             anchors.fill: parent
-            sourceComponent: CommandMenu {
-                palette: root.palette
-                adapter: compositorAdapter
-            }
+            sourceComponent: cmdMenuComp
         }
     }
 }
