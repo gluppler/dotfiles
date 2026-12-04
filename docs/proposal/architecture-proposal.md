@@ -263,11 +263,7 @@ Each level proves only what it says:
 | 4 | Manual QEMU session with the asset pack | Visual acceptance of the theme | Mac |
 | 5 | Physical acceptance per machine: GPU acceleration, Wi-Fi, suspend and resume, battery, fingerprint, external displays and desktop resource budgets | Real hardware | Each machine, with authorization |
 
-The Mac has QEMU but not Nix. Native flake evaluation and builds need Nix (D5). Project-local size checks and mocked quota tests can run independently. See [engineering acceptance](../engineering/acceptance.md). An
-aarch64-linux VM runs at native speed on the M2 and covers most session tests;
-the shipping machines are x86_64, which on the Mac only runs under slow
-emulation. Real x86_64 builds need an x86_64 Linux builder (a NixOS live
-session on the T14, another x86_64 machine, or emulation as a last resort).
+The Mac has QEMU (`/opt/homebrew/bin/qemu-system-aarch64` with `-accel hvf`, `/opt/homebrew/bin/qemu-system-x86_64`, `/opt/homebrew/bin/qemu-img`, and EDK2 firmware `/opt/homebrew/share/qemu/edk2-aarch64-code.fd`, `edk2-x86_64-code.fd`) but no host Nix install. Running NixOS inside a local QEMU VM evaluates and tests Nix flakes without installing Nix on macOS (D5). Project-local size checks and mocked quota tests also run independently on macOS; see [engineering acceptance](../engineering/acceptance.md). An aarch64-linux NixOS VM runs at native speed under HVF on the M2 and covers flake evaluation and session tests; x86_64 builds run under TCG emulation on the Mac or on an x86_64 Linux builder (a NixOS live session on the T14).
 
 ## 12. Maintenance
 
@@ -283,7 +279,7 @@ session on the T14, another x86_64 machine, or emulation as a last resort).
 | Milestone | Acceptance | Needs |
 | --- | --- | --- |
 | M0 | This design approved after fresh EGM review and independent engineering review | Owner |
-| M1 | Nix on the Mac; a Linux builder works | D5 authorization |
+| M1 | NixOS QEMU evaluation VM on the M2 Mac (or host Nix if authorized) | D5 / M0 authorization |
 | M2 | Flake with the `vm` host evaluates, builds and boots to a console in a VM test | |
 | M3 | Complete equivalent MangoWM and Niri interaction prototypes in the VM | |
 | M4 | Asset pack derivation; bootloader (Limine/GRUB), Plymouth, SDDM, cursor, icons, sounds themed; visual check in QEMU | Owner's ZIP and artwork |
@@ -309,7 +305,7 @@ quota gating and temporary integration ownership.
 | D2 | Boot: Limine (under evaluation) or GRUB with KH theme, or systemd-boot with Secure Boot (lanzaboote) | Evaluate Limine compatibility vs GRUB KH theme | Constitution Section 2 requires evaluating Limine; systemd-boot cannot be themed |
 | D3 | Release | Evaluate on 26.05, move to 26.11 before any install | 26.05 support ends 2026-12-31 |
 | D4 | Storage: LUKS2 + Btrfs (under evaluation) or LUKS2 + ext4; disko or manual partitioning; hibernation | Evaluate Btrfs vs ext4 and LUKS2/hibernation requirements | Constitution Section 2 requires evaluating Btrfs and swap/hibernation |
-| D5 | Install Nix on this Mac and choose an x86_64 build route | Install Nix; aarch64 VM tests on the Mac; x86_64 builds on the T14 from a live USB | Nothing can be evaluated without Nix; the install changes the Mac (a `/nix` volume and build users) |
+| D5 | Nix evaluation & build route on the M2 Mac | Run NixOS inside local QEMU (`qemu-system-aarch64 -accel hvf` + `edk2-aarch64-code.fd`) without installing Nix on macOS; x86_64 builds via QEMU TCG or T14 live USB | Evaluates and tests NixOS flakes cleanly without modifying macOS (`/nix` volume) |
 | D6 | Terminal: foot only, or also Alacritty | foot only | A1 uses foot; no Alacritty config exists to keep |
 | D7 | Neovim: LazyVim with a lock file, or Nix-managed plugins | LazyVim with `lazy-lock.json` | Keeps the familiar setup; adds no input |
 | D8 | Password manager and secret storage | KeePassXC (offline file, Secret Service) | Works offline; replaces tpass |

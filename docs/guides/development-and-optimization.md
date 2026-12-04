@@ -7,7 +7,7 @@
 
 ## 1. Reproducible Nix Development Shells (`devshells/`)
 
-Language toolchains, compilers, and research tools live in per-project `devShells` and opt-in `profiles/` rather than the global base system:
+Language toolchains, compilers, and research tools will live in per-project `devShells` and opt-in `profiles/` rather than the global base system:
 
 | Domain (§37) | Scope / Toolchain | Isolation & Notes |
 | --- | --- | --- |

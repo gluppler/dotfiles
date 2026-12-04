@@ -40,7 +40,16 @@ Record exact findings for:
 
 ---
 
-## 3. Declarative Installation & Activation Workflow
+## 3. Local macOS QEMU NixOS Evaluation Route (No Host Nix Install)
+
+On the MacBook M2 development host, Nix does not need to be installed on macOS to evaluate or test NixOS configurations. Verified local QEMU tooling:
+- `qemu-system-aarch64` (`-accel hvf`) with `/opt/homebrew/share/qemu/edk2-aarch64-code.fd` for native-speed AArch64 NixOS evaluation/session VMs.
+- `qemu-system-x86_64` with `/opt/homebrew/share/qemu/edk2-x86_64-code.fd` for x86_64 emulation when needed.
+- `qemu-img` for disposable qcow2 VM disks.
+
+---
+
+## 4. Declarative Installation & Activation Workflow
 
 1. **VM validation first:** Evaluate and boot the `vm` host in QEMU before touching any physical disk.
 2. **Fresh installation (after explicit owner authorization):**

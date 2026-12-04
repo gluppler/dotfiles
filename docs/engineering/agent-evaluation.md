@@ -1,6 +1,6 @@
 # Comparative Agent Evaluation Ledger (Constitution §40)
 
-This ledger records verifiable, comparable execution metrics for **Claude Code**, **OpenAI Codex**, and **Google Antigravity (Gemini)**. Per §40, no permanent provider rankings are established from incomparable tasks; Claude Code and Codex CLI rows await reactivation.
+This ledger records verifiable, comparable execution metrics for **Claude Code**, **OpenAI Codex**, and **Google Antigravity (Gemini)**. Per §40, no permanent provider rankings are established from incomparable tasks; Claude Code and Codex CLI columns await reactivation.
 
 ## Observed Task Evaluations
 
@@ -8,6 +8,8 @@ This ledger records verifiable, comparable execution metrics for **Claude Code**
 | --- | --- | --- | --- | --- |
 | **Harness & Model** | Antigravity CLI 1.5.23, Gemini 4 Neon (High) | Antigravity CLI 1.5.23, Gemini 4 Neon (High) | Claude Code 2.1.331 *(latched blocked)* | Codex CLI 0.173.0 *(latched blocked)* |
 | **Task** | `phase-1-constitution-and-enforcement` | `phase-2-specs-and-library` | Pending reactivation | Pending reactivation |
+| **Evaluated Roles** | Orchestration, Planning, Implementation, Review, Testing, Integration, Documentation | Orchestration, Planning, Research, Architecture, Review, Integration, Documentation | — | — |
+| **Execution Time** | Not measured | Not measured | — | — |
 | **Complexity** | High (constitution, 3 enforcement modules, 18 tests) | Medium-High (KH 12-mechanic spec, MangoWM/Niri spec, library notes) | — | — |
 | **Baseline SHA** | `4a89b47ecc179eac98aeb667b27dd333895e524a` | `e84ac8fc5192b0200b49f504e97b7c21ffc1c3d8` | — | — |
 | **Candidate -> Integrated SHA** | `e84ac8fc5192b0200b49f504e97b7c21ffc1c3d8` (integrated) | `851e0233433fe8f46e48e87686e9a305d520e523` (integrated) | — | — |

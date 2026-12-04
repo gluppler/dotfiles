@@ -44,7 +44,7 @@ Perform updates on an isolated branch, never directly on `main` without validati
   ```sh
   sudo nixos-rebuild switch --rollback
   ```
-- **Boot-menu rollback:** Select a previous known-good NixOS generation in the bootloader (Limine or GRUB).
+- **Boot-menu rollback:** Select a previous known-good NixOS generation in the bootloader (Limine, GRUB, or systemd-boot + lanzaboote per D2).
 - **Generation retention:** Keep at least `10` bootable generations. Do not enable unattended automatic upgrades or aggressive garbage collection (`--delete-older-than`) without explicit approval.
 - **Manual store optimization & GC (when authorized):**
   ```sh
