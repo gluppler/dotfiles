@@ -58,7 +58,7 @@
     {
       "id": "flake-entrypoint",
       "responsibility": "Top-level Nix flake wiring nixpkgs, home-manager, quickshell, niri, mangowm, and host/compositor configurations (vm-niri, vm-mangowm, vm-niri-x86_64, vm-mangowm-x86_64, t14-niri, t14-mangowm).",
-      "interface": "Flake outputs nixosConfigurations.{vm-niri,vm-mangowm,vm-niri-x86_64,vm-mangowm-x86_64,t14-niri,t14-mangowm}.",
+      "interface": "Flake outputs nixosConfigurations.{vm-niri,vm-mangowm,vm-niri-x86_64,vm-mangowm-x86_64,t14-niri,t14-mangowm} and forces system derivations in checks.aarch64-linux and checks.x86_64-linux.",
       "tests": [
         "tests/test_prototype_modules.py"
       ],
@@ -79,7 +79,6 @@
           "nixpkgs",
           "home-manager",
           "quickshell",
-          "niri",
           "mangowm"
         ]
       },
@@ -227,7 +226,7 @@
         ],
         "upstream": [
           "home-manager",
-          "niri"
+          "nixpkgs"
         ]
       },
       "outputs": []
@@ -332,6 +331,11 @@
     }
   ],
   "exemptions": [
+    {
+      "path": "flake.lock",
+      "category": "lockfile",
+      "reason": "Generated native Nix flake input lock shared by all evaluation profiles"
+    },
     {
       "path": ".gitignore",
       "category": "repository_metadata",

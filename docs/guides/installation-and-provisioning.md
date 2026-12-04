@@ -47,6 +47,13 @@ On the MacBook M2 development host, Nix does not need to be installed on macOS t
 - `qemu-system-x86_64` with `/opt/homebrew/share/qemu/edk2-x86_64-code.fd` for x86_64 emulation when needed.
 - `qemu-img` for disposable qcow2 VM disks.
 
+Inside the AArch64 Linux evaluation guest, run
+`nix flake check --no-build --no-write-lock-file` from the project
+checkout. The flake checks force evaluation of both system derivations
+using the same lockfile. Use `nix flake check --no-write-lock-file`
+when the guest has a store with space to build both outputs. A successful
+evaluation alone does not verify the compositor session or its resource use.
+
 ---
 
 ## 4. Declarative Installation & Activation Workflow

@@ -94,6 +94,14 @@ class PrototypeModulesTests(unittest.TestCase):
         self.assertIn("vm-mangowm", flake_src)
         self.assertNotIn("hypr", flake_src.lower())
 
+    def test_prototype_inputs_follow_the_same_locked_nixpkgs(self) -> None:
+        lock = json.loads((ROOT / "flake.lock").read_text("utf-8"))
+        root_inputs = lock["nodes"][lock["root"]]["inputs"]
+        self.assertIn("rev", lock["nodes"][root_inputs["nixpkgs"]]["locked"])
+        for name in ("home-manager", "mangowm", "quickshell"):
+            node = lock["nodes"][root_inputs[name]]
+            self.assertEqual(node["inputs"]["nixpkgs"], ["nixpkgs"])
+
     def test_vpn_module_alternatives_and_base_import(self) -> None:
         base_src = (ROOT / "modules/system/base.nix").read_text("utf-8")
         self.assertIn("./vpn.nix", base_src)

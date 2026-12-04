@@ -1,10 +1,7 @@
-{ config, lib, pkgs, inputs, khPalette, ... }:
+{ pkgs, khPalette, ... }:
 
-let
-  niriPkg = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-stable or pkgs.niri;
-in
 {
-  home.packages = [ niriPkg ];
+  home.packages = [ pkgs.niri ];
 
   xdg.configFile."quickshell/Adapter.qml".source = ./Adapter.qml;
 
