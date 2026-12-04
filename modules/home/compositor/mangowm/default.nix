@@ -9,15 +9,15 @@ in
   xdg.configFile."quickshell/Adapter.qml".source = ./Adapter.qml;
 
   xdg.configFile."mango/config.conf".text = ''
-    gappih=${toString khPalette.spacing}
-    gappiv=${toString khPalette.spacing}
-    gappoh=${toString khPalette.spacing}
-    gappov=${toString khPalette.spacing}
-    borderpx=${toString khPalette.borderWidth}
-    focuscolor=0x${lib.removePrefix "#" khPalette.accentGold}ff
-    bordercolor=0x${lib.removePrefix "#" khPalette.border}ff
+    gap_inner_horizontal=${toString khPalette.spacing}
+    gap_inner_vertical=${toString khPalette.spacing}
+    gap_outer_horizontal=${toString khPalette.spacing}
+    gap_outer_vertical=${toString khPalette.spacing}
+    border_px=${toString khPalette.borderWidth}
+    focus_color=0x${lib.removePrefix "#" khPalette.accentGold}ff
+    border_color=0x${lib.removePrefix "#" khPalette.border}ff
     xkb_rules_layout=us
-    exec-once=quickshell
+    exec_once=quickshell
     bind=SUPER,Return,spawn,foot
     bind=SUPER,d,spawn,quickshell ipc call commandMenu toggle
     bind=SUPER,Left,focusdir,left

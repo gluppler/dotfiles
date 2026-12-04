@@ -26,6 +26,16 @@ ADAPTER_METHODS = (
 
 
 class CompositorMangowmTests(unittest.TestCase):
+    def test_configuration_uses_the_locked_mangowm_option_names(self) -> None:
+        config = (ROOT / "modules/home/compositor/mangowm/default.nix").read_text("utf-8")
+        for key in (
+            "gap_inner_horizontal", "gap_inner_vertical", "gap_outer_horizontal",
+            "gap_outer_vertical", "border_px", "focus_color", "border_color",
+        ):
+            self.assertIn(f"    {key}=", config)
+        self.assertIn("    exec_once=quickshell", config)
+        self.assertNotRegex(config, r"(?m)^\s*(gappih|gappiv|gappoh|gappov|borderpx|focuscolor|bordercolor|exec-once)=")
+
     def test_monitor_selection_and_queued_actions_follow_live_snapshots(self) -> None:
         source = ROOT / "modules/home/compositor/mangowm/Adapter.qml"
         result = subprocess.run(

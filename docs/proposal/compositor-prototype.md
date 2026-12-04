@@ -107,6 +107,11 @@ The adapter fixtures run the QML JavaScript handlers with Node.js on the
 engineering host. Live Quickshell and compositor trials validate the
 process and display behavior separately.
 
+Validate the generated configuration files with the locked compositor
+binaries before starting a session. Use `niri validate -c <config.kdl>`
+and `mango -p -c <config.conf>`. MangoWM's option names for
+gaps, borders and session startup are specific to its locked version.
+
 ## Equivalent trial
 
 1. Use the same Quickshell revision, asset pack, visual profile and keyboard
