@@ -1,6 +1,6 @@
 # Installation, Provisioning and Hardware Onboarding Guide
 
-- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; NixOS minimal is already installed on the ThinkPad T14 Gen 2. Physical T14 read-only inspection and `hosts/t14/default.nix` alignment remain pending owner input.
+- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; NixOS minimal is already installed on the ThinkPad T14 Gen 2, and initial 2026-12-05 discovery is recorded in [t14-hardware-discovery.md](../engineering/t14-hardware-discovery.md) (`16 GB` RAM, unencrypted `1.8T` Btrfs `root`, `16.9G` `swap`, `1G` FAT32 `/boot` with FreeBSD still present). Remaining TTY details and `hosts/t14/default.nix` alignment remain pending owner input.
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 35, 36.
 
 > [!CAUTION]
@@ -28,6 +28,8 @@ sudo bootctl --no-pager status 2>/dev/null || ls -la /boot
 cat /etc/nixos/hardware-configuration.nix
 grep -E 'stateVersion|boot\.loader|luks' /etc/nixos/configuration.nix 2>/dev/null
 ```
+
+Note: `lspci` and `lsusb` are not installed by default on minimal NixOS (use `nix-shell -p pciutils usbutils --run "..."` or `grep -H . /sys/bus/pci/devices/*/uevent`), and on a TTY pipe long output such as `bootctl status` to `less` or a file. See [t14-hardware-discovery.md](../engineering/t14-hardware-discovery.md) for the 2026-12-05 recorded T14 baseline and remaining checks.
 
 For an unprovisioned machine (or if booting an x86_64 NixOS live USB via the
 firmware's temporary boot menu), keep internal disks unmounted, leave encrypted
@@ -85,7 +87,7 @@ PCI IDs and both drivers for the PRIME offload evaluation.
 | **Filesystem (D4)** | **Btrfs** (subvolumes, compression, `btrfs scrub`) vs **ext4** | Constitution §2 requires evaluating Btrfs; keep layout simple without unnecessary impermanence complexity. |
 | **Encryption (D4)** | **LUKS2** full-disk encryption | Verify existing disk encryption state before provisioning; never store passphrases or keys in Git or `/nix/store`. |
 | **Bootloader (D2)** | **Limine** vs **GRUB** (KH theme) vs **systemd-boot + lanzaboote** | Constitution §2 requires evaluating Limine compatibility with NixOS generations and theme assets. |
-| **Swap & Hibernation (D4)** | `zramSwap` + optional swap file/partition | Measure T14 24 GB RAM workload and hibernation resume reliability on LUKS2 before deciding. |
+| **Swap & Hibernation (D4)** | `zramSwap` + optional swap file/partition | `16 GB` RAM (`MemTotal 16,092,328 kB` observed 2026-12-05) with `16.9G` persistent swap partition (`nvme0n1p3`, `LABEL=swap`) already present. |
 
 ---
 

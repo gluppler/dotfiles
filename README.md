@@ -15,7 +15,7 @@ A reproducible NixOS daily driver designed around Kingdom Hearts interaction mec
 
 - **Flake evaluation ([qemu-eval-report.md](docs/engineering/qemu-eval-report.md)):** `nix flake check --no-build` and all 6 NixOS system derivations evaluated cleanly (`RC=0`) in live HVF QEMU NixOS.
 - **Live UEFI/Limine benchmark ([qemu-benchmark-report.md](docs/engineering/qemu-benchmark-report.md)):** `Linux 6.18.66` (`aarch64`), `niri validate` (`RC=0`), `0` failed systemd units, `4.4 GiB` closure, settled idle `360.75 MiB` (`<= 384 MiB`), core-active `375.01 MiB` (`<= 640 MiB`), `compositor` PSS `67.90 MiB`, `quickshell` PSS `76.03 MiB`, and `0.12%` idle CPU across 4 vCPUs.
-- **Next milestone (ThinkPad T14 Gen 2):** NixOS minimal is already installed on the T14; run the authorized read-only inspection in [installation & provisioning](docs/guides/installation-and-provisioning.md#1-inspect-the-t14-installed-nixos-minimal-or-live-usb) to tailor [hosts/t14/default.nix](hosts/t14/default.nix) and verify bare-metal atomic DRM/KMS scanout.
+- **Next milestone (ThinkPad T14 Gen 2):** NixOS minimal (`Linux 7.3.6`) is already installed (`16 GB` RAM, unencrypted `1.8T` Btrfs `root` with LUKS not activated, `16.9G` `swap`, `1G` FAT32 `/boot` with FreeBSD still present); see [t14-hardware-discovery.md](docs/engineering/t14-hardware-discovery.md) and [installation & provisioning](docs/guides/installation-and-provisioning.md#1-inspect-the-t14-installed-nixos-minimal-or-live-usb) for remaining non-LUKS inspection before reconciling [hosts/t14/default.nix](hosts/t14/default.nix).
 
 ## Local Verification
 
