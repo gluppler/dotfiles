@@ -14,7 +14,6 @@ REQUIRED_MODULES = {
     "home-shell",
     "home-quickshell",
     "compositor-niri",
-    "compositor-mangowm",
 }
 
 CANONICAL_HEX = (
@@ -75,7 +74,7 @@ class PrototypeModulesTests(unittest.TestCase):
             self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
 
     def test_compositor_adapters_match_contract(self) -> None:
-        for comp in ("niri", "mangowm"):
+        for comp in ("niri",):
             src = (ROOT / f"modules/home/compositor/{comp}/Adapter.qml").read_text("utf-8")
             self.assertIn(f'compositorName: "{comp}"', src)
             for prop in ADAPTER_PROPERTIES:
@@ -91,14 +90,16 @@ class PrototypeModulesTests(unittest.TestCase):
 
         flake_src = (ROOT / "flake.nix").read_text("utf-8")
         self.assertIn("vm-niri", flake_src)
-        self.assertIn("vm-mangowm", flake_src)
+        self.assertIn("niri", flake_src)
+        self.assertIn("nixos", flake_src)
+        self.assertNotIn("mangowm", flake_src.lower())
         self.assertNotIn("hypr", flake_src.lower())
 
     def test_prototype_inputs_follow_the_same_locked_nixpkgs(self) -> None:
         lock = json.loads((ROOT / "flake.lock").read_text("utf-8"))
         root_inputs = lock["nodes"][lock["root"]]["inputs"]
         self.assertIn("rev", lock["nodes"][root_inputs["nixpkgs"]]["locked"])
-        for name in ("home-manager", "mangowm", "quickshell"):
+        for name in ("home-manager", "quickshell"):
             node = lock["nodes"][root_inputs[name]]
             self.assertEqual(node["inputs"]["nixpkgs"], ["nixpkgs"])
 

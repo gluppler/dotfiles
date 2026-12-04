@@ -57,8 +57,8 @@
     },
     {
       "id": "flake-entrypoint",
-      "responsibility": "Top-level Nix flake wiring nixpkgs, home-manager, quickshell, mangowm, and host/compositor configurations (vm-niri, vm-mangowm, vm-niri-x86_64, vm-mangowm-x86_64, t14-niri, t14-mangowm).",
-      "interface": "Flake outputs nixosConfigurations.{vm-niri,vm-mangowm,vm-niri-x86_64,vm-mangowm-x86_64,t14-niri,t14-mangowm} and forces system derivations in checks.aarch64-linux and checks.x86_64-linux.",
+      "responsibility": "Top-level Nix flake wiring nixpkgs, home-manager, quickshell, and host/compositor configurations (niri, nixos, vm-niri, vm-niri-x86_64).",
+      "interface": "Flake outputs nixosConfigurations.{niri,nixos,vm-niri,vm-niri-x86_64} and forces system derivations in checks.aarch64-linux and checks.x86_64-linux.",
       "tests": [
         "tests/test_prototype_modules.py"
       ],
@@ -69,17 +69,15 @@
         "first_party": [
           "theme-kingdom-hearts",
           "host-vm",
-          "host-t14",
+          "host-nixos",
           "home-shell",
           "home-quickshell",
-          "compositor-niri",
-          "compositor-mangowm"
+          "compositor-niri"
         ],
         "upstream": [
           "nixpkgs",
           "home-manager",
-          "quickshell",
-          "mangowm"
+          "quickshell"
         ]
       },
       "outputs": []
@@ -233,29 +231,6 @@
       "outputs": []
     },
     {
-      "id": "compositor-mangowm",
-      "responsibility": "MangoWM compositor configuration and Quickshell CompositorAdapter IPC implementation.",
-      "interface": "Home Manager module and quickshell/Adapter.qml implementing CompositorAdapter.",
-      "tests": [
-        "tests/test_compositor_mangowm.py"
-      ],
-      "source": [
-        "modules/home/compositor/mangowm/default.nix",
-        "modules/home/compositor/mangowm/Adapter.qml"
-      ],
-      "dependencies": {
-        "first_party": [
-          "theme-kingdom-hearts",
-          "home-quickshell"
-        ],
-        "upstream": [
-          "home-manager",
-          "mangowm"
-        ]
-      },
-      "outputs": []
-    },
-    {
       "id": "library-notes-builder",
       "responsibility": "Builds all 12 top-level library/<topic>-reference/ directories, secret-knowledge/, and library/index.html in Jon's Arm Reference layout and verifies library/reference/ is removed.",
       "interface": "CLI library/notes-src/build.py (--check).",
@@ -292,14 +267,14 @@
       "outputs": []
     },
     {
-      "id": "host-t14",
-      "responsibility": "ThinkPad T14 Gen 2 Intel host profile (24 GB RAM, Intel microcode/graphics, TLP, thermald, Limine + LUKS2 + Btrfs).",
-      "interface": "NixOS host module hosts/t14/default.nix.",
+      "id": "host-nixos",
+      "responsibility": "Default NixOS hardware host profile (16 GB RAM, Intel microcode/graphics, TLP, thermald, Limine, Btrfs root/home/nix, swap, linuxPackages_latest, recovery specialisation).",
+      "interface": "NixOS host module hosts/nixos/default.nix.",
       "tests": [
-        "tests/test_host_t14.py"
+        "tests/test_host_nixos.py"
       ],
       "source": [
-        "hosts/t14/default.nix"
+        "hosts/nixos/default.nix"
       ],
       "dependencies": {
         "first_party": [

@@ -31,32 +31,56 @@
     };
   };
 
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+
   boot.initrd.availableKernelModules = [
     "xhci_pci"
     "thunderbolt"
     "nvme"
     "usb_storage"
     "sd_mod"
+    "sdhci_pci"
   ];
 
+  boot.loader.systemd-boot.enable = lib.mkDefault false;
   boot.loader.limine = {
     enable = lib.mkDefault true;
     efiSupport = lib.mkDefault true;
+    maxGenerations = lib.mkDefault 10;
   };
   boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
 
-  boot.initrd.luks.devices.cryptroot.device = lib.mkDefault "/dev/disk/by-label/cryptroot";
-
   fileSystems."/" = {
-    device = lib.mkDefault "/dev/mapper/cryptroot";
+    device = lib.mkDefault "/dev/disk/by-label/root";
     fsType = "btrfs";
-    options = [ "subvol=@" "compress=zstd" "noatime" ];
+    options = [ "compress=zstd" "noatime" ];
+  };
+
+  fileSystems."/home" = {
+    device = lib.mkDefault "/dev/disk/by-label/root";
+    fsType = "btrfs";
+    options = [ "subvol=home" "compress=zstd" "noatime" ];
+  };
+
+  fileSystems."/nix" = {
+    device = lib.mkDefault "/dev/disk/by-label/root";
+    fsType = "btrfs";
+    options = [ "subvol=nix" "compress=zstd" "noatime" ];
   };
 
   fileSystems."/boot" = {
-    device = lib.mkDefault "/dev/disk/by-label/ESP";
+    device = lib.mkDefault "/dev/nvme0n1p1";
     fsType = "vfat";
-    options = [ "umask=0077" ];
+    options = [ "fmask=0077" "dmask=0077" ];
+  };
+
+  swapDevices = lib.mkDefault [
+    { device = "/dev/disk/by-label/swap"; }
+  ];
+
+  specialisation.recovery.configuration = {
+    system.nixos.tags = [ "recovery" ];
+    boot.kernelParams = [ "systemd.unit=multi-user.target" ];
   };
 
   users.users.gluppler = {
@@ -64,5 +88,5 @@
     extraGroups = [ "wheel" "video" "input" "seat" ];
   };
 
-  system.stateVersion = "24.11";
+  system.stateVersion = "26.05";
 }

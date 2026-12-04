@@ -2,11 +2,11 @@
 
 A reproducible NixOS daily driver designed around Kingdom Hearts interaction mechanics, with an offline engineering and hardware-hacking library.
 
-**Current status:** Design-Before-Build Gate approved ([Decision 0018](docs/decisions.md#0018--compositor-selection-d18--niri-non-negotiable-4-pillar-acceptance-gate-and-design-before-build-gate-approval-accepted-by-owner-2026-12-04)). **Niri** is the approved primary compositor (MangoWM emergency fallback only; Hyprland permanently excluded). Phase 10b single-VM HVF QEMU acceptance for `vm-niri` passed and is integrated into `main`; ThinkPad T14 Gen 2 hardware discovery is recorded and owner alignment on `hosts/t14/default.nix` is next.
+**Current status:** Design-Before-Build Gate approved ([Decision 0018](docs/decisions.md#0018--compositor-selection-d18--niri-non-negotiable-4-pillar-acceptance-gate-and-design-before-build-gate-approval-accepted-by-owner-2026-12-04)). **Niri** is the sole active compositor (MangoWM retired per owner 2026-12-05; Hyprland permanently excluded). Phase 10b single-VM HVF QEMU acceptance for `vm-niri` passed and is integrated into `main`; [hosts/nixos/default.nix](hosts/nixos/default.nix) (`niri` / `nixos` targets, Limine, LUKS2 deferred) is reconciled with the ThinkPad T14 Gen 2 hardware.
 
 ## Implemented Flake & Desktop Stack
 
-- **Flake outputs (`flake.nix`):** `vm-niri`, `vm-mangowm`, `vm-niri-x86_64`, `vm-mangowm-x86_64`, `t14-niri`, and `t14-mangowm`.
+- **Flake outputs (`flake.nix`):** `niri` (default `nixos`), `vm-niri`, and `vm-niri-x86_64`.
 - **Visuals & HUD (`theme/kingdom-hearts/palette.nix`, `modules/home/quickshell/`):** Dual Light/Dark Kingdom Hearts palette, `CommandMenu`, `HudGauges`, `PauseMenu`, and `$NIRI_SOCKET` compositor adapter.
 - **Terminal & Shell (`modules/home/shell.nix`):** `foot` with `OpenMono Nerd Font` and `Symbols Nerd Font Mono`, `tmux` KH status bar, `nvim`, `yazi`, and LibreWolf privacy configuration.
 - **System & Resource Efficiency (`modules/system/`):** MiB-scale RAM tuning (`zramSwap`, `vm.swappiness=10`, `kernel.nmi_watchdog=0`, `kernel.sysrq=176`) and multi-VPN switching (`modules/system/vpn.nix` / `vpn-switch`).
@@ -15,7 +15,7 @@ A reproducible NixOS daily driver designed around Kingdom Hearts interaction mec
 
 - **Flake evaluation ([qemu-eval-report.md](docs/engineering/qemu-eval-report.md)):** `nix flake check --no-build` and all 6 NixOS system derivations evaluated cleanly (`RC=0`) in live HVF QEMU NixOS.
 - **Live UEFI/Limine benchmark ([qemu-benchmark-report.md](docs/engineering/qemu-benchmark-report.md)):** `Linux 6.18.66` (`aarch64`), `niri validate` (`RC=0`), `0` failed systemd units, `4.4 GiB` closure, settled idle `360.75 MiB` (`<= 384 MiB`), core-active `375.01 MiB` (`<= 640 MiB`), `compositor` PSS `67.90 MiB`, `quickshell` PSS `76.03 MiB`, and `0.12%` idle CPU across 4 vCPUs.
-- **Next milestone (ThinkPad T14 Gen 2):** NixOS minimal (`26.05`, `linuxPackages_latest` / `Linux 7.3.6`, `systemd-boot 260.5`) is already installed (`16 GB` RAM, unencrypted `1.8T` Btrfs `/` + `subvol=home` + `subvol=nix` with LUKS not activated, `16.9G` `swap`, `/boot/EFI` clean with only a stale FreeBSD NVRAM entry, Tiger Lake `i915`/`iwlwifi`/`e1000e`/`sof-audio-pci-intel-tgl`); see [t14-hardware-discovery.md](docs/engineering/t14-hardware-discovery.md) for owner alignment decisions before reconciling [hosts/t14/default.nix](hosts/t14/default.nix).
+- **Next milestone (Bare-metal Niri deployment):** [hosts/nixos/default.nix](hosts/nixos/default.nix) is reconciled for the installed NixOS minimal system (`26.05`, `linuxPackages_latest`, `16 GB` RAM, unencrypted `1.8T` Btrfs `/` + `subvol=home` + `subvol=nix` with LUKS2 deferred, `16.9G` `swap`, Limine, `/boot/EFI` and UEFI NVRAM clean of FreeBSD after `Boot0000` removal, Tiger Lake `i915`/`iwlwifi`/`e1000e`/`sof-audio-pci-intel-tgl`/`sdhci-pci`); see [t14-hardware-discovery.md](docs/engineering/t14-hardware-discovery.md) for bare-metal deployment readiness.
 
 ## Local Verification
 

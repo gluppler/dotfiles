@@ -47,3 +47,11 @@ All checks ran inside the live NixOS guest against the locked repository (`flake
 ## 5. Phase 10b Live `vm-niri` Disk-Backed Benchmark
 
 See [docs/engineering/qemu-benchmark-report.md](qemu-benchmark-report.md) for the Phase 10b disk-backed UEFI/Limine `vm-niri` live Niri + Quickshell 4-pillar benchmark, KiB/MiB `/proc/meminfo`, per-component `smaps_rollup` PSS, `/proc/stat` CPU efficiency, and single-VM purge verification.
+
+## 6. Phase 10f Live HVF Re-Evaluation (Niri-Only Default Flake & Reconciled `hosts/nixos/default.nix`)
+
+- **Niri-only flake outputs (`flake.nix`, `flake.lock` pruned of `mangowm`):** `niri`, `nixos`, `vm-niri`, and `vm-niri-x86_64`.
+- **Evaluated in live ISO-only HVF QEMU (`aarch64-linux`, zero disk retained):**
+  - `nixosConfigurations.niri` -> `/nix/store/mph4rfrzm98al5j75548rhrcalgvk1h7-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
+  - `nixosConfigurations.nixos` -> `/nix/store/mph4rfrzm98al5j75548rhrcalgvk1h7-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
+  - `nix flake check --no-build --no-write-lock-file path:/mnt/dotfiles` -> `FLAKE_CHECK_RC=0` (checked `nixosConfigurations.vm-niri`, `nixosConfigurations.vm-niri-x86_64`, `nixosConfigurations.niri`, and `checks.aarch64-linux.vm-niri`).

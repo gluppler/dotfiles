@@ -11,13 +11,9 @@
       url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    mangowm = {
-      url = "github:DreamMaoMao/mangowc";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-  outputs = { self, nixpkgs, home-manager, quickshell, mangowm, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, quickshell, ... }@inputs:
     let
       khPalette = import ./theme/kingdom-hearts/palette.nix;
       mkSystem = { hostModule, compositorModule, system }: nixpkgs.lib.nixosSystem {
@@ -45,15 +41,15 @@
           }
         ];
       };
+      niriSystem = mkSystem {
+        hostModule = ./hosts/nixos/default.nix;
+        compositorModule = ./modules/home/compositor/niri/default.nix;
+        system = "x86_64-linux";
+      };
       nixosConfigurations = {
         vm-niri = mkSystem {
           hostModule = ./hosts/vm/default.nix;
           compositorModule = ./modules/home/compositor/niri/default.nix;
-          system = "aarch64-linux";
-        };
-        vm-mangowm = mkSystem {
-          hostModule = ./hosts/vm/default.nix;
-          compositorModule = ./modules/home/compositor/mangowm/default.nix;
           system = "aarch64-linux";
         };
         vm-niri-x86_64 = mkSystem {
@@ -61,21 +57,8 @@
           compositorModule = ./modules/home/compositor/niri/default.nix;
           system = "x86_64-linux";
         };
-        vm-mangowm-x86_64 = mkSystem {
-          hostModule = ./hosts/vm/default.nix;
-          compositorModule = ./modules/home/compositor/mangowm/default.nix;
-          system = "x86_64-linux";
-        };
-        t14-niri = mkSystem {
-          hostModule = ./hosts/t14/default.nix;
-          compositorModule = ./modules/home/compositor/niri/default.nix;
-          system = "x86_64-linux";
-        };
-        t14-mangowm = mkSystem {
-          hostModule = ./hosts/t14/default.nix;
-          compositorModule = ./modules/home/compositor/mangowm/default.nix;
-          system = "x86_64-linux";
-        };
+        niri = niriSystem;
+        nixos = niriSystem;
       };
       profileCheck = _: profile:
         let toplevel = profile.config.system.build.toplevel;
@@ -83,10 +66,10 @@
     in {
       inherit nixosConfigurations;
       checks.aarch64-linux = nixpkgs.lib.mapAttrs profileCheck {
-        inherit (nixosConfigurations) vm-niri vm-mangowm;
+        inherit (nixosConfigurations) vm-niri;
       };
       checks.x86_64-linux = nixpkgs.lib.mapAttrs profileCheck {
-        inherit (nixosConfigurations) vm-niri-x86_64 vm-mangowm-x86_64 t14-niri t14-mangowm;
+        inherit (nixosConfigurations) vm-niri-x86_64 nixos niri;
       };
     };
 }

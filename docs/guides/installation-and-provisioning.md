@@ -1,6 +1,6 @@
 # Installation, Provisioning and Hardware Onboarding Guide
 
-- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; ThinkPad T14 Gen 2 installed NixOS minimal (`26.05`) hardware, filesystem, and bootloader inventory is recorded in [t14-hardware-discovery.md](../engineering/t14-hardware-discovery.md) (`16 GB` RAM, unencrypted `1.8T` Btrfs `/`+`home`+`nix`, `16.9G` `swap`, `systemd-boot 260.5`, `/boot/EFI` clean of FreeBSD with only stale UEFI NVRAM entry `0x0000`). `hosts/t14/default.nix` alignment remains pending owner decisions.
+- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; ThinkPad T14 Gen 2 installed NixOS minimal (`26.05`) hardware, filesystem, and bootloader inventory is recorded in [t14-hardware-discovery.md](../engineering/t14-hardware-discovery.md) (`16 GB` RAM, unencrypted `1.8T` Btrfs `/`+`home`+`nix`, `16.9G` `swap`, `/boot/EFI` and UEFI NVRAM clean of FreeBSD after stale `Boot0000` removal on `2026-12-05`). [hosts/nixos/default.nix](../../hosts/nixos/default.nix) (`niri` / `nixos` targets, Limine, LUKS2 deferred) is reconciled; physical deployment remains pending owner authorization.
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 35, 36.
 
 > [!CAUTION]
@@ -50,7 +50,7 @@ sudo nixos-generate-config --show-hardware-config --no-filesystems
 `--show-hardware-config` prints an inventory to standard output. With
 `--no-filesystems`, the output omits the live USB's filesystem and swap
 configuration. Use its device and kernel module findings to compare against
-`hosts/t14/default.nix`. [Pinned NixOS configuration generator](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/installer/tools/nixos-generate-config.pl#L648)
+`hosts/nixos/default.nix`. [Pinned NixOS configuration generator](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/installer/tools/nixos-generate-config.pl#L648)
 
 | Area | Evidence to record |
 | --- | --- |
@@ -102,10 +102,9 @@ Per Decision `0016`, all agents share that single NixOS VM directory (`/tmp/dotf
 
 Inside the AArch64 Linux evaluation guest, run
 `nix flake check --no-build --no-write-lock-file` from the project
-checkout. The flake checks force evaluation of both `aarch64-linux` VM
-derivations (`vm-niri` and `vm-mangowm`) using the same lockfile (and
-`checks.x86_64-linux` covers `vm-niri-x86_64`, `vm-mangowm-x86_64`,
-`t14-niri`, and `t14-mangowm`). Use `nix flake check --no-write-lock-file`
+checkout. The flake checks force evaluation of `aarch64-linux` (`vm-niri`)
+and `x86_64-linux` (`vm-niri-x86_64`, `nixos`, `niri`) derivations using the
+same lockfile. Use `nix flake check --no-write-lock-file`
 when the guest has a store with space to build the outputs. A successful
 evaluation alone does not verify the compositor session or its resource use.
 
