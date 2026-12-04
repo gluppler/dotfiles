@@ -1,6 +1,6 @@
 # Installation, Provisioning and Hardware Onboarding Guide
 
-- **Status:** Draft technical guide (awaiting owner approval M0, D2, D4, D5, D14, and physical hardware discovery).
+- **Status:** Draft technical guide. Candidate evaluation and the Phase 10 design are approved. Physical discovery and installation authorization remain pending.
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 35, 36.
 
 > [!CAUTION]
@@ -8,24 +8,55 @@
 
 ---
 
-## 1. Read-Only Live-USB Hardware Discovery
+## 1. Inspect the T14 from a live USB
 
-Before creating or deploying `hosts/t14` or `hosts/omen15`, boot a NixOS live USB and run read-only discovery:
+After the owner authorizes physical discovery, boot an x86_64 NixOS live USB
+using the firmware's temporary boot menu. Keep the internal disk unmounted
+and leave encrypted volumes locked. Record the live image release and kernel.
+Identify the root of the live system and the attached disks.
 
 ```sh
-nixos-generate-config --show-hardware-config
+uname -srmo
+findmnt --noheadings --output SOURCE,FSTYPE --target /
+lsblk --output NAME,TYPE,SIZE,RM,TRAN,PTTYPE,PARTTYPE,FSTYPE,FSVER
 lspci -nnk
 lsusb
-dmidecode -t memory
-fwupdmgr get-devices
-lsblk -f
-ip link
-cat /sys/power/mem_sleep
+awk '/^MemTotal:/ {print}' /proc/meminfo
+cat /sys/power/state /sys/power/mem_sleep
+sudo bootctl --no-pager status
+sudo nixos-generate-config --show-hardware-config --no-filesystems
 ```
 
-Record exact findings for:
-- **ThinkPad T14 Gen 2 Intel:** installed RAM (24 GB target), Wi-Fi chip (`iwd` compatibility), fingerprint reader ID, `/sys/power/mem_sleep` (`s2idle` vs `deep`), NVMe disk layout, and panel resolution/refresh rate.
-- **HP Omen 15:** CPU/iGPU vendor, NVIDIA GTX 1650 PCI bus IDs for PRIME offload, Wi-Fi chip, and panel.
+`--show-hardware-config` prints an inventory to standard output. With
+`--no-filesystems`, the output omits the live USB's filesystem and swap
+configuration. Use its device and kernel module findings to compare against
+`hosts/t14/default.nix`. [Pinned NixOS configuration generator](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/installer/tools/nixos-generate-config.pl#L648)
+
+| Area | Evidence to record |
+| --- | --- |
+| Memory and graphics | Installed RAM from firmware or DMI, live kernel `MemTotal`, Intel GPU PCI ID and driver. Verify panel mode and refresh during the authorized graphical test. |
+| Devices | Wi-Fi PCI or USB ID and bound driver, Bluetooth and fingerprint USB IDs. Verify `iwd`, BlueZ, and fingerprint behavior under the target configuration after discovery. |
+| Boot | Whether the live session booted in UEFI mode, the reported Secure Boot state, and the EFI system partition's capacity. Compare the partition with Decision 0017's 1 GiB minimum. |
+| Storage | Internal disk and partition capacities, partition types, and visible filesystem signatures. Identify the target disk by more than its device name. Preserve any ambiguous disk for inspection by the owner. |
+| Power and swap | Enabled and offered sleep modes and visible swap signatures. A live session reports its own active swap. Hibernation on the target requires a configured persistent resume device and an authorized suspend and resume test. |
+
+For a partition reported as `crypto_LUKS`, you can confirm a LUKS2 header
+without unlocking it. Substitute the internal partition you identified in
+`lsblk` for `PARTITION`.
+
+```sh
+sudo cryptsetup isLuks --type luks2 PARTITION
+```
+
+Exit status `0` confirms the LUKS2 header. Treat a failed probe or an
+unrecognized signature as unresolved encryption. File systems inside a
+locked container require separate evidence. Keep raw results local. Record
+model identifiers, capacities, format types, and unresolved checks in the
+project evidence. Omit serial numbers, MAC addresses, disk UUIDs, and EFI
+entry details. [lsblk](https://man7.org/linux/man-pages/man8/lsblk.8.html) · [cryptsetup isLuks](https://man7.org/linux/man-pages/man8/cryptsetup-isLuks.8.html)
+
+Apply the same inventory to the HP Omen 15 when authorized. Record both GPU
+PCI IDs and both drivers for the PRIME offload evaluation.
 
 ---
 
@@ -69,7 +100,6 @@ evaluation alone does not verify the compositor session or its resource use.
      ```sh
      nixos-install --flake .#t14-niri
      ```
-   - *(or `.#t14-mangowm`, depending on D18 selection)*
    - Set user password interactively with `passwd` (never in Nix files).
 3. **Existing-system configuration activation (authorized only):**
    ```sh
