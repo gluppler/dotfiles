@@ -126,7 +126,7 @@ Copied on 2026-12-01 from `../freebsd-dotfiles` at commit
 `564b83fe832acca9c5297ed7c530de0e0f1d8e07`, plus that checkout's uncommitted
 `.install/electronics/expr.py` and `.install/electronics/runtime.js`. Source
 paths: `docs/electronics`, `.install/electronics`, `docs/reference`,
-`docs/secret-knowledge`, `docs/EMBEDDED.md` (now `reference/embedded.md`), the
+`docs/secret-knowledge`, `docs/EMBEDDED.md` (now `embedded-reference/`), the
 `doc-*` and `cppreference` lines of `.install/sources.lock`, and the catalogue
 in `bin/nostromo-docs`. `books.lock` and the DocBook records come from
 `../linux-dotfiles`. `secret-knowledge/networks.md` was added from the local

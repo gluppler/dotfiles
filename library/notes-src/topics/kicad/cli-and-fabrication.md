@@ -19,4 +19,4 @@ kicad-cli pcb export step --output fab/board.step board.kicad_pcb
 
 Open both Gerbers and drill files in the Gerber Viewer and check the outline, drill alignment, copper, and silkscreen. For offline help, run `kicad-cli sch erc --help` or `kicad-cli pcb drc --help`.
 
-- KiCad CLI manual: https://docs.kicad.org/10.0/en/cli/cli.html
+- KiCad CLI manual: <https://docs.kicad.org/10.0/en/cli/cli.html>

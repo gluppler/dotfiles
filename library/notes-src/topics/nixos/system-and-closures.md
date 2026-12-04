@@ -19,4 +19,4 @@ The NAR size measures the serialized store object. Closure size covers store pat
 
 Use `wc -c < path/to/module.nix` (or `python3 tools/check_size.py --root . --mode working`) to verify every first-party functional module stays within the 65,536-byte limit.
 
-- Nix reference manual, path-info: https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-path-info
+- Nix reference manual, path-info: <https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-path-info>

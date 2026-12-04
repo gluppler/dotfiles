@@ -11,4 +11,4 @@ On NixOS, open the board project’s `.kicad_pro` file in KiCad. The project set
 
 ## References
 
-- KiCad project tutorial: https://docs.kicad.org/10.0/en/getting_started_in_kicad/getting_started_in_kicad.html
+- KiCad project tutorial: <https://docs.kicad.org/10.0/en/getting_started_in_kicad/getting_started_in_kicad.html>

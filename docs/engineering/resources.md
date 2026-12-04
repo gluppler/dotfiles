@@ -6,7 +6,7 @@ authorized hardware access.
 
 | Measure | Budget |
 | --- | --- |
-| Full idle system | Approximately 1.5 GiB target, 2 GiB acceptance ceiling |
+| Full idle system | **Updated (Decision 0015):** Well below 1 GiB (measured in hundreds of MiB on idle; prior 1.5 GiB target / 2 GiB ceiling superseded) |
 | Compositor | 256 MiB PSS target ceiling |
 | Quickshell and Kingdom Hearts UI | 256 MiB PSS target ceiling |
 | Desktop support services combined | 256 MiB PSS target ceiling |

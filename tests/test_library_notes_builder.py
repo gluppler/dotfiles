@@ -1,3 +1,4 @@
+import importlib.util
 import re
 import subprocess
 import sys
@@ -57,7 +58,7 @@ class LibraryNotesBuilderTests(unittest.TestCase):
         ext_re = re.compile(r'(?:href|src)="https?://', re.IGNORECASE)
         href_re = re.compile(r'href="([^"#]+)(?:#[^"]*)?"')
         pages = [LIBRARY / "index.html"]
-        for d in TOPIC_DIRS:
+        for d in TOPIC_DIRS + ("secret-knowledge",):
             pages.extend((LIBRARY / d).glob("*.html"))
 
         for page in pages:
@@ -70,6 +71,20 @@ class LibraryNotesBuilderTests(unittest.TestCase):
                     continue
                 resolved = (page.parent / target).resolve()
                 self.assertTrue(resolved.exists(), f"broken href {target} in {page}")
+
+        sk_networks = (LIBRARY / "secret-knowledge/networks.html").read_text("utf-8")
+        self.assertNotIn('href="LICENSE.md"', sk_networks)
+        self.assertIn('href="LICENSE.html"', sk_networks)
+
+    def test_builder_target_rewriting_and_attribute_escaping(self) -> None:
+        spec = importlib.util.spec_from_file_location("notes_build", LIBRARY / "notes-src/build.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        known = {"secret-knowledge/LICENSE.md": "secret-knowledge/LICENSE.html"}
+        page = mod.Page("secret-knowledge", "networks.md", known, "secret-knowledge/networks.html")
+        self.assertEqual(page.target("LICENSE.md"), "LICENSE.html")
+        self.assertIsNone(page.target("HTTPS://example.com"))
+        self.assertEqual(mod.attr('a"b'), "a&quot;b")
 
 
 if __name__ == "__main__":

@@ -5,8 +5,8 @@ Reads topics/<topic>/{topic.json,*.md} -> ../<topic>-reference/{index.html,<page
 reads ../secret-knowledge/*.md -> ../secret-knowledge/*.html, and writes ../index.html.
 Pages carry no scripts and load nothing from the network; web addresses appear as text.
 
-    python3 build.py           write the pages
-    python3 build.py --check   rebuild in memory; exit 1 if any page differs or library/reference exists
+    python3 build.py           write the pages and remove stale generated HTML
+    python3 build.py --check   rebuild in memory; exit 1 if any page differs, is stale, or library/reference exists
 """
 import html
 import json
@@ -32,6 +32,10 @@ AUTOLINK = re.compile(r'<((?:https?|ftp)://[^>\s]+)>')
 
 def esc(text):
     return html.escape(text, quote=False)
+
+
+def attr(text):
+    return html.escape(text, quote=True)
 
 
 def slug(text):
@@ -71,16 +75,17 @@ class Page:
         return sid
 
     def target(self, address):
-        if re.match(r'[a-z]+:', address):
+        if re.match(r'[a-zA-Z][a-zA-Z0-9+.-]*:', address):
             return None
         path, _, frag = address.partition('#')
         if not path:
             return address
         resolved = posixpath.normpath(posixpath.join(posixpath.dirname(self.output), path))
         if resolved in self.known_rel:
-            return path + (f'#{frag}' if frag else '')
+            target = self.known_rel[resolved]
+            return posixpath.relpath(target, posixpath.dirname(self.output)) + (f'#{frag}' if frag else '')
         local_md = posixpath.normpath(posixpath.join(self.folder, path))
-        if path.endswith('.md') and local_md in self.known_rel:
+        if local_md in self.known_rel:
             target = self.known_rel[local_md]
             return posixpath.relpath(target, posixpath.dirname(self.output)) + (f'#{frag}' if frag else '')
         self.missing.append(address)
@@ -109,7 +114,7 @@ class Page:
                 return keep(f'{self.inline(label, kept)} ({web(addr)})')
             if href is False:
                 return keep(self.inline(label, kept))
-            return keep(f'<a href="{esc(href)}">{self.inline(label, kept)}</a>')
+            return keep(f'<a href="{attr(href)}">{self.inline(label, kept)}</a>')
 
         text = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', link, text)
         text = esc(text)
@@ -138,7 +143,7 @@ class Page:
                 level = min(len(m.group(1)), 5)
                 sid = self.anchor(plain(m.group(2)))
                 self.heads.append((level, sid, m.group(2).strip()))
-                out.append(f'<h{level} id="{sid}">{self.inline(m.group(2).strip())}</h{level}>')
+                out.append(f'<h{level} id="{attr(sid)}">{self.inline(m.group(2).strip())}</h{level}>')
                 i += 1
             elif line.startswith('>'):
                 quote = []
@@ -224,14 +229,18 @@ def build():
             for p in sec['pages']:
                 out = f"{dname}/{p['file'][:-3]}.html"
                 known_rel[out] = out
+                known_rel[f"{dname}/{p['file']}"] = out
 
     sk_dir = os.path.join(LIBRARY, 'secret-knowledge')
     sk_names = sorted(n for n in os.listdir(sk_dir) if n.endswith('.md'))
     sk_names = [n for n in sk_names if n != 'LICENSE.md'] + [n for n in sk_names if n == 'LICENSE.md']
     for n in sk_names:
-        known_rel[f'secret-knowledge/{n}'] = f'secret-knowledge/{n[:-3]}.html'
+        out = f'secret-knowledge/{n[:-3]}.html'
+        known_rel[f'secret-knowledge/{n}'] = out
+        known_rel[out] = out
 
     pages = {}
+    missing_links = []
 
     for tdir, meta in topics:
         dname = meta['dir_name']
@@ -242,14 +251,16 @@ def build():
             lines = open(os.path.join(tdir, md_name), encoding='utf-8').read().split('\n')
             page = Page(dname, md_name, known_rel, output)
             body = page.blocks(lines[1:] if lines[0].startswith('# ') else lines)
+            if page.missing:
+                missing_links.extend(f'{output}: {addr}' for addr in page.missing)
             h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
             toc = ''
             if len(h2) >= 3:
-                toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>'
+                toc = '<ul class="toc">' + ''.join(f'<li><a href="#{attr(sid)}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>'
 
             def go(target, label, style=''):
                 href = posixpath.relpath(target, posixpath.dirname(output))
-                return f'<a{style} href="{href}">{label}</a>'
+                return f'<a{style} href="{attr(href)}">{label}</a>'
 
             before = flat_pages[idx - 1] if idx > 0 else None
             after = flat_pages[idx + 1] if idx + 1 < len(flat_pages) else None
@@ -267,8 +278,8 @@ def build():
         sec_html = []
         for sec in meta['sections']:
             sid = slug(sec['heading'])
-            items = ''.join(f'<li><a href="{esc(p["file"][:-3])}.html">{esc(p["title"])}</a></li>' for p in sec['pages'])
-            sec_html.append(f'<h2 id="{sid}">{esc(sec["heading"])}</h2><ul>{items}</ul>')
+            items = ''.join(f'<li><a href="{attr(p["file"][:-3] + ".html")}">{esc(p["title"])}</a></li>' for p in sec['pages'])
+            sec_html.append(f'<h2 id="{attr(sid)}">{esc(sec["heading"])}</h2><ul>{items}</ul>')
         bar = f'<a class="site" href="../index.html">Library</a><span class="grow"></span>'
         idx_body = f"<h1>{esc(meta['title'])}</h1>\n<p class=\"lede\">{esc(meta['lede'])}</p>\n{''.join(sec_html)}"
         pages[f'{dname}/index.html'] = document(meta['title'], bar, idx_body, f"{esc(meta['title'])}: {len(flat_pages)} pages.")
@@ -283,11 +294,13 @@ def build():
         name = sk_names[k]
         page = Page('secret-knowledge', name, known_rel, output)
         body = f'<pre>{esc(chr(10).join(lines).strip())}</pre>' if name == 'LICENSE.md' else page.blocks(lines[1:])
+        if page.missing:
+            missing_links.extend(f'{output}: {addr}' for addr in page.missing)
         h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
-        toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>' if len(h2) >= 3 else ''
+        toc = '<ul class="toc">' + ''.join(f'<li><a href="#{attr(sid)}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>' if len(h2) >= 3 else ''
 
         def go_sk(target, label, style=''):
-            return f'<a{style} href="{posixpath.relpath(target, posixpath.dirname(output))}">{label}</a>'
+            return f'<a{style} href="{attr(posixpath.relpath(target, posixpath.dirname(output)))}">{label}</a>'
 
         before = sk_titles[k - 1] if k else None
         after = sk_titles[k + 1] if k + 1 < len(sk_titles) else None
@@ -296,9 +309,12 @@ def build():
         pager = ('<nav class="pager">' +
                  (go_sk(before[0], f'← {before[1]}') if before else '<span></span>') +
                  (go_sk(after[0], f'{after[1]} →') if after else '<span></span>') + '</nav>')
-        pages[output] = document(title, bar, f'<h1>{title}</h1>\n{toc}\n{body}\n{pager}', f'The Book of Secret Knowledge. Built from <code>secret-knowledge/{name}</code>.', css=NOTE_CSS)
+        pages[output] = document(title, bar, f'<h1>{title}</h1>\n{toc}\n{body}\n{pager}', f'The Book of Secret Knowledge. Built from <code>secret-knowledge/{esc(name)}</code>.', css=NOTE_CSS)
 
-    sk_shelf = ''.join(f'<li><a href="{posixpath.relpath(href, "secret-knowledge")}">{title}</a></li>' for href, title, _ in sk_titles)
+    if missing_links:
+        raise ValueError('Broken local links:\n' + '\n'.join(missing_links))
+
+    sk_shelf = ''.join(f'<li><a href="{attr(posixpath.relpath(href, "secret-knowledge"))}">{title}</a></li>' for href, title, _ in sk_titles)
     pages['secret-knowledge/index.html'] = document(
         'The Book of Secret Knowledge', '<a class="site" href="../index.html">Library</a><span class="grow"></span>',
         f'<h1>The Book of Secret Knowledge</h1>\n<p class="lede">Selected chapters by trimstray under the MIT license.</p>\n<ul>{sk_shelf}</ul>',
@@ -318,7 +334,7 @@ def build():
 
     sections_html = [
         '<h2>Core References &amp; Full Language Shelves</h2><ul>' +
-        ''.join(f'<li><a href="{href}">{esc(name)}</a> <span class="lede">{esc(desc)}</span></li>' for href, name, desc in core_items) +
+        ''.join(f'<li><a href="{attr(href)}">{esc(name)}</a> <span class="lede">{esc(desc)}</span></li>' for href, name, desc in core_items) +
         '</ul>'
     ]
     for cat in ('Languages', 'System & Hardware', 'Desktop & UI', 'Tools & Editors', 'Hardware & Firmware'):
@@ -326,7 +342,7 @@ def build():
         if entries:
             sections_html.append(
                 f'<h2>{esc(cat)}</h2><ul>' +
-                ''.join(f'<li><a href="{href}">{esc(name)}</a> <span class="lede">{esc(desc)}</span></li>' for href, name, desc in entries) +
+                ''.join(f'<li><a href="{attr(href)}">{esc(name)}</a> <span class="lede">{esc(desc)}</span></li>' for href, name, desc in entries) +
                 '</ul>'
             )
     sections_html.append(
@@ -337,7 +353,22 @@ def build():
         'Offline library', '<a class="site" href="index.html">Library</a><span class="grow"></span>',
         '<h1>Offline library</h1>\n<p class="lede">Everything here reads with the network unplugged: every topic has its own top-level reference directory styled after Jon\'s Arm Reference.</p>\n' + '\n'.join(sections_html),
         'Offline library.')
-    return pages
+    return pages, [meta['dir_name'] for _, meta in topics] + ['secret-knowledge']
+
+
+def find_stale(managed_dirs, pages):
+    stale = []
+    for d in managed_dirs:
+        dpath = os.path.join(LIBRARY, d)
+        if not os.path.isdir(dpath):
+            continue
+        for root_dir, _, fns in os.walk(dpath):
+            for fn in fns:
+                if fn.endswith('.html'):
+                    rel = os.path.relpath(os.path.join(root_dir, fn), LIBRARY).replace(os.sep, '/')
+                    if rel not in pages:
+                        stale.append(rel)
+    return sorted(stale)
 
 
 def main(argv):
@@ -348,7 +379,8 @@ def main(argv):
     if check and os.path.exists(os.path.join(LIBRARY, 'reference')):
         print('Legacy library/reference/ directory must be removed', file=sys.stderr)
         return 1
-    pages = build()
+    pages, managed_dirs = build()
+    stale = find_stale(managed_dirs, pages)
     differ = []
     for rel, text in sorted(pages.items()):
         path = os.path.join(LIBRARY, rel)
@@ -362,8 +394,12 @@ def main(argv):
     if check:
         for rel in differ:
             print('Out of date:', rel, file=sys.stderr)
-        return 1 if differ else 0
-    print(f'{len(pages)} pages; {len(differ)} written')
+        for rel in stale:
+            print('Stale:', rel, file=sys.stderr)
+        return 1 if (differ or stale) else 0
+    for rel in stale:
+        os.remove(os.path.join(LIBRARY, rel))
+    print(f'{len(pages)} pages; {len(differ)} written; {len(stale)} stale removed')
     return 0
 
 

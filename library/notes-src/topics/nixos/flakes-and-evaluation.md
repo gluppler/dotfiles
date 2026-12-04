@@ -13,5 +13,5 @@ The first command evaluates outputs without building checks. The second evaluate
 
 ## References
 
-- Nix reference manual, flake check: https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake-check
-- Nix reference manual, flake references and Git inputs: https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake
+- Nix reference manual, flake check: <https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake-check>
+- Nix reference manual, flake references and Git inputs: <https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake>
