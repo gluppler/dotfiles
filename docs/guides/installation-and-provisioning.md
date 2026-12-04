@@ -1,6 +1,6 @@
 # Installation, Provisioning and Hardware Onboarding Guide
 
-- **Status:** Draft technical guide. Candidate evaluation and the Phase 10 design are approved. Physical discovery and installation authorization remain pending.
+- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; NixOS minimal is already installed on the ThinkPad T14 Gen 2. Physical T14 read-only inspection and `hosts/t14/default.nix` alignment remain pending owner input.
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 35, 36.
 
 > [!CAUTION]
@@ -8,12 +8,30 @@
 
 ---
 
-## 1. Inspect the T14 from a live USB
+## 1. Inspect the T14 (Installed NixOS Minimal or Live USB)
 
-After the owner authorizes physical discovery, boot an x86_64 NixOS live USB
-using the firmware's temporary boot menu. Keep the internal disk unmounted
-and leave encrypted volumes locked. Record the live image release and kernel.
-Identify the root of the live system and the attached disks.
+Because NixOS minimal is already installed on the ThinkPad T14, you can inspect
+it directly from the installed system without booting a live USB. Run these
+read-only checks on the T14 and compare against `hosts/t14/default.nix`
+(omitting serial numbers, MAC addresses, and raw disk UUIDs when recording
+project evidence):
+
+```sh
+uname -srmo
+lsblk -o NAME,TYPE,SIZE,FSTYPE,FSVER,LABEL,MOUNTPOINTS
+findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS / /boot
+lspci -nnk | grep -EA3 'VGA|3D|Display|Network|Ethernet|NVMe|Audio'
+lsusb
+awk '/^MemTotal:/ {print}' /proc/meminfo
+cat /sys/power/state /sys/power/mem_sleep
+sudo bootctl --no-pager status 2>/dev/null || ls -la /boot
+cat /etc/nixos/hardware-configuration.nix
+grep -E 'stateVersion|boot\.loader|luks' /etc/nixos/configuration.nix 2>/dev/null
+```
+
+For an unprovisioned machine (or if booting an x86_64 NixOS live USB via the
+firmware's temporary boot menu), keep internal disks unmounted, leave encrypted
+volumes locked, and run:
 
 ```sh
 uname -srmo
