@@ -63,11 +63,12 @@ Both prototypes will be evaluated using identical controlled inputs: same Nixpkg
 
 | Metric / Capability | Measurement Method | Acceptance / Comparison Gate |
 | --- | --- | --- |
-| Full graphical idle RAM | `MemTotal - MemAvailable` (`/proc/meminfo`) after 60s settle | **Updated (Decision 0015):** Well below `1 GiB` (measured in hundreds of MiB on idle; prior `1.5 GiB` / `2.0 GiB` ceiling superseded) |
-| Compositor PSS | `/proc/<pid>/smaps_rollup` `Pss` | Target ceiling `<= 256 MiB` |
-| Quickshell + IPC helpers PSS | Sum of Quickshell + `mmsg` watch `Pss` | Target ceiling `<= 256 MiB` |
-| XWayland / `xwayland-satellite` PSS | Separate `/proc/<pid>/smaps_rollup` `Pss` for X11 compatibility layer | Recorded separately for fair MangoWM vs Niri parity |
-| Support services PSS | Combined `systemd` user/system desktop services `Pss` | Target ceiling `<= 256 MiB` |
+| Full graphical idle RAM | `MemTotal - MemAvailable` (`/proc/meminfo`) after 60s settle | **Decisions `0015`, `0017`, `0018`:** Stretch `<= 256–320 MiB`, target `<= 384 MiB`, hard ceiling `< 512 MiB` |
+| Core active desktop RAM | `MemTotal - MemAvailable` with `Command Menu`/HUD + `foot` + `tmux` + `Zsh` + `Neovim` + `Yazi` active | **Decisions `0017`, `0018`:** Stretch `<= 512 MiB`, target `<= 640 MiB`, hard ceiling `< 900 MiB` (strictly MiB-range) |
+| Compositor PSS | `/proc/<pid>/smaps_rollup` `Pss` | Stretch `<= 64 MiB`, target `<= 96 MiB`, hard ceiling `<= 128 MiB` |
+| Quickshell + IPC helpers PSS | Sum of Quickshell + IPC helper `Pss` | Stretch `<= 80 MiB`, target `<= 128 MiB`, hard ceiling `<= 160 MiB` |
+| XWayland / `xwayland-satellite` PSS | Separate `/proc/<pid>/smaps_rollup` `Pss` for X11 compatibility layer | Recorded separately (unused at idle on Niri) |
+| Support services PSS | Combined `systemd` user/system desktop services `Pss` | Stretch `<= 80 MiB`, target `<= 128 MiB`, hard ceiling `<= 160 MiB` |
 | iGPU & shared DRAM | Separate sysfs/DRM/debugfs reporting (never double-counted) | Recorded separately |
 | Idle & active CPU / GPU utilization | Sampled during settled idle and scripted interaction sequence | Recorded with sample counts and ranges |
 | Cold startup & key-to-visible latency | Timestamps from session start & `Super+Space` keypress to frame | Recorded across 5 cold runs |
@@ -82,6 +83,6 @@ Both prototypes will be evaluated using identical controlled inputs: same Nixpkg
 
 ## 5. Gemini (Antigravity) Independent Peer Position on D18
 
-- **Preliminary leaning (subject to prototype & benchmark evidence):** **Niri** is the preferred first prototype candidate for its single newline-delimited JSON `EventStream` over a Unix socket (avoiding multiple `mmsg` watch processes) and scrollable-tiling spatial model that naturally complements Kingdom Hearts World Map traversal and Lock-On targeting.
+- **Pre-selection rationale:** **Niri** was favored for its single newline-delimited JSON `EventStream` over `$NIRI_SOCKET` (avoiding multiple `mmsg` watch processes), native Overview World Map, custom GLSL shaders, atomic DRM/KMS tear-free presentation, and official `pkgs.niri` Nixpkgs packaging.
 - **Strongest case against Niri:** Dynamic workspace reindexing and reliance on `xwayland-satellite` for X11 apps may add complexity or memory overhead compared to MangoWM's native wlroots tag model and flexible per-tag layouts (which include both scrolling and traditional tiling).
 - **Decision status (`Decision 0018`, accepted 2026-12-04):** **Approved: `Niri`** (`pkgs.niri`) + Quickshell (`Qt6/QML`) under the **Non-Negotiable 4-Pillar Gate** (exact KH fidelity, full 12-mechanic interactivity, tear-free/lag-free presentation, and strict MiB idle/active RAM). MangoWM remains documented solely as an emergency fallback if Niri fails any hard measurement gate.

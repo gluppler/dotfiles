@@ -6,14 +6,13 @@
 * **Inputs:** [Constitution](../CONSTITUTION.md), [historical charter](../CHARTER.md) (A1–A15), [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md), [enforcement design](engineering-enforcement.md), and [Kingdom Hearts Visual Design](kingdom-hearts-visual-design.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
-Home Manager before implementation. Nix is not installed on the development
-Mac, so nothing in this document has been evaluated or built yet.
+Home Manager in the single shared HVF QEMU NixOS VM (`D0016`); live `nix flake check --no-build` and `.drvPath` evaluation for all 6 `nixosConfigurations` passed cleanly (`docs/engineering/qemu-eval-report.md`).
 
 ## 1. What this system is
 
 One NixOS configuration, shared across machines, that boots into a complete
 desktop designed around Kingdom Hearts interactions from the boot menu to
-the terminal (A1, A4, A13). The compositor selection is between MangoWM (also known as MangoWC) and Niri. It carries the offline engineering and hardware-hacking
+the terminal (A1, A4, A13). **Niri (`pkgs.niri`, Decision `0018`)** is the approved primary daily-driver compositor (with MangoWM retained strictly as an emergency fallback only if Niri fails a hard Non-Negotiable 4-Pillar Gate). It carries the offline engineering and hardware-hacking
 library (A2, A3), uses per-project development shells instead of global
 toolchains, and keeps security research tools in opt-in profiles.
 
@@ -51,7 +50,7 @@ if the owner asks for it.
 | `nixpkgs` (`nixos-unstable`, pinned in `flake.lock`) | Packages and NixOS modules | Required |
 | `home-manager` (`inputs.nixpkgs.follows = "nixpkgs"`) | User configuration (`backupFileExtension` enabled per `M4`) | Required |
 | `quickshell` (`inputs.nixpkgs.follows = "nixpkgs"`) | Unified Kingdom Hearts QML shell (`v0.3.2`) | Required |
-| `mangowm` (`inputs.nixpkgs.follows = "nixpkgs"`) | Candidate compositor alongside `pkgs.niri` (`D18`) | Required during evaluation |
+| `mangowm` (`inputs.nixpkgs.follows = "nixpkgs"`) | Emergency fallback compositor only if Niri (`D18`) fails a hard gate | Fallback only (`Decision 0018`) |
 | `nixos-hardware` | Only if hardware discovery uncovers a quirk needing it | Not added by default |
 | `sops-nix` or `agenix` | Declared secrets | Not added: secrets stay outside Nix store |
 | `disko` | Declared disk partitioning (optional) | Not added unless needed |
@@ -91,15 +90,11 @@ pass the few values both system and user modules need. No other abstraction.
 
 ## 5. Desktop session
 
-The owner ruled out Hyprland because of its resource use and growth. Evaluate
-MangoWM and Niri using equivalent, resource-conscious prototypes. Pin candidate inputs,
-verify supported IPC and desktop integration in those versions, and record
-feature parity, layout differences and resource measurements before choosing.
-Monitor layouts remain host settings.
+Hyprland is permanently excluded. **Niri (`pkgs.niri`, Decision `0018`)** + **Quickshell (`Qt6/QML`)** is the approved daily-driver desktop stack, verified against the **Non-Negotiable 4-Pillar Acceptance Gate** (exact Kingdom Hearts fidelity, full 12-mechanic keyboard interactivity, tear-free/lag-free presentation, and strict MiB-range idle & active RAM). MangoWM remains documented solely as an emergency fallback if Niri fails a hard gate. Monitor layouts remain host settings.
 
 | Function | Component | Source | Note |
 | --- | --- | --- | --- |
-| Compositor, tiling, floating, workspaces, monitors, scaling, input | MangoWM or Niri (TBD via equivalent trial, D18; Hyprland superseded) | Constitution Section 3, D18 | Monitor layouts are per host |
+| Compositor, tiling, floating, workspaces, monitors, scaling, input | **Niri** (`pkgs.niri`, `D18`; MangoWM emergency fallback only; Hyprland superseded) | Constitution §3, Decision `0018` | Monitor layouts are per host |
 | Custom desktop UI, bar, launcher, notifications, Command Menu | Quickshell + QML unified desktop shell (shared state, gauges, notifications) | Constitution Sections 2, 8 | Single runtime; no per-widget daemons |
 | Login | SDDM on its own lightweight Wayland compositor with Light KH Title-Screen QML greeter (`B4`) and explicit error/power strip | A1, D0017 | Never runs inside Niri/MangoWM |
 | Boot splash | Plymouth Light KH script theme with `Esc` plain-text fallback | A1, B4 | Disabled in recovery `specialisation` |
@@ -136,7 +131,7 @@ through small event-driven adapters. Keep visual profiles lightweight,
 balanced and cinematic while preserving command semantics and reduced-motion
 behavior. No mechanic needs its own daemon by default.
 
-Exercise the same keyboard trace on both candidate compositors. Include
+Exercise the complete keyboard trace on **Niri** (`$NIRI_SOCKET` + Quickshell) — and on MangoWM only if the emergency fallback is triggered. Include
 menu open and cancel, directional navigation, target lock and invalidation
 on window close, multi-select and command confirmation, workspace switching,
 workflow mode and shortcut deck actions, notifications, and focus recovery
@@ -239,8 +234,8 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 | --- | --- | --- | --- |
 | 0 | `tools/check_size.py`, `tools/check_policy.py`, `tests/`, `build.py --check` | Size/policy gates (`<= 65,536 B`), unit tests, offline library sync | Mac host |
 | 1 | `nix flake check --no-build --no-write-lock-file` | Locked flake & all 6 `nixosConfigurations` evaluate | Single shared HVF QEMU NixOS VM (`D0016`) |
-| 2–3 | Single-VM boot, Limine + recovery `specialisation`, stand-in assets, Niri vs MangoWM idle + active MiB RAM (`D0017`), `vpn-switch` | Session parity, exact KH Quickshell UI, MiB budgets on `aarch64` | Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleaned up after every session) |
-| 4 | Native `x86_64-linux` closure build & live USB test (`t14-niri` / `t14-mangowm`) | Real `x86_64` closure & drivers before wiping disk | ThinkPad T14 live USB + external SSD store (`B6`) |
+| 2–3 | Single-VM boot, Limine + recovery `specialisation`, stand-in assets, Niri idle + active MiB RAM & 4-pillar gate (`D0017`–`D0018`), `vpn-switch` | Full 4-pillar acceptance, exact KH Quickshell UI, MiB budgets on `aarch64` | Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleaned up after every session) |
+| 4 | Native `x86_64-linux` closure build & live USB test (`t14-niri`) | Real `x86_64` closure & drivers before wiping disk | ThinkPad T14 live USB + external SSD store (`B6`) |
 | 5 | Physical acceptance: iGPU, Wi-Fi, sleep, battery, T14 MiB idle/active RAM | Real hardware acceptance | ThinkPad T14, then HP Omen 15 (authorized) |
 
 ## 12. Maintenance
