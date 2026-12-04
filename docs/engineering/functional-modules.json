@@ -1,6 +1,61 @@
 {
   "version": 1,
-  "modules": [],
+  "modules": [
+    {
+      "id": "enforcement-size-gate",
+      "responsibility": "Reconcile repository files against functional module boundaries, detect disguised implementation, enforce 65,536-byte source/output/executable limits, dependency closures, and asset budgets.",
+      "interface": "CLI tools/check_size.py (--root, --manifest, --mode, --outputs-json, --baseline, --json) and Python check_size(). Source-only Python tool; no Nix deployment output.",
+      "tests": [
+        "tests/test_size_gate.py"
+      ],
+      "source": [
+        "tools/check_size.py"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "enforcement-policy-gate",
+      "responsibility": "Enforce language-aware no-comments policy, active compositor compliance (MangoWM/Niri only; Hyprland excluded), specification SHA-256 verification, Kingdom Hearts reference discovery, and worktree ancestry checks.",
+      "interface": "CLI tools/check_policy.py (--root, --only, --expect-spec-sha256, --allow-missing-local-assets, --check-worktrees, --json) and Python run_policy_checks(). Source-only Python tool; no Nix deployment output.",
+      "tests": [
+        "tests/test_policy_gate.py"
+      ],
+      "source": [
+        "tools/check_policy.py"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "enforcement-coordination",
+      "responsibility": "Shared atomic local coordination state, deterministic quota circuit breaker, dispatch identity/pool guard, durable checkpoints, exclusive task claims, and serialized main integration.",
+      "interface": "CLI tools/coord.py and Python API (init_state, record_observation, trip_circuit_breaker, evaluate_route, dispatch, reactivate, claim_task, transfer_task, write_checkpoint, integrate_candidate). Source-only Python tool; no Nix deployment output.",
+      "tests": [
+        "tests/test_coord_quota.py"
+      ],
+      "source": [
+        "tools/coord.py"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    }
+  ],
   "exemptions": [
     {
       "path": ".gitignore",

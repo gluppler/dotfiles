@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Superseded Authority Notice (2026-12-04):** [docs/CONSTITUTION.md](CONSTITUTION.md) is the sole authoritative engineering constitution for this project. It supersedes conflicting provisions below while preserving valid historical requirements, completed work, and Amendments A1–A15.
+
 # Project charter
 
 This is the owner's project constitution, first recorded on 2026-12-01.

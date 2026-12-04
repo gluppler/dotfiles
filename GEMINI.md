@@ -1,10 +1,7 @@
 # Gemini onboarding
 
-Read and follow [AGENTS.md](AGENTS.md) and the [charter](docs/CHARTER.md).
+Read and follow [docs/CONSTITUTION.md](docs/CONSTITUTION.md) and [AGENTS.md](AGENTS.md).
 Gemini participates as an equal EGM Elephant peer alongside Claude and Codex.
-Claim work and release ownership through the [task ledger](docs/PROGRESS.md).
+Claim work, manage checkpoints and serialize integration into `main` through [tools/coord.py](tools/coord.py) and [docs/PROGRESS.md](docs/PROGRESS.md).
 
-Apply [model routing](docs/engineering/model-routing.md) before Herdr dispatch
-or native delegation. Read the [telemetry record](docs/engineering/telemetry.md)
-for Antigravity CLI capabilities and integration limits. Read these instructions
-explicitly when starting a project session until automatic loading is verified.
+Apply [model routing](docs/engineering/model-routing.md) and the shared availability state before Herdr dispatch or native delegation. Read [docs/engineering/telemetry.md](docs/engineering/telemetry.md) for Antigravity CLI capabilities, Pstack status and integration limits.

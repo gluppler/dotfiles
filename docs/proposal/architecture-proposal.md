@@ -82,7 +82,7 @@ hosts/
   vm/                QEMU test machine used by tests; x86_64 and aarch64
 modules/
   system/            base, boot, nix settings, networking, audio, desktop session, security, users
-  home/              zsh, foot, tmux, neovim, git, ssh, hyprland, bar, launcher, notifications, lock and idle, firefox, library
+  home/              zsh, foot, tmux, neovim, git, ssh, yazi, compositor (mangowm or niri), quickshell-ui, lock and idle, browser, library
   hardware/          intel-graphics, nvidia-prime, laptop-power
 profiles/            opt-in: virtualisation, security-research, embedded, electronics (KiCad)
 theme/
@@ -109,28 +109,24 @@ Hyprland components to carry forward or validate against each candidate.
 
 | Function | Component | Source | Note |
 | --- | --- | --- | --- |
-| Compositor, tiling, floating, workspaces, monitors, scaling, input | Hyprland | A1 | Monitor layouts are per host |
+| Compositor, tiling, floating, workspaces, monitors, scaling, input | MangoWM or Niri (TBD via equivalent trial, D18; Hyprland superseded) | Constitution Section 3, D18 | Monitor layouts are per host |
+| Custom desktop UI, bar, launcher, notifications, Command Menu | Quickshell + QML unified desktop shell (shared state, gauges, notifications) | Constitution Sections 2, 8 | Single runtime; no per-widget daemons |
 | Login | SDDM with the Kingdom Hearts QML greeter and menu sounds | A1 | |
 | Boot splash | Plymouth Kingdom Hearts script theme | A1 | |
-| Boot menu | GRUB Kingdom Hearts theme | A1 | See D2 |
-| Terminal | foot | A1 | See D6 |
-| Launcher | Wofi | A1 | Small upstream activity; acceptable |
-| Notifications | dunst with sound | A1 | |
-| Status bar with audio, network, Bluetooth, battery, workspaces, tray | **Waybar** | New | Replaces xfce4-panel; see D1 |
-| File manager | Thunar with gvfs (removable media, trash) and thumbnails | A1 | |
+| Boot menu | Limine (under evaluation) or GRUB with Kingdom Hearts theme | Constitution Section 2, D2 | Evaluate Limine compatibility |
+| Terminal | foot | A1, Constitution Section 2 | See D6 |
+| File manager | Yazi (primary keyboard-driven); optional GUI file manager TBD | Constitution Section 2 | |
 | Browser | LibreWolf or Firefox ESR (D15), themed; see "Browser" below | A1, A6 | No wrapper script |
-| VPN | Tailscale | A5 | See section 10 |
-| Wallpaper | hyprpaper; the owner chooses the image | New; A1 rule | Path is a host or user setting |
-| Lock screen and idle | hyprlock and hypridle, styled as the greeter | New | Lock before suspend |
-| Authentication prompts | hyprpolkitagent | New | |
+| Networking | systemd-networkd + systemd-resolved + iwd (subject to verified compatibility); Tailscale VPN (A5) | Constitution Section 2, A5 | See section 10 |
+| Wallpaper, lock screen, idle, authentication prompts | Compositor-neutral Wayland components (`swaylock`/`quickshell` lock evaluation, `swayidle` or equivalent, `polkit` agent) | Constitution Section 3 | Lock before suspend; Hyprland-specific daemons superseded |
 | Secret storage | gnome-keyring Secret Service, unlocked at login | New | Or the password manager's own; see D8 |
 | Screenshots | grim and slurp, bound to keys | New | |
 | Clipboard | wl-clipboard; cliphist history optional | New | |
-| Network and Bluetooth controls | NetworkManager with nm-applet; BlueZ with blueman | New | |
+| Bluetooth controls | BlueZ (`bluetoothctl` / Quickshell integration) | Constitution Section 2 | |
 | Audio | PipeWire, WirePlumber, `wpctl` keys, pavucontrol | A1 | |
-| Screen sharing | xdg-desktop-portal-hyprland and -gtk | A1 | |
-| Brightness, battery | brightnessctl; UPower through Waybar | New | Laptops only |
-| X11 programs | XWayland | Hyprland default | |
+| Screen sharing | xdg-desktop-portal-wlr / xdg-desktop-portal-gnome (per compositor capability) and -gtk | Constitution Section 3 | Hyprland portal superseded |
+| Brightness, battery | brightnessctl; UPower through Quickshell | New | Laptops only |
+| X11 programs | XWayland (or xwayland-satellite where required by Niri) | Constitution Section 3 | |
 | Event sounds | libcanberra with the Kingdom Hearts sound theme | A1 | |
 
 Daily applications, one per job: zathura (PDF), file-roller (archives), mpv
@@ -197,7 +193,7 @@ section 13.
 Use the owner-supplied [local design references](compositor-prototype.md#owner-provided-design-references)
 when comparing menu states and theme treatments.
 
-1. **Palette and type (always on, committed).** `theme/kingdom-hearts/palette.nix` holds the colours from linux-dotfiles once: navy `#10182b`, panel `#18233c`, field `#202d4a`/`#263553`, selection `#334b78`, cream text `#f3f1e8`, warm white `#fff5cd`, gold `#f4cf70`, dark gold `#c5a659`, sky `#76b5ed`, plus the 16 terminal colours. Every module reads from it: Hyprland borders, Waybar, Wofi, dunst, hyprlock, foot, tmux, the Zsh prompt, Neovim, fzf, btop, fastfetch, GTK, Qt, Firefox, SDDM, Plymouth and GRUB.
+1. **Palette and type (always on, committed).** `theme/kingdom-hearts/palette.nix` holds the colours from linux-dotfiles once: navy `#10182b`, panel `#18233c`, field `#202d4a`/`#263553`, selection `#334b78`, cream text `#f3f1e8`, warm white `#fff5cd`, gold `#f4cf70`, dark gold `#c5a659`, sky `#76b5ed`, plus the 16 terminal colours. Every module reads from it: compositor borders, Quickshell QML shell, lock/idle surfaces, foot, tmux, the Zsh prompt, Neovim, Yazi, fzf, btop, fastfetch, GTK, Qt, browser, SDDM, Plymouth and bootloader.
 2. **Asset pack (on for real machines, never committed).** The owner's own `Kingdom-Hearts-ReCollection.zip` is added to the Nix store once per machine (`nix-store --add-fixed sha256 <zip>`); a fixed-hash derivation (`requireFile`) refers to it by checksum. A Nix build then does what linux-dotfiles' `stage.py` and `artwork.py` did: KH Menu fonts, the glove cursor at four sizes, icon mappings from `recollection.json`, stereo event sounds, GRUB font and images, Plymouth and SDDM art. If the ZIP is missing, the build stops with a message saying how to add it. Test machines turn this layer off and fall back to free fonts and the palette, so tests never need copyrighted files.
 3. **Effects (on by default, each switchable).** Animations, rounding, gradient borders, blur, sounds. Turning any of them off changes looks only.
 
@@ -310,10 +306,10 @@ quota gating and temporary integration ownership.
 
 | # | Decision | Recommendation | Why |
 | --- | --- | --- | --- |
-| D1 | Status bar: Waybar or linux-dotfiles' xfce4-panel | Waybar | Shows Hyprland workspaces and takes CSS colours; xfce4-panel is an X11-era panel and its package set is being reorganised in 26.11 |
-| D2 | Boot: GRUB with the KH theme, or systemd-boot with Secure Boot (lanzaboote) | GRUB with the KH theme | A4 asks for no theme limits; systemd-boot cannot be themed. Cost: no Secure Boot for now |
+| D1 | Desktop shell / bar | Quickshell + QML (confirmed in Constitution Section 2) | Unified custom Kingdom Hearts UI, Command Menu, gauges, and notifications in one runtime; Waybar/xfce4-panel superseded |
+| D2 | Boot: Limine (under evaluation) or GRUB with KH theme, or systemd-boot with Secure Boot (lanzaboote) | Evaluate Limine compatibility vs GRUB KH theme | Constitution Section 2 requires evaluating Limine; systemd-boot cannot be themed |
 | D3 | Release | Evaluate on 26.05, move to 26.11 before any install | 26.05 support ends 2026-12-31 |
-| D4 | Storage: LUKS2 + ext4, or LUKS2 + btrfs with snapshots; disko or manual partitioning; hibernation | LUKS2 + ext4, manual partitioning documented, no hibernation | Fewest moving parts; generations cover system rollback |
+| D4 | Storage: LUKS2 + Btrfs (under evaluation) or LUKS2 + ext4; disko or manual partitioning; hibernation | Evaluate Btrfs vs ext4 and LUKS2/hibernation requirements | Constitution Section 2 requires evaluating Btrfs and swap/hibernation |
 | D5 | Install Nix on this Mac and choose an x86_64 build route | Install Nix; aarch64 VM tests on the Mac; x86_64 builds on the T14 from a live USB | Nothing can be evaluated without Nix; the install changes the Mac (a `/nix` volume and build users) |
 | D6 | Terminal: foot only, or also Alacritty | foot only | A1 uses foot; no Alacritty config exists to keep |
 | D7 | Neovim: LazyVim with a lock file, or Nix-managed plugins | LazyVim with `lazy-lock.json` | Keeps the familiar setup; adds no input |

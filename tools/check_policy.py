@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Deterministic policy gate: no-comments, compositor, spec, KH discovery, worktrees."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import re
+import subprocess
+import sys
+import tokenize
+from pathlib import Path
+from typing import Any
+
+IMPL_DIRS = ("tools", "tests", "modules", "hosts", "profiles", "theme", "desktop")
+NIX_ACTIVE_DIRS = ("modules", "hosts", "profiles", "theme", "desktop")
+HYPRLAND_RE = re.compile(
+    r"\b(hyprland|hyprpaper|hyprlock|hypridle|hyprpolkitagent|xdg-desktop-portal-hyprland)\b",
+    re.IGNORECASE,
+)
+ALLOWED_DIRECTIVES = (
+    "SPDX-License-Identifier:",
+    "Copyright",
+    "noqa",
+    "type:",
+    "pylint:",
+    "pyright:",
+    "fmt:",
+    "shellcheck",
+    "nixfmt",
+)
+
+
+def _is_allowed_comment(text: str, line_no: int) -> bool:
+    stripped = text.strip()
+    if line_no == 1 and stripped.startswith("#!"):
+        return True
+    return any(tok in stripped for tok in ALLOWED_DIRECTIVES)
+
+
+def _check_python_comments(path: Path, rel: str) -> list[str]:
+    violations: list[str] = []
+    src = path.read_text(encoding="utf-8")
+    tokens = tokenize.generate_tokens(io.StringIO(src).readline)
+    for tok_type, tok_str, start, _, _ in tokens:
+        if tok_type == tokenize.COMMENT:
+            if not _is_allowed_comment(tok_str, start[0]):
+                violations.append(f"{rel}:{start[0]}: prohibited comment: {tok_str.strip()}")
+    return violations
+
+
+def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
+    violations: list[str] = []
+    i = 0
+    n = len(src)
+    line = 1
+    in_sq = False
+    in_dq = False
+    in_nix_ml = False
+    in_bt = False
+    while i < n:
+        ch = src[i]
+        nxt = src[i : i + 2]
+        if ch == "\n":
+            line += 1
+            i += 1
+            continue
+        if in_sq:
+            if ch == "\\" and mode != "nix":
+                i += 2
+                continue
+            if ch == "'":
+                in_sq = False
+            i += 1
+            continue
+        if in_dq:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == '"':
+                in_dq = False
+            i += 1
+            continue
+        if in_nix_ml:
+            if nxt == "''":
+                if i + 2 < n and src[i + 2] == "'":
+                    i += 3
+                    continue
+                in_nix_ml = False
+                i += 2
+                continue
+            i += 1
+            continue
+        if in_bt:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == "`":
+                in_bt = False
+            i += 1
+            continue
+
+        if mode == "nix" and nxt == "''":
+            in_nix_ml = True
+            i += 2
+            continue
+        if ch == "'" and mode != "nix":
+            in_sq = True
+            i += 1
+            continue
+        if ch == '"':
+            in_dq = True
+            i += 1
+            continue
+        if ch == "`" and mode in {"c_like"}:
+            in_bt = True
+            i += 1
+            continue
+
+        if mode in {"hash", "nix"} and ch == "#":
+            end = src.find("\n", i)
+            end = n if end == -1 else end
+            comment = src[i:end]
+            if not _is_allowed_comment(comment, line):
+                violations.append(f"{rel}:{line}: prohibited comment: {comment.strip()}")
+            i = end
+            continue
+        if mode == "c_like" and nxt == "//":
+            end = src.find("\n", i)
+            end = n if end == -1 else end
+            comment = src[i:end]
+            if not _is_allowed_comment(comment, line):
+                violations.append(f"{rel}:{line}: prohibited comment: {comment.strip()}")
+            i = end
+            continue
+        if mode == "c_like" and nxt == "/*":
+            end = src.find("*/", i + 2)
+            end = n if end == -1 else end + 2
+            comment = src[i:end]
+            if not _is_allowed_comment(comment, line):
+                violations.append(f"{rel}:{line}: prohibited block comment")
+            line += comment.count("\n")
+            i = end
+            continue
+        i += 1
+    return violations
+
+
+def check_no_comments(root: Path) -> list[str]:
+    violations: list[str] = []
+    candidates: list[Path] = []
+    if (root / "flake.nix").is_file():
+        candidates.append(root / "flake.nix")
+    for d in IMPL_DIRS:
+        base = root / d
+        if base.is_dir():
+            for p in sorted(base.rglob("*")):
+                if p.is_file():
+                    candidates.append(p)
+    for p in candidates:
+        rel = p.relative_to(root).as_posix()
+        ext = p.suffix.lower()
+        if ext == ".py":
+            violations.extend(_check_python_comments(p, rel))
+        elif ext in {".sh", ".bash", ".zsh"}:
+            violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "hash"))
+        elif ext == ".nix":
+            violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "nix"))
+        elif ext in {".qml", ".js", ".ts", ".c", ".h", ".cpp", ".rs", ".glsl", ".frag", ".vert"}:
+            violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "c_like"))
+    return violations
+
+
+def check_compositor_compliance(root: Path) -> list[str]:
+    violations: list[str] = []
+    impl_files: list[Path] = []
+    if (root / "flake.nix").is_file():
+        impl_files.append(root / "flake.nix")
+    for d in NIX_ACTIVE_DIRS:
+        base = root / d
+        if base.is_dir():
+            impl_files.extend(p for p in sorted(base.rglob("*")) if p.is_file())
+    for p in impl_files:
+        rel = p.relative_to(root).as_posix()
+        for idx, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if HYPRLAND_RE.search(line):
+                violations.append(f"{rel}:{idx}: obsolete Hyprland reference in active code")
+
+    prop = root / "docs" / "proposal" / "architecture-proposal.md"
+    if prop.is_file():
+        for idx, line in enumerate(prop.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("|") and HYPRLAND_RE.search(line):
+                low = line.lower()
+                if "superseded" not in low and "historical" not in low and "ruled out" not in low:
+                    violations.append(f"docs/proposal/architecture-proposal.md:{idx}: active Hyprland table row")
+    return violations
+
+
+def check_spec(root: Path, expect_sha256: str | None = None) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    const = root / "docs" / "CONSTITUTION.md"
+    if not const.is_file():
+        return None, ["Missing canonical docs/CONSTITUTION.md"]
+    digest = hashlib.sha256(const.read_bytes()).hexdigest()
+    if expect_sha256 and digest != expect_sha256:
+        errors.append(f"Specification drift: expected {expect_sha256}, found {digest}")
+    for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
+        ep = root / name
+        if not ep.is_file():
+            errors.append(f"Missing onboarding file: {name}")
+            continue
+        text = ep.read_text(encoding="utf-8")
+        if "docs/CONSTITUTION.md" not in text:
+            errors.append(f"{name} does not reference docs/CONSTITUTION.md")
+        if re.search(r"\b(Claude leads|lead orchestrator)\b", text, re.IGNORECASE):
+            errors.append(f"{name} contains prohibited lead-orchestrator claim")
+    return digest, errors
+
+
+def check_kingdom_hearts(root: Path, allow_missing: bool = False) -> tuple[str | None, list[str]]:
+    errors: list[str] = []
+    gi = root / ".gitignore"
+    if not gi.is_file() or "/kingdom-hearts/" not in gi.read_text(encoding="utf-8"):
+        errors.append(".gitignore must exclude /kingdom-hearts/")
+
+    primary = root
+    if (root / ".git").exists():
+        ls = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "kingdom-hearts"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if ls.returncode == 0 and ls.stdout.strip():
+            errors.append("kingdom-hearts files must not be tracked in Git")
+        wt = subprocess.run(
+            ["git", "-C", str(root), "worktree", "list", "--porcelain"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if wt.returncode == 0:
+            for line in wt.stdout.splitlines():
+                if line.startswith("worktree "):
+                    primary = Path(line.split(" ", 1)[1].strip())
+                    break
+
+    kh_dir = primary / "kingdom-hearts"
+    if not kh_dir.is_dir():
+        if not allow_missing:
+            errors.append(f"kingdom-hearts directory not found at primary worktree: {kh_dir}")
+        return str(kh_dir), errors
+    return str(kh_dir), errors
+
+
+def check_worktrees(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
+    errors: list[str] = []
+    info: list[dict[str, Any]] = []
+    if not (root / ".git").exists():
+        return info, errors
+    wt = subprocess.run(
+        ["git", "-C", str(root), "worktree", "list", "--porcelain"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if wt.returncode != 0:
+        return info, [f"git worktree list failed: {wt.stderr.strip()}"]
+    current: dict[str, Any] = {}
+    for line in wt.stdout.splitlines() + [""]:
+        if not line:
+            if current:
+                head = current.get("head")
+                if head:
+                    anc = subprocess.run(
+                        ["git", "-C", str(root), "merge-base", "--is-ancestor", head, "main"],
+                        capture_output=True,
+                        check=False,
+                    )
+                    current["integrated_in_main"] = anc.returncode == 0
+                    if anc.returncode != 0:
+                        errors.append(
+                            f"Worktree {current.get('worktree')} ({current.get('branch')}) has unintegrated commit {head}"
+                        )
+                info.append(current)
+                current = {}
+        elif line.startswith("worktree "):
+            current["worktree"] = line.split(" ", 1)[1].strip()
+        elif line.startswith("HEAD "):
+            current["head"] = line.split(" ", 1)[1].strip()
+        elif line.startswith("branch "):
+            current["branch"] = line.split(" ", 1)[1].strip()
+    return info, errors
+
+
+def run_policy_checks(
+    root: Path,
+    only: set[str] | None = None,
+    expect_spec_sha256: str | None = None,
+    allow_missing_local_assets: bool = False,
+    check_wt: bool = False,
+) -> dict[str, Any]:
+    root = root.resolve()
+    selected = only or {"comments", "compositor", "spec", "kingdom-hearts"}
+    errors: list[str] = []
+    spec_sha256: str | None = None
+    kh_path: str | None = None
+    wt_info: list[dict[str, Any]] = []
+
+    if "comments" in selected:
+        errors.extend(check_no_comments(root))
+    if "compositor" in selected:
+        errors.extend(check_compositor_compliance(root))
+    if "spec" in selected:
+        spec_sha256, spec_errs = check_spec(root, expect_spec_sha256)
+        errors.extend(spec_errs)
+    if "kingdom-hearts" in selected:
+        kh_path, kh_errs = check_kingdom_hearts(root, allow_missing_local_assets)
+        errors.extend(kh_errs)
+    if check_wt or "worktrees" in selected:
+        wt_info, wt_errs = check_worktrees(root)
+        errors.extend(wt_errs)
+
+    return {
+        "ok": not errors,
+        "spec_sha256": spec_sha256,
+        "kingdom_hearts_path": kh_path,
+        "worktrees": wt_info,
+        "errors": errors,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate repository policy gates.")
+    parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--only", type=str, default=None)
+    parser.add_argument("--expect-spec-sha256", type=str, default=None)
+    parser.add_argument("--allow-missing-local-assets", action="store_true")
+    parser.add_argument("--check-worktrees", action="store_true")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    only = {s.strip() for s in args.only.split(",") if s.strip()} if args.only else None
+    result = run_policy_checks(
+        root=args.root,
+        only=only,
+        expect_spec_sha256=args.expect_spec_sha256,
+        allow_missing_local_assets=args.allow_missing_local_assets,
+        check_wt=args.check_worktrees,
+    )
+    if args.json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print(
+            f"policy-gate: ok={result['ok']} spec_sha256={result.get('spec_sha256')} "
+            f"kh={result.get('kingdom_hearts_path')}"
+        )
+        for err in result["errors"]:
+            print(f"ERROR: {err}", file=sys.stderr)
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

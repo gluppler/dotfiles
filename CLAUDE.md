@@ -1,10 +1,7 @@
 # Claude Code onboarding
 
-Read and follow [AGENTS.md](AGENTS.md) and the [charter](docs/CHARTER.md).
+Read and follow [docs/CONSTITUTION.md](docs/CONSTITUTION.md) and [AGENTS.md](AGENTS.md).
 Claude participates as an equal EGM Elephant peer alongside Codex and Gemini.
-Claim work and release ownership through the [task ledger](docs/PROGRESS.md).
+Claim work, manage checkpoints and serialize integration into `main` through [tools/coord.py](tools/coord.py) and [docs/PROGRESS.md](docs/PROGRESS.md).
 
-Use [model routing](docs/engineering/model-routing.md) for quota checks before
-both Herdr dispatch and Claude Code Agent tool delegation. Treat status-line
-rate-limit data as optional, scoped evidence. Read the
-[telemetry record](docs/engineering/telemetry.md) for installed-version evidence.
+Apply [model routing](docs/engineering/model-routing.md) and the shared availability state before Herdr dispatch or Claude Code subagent delegation. Read [docs/engineering/telemetry.md](docs/engineering/telemetry.md) for installed-version evidence and Pstack status.
