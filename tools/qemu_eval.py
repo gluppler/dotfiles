@@ -31,7 +31,9 @@ EDK2_CANDIDATES = {
 }
 
 MEMINFO_RE = re.compile(r"^([A-Za-z0-9_()]+):\s+(\d+)\s+kB\r?$", re.MULTILINE)
-PSS_RE = re.compile(r"^Pss:\s+(\d+)\s+kB\r?$", re.MULTILINE)
+SMAPS_RE = re.compile(r"^(Pss|Rss):\s+(\d+)\s+kB\r?$", re.MULTILINE)
+MEMORY_BUDGETS = {"idle": (384, 512), "active": (640, 900)}
+COMPONENT_PSS_BUDGETS = {"compositor": (96, 128), "quickshell": (128, 160), "services": (128, 160)}
 
 
 def resolve_firmware(arch: str, firmware: str | None = None) -> str:
@@ -44,7 +46,11 @@ def resolve_firmware(arch: str, firmware: str | None = None) -> str:
     return candidates[0]
 
 
-def parse_meminfo_mib(text: str, target_mib: float = 512.0) -> dict[str, Any]:
+def parse_meminfo_mib(
+    text: str, target_mib: float | None = None, *, phase: str = "idle"
+) -> dict[str, Any]:
+    default_target, ceiling = MEMORY_BUDGETS[phase]
+    target = default_target if target_mib is None else target_mib
     fields: dict[str, int] = {}
     for key, val in MEMINFO_RE.findall(text):
         fields[key] = int(val)
@@ -59,20 +65,53 @@ def parse_meminfo_mib(text: str, target_mib: float = 512.0) -> dict[str, Any]:
     avail_mib = round(avail_kb / 1024.0, 2)
     used_mib = round(used_kb / 1024.0, 2)
     return {
+        "phase": phase,
         "mem_total_mib": total_mib,
         "mem_available_mib": avail_mib,
+        "mem_used_kib": used_kb,
         "mem_used_mib": used_mib,
-        "sub_gib_ok": used_mib < 1024.0,
-        "target_mib_ok": used_mib <= target_mib,
+        "sub_gib_ok": used_kb < 1024 * 1024,
+        "target_mib": target,
+        "target_mib_ok": used_kb <= target * 1024,
+        "hard_ceiling_mib": ceiling,
+        "hard_ceiling_ok": used_kb < ceiling * 1024,
     }
 
 
 def parse_smaps_pss_mib(text: str) -> float:
-    matches = PSS_RE.findall(text)
-    if not matches:
+    pss = [int(value) for key, value in SMAPS_RE.findall(text) if key == "Pss"]
+    if not pss:
         raise ValueError("Missing Pss entry in smaps_rollup")
-    total_kb = sum(int(val) for val in matches)
-    return round(total_kb / 1024.0, 2)
+    return round(sum(pss) / 1024.0, 2)
+
+
+def parse_component_mib(paths: list[Path], component: str) -> dict[str, Any]:
+    if not paths or len({path.resolve() for path in paths}) != len(paths):
+        raise ValueError("Supply one distinct smaps_rollup capture per process")
+    processes = []
+    pss_kib = 0
+    for path in paths:
+        matches = SMAPS_RE.findall(path.read_text(encoding="utf-8"))
+        totals = {key: int(value) for key, value in matches}
+        if len(matches) != 2 or totals.keys() != {"Pss", "Rss"} or totals["Pss"] > totals["Rss"]:
+            raise ValueError(f"Expected one valid Pss and Rss pair in {path}")
+        pss_kib += totals["Pss"]
+        processes.append({
+            "capture": str(path),
+            "pss_mib": round(totals["Pss"] / 1024.0, 2),
+            "rss_mib": round(totals["Rss"] / 1024.0, 2),
+        })
+    target, ceiling = COMPONENT_PSS_BUDGETS[component]
+    return {
+        "component": component,
+        "pss_kib": pss_kib,
+        "pss_mib": round(pss_kib / 1024.0, 2),
+        "target_pss_mib": target,
+        "target_pss_ok": pss_kib <= target * 1024,
+        "hard_pss_ceiling_mib": ceiling,
+        "hard_ceiling_ok": pss_kib <= ceiling * 1024,
+        "processes": processes,
+    }
 
 
 @contextmanager
@@ -213,17 +252,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cpus", type=int, default=4)
     parser.add_argument("--ssh-port", type=int, default=2222)
     parser.add_argument("--firmware", type=str, default=None)
-    parser.add_argument("--target-mib", type=float, default=512.0)
+    parser.add_argument("--target-mib", type=float)
+    parser.add_argument("--memory-phase", choices=tuple(MEMORY_BUDGETS), default="idle")
     parser.add_argument("--graphical", action="store_true")
     parser.add_argument("--headless-gpu", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--cleanup", action="store_true")
     parser.add_argument("--purge-disk", action="store_true")
     parser.add_argument("--parse-meminfo", type=Path)
+    parser.add_argument("--parse-smaps-rollup", type=Path, action="append")
+    parser.add_argument("--component", choices=tuple(COMPONENT_PSS_BUDGETS))
     parser.add_argument("--guest-script", action="store_true")
     args = parser.parse_args(argv)
 
-    if args.cleanup or not (args.parse_meminfo or args.guest_script or args.dry_run):
+    if args.cleanup or not (args.parse_meminfo or args.parse_smaps_rollup or args.guest_script or args.dry_run):
         canonical = DEFAULT_VM_DIR.resolve()
         for actual, expected in (
             (args.vm_dir, canonical),
@@ -239,9 +281,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.parse_meminfo:
-        res = parse_meminfo_mib(args.parse_meminfo.read_text(encoding="utf-8"), target_mib=args.target_mib)
+        res = parse_meminfo_mib(
+            args.parse_meminfo.read_text(encoding="utf-8"), args.target_mib, phase=args.memory_phase
+        )
         print(json.dumps(res, indent=2))
-        return 0 if res["sub_gib_ok"] else 1
+        return 0 if res["hard_ceiling_ok"] else 1
+
+    if args.parse_smaps_rollup:
+        if args.component is None:
+            parser.error("--parse-smaps-rollup requires --component")
+        res = parse_component_mib(args.parse_smaps_rollup, args.component)
+        print(json.dumps(res, indent=2))
+        return 0 if res["hard_ceiling_ok"] else 1
 
     if args.guest_script:
         print(guest_eval_script(), end="")

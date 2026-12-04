@@ -47,6 +47,22 @@ system RAM usage. Report idle and active CPU, GPU use, wakeups, input latency,
 frame times, startup latency, battery consumption and long-duration memory
 growth. Compare changes across these metrics before accepting a memory saving.
 
+Check captured samples using the VM evaluator.
+
+```sh
+python3 tools/qemu_eval.py --parse-meminfo idle.meminfo --memory-phase idle
+python3 tools/qemu_eval.py --parse-meminfo active.meminfo --memory-phase active
+python3 tools/qemu_eval.py --component compositor --parse-smaps-rollup compositor.smaps
+python3 tools/qemu_eval.py --component quickshell --parse-smaps-rollup quickshell.smaps
+python3 tools/qemu_eval.py --component services --parse-smaps-rollup networkd.smaps --parse-smaps-rollup pipewire.smaps
+```
+
+Use one capture per process from the same sample. The service command above
+shows two input files. Include every service in the measured group in an
+acceptance run. The checker sums process PSS and reports RSS separately per
+process. It reports whether the target was met and exits `1` when the hard
+ceiling fails. Both comparisons use the original KiB counts.
+
 Use event-driven IPC, shared state and services, lazy loading and explicit
 destruction, bounded caches, efficient shared textures and assets, on-demand
 execution, visibility-aware animations and suitable sampling intervals. Limit

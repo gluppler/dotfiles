@@ -141,6 +141,63 @@ class QemuEvalTests(unittest.TestCase):
         smaps = "Pss:               24576 kB\r\nPss:               24576 kB\r\n"
         self.assertEqual(qemu_eval.parse_smaps_pss_mib(smaps), 48.0)
 
+    def test_idle_and_active_hard_ceilings_use_unrounded_measurements(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "meminfo"
+            for phase, target, ceiling in (("idle", 384, 512), ("active", 640, 900)):
+                for used_kib, exit_code in ((target * 1024, 0), (ceiling * 1024 - 1, 0), (ceiling * 1024, 1)):
+                    with self.subTest(phase=phase, used_kib=used_kib):
+                        sample.write_text(f"MemTotal: 2048000 kB\nMemAvailable: {2048000 - used_kib} kB\n")
+                        output = io.StringIO()
+                        with redirect_stdout(output):
+                            status = qemu_eval.main(["--parse-meminfo", str(sample), "--memory-phase", phase])
+                        reported = json.loads(output.getvalue())
+                        self.assertEqual(status, exit_code)
+                        self.assertEqual(reported["mem_used_kib"], used_kib)
+                        self.assertEqual(reported["target_mib_ok"], used_kib <= target * 1024)
+                        self.assertEqual(reported["hard_ceiling_ok"], exit_code == 0)
+
+    def test_component_pss_is_inclusive_and_rss_stays_per_process(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            first, second = (Path(tmp) / f"{pid}.smaps" for pid in (1, 2))
+            first.write_text("Rss: 131072 kB\r\nPss: 65536 kB\r\n")
+            second.write_text("Rss: 98304 kB\nPss: 65536 kB\n")
+            result = qemu_eval.parse_component_mib([first, second], "services")
+            self.assertTrue(result["hard_ceiling_ok"])
+            self.assertEqual(result["pss_mib"], 128)
+            self.assertEqual([p["rss_mib"] for p in result["processes"]], [128, 96])
+            self.assertNotIn("rss_mib", result)
+
+            second.write_text("Rss: 131072 kB\nPss: 98305 kB\n")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                status = qemu_eval.main([
+                    "--component", "services", "--parse-smaps-rollup", str(first),
+                    "--parse-smaps-rollup", str(second),
+                ])
+            self.assertEqual(status, 1)
+            self.assertEqual(json.loads(output.getvalue())["pss_kib"], 163841)
+
+            with self.assertRaises(ValueError):
+                qemu_eval.parse_component_mib([first, first], "services")
+            second.write_text("Pss: 64 kB\n")
+            with self.assertRaises(ValueError):
+                qemu_eval.parse_component_mib([first, second], "services")
+
+    def test_component_budgets_keep_targets_distinct_from_hard_ceilings(self) -> None:
+        budgets = (("compositor", 96, 128), ("quickshell", 128, 160), ("services", 128, 160))
+        with tempfile.TemporaryDirectory() as tmp:
+            capture = Path(tmp) / "process.smaps"
+            for component, target, ceiling in budgets:
+                for pss in (target * 1024, target * 1024 + 1, ceiling * 1024, ceiling * 1024 + 1):
+                    with self.subTest(component=component, pss=pss):
+                        capture.write_text(f"Rss: 204800 kB\nPss: {pss} kB\n")
+                        report = qemu_eval.parse_component_mib([capture], component)
+                        self.assertEqual(report["hard_pss_ceiling_mib"], ceiling)
+                        self.assertEqual(report["hard_ceiling_ok"], pss <= ceiling * 1024)
+                        self.assertEqual(report["target_pss_mib"], target)
+                        self.assertEqual(report["target_pss_ok"], pss <= target * 1024)
+
     def test_cli_entrypoints_and_guest_script(self) -> None:
         self.assertIn("9p2000.L,ro", qemu_eval.guest_eval_script())
 
