@@ -1,6 +1,25 @@
 # Progress
 
-## Active ledger (2026-12-03)
+## Active ledger (2026-12-04)
+
+| Task | Work owner | State | Next executable action |
+| --- | --- | --- | --- |
+| Phase 1: Canonical constitution, drift cleanup & deterministic enforcement (`tools/check_size.py`, `tools/check_policy.py`, `tools/coord.py`, `tests/`) | Gemini (Antigravity CLI) | **Integrated into `main` at `e84ac8fc5192b0200b49f504e97b7c21ffc1c3d8`** after fresh-context Goldfish sign-off (`7219c0a5`). Cross-provider review pending Claude/Codex reactivation. | Cross-provider audit when Claude/Codex reactivate. |
+| Phase 2: Kingdom Hearts interaction architecture, MangoWM vs Niri comparative spec, recurring-failure record, and offline library guides (`wayland-desktop`, `systemd-network`) | Gemini (Antigravity CLI) | Candidate in `agy` worktree; awaiting fresh-context Goldfish review before integration into `main`. | Run Goldfish review on `agy` candidate and integrate via `tools/coord.py`. |
+| Compositor selection (D18) & parity prototypes | Open (Gemini recorded preliminary Niri leaning in `docs/proposal/compositor-comparative-spec.md`) | Hyprland superseded. MangoWM and Niri remain open pending equivalent prototypes, benchmarks, and owner approval. | Owner approval (M0) + Linux/Nix builder (D5) to build and benchmark prototypes. |
+| NixOS & Home Manager implementation (Milestones 9–15) | Unclaimed | **Blocked on owner design approval (M0, D1–D18) and Nix availability on macOS M2 (D5).** | Owner reviews proposals (`architecture-proposal.md`, `kingdom-hearts-interaction-architecture.md`, `compositor-comparative-spec.md`) and authorizes D5. |
+| Upstream Pstack skills & hooks | Blocked | Only `setup-pstack` is installed; `no-comments`, `deslop`, `correct`, etc. are absent across all harnesses (`docs/engineering/telemetry.md`). | Install upstream Pstack bundle when authorized; local `tools/check_policy.py` enforces `no-comments`. |
+| Claude Code & Codex CLI peers | Blocked (latched `quota_exhausted` / `paused_due_to_low_quota`) | Zero outbound contact enforced. Awaiting human reactivation or trusted recovery evidence. | Owner reactivation when quotas renew. |
+
+### Verified Validation Summary (2026-12-04)
+
+- **On canonical `main` (`e84ac8fc5192b0200b49f504e97b7c21ffc1c3d8`):** `unittest` (18/18 passed, exit 0), `tools/check_size.py --mode head` (`ok=True`, `84,684 B` across 3 modules, exit 0), `tools/check_policy.py` (`ok=True`, exit 0).
+- **Offline library checks:** `library/notes-src/build.py --check` (exit 0), `library/arm-src/build.py --check` (exit 0; 4,285 pages), `library/electronics-src/build.py --check` (exit 1: pre-existing `Out of date: library/electronics/13-transmission-lines.html`).
+- **Gemini quota (`agy usage --json` at `2026-12-04T04:52:42Z`):** `gemini-5h` `62.66%` remaining, `gemini-weekly` `90.66%` remaining.
+
+---
+
+## Prior ledger (2026-12-03)
 
 | Task | Work owner | State | Next executable action |
 | --- | --- | --- | --- |

@@ -28,7 +28,7 @@ NOTE_CSS = CSS + '.url { overflow-wrap: anywhere; }\n'
 FOLDERS = (
     ('reference', 'Language and tool notes',
      'Notes and example templates for assembly, C, C++, embedded development, Go, KiCad, Neovim, NixOS, Python, Rust, '
-     'shell and Zephyr.'),
+     'shell, systemd/networking, Wayland/Quickshell and Zephyr.'),
     ('secret-knowledge', 'The Book of Secret Knowledge',
      'Chapters selected from The Book of Secret Knowledge by trimstray: one-liners, shell tricks, tools, '
      'services, networks, how-tos and lists, under the MIT license.'),

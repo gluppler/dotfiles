@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>systemd, networking, iwd, BlueZ and Tailscale</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Language and tool notes</a><span class="grow"></span><a href="shell/index.html">← previous</a><a href="wayland-desktop/index.html">next →</a></header>
+<main>
+<h1>systemd, networking, iwd, BlueZ and Tailscale</h1>
+<ul class="toc"><li><a href="#auditing-systemd-services-and-resource-usage">Auditing systemd services and resource usage</a></li><li><a href="#systemd-networkd-and-systemd-resolved">systemd-networkd and systemd-resolved</a></li><li><a href="#iwd-iwctl">iwd (<code>iwctl</code>)</a></li><li><a href="#bluez-bluetoothctl">BlueZ (<code>bluetoothctl</code>)</a></li><li><a href="#tailscale">Tailscale</a></li></ul>
+<p>This note covers the confirmed networking and service-management stack for the NixOS daily driver (<code>systemd</code>, <code>systemd-networkd</code>, <code>systemd-resolved</code>, <code>iwd</code>, <code>BlueZ</code>, and <code>Tailscale</code>).</p><h2 id="auditing-systemd-services-and-resource-usage">Auditing systemd services and resource usage</h2><p>List running units, check boot/startup critical path, and inspect per-service memory:</p><pre class="sh"><code>systemctl list-units --type=service --state=running
+systemd-analyze time
+systemd-analyze blame
+systemctl status &lt;unit&gt;</code></pre><p>Read <code>/proc/&lt;pid&gt;/smaps_rollup</code> (<code>Pss</code>, <code>Private_Clean</code>, <code>Private_Dirty</code>) to measure actual process Proportional Set Size without double-counting shared pages.</p><h2 id="systemd-networkd-and-systemd-resolved">systemd-networkd and systemd-resolved</h2><p>Inspect link state, routing, and DNS resolution:</p><pre class="sh"><code>networkctl status
+resolvectl status
+resolvectl query example.com</code></pre><p>When pairing <code>systemd-networkd</code> with <code>iwd</code> for Wi-Fi, let <code>iwd</code> manage wireless association while <code>systemd-networkd</code> handles DHCP/IPv4/IPv6 addressing and <code>systemd-resolved</code> handles DNS.</p><h2 id="iwd-iwctl">iwd (<code>iwctl</code>)</h2><p>Manage wireless interfaces interactively or via one-shot commands:</p><pre class="sh"><code>iwctl device list
+iwctl station wlan0 scan
+iwctl station wlan0 get-networks
+iwctl station wlan0 connect "&lt;SSID&gt;"</code></pre><p>Verify Wi-Fi hardware compatibility (e.g., Intel AX201 on ThinkPad T14 Gen 2) on the live target before finalizing host-specific wireless options.</p><h2 id="bluez-bluetoothctl">BlueZ (<code>bluetoothctl</code>)</h2><p>Inspect controller and pair/connect devices from the keyboard:</p><pre class="sh"><code>bluetoothctl list
+bluetoothctl power on
+bluetoothctl scan on
+bluetoothctl pair &lt;MAC&gt;
+bluetoothctl trust &lt;MAC&gt;
+bluetoothctl connect &lt;MAC&gt;</code></pre><h2 id="tailscale">Tailscale</h2><p>Connect interactively (<code>tailscale up</code> via browser auth) so no auth keys are committed to Git or placed in the Nix store:</p><pre class="sh"><code>tailscale status
+tailscale netcheck</code></pre><p>Keep <code>tailscale0</code> untrusted by default in the firewall (open only the Tailscale UDP port) and verify MagicDNS resolution alongside <code>systemd-resolved</code> in VM tests.</p>
+<nav class="pager"><a href="shell/index.html">← POSIX shell: temporary files and traps</a><a href="wayland-desktop/index.html">Wayland desktop, compositor IPC and Quickshell →</a></nav>
+<footer>Language and tool notes. Built from <code>reference/systemd-network.md</code>, which stays the source.</footer>
+</main>
+</body>
+</html>
