@@ -12,7 +12,7 @@
 
 Because NixOS minimal is already installed on the ThinkPad T14, you can inspect
 it directly from the installed system without booting a live USB. Run these
-read-only checks on the T14 and compare against `hosts/t14/default.nix`
+read-only checks on the T14 and compare against `hosts/nixos/default.nix`
 (omitting serial numbers, MAC addresses, and raw disk UUIDs when recording
 project evidence):
 
@@ -117,13 +117,13 @@ evaluation alone does not verify the compositor session or its resource use.
    - Partition and initialize LUKS2 + chosen filesystem (manual documented steps or `disko` if D4 selects it).
    - Mount root/boot at `/mnt`, generate `hardware.nix` (`nixos-generate-config --no-filesystems --root /mnt`), and install from the pinned flake:
      ```sh
-     nixos-install --flake .#t14-niri
+     nixos-install --flake .#niri
      ```
    - Set user password interactively with `passwd` (never in Nix files).
 3. **Existing-system configuration activation (authorized only):**
    ```sh
-   nixos-rebuild test --flake .#t14-niri
-   nixos-rebuild switch --flake .#t14-niri
+   nixos-rebuild test --flake .#niri
+   nixos-rebuild switch --flake .#niri
    ```
 4. **Kingdom Hearts local asset staging (D14):**
    - Add owner-supplied `Kingdom-Hearts-ReCollection.zip` and artwork to the local Nix store by SHA-256 checksum (`nix-store --add-fixed sha256 <file>`).

@@ -13,7 +13,7 @@ A reproducible NixOS daily driver designed around Kingdom Hearts interaction mec
 
 ## Verified QEMU Acceptance (`vm-niri`)
 
-- **Flake evaluation ([qemu-eval-report.md](docs/engineering/qemu-eval-report.md)):** `nix flake check --no-build` and all 6 NixOS system derivations evaluated cleanly (`RC=0`) in live HVF QEMU NixOS.
+- **Flake evaluation ([qemu-eval-report.md](docs/engineering/qemu-eval-report.md)):** `nix flake check --no-build` and all active Niri NixOS system derivations (`niri`, `nixos`, `vm-niri`, `vm-niri-x86_64`) evaluated cleanly (`RC=0`) in live HVF QEMU NixOS.
 - **Live UEFI/Limine benchmark ([qemu-benchmark-report.md](docs/engineering/qemu-benchmark-report.md)):** `Linux 6.18.66` (`aarch64`), `niri validate` (`RC=0`), `0` failed systemd units, `4.4 GiB` closure, settled idle `360.75 MiB` (`<= 384 MiB`), core-active `375.01 MiB` (`<= 640 MiB`), `compositor` PSS `67.90 MiB`, `quickshell` PSS `76.03 MiB`, and `0.12%` idle CPU across 4 vCPUs.
 - **Next milestone (Bare-metal Niri deployment):** [hosts/nixos/default.nix](hosts/nixos/default.nix) is reconciled for the installed NixOS minimal system (`26.05`, `linuxPackages_latest`, `16 GB` RAM, unencrypted `1.8T` Btrfs `/` + `subvol=home` + `subvol=nix` with LUKS2 deferred, `16.9G` `swap`, Limine, `/boot/EFI` and UEFI NVRAM clean of FreeBSD after `Boot0000` removal, Tiger Lake `i915`/`iwlwifi`/`e1000e`/`sof-audio-pci-intel-tgl`/`sdhci-pci`); see [t14-hardware-discovery.md](docs/engineering/t14-hardware-discovery.md) for bare-metal deployment readiness.
 
