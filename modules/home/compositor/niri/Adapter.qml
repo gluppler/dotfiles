@@ -4,7 +4,7 @@ import Quickshell.Io
 QtObject {
     id: root
     readonly property string compositorName: "niri"
-    property int activeWorkspace: 1
+    property int activeWorkspace: 0
     property var workspaces: []
     property string focusedWindowTitle: ""
     property var windows: []
@@ -12,6 +12,8 @@ QtObject {
     property bool commandMenuOpen: false
     property string lockOnTargetId: ""
     property var _actionQueue: []
+    property bool _windowsReady: false
+    property bool _workspacesReady: false
 
     property var _reconnectTimer: Timer {
         interval: 1000
@@ -25,32 +27,40 @@ QtObject {
         command: ["niri", "msg", "--json", "event-stream"]
         running: true
         onExited: function(code, status) {
-            _reconnectTimer.start()
+            root._disconnect()
         }
         stdout: SplitParser {
             onRead: function(line) {
                 if (!line || line.length === 0) return
                 try {
-                    var ev = JSON.parse(line)
+                    var ev = root._parseEvent(line)
                     if (ev.WorkspacesChanged && ev.WorkspacesChanged.workspaces) {
                         root.workspaces = ev.WorkspacesChanged.workspaces
+                        root._workspacesReady = true
+                        root.activeWorkspace = 0
                         for (var i = 0; i < root.workspaces.length; i++) {
-                            if (root.workspaces[i].is_active) {
-                                root.activeWorkspace = root.workspaces[i].idx || (i + 1)
+                            if (root.workspaces[i].is_focused) {
+                                root.activeWorkspace = root.workspaces[i].idx
                                 break
                             }
                         }
-                    } else if (ev.WorkspaceActivated) {
+                    } else if (ev.WorkspaceActivated && ev.WorkspaceActivated.focused) {
                         var targetId = ev.WorkspaceActivated.id
+                        root.activeWorkspace = 0
                         for (var w = 0; w < root.workspaces.length; w++) {
                             if (root.workspaces[w].id === targetId) {
-                                root.activeWorkspace = root.workspaces[w].idx || (w + 1)
+                                root.activeWorkspace = root.workspaces[w].idx
                                 break
                             }
                         }
                     } else if (ev.WindowsChanged && ev.WindowsChanged.windows) {
                         root.windows = ev.WindowsChanged.windows
+                        root._windowsReady = true
+                        if (!root._hasWindow(root.lockOnTargetId)) {
+                            root.lockOnTargetId = ""
+                        }
                         root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
+                        root.focusedWindowTitle = ""
                         for (var j = 0; j < root.windows.length; j++) {
                             if (root.windows[j].is_focused) {
                                 root.focusedWindowTitle = root.windows[j].title || ""
@@ -91,14 +101,11 @@ QtObject {
                         }
                     } else if (ev.WindowFocusChanged) {
                         var fid = ev.WindowFocusChanged.id
-                        if (!fid) {
-                            root.focusedWindowTitle = ""
-                        } else {
-                            for (var p = 0; p < root.windows.length; p++) {
-                                if (root.windows[p].id === fid) {
-                                    root.focusedWindowTitle = root.windows[p].title || ""
-                                    break
-                                }
+                        root.focusedWindowTitle = ""
+                        for (var p = 0; p < root.windows.length; p++) {
+                            if (root.windows[p].id === fid) {
+                                root.focusedWindowTitle = root.windows[p].title || ""
+                                break
                             }
                         }
                     }
@@ -115,15 +122,45 @@ QtObject {
         }
     }
 
-    function _drainQueue() {
-        if (_actionProc.running || _actionQueue.length === 0) return
-        var next = _actionQueue.shift()
-        _actionProc.command = next
-        _actionProc.running = true
+    function _parseEvent(line) {
+        var exactIds = line.replace(/"(?:[^"\\]|\\.)*"(?:\s*:\s*[0-9]+(?=\s*[,}]))?/g, function(token) {
+            return token.replace(/^"(id|workspace_id|active_window_id)"(\s*:\s*)([0-9]+)$/, '"$1"$2"$3"')
+        })
+        return JSON.parse(exactIds)
     }
 
-    function _exec(args) {
-        _actionQueue.push(args)
+    function _hasWindow(id) {
+        if (!id) return false
+        return windows.some(function(window) { return window.id === id })
+    }
+
+    function _disconnect() {
+        _windowsReady = false
+        _workspacesReady = false
+        _actionQueue = []
+        lockOnTargetId = ""
+        activeWorkspace = 0
+        workspaces = []
+        windows = []
+        focusedWindowTitle = ""
+        driveGauge = 0
+        _actionProc.running = false
+        _reconnectTimer.restart()
+    }
+
+    function _drainQueue() {
+        while (!_actionProc.running && _actionQueue.length > 0) {
+            var next = _actionQueue.shift()
+            if (!next.targetId || (_windowsReady && _workspacesReady && _hasWindow(next.targetId))) {
+                _actionProc.command = next.args
+                _actionProc.running = true
+                return
+            }
+        }
+    }
+
+    function _exec(args, targetId) {
+        _actionQueue.push({ args: args, targetId: targetId })
         _drainQueue()
     }
 
@@ -132,7 +169,9 @@ QtObject {
     }
 
     function focusWindow(id) {
-        _exec(["niri", "msg", "action", "focus-window", "--id", String(id)])
+        if (_windowsReady && _workspacesReady && _hasWindow(id)) {
+            _exec(["niri", "msg", "action", "focus-window", "--id", id], id)
+        }
     }
 
     function spawnCommand(cmd) {
@@ -145,7 +184,7 @@ QtObject {
     }
 
     function cycleTarget(delta) {
-        if (!windows || windows.length === 0) return
+        if (!_windowsReady || !_workspacesReady || windows.length === 0) return
         var idx = 0
         for (var i = 0; i < windows.length; i++) {
             if (String(windows[i].id) === lockOnTargetId) {

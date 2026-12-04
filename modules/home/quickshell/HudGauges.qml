@@ -30,7 +30,7 @@ Rectangle {
             }
             Item { Layout.fillWidth: true }
             Text {
-                text: adapter ? ("WS " + adapter.activeWorkspace) : "WS 1"
+                text: "WS " + (adapter && adapter.activeWorkspace > 0 ? adapter.activeWorkspace : "—")
                 color: root.palette.textHighlight
                 font.family: root.palette.fontMono
                 font.pixelSize: 12

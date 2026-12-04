@@ -95,6 +95,18 @@ wait for the needed initial snapshots before exposing actions. Reconcile
 from streams after reconnect. Drop stale pending commands. Use a bounded
 confirmation wait for actions, without polling.
 
+The MangoWM prototype subscribes to the client and monitor snapshots in the
+locked compositor. The monitor snapshot supplies both the selected output
+and its tags, so it can identify the displayed workspace even when no
+client has focus. If multiple tags are active, the HUD displays the first
+active tag in the compositor's order. The Niri adapter preserves decimal
+IPC identifiers as strings before JavaScript JSON decoding. Its workspace
+indicator follows the focused workspace across outputs.
+
+The adapter fixtures run the QML JavaScript handlers with Node.js on the
+engineering host. Live Quickshell and compositor trials validate the
+process and display behavior separately.
+
 ## Equivalent trial
 
 1. Use the same Quickshell revision, asset pack, visual profile and keyboard
