@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import contextlib
+from hashlib import sha256
 import json
 import subprocess
 import sys
@@ -147,7 +148,158 @@ def _cp_payload(task_id: str, worktree: str, base_sha: str, cand_sha: str) -> di
     }
 
 
+def _write_constitution(repo: Path, body: str = "Initial policy\n") -> str:
+    path = repo / "docs" / "CONSTITUTION.md"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(body)
+    return sha256(path.read_bytes()).hexdigest()
+
+
 class CoordQuotaTests(unittest.TestCase):
+    def test_same_route_dispute_blocks_dispatch_until_newer_sample(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            state = root / "state"
+            coord.init_state(state, _write_seed(root))
+            route = "gemini:antigravity-cli:sess-g1"
+            when = "2026-12-04T01:00:00Z"
+            expires = "2026-12-04T05:00:00Z"
+            coord.record_observation(state, route, "5h", 5, when, expires, "mock-a")
+            coord.record_observation(state, route, "5h", 80, when, expires, "mock-b")
+
+            calls = []
+            result = coord.dispatch(state, "disputed", route, "work", calls.append, now_iso=when)
+            self.assertEqual(calls, [])
+            self.assertEqual(result["decision"]["state"], "contradictory_telemetry")
+
+            later = "2026-12-04T02:00:00Z"
+            coord.record_observation(state, route, "5h", 70, later, expires, "mock-c")
+            result = coord.evaluate_route(state, route, "work", now_iso=later)
+            self.assertTrue(result["allowed"])
+            self.assertEqual(result["effective_remaining_pct"], 70)
+
+    def test_expired_latest_shared_window_cannot_use_older_sample_or_weekly(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            state = root / "state"
+            coord.init_state(state, _write_seed(root))
+            route = "gemini:antigravity-cli:sess-g1"
+            sibling = "gemini:antigravity-native-subagent:sess-sub1"
+            when = "2026-12-04T01:00:00Z"
+            expires = "2026-12-04T02:00:00Z"
+            coord.record_observation(state, sibling, "5h", 5, when, expires, "mock")
+
+            for route_id in (route, sibling):
+                with self.subTest(route=route_id):
+                    calls = []
+                    result = coord.dispatch(state, route_id, route_id, "work", calls.append, now_iso=expires)
+                    self.assertEqual(calls, [])
+                    self.assertEqual(result["decision"]["state"], "missing_or_stale_telemetry")
+
+    def test_replayed_shared_observation_preserves_reserved_quota(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            state = root / "state"
+            coord.init_state(state, _write_seed(root))
+            route = "gemini:antigravity-cli:sess-g1"
+            sibling = "gemini:antigravity-native-subagent:sess-sub1"
+            when = "2026-12-04T01:00:00Z"
+            expires = "2026-12-04T05:00:00Z"
+            coord.record_observation(state, route, "5h", 10, when, expires, "mock")
+            result = coord.dispatch(
+                state, "reserved", route, "small_safe", lambda _: {}, estimated_cost_pct=4.5, now_iso=when,
+            )
+            self.assertTrue(result["dispatched"])
+
+            for source in (route, sibling):
+                with self.subTest(source=source):
+                    coord.record_observation(state, source, "5h", 10, when, expires, "mock")
+                    result = coord.evaluate_route(state, route, "small_safe", estimated_cost_pct=1, now_iso=when)
+                    self.assertFalse(result["allowed"])
+                    self.assertEqual(result["effective_remaining_pct"], 5.5)
+
+    def test_delayed_previous_owner_checkpoint_keeps_current_candidate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            state = root / "state"
+            coord.init_state(state, _write_seed(root), spec_sha256="spec")
+            baseline, old_candidate, new_candidate = "a" * 40, "b" * 40, "c" * 40
+            coord.claim_task(state, "t", "Codex", "spec", baseline, "fixture")
+            old_payload = _cp_payload("t", str(root), baseline, old_candidate)
+            old = coord.write_checkpoint(state, old_payload)
+            transferred = coord.transfer_task(state, "t", "Claude", old)
+            new_payload = dict(
+                old_payload, agent_identity="Claude", claim_id=transferred["claim_id"], candidate_sha=new_candidate,
+            )
+            coord.write_checkpoint(state, new_payload)
+
+            delayed = coord.write_checkpoint(state, old_payload)
+            self.assertTrue(delayed.is_file())
+            ledger = coord._load_state(state)
+            self.assertEqual(ledger["tasks"]["t"]["candidate_sha"], new_candidate)
+            self.assertEqual(ledger["checkpoints"]["codex"]["path"], str(old))
+            with self.assertRaisesRegex(RuntimeError, "does not match the current claim"):
+                coord.transfer_task(state, "t", "Gemini", delayed)
+
+    def test_delayed_checkpoint_after_task_returns_to_same_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            state = root / "state"
+            coord.init_state(state, _write_seed(root), spec_sha256="spec")
+            baseline, old_candidate, new_candidate = "a" * 40, "b" * 40, "c" * 40
+            coord.claim_task(state, "t", "Codex", "spec", baseline, "fixture")
+            old_payload = _cp_payload("t", str(root), baseline, old_candidate)
+            old = coord.write_checkpoint(state, old_payload)
+            transferred = coord.transfer_task(state, "t", "Claude", old)
+            intermediate = coord.write_checkpoint(state, dict(
+                old_payload, agent_identity="Claude", claim_id=transferred.get("claim_id"),
+            ))
+            returned = coord.transfer_task(state, "t", "Codex", intermediate)
+            latest = coord.write_checkpoint(state, dict(
+                old_payload, claim_id=returned.get("claim_id"), candidate_sha=new_candidate,
+            ))
+
+            delayed = coord.write_checkpoint(state, old_payload)
+            self.assertTrue(delayed.is_file())
+            ledger = coord._load_state(state)
+            self.assertEqual(ledger["tasks"]["t"]["candidate_sha"], new_candidate)
+            self.assertEqual(ledger["checkpoints"]["codex"]["path"], str(latest))
+
+    def test_integrate_rejects_claim_on_superseded_main_constitution(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            repo = root / "repo"
+            repo.mkdir()
+            state = root / "state"
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+            git("init", "-b", "main")
+            git("config", "user.email", "fixture@example.invalid")
+            git("config", "user.name", "Fixture")
+            original_spec = _write_constitution(repo)
+            git("add", "docs/CONSTITUTION.md")
+            git("commit", "-m", "Initial policy")
+            coord.init_state(state, _write_seed(root), spec_sha256=original_spec)
+            coord.claim_task(state, "t", "Codex", original_spec, git("rev-parse", "HEAD"), "fixture")
+
+            _write_constitution(repo, "Revised policy\n")
+            git("commit", "-am", "Revise constitution")
+            revised_head = git("rev-parse", "HEAD")
+            git("switch", "-c", "candidate")
+            git("commit", "--allow-empty", "-m", "Reviewed fixture candidate")
+            candidate = git("rev-parse", "HEAD")
+            git("switch", "main")
+            coord.record_review(state, "t", candidate, "Claude", "approved")
+
+            for expected in (None, original_spec):
+                with self.subTest(expected=expected):
+                    with self.assertRaisesRegex(RuntimeError, "Specification SHA-256 mismatch"):
+                        coord.integrate_candidate(state, repo, candidate, "Codex", "t", expect_spec_sha256=expected)
+            self.assertEqual(git("rev-parse", "HEAD"), revised_head)
+            self.assertIsNone(coord._load_state(state)["integration_lock"])
+
     def test_thresholds_budget_burn_nan_zero_latch_and_shared_pool_obs(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -343,15 +495,15 @@ class CoordQuotaTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             sdir = base / "state"
-            coord.init_state(sdir, _write_seed(base), spec_sha256="spec1")
-
             repo = base / "repo"
             repo.mkdir()
             subprocess.run(["git", "init", "-b", "main", str(repo)], capture_output=True, check=True)
             subprocess.run(["git", "-C", str(repo), "config", "user.email", "t@example.com"], check=True)
             subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            digest = _write_constitution(repo)
+            coord.init_state(sdir, _write_seed(base), spec_sha256=digest)
             (repo / "f.txt").write_text("base\n", encoding="utf-8")
-            subprocess.run(["git", "-C", str(repo), "add", "f.txt"], check=True)
+            subprocess.run(["git", "-C", str(repo), "add", "f.txt", "docs/CONSTITUTION.md"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"], capture_output=True, check=True)
             base_sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -362,9 +514,9 @@ class CoordQuotaTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(wt_dir), "commit", "-m", "cand"], capture_output=True, check=True)
             cand_sha = subprocess.run(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
-            coord.claim_task(sdir, "t-1", "Codex", "spec1", base_sha, "test task")
+            coord.claim_task(sdir, "t-1", "Codex", digest, base_sha, "test task")
             with self.assertRaises(RuntimeError):
-                coord.claim_task(sdir, "t-1", "Gemini", "spec1", base_sha, "hijack")
+                coord.claim_task(sdir, "t-1", "Gemini", digest, base_sha, "hijack")
 
             cp_path = coord.write_checkpoint(sdir, _cp_payload("t-1", str(wt_dir), base_sha, cand_sha))
             transferred = coord.transfer_task(sdir, "t-1", "Gemini", cp_path)
@@ -405,14 +557,15 @@ class CoordQuotaTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             sdir = base / "state"
-            coord.init_state(sdir, _write_seed(base), spec_sha256="spec1")
             repo = base / "repo"
             repo.mkdir()
             subprocess.run(["git", "init", "-b", "main", str(repo)], capture_output=True, check=True)
             subprocess.run(["git", "-C", str(repo), "config", "user.email", "t@example.com"], check=True)
             subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            digest = _write_constitution(repo)
+            coord.init_state(sdir, _write_seed(base), spec_sha256=digest)
             (repo / "f.txt").write_text("line1\n", encoding="utf-8")
-            subprocess.run(["git", "-C", str(repo), "add", "f.txt"], check=True)
+            subprocess.run(["git", "-C", str(repo), "add", "f.txt", "docs/CONSTITUTION.md"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"], capture_output=True, check=True)
             base_sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -427,7 +580,7 @@ class CoordQuotaTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(repo), "add", "f.txt"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "main-advance"], capture_output=True, check=True)
 
-            coord.claim_task(sdir, "t-conf", "Gemini", "spec1", base_sha, "conflict")
+            coord.claim_task(sdir, "t-conf", "Gemini", digest, base_sha, "conflict")
             coord.record_review(sdir, "t-conf", cand_sha, "Codex", "approved")
             with self.assertRaises(RuntimeError):
                 coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-conf", no_ff=False)

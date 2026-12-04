@@ -16,6 +16,7 @@ import tempfile
 import uuid
 from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -228,11 +229,24 @@ def record_observation(
         if route_id not in state["routes"]:
             raise KeyError(f"Unknown route: {route_id}")
         route = state["routes"][route_id]
+        trusted = reliability in TRUSTED_RELIABILITIES
+        obs = []
+        tied = False
         for prev in route.get("observations", []):
-            if prev.get("window") == window and prev.get("observed_at"):
-                if obs_dt < _parse_iso(prev["observed_at"]):
-                    raise ValueError(f"Stale observation rejected for {route_id}/{window}")
-        obs = [o for o in route.get("observations", []) if o.get("window") != window]
+            previous_trusted = prev.get("reliability") in TRUSTED_RELIABILITIES
+            if prev.get("window") != window or previous_trusted != trusted:
+                obs.append(prev)
+                continue
+            if not prev.get("observed_at"):
+                continue
+            previous_at = _parse_iso(prev["observed_at"])
+            if obs_dt < previous_at:
+                raise ValueError(f"Stale observation rejected for {route_id}/{window}")
+            if obs_dt == previous_at:
+                if float(prev["remaining_pct"]) == val:
+                    return route
+                tied = True
+                obs.append(prev)
         obs.append(
             {
                 "window": window,
@@ -245,11 +259,22 @@ def record_observation(
             }
         )
         route["observations"] = obs
-        if reliability in TRUSTED_RELIABILITIES:
-            route["spent_since_obs"] = 0.0
-            for other in state["routes"].values():
-                if _route_pools(other) & _route_pools(route):
-                    other["spent_since_obs"] = 0.0
+        if trusted and not tied:
+            pools = _route_pools(route)
+            peers = [
+                other for other in state["routes"].values()
+                if other is not route and _route_pools(other) & pools
+            ]
+            already_observed = any(
+                prev.get("window") == window
+                and prev.get("reliability") in TRUSTED_RELIABILITIES
+                and prev.get("observed_at")
+                and _parse_iso(prev["observed_at"]) >= obs_dt
+                for other in peers for prev in other.get("observations", [])
+            )
+            if not already_observed:
+                for peer in [route, *peers]:
+                    peer["spent_since_obs"] = 0.0
         if val <= 0.0:
             _trip_in_state(state, "route", route_id, "quota_exhausted", source, at=observed_at)
         _save_state(state_dir, state)
@@ -386,50 +411,51 @@ def _evaluate_in_state(
         r for r in state["routes"].values() if r["route_id"] != route_id and (_route_pools(r) & pools)
     ]
 
-    applicable_obs: list[dict[str, Any]] = []
+    by_win_latest: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
     for cand in peer_routes:
         for obs in cand.get("observations", []):
-            exp = obs.get("expires_at")
             obs_t = obs.get("observed_at")
-            if not exp or not obs_t:
+            if not obs_t or obs.get("reliability") not in TRUSTED_RELIABILITIES:
                 continue
-            if obs.get("reliability") not in TRUSTED_RELIABILITIES:
-                continue
-            if _parse_iso(obs_t) > now_dt:
+            observed = _parse_iso(obs_t)
+            if observed > now_dt:
                 return {
                     "allowed": action == "checkpoint",
                     "state": "contradictory_telemetry",
                     "reason": "Observation timestamp is in the future",
                 }
-            if _parse_iso(exp) > now_dt:
-                applicable_obs.append(obs)
+            window = str(obs.get("window"))
+            latest = by_win_latest.get(window)
+            if latest is None or observed > latest[0]:
+                by_win_latest[window] = (observed, [obs])
+            elif observed == latest[0]:
+                latest[1].append(obs)
 
-    if not applicable_obs:
+    if not by_win_latest:
         return {
             "allowed": action == "checkpoint",
             "state": "missing_or_stale_telemetry",
             "reason": "No fresh trusted telemetry available; automated work denied",
         }
 
-    by_win_latest: dict[str, tuple[datetime, set[float]]] = {}
-    for obs in applicable_obs:
-        win = str(obs.get("window"))
-        odt = _parse_iso(obs["observed_at"])
-        val = float(obs["remaining_pct"])
-        if win not in by_win_latest or odt > by_win_latest[win][0]:
-            by_win_latest[win] = (odt, {val})
-        elif odt == by_win_latest[win][0]:
-            by_win_latest[win][1].add(val)
-
-    for win, (_, vals) in by_win_latest.items():
+    remaining = []
+    for win, (_, samples) in by_win_latest.items():
+        vals = {float(obs["remaining_pct"]) for obs in samples}
         if len(vals) > 1:
             return {
                 "allowed": action == "checkpoint",
                 "state": "contradictory_telemetry",
                 "reason": f"Contradictory values for window {win} at same timestamp",
             }
+        if not any(obs.get("expires_at") and _parse_iso(obs["expires_at"]) > now_dt for obs in samples):
+            return {
+                "allowed": action == "checkpoint",
+                "state": "missing_or_stale_telemetry",
+                "reason": f"Latest trusted observation expired for window {win}",
+            }
+        remaining.append(vals.pop())
 
-    raw_effective = min(next(iter(vals)) for _, vals in by_win_latest.values())
+    raw_effective = min(remaining)
     spent = max(float(c.get("spent_since_obs", 0.0)) for c in peer_routes)
     effective = max(0.0, raw_effective - spent)
     projected = effective - cost
@@ -727,6 +753,8 @@ def claim_task(
             "integration_commit": None,
             "updated_at": _now_iso(),
         }
+        if existing is not None:
+            task["claim_id"] = uuid.uuid4().hex
         state["tasks"][task_id] = task
         _save_state(state_dir, state)
         return task
@@ -776,12 +804,27 @@ def transfer_task(
         task = state["tasks"][task_id]
         if task.get("status") == "integrated":
             raise RuntimeError(f"Task {task_id} is already integrated")
+        if not _checkpoint_matches_task(task, cp):
+            raise RuntimeError(f"Checkpoint does not match the current claim for {task_id}")
         task["previous_owner"] = task.get("owner")
         task["owner"] = new_owner
+        task["claim_id"] = uuid.uuid4().hex
         task["transferred_from_checkpoint"] = str(checkpoint_path)
         task["updated_at"] = _now_iso()
         _save_state(state_dir, state)
         return task
+
+
+def _checkpoint_matches_task(task: dict[str, Any], payload: dict[str, Any]) -> bool:
+    owner = task.get("owner")
+    peer = payload.get("agent_identity")
+    return (
+        isinstance(owner, str)
+        and isinstance(peer, str)
+        and owner.casefold() == peer.casefold()
+        and task.get("baseline_sha") == payload.get("baseline_sha")
+        and task.get("claim_id") == payload.get("claim_id")
+    )
 
 
 def write_checkpoint(state_dir: Path, payload: dict[str, Any]) -> Path:
@@ -828,16 +871,18 @@ def write_checkpoint(state_dir: Path, payload: dict[str, Any]) -> Path:
     with _state_lock(state_dir):
         _atomic_write_json(cp_path, payload)
         state = _load_state(state_dir)
+        task = state["tasks"].get(payload["task_id"])
+        if task and not _checkpoint_matches_task(task, payload):
+            return cp_path
         state["checkpoints"][peer] = {
             "path": str(cp_path),
             "task_id": payload["task_id"],
             "recorded_at": _now_iso(),
         }
-        tid = payload["task_id"]
-        if tid in state["tasks"] and state["tasks"][tid].get("status") != "integrated":
-            state["tasks"][tid]["status"] = "checkpointed"
+        if task and task.get("status") != "integrated":
+            task["status"] = "checkpointed"
             if payload.get("candidate_sha"):
-                state["tasks"][tid]["candidate_sha"] = payload["candidate_sha"]
+                task["candidate_sha"] = payload["candidate_sha"]
         _save_state(state_dir, state)
     return cp_path
 
@@ -927,6 +972,17 @@ def integrate_candidate(
             ).stdout.strip()
             if branch != "main":
                 raise RuntimeError(f"Primary worktree is on {branch!r}, expected 'main'")
+
+            spec = subprocess.run(
+                ["git", "-C", str(main_wt), "show", "HEAD:docs/CONSTITUTION.md"],
+                capture_output=True,
+                check=False,
+            )
+            if spec.returncode:
+                raise RuntimeError("Cannot resolve the specification from the locked main HEAD")
+            current_spec = sha256(spec.stdout).hexdigest()
+            if current_spec != task.get("spec_sha256") or current_spec != state.get("spec_sha256"):
+                raise RuntimeError("Specification SHA-256 mismatch with locked main HEAD")
 
             gd = _git_dir(main_wt)
             for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):

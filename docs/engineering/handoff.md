@@ -26,6 +26,11 @@ skip review, merge unverified candidates or deploy unfinished changes.
 | Validation | Commands, exit codes, verified results, unverified results, pending tests and independent reviews |
 | Transfer | Next executable actions, work owner, integration owner, reservation or transfer state |
 
+When a task is transferred or claimed again, keep the returned `claim_id`.
+Include it in subsequent checkpoint JSON alongside `agent_identity` and
+`baseline_sha`. A checkpoint outside the current claim stays on disk for
+recovery and cannot replace the task candidate or the peer's current checkpoint.
+
 Use explicit unknown values when information is unavailable. Publish the
 checkpoint before releasing task or integration ownership. Update the ledger
 and mark the affected agent paused due to low quota. Deliver the concise
