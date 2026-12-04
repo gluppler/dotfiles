@@ -110,7 +110,6 @@ Monitor layouts remain host settings.
 | Networking & VPN | `systemd-networkd` + `systemd-resolved` (split DNS) + `iwd`; mutually-exclusive on-demand `networking.vpnAlternatives` (`wireguard` primary, `tailscale` fallback, `openvpn` fallback via `vpn-switch`) | Constitution §2, D0014 | All VPN daemons stopped at idle (`D0015`) |
 | Idle, lock, polkit, supervisor | Supervised `systemd --user` units (`M12`): `quickshell`, `swayidle`, `swaylock`, `polkit` agent; writable runtime override include (`M11`) | Constitution §3, M10–M12 | Pause Menu (`Super+Escape`) for Lock/Logout/Suspend/Reboot/Poweroff |
 | Secret storage | **KeePassXC** (`.kdbx`, sole Secret Service provider — no duplicate `gnome-keyring`), max 2 boot prompts (LUKS -> SDDM), optional fingerprint for sudo/lock only | D8, M9 | Vault synced via NAS/WireGuard or encrypted `restic` |
-| Secret storage | gnome-keyring Secret Service, unlocked at login | New | Or the password manager's own; see D8 |
 | Screenshots | grim and slurp, bound to keys | New | |
 | Clipboard | wl-clipboard; cliphist history optional | New | |
 | Bluetooth controls | BlueZ (`bluetoothctl` / Quickshell integration) | Constitution Section 2 | |
@@ -121,8 +120,8 @@ Monitor layouts remain host settings.
 | Event sounds | libcanberra with the Kingdom Hearts sound theme | A1 | |
 
 Daily applications, one per job: zathura (PDF), file-roller (archives), mpv
-(media), imv (images), btop (monitoring), a password manager (D8), restic
-(backup, D13). Communication apps: D11.
+(media), imv (images), btop (monitoring), KeePassXC (D8), restic
+(encrypted backup to NAS/SSD, D13). No bundled chat/communication bloat by default (D11).
 
 ### Shared Kingdom Hearts interactions (A13)
 
