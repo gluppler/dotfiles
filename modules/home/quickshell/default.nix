@@ -1,0 +1,14 @@
+{ config, lib, pkgs, inputs, khPalette, ... }:
+
+let
+  quickshellPkg = inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default or pkgs.quickshell;
+in
+{
+  home.packages = [ quickshellPkg ];
+
+  xdg.configFile."quickshell/palette.json".text = builtins.toJSON khPalette;
+  xdg.configFile."quickshell/shell.qml".source = ./shell.qml;
+  xdg.configFile."quickshell/TargetModel.qml".source = ./TargetModel.qml;
+  xdg.configFile."quickshell/CommandMenu.qml".source = ./CommandMenu.qml;
+  xdg.configFile."quickshell/HudGauges.qml".source = ./HudGauges.qml;
+}

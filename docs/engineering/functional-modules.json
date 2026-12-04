@@ -54,6 +54,204 @@
         ]
       },
       "outputs": []
+    },
+    {
+      "id": "flake-entrypoint",
+      "responsibility": "Top-level Nix flake wiring nixpkgs, home-manager, quickshell, niri, mangowm, and equivalent VM configurations (vm-niri, vm-mangowm).",
+      "interface": "Flake outputs nixosConfigurations.vm-niri and nixosConfigurations.vm-mangowm.",
+      "tests": [
+        "tests/test_prototype_modules.py"
+      ],
+      "source": [
+        "flake.nix"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts",
+          "host-vm",
+          "home-shell",
+          "home-quickshell",
+          "compositor-niri",
+          "compositor-mangowm"
+        ],
+        "upstream": [
+          "nixpkgs",
+          "home-manager",
+          "quickshell",
+          "niri",
+          "mangowm"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "theme-kingdom-hearts",
+      "responsibility": "Centralized Kingdom Hearts palette, typography, border, and spacing tokens.",
+      "interface": "Nix attribute set imported as khPalette and serialized to quickshell/palette.json.",
+      "tests": [
+        "tests/test_theme_kh.py"
+      ],
+      "source": [
+        "theme/kingdom-hearts/palette.nix"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": []
+      },
+      "outputs": []
+    },
+    {
+      "id": "system-base",
+      "responsibility": "Shared NixOS system base enabling flakes, Limine default, systemd-networkd, iwd, BlueZ, seatd, polkit, xdg-portal, and zsh.",
+      "interface": "NixOS module imported by host profiles.",
+      "tests": [
+        "tests/test_system_base.py"
+      ],
+      "source": [
+        "modules/system/base.nix"
+      ],
+      "dependencies": {
+        "first_party": [
+          "system-vpn"
+        ],
+        "upstream": [
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "system-vpn",
+      "responsibility": "Mutually-exclusive multi-VPN client alternatives (WireGuard primary, Tailscale secondary fallback, OpenVPN tertiary fallback) with on-demand kh-vpn switcher.",
+      "interface": "NixOS options under kh.vpn.* and kh-vpn CLI wrapper.",
+      "tests": [
+        "tests/test_system_vpn.py"
+      ],
+      "source": [
+        "modules/system/vpn.nix"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "nixpkgs",
+          "wireguard-tools",
+          "tailscale",
+          "openvpn"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "host-vm",
+      "responsibility": "QEMU aarch64 NixOS evaluation host with Btrfs, Limine EFI default, and autologin test user.",
+      "interface": "NixOS host module hosts/vm/default.nix.",
+      "tests": [
+        "tests/test_host_vm.py"
+      ],
+      "source": [
+        "hosts/vm/default.nix"
+      ],
+      "dependencies": {
+        "first_party": [
+          "system-base"
+        ],
+        "upstream": [
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "home-shell",
+      "responsibility": "Shared Home Manager keyboard-first environment: zsh, tmux, foot, yazi, neovim, and LibreWolf.",
+      "interface": "Home Manager module consuming khPalette.",
+      "tests": [
+        "tests/test_home_shell.py"
+      ],
+      "source": [
+        "modules/home/shell.nix"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "home-manager",
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "home-quickshell",
+      "responsibility": "Shared Kingdom Hearts Quickshell desktop shell (TargetModel, CommandMenu, HudGauges, shell.qml IPC, palette.json).",
+      "interface": "Home Manager module consuming khPalette and compositor Adapter.qml.",
+      "tests": [
+        "tests/test_home_quickshell.py"
+      ],
+      "source": [
+        "modules/home/quickshell/default.nix",
+        "modules/home/quickshell/shell.qml",
+        "modules/home/quickshell/TargetModel.qml",
+        "modules/home/quickshell/CommandMenu.qml",
+        "modules/home/quickshell/HudGauges.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "home-manager",
+          "quickshell"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "compositor-niri",
+      "responsibility": "Niri compositor configuration and Quickshell CompositorAdapter IPC implementation.",
+      "interface": "Home Manager module and quickshell/Adapter.qml implementing CompositorAdapter.",
+      "tests": [
+        "tests/test_compositor_niri.py"
+      ],
+      "source": [
+        "modules/home/compositor/niri/default.nix",
+        "modules/home/compositor/niri/Adapter.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts",
+          "home-quickshell"
+        ],
+        "upstream": [
+          "home-manager",
+          "niri"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "compositor-mangowm",
+      "responsibility": "MangoWM compositor configuration and Quickshell CompositorAdapter IPC implementation.",
+      "interface": "Home Manager module and quickshell/Adapter.qml implementing CompositorAdapter.",
+      "tests": [
+        "tests/test_compositor_mangowm.py"
+      ],
+      "source": [
+        "modules/home/compositor/mangowm/default.nix",
+        "modules/home/compositor/mangowm/Adapter.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts",
+          "home-quickshell"
+        ],
+        "upstream": [
+          "home-manager",
+          "mangowm"
+        ]
+      },
+      "outputs": []
     }
   ],
   "exemptions": [

@@ -101,3 +101,21 @@ its footprint grows. [D18](proposal/compositor-prototype.md#open-compositor-deci
 remains open between MangoWC and Niri. Codex's suggested first trial is Niri.
 Independent peer verdicts and comparable resource and interaction evidence
 are pending.
+
+## 0013 — Owner approvals for Phase 5 M0, D2, D4, D5, D15, and D16 (accepted by owner, 2026-12-04)
+
+The owner approved the Milestone 0 / Phase 5 evaluation architecture:
+
+- **M0:** Proceed with the first runnable Nix flake, shared base modules, Quickshell UI, and equivalent Niri and MangoWM compositor prototypes.
+- **D5:** Run NixOS evaluation inside local QEMU (`qemu-system-aarch64 -accel hvf`) on macOS without installing Nix on the host.
+- **D2 & D4:** Evaluate Limine + LUKS2 + Btrfs first, retaining GRUB + ext4 as the documented fallback if hardware or VM boot constraints require it.
+- **D15 & D16:** Select LibreWolf with local privacy/keyboard overrides and DuckDuckGo / Startpage as the default browser and search baseline.
+
+## 0014 — Multi-VPN client alternatives (accepted by owner, 2026-12-04)
+
+The owner approved supporting three mutually-exclusive on-demand VPN client alternatives in `modules/system/vpn.nix`:
+
+- **Primary (WireGuard):** Default tunnel for laptop, server, and NAS connectivity (`wg-quick`, `autostart = false`).
+- **Secondary fallback (Tailscale):** Activated on demand when WireGuard is blocked or inconvenient (`tailscaled.wantedBy` forced empty when `autostart = false` to preserve the 1.5 GiB idle memory target and avoid route/DNS conflicts).
+- **Tertiary fallback (OpenVPN):** Kept available via `openvpn` + `update-systemd-resolved` (`autoStart = false`) as a last-resort fallback.
+- **Switching & secrets:** `kh-vpn` stops competing VPN units before starting the requested client; private keys and `.ovpn`/`.conf` files stay out of Git.
