@@ -1,61 +1,68 @@
 # ThinkPad T14 Gen 2 Hardware & Storage Discovery Record
 
 **Date Observed:** 2026-12-05
-**Source:** Owner read-only inspection on the installed ThinkPad T14 NixOS minimal system
+**Source:** Owner read-only inspection on the installed ThinkPad T14 NixOS minimal system (raw UUIDs/PARTUUIDs omitted per `docs/guides/installation-and-provisioning.md` §1)
 
 > [!CAUTION]
-> **Do not deploy `t14-niri` / `t14-mangowm`, touch `/boot`, or repartition `nvme0n1` without explicit owner authorization.** The current placeholder [hosts/t14/default.nix](../../hosts/t14/default.nix) assumes LUKS (`cryptroot`), `subvol=@`, `/dev/disk/by-label/ESP`, and `limine`, which do **not** match the live T14 disk layout, and **FreeBSD is still present on the drive/ESP**.
+> **Do not deploy `t14-niri` / `t14-mangowm`, touch `/boot`, or repartition `nvme0n1` without explicit owner authorization.** The current placeholder [hosts/t14/default.nix](../../hosts/t14/default.nix) assumes LUKS (`cryptroot`), `subvol=@`, `/dev/disk/by-label/ESP`, `limine`, and `stateVersion = "24.11"`, which do **not** match the live T14 installation.
 
 ## 1. Observed Live State (2026-12-05)
 
-- **Kernel (`uname -srmo`):** `Linux 7.3.6 x86_64 GNU/Linux`
-- **Memory (`awk '/^MemTotal:/ {print}' /proc/meminfo`):** `MemTotal: 16092328 kB` (~`15.35 GiB` usable / 16 GB RAM; supersedes the earlier 24 GB assumption)
+- **NixOS Release & Kernel Config:**
+  - Generation 1: `NixOS Yarara 26.05.15439.9aa1957a9779`
+  - `boot.kernelPackages = pkgs.linuxPackages_latest` (`Linux 7.3.6 x86_64 GNU/Linux`)
+  - `system.stateVersion = "26.05"`
+- **Firmware & Bootloader (`bootctl status`, `/etc/nixos/configuration.nix`):**
+  - Firmware: `UEFI 2.70 (Lenovo 0.5904)`, `x64`, Secure Boot `disabled`, TPM2 `yes`, Measured UKI `no`
+  - Bootloader: `systemd-boot 260.5` (`boot.loader.systemd-boot.enable = true`, `boot.loader.efi.canTouchEfiVariables = true`)
+  - `/boot/EFI` directories: `BOOT`, `Linux`, `nixos`, `systemd`
+  - **FreeBSD Clarification:** FreeBSD is **not** present on `/boot/EFI`; `FreeBSD` (`ID 0x0000`, `\efi\freebsd\loader.efi`) is only a **stale UEFI NVRAM boot entry** pointing to a different partition UUID than `/boot`.
+- **Memory (`awk '/^MemTotal:/ {print}' /proc/meminfo`):** `MemTotal: 16092328 kB` (~`15.35 GiB` usable / `16 GB` RAM; supersedes the earlier `24 GB` assumption)
 - **Sleep / Power (`cat /sys/power/state /sys/power/mem_sleep`):**
   - `/sys/power/state`: `freeze mem disk`
   - `/sys/power/mem_sleep`: `s2idle [deep]`
-- **Block Devices (`lsblk -o NAME,TYPE,SIZE,FSTYPE,FSVER,LABEL,MOUNTPOINTS`):**
+- **Storage, Btrfs Subvolumes & Initrd Modules (`lsblk`, `/etc/nixos/hardware-configuration.nix`):**
+  - `boot.initrd.availableKernelModules = [ "xhci_pci" "thunderbolt" "nvme" "usb_storage" "sd_mod" "sdhci_pci" ]`
+  - Encryption: LUKS is **not** activated (`nvme0n1p2` is unencrypted Btrfs `LABEL=root`)
 
-| Name | Type | Size | FSType | FSVER | Label | Mountpoints |
-| :--- | :--- | ---: | :--- | :--- | :--- | :--- |
-| `nvme0n1` | `disk` | `1.8T` | — | — | — | — |
-| `nvme0n1p1` | `part` | `1G` | `vfat` | `FAT32` | — | `/boot` |
-| `nvme0n1p2` | `part` | `1.8T` | `btrfs` | — | `root` | `/home`, `/nix/store`, `/nix`, `/` |
-| `nvme0n1p3` | `part` | `16.9G` | `swap` | `1` | `swap` | `[SWAP]` |
+| Device / Mount | Type / Size | FSType | Options / Subvolume |
+| :--- | :--- | :--- | :--- |
+| `nvme0n1` | `disk` (`1.8T`) | — | — |
+| `nvme0n1p1` -> `/boot` | `part` (`1G`) | `vfat` (`FAT32`, no label) | `fmask=0077`, `dmask=0077` (mounted by UUID) |
+| `nvme0n1p2` -> `/` | `part` (`1.8T`) | `btrfs` (`LABEL=root`) | Top-level subvolume (no `subvol=` option, mounted by UUID) |
+| `nvme0n1p2` -> `/home` | `part` (`1.8T`) | `btrfs` (`LABEL=root`) | `subvol=home` |
+| `nvme0n1p2` -> `/nix` | `part` (`1.8T`) | `btrfs` (`LABEL=root`) | `subvol=nix` |
+| `nvme0n1p3` -> `[SWAP]` | `part` (`16.9G`) | `swap` (`v1`, `LABEL=swap`) | `swapDevices` by UUID |
 
-- **Mount Options (`findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS / /boot`):**
-  - `/boot`: `/dev/nvme0n1p1` (`vfat`, `rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro`)
-  - `/`: output truncated on TTY; full Btrfs subvolume mount options remain to be captured.
-- **Encryption State:** LUKS is **not** activated on `nvme0n1p2` (unencrypted Btrfs labeled `root`).
-- **Bootloader & Dual-Boot State (`sudo bootctl --no-pager status`):**
-  - `bootctl` responds (UEFI), full output truncated on TTY.
-  - **FreeBSD is still present on the drive/ESP.**
-- **Omitted / Unavailable Commands on Minimal NixOS:**
-  - `lspci` and `lsusb` returned `Command not found`.
-  - `/etc/nixos/hardware-configuration.nix` and `grep -E 'stateVersion|boot\.loader|luks' /etc/nixos/configuration.nix` were skipped by the owner since LUKS is not activated.
+- **PCI Hardware & Bound Drivers (`/sys/bus/pci/devices/*/uevent`, Intel Tiger Lake-LP):**
+
+| Subsystem | PCI ID | Bound Driver |
+| :--- | :--- | :--- |
+| GPU (Intel Iris Xe GT2) | `8086:9A49` | `i915` |
+| Wi-Fi (Intel AX201 CNVi) | `8086:A0F0` | `iwlwifi` |
+| Ethernet (`enp0s31f6`) | `8086:15FC` | `e1000e` |
+| Audio (Intel Tiger Lake SOF) | `8086:A0C8` | `sof-audio-pci-intel-tgl` |
+| NVMe Storage | `15B7:5030` | `nvme` |
+| SD Card Reader | `17A0:9750` | `sdhci-pci` |
+| Thunderbolt / USB4 | `8086:9A1B`, `8086:9A1D` | `thunderbolt` |
+| USB xHCI Controllers | `8086:9A13`, `8086:A0ED` | `xhci_hcd` |
+| Thermal | `8086:9A03` | `proc_thermal` |
 
 ## 2. Mismatches vs. Placeholder `hosts/t14/default.nix`
 
 | Setting | Observed on T14 | Current `hosts/t14/default.nix` Placeholder |
 | :--- | :--- | :--- |
 | Root encryption | Unencrypted Btrfs (`LABEL=root`, LUKS not activated) | `boot.initrd.luks.devices.cryptroot.device = "/dev/disk/by-label/cryptroot"` |
-| Root device & subvols | `/dev/nvme0n1p2` (`LABEL=root`), subvols unconfirmed | `/dev/mapper/cryptroot`, `options = [ "subvol=@" "compress=zstd" "noatime" ]` |
-| `/boot` device | `/dev/nvme0n1p1` (FAT32, no label reported; FreeBSD present) | `/dev/disk/by-label/ESP` |
-| Swap partition | `/dev/nvme0n1p3` (`16.9G`, `LABEL=swap`) | Not yet declared (only `zramSwap` in `base.nix`) |
-| Bootloader | UEFI (`bootctl` present; FreeBSD on ESP) | `boot.loader.limine` |
+| Root & subvolumes | `/` (top-level), `/home` (`subvol=home`), `/nix` (`subvol=nix`) | `/dev/mapper/cryptroot` with `subvol=@` only |
+| `/boot` device | `nvme0n1p1` (FAT32, no label, `fmask=0077`, `dmask=0077`) | `/dev/disk/by-label/ESP` |
+| Swap partition | `nvme0n1p3` (`16.9G`, `LABEL=swap`) in `swapDevices` | Not yet declared (only `zramSwap` in `base.nix`) |
+| Bootloader | `systemd-boot 260.5` | `boot.loader.limine` |
+| Initrd modules | Includes `sdhci_pci` | Missing `sdhci_pci` |
+| Kernel & State | `pkgs.linuxPackages_latest` (`7.3.6`), `stateVersion = "26.05"` | Default kernel, `stateVersion = "24.11"` |
 | RAM | `16,092,328 kB` (`16 GB`) | Earlier docs assumed `24 GB` |
 
-## 3. Remaining Non-LUKS Read-Only Checks Needed Before Reconciling `hosts/t14/default.nix`
+## 3. Owner Decisions Needed Before Reconciling `hosts/t14/default.nix`
 
-Run on the T14 TTY (piped to `less` or redirected to a file so nothing scrolls off screen):
-
-```sh
-findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS / /nix /home /boot
-cat /etc/nixos/hardware-configuration.nix
-grep -E 'stateVersion|boot\.loader|kernelPackages' /etc/nixos/configuration.nix
-sudo bootctl --no-pager status | less
-sudo ls -la /boot/EFI
-nix-shell -p pciutils usbutils --run "lspci -nnk | grep -EA3 'VGA|3D|Display|Network|Ethernet|NVMe|Audio'; lsusb"
-```
-
-If offline without `pciutils`/`usbutils` cached, fallback for PCI IDs/drivers: `grep -H . /sys/bus/pci/devices/*/uevent`.
-Also confirm with the owner whether to preserve the current unencrypted Btrfs + FreeBSD dual-boot setup or migrate later.
+1. **Storage & Encryption:** Keep the current unencrypted Btrfs layout (`/` + `subvol=home` + `subvol=nix` + `16.9G` swap) for non-destructive in-place deployment, or re-encrypt later with LUKS2?
+2. **Bootloader:** Keep `systemd-boot` or switch to `Limine` (and optionally delete the stale FreeBSD UEFI NVRAM entry `0x0000` via `efibootmgr`)?
+3. **Optional USB IDs:** `lsusb` (fingerprint/Bluetooth/webcam USB IDs) can be captured later via `nix-shell -p usbutils` after deployment or when convenient.
