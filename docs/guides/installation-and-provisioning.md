@@ -1,6 +1,6 @@
 # Installation, Provisioning and Hardware Onboarding Guide
 
-- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; NixOS minimal is already installed on the ThinkPad T14 Gen 2, and initial 2026-12-05 discovery is recorded in [t14-hardware-discovery.md](../engineering/t14-hardware-discovery.md) (`16 GB` RAM, unencrypted `1.8T` Btrfs `root`, `16.9G` `swap`, `1G` FAT32 `/boot` with FreeBSD still present). Remaining TTY details and `hosts/t14/default.nix` alignment remain pending owner input.
+- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; ThinkPad T14 Gen 2 installed NixOS minimal (`26.05`) hardware, filesystem, and bootloader inventory is recorded in [t14-hardware-discovery.md](../engineering/t14-hardware-discovery.md) (`16 GB` RAM, unencrypted `1.8T` Btrfs `/`+`home`+`nix`, `16.9G` `swap`, `systemd-boot 260.5`, `/boot/EFI` clean of FreeBSD with only stale UEFI NVRAM entry `0x0000`). `hosts/t14/default.nix` alignment remains pending owner decisions.
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 35, 36.
 
 > [!CAUTION]

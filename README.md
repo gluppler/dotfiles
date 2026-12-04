@@ -2,7 +2,7 @@
 
 A reproducible NixOS daily driver designed around Kingdom Hearts interaction mechanics, with an offline engineering and hardware-hacking library.
 
-**Current status:** Design-Before-Build Gate approved ([Decision 0018](docs/decisions.md#0018--compositor-selection-d18--niri-non-negotiable-4-pillar-acceptance-gate-and-design-before-build-gate-approval-accepted-by-owner-2026-12-04)). **Niri** is the approved primary compositor (MangoWM emergency fallback only; Hyprland permanently excluded). Phase 10b single-VM HVF QEMU acceptance for `vm-niri` passed and is integrated into `main`; ThinkPad T14 Gen 2 hardware inspection (with NixOS minimal already installed) is next.
+**Current status:** Design-Before-Build Gate approved ([Decision 0018](docs/decisions.md#0018--compositor-selection-d18--niri-non-negotiable-4-pillar-acceptance-gate-and-design-before-build-gate-approval-accepted-by-owner-2026-12-04)). **Niri** is the approved primary compositor (MangoWM emergency fallback only; Hyprland permanently excluded). Phase 10b single-VM HVF QEMU acceptance for `vm-niri` passed and is integrated into `main`; ThinkPad T14 Gen 2 hardware discovery is recorded and owner alignment on `hosts/t14/default.nix` is next.
 
 ## Implemented Flake & Desktop Stack
 

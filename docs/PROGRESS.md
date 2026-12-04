@@ -30,7 +30,7 @@
 
 ### Verified Validation Summary (2026-12-05)
 
-- **On canonical `main` (`2c8fad706b6981eb74f4e6cd733efbd4f7cf7130`) + Phase 10b candidate:** `unittest` (57/57 passed in 2.747s, exit 0), `tools/check_size.py --mode working` (`ok=True`, `175,653 B` across 16 modules, exit 0), `tools/check_policy.py` (`ok=True`, exit 0), `git diff --check` (exit 0), and live UEFI `vm-niri` 4-pillar QEMU benchmark (`docs/engineering/qemu-benchmark-report.md`).
+- **On canonical `main` (`3a71748be52ff14f3e1f5cb75728a376e95a5282`) + Phase 10e candidate:** `unittest` (57/57 passed, exit 0), `tools/check_size.py --mode head` (`ok=True`, `175,653 B` across 16 modules, exit 0), `tools/check_policy.py` (`ok=True`, exit 0), `git diff --check` (exit 0), and live UEFI `vm-niri` 4-pillar QEMU benchmark (`docs/engineering/qemu-benchmark-report.md`).
 - **Offline library checks:** `library/notes-src/build.py --check` (exit 0; 63 pages).
 - **Gemini quota (`agy usage --json` at `2026-12-04T17:07:21Z`):** `gemini-5h` `57.41%` remaining, `gemini-weekly` `40.00%` remaining.
 
