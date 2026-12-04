@@ -104,6 +104,17 @@ class PolicyGateTests(unittest.TestCase):
             self.assertEqual(len(drift_errs), 1)
             self.assertIn("Specification drift", drift_errs[0])
 
+            self.assertIn("canonical main", check_policy.check_spec(root)[1][0])
+            subprocess.run(["git", "init", "-b", "main", str(root)], capture_output=True, check=True)
+            subprocess.run(["git", "-C", str(root), "add", "docs/CONSTITUTION.md"], check=True)
+            subprocess.run(
+                ["git", "-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-m", "Constitution"], capture_output=True, check=True,
+            )
+            self.assertEqual(check_policy.check_spec(root)[1], [])
+            (root / "docs" / "CONSTITUTION.md").write_text("stale\n", encoding="utf-8")
+            self.assertIn("Specification drift", check_policy.check_spec(root)[1][0])
+
             bad_only = check_policy.run_policy_checks(root, only={"typo"})
             self.assertFalse(bad_only["ok"])
 

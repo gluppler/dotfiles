@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -265,6 +267,42 @@ class CoordQuotaTests(unittest.TestCase):
             coord.dispatch(sdir, "req-exh", rid, "work", lambda _: {"trip_reason": "quota_exhausted"}, now_iso=now)
             self.assertFalse(coord.dispatch(sdir, "req-after", rid, "work", stub_transport, now_iso=now)["dispatched"])
 
+            def check_after_new_trip():
+                coord.trip_circuit_breaker(sdir, "route", rid, "provider_unavailable", "new event", at=now)
+                return True
+
+            result = coord.reactivate(
+                sdir, rid, "authorized_check", "owner", check_after_new_trip,
+                auth_token="tok-3", clear_pool=True, now_iso=now,
+            )
+            self.assertFalse(result["reactivated"])
+            self.assertEqual(result["route"]["latched_block"], "provider_unavailable")
+
+    def test_quota_trip_and_acceptance_are_ordered(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sdir = root / "state"
+            coord.init_state(sdir, _write_seed(root))
+            route = "gemini:antigravity-cli:sess-g1"
+            now = "2026-12-04T02:00:00Z"
+            events = []
+            original_lock = coord._state_lock
+
+            @contextlib.contextmanager
+            def trip_at_lock_boundary(state_dir):
+                with original_lock(state_dir):
+                    yield
+                if "trip" not in events and "request" in coord._load_state(state_dir)["reservations"]:
+                    events.append("trip")
+                    coord.trip_circuit_breaker(state_dir, "route", route, "quota_exhausted", "test", at=now)
+
+            with patch.object(coord, "_state_lock", trip_at_lock_boundary):
+                coord.dispatch(
+                    sdir, "request", route, "work",
+                    lambda _: events.append("accept") or {}, now_iso=now,
+                )
+            self.assertIn(events, [["accept", "trip"], ["trip"]])
+
     def test_concurrent_dispatch_reconcile_and_unbound_herdr(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -334,6 +372,13 @@ class CoordQuotaTests(unittest.TestCase):
 
             with self.assertRaises(RuntimeError):
                 coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            bypass = subprocess.run(
+                [sys.executable, "-B", str(ROOT / "tools/coord.py"), "--state-dir", str(sdir),
+                 "integrate-candidate", "--repo", str(repo), "--candidate", cand_sha,
+                 "--owner", "Gemini", "--task", "t-1", "--no-require-review"],
+                capture_output=True,
+            )
+            self.assertNotEqual(bypass.returncode, 0)
             with self.assertRaises(RuntimeError):
                 coord.record_review(sdir, "t-1", cand_sha, "Gemini", "approved")
 

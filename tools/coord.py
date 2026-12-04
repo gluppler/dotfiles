@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator
@@ -27,7 +28,7 @@ HARD_BLOCKS = {
     "provider_unavailable",
     "blocked_unverified_pool",
 }
-UNSUPPORTED_TRANSPORTS = {"herdr-0.9.5-prompt"}
+_submitting_local = ContextVar("submitting_local", default=False)
 VALID_ACTIONS = {"work", "small_safe", "checkpoint", "review", "probe", "delegate"}
 TRUSTED_RELIABILITIES = {"verified", "verified_local"}
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -304,6 +305,7 @@ def _trip_in_state(
             route["activity"] = "paused"
             route["block_source"] = source
             route["blocked_at"] = ts
+            route["block_generation"] = uuid.uuid4().hex
             affected.append(rid)
     return sorted(affected)
 
@@ -510,11 +512,14 @@ def dispatch(
     now_iso: str | None = None,
     lease_seconds: int = 300,
 ) -> dict[str, Any]:
-    if transport_kind in UNSUPPORTED_TRANSPORTS:
+    """Serialize only bounded local acceptance callbacks with quota updates."""
+    if transport_kind != "local":
         return {
             "dispatched": False,
             "reason": f"Transport {transport_kind} is disabled due to unbound identity resolution",
         }
+    if _submitting_local.get():
+        return {"dispatched": False, "reason": "Concurrent dispatch denied during local acceptance"}
     cost = float(estimated_cost_pct)
     if not math.isfinite(cost) or cost < 0.0:
         return {"dispatched": False, "reason": f"Invalid estimated_cost_pct: {estimated_cost_pct}"}
@@ -573,23 +578,23 @@ def dispatch(
                     r["spent_since_obs"] = float(r.get("spent_since_obs", 0.0)) + cost
         _save_state(state_dir, state)
 
-    status = "uncertain"
-    resp: dict[str, Any] = {}
-    trip_reason: str | None = None
-    caught_base: BaseException | None = None
-    try:
-        resp = transport_fn({"request_id": request_id, "route_id": route_id, "action": action})
-        status = "completed"
-        trip_reason = resp.get("trip_reason")
-    except Exception as exc:
-        resp = {"error": str(exc)}
-    except BaseException as exc:
-        resp = {"error": type(exc).__name__}
-        caught_base = exc
+        status = "uncertain"
+        resp: dict[str, Any] = {}
+        trip_reason: str | None = None
+        caught_base: BaseException | None = None
+        submission = _submitting_local.set(True)
+        try:
+            resp = transport_fn({"request_id": request_id, "route_id": route_id, "action": action})
+            trip_reason = resp.get("trip_reason")
+            status = "completed"
+        except Exception as exc:
+            resp = {"error": str(exc)}
+        except BaseException as exc:
+            resp = {"error": type(exc).__name__}
+            caught_base = exc
+        finally:
+            _submitting_local.reset(submission)
 
-    with _state_lock(state_dir):
-        state = _load_state(state_dir)
-        route = state["routes"][route_id]
         route["in_flight_requests"] = [
             e
             for e in route.get("in_flight_requests", [])
@@ -607,10 +612,22 @@ def dispatch(
     return {"dispatched": status == "completed", "status": status, "outcome": resp}
 
 
+def _recovery_routes(
+    routes: dict[str, Any], route_id: str, clear_pool: bool
+) -> dict[str, Any]:
+    pools = _route_pools(routes[route_id]) if clear_pool else set()
+    return {
+        rid: route
+        for rid, route in routes.items()
+        if rid == route_id or pools & _route_pools(route)
+    }
+
+
 def _unblock_route(route: dict[str, Any], source: str, now_iso: str) -> None:
     route["latched_block"] = None
     route["availability"] = "available"
     route["activity"] = "available"
+    route["block_generation"] = uuid.uuid4().hex
     route["reactivated_at"] = now_iso
     route["reactivation_source"] = source
 
@@ -641,6 +658,10 @@ def reactivate(
             prior_reason = route.get("latched_block") or route.get("availability") or "quota_exhausted"
             if prior_reason not in HARD_BLOCKS:
                 prior_reason = "quota_exhausted"
+            pending_blocks = {
+                rid: target.get("block_generation")
+                for rid, target in _recovery_routes(state["routes"], route_id, clear_pool).items()
+            }
             consumed.append(auth_token)
             route["last_auth_source"] = source
             _save_state(state_dir, state)
@@ -653,29 +674,29 @@ def reactivate(
 
         with _state_lock(state_dir):
             state = _load_state(state_dir)
+            routes = _recovery_routes(state["routes"], route_id, clear_pool)
+            if pending_blocks != {rid: target.get("block_generation") for rid, target in routes.items()}:
+                return {
+                    "reactivated": False,
+                    "reason": "Quota block changed while recovery was pending",
+                    "route": routes[route_id],
+                }
             if not passed:
                 _trip_in_state(state, "route", route_id, prior_reason, f"failed_check:{source}", at=ts)
                 _save_state(state_dir, state)
                 return {"reactivated": False, "route": state["routes"][route_id]}
-            route = state["routes"][route_id]
-            _unblock_route(route, source, ts)
-            if clear_pool:
-                for other in state["routes"].values():
-                    if _route_pools(other) & _route_pools(route):
-                        _unblock_route(other, source, ts)
+            for route in routes.values():
+                _unblock_route(route, source, ts)
             _save_state(state_dir, state)
-            return {"reactivated": True, "route": route}
+            return {"reactivated": True, "route": routes[route_id]}
 
     with _state_lock(state_dir):
         state = _load_state(state_dir)
-        route = state["routes"][route_id]
-        _unblock_route(route, source, ts)
-        if clear_pool:
-            for other in state["routes"].values():
-                if _route_pools(other) & _route_pools(route):
-                    _unblock_route(other, source, ts)
+        routes = _recovery_routes(state["routes"], route_id, clear_pool)
+        for route in routes.values():
+            _unblock_route(route, source, ts)
         _save_state(state_dir, state)
-        return {"reactivated": True, "route": route}
+        return {"reactivated": True, "route": routes[route_id]}
 
 
 def claim_task(
@@ -853,7 +874,6 @@ def integrate_candidate(
     task_id: str,
     no_ff: bool = False,
     expect_spec_sha256: str | None = None,
-    require_review: bool = True,
 ) -> dict[str, Any]:
     if not SHA40_RE.match(candidate_sha):
         raise ValueError(f"candidate_sha must be a 40-char hex SHA: {candidate_sha!r}")
@@ -873,7 +893,7 @@ def integrate_candidate(
                 raise RuntimeError("Specification SHA-256 mismatch")
             if candidate_sha == task.get("baseline_sha"):
                 raise RuntimeError("candidate_sha equals baseline_sha; nothing new to integrate")
-            if require_review and (
+            if (
                 task.get("review_verdict") != "approved" or task.get("review_approved_sha") != candidate_sha
             ):
                 raise RuntimeError(f"Candidate {candidate_sha} lacks independent review approval")
@@ -1084,7 +1104,6 @@ def main(argv: list[str] | None = None) -> int:
     p_int.add_argument("--task", required=True)
     p_int.add_argument("--no-ff", action="store_true")
     p_int.add_argument("--expect-spec-sha256", default=None)
-    p_int.add_argument("--no-require-review", action="store_true")
 
     args = parser.parse_args(argv)
     sdir = args.state_dir or default_state_dir()
@@ -1164,7 +1183,6 @@ def main(argv: list[str] | None = None) -> int:
             args.task,
             args.no_ff,
             args.expect_spec_sha256,
-            not args.no_require_review,
         )
         print(json.dumps(res, indent=2))
         return 0

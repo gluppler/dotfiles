@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import bz2
 import gzip
+import hashlib
 import io
 import json
 import lzma
@@ -58,12 +59,12 @@ def _match_prefix(rel: str, pattern: str) -> bool:
     return rel == pattern
 
 
-def _git_files(root: Path, mode: str) -> dict[str, dict[str, Any]] | None:
+def _git_files(root: Path, mode: str, tree: str = "HEAD") -> dict[str, dict[str, Any]] | None:
     if not (root / ".git").exists():
         return None
     if mode == "head":
         proc = subprocess.run(
-            ["git", "-C", str(root), "ls-tree", "-rlz", "HEAD"],
+            ["git", "-C", str(root), "ls-tree", "-rlz", tree],
             capture_output=True,
             check=False,
         )
@@ -106,6 +107,21 @@ def _git_files(root: Path, mode: str) -> dict[str, dict[str, Any]] | None:
                 "size": st.st_size,
             }
     return entries
+
+
+def _matches_reference_blob(
+    path: Path, entry: dict[str, Any], baseline: dict[str, Any]
+) -> bool:
+    if entry["mode"] != baseline["mode"] or entry["size"] != baseline["size"]:
+        return False
+    oid = baseline["oid"]
+    if entry["oid"] is not None:
+        return entry["oid"] == oid
+    payload = os.fsencode(os.readlink(path)) if path.is_symlink() else path.read_bytes()
+    digest = hashlib.new("sha1" if len(oid) == 40 else "sha256")
+    digest.update(f"blob {len(payload)}\0".encode())
+    digest.update(payload)
+    return digest.hexdigest() == oid
 
 
 def _walk_files(root: Path) -> dict[str, dict[str, Any]]:
@@ -303,12 +319,18 @@ def _validate_manifest_schema(manifest: Any) -> list[str]:
             errors.append(f"Module {mid} dependencies must have string lists first_party and upstream")
 
     for ex in manifest["exemptions"]:
-        if not isinstance(ex, dict) or set(ex.keys()) != {"path", "category", "reason"}:
+        if not isinstance(ex, dict) or set(ex.keys()) - {"baseline"} != {"path", "category", "reason"}:
             errors.append("Invalid exemption entry")
         elif not isinstance(ex["path"], str) or not ex["path"]:
             errors.append("Exemption path must be a non-empty string")
         elif ex["category"] not in EXEMPT_CATEGORIES:
             errors.append(f"Invalid exemption category: {ex['category']}")
+        elif "baseline" in ex and (
+            ex["category"] != "reference_library"
+            or not isinstance(ex["baseline"], str)
+            or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", ex["baseline"])
+        ):
+            errors.append("Exemption baseline must pin a Git commit for a reference library")
 
     for ab in manifest["asset_budgets"]:
         if not isinstance(ab, dict) or set(ab.keys()) != {"category", "paths", "maximum_bytes"}:
@@ -438,7 +460,16 @@ def check_size(
     modules_by_id = {m["id"]: m for m in modules}
     errors.extend(_detect_cycles(modules_by_id))
 
-    ref_prefixes = [ex["path"] for ex in exemptions if ex["category"] == "reference_library"]
+    reference_exemptions = [ex for ex in exemptions if ex["category"] == "reference_library"]
+    reference_trees = {}
+    for revision in {ex["baseline"] for ex in reference_exemptions if "baseline" in ex}:
+        try:
+            tree = _git_files(root, "head", revision)
+            if tree is None:
+                errors.append(f"Cannot verify reference baseline outside Git: {revision}")
+            reference_trees[revision] = tree or {}
+        except RuntimeError as exc:
+            errors.append(f"Cannot verify reference baseline {revision}: {exc}")
     non_ref_exemptions = [ex for ex in exemptions if ex["category"] != "reference_library"]
 
     path_owners: dict[str, list[str]] = {}
@@ -459,12 +490,24 @@ def check_size(
     ref_library_count = 0
 
     for rel, fmeta in files.items():
-        if any(_match_prefix(rel, pref) for pref in ref_prefixes):
-            ref_library_bytes += int(fmeta["size"] or 0)
-            ref_library_count += 1
+        if rel in path_owners:
             continue
 
-        if rel in path_owners:
+        references = [ex for ex in reference_exemptions if _match_prefix(rel, ex["path"])]
+        if references:
+            if Path(rel).suffix.lower() in CODE_EXTS or fmeta["mode"] in {"100755", "120000"}:
+                approved = [reference_trees.get(ex.get("baseline"), {}).get(rel) for ex in references]
+                try:
+                    if not any(entry and _matches_reference_blob(root / rel, fmeta, entry) for entry in approved):
+                        errors.append(f"Unowned implementation under reference library exemption: {rel}")
+                        continue
+                    if fmeta["mode"] == "120000":
+                        _resolve_payload_size(root, rel, mode, files)
+                except (OSError, ValueError) as exc:
+                    errors.append(str(exc))
+                    continue
+            ref_library_bytes += int(fmeta["size"] or 0)
+            ref_library_count += 1
             continue
 
         matched_assets = [ab for ab in asset_budgets if any(_match_prefix(rel, p) for p in ab["paths"])]

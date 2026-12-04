@@ -45,6 +45,44 @@ def _mod(mid: str, sources: list[str], tests: list[str], deps: list[str] | None 
 
 
 class SizeGateTests(unittest.TestCase):
+    def test_reference_code_must_match_immutably_pinned_content(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", *args],
+                    text=True, stderr=subprocess.DEVNULL,
+                ).strip()
+
+            git("init", "-b", "main")
+            (root / "a.py").write_text("pass\n")
+            (root / "t.py").write_text("pass\n")
+            library = root / "library"
+            library.mkdir()
+            script = library / "builder.py"
+            script.write_text("x = 1\n")
+            git("add", ".")
+            git("commit", "-m", "Reference baseline")
+            exemption = {
+                "path": "library/", "category": "reference_library",
+                "reason": "Fixture", "baseline": git("rev-parse", "HEAD"),
+            }
+            manifest = _write_manifest(root, [_mod("mod-a", ["a.py"], ["t.py"])], [exemption])
+            self.assertTrue(check_size.check_size(root, manifest)["ok"])
+            script.write_text("x = 2\n")
+            (library / "runtime.py").write_bytes(b"x" * 65537)
+            git("add", "library")
+            git("commit", "-m", "Different code")
+            for mode in ("working", "head"):
+                result = check_size.check_size(root, manifest, mode=mode)
+                self.assertFalse(result["ok"])
+                self.assertEqual(
+                    set(result["errors"]),
+                    {f"Unowned implementation under reference library exemption: library/{name}"
+                     for name in ("builder.py", "runtime.py")},
+                )
+
     def test_authored_multibyte_boundaries(self) -> None:
         for total, expect_ok in ((65535, True), (65536, True), (65537, False)):
             with tempfile.TemporaryDirectory() as td:

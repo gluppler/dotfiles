@@ -277,7 +277,16 @@ def check_spec(root: Path, expect_sha256: str | None = None) -> tuple[str | None
     if not const.is_file():
         return None, ["Missing canonical docs/CONSTITUTION.md"]
     digest = hashlib.sha256(const.read_bytes()).hexdigest()
-    if expect_sha256 and digest != expect_sha256:
+    if expect_sha256 is None:
+        canonical = subprocess.run(
+            ["git", "-C", str(root), "show", "refs/heads/main:docs/CONSTITUTION.md"],
+            capture_output=True,
+            check=False,
+        )
+        if canonical.returncode:
+            return digest, ["Cannot resolve docs/CONSTITUTION.md at canonical main"]
+        expect_sha256 = hashlib.sha256(canonical.stdout).hexdigest()
+    if digest != expect_sha256:
         errors.append(f"Specification drift: expected {expect_sha256}, found {digest}")
     forbidden_lead = re.compile(
         r"\b(Claude leads|lead orchestrator|global lead|acting global lead|master agent|parent orchestrator)\b",
