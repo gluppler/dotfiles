@@ -1,9 +1,9 @@
 # Kingdom Hearts NixOS daily driver: architecture proposal
 
 * **Author:** gluppler, drafted by Claude (Elephant)
-* **Date:** 2026-12-01
+* **Date:** 2026-12-04
 * **Status:** Working draft for the EGM design checkpoint. Owner approval is pending for this proposal. The earlier brainstorm remains recorded in [concepts_brief.md](../egm/concepts_brief.md) for commit `2166026`.
-* **Inputs:** [charter](../CHARTER.md) through A13, [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md) and [enforcement design](engineering-enforcement.md).
+* **Inputs:** [Constitution](../CONSTITUTION.md), [historical charter](../CHARTER.md) (A1–A15), [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md) and [enforcement design](engineering-enforcement.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
 Home Manager before implementation. Nix is not installed on the development
@@ -13,7 +13,7 @@ Mac, so nothing in this document has been evaluated or built yet.
 
 One NixOS configuration, shared across machines, that boots into a complete
 desktop designed around Kingdom Hearts interactions from the boot menu to
-the terminal (A1, A4, A13). The compositor selection is between MangoWC and Niri. It carries the offline engineering and hardware-hacking
+the terminal (A1, A4, A13). The compositor selection is between MangoWM (also known as MangoWC) and Niri. It carries the offline engineering and hardware-hacking
 library (A2, A3), uses per-project development shells instead of global
 toolchains, and keeps security research tools in opt-in profiles.
 
@@ -27,7 +27,7 @@ these are what stalled the three earlier projects.
 | --- | --- | --- | --- |
 | Whole-system reproducibility | Kernel, boot loader, services and user files from one locked flake | User files only; the base OS drifts on its own update cycle | Scripts describe steps, not results; drift is likely |
 | Rollback | Boot menu lists earlier generations; one command switches back | User generations only | None built in |
-| Boot and login theming (GRUB, Plymouth, SDDM) | Declared as options | Done by hand on the host OS | Scripted, outside any rollback |
+| Boot and login theming (bootloader, Plymouth, SDDM) | Declared as options | Done by hand on the host OS | Scripted, outside any rollback |
 | Hardware support | Mainline kernel and firmware; NVIDIA and PRIME through options | Distribution's own tools | Same as left |
 | Compatibility | Prebuilt Linux binaries expect `/lib` and `/usr` and fail to run; needs `nix-ld`, FHS environments or Flatpak | Few problems | Few problems |
 | Learning cost | Highest: the Nix language and module system | Medium | Lowest |
@@ -86,7 +86,7 @@ modules/
   hardware/          intel-graphics, nvidia-prime, laptop-power
 profiles/            opt-in: virtualisation, security-research, embedded, electronics (KiCad)
 theme/
-  kingdom-hearts/    palette.nix, fonts.nix, assets.nix, and folders for grub, plymouth, sddm, firefox
+  kingdom-hearts/    palette.nix, fonts.nix, assets.nix, and folders for bootloader (limine/grub), plymouth, sddm, browser
 library/             offline library (already present)
 devshells/           per-workload shells: c-cpp, rust, go, python, embedded-arm, wasm, kernel, reverse-engineering
 tests/               NixOS VM tests
@@ -101,11 +101,10 @@ pass the few values both system and user modules need. No other abstraction.
 ## 5. Desktop session
 
 The owner ruled out Hyprland because of its resource use and growth. Evaluate
-MangoWC and Niri using equivalent, resource-conscious prototypes. Pin candidate inputs,
+MangoWM and Niri using equivalent, resource-conscious prototypes. Pin candidate inputs,
 verify supported IPC and desktop integration in those versions, and record
 feature parity, layout differences and resource measurements before choosing.
-Monitor layouts remain host settings. The table preserves historical
-Hyprland components to carry forward or validate against each candidate.
+Monitor layouts remain host settings.
 
 | Function | Component | Source | Note |
 | --- | --- | --- | --- |
@@ -194,7 +193,7 @@ Use the owner-supplied [local design references](compositor-prototype.md#owner-p
 when comparing menu states and theme treatments.
 
 1. **Palette and type (always on, committed).** `theme/kingdom-hearts/palette.nix` holds the colours from linux-dotfiles once: navy `#10182b`, panel `#18233c`, field `#202d4a`/`#263553`, selection `#334b78`, cream text `#f3f1e8`, warm white `#fff5cd`, gold `#f4cf70`, dark gold `#c5a659`, sky `#76b5ed`, plus the 16 terminal colours. Every module reads from it: compositor borders, Quickshell QML shell, lock/idle surfaces, foot, tmux, the Zsh prompt, Neovim, Yazi, fzf, btop, fastfetch, GTK, Qt, browser, SDDM, Plymouth and bootloader.
-2. **Asset pack (on for real machines, never committed).** The owner's own `Kingdom-Hearts-ReCollection.zip` is added to the Nix store once per machine (`nix-store --add-fixed sha256 <zip>`); a fixed-hash derivation (`requireFile`) refers to it by checksum. A Nix build then does what linux-dotfiles' `stage.py` and `artwork.py` did: KH Menu fonts, the glove cursor at four sizes, icon mappings from `recollection.json`, stereo event sounds, GRUB font and images, Plymouth and SDDM art. If the ZIP is missing, the build stops with a message saying how to add it. Test machines turn this layer off and fall back to free fonts and the palette, so tests never need copyrighted files.
+2. **Asset pack (on for real machines, never committed).** The owner's own `Kingdom-Hearts-ReCollection.zip` is added to the Nix store once per machine (`nix-store --add-fixed sha256 <zip>`); a fixed-hash derivation (`requireFile`) refers to it by checksum. A Nix build extracts fonts, cursors, icon mappings, sounds, and boot/greeter art *(exact `recollection.json`, `stage.py`, and `artwork.py` layout unverified against the inspected 402 MB Televo archive)*. If the ZIP is missing, the build stops with a message saying how to add it. Test machines turn this layer off and fall back to free fonts and the palette, so tests never need copyrighted files.
 3. **Effects (on by default, each switchable).** Animations, rounding, gradient borders, blur, sounds. Turning any of them off changes looks only.
 
 Wallpapers stay the owner's choice (linux-dotfiles rule). Square Enix artwork
@@ -204,7 +203,7 @@ base icon theme under the KH icon mappings *(choose during implementation, shown
 
 ## 7. Offline library and practice
 
-* `library/` is packaged as a Nix derivation and installed under `share/doc`. A Wofi entry opens the electronics guide contents in Firefox. There is no reader program (A2).
+* `library/` is packaged as a Nix derivation and installed under `share/doc`. A Quickshell Command Menu entry opens the electronics guide contents in the configured browser. There is no reader program (A2).
 * The 58 pinned downloads in `library/sources.lock` become an opt-in module that fetches each file by its SHA256 at build time. They stay out of Git and out of any public binary cache.
 * Language and system manuals come from Nix: `man-pages`, `man-pages-posix`, `documentation.dev.enable`, and per-toolchain documentation inside each dev shell. Which reference archives (cppreference, stdman, Python HTML) exist in the pinned Nixpkgs is *(unverified)*.
 * **Practice layer (A3).** Finishing the quizzes, tests and exams is its own work track, separate from the OS: wire `runtime.js` and `expr.py` into the page builder, write questions with worked answers and hints per chapter, add timed exams, keep every page working without the script, and extend `build.py --check`. One open question: whether the browser keeps `localStorage` progress for `file://` pages across restarts *(unverified)*; LibreWolf's clear-on-close default would erase it unless overridden.
@@ -242,9 +241,9 @@ hosts.
 ## 10. Security, storage, boot
 
 * Firewall on with no inbound ports. SSH server off by default; per host, keys only, when needed.
-* **Tailscale (A5):** `services.tailscale.enable` on every host that needs it. Each machine logs in once with `tailscale up` in a browser, so no auth key is ever stored in the repository or the Nix store. The firewall opens only Tailscale's UDP port; `tailscale0` is not marked as a trusted interface, so services still need explicit rules. Tailscale SSH, exit-node use and subnet routing stay off unless a host needs them. MagicDNS must work alongside NetworkManager *(verify in the VM)*. Tailscale's coordination service is run by Tailscale Inc.; self-hosted Headscale is an alternative only if the owner wants it.
+* **Tailscale (A5):** `services.tailscale.enable` on every host that needs it. Each machine logs in once with `tailscale up` in a browser, so no auth key is ever stored in the repository or the Nix store. The firewall opens only Tailscale's UDP port; `tailscale0` is not marked as a trusted interface, so services still need explicit rules. Tailscale SSH, exit-node use and subnet routing stay off unless a host needs them. MagicDNS must work alongside `systemd-networkd` + `systemd-resolved` *(verify in the VM)*. Tailscale's coordination service is run by Tailscale Inc.; self-hosted Headscale is an alternative only if the owner wants it.
 * Admin user in `wheel` with a password for sudo. Users are mutable; the password is set with `passwd` at install, never in the store.
-* Full-disk encryption with LUKS2. Proposal: one encrypted partition with ext4 and a swap file; hibernation only if D4 wants it.
+* Full-disk encryption with LUKS2. Evaluate Btrfs vs ext4 and swap/hibernation requirements under D4.
 * Boot menu keeps 10 generations.
 * Default kernel of the release, no hardened kernel, no blanket sysctl hardening; any addition is tested against debugging (ptrace for GDB), virtualisation and hardware.
 * Unfree packages through an explicit allow-list (NVIDIA driver on the Omen; others only by decision).
@@ -257,10 +256,10 @@ Each level proves only what it says:
 
 | Level | Check | Proves | Where it can run |
 | --- | --- | --- | --- |
-| 0 | `nixfmt` check, secret scan, `build.py --check` | Formatting, no secrets, guide in sync | Mac with Nix |
+| 0 | `tools/check_size.py`, `tools/check_policy.py`, `tests/`, `build.py --check`, `nixfmt` check (when Nix is available) | Size/policy gates, unit tests, guide in sync, formatting | Mac (Python checks without Nix; Nix checks when Nix is installed) |
 | 1 | `nix flake check --no-build` for evaluation and built flake checks in CI | Option types and, after builds, the declared source and deployment size gates | Nix host and builders for applicable systems |
 | 2 | Build each host's system and home closure | Packages build for x86_64-linux | Linux builder |
-| 3 | NixOS VM tests: boot, SDDM, login, equivalent MangoWC and Niri session tests, foot, PipeWire, NetworkManager, firewall, dev shell entry, rollback to the previous generation | Those behaviours in a VM | Linux builder with KVM, or the aarch64 VM on the Mac |
+| 3 | NixOS VM tests: boot, SDDM, login, equivalent MangoWM and Niri session tests, foot, PipeWire, `systemd-networkd` / `systemd-resolved`, firewall, dev shell entry, rollback to the previous generation | Those behaviours in a VM | Linux builder with KVM, or the aarch64 VM on the Mac |
 | 4 | Manual QEMU session with the asset pack | Visual acceptance of the theme | Mac |
 | 5 | Physical acceptance per machine: GPU acceleration, Wi-Fi, suspend and resume, battery, fingerprint, external displays and desktop resource budgets | Real hardware | Each machine, with authorization |
 
@@ -275,7 +274,7 @@ session on the T14, another x86_64 machine, or emulation as a last resort).
 1. On a branch: `nix flake update`, then `nix flake check`, builds and VM tests.
 2. Review the change with `nix store diff-closures` (or `nvd`) and the release notes for removed or renamed options.
 3. On the machine: `nixos-rebuild test`, then `nixos-rebuild switch` (or `boot`), only with authorization.
-4. Roll back with `nixos-rebuild switch --rollback` or by choosing an older generation in GRUB.
+4. Roll back with `nixos-rebuild switch --rollback` or by choosing an older generation in the bootloader (Limine or GRUB).
 5. Garbage collection by hand, or weekly with `--delete-older-than 30d` if approved; never removes the kept boot generations. Store optimisation on.
 6. No automatic upgrades. Release upgrades follow the same steps; `stateVersion` is never changed.
 
@@ -286,8 +285,8 @@ session on the T14, another x86_64 machine, or emulation as a last resort).
 | M0 | This design approved after fresh EGM review and independent engineering review | Owner |
 | M1 | Nix on the Mac; a Linux builder works | D5 authorization |
 | M2 | Flake with the `vm` host evaluates, builds and boots to a console in a VM test | |
-| M3 | Complete equivalent MangoWC and Niri interaction prototypes in the VM | |
-| M4 | Asset pack derivation; GRUB, Plymouth, SDDM, cursor, icons, sounds themed; visual check in QEMU | Owner's ZIP and artwork |
+| M3 | Complete equivalent MangoWM and Niri interaction prototypes in the VM | |
+| M4 | Asset pack derivation; bootloader (Limine/GRUB), Plymouth, SDDM, cursor, icons, sounds themed; visual check in QEMU | Owner's ZIP and artwork |
 | M5 | Shell, tmux, Neovim, dev shells; startup times measured | |
 | M6 | Library packaged; pinned downloads opt-in | |
 | P1 | Practice layer: quizzes, tests, exams (parallel track) | |
@@ -323,4 +322,4 @@ quota gating and temporary integration ownership.
 | D15 | Browser: LibreWolf or Firefox ESR | LibreWolf, with overrides for site data and fonts on local pages | Allows a local unsigned KH theme add-on; privacy by default; see "Browser" in section 5 |
 | D16 | Default web search engine | Owner to choose (for example DuckDuckGo, Startpage, Kagi, Google) | Set once, declaratively |
 | D17 | Guide chapters to add, and their order | The ten in [library-coverage.md](library-coverage.md), transmission lines and the Smith chart first | Confirms what "the full electrical engineering content" means |
-| D18 | Select one daily-driver compositor, MangoWC or Niri | Open. Niri is a suggestion for the first trial. | [Peer debate list](compositor-prototype.md#open-compositor-decision), equivalent trials and owner approval. |
+| D18 | Select one daily-driver compositor, MangoWM or Niri | Open. Niri is a suggestion for the first trial. | [Peer debate list](compositor-prototype.md#open-compositor-decision), equivalent trials and owner approval. |

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import check_size
+import subprocess
 
 
 def _write_manifest(root: Path, modules: list, exemptions: list | None = None, asset_budgets: list | None = None) -> Path:
@@ -66,8 +67,7 @@ class SizeGateTests(unittest.TestCase):
                 (root / "t.py").write_bytes(b"pass\n")
                 out_dir = root / "out"
                 out_dir.mkdir()
-                exe = out_dir / "helper"
-                exe.write_bytes(b"e" * total)
+                (out_dir / "helper").write_bytes(b"e" * total)
                 mpath = _write_manifest(
                     root,
                     [
@@ -99,6 +99,7 @@ class SizeGateTests(unittest.TestCase):
                             "mod-a": [
                                 {
                                     "variant": "x86_64",
+                                    "declared_dir": "out",
                                     "generated_config": [],
                                     "generated_implementation": [],
                                     "executables": ["out/helper"],
@@ -112,7 +113,13 @@ class SizeGateTests(unittest.TestCase):
                 res = check_size.check_size(root, manifest_path=mpath, outputs_json=opath)
                 self.assertEqual(res["ok"], expect_ok, msg=f"total={total} errors={res.get('errors')}")
 
-    def test_compressed_payload_inflation_and_missing_output(self) -> None:
+                if total == 65535:
+                    (out_dir / "undeclared.bin").write_bytes(b"extra")
+                    res_extra = check_size.check_size(root, manifest_path=mpath, outputs_json=opath)
+                    self.assertFalse(res_extra["ok"])
+                    self.assertTrue(any("undeclared output file" in e for e in res_extra["errors"]))
+
+    def test_compressed_payload_inflation_source_and_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "a.py").write_bytes(b"pass\n")
@@ -133,9 +140,9 @@ class SizeGateTests(unittest.TestCase):
                         outputs=[
                             {
                                 "variant": "v1",
-                                "build_output": "bundle.gz",
+                                "build_output": "bundle.zip",
                                 "generated_config": [],
-                                "generated_implementation": ["bundle.gz"],
+                                "generated_implementation": ["bundle.zip"],
                                 "executables": [],
                                 "other_deployment": [],
                             }
@@ -145,6 +152,7 @@ class SizeGateTests(unittest.TestCase):
                 exemptions=[
                     {"path": "bundle.gz", "category": "upstream", "reason": "test"},
                     {"path": "bundle.zip", "category": "upstream", "reason": "test"},
+                    {"path": "outputs.json", "category": "repository_metadata", "reason": "test"},
                 ],
             )
             opath = root / "outputs.json"
@@ -155,7 +163,7 @@ class SizeGateTests(unittest.TestCase):
                             {
                                 "variant": "v1",
                                 "generated_config": [],
-                                "generated_implementation": ["bundle.gz"],
+                                "generated_implementation": ["bundle.zip"],
                                 "executables": [],
                                 "other_deployment": [],
                             }
@@ -168,12 +176,24 @@ class SizeGateTests(unittest.TestCase):
             self.assertFalse(res["ok"])
             self.assertTrue(any("65537" in e for e in res["errors"]))
 
-            opath.write_text(json.dumps({}), encoding="utf-8")
-            res2 = check_size.check_size(root, manifest_path=mpath, outputs_json=opath)
-            self.assertFalse(res2["ok"])
-            self.assertTrue(any("none were measured" in e for e in res2["errors"]))
+            res_no_out = check_size.check_size(root, manifest_path=mpath, outputs_json=None)
+            self.assertFalse(res_no_out["ok"])
+            self.assertTrue(any("--outputs-json was not provided" in e for e in res_no_out["errors"]))
 
-    def test_disguised_implementation_and_unclassified_hidden_file(self) -> None:
+            m_src_comp = _write_manifest(
+                root,
+                [_mod("mod-a", ["bundle.gz"], ["t.py"])],
+                exemptions=[
+                    {"path": "a.py", "category": "upstream", "reason": "test"},
+                    {"path": "bundle.zip", "category": "upstream", "reason": "test"},
+                    {"path": "outputs.json", "category": "repository_metadata", "reason": "test"},
+                ],
+            )
+            res_src = check_size.check_size(root, manifest_path=m_src_comp)
+            self.assertFalse(res_src["ok"])
+            self.assertTrue(any("65537" in e for e in res_src["errors"]))
+
+    def test_disguised_implementation_and_invalid_exemption_schema(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "docs").mkdir()
@@ -188,6 +208,22 @@ class SizeGateTests(unittest.TestCase):
             self.assertFalse(res["ok"])
             self.assertTrue(any("Disguised implementation" in e for e in res["errors"]))
             self.assertTrue(any(".hidden_script" in e for e in res["errors"]))
+
+            bad_mpath = root / "bad_manifest.json"
+            bad_mpath.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "modules": [],
+                        "exemptions": [{"path": "docs/", "category": "fake_category", "reason": "bad"}],
+                        "asset_budgets": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            res_bad = check_size.check_size(root, manifest_path=bad_mpath)
+            self.assertFalse(res_bad["ok"])
+            self.assertTrue(any("Invalid exemption category" in e for e in res_bad["errors"]))
 
     def test_duplicate_missing_escaped_symlink_and_cycle(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -214,7 +250,33 @@ class SizeGateTests(unittest.TestCase):
             self.assertIn("Dependency cycle detected", errs)
             self.assertIn("unknown first_party dependency mod-missing", errs)
 
-    def test_diamond_dependency_deduplication_and_asset_budget(self) -> None:
+    def test_head_mode_symlink_escape_and_executable_under_docs(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            subprocess.run(["git", "init", str(root)], capture_output=True, check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "t@example.com"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "Test"], check=True)
+            (root / "a.py").write_bytes(b"pass\n")
+            (root / "t.py").write_bytes(b"pass\n")
+            (root / "docs").mkdir()
+            doc_sh = root / "docs" / "run.txt"
+            doc_sh.write_bytes(b"echo hi\n")
+            doc_sh.chmod(0o755)
+            (root / "esc.py").symlink_to("../outside.py")
+            _write_manifest(
+                root,
+                [_mod("mod-a", ["a.py", "esc.py"], ["t.py"])],
+                exemptions=[{"path": "docs/", "category": "documentation", "reason": "docs"}],
+            )
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-m", "init"], capture_output=True, check=True)
+            res = check_size.check_size(root, mode="head", manifest_path=root / "manifest.json")
+            self.assertFalse(res["ok"])
+            errs = "\n".join(res["errors"])
+            self.assertIn("Symlink escapes checkout", errs)
+            self.assertIn("Disguised implementation/executable", errs)
+
+    def test_diamond_dependency_oversized_parent_fail_asset_budget_and_baseline(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             for name, sz in (
@@ -238,17 +300,27 @@ class SizeGateTests(unittest.TestCase):
                     _mod("mod-c", ["c.py"], ["tc.py"], deps=["mod-d"]),
                     _mod("mod-d", ["d.py"], ["td.py"]),
                 ],
+                exemptions=[{"path": "baseline.json", "category": "repository_metadata", "reason": "base"}],
                 asset_budgets=[{"category": "icons", "paths": ["assets/"], "maximum_bytes": 50}],
             )
-            res = check_size.check_size(root, manifest_path=mpath)
+            bpath = root / "baseline.json"
+            bpath.write_text(json.dumps({"aggregate_source_bytes": 900, "module_count": 3}), encoding="utf-8")
+            res = check_size.check_size(root, manifest_path=mpath, baseline_path=bpath)
             self.assertTrue(res["ok"], msg=res["errors"])
             self.assertEqual(res["modules"]["mod-a"]["transitive_closure_bytes"], 1000)
-            self.assertEqual(res["asset_budgets"]["icons"], 50)
+            self.assertEqual(res["baseline_delta"]["aggregate_source_delta"], 100)
+            self.assertEqual(res["baseline_delta"]["module_count_delta"], 1)
 
+            (root / "d.py").write_bytes(b"x" * 65537)
+            res_dep = check_size.check_size(root, manifest_path=mpath)
+            self.assertFalse(res_dep["ok"])
+            self.assertTrue(any("depends on oversized module mod-d" in e for e in res_dep["errors"]))
+
+            (root / "d.py").write_bytes(b"x" * 400)
             (root / "assets" / "icon.png").write_bytes(b"p" * 51)
-            res2 = check_size.check_size(root, manifest_path=mpath)
-            self.assertFalse(res2["ok"])
-            self.assertTrue(any("Asset category icons" in e for e in res2["errors"]))
+            res_asset = check_size.check_size(root, manifest_path=mpath)
+            self.assertFalse(res_asset["ok"])
+            self.assertTrue(any("Asset category icons" in e for e in res_asset["errors"]))
 
 
 if __name__ == "__main__":

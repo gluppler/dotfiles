@@ -14,10 +14,38 @@ import tokenize
 from pathlib import Path
 from typing import Any
 
-IMPL_DIRS = ("tools", "tests", "modules", "hosts", "profiles", "theme", "desktop")
-NIX_ACTIVE_DIRS = ("modules", "hosts", "profiles", "theme", "desktop")
+IMPL_DIRS = (
+    "tools",
+    "tests",
+    "modules",
+    "hosts",
+    "profiles",
+    "theme",
+    "desktop",
+    "pkgs",
+    "overlays",
+    "lib",
+    "scripts",
+    "home",
+    "quickshell",
+)
+NIX_ACTIVE_DIRS = (
+    "modules",
+    "hosts",
+    "profiles",
+    "theme",
+    "desktop",
+    "pkgs",
+    "overlays",
+    "lib",
+    "scripts",
+    "home",
+    "quickshell",
+    "tools",
+)
+VALID_ONLY = {"comments", "compositor", "spec", "kingdom-hearts", "worktrees"}
 HYPRLAND_RE = re.compile(
-    r"\b(hyprland|hyprpaper|hyprlock|hypridle|hyprpolkitagent|xdg-desktop-portal-hyprland)\b",
+    r"\b(hyprland|hyprpaper|hyprlock|hypridle|hyprpolkitagent|xdg-desktop-portal-hyprland|hyprctl|hyprpm|hyprcursor|HYPRLAND_INSTANCE_SIGNATURE)\b",
     re.IGNORECASE,
 )
 ALLOWED_DIRECTIVES = (
@@ -37,18 +65,39 @@ def _is_allowed_comment(text: str, line_no: int) -> bool:
     stripped = text.strip()
     if line_no == 1 and stripped.startswith("#!"):
         return True
-    return any(tok in stripped for tok in ALLOWED_DIRECTIVES)
+    body = stripped
+    if body.startswith("//"):
+        body = body[2:].lstrip()
+    elif body.startswith("/*"):
+        body = body[2:].lstrip()
+    elif body.startswith("#"):
+        body = body[1:].lstrip()
+    return any(body.startswith(tok) for tok in ALLOWED_DIRECTIVES)
 
 
 def _check_python_comments(path: Path, rel: str) -> list[str]:
     violations: list[str] = []
     src = path.read_text(encoding="utf-8")
-    tokens = tokenize.generate_tokens(io.StringIO(src).readline)
-    for tok_type, tok_str, start, _, _ in tokens:
-        if tok_type == tokenize.COMMENT:
-            if not _is_allowed_comment(tok_str, start[0]):
-                violations.append(f"{rel}:{start[0]}: prohibited comment: {tok_str.strip()}")
+    try:
+        tokens = tokenize.generate_tokens(io.StringIO(src).readline)
+        for tok_type, tok_str, start, _, _ in tokens:
+            if tok_type == tokenize.COMMENT:
+                if not _is_allowed_comment(tok_str, start[0]):
+                    violations.append(f"{rel}:{start[0]}: prohibited comment: {tok_str.strip()}")
+    except tokenize.TokenError as exc:
+        violations.append(f"{rel}: tokenize error: {exc}")
     return violations
+
+
+def _is_rust_lifetime(src: str, idx: int) -> bool:
+    if idx + 1 >= len(src):
+        return False
+    nxt = src[idx + 1]
+    if not (nxt.isalpha() or nxt == "_"):
+        return False
+    if idx + 2 < len(src) and src[idx + 2] == "'":
+        return False
+    return True
 
 
 def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
@@ -68,7 +117,9 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
             i += 1
             continue
         if in_sq:
-            if ch == "\\" and mode != "nix":
+            if ch == "\\" and mode not in {"nix", "hash"}:
+                if i + 1 < n and src[i + 1] == "\n":
+                    line += 1
                 i += 2
                 continue
             if ch == "'":
@@ -77,6 +128,8 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
             continue
         if in_dq:
             if ch == "\\":
+                if i + 1 < n and src[i + 1] == "\n":
+                    line += 1
                 i += 2
                 continue
             if ch == '"':
@@ -84,9 +137,14 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
             i += 1
             continue
         if in_nix_ml:
+            if src[i : i + 3] in {"'''", "''$"}:
+                i += 3
+                continue
             if nxt == "''":
-                if i + 2 < n and src[i + 2] == "'":
-                    i += 3
+                if i + 2 < n and src[i + 2] == "\\":
+                    if i + 3 < n and src[i + 3] == "\n":
+                        line += 1
+                    i += 4
                     continue
                 in_nix_ml = False
                 i += 2
@@ -95,6 +153,8 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
             continue
         if in_bt:
             if ch == "\\":
+                if i + 1 < n and src[i + 1] == "\n":
+                    line += 1
                 i += 2
                 continue
             if ch == "`":
@@ -102,11 +162,19 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
             i += 1
             continue
 
+        if mode == "hash" and ch == "\\":
+            if i + 1 < n and src[i + 1] == "\n":
+                line += 1
+            i += 2
+            continue
         if mode == "nix" and nxt == "''":
             in_nix_ml = True
             i += 2
             continue
         if ch == "'" and mode != "nix":
+            if mode == "rust" and _is_rust_lifetime(src, i):
+                i += 1
+                continue
             in_sq = True
             i += 1
             continue
@@ -114,12 +182,15 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
             in_dq = True
             i += 1
             continue
-        if ch == "`" and mode in {"c_like"}:
+        if ch == "`" and mode in {"c_like", "rust"}:
             in_bt = True
             i += 1
             continue
 
         if mode in {"hash", "nix"} and ch == "#":
+            if mode == "hash" and i > 0 and src[i - 1] not in " \t\n;|(&":
+                i += 1
+                continue
             end = src.find("\n", i)
             end = n if end == -1 else end
             comment = src[i:end]
@@ -127,7 +198,7 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
                 violations.append(f"{rel}:{line}: prohibited comment: {comment.strip()}")
             i = end
             continue
-        if mode == "c_like" and nxt == "//":
+        if mode in {"c_like", "rust"} and nxt == "//":
             end = src.find("\n", i)
             end = n if end == -1 else end
             comment = src[i:end]
@@ -135,7 +206,7 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
                 violations.append(f"{rel}:{line}: prohibited comment: {comment.strip()}")
             i = end
             continue
-        if mode == "c_like" and nxt == "/*":
+        if mode in {"c_like", "rust", "nix"} and nxt == "/*":
             end = src.find("*/", i + 2)
             end = n if end == -1 else end + 2
             comment = src[i:end]
@@ -148,18 +219,23 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
     return violations
 
 
-def check_no_comments(root: Path) -> list[str]:
-    violations: list[str] = []
-    candidates: list[Path] = []
-    if (root / "flake.nix").is_file():
-        candidates.append(root / "flake.nix")
-    for d in IMPL_DIRS:
+def _iter_impl_files(root: Path, dirs: tuple[str, ...]) -> list[Path]:
+    files: list[Path] = []
+    for p in sorted(root.iterdir()):
+        if p.is_file() and p.suffix.lower() in {".py", ".sh", ".nix"}:
+            files.append(p)
+    for d in dirs:
         base = root / d
         if base.is_dir():
             for p in sorted(base.rglob("*")):
-                if p.is_file():
-                    candidates.append(p)
-    for p in candidates:
+                if p.is_file() and "__pycache__" not in p.parts and p.suffix.lower() != ".pyc":
+                    files.append(p)
+    return files
+
+
+def check_no_comments(root: Path) -> list[str]:
+    violations: list[str] = []
+    for p in _iter_impl_files(root, IMPL_DIRS):
         rel = p.relative_to(root).as_posix()
         ext = p.suffix.lower()
         if ext == ".py":
@@ -168,22 +244,19 @@ def check_no_comments(root: Path) -> list[str]:
             violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "hash"))
         elif ext == ".nix":
             violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "nix"))
-        elif ext in {".qml", ".js", ".ts", ".c", ".h", ".cpp", ".rs", ".glsl", ".frag", ".vert"}:
+        elif ext == ".rs":
+            violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "rust"))
+        elif ext in {".qml", ".js", ".ts", ".c", ".h", ".cpp", ".hpp", ".go", ".glsl", ".frag", ".vert", ".comp"}:
             violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "c_like"))
     return violations
 
 
 def check_compositor_compliance(root: Path) -> list[str]:
     violations: list[str] = []
-    impl_files: list[Path] = []
-    if (root / "flake.nix").is_file():
-        impl_files.append(root / "flake.nix")
-    for d in NIX_ACTIVE_DIRS:
-        base = root / d
-        if base.is_dir():
-            impl_files.extend(p for p in sorted(base.rglob("*")) if p.is_file())
-    for p in impl_files:
+    for p in _iter_impl_files(root, NIX_ACTIVE_DIRS):
         rel = p.relative_to(root).as_posix()
+        if rel in {"tools/check_policy.py", "tests/test_policy_gate.py"}:
+            continue
         for idx, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if HYPRLAND_RE.search(line):
                 violations.append(f"{rel}:{idx}: obsolete Hyprland reference in active code")
@@ -206,6 +279,10 @@ def check_spec(root: Path, expect_sha256: str | None = None) -> tuple[str | None
     digest = hashlib.sha256(const.read_bytes()).hexdigest()
     if expect_sha256 and digest != expect_sha256:
         errors.append(f"Specification drift: expected {expect_sha256}, found {digest}")
+    forbidden_lead = re.compile(
+        r"\b(Claude leads|lead orchestrator|global lead|acting global lead|master agent|parent orchestrator)\b",
+        re.IGNORECASE,
+    )
     for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
         ep = root / name
         if not ep.is_file():
@@ -214,15 +291,25 @@ def check_spec(root: Path, expect_sha256: str | None = None) -> tuple[str | None
         text = ep.read_text(encoding="utf-8")
         if "docs/CONSTITUTION.md" not in text:
             errors.append(f"{name} does not reference docs/CONSTITUTION.md")
-        if re.search(r"\b(Claude leads|lead orchestrator)\b", text, re.IGNORECASE):
-            errors.append(f"{name} contains prohibited lead-orchestrator claim")
+        for line in text.splitlines():
+            if forbidden_lead.search(line):
+                low = line.lower()
+                if "no permanent" not in low and "not" not in low:
+                    errors.append(f"{name} contains prohibited lead-orchestrator claim")
     return digest, errors
 
 
 def check_kingdom_hearts(root: Path, allow_missing: bool = False) -> tuple[str | None, list[str]]:
     errors: list[str] = []
     gi = root / ".gitignore"
-    if not gi.is_file() or "/kingdom-hearts/" not in gi.read_text(encoding="utf-8"):
+    has_rule = False
+    if gi.is_file():
+        for line in gi.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if s in {"/kingdom-hearts/", "kingdom-hearts/", "/kingdom-hearts", "kingdom-hearts"}:
+                has_rule = True
+                break
+    if not has_rule:
         errors.append(".gitignore must exclude /kingdom-hearts/")
 
     primary = root
@@ -259,7 +346,15 @@ def check_worktrees(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
     errors: list[str] = []
     info: list[dict[str, Any]] = []
     if not (root / ".git").exists():
-        return info, errors
+        return info, ["Not a Git repository; cannot check worktrees"]
+    main_ref = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--verify", "main"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if main_ref.returncode != 0:
+        return info, ["Missing canonical 'main' branch ref"]
     wt = subprocess.run(
         ["git", "-C", str(root), "worktree", "list", "--porcelain"],
         capture_output=True,
@@ -304,6 +399,15 @@ def run_policy_checks(
 ) -> dict[str, Any]:
     root = root.resolve()
     selected = only or {"comments", "compositor", "spec", "kingdom-hearts"}
+    unknown = selected - VALID_ONLY
+    if unknown:
+        return {
+            "ok": False,
+            "spec_sha256": None,
+            "kingdom_hearts_path": None,
+            "worktrees": [],
+            "errors": [f"Unknown --only checks: {sorted(unknown)}"],
+        }
     errors: list[str] = []
     spec_sha256: str | None = None
     kh_path: str | None = None

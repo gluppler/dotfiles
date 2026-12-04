@@ -8,7 +8,7 @@ Before claiming or implementing work:
 
 - Read [docs/CONSTITUTION.md](docs/CONSTITUTION.md), [docs/PROGRESS.md](docs/PROGRESS.md) and applicable specifications.
 - Check the shared local availability state via `tools/coord.py` and [docs/engineering/availability.json](docs/engineering/availability.json) before any dispatch or native delegation. Unknown capacity cannot authorize a dispatch. Reserve the final 5% for [checkpoint and shutdown](docs/engineering/handoff.md) and never probe or retry blocked scopes.
-- Enforce [size and resource standards](docs/engineering/sizecoding.md) (65,536-byte cap per functional module) and mandatory Pstack gates including `no-comments` (`tools/check_policy.py` and `tools/check_size.py`).
+- Enforce [size and resource standards](docs/engineering/sizecoding.md) (65,536-byte cap per functional module) and project-local deterministic gates (`tools/check_policy.py` and `tools/check_size.py`). Upstream Pstack skills and hooks (`no-comments`, `deslop`, `correct`, etc.) are currently **BLOCKED** (not installed; see [docs/engineering/telemetry.md](docs/engineering/telemetry.md)); local deterministic checks do not replace upstream Pstack execution.
 - Confirm compositor compliance: MangoWM and Niri are the only approved candidates; Hyprland is superseded.
 - Locate the owner-supplied `kingdom-hearts/` directory dynamically from the primary worktree (`git worktree list --porcelain` line 1) and keep its assets, secrets and personal-use documents out of Git.
 

@@ -11,7 +11,7 @@ primary_worktree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 asset_reference_dir="$primary_worktree/kingdom-hearts"
 ```
 
-- **Resolved path:** `/Users/gluppler/Downloads/dotfiles-project/dotfiles/kingdom-hearts`
+- **Resolved path:** `<primary_worktree>/kingdom-hearts` (resolved dynamically via `git worktree list --porcelain` line 1)
 - **Gitignore rule:** `.gitignore` line 6 (`/kingdom-hearts/`)
 - **Tracked paths in Git:** 0 (none; kept local per Constitution Sections 5 and 41)
 

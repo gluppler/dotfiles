@@ -7,11 +7,14 @@ import argparse
 import contextlib
 import fcntl
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -22,8 +25,12 @@ HARD_BLOCKS = {
     "authentication_failed",
     "auth_failed",
     "provider_unavailable",
+    "blocked_unverified_pool",
 }
 UNSUPPORTED_TRANSPORTS = {"herdr-0.9.5-prompt"}
+VALID_ACTIONS = {"work", "small_safe", "checkpoint", "review", "probe", "delegate"}
+TRUSTED_RELIABILITIES = {"verified", "verified_local"}
+SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def _now_iso() -> str:
@@ -39,6 +46,25 @@ def _parse_iso(ts: str) -> datetime:
     return dt
 
 
+def _route_pools(route: dict[str, Any]) -> set[str]:
+    pools = set(route.get("quota_pools") or [])
+    if route.get("native_pool"):
+        pools.add(route["native_pool"])
+    return pools
+
+
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
 def default_state_dir(repo_root: Path | None = None) -> Path:
     cmd = ["git"]
     if repo_root is not None:
@@ -48,8 +74,10 @@ def default_state_dir(repo_root: Path | None = None) -> Path:
     if proc.returncode != 0:
         raise RuntimeError(f"Unable to locate git common dir: {proc.stderr.strip()}")
     common = Path(proc.stdout.strip())
-    if not common.is_absolute() and repo_root is not None:
-        common = (repo_root / common).resolve()
+    if not common.is_absolute():
+        common = ((repo_root or Path.cwd()) / common).resolve()
+    else:
+        common = common.resolve()
     return common / "daily-driver-state"
 
 
@@ -76,9 +104,8 @@ def _atomic_write_json(path: Path, data: Any) -> None:
 
 
 @contextlib.contextmanager
-def _state_lock(state_dir: Path) -> Iterator[None]:
-    state_dir.mkdir(parents=True, exist_ok=True)
-    lock_path = state_dir / "state.lock"
+def _flock_file(lock_path: Path) -> Iterator[None]:
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
@@ -88,6 +115,12 @@ def _state_lock(state_dir: Path) -> Iterator[None]:
             fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
+
+
+@contextlib.contextmanager
+def _state_lock(state_dir: Path) -> Iterator[None]:
+    with _flock_file(state_dir / "state.lock"):
+        yield
 
 
 def _load_state(state_dir: Path) -> dict[str, Any]:
@@ -122,16 +155,20 @@ def init_state(
     seed = json.loads(seed_path.read_text(encoding="utf-8"))
     with _state_lock(state_dir):
         spath = state_dir / "state.json"
-        if spath.exists() and not force:
-            return _load_state(state_dir)
+        if spath.exists():
+            if not force:
+                return _load_state(state_dir)
+            cur = _load_state(state_dir)
+            if cur.get("integration_lock") is not None:
+                raise RuntimeError("Cannot re-initialize state while integration_lock is active")
         routes: dict[str, Any] = {}
         for entry in seed.get("routes", []):
             rid = _route_id_from_seed(entry)
             avail = entry.get("availability", "unknown")
             latched = avail if avail in HARD_BLOCKS else None
-            pools = entry.get("quota_pools") or []
+            pools = list(entry.get("quota_pools") or [])
             if entry.get("native_pool") and entry["native_pool"] not in pools:
-                pools = list(pools) + [entry["native_pool"]]
+                pools.append(entry["native_pool"])
             routes[rid] = {
                 "route_id": rid,
                 "peer": entry.get("peer"),
@@ -145,10 +182,14 @@ def init_state(
                 "activity": entry.get("activity", "unknown"),
                 "availability": avail,
                 "latched_block": latched,
+                "block_scope": entry.get("block_scope"),
+                "reset_timezone_verified": entry.get("reset_timezone_verified"),
+                "reactivation_required": entry.get("reactivation_required", False),
                 "context_exhausted": False,
                 "observations": entry.get("observations", []),
+                "spent_since_obs": 0.0,
                 "in_flight_requests": [],
-                "single_use_auth_consumed": False,
+                "consumed_auth_tokens": [],
                 "source": entry.get("source"),
                 "reported_reset_local": entry.get("reported_reset_local"),
             }
@@ -177,16 +218,24 @@ def record_observation(
     reset_at: str | None = None,
     reliability: str = "verified",
 ) -> dict[str, Any]:
+    val = float(remaining_pct)
+    if not math.isfinite(val) or val < 0.0 or val > 100.0:
+        raise ValueError(f"Invalid remaining_pct: {remaining_pct}")
+    obs_dt = _parse_iso(observed_at)
     with _state_lock(state_dir):
         state = _load_state(state_dir)
         if route_id not in state["routes"]:
             raise KeyError(f"Unknown route: {route_id}")
         route = state["routes"][route_id]
+        for prev in route.get("observations", []):
+            if prev.get("window") == window and prev.get("observed_at"):
+                if obs_dt < _parse_iso(prev["observed_at"]):
+                    raise ValueError(f"Stale observation rejected for {route_id}/{window}")
         obs = [o for o in route.get("observations", []) if o.get("window") != window]
         obs.append(
             {
                 "window": window,
-                "remaining_pct": float(remaining_pct),
+                "remaining_pct": val,
                 "observed_at": observed_at,
                 "expires_at": expires_at,
                 "reset_at": reset_at,
@@ -195,19 +244,40 @@ def record_observation(
             }
         )
         route["observations"] = obs
+        route["spent_since_obs"] = 0.0
+        for other in state["routes"].values():
+            if _route_pools(other) & _route_pools(route):
+                other["spent_since_obs"] = 0.0
+        if val <= 0.0:
+            _trip_in_state(state, "route", route_id, "quota_exhausted", source, at=observed_at)
         _save_state(state_dir, state)
         return route
 
 
-def _matches_scope(route: dict[str, Any], scope_type: str, scope_id: str) -> bool:
+def _matches_scope(route: dict[str, Any], scope_type: str, scope_id: str | None) -> bool:
+    if scope_id is None:
+        return False
     if scope_type == "route":
         return route["route_id"] == scope_id
     if scope_type == "pool":
-        return scope_id in (route.get("quota_pools") or []) or route.get("native_pool") == scope_id
+        return scope_id in _route_pools(route)
     if scope_type == "provider":
         return route.get("provider") == scope_id
     if scope_type == "account":
         return route.get("account_scope") == scope_id
+    if scope_type == "peer":
+        return route.get("peer") == scope_id
+    return False
+
+
+def _correlates_fail_closed(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    if _route_pools(a) & _route_pools(b):
+        return True
+    if (a.get("account_scope") is None or not _route_pools(a)) and (
+        (a.get("peer") and a.get("peer") == b.get("peer"))
+        or (a.get("provider") and a.get("provider") == b.get("provider"))
+    ):
+        return True
     return False
 
 
@@ -220,20 +290,12 @@ def _trip_in_state(
     at: str | None = None,
 ) -> list[str]:
     ts = at or _now_iso()
+    matched = [r for r in state["routes"].values() if _matches_scope(r, scope_type, scope_id)]
     affected: list[str] = []
-    affected_pools: set[str] = set()
-    if scope_type == "pool":
-        affected_pools.add(scope_id)
-    for route in state["routes"].values():
-        if _matches_scope(route, scope_type, scope_id):
-            affected_pools.update(route.get("quota_pools") or [])
-            if route.get("native_pool"):
-                affected_pools.add(route["native_pool"])
     for rid, route in state["routes"].items():
-        route_pools = set(route.get("quota_pools") or [])
-        if route.get("native_pool"):
-            route_pools.add(route["native_pool"])
-        if _matches_scope(route, scope_type, scope_id) or (route_pools & affected_pools):
+        if _matches_scope(route, scope_type, scope_id) or any(
+            _correlates_fail_closed(m, route) for m in matched
+        ):
             route["latched_block"] = reason
             route["availability"] = reason
             route["activity"] = "paused"
@@ -274,6 +336,11 @@ def _evaluate_in_state(
     estimated_cost_pct: float = 0.0,
     now_iso: str | None = None,
 ) -> dict[str, Any]:
+    if action not in VALID_ACTIONS:
+        return {"allowed": False, "state": "invalid_action", "reason": f"Unknown action: {action}"}
+    cost = float(estimated_cost_pct)
+    if not math.isfinite(cost) or cost < 0.0:
+        return {"allowed": False, "state": "invalid_cost", "reason": f"Invalid cost: {estimated_cost_pct}"}
     if route_id not in state["routes"]:
         return {"allowed": False, "state": "unknown_route", "reason": f"Unknown route {route_id}"}
     route = state["routes"][route_id]
@@ -284,9 +351,8 @@ def _evaluate_in_state(
         return {"allowed": False, "state": "blocked", "reason": f"Latched block: {reason}"}
 
     if route.get("context_exhausted"):
-        allowed = action == "checkpoint"
         return {
-            "allowed": allowed,
+            "allowed": action == "checkpoint",
             "state": "context_exhausted",
             "reason": "Context exhausted; only checkpoint permitted",
         }
@@ -294,19 +360,14 @@ def _evaluate_in_state(
     if action == "probe":
         return {"allowed": False, "state": "blocked", "reason": "Automatic probing is prohibited"}
 
-    pools = set(route.get("quota_pools") or [])
-    if route.get("native_pool"):
-        pools.add(route["native_pool"])
     for other in state["routes"].values():
-        opools = set(other.get("quota_pools") or [])
-        if other.get("native_pool"):
-            opools.add(other["native_pool"])
-        if (pools & opools) and (other.get("latched_block") or other.get("availability") in HARD_BLOCKS):
-            return {
-                "allowed": False,
-                "state": "blocked",
-                "reason": f"Shared pool blocked via {other['route_id']}",
-            }
+        if other["route_id"] != route_id and _correlates_fail_closed(route, other):
+            if other.get("latched_block") or other.get("availability") in HARD_BLOCKS:
+                return {
+                    "allowed": False,
+                    "state": "blocked",
+                    "reason": f"Correlated scope blocked via {other['route_id']}",
+                }
 
     if route.get("native_pool") is None and action == "delegate":
         return {
@@ -315,16 +376,19 @@ def _evaluate_in_state(
             "reason": "Native subagent quota pool unverified",
         }
 
+    pools = _route_pools(route)
+    peer_routes = [route] + [
+        r for r in state["routes"].values() if r["route_id"] != route_id and (_route_pools(r) & pools)
+    ]
+
     applicable_obs: list[dict[str, Any]] = []
-    for cand in [route] + [
-        r
-        for r in state["routes"].values()
-        if r["route_id"] != route_id and (set(r.get("quota_pools") or []) & pools)
-    ]:
+    for cand in peer_routes:
         for obs in cand.get("observations", []):
             exp = obs.get("expires_at")
             obs_t = obs.get("observed_at")
             if not exp or not obs_t:
+                continue
+            if obs.get("reliability") not in TRUSTED_RELIABILITIES:
                 continue
             if _parse_iso(obs_t) > now_dt:
                 return {
@@ -339,23 +403,39 @@ def _evaluate_in_state(
         return {
             "allowed": action == "checkpoint",
             "state": "missing_or_stale_telemetry",
-            "reason": "No fresh telemetry available; automated work denied",
+            "reason": "No fresh trusted telemetry available; automated work denied",
         }
 
-    by_window: dict[str, set[float]] = {}
+    by_win_latest: dict[str, tuple[datetime, set[float]]] = {}
     for obs in applicable_obs:
-        by_window.setdefault(str(obs.get("window")), set()).add(float(obs["remaining_pct"]))
-    for win, vals in by_window.items():
+        win = str(obs.get("window"))
+        odt = _parse_iso(obs["observed_at"])
+        val = float(obs["remaining_pct"])
+        if win not in by_win_latest or odt > by_win_latest[win][0]:
+            by_win_latest[win] = (odt, {val})
+        elif odt == by_win_latest[win][0]:
+            by_win_latest[win][1].add(val)
+
+    for win, (_, vals) in by_win_latest.items():
         if len(vals) > 1:
             return {
                 "allowed": action == "checkpoint",
                 "state": "contradictory_telemetry",
-                "reason": f"Contradictory values for window {win}",
+                "reason": f"Contradictory values for window {win} at same timestamp",
             }
 
-    effective = min(float(o["remaining_pct"]) for o in applicable_obs)
-    projected = effective - float(estimated_cost_pct)
+    raw_effective = min(next(iter(vals)) for _, vals in by_win_latest.values())
+    spent = max(float(c.get("spent_since_obs", 0.0)) for c in peer_routes)
+    effective = max(0.0, raw_effective - spent)
+    projected = effective - cost
 
+    if effective <= 0.0:
+        return {
+            "allowed": False,
+            "state": "blocked",
+            "effective_remaining_pct": 0.0,
+            "reason": "Effective quota exhausted (0%)",
+        }
     if effective <= 5.0 or projected <= 5.0:
         return {
             "allowed": action == "checkpoint",
@@ -363,10 +443,9 @@ def _evaluate_in_state(
             "effective_remaining_pct": effective,
             "reason": "At or below 5% shutdown reserve",
         }
-    if effective <= 10.0:
-        allowed = action in {"small_safe", "checkpoint"}
+    if effective <= 10.0 or projected <= 10.0:
         return {
-            "allowed": allowed,
+            "allowed": action in {"small_safe", "checkpoint"},
             "state": "draining",
             "effective_remaining_pct": effective,
             "reason": "Drain mode (<=10% and >5%): only small_safe or checkpoint permitted",
@@ -391,6 +470,31 @@ def evaluate_route(
         return _evaluate_in_state(state, route_id, action, estimated_cost_pct, now_iso)
 
 
+def reconcile_in_flight(state_dir: Path, now_iso: str | None = None) -> list[str]:
+    now_dt = _parse_iso(now_iso or _now_iso())
+    cleared: list[str] = []
+    with _state_lock(state_dir):
+        state = _load_state(state_dir)
+        for route in state["routes"].values():
+            kept: list[Any] = []
+            for entry in route.get("in_flight_requests", []):
+                rid = entry["request_id"] if isinstance(entry, dict) else entry
+                pid = entry.get("pid", 0) if isinstance(entry, dict) else 0
+                exp = entry.get("expires_at") if isinstance(entry, dict) else None
+                expired = bool(exp and _parse_iso(exp) <= now_dt)
+                dead = bool(pid and not _pid_alive(int(pid)))
+                if expired or dead or not isinstance(entry, dict):
+                    cleared.append(rid)
+                    if rid in state["reservations"] and state["reservations"][rid]["status"] == "reserved":
+                        state["reservations"][rid]["status"] = "uncertain"
+                        state["reservations"][rid]["reconciled_at"] = now_dt.isoformat()
+                else:
+                    kept.append(entry)
+            route["in_flight_requests"] = kept
+        _save_state(state_dir, state)
+    return cleared
+
+
 def dispatch(
     state_dir: Path,
     request_id: str,
@@ -401,12 +505,19 @@ def dispatch(
     transport_kind: str = "local",
     estimated_cost_pct: float = 0.0,
     now_iso: str | None = None,
+    lease_seconds: int = 300,
 ) -> dict[str, Any]:
     if transport_kind in UNSUPPORTED_TRANSPORTS:
         return {
             "dispatched": False,
             "reason": f"Transport {transport_kind} is disabled due to unbound identity resolution",
         }
+    cost = float(estimated_cost_pct)
+    if not math.isfinite(cost) or cost < 0.0:
+        return {"dispatched": False, "reason": f"Invalid estimated_cost_pct: {estimated_cost_pct}"}
+
+    now_dt = _parse_iso(now_iso or _now_iso())
+    exp_iso = (now_dt + timedelta(seconds=lease_seconds)).isoformat()
 
     with _state_lock(state_dir):
         state = _load_state(state_dir)
@@ -416,7 +527,7 @@ def dispatch(
                 "dispatched": False,
                 "reason": f"Duplicate request_id {request_id} (status={prev.get('status')}); replay denied",
             }
-        decision = _evaluate_in_state(state, route_id, action, estimated_cost_pct, now_iso)
+        decision = _evaluate_in_state(state, route_id, action, cost, now_dt.isoformat())
         if not decision["allowed"]:
             return {"dispatched": False, "decision": decision, "reason": decision["reason"]}
 
@@ -427,46 +538,78 @@ def dispatch(
                 "reason": f"Session binding mismatch: expected {expected_session}, got {route.get('session')}",
             }
 
-        route_pools = set(route.get("quota_pools") or [])
-        for r in state["routes"].values():
-            rpools = set(r.get("quota_pools") or [])
-            if (route_pools & rpools or r["route_id"] == route_id) and r.get("in_flight_requests"):
-                return {
-                    "dispatched": False,
-                    "reason": f"Concurrent dispatch denied: overlapping pool already in flight on {r['route_id']}",
-                }
+        route_pools = _route_pools(route)
+        if action != "checkpoint":
+            for r in state["routes"].values():
+                rpools = _route_pools(r)
+                if ((route_pools & rpools) or r["route_id"] == route_id) and r.get("in_flight_requests"):
+                    return {
+                        "dispatched": False,
+                        "reason": f"Concurrent dispatch denied: overlapping pool already in flight on {r['route_id']}",
+                    }
 
         state["reservations"][request_id] = {
             "request_id": request_id,
             "route_id": route_id,
             "action": action,
             "status": "reserved",
-            "created_at": now_iso or _now_iso(),
+            "estimated_cost_pct": cost,
+            "created_at": now_dt.isoformat(),
         }
-        route["in_flight_requests"].append(request_id)
+        route["in_flight_requests"].append(
+            {
+                "request_id": request_id,
+                "pid": os.getpid(),
+                "action": action,
+                "expires_at": exp_iso,
+            }
+        )
+        if cost > 0.0:
+            for r in state["routes"].values():
+                if r["route_id"] == route_id or (_route_pools(r) & route_pools):
+                    r["spent_since_obs"] = float(r.get("spent_since_obs", 0.0)) + cost
         _save_state(state_dir, state)
 
+    status = "uncertain"
+    resp: dict[str, Any] = {}
+    trip_reason: str | None = None
+    caught_base: BaseException | None = None
     try:
         resp = transport_fn({"request_id": request_id, "route_id": route_id, "action": action})
         status = "completed"
         trip_reason = resp.get("trip_reason")
     except Exception as exc:
         resp = {"error": str(exc)}
-        status = "uncertain"
-        trip_reason = None
+    except BaseException as exc:
+        resp = {"error": type(exc).__name__}
+        caught_base = exc
 
     with _state_lock(state_dir):
         state = _load_state(state_dir)
         route = state["routes"][route_id]
-        if request_id in route["in_flight_requests"]:
-            route["in_flight_requests"].remove(request_id)
+        route["in_flight_requests"] = [
+            e
+            for e in route.get("in_flight_requests", [])
+            if (e.get("request_id") if isinstance(e, dict) else e) != request_id
+        ]
         state["reservations"][request_id]["status"] = status
         state["reservations"][request_id]["outcome"] = resp
-        if trip_reason in HARD_BLOCKS:
-            _trip_in_state(state, "route", route_id, trip_reason, "transport_feedback", now_iso)
+        if trip_reason:
+            norm = trip_reason if trip_reason in HARD_BLOCKS else "quota_exhausted"
+            _trip_in_state(state, "route", route_id, norm, "transport_feedback", now_dt.isoformat())
         _save_state(state_dir, state)
 
+    if caught_base is not None:
+        raise caught_base
     return {"dispatched": status == "completed", "status": status, "outcome": resp}
+
+
+def _unblock_route(route: dict[str, Any], source: str, now_iso: str) -> None:
+    route["latched_block"] = None
+    route["availability"] = "available"
+    route["activity"] = "available"
+    route["reactivated_at"] = now_iso
+    route["reactivation_source"] = source
 
 
 def reactivate(
@@ -475,49 +618,59 @@ def reactivate(
     mode: str,
     source: str,
     check_fn: Callable[[], bool] | None = None,
+    auth_token: str | None = None,
+    clear_pool: bool = False,
     now_iso: str | None = None,
 ) -> dict[str, Any]:
     if mode not in {"human_explicit", "trusted_recovery_event", "authorized_check"}:
         raise ValueError(f"Unsupported reactivation mode: {mode}")
-    with _state_lock(state_dir):
-        state = _load_state(state_dir)
-        route = state["routes"][route_id]
-        if mode == "authorized_check":
-            route["single_use_auth_consumed"] = True
+    ts = now_iso or _now_iso()
+
+    if mode == "authorized_check":
+        if not auth_token:
+            raise ValueError("authorized_check requires a non-empty single-use auth_token")
+        with _state_lock(state_dir):
+            state = _load_state(state_dir)
+            route = state["routes"][route_id]
+            consumed = route.setdefault("consumed_auth_tokens", [])
+            if auth_token in consumed:
+                return {"reactivated": False, "reason": "auth_token already consumed", "route": route}
+            prior_reason = route.get("latched_block") or route.get("availability") or "quota_exhausted"
+            if prior_reason not in HARD_BLOCKS:
+                prior_reason = "quota_exhausted"
+            consumed.append(auth_token)
             route["last_auth_source"] = source
             _save_state(state_dir, state)
 
-    if mode == "authorized_check":
         passed = False
         try:
             passed = bool(check_fn()) if check_fn is not None else False
         except Exception:
             passed = False
+
         with _state_lock(state_dir):
             state = _load_state(state_dir)
-            route = state["routes"][route_id]
             if not passed:
-                route["latched_block"] = "quota_exhausted"
-                route["availability"] = "quota_exhausted"
-                route["activity"] = "paused"
+                _trip_in_state(state, "route", route_id, prior_reason, f"failed_check:{source}", at=ts)
                 _save_state(state_dir, state)
-                return {"reactivated": False, "route": route}
-            route["latched_block"] = None
-            route["availability"] = "available"
-            route["activity"] = "available"
-            route["reactivated_at"] = now_iso or _now_iso()
-            route["reactivation_source"] = source
+                return {"reactivated": False, "route": state["routes"][route_id]}
+            route = state["routes"][route_id]
+            _unblock_route(route, source, ts)
+            if clear_pool:
+                for other in state["routes"].values():
+                    if _route_pools(other) & _route_pools(route):
+                        _unblock_route(other, source, ts)
             _save_state(state_dir, state)
             return {"reactivated": True, "route": route}
 
     with _state_lock(state_dir):
         state = _load_state(state_dir)
         route = state["routes"][route_id]
-        route["latched_block"] = None
-        route["availability"] = "available"
-        route["activity"] = "available"
-        route["reactivated_at"] = now_iso or _now_iso()
-        route["reactivation_source"] = source
+        _unblock_route(route, source, ts)
+        if clear_pool:
+            for other in state["routes"].values():
+                if _route_pools(other) & _route_pools(route):
+                    _unblock_route(other, source, ts)
         _save_state(state_dir, state)
         return {"reactivated": True, "route": route}
 
@@ -533,9 +686,7 @@ def claim_task(
     with _state_lock(state_dir):
         state = _load_state(state_dir)
         if state.get("spec_sha256") and state["spec_sha256"] != spec_sha256:
-            raise RuntimeError(
-                f"Spec mismatch: state={state['spec_sha256']}, claim={spec_sha256}"
-            )
+            raise RuntimeError(f"Spec mismatch: state={state['spec_sha256']}, claim={spec_sha256}")
         existing = state["tasks"].get(task_id)
         if existing and existing.get("owner") not in {None, owner} and existing.get("status") not in {"unclaimed", "integrated"}:
             raise RuntimeError(f"Task {task_id} already claimed by {existing['owner']}")
@@ -547,10 +698,37 @@ def claim_task(
             "description": description,
             "status": "claimed",
             "candidate_sha": None,
+            "review_approved_sha": None,
+            "reviewer": None,
             "integration_commit": None,
             "updated_at": _now_iso(),
         }
         state["tasks"][task_id] = task
+        _save_state(state_dir, state)
+        return task
+
+
+def record_review(
+    state_dir: Path,
+    task_id: str,
+    candidate_sha: str,
+    reviewer: str,
+    verdict: str,
+    report_path: str | None = None,
+) -> dict[str, Any]:
+    with _state_lock(state_dir):
+        state = _load_state(state_dir)
+        if task_id not in state["tasks"]:
+            raise KeyError(f"Unknown task: {task_id}")
+        task = state["tasks"][task_id]
+        if reviewer == task.get("owner"):
+            raise RuntimeError("Self-approval prohibited: reviewer must differ from task owner")
+        task["reviewer"] = reviewer
+        task["review_verdict"] = verdict
+        task["review_report_path"] = report_path
+        if verdict == "approved":
+            task["review_approved_sha"] = candidate_sha
+        task["updated_at"] = _now_iso()
         _save_state(state_dir, state)
         return task
 
@@ -568,7 +746,11 @@ def transfer_task(
         raise ValueError("Checkpoint task_id mismatch")
     with _state_lock(state_dir):
         state = _load_state(state_dir)
+        if task_id not in state["tasks"]:
+            raise KeyError(f"Unknown task: {task_id}")
         task = state["tasks"][task_id]
+        if task.get("status") == "integrated":
+            raise RuntimeError(f"Task {task_id} is already integrated")
         task["previous_owner"] = task.get("owner")
         task["owner"] = new_owner
         task["transferred_from_checkpoint"] = str(checkpoint_path)
@@ -593,33 +775,44 @@ def write_checkpoint(state_dir: Path, payload: dict[str, Any]) -> Path:
         "baseline_sha",
         "candidate_sha",
         "modified_files",
+        "final_completed_edits",
+        "incomplete_edits",
         "completed_requirements",
         "pending_requirements",
         "passed_validation",
         "failed_validation",
         "pending_validation",
         "pending_reviews",
+        "known_defects",
+        "blocking_dependencies",
         "next_actions",
         "task_ownership_status",
         "integration_ownership_status",
+        "known_reset_information",
     }
     missing = sorted(required - set(payload.keys()))
     if missing:
         raise ValueError(f"Checkpoint missing required fields: {missing}")
 
-    peer = str(payload["agent_identity"]).lower().replace(" ", "-")
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    cp_dir = state_dir / "checkpoints"
-    cp_path = cp_dir / f"{peer}-{ts}.json"
-    _atomic_write_json(cp_path, payload)
+    raw_peer = str(payload["agent_identity"]).lower()
+    peer = re.sub(r"[^a-z0-9_-]+", "-", raw_peer).strip("-") or "peer"
+    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    suffix = uuid.uuid4().hex[:6]
+    cp_path = state_dir / "checkpoints" / f"{peer}-{ts}-{suffix}.json"
 
     with _state_lock(state_dir):
+        _atomic_write_json(cp_path, payload)
         state = _load_state(state_dir)
         state["checkpoints"][peer] = {
             "path": str(cp_path),
             "task_id": payload["task_id"],
             "recorded_at": _now_iso(),
         }
+        tid = payload["task_id"]
+        if tid in state["tasks"] and state["tasks"][tid].get("status") != "integrated":
+            state["tasks"][tid]["status"] = "checkpointed"
+            if payload.get("candidate_sha"):
+                state["tasks"][tid]["candidate_sha"] = payload["candidate_sha"]
         _save_state(state_dir, state)
     return cp_path
 
@@ -637,6 +830,17 @@ def _primary_worktree(repo: Path) -> Path:
     raise RuntimeError("Unable to resolve primary worktree")
 
 
+def _git_dir(repo: Path) -> Path:
+    gd = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "--git-dir"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    p = Path(gd)
+    return p if p.is_absolute() else (repo / p).resolve()
+
+
 def integrate_candidate(
     state_dir: Path,
     repo: Path,
@@ -644,93 +848,158 @@ def integrate_candidate(
     owner: str,
     task_id: str,
     no_ff: bool = False,
+    expect_spec_sha256: str | None = None,
+    require_review: bool = True,
 ) -> dict[str, Any]:
-    with _state_lock(state_dir):
-        state = _load_state(state_dir)
-        lock_info = state.get("integration_lock")
-        if lock_info is not None and lock_info.get("owner") != owner:
-            raise RuntimeError(f"Integration lock held by {lock_info.get('owner')}")
-        state["integration_lock"] = {
-            "owner": owner,
-            "task_id": task_id,
-            "candidate_sha": candidate_sha,
-            "acquired_at": _now_iso(),
-        }
-        _save_state(state_dir, state)
+    if not SHA40_RE.match(candidate_sha):
+        raise ValueError(f"candidate_sha must be a 40-char hex SHA: {candidate_sha!r}")
 
-    try:
-        main_wt = _primary_worktree(repo)
-        branch = subprocess.run(
-            ["git", "-C", str(main_wt), "branch", "--show-current"],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        if branch != "main":
-            raise RuntimeError(f"Primary worktree is on {branch!r}, expected 'main'")
+    lock_id = uuid.uuid4().hex
+    with _flock_file(state_dir / "integration.lock"):
+        with _state_lock(state_dir):
+            state = _load_state(state_dir)
+            if state.get("integration_lock") is not None:
+                raise RuntimeError(f"Integration lock held by {state['integration_lock'].get('owner')}")
+            if task_id not in state["tasks"]:
+                raise KeyError(f"Task {task_id} must be claimed before integration")
+            task = state["tasks"][task_id]
+            if task.get("owner") != owner:
+                raise RuntimeError(f"Task {task_id} owned by {task.get('owner')}, not {owner}")
+            if expect_spec_sha256 and state.get("spec_sha256") != expect_spec_sha256:
+                raise RuntimeError("Specification SHA-256 mismatch")
+            if candidate_sha == task.get("baseline_sha"):
+                raise RuntimeError("candidate_sha equals baseline_sha; nothing new to integrate")
+            if require_review and task.get("review_approved_sha") != candidate_sha:
+                raise RuntimeError(f"Candidate {candidate_sha} lacks independent review approval")
 
-        st = subprocess.run(
-            ["git", "-C", str(main_wt), "status", "--porcelain"],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        if st:
-            raise RuntimeError("Main worktree has uncommitted changes; aborting integration safely")
+            state["integration_lock"] = {
+                "lock_id": lock_id,
+                "owner": owner,
+                "pid": os.getpid(),
+                "task_id": task_id,
+                "candidate_sha": candidate_sha,
+                "acquired_at": _now_iso(),
+            }
+            _save_state(state_dir, state)
 
-        anc = subprocess.run(
-            ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", candidate_sha, "HEAD"],
-            capture_output=True,
-            check=False,
-        )
-        if anc.returncode == 0:
+        try:
+            main_wt = _primary_worktree(repo)
+            verify_obj = subprocess.run(
+                ["git", "-C", str(main_wt), "rev-parse", "--verify", f"{candidate_sha}^{{commit}}"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if verify_obj.returncode != 0:
+                raise RuntimeError(f"Invalid commit object {candidate_sha}: {verify_obj.stderr.strip()}")
+
+            branch = subprocess.run(
+                ["git", "-C", str(main_wt), "branch", "--show-current"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            if branch != "main":
+                raise RuntimeError(f"Primary worktree is on {branch!r}, expected 'main'")
+
+            gd = _git_dir(main_wt)
+            for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):
+                if (gd / marker).exists():
+                    raise RuntimeError(f"Main worktree has active {marker}; aborting integration")
+
+            st = subprocess.run(
+                ["git", "-C", str(main_wt), "status", "--porcelain"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            if st:
+                raise RuntimeError("Main worktree has uncommitted changes; aborting integration safely")
+
+            anc = subprocess.run(
+                ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", candidate_sha, "HEAD"],
+                capture_output=True,
+                check=False,
+            )
+            if anc.returncode == 0:
+                head_sha = subprocess.run(
+                    ["git", "-C", str(main_wt), "rev-parse", "HEAD"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stdout.strip()
+                with _state_lock(state_dir):
+                    state = _load_state(state_dir)
+                    state["tasks"][task_id]["status"] = "integrated"
+                    state["tasks"][task_id]["candidate_sha"] = candidate_sha
+                    state["tasks"][task_id]["integration_commit"] = head_sha
+                    _save_state(state_dir, state)
+                return {"integrated": True, "already_integrated": True, "main_head": head_sha}
+
+            if no_ff:
+                ff_check = subprocess.run(
+                    ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", "HEAD", candidate_sha],
+                    capture_output=True,
+                    check=False,
+                )
+                if ff_check.returncode != 0:
+                    raise RuntimeError("Main has diverged; rebase and re-review candidate before --no-ff merge")
+
+            cmd = ["git", "-C", str(main_wt), "merge"]
+            cmd.append("--no-ff" if no_ff else "--ff-only")
+            if no_ff:
+                cmd.extend(["--no-edit", "-m", f"Integrate {task_id} ({candidate_sha[:9]})"])
+            cmd.append(candidate_sha)
+            mg = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if mg.returncode != 0:
+                if (gd / "MERGE_HEAD").exists():
+                    ab = subprocess.run(
+                        ["git", "-C", str(main_wt), "merge", "--abort"],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    post_st = subprocess.run(
+                        ["git", "-C", str(main_wt), "status", "--porcelain"],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    ).stdout.strip()
+                    if ab.returncode != 0 or post_st:
+                        raise RuntimeError(f"Merge failed and abort left dirty state: {ab.stderr.strip()}")
+                details = (mg.stdout + "\n" + mg.stderr).strip()
+                raise RuntimeError(f"Integration merge failed safely: {details}")
+
+            verify = subprocess.run(
+                ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", candidate_sha, "HEAD"],
+                capture_output=True,
+                check=False,
+            )
+            if verify.returncode != 0:
+                raise RuntimeError("Ancestry verification failed after merge")
+
             head_sha = subprocess.run(
                 ["git", "-C", str(main_wt), "rev-parse", "HEAD"],
                 capture_output=True,
                 text=True,
                 check=True,
             ).stdout.strip()
-            return {"integrated": True, "already_integrated": True, "main_head": head_sha}
 
-        cmd = ["git", "-C", str(main_wt), "merge"]
-        cmd.append("--no-ff" if no_ff else "--ff-only")
-        if no_ff:
-            cmd.extend(["--no-edit", "-m", f"Integrate {task_id} ({candidate_sha[:9]})"])
-        cmd.append(candidate_sha)
-        mg = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if mg.returncode != 0:
-            subprocess.run(["git", "-C", str(main_wt), "merge", "--abort"], capture_output=True, check=False)
-            raise RuntimeError(f"Integration merge failed safely: {mg.stderr.strip()}")
-
-        verify = subprocess.run(
-            ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", candidate_sha, "HEAD"],
-            capture_output=True,
-            check=False,
-        )
-        if verify.returncode != 0:
-            raise RuntimeError("Ancestry verification failed after merge")
-
-        head_sha = subprocess.run(
-            ["git", "-C", str(main_wt), "rev-parse", "HEAD"],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-
-        with _state_lock(state_dir):
-            state = _load_state(state_dir)
-            if task_id in state["tasks"]:
+            with _state_lock(state_dir):
+                state = _load_state(state_dir)
                 state["tasks"][task_id]["status"] = "integrated"
                 state["tasks"][task_id]["candidate_sha"] = candidate_sha
                 state["tasks"][task_id]["integration_commit"] = head_sha
-            _save_state(state_dir, state)
+                _save_state(state_dir, state)
 
-        return {"integrated": True, "already_integrated": False, "main_head": head_sha}
-    finally:
-        with _state_lock(state_dir):
-            state = _load_state(state_dir)
-            state["integration_lock"] = None
-            _save_state(state_dir, state)
+            return {"integrated": True, "already_integrated": False, "main_head": head_sha}
+        finally:
+            with _state_lock(state_dir):
+                state = _load_state(state_dir)
+                cur_lock = state.get("integration_lock")
+                if cur_lock is not None and cur_lock.get("lock_id") == lock_id:
+                    state["integration_lock"] = None
+                    _save_state(state_dir, state)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -751,6 +1020,7 @@ def main(argv: list[str] | None = None) -> int:
     p_obs.add_argument("--expires-at", required=True)
     p_obs.add_argument("--source", required=True)
     p_obs.add_argument("--reset-at", default=None)
+    p_obs.add_argument("--reliability", default="verified")
 
     p_eval = sub.add_parser("evaluate-route")
     p_eval.add_argument("--route", required=True)
@@ -764,6 +1034,40 @@ def main(argv: list[str] | None = None) -> int:
     p_trip.add_argument("--reason", required=True)
     p_trip.add_argument("--source", required=True)
 
+    p_ctx = sub.add_parser("set-context")
+    p_ctx.add_argument("--route", required=True)
+    p_ctx.add_argument("--exhausted", choices=["true", "false"], required=True)
+
+    p_react = sub.add_parser("reactivate")
+    p_react.add_argument("--route", required=True)
+    p_react.add_argument("--mode", choices=["human_explicit", "trusted_recovery_event", "authorized_check"], required=True)
+    p_react.add_argument("--source", required=True)
+    p_react.add_argument("--auth-token", default=None)
+    p_react.add_argument("--check-result", choices=["ok", "fail"], default="fail")
+    p_react.add_argument("--clear-pool", action="store_true")
+
+    p_claim = sub.add_parser("claim-task")
+    p_claim.add_argument("--task", required=True)
+    p_claim.add_argument("--owner", required=True)
+    p_claim.add_argument("--spec-sha256", required=True)
+    p_claim.add_argument("--baseline", required=True)
+    p_claim.add_argument("--description", required=True)
+
+    p_rev = sub.add_parser("record-review")
+    p_rev.add_argument("--task", required=True)
+    p_rev.add_argument("--candidate", required=True)
+    p_rev.add_argument("--reviewer", required=True)
+    p_rev.add_argument("--verdict", choices=["approved", "blocked"], required=True)
+    p_rev.add_argument("--report", default=None)
+
+    p_xfer = sub.add_parser("transfer-task")
+    p_xfer.add_argument("--task", required=True)
+    p_xfer.add_argument("--new-owner", required=True)
+    p_xfer.add_argument("--checkpoint", type=Path, required=True)
+
+    sub.add_parser("reconcile")
+    sub.add_parser("status")
+
     p_cp = sub.add_parser("checkpoint")
     p_cp.add_argument("--json-file", type=Path, required=True)
 
@@ -773,6 +1077,8 @@ def main(argv: list[str] | None = None) -> int:
     p_int.add_argument("--owner", required=True)
     p_int.add_argument("--task", required=True)
     p_int.add_argument("--no-ff", action="store_true")
+    p_int.add_argument("--expect-spec-sha256", default=None)
+    p_int.add_argument("--no-require-review", action="store_true")
 
     args = parser.parse_args(argv)
     sdir = args.state_dir or default_state_dir()
@@ -783,7 +1089,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "record-observation":
         res = record_observation(
-            sdir, args.route, args.window, args.remaining_pct, args.observed_at, args.expires_at, args.source, args.reset_at
+            sdir,
+            args.route,
+            args.window,
+            args.remaining_pct,
+            args.observed_at,
+            args.expires_at,
+            args.source,
+            args.reset_at,
+            args.reliability,
         )
         print(json.dumps(res, indent=2))
         return 0
@@ -795,13 +1109,57 @@ def main(argv: list[str] | None = None) -> int:
         affected = trip_circuit_breaker(sdir, args.scope_type, args.scope_id, args.reason, args.source)
         print(json.dumps({"tripped": affected}))
         return 0
+    if args.cmd == "set-context":
+        res = set_context_state(sdir, args.route, args.exhausted == "true")
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "reactivate":
+        res = reactivate(
+            sdir,
+            args.route,
+            args.mode,
+            args.source,
+            check_fn=(lambda: args.check_result == "ok") if args.mode == "authorized_check" else None,
+            auth_token=args.auth_token,
+            clear_pool=args.clear_pool,
+        )
+        print(json.dumps(res, indent=2))
+        return 0 if res["reactivated"] else 1
+    if args.cmd == "claim-task":
+        res = claim_task(sdir, args.task, args.owner, args.spec_sha256, args.baseline, args.description)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "record-review":
+        res = record_review(sdir, args.task, args.candidate, args.reviewer, args.verdict, args.report)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "transfer-task":
+        res = transfer_task(sdir, args.task, args.new_owner, args.checkpoint)
+        print(json.dumps(res, indent=2))
+        return 0
+    if args.cmd == "reconcile":
+        print(json.dumps({"cleared": reconcile_in_flight(sdir)}))
+        return 0
+    if args.cmd == "status":
+        with _state_lock(sdir):
+            print(json.dumps(_load_state(sdir), indent=2))
+        return 0
     if args.cmd == "checkpoint":
         payload = json.loads(args.json_file.read_text(encoding="utf-8"))
         cp_path = write_checkpoint(sdir, payload)
         print(json.dumps({"checkpoint": str(cp_path)}))
         return 0
     if args.cmd == "integrate-candidate":
-        res = integrate_candidate(sdir, args.repo, args.candidate, args.owner, args.task, args.no_ff)
+        res = integrate_candidate(
+            sdir,
+            args.repo,
+            args.candidate,
+            args.owner,
+            args.task,
+            args.no_ff,
+            args.expect_spec_sha256,
+            not args.no_require_review,
+        )
         print(json.dumps(res, indent=2))
         return 0
     return 1

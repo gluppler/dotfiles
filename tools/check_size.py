@@ -4,9 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import bz2
 import gzip
+import io
 import json
+import lzma
 import os
+import posixpath
 import re
 import stat
 import subprocess
@@ -53,7 +57,7 @@ def _match_prefix(rel: str, pattern: str) -> bool:
     return rel == pattern
 
 
-def _git_files(root: Path, mode: str) -> dict[str, int] | None:
+def _git_files(root: Path, mode: str) -> dict[str, dict[str, Any]] | None:
     if not (root / ".git").exists():
         return None
     if mode == "head":
@@ -64,13 +68,19 @@ def _git_files(root: Path, mode: str) -> dict[str, int] | None:
         )
         if proc.returncode != 0:
             raise RuntimeError(proc.stderr.decode("utf-8", errors="replace"))
-        entries: dict[str, int] = {}
+        entries: dict[str, dict[str, Any]] = {}
         for rec in proc.stdout.split(b"\0"):
             if not rec:
                 continue
             meta, path_b = rec.split(b"\t", 1)
             parts = meta.decode("utf-8").split()
-            entries[path_b.decode("utf-8")] = int(parts[3])
+            git_mode, git_type, oid, size_str = parts[0], parts[1], parts[2], parts[3]
+            entries[path_b.decode("utf-8")] = {
+                "mode": git_mode,
+                "type": git_type,
+                "oid": oid,
+                "size": None if size_str == "-" else int(size_str),
+            }
         return entries
 
     proc = subprocess.run(
@@ -87,24 +97,139 @@ def _git_files(root: Path, mode: str) -> dict[str, int] | None:
         rel = path_b.decode("utf-8")
         full = root / rel
         if full.exists() or full.is_symlink():
-            entries[rel] = full.lstat().st_size if full.is_symlink() else full.stat().st_size
+            st = full.lstat() if full.is_symlink() else full.stat()
+            entries[rel] = {
+                "mode": "120000" if full.is_symlink() else ("100755" if (st.st_mode & stat.S_IXUSR) else "100644"),
+                "type": "blob",
+                "oid": None,
+                "size": st.st_size,
+            }
     return entries
 
 
-def _walk_files(root: Path) -> dict[str, int]:
-    entries: dict[str, int] = {}
+def _walk_files(root: Path) -> dict[str, dict[str, Any]]:
+    entries: dict[str, dict[str, Any]] = {}
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d != ".git"]
+        kept_dirs: list[str] = []
+        for d in dirnames:
+            if d == ".git":
+                continue
+            full_d = Path(dirpath) / d
+            if full_d.is_symlink():
+                rel_d = full_d.relative_to(root).as_posix()
+                entries[rel_d] = {
+                    "mode": "120000",
+                    "type": "blob",
+                    "oid": None,
+                    "size": full_d.lstat().st_size,
+                }
+            else:
+                kept_dirs.append(d)
+        dirnames[:] = kept_dirs
         for name in filenames:
             full = Path(dirpath) / name
             rel = full.relative_to(root).as_posix()
-            entries[rel] = full.lstat().st_size if full.is_symlink() else full.stat().st_size
+            st = full.lstat() if full.is_symlink() else full.stat()
+            entries[rel] = {
+                "mode": "120000" if full.is_symlink() else ("100755" if (st.st_mode & stat.S_IXUSR) else "100644"),
+                "type": "blob",
+                "oid": None,
+                "size": st.st_size,
+            }
     return entries
 
 
-def _resolve_payload_size(root: Path, rel: str, mode: str, head_sizes: dict[str, int]) -> int:
+def _bounded_read(stream: io.BufferedIOBase, limit: int = MAX_BYTES + 1) -> int:
+    total = 0
+    while total < limit:
+        chunk = stream.read(min(16384, limit - total))
+        if not chunk:
+            break
+        total += len(chunk)
+    return total
+
+
+def _measure_uncompressed_bytes(raw: bytes, suffix: str) -> int:
+    if suffix == ".gz":
+        with gzip.GzipFile(fileobj=io.BytesIO(raw), mode="rb") as fh:
+            return _bounded_read(fh)
+    if suffix == ".bz2":
+        with bz2.BZ2File(io.BytesIO(raw), mode="rb") as fh:
+            return _bounded_read(fh)
+    if suffix in {".xz", ".lzma"}:
+        with lzma.LZMAFile(io.BytesIO(raw), mode="rb") as fh:
+            return _bounded_read(fh)
+    if suffix == ".zip":
+        total = 0
+        with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
+            for info in zf.infolist():
+                with zf.open(info, "r") as member:
+                    total += _bounded_read(member, MAX_BYTES + 1 - total)
+                    if total > MAX_BYTES:
+                        return total
+        return total
+    return len(raw)
+
+
+def _measure_uncompressed_path(path: Path) -> int:
+    if not path.exists():
+        raise FileNotFoundError(f"Declared output path missing: {path}")
+    suffix = path.suffix.lower()
+    if suffix in {".gz", ".bz2", ".xz", ".lzma", ".zip"}:
+        return _measure_uncompressed_bytes(path.read_bytes(), suffix)
+    return path.stat().st_size
+
+
+def _git_cat_file(root: Path, oid: str) -> bytes:
+    proc = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "-p", oid],
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"git cat-file failed for {oid}")
+    return proc.stdout
+
+
+def _resolve_head_target(rel: str, target: str) -> str:
+    if target.startswith("/"):
+        raise ValueError(f"Symlink escapes checkout (absolute): {rel} -> {target}")
+    parent = posixpath.dirname(rel)
+    joined = posixpath.normpath(posixpath.join(parent, target)) if parent else posixpath.normpath(target)
+    if joined == ".." or joined.startswith("../"):
+        raise ValueError(f"Symlink escapes checkout: {rel} -> {target}")
+    return joined
+
+
+def _resolve_payload_size(
+    root: Path,
+    rel: str,
+    mode: str,
+    files: dict[str, dict[str, Any]],
+    inflate_compressed: bool = False,
+) -> int:
+    entry = files[rel]
+    if entry["mode"] == "160000":
+        raise ValueError(f"Unsupported gitlink/submodule entry: {rel}")
+
     if mode == "head":
-        return head_sizes[rel]
+        cur_rel = rel
+        seen: set[str] = set()
+        while files[cur_rel]["mode"] == "120000":
+            if cur_rel in seen:
+                raise ValueError(f"Symlink loop in HEAD: {rel}")
+            seen.add(cur_rel)
+            target_str = _git_cat_file(root, files[cur_rel]["oid"]).decode("utf-8", errors="replace").strip()
+            nxt = _resolve_head_target(cur_rel, target_str)
+            if nxt not in files:
+                raise ValueError(f"Symlink target missing or escapes tree: {rel} -> {nxt}")
+            cur_rel = nxt
+        cur_entry = files[cur_rel]
+        suffix = Path(cur_rel).suffix.lower()
+        if inflate_compressed and suffix in {".gz", ".bz2", ".xz", ".lzma", ".zip"}:
+            return _measure_uncompressed_bytes(_git_cat_file(root, cur_entry["oid"]), suffix)
+        return int(cur_entry["size"])
+
     target = root / rel
     if target.is_symlink():
         resolved = target.resolve(strict=True)
@@ -115,8 +240,17 @@ def _resolve_payload_size(root: Path, rel: str, mode: str, head_sizes: dict[str,
             raise ValueError(f"Symlink escapes checkout: {rel} -> {resolved}") from exc
         if resolved.is_dir():
             raise ValueError(f"Symlink points to directory: {rel}")
+        if inflate_compressed:
+            return _measure_uncompressed_path(resolved)
         return resolved.stat().st_size
+
+    if inflate_compressed:
+        return _measure_uncompressed_path(target)
     return target.stat().st_size
+
+
+def _is_str_list(val: Any) -> bool:
+    return isinstance(val, list) and all(isinstance(x, str) and bool(x) for x in val)
 
 
 def _validate_manifest_schema(manifest: Any) -> list[str]:
@@ -152,24 +286,35 @@ def _validate_manifest_schema(manifest: Any) -> list[str]:
         if mid in seen_ids:
             errors.append(f"Duplicate module id: {mid}")
         seen_ids.add(mid)
-        if not isinstance(mod["source"], list) or not mod["source"]:
-            errors.append(f"Module {mid} must declare at least one source path")
-        if not isinstance(mod["tests"], list) or not mod["tests"]:
-            errors.append(f"Module {mid} must declare at least one test path")
+        if not _is_str_list(mod["source"]) or not mod["source"]:
+            errors.append(f"Module {mid} must declare non-empty string list for source")
+        if not _is_str_list(mod["tests"]) or not mod["tests"]:
+            errors.append(f"Module {mid} must declare non-empty string list for tests")
+        if not isinstance(mod["outputs"], list):
+            errors.append(f"Module {mid} outputs must be a list")
         deps = mod["dependencies"]
-        if not isinstance(deps, dict) or set(deps.keys()) != {"first_party", "upstream"}:
-            errors.append(f"Module {mid} dependencies must have first_party and upstream")
+        if (
+            not isinstance(deps, dict)
+            or set(deps.keys()) != {"first_party", "upstream"}
+            or not _is_str_list(deps["first_party"])
+            or not _is_str_list(deps["upstream"])
+        ):
+            errors.append(f"Module {mid} dependencies must have string lists first_party and upstream")
 
     for ex in manifest["exemptions"]:
         if not isinstance(ex, dict) or set(ex.keys()) != {"path", "category", "reason"}:
             errors.append("Invalid exemption entry")
+        elif not isinstance(ex["path"], str) or not ex["path"]:
+            errors.append("Exemption path must be a non-empty string")
         elif ex["category"] not in EXEMPT_CATEGORIES:
             errors.append(f"Invalid exemption category: {ex['category']}")
 
     for ab in manifest["asset_budgets"]:
         if not isinstance(ab, dict) or set(ab.keys()) != {"category", "paths", "maximum_bytes"}:
             errors.append("Invalid asset_budgets entry")
-        elif not isinstance(ab["maximum_bytes"], int) or ab["maximum_bytes"] < 0:
+        elif not _is_str_list(ab["paths"]) or not ab["paths"]:
+            errors.append(f"Asset category {ab.get('category')} paths must be non-empty string list")
+        elif not isinstance(ab["maximum_bytes"], int) or isinstance(ab["maximum_bytes"], bool) or ab["maximum_bytes"] < 0:
             errors.append(f"Invalid maximum_bytes for asset category {ab.get('category')}")
     return errors
 
@@ -199,23 +344,6 @@ def _detect_cycles(modules_by_id: dict[str, dict[str, Any]]) -> list[str]:
     return errors
 
 
-def _measure_uncompressed_path(path: Path) -> int:
-    if not path.exists():
-        raise FileNotFoundError(f"Declared output path missing: {path}")
-    suffix = path.suffix.lower()
-    if suffix == ".gz":
-        with gzip.open(path, "rb") as fh:
-            return len(fh.read())
-    if suffix == ".zip":
-        total = 0
-        with zipfile.ZipFile(path, "r") as zf:
-            for info in zf.infolist():
-                with zf.open(info, "r") as member:
-                    total += len(member.read())
-        return total
-    return path.stat().st_size
-
-
 def _evaluate_outputs(
     root: Path,
     modules: list[dict[str, Any]],
@@ -232,24 +360,32 @@ def _evaluate_outputs(
             continue
         if len(provided) != len(declared_outputs) and declared_outputs:
             errors.append(f"Module {mid} output variant count mismatch")
+        if declared_outputs:
+            decl_variants = [d.get("variant") for d in declared_outputs]
+            prov_variants = [p.get("variant") for p in provided]
+            if decl_variants != prov_variants:
+                errors.append(f"Module {mid} output variants {prov_variants} != declared {decl_variants}")
+
         variants_rep: list[dict[str, Any]] = []
         for idx, item in enumerate(provided):
             variant = item.get("variant", f"variant-{idx}")
             declared_dir = item.get("declared_dir")
-            all_paths: list[str] = []
+            raw_paths: list[str] = []
             for key in ("generated_config", "generated_implementation", "executables", "other_deployment"):
-                all_paths.extend(item.get(key, []))
+                raw_paths.extend(item.get(key, []))
+            unique_paths = list(dict.fromkeys(raw_paths))
             total_bytes = 0
             exec_sizes: dict[str, int] = {}
-            for p_str in all_paths:
-                p = Path(p_str) if Path(p_str).is_absolute() else (root / p_str)
+            exec_set = set(item.get("executables", []))
+            for p_str in unique_paths:
+                p = root / Path(p_str)
                 try:
                     sz = _measure_uncompressed_path(p)
-                except (OSError, zipfile.BadZipFile, EOFError) as exc:
+                except (OSError, zipfile.BadZipFile, EOFError, lzma.LZMAError) as exc:
                     errors.append(f"Module {mid} ({variant}) output error: {exc}")
                     sz = 0
                 total_bytes += sz
-                if p_str in item.get("executables", []):
+                if p_str in exec_set:
                     exec_sizes[p_str] = sz
                     if sz > MAX_BYTES:
                         errors.append(
@@ -260,12 +396,11 @@ def _evaluate_outputs(
                     f"Module {mid} ({variant}) total deployment bytes {total_bytes} exceeds {MAX_BYTES}"
                 )
             if declared_dir:
-                dpath = Path(declared_dir) if Path(declared_dir).is_absolute() else (root / declared_dir)
-                if dpath.is_dir():
-                    declared_set = {
-                        (Path(p_str) if Path(p_str).is_absolute() else (root / p_str)).resolve()
-                        for p_str in all_paths
-                    }
+                dpath = root / Path(declared_dir)
+                if not dpath.is_dir():
+                    errors.append(f"Module {mid} ({variant}) declared_dir missing: {declared_dir}")
+                else:
+                    declared_set = {(root / Path(p_str)).resolve() for p_str in unique_paths}
                     for dp, _, fns in os.walk(dpath):
                         for fn in fns:
                             fp = (Path(dp) / fn).resolve()
@@ -322,9 +457,9 @@ def check_size(
     ref_library_bytes = 0
     ref_library_count = 0
 
-    for rel, raw_sz in files.items():
+    for rel, fmeta in files.items():
         if any(_match_prefix(rel, pref) for pref in ref_prefixes):
-            ref_library_bytes += raw_sz
+            ref_library_bytes += int(fmeta["size"] or 0)
             ref_library_count += 1
             continue
 
@@ -333,23 +468,29 @@ def check_size(
 
         matched_assets = [ab for ab in asset_budgets if any(_match_prefix(rel, p) for p in ab["paths"])]
         if matched_assets:
-            sz = _resolve_payload_size(root, rel, mode, files)
-            for ab in matched_assets:
-                asset_matched[ab["category"]] += sz
+            try:
+                sz = _resolve_payload_size(root, rel, mode, files)
+                for ab in matched_assets:
+                    asset_matched[ab["category"]] += sz
+            except (OSError, ValueError) as exc:
+                errors.append(str(exc))
             continue
 
         matched_ex = [ex for ex in non_ref_exemptions if _match_prefix(rel, ex["path"])]
         if matched_ex:
             ex_cat = matched_ex[0]["category"]
-            if ex_cat in {"documentation", "repository_metadata"}:
-                ext = Path(rel).suffix.lower()
-                is_exec = False
-                if mode == "working" and (root / rel).is_file():
-                    is_exec = bool((root / rel).stat().st_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH))
+            ext = Path(rel).suffix.lower()
+            is_exec = fmeta["mode"] == "100755"
+            if ex_cat in {"documentation", "repository_metadata", "lockfile", "reference_metadata"}:
                 if ext in CODE_EXTS or is_exec:
                     errors.append(
                         f"Disguised implementation/executable under {ex_cat} exemption: {rel}"
                     )
+            elif ex_cat == "upstream" and fmeta["mode"] == "120000":
+                try:
+                    _resolve_payload_size(root, rel, mode, files)
+                except (OSError, ValueError) as exc:
+                    errors.append(str(exc))
             continue
 
         errors.append(f"Unclassified file in checkout: {rel}")
@@ -362,8 +503,8 @@ def check_size(
         for p in mod["source"]:
             if p in files:
                 try:
-                    src_bytes += _resolve_payload_size(root, p, mode, files)
-                except (OSError, ValueError) as exc:
+                    src_bytes += _resolve_payload_size(root, p, mode, files, inflate_compressed=True)
+                except (OSError, ValueError, zipfile.BadZipFile, EOFError, lzma.LZMAError) as exc:
                     errors.append(str(exc))
         for p in mod["tests"]:
             if p in files:
@@ -406,6 +547,10 @@ def check_size(
         odata = json.loads(outputs_json.read_text(encoding="utf-8"))
         outputs_report, out_errs = _evaluate_outputs(root, modules, odata)
         errors.extend(out_errs)
+    else:
+        for mod in modules:
+            if mod["outputs"]:
+                errors.append(f"Module {mod['id']} declares outputs but --outputs-json was not provided")
 
     aggregate_source = sum(v["source_bytes"] for v in module_results.values())
     aggregate_tests = sum(v["test_bytes"] for v in module_results.values())
