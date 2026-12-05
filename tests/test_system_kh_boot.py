@@ -19,6 +19,8 @@ class SystemKhBootTests(unittest.TestCase):
             "lightSelectBarStart",
             "lightCursorGlow",
             "lightDescStrip",
+            "KeyNavigation.tab: sessionBox",
+            "Keys.onSpacePressed",
         ):
             self.assertIn(token, src)
 

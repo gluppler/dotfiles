@@ -119,7 +119,7 @@ count `0`, `gnome-keyring` idle count `0`).
 | --- | ---: | ---: | ---: | --- |
 | Console idle | `248.14–248.43 MiB` -> `317.88 MiB` | `<= 384 MiB` / `< 512 MiB` | — | PASS |
 | Live Niri + Quickshell idle (60s) | `415.84–425.71 MiB` -> **`340.97 MiB`** | `<= 384 MiB` / `< 512 MiB` | **`0.025%`** | PASS |
-| Core-active workload | `384.0+ MiB` -> **`355.68 MiB`** | `<= 640 MiB` / `< 900 MiB` | `0.100%` | PASS |
+| Core-active workload | `718.35–720.80 MiB` (Weston) -> **`355.68 MiB`** | `<= 640 MiB` / `< 900 MiB` | `0.100%` | PASS |
 | Post-interaction idle (15s) | `367.90 MiB` -> **`347.90 MiB`** | `<= 384 MiB` / `< 512 MiB` | — | PASS |
 
 Per-component PSS at 60s idle: `compositor` (`niri`) `57.06 MiB`,

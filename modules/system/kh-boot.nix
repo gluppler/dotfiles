@@ -26,17 +26,16 @@ let
     rule_sprite = Sprite(rule_img);
     rule_sprite.SetPosition(screen_w / 2 - rule_img.GetWidth() / 2, screen_h * 0.42, 10);
 
-    bar_w = 240;
-    bar_h = 4;
-    bar_x = screen_w / 2 - bar_w / 2;
     bar_y = screen_h * 0.50;
+    msg_img = Image.Text("PRESS ESC FOR DIAGNOSTICS", 0.604, 0.639, 0.698, 1, "Inter 10");
+    msg_sprite = Sprite(msg_img);
+    msg_sprite.SetPosition(screen_w / 2 - msg_img.GetWidth() / 2, bar_y + 24, 10);
 
     fun draw_progress(progress) {
-      fill_w = Math.Int(bar_w * progress);
-      if (fill_w < 8) fill_w = 8;
-      msg_img = Image.Text("PRESS ESC FOR DIAGNOSTICS", 0.604, 0.639, 0.698, 1, "Inter 10");
-      msg_sprite = Sprite(msg_img);
-      msg_sprite.SetPosition(screen_w / 2 - msg_img.GetWidth() / 2, bar_y + 24, 10);
+      pct = Math.Int(progress * 100);
+      pct_img = Image.Text(pct + "%", 0.094, 0.098, 0.137, 1, "Inter Bold 11");
+      pct_sprite = Sprite(pct_img);
+      pct_sprite.SetPosition(screen_w / 2 - pct_img.GetWidth() / 2, bar_y, 10);
     }
 
     Plymouth.SetBootProgressFunction(fun(duration, progress) {
@@ -150,6 +149,7 @@ let
                         font.family: "${khPalette.fontMenu}"
                         font.pixelSize: 15
                         KeyNavigation.tab: passwordInput
+                        KeyNavigation.backtab: powerOffBtn
                         Keys.onReturnPressed: passwordInput.forceActiveFocus()
                     }
                 }
@@ -172,7 +172,8 @@ let
                     font.family: "${khPalette.fontUi}"
                     font.pixelSize: 15
                     focus: true
-                    KeyNavigation.tab: userInput
+                    KeyNavigation.tab: sessionBox
+                    KeyNavigation.backtab: userInput
                     Keys.onReturnPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
                 }
             }
@@ -186,12 +187,22 @@ let
                     height: 34
                     model: sessionModel
                     index: sessionModel.lastIndex
+                    KeyNavigation.tab: loadBtn
+                    KeyNavigation.backtab: passwordInput
                 }
                 Rectangle {
+                    id: loadBtn
                     width: 86
                     height: 34
                     radius: 4
                     color: "${khPalette.lightSelectBarStart}"
+                    border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
+                    border.width: 2
+                    activeFocusOnTab: true
+                    KeyNavigation.tab: rebootBtn
+                    KeyNavigation.backtab: sessionBox
+                    Keys.onReturnPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
+                    Keys.onSpacePressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
                     Text {
                         anchors.centerIn: parent
                         text: "LOAD"
@@ -205,10 +216,18 @@ let
                     }
                 }
                 Rectangle {
+                    id: rebootBtn
                     width: 86
                     height: 34
                     radius: 4
                     color: "${khPalette.lightDescStrip}"
+                    border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
+                    border.width: 2
+                    activeFocusOnTab: true
+                    KeyNavigation.tab: powerOffBtn
+                    KeyNavigation.backtab: loadBtn
+                    Keys.onReturnPressed: sddm.reboot()
+                    Keys.onSpacePressed: sddm.reboot()
                     Text {
                         anchors.centerIn: parent
                         text: "REBOOT"
@@ -222,10 +241,18 @@ let
                     }
                 }
                 Rectangle {
+                    id: powerOffBtn
                     width: 96
                     height: 34
                     radius: 4
                     color: "${khPalette.lightDescStrip}"
+                    border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
+                    border.width: 2
+                    activeFocusOnTab: true
+                    KeyNavigation.tab: userInput
+                    KeyNavigation.backtab: rebootBtn
+                    Keys.onReturnPressed: sddm.powerOff()
+                    Keys.onSpacePressed: sddm.powerOff()
                     Text {
                         anchors.centerIn: parent
                         text: "POWER OFF"

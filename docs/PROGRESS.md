@@ -34,7 +34,7 @@
 
 ### Verified Validation Summary (2026-12-05)
 
-- **On `agy` (`89f629e21c760061bb8a9fc3ca7a40b8ec7b67b4` + doc refresh):** `unittest` (60/60 passed, exit 0), `tools/check_size.py --mode head` (`ok=True`, `259,675 B` across 19 modules, exit 0), `tools/check_policy.py` (`ok=True`, exit 0), `git diff --check` (exit 0), live HVF NixOS `nix flake check --no-build` (`RC=0`), and live UEFI `vm-niri` tuned 4-pillar QEMU benchmark (`340.97 MiB` idle, `355.68 MiB` active, `0.025%` idle CPU in [phase-11-session-validation.md](engineering/phase-11-session-validation.md)).
+- **On `agy` (Phase 11b/12/13 candidate):** `unittest` (60/60 passed, exit 0), `tools/check_size.py --mode head` (`ok=True`, `261,414 B` across 19 modules, exit 0), `tools/check_policy.py` (`ok=True`, exit 0), `git diff --check` (exit 0), live HVF NixOS `nix flake check --no-build` (`RC=0`), and live UEFI `vm-niri` tuned 4-pillar QEMU benchmark (`340.97 MiB` idle, `355.68 MiB` active, `0.025%` idle CPU in [phase-11-session-validation.md](engineering/phase-11-session-validation.md)).
 - **Offline library checks:** `library/notes-src/build.py --check` (exit 0; 63 pages) and `library/electronics-src/build.py --check` (exit 0; 13 chapter quiz/exam suites + `00-contents.html` progress tracker).
 - **Gemini quota (`agy usage --json` at `2026-12-05T05:48:37Z`):** `gemini-5h` `99.70%` remaining, `gemini-weekly` `13.99%` remaining.
 
