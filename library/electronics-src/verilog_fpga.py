@@ -40,8 +40,8 @@ def cdc_diagram():
 def sections():
     out = [
         ('verilog', 'Synthesizable Verilog RTL rules', [
-            p('Write combinational logic with blocking assignments (`=`) inside `always @(*)` and edge-triggered '
-              'registers with non-blocking assignments (`<=`) inside `always @(posedge clk)`. Assign every output '
+            p('Write combinational logic with blocking assignments (<code>=</code>) inside <code>always @(*)</code> and edge-triggered '
+              'registers with non-blocking assignments (<code>&lt;=</code>) inside <code>always @(posedge clk)</code>. Assign every output '
               'in all branches of combinational blocks so synthesis never infers an unintended latch.'),
             '<pre><code>module counter4 (input wire clk, input wire rst, output reg [3:0] q);\n'
             '  always @(posedge clk) begin\n'
@@ -53,11 +53,11 @@ def sections():
         ('fpga', 'FPGA fabric and open-source toolchain', [
             p('An FPGA logic tile pairs a $k$-input lookup table (LUT4 or LUT6) with a D flip-flop and carry chain, '
               'surrounded by block RAM (BRAM), hardware multipliers (DSP), and PLL clock tiles. The open toolchain '
-              'runs `yosys` for RTL synthesis, `nextpnr` for place-and-route and timing analysis, and `icepack` / '
-              '`ecppack` + `openFPGALoader` for bitstream programming (Lattice iCE40 and ECP5).'),
+              'runs <code>yosys</code> for RTL synthesis, <code>nextpnr</code> for place-and-route and timing analysis, and <code>icepack</code> / '
+              '<code>ecppack</code> + <code>openFPGALoader</code> for bitstream programming (Lattice iCE40 and ECP5).'),
             table(['Resource', 'Typical role', 'Synthesis tip'],
                   ['LUT4 / LUT6', 'Any $k$-input Boolean function', 'Keep combinational depth shallow for high $F_{max}$'],
-                  ['Block RAM (BRAM)', 'FIFOs, frame buffers, ROMs', 'Use synchronous read (`@(posedge clk)`) to infer BRAM'],
+                  ['Block RAM (BRAM)', 'FIFOs, frame buffers, ROMs', 'Use synchronous read (<code>@(posedge clk)</code>) to infer BRAM'],
                   ['DSP48 / MULT', 'MAC filters, multipliers', 'Pipeline inputs and outputs to match DSP registers']),
         ]),
         ('timing', 'Static timing analysis and clock-domain crossing', [
@@ -79,7 +79,7 @@ def sections():
                   ['Wiring', 'Pin, Probe, Tunnel, Splitter, Clock, Constant', 'Splitters fan out multi-bit buses; Tunnels join nets by name'],
                   ['Gates', 'NOT, Buffer, AND, OR, NAND, NOR, XOR, XNOR', 'Selectable data bits and negated input bubbles'],
                   ['Plexers', 'Multiplexer, Demultiplexer, Decoder, Priority Encoder', 'Select width $s$ addresses $2^s$ inputs'],
-                  ['Arithmetic', 'Adder, Subtractor, Multiplier, Comparator, Shifter', 'Outputs carry-out, overflow, or `<`/`=`/`>` flags'],
+                  ['Arithmetic', 'Adder, Subtractor, Multiplier, Comparator, Shifter', 'Outputs carry-out, overflow, or <code>&lt;</code> / <code>=</code> / <code>&gt;</code> flags'],
                   ['Memory', 'D/T/JK/SR Flip-Flop, Register, Counter, RAM, ROM', 'Edge-triggered clock with synchronous or async reset']),
         ]),
     ]

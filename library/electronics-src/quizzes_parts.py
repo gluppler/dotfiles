@@ -3,99 +3,6 @@ from page import exam, p, quiz_choice, quiz_num
 
 def build_extra_chapters():
     return {
-        '14-resistors': (
-            'practice',
-            'Practice and timed exam',
-            [
-                p('Check individual questions immediately, or start a timed attempt.'),
-                exam(
-                    'exam-resistors',
-                    'Resistors Timed Check',
-                    10,
-                    quiz_num(
-                        'res-q1',
-                        'A $240\\,\\Omega$ resistor sits across $12\\,\\mathrm{V}$. What power $P$ does it dissipate?',
-                        'V**2 / R',
-                        {'V': 12.0, 'R': 240.0},
-                        unit='W',
-                        hint='Use $P = V^2 / R$.',
-                        solution='$P = 12^2 / 240 = 0.6\\,\\mathrm{W}$ (use at least a $1\\,\\mathrm{W}$ part).',
-                    ),
-                    quiz_choice(
-                        'res-q2',
-                        'Why are thin-film resistors preferred over thick-film parts in precision divider networks?',
-                        [
-                            'Lower temperature coefficient, tighter tolerance, and lower excess noise.',
-                            'Higher parasitic inductance.',
-                            'They cannot drift with temperature.',
-                        ],
-                        [0],
-                        hint='Compare TCR ($\\mathrm{ppm/^{\\circ}C}$) and current noise.',
-                        solution='Thin-film NiCr resistors offer low TCR, tight ratio tracking, and low $1/f$ current noise.',
-                    ),
-                ),
-            ],
-        ),
-        '15-capacitors': (
-            'practice',
-            'Practice and timed exam',
-            [
-                p('Check individual questions immediately, or start a timed attempt.'),
-                exam(
-                    'exam-capacitors',
-                    'Capacitors Timed Check',
-                    10,
-                    quiz_num(
-                        'cap-q1',
-                        'What is the capacitive reactance magnitude $|X_C|$ of a $100\\,\\mathrm{nF}$ capacitor at $100\\,\\mathrm{kHz}$?',
-                        '1 / (2 * pi * f * C)',
-                        {'f': 100000.0, 'C': 1e-7},
-                        unit='Ω',
-                        hint='Use $|X_C| = \\frac{1}{2\\pi f C}$.',
-                        solution='$|X_C| = \\frac{1}{2\\pi \\times 10^5 \\times 10^{-7}} \\approx 15.92\\,\\Omega$.',
-                    ),
-                    quiz_num(
-                        'cap-q2',
-                        'How much energy is stored in a $470\\,\\mu\\mathrm{F}$ bulk capacitor charged to $12\\,\\mathrm{V}$?',
-                        '0.5 * C * V**2',
-                        {'C': 4.7e-4, 'V': 12.0},
-                        unit='J',
-                        hint='Use $E = \\frac{1}{2} C V^2$.',
-                        solution='$E = 0.5 \\times 470\\,\\mu\\mathrm{F} \\times 12^2 = 33.84\\,\\mathrm{mJ}$.',
-                    ),
-                ),
-            ],
-        ),
-        '16-inductors': (
-            'practice',
-            'Practice and timed exam',
-            [
-                p('Check individual questions immediately, or start a timed attempt.'),
-                exam(
-                    'exam-inductors',
-                    'Inductors and Magnetics Timed Check',
-                    10,
-                    quiz_num(
-                        'ind-q1',
-                        'What is the inductive reactance $X_L$ of a $10\\,\\mu\\mathrm{H}$ inductor at $1\\,\\mathrm{MHz}$?',
-                        '2 * pi * f * L',
-                        {'f': 1e6, 'L': 1e-5},
-                        unit='Ω',
-                        hint='Use $X_L = 2\\pi f L$.',
-                        solution='$X_L = 2\\pi \\times 10^6 \\times 10^{-5} \\approx 62.83\\,\\Omega$.',
-                    ),
-                    quiz_num(
-                        'ind-q2',
-                        'How much energy is stored in a $22\\,\\mu\\mathrm{H}$ buck inductor carrying $3\\,\\mathrm{A}$?',
-                        '0.5 * L * I**2',
-                        {'L': 2.2e-5, 'I': 3.0},
-                        unit='J',
-                        hint='Use $E = \\frac{1}{2} L I^2$.',
-                        solution='$E = 0.5 \\times 22\\,\\mu\\mathrm{H} \\times 9 = 99\\,\\mu\\mathrm{J}$.',
-                    ),
-                ),
-            ],
-        ),
         '17-discretes': (
             'practice',
             'Practice and timed exam',
@@ -271,7 +178,7 @@ def build_extra_chapters():
                 p('Check individual questions immediately, or start a timed attempt.'),
                 exam(
                     'exam-rf',
-                    'RF, Signal Integrity & EM Timed Check',
+                    'RF, Signal Integrity and EM Timed Check',
                     10,
                     quiz_num(
                         'rf-q1',
@@ -310,7 +217,7 @@ def build_extra_chapters():
                 p('Check individual questions immediately, or start a timed attempt.'),
                 exam(
                     'exam-verilog',
-                    'Verilog, FPGAs & Timing Timed Check',
+                    'Verilog, FPGAs and Timing Timed Check',
                     10,
                     quiz_num(
                         'vf-q1',
@@ -323,15 +230,15 @@ def build_extra_chapters():
                     ),
                     quiz_choice(
                         'vf-q2',
-                        'Which assignment operator should be used inside sequential `always @(posedge clk)` blocks in Verilog?',
+                        'Which assignment operator should be used inside sequential <code>always @(posedge clk)</code> blocks in Verilog?',
                         [
-                            'Non-blocking assignment (`<=`).',
-                            'Blocking assignment (`=`).',
-                            'Continuous `assign` only.',
+                            'Non-blocking assignment (<code>&lt;=</code>).',
+                            'Blocking assignment (<code>=</code>).',
+                            'Continuous <code>assign</code> only.',
                         ],
                         [0],
                         hint='Prevent simulation race conditions across flip-flops.',
-                        solution='Use non-blocking `<=` in sequential edge-triggered blocks and `=` in combinational blocks.',
+                        solution='Use non-blocking <code>&lt;=</code> in sequential edge-triggered blocks and <code>=</code> in combinational blocks.',
                     ),
                 ),
             ],

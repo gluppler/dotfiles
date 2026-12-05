@@ -32,11 +32,10 @@ be read independently of the system configuration.
 
 `electronics-src/runtime.js` checks numeric and multiple-choice answers,
 runs timed exams with hidden hints/verdicts until completion, and tracks
-chapter progress in `00-contents.html`. Every chapter from `01-symbols`
-through `23-verilog-and-fpgas` (excluding `12-formulas`) ships an
-interactive `Practice and timed exam` suite, while keeping full offline
-readability when JavaScript is disabled. Offline code drills sit in
-`library/practice/{rust,go,verilog}/`.
+chapter progress in `00-contents.html`. Twenty chapters (`02-dc`–`10-pcb` and
+`13-transmission-lines`–`23-verilog-and-fpgas`) ship interactive `Practice and
+timed exam` suites, while keeping full offline readability when JavaScript is
+disabled. Offline code drills sit in `library/practice/{rust,go,verilog}/`.
 
 ## Regenerate or check the electronics guide
 

@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,6 +18,7 @@ class ElectronicsAdvancedTests(unittest.TestCase):
 
         for name in ("21-smith-chart.html", "22-rf-and-em.html", "23-verilog-and-fpgas.html"):
             html = (ROOT / "library/electronics" / name).read_text("utf-8")
+            ET.fromstring(html.split("\n", 1)[1])
             self.assertIn("<svg", html)
             self.assertIn("<math", html)
             self.assertIn("Sources", html)

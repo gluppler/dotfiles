@@ -42,7 +42,7 @@ def smith_diagram():
 def sections():
     out = [
         ('plane', 'Normalized impedance and the Gamma plane', [
-            fig(smith_diagram(), 'Passive loads (r >= 0) live inside the unit reflection circle |Gamma| <= 1.'),
+            fig(smith_diagram(), 'Passive loads (r &gt;= 0) live inside the unit reflection circle |Gamma| &lt;= 1.'),
             p('Normalize every load impedance to the line characteristic impedance $Z_0$ (typically $50\\,\\Omega$) '
               'so one chart serves every system: $z = Z_L / Z_0 = r + jx$.'),
             eq('z = Z_L / Z_0',
