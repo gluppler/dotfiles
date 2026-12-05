@@ -17,8 +17,9 @@ be read independently of the system configuration.
 | Path | Contents | License |
 | --- | --- | --- |
 | `index.html` | The library's home page: open it first. It links the offline reference collections below. | Project-authored |
-| `electronics/` | Illustrated, animated electronics guide in 21 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, chapters on the parts themselves (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and the other parts on a board), and a formula sheet. Worked programs print the same results in every language they are given in. Some figures turn in 3D with the mouse, a finger or the arrow keys, using one inline script allowed by its hash; every page reads without it. Pages link only to each other and load nothing from the network. | Project-authored |
-| `electronics-src/` | Python generator for `electronics/` (standard library only). `code/` holds the worked programs and their conventions (`code/README.md`). `asmvm.py` builds and runs the x86-64 and AArch64 programs with gcc in small Alpine Linux virtual machines; `asmvm.lock` pins what they are made from. `armref.py` checks every AArch64 instruction against Jon's Arm Reference and links it there. `runtime.js` and `expr.py` are the unfinished practice layer. | Project-authored |
+| `electronics/` | Illustrated, animated electronics guide in 24 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, parts chapters (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and other parts), Smith chart, RF/signal integrity/electromagnetism, Verilog/FPGAs/timing/Logisim components, and a formula sheet. Interactive quizzes and timed exams run via a single CSP-hashed inline script (`runtime.js` + `expr.py`), and every page reads without it. | Project-authored |
+| `electronics-src/` | Python generator for `electronics/` (standard library only). `code/` holds the worked programs and their conventions (`code/README.md`). `asmvm.py` builds and runs the x86-64 and AArch64 programs with gcc in small Alpine Linux virtual machines; `asmvm.lock` pins what they are made from. `armref.py` checks every AArch64 instruction against Jon's Arm Reference and links it there. `quizzes.py`, `quizzes_parts.py`, `runtime.js` and `expr.py` power the interactive practice and timed exam layer. | Project-authored |
+| `practice/` | Offline Rustlings-format Rust exercises (`practice/rust/`), Golings-format Go exercises (`practice/go/`), and Verilog exercises with `verify.py` (`practice/verilog/`). | Project-authored |
 | `notes-src/` | Python generator (standard library only) for the 12 top-level `<topic>-reference/` directories (`notes-src/topics/`), `secret-knowledge/`, and `index.html`. Markdown stays the source; web addresses appear as text, not links. | Project-authored |
 | `arm-reference/` | Jon's Arm Reference, version 2026.09: every Armv8-A and Armv9-A instruction (base, SIMD and floating point, SVE, SME) and system register, as 4,285 pages in the guide's look. Open `arm-reference/index.html`. Built from the Markdown archive in `arm-src/` by `arm-src/build.py`; see `arm-src/NOTICE.md`. | Arm Limited's copyright, no licence; included by owner decision (charter A10) |
 | `secret-knowledge/` | Seven chapters selected from The Book of Secret Knowledge, as Markdown with an HTML page beside each (open `secret-knowledge/index.html`). | MIT, see `secret-knowledge/LICENSE.md` |
@@ -27,15 +28,15 @@ be read independently of the system configuration.
 | `catalogue.txt` | Section, title and path of each downloadable document. | Project-authored |
 | `mirror/` | Local copies of every pinned file, each checked against its SHA256. **Ignored by Git and never committed**: several files are for personal use only. | Each publisher's terms |
 
-## Practice layer: unfinished
+## Practice layer and offline exercises
 
-`electronics-src/runtime.js` checks answers, runs timed exams, recomputes
-calculators and keeps progress in the browser. `electronics-src/expr.py` keeps
-the page's arithmetic identical to the Python that draws the figures. No
-chapter uses either one yet, no questions have been written, and the pages'
-Content-Security-Policy (`page.py`) blocks all scripts, so the script could not
-run as the pages are built today. Every page must keep working with the script
-absent.
+`electronics-src/runtime.js` checks numeric and multiple-choice answers,
+runs timed exams with hidden hints/verdicts until completion, and tracks
+chapter progress in `00-contents.html`. Every chapter from `01-symbols`
+through `23-verilog-and-fpgas` (excluding `12-formulas`) ships an
+interactive `Practice and timed exam` suite, while keeping full offline
+readability when JavaScript is disabled. Offline code drills sit in
+`library/practice/{rust,go,verilog}/`.
 
 ## Regenerate or check the electronics guide
 

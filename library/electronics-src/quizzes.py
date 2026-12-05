@@ -1,8 +1,9 @@
 from page import exam, p, quiz_choice, quiz_num
+import quizzes_parts
 
 
 def build_chapters():
-    return {
+    chapters = {
         '02-dc': (
             'practice',
             'Practice and timed exam',
@@ -467,6 +468,8 @@ def build_chapters():
             ],
         ),
     }
+    chapters.update(quizzes_parts.build_extra_chapters())
+    return chapters
 
 
 CHAPTER_QUIZZES = build_chapters()

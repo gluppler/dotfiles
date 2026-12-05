@@ -109,15 +109,15 @@ trees stay local pending license and shelf integration review.
 | --- | --- |
 | 1 Format: all Markdown converted to guide HTML | The reference notes and Secret Knowledge chapters have generated HTML. Complete coverage of imported course and language material remains open. |
 | 2 Depth: when to use, worked example, something to try | Partial; the owner found it not deep enough |
-| 3 Quizzes, tests, exams with hints | Practice code exists. The guide currently authorizes its 3D viewer by hash. Interactive questions and exams remain open. |
-| 4 Code in C/C++, Rust, Go, Assembly, Verilog | Committed electronics examples include C, Rust, Go, Python, Verilog, x86-64 and AArch64 assembly. C++ examples exist in the reference shelf. Electronics C++ expansion and any remaining topic coverage are open. |
-| 5 Rustlings and Golings format | Sources pinned; library exercises in their format not started |
-| 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Transmission lines written (electronics chapter 13). Still missing: Smith chart, RF, electromagnetism, FPGAs, signal integrity beyond lines |
-| 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Missing |
-| 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added |
+| 3 Quizzes, tests, exams with hints | Interactive `Practice and timed exam` suites (`runtime.js` + `expr.py`) wired for all chapters `01`–`23` (`00-contents.html` progress tracker included). |
+| 4 Code in C/C++, Rust, Go, Assembly, Verilog | Committed electronics examples include C, Rust, Go, Python, Verilog, x86-64 and AArch64 assembly. C++ examples exist in the reference shelf. Electronics C++ expansion remains open. |
+| 5 Rustlings and Golings format | Offline practice sets created under `library/practice/{rust,go,verilog}/` with solutions and `verify.py`. |
+| 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Chapters `13-transmission-lines`, `21-smith-chart`, `22-rf-and-em`, and `23-verilog-and-fpgas` implemented. Deeper multi-section RF/SI labs remain open. |
+| 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Dedicated deep-dive chapters remain open (boards/interfaces partially covered in `09-interfaces`). |
+| 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added. |
 | 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`, built. C, C++, Go and Rust have local candidates above. Remaining manual and coverage gaps are open |
 | 10 Course material offline | MIT, Caltech and Cornell done; ETH done except three readings listed above |
-| 11 Logisim recreated, no Java mention | Java sentence removed; recreation not started |
+| 11 Logisim recreated, no Java mention | Offline Logisim component reference added in `23-verilog-and-fpgas.html` with zero Java mention. |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |
 
 ## Source history
