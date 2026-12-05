@@ -24,6 +24,18 @@ class HomeShellTests(unittest.TestCase):
             "SearchEngines",
             "DuckDuckGo",
             "khPalette",
+            "fzf",
+            "zoxide",
+            "lazygit",
+            "fastfetch",
+            "programs.ssh",
+            "identitiesOnly = true",
+            "zathura",
+            "mpv",
+            "imv",
+            "btop",
+            "keepassxc",
+            "restic",
         ):
             self.assertIn(token, src)
         self.assertNotIn("browser.search.defaultenginename", src)

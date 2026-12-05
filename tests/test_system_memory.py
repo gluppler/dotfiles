@@ -18,6 +18,8 @@ class SystemMemoryTests(unittest.TestCase):
             "kernel.sysrq",
             "kernel.nmi_watchdog",
             "auto-optimise-store",
+            "MALLOC_ARENA_MAX",
+            "gnome-keyring.enable = lib.mkDefault false",
         ):
             self.assertIn(token, src)
 

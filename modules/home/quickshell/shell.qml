@@ -115,6 +115,15 @@ ShellRoot {
                     GradientStop { position: 1; color: root.palette.surface0 ?? "black" }
                 }
             }
+
+            Image {
+                anchors.fill: parent
+                source: "file://" + (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/backgrounds/kingdom-hearts/active.jpg"
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                visible: status === Image.Ready
+            }
         }
     }
 

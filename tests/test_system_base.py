@@ -19,6 +19,12 @@ class SystemBaseTests(unittest.TestCase):
             "services.upower.enable = true",
             "security.pam.services.swaylock",
             "brightnessctl",
+            "./kh-boot.nix",
+            "ScreenCast",
+            "Screenshot",
+            "efibootmgr",
+            "pciutils",
+            "usbutils",
         ):
             self.assertIn(token, src)
 

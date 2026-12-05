@@ -33,6 +33,8 @@
             home-manager.users.gluppler = {
               imports = [
                 ./modules/home/shell.nix
+                ./modules/home/kh-assets.nix
+                ./modules/home/kh-theme.nix
                 ./modules/home/quickshell/default.nix
                 compositorModule
               ];

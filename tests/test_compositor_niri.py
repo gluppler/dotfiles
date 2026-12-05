@@ -92,6 +92,15 @@ assert.equal(state._actionProc.running, false);
             self.assertIn(token, src)
         self.assertIsNone(re.search(r"#[0-9a-fA-F]{6}\b", src))
 
+        niri_src = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        for token in (
+            "lxqt-policykit",
+            "QT_QPA_PLATFORMTHEME=generic",
+            'spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"',
+        ):
+            self.assertIn(token, niri_src)
+        self.assertNotIn("services.polkit-gnome.enable = true", niri_src)
+
 
 if __name__ == "__main__":
     unittest.main()

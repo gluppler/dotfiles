@@ -49,6 +49,7 @@
     maxGenerations = lib.mkDefault 10;
   };
   boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
+  workstation.khBoot.enableGreeter = lib.mkDefault true;
 
   fileSystems."/" = {
     device = lib.mkDefault "/dev/disk/by-label/root";
@@ -81,6 +82,8 @@
   specialisation.recovery.configuration = {
     system.nixos.tags = [ "recovery" ];
     boot.kernelParams = [ "systemd.unit=multi-user.target" ];
+    boot.plymouth.enable = lib.mkForce false;
+    services.displayManager.sddm.enable = lib.mkForce false;
   };
 
   users.users.gluppler = {

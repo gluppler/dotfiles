@@ -40,6 +40,7 @@ class HomeQuickshellTests(unittest.TestCase):
             "IpcHandler",
             'target: "commandMenu"',
             'target: "pauseMenu"',
+            'target: "notifications"',
             'target: "lockOn"',
             "paletteReady",
             "pauseMenuOpen",
@@ -47,8 +48,13 @@ class HomeQuickshellTests(unittest.TestCase):
             "WlrLayershell.keyboardFocus",
             "active: root.paletteReady && compositorAdapter.commandMenuOpen",
             "active: root.paletteReady && root.pauseMenuOpen",
+            "backgrounds/kingdom-hearts/active.jpg",
         ):
             self.assertIn(token, shell_src)
+
+        notif_src = (ROOT / "modules/home/quickshell/Notifications.qml").read_text("utf-8")
+        for token in ("NotificationServer", "workstation-notifications", "trackedNotifications"):
+            self.assertIn(token, notif_src)
 
         menu_src = (ROOT / "modules/home/quickshell/CommandMenu.qml").read_text("utf-8")
         for token in (
@@ -61,8 +67,17 @@ class HomeQuickshellTests(unittest.TestCase):
             self.assertIn(token, menu_src)
 
         hud_src = (ROOT / "modules/home/quickshell/HudGauges.qml").read_text("utf-8")
-        for token in ("adapter.driveGauge", "gaugeHpEmerald", "gaugeMpCobalt", "gaugeDriveCyan"):
+        for token in (
+            "Quickshell.Services.UPower",
+            "Quickshell.Services.Pipewire",
+            "PwObjectTracker",
+            "adapter.driveGauge",
+            "gaugeHpEmerald",
+            "gaugeMpCobalt",
+            "gaugeDriveCyan",
+        ):
             self.assertIn(token, hud_src)
+        self.assertNotIn("Timer {", hud_src)
 
         pause_src = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
         for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()"):

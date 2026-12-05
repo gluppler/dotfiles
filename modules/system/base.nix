@@ -4,6 +4,7 @@
   imports = [
     ./memory.nix
     ./vpn.nix
+    ./kh-boot.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -19,6 +20,7 @@
   hardware.bluetooth.enable = lib.mkDefault true;
 
   services.seatd.enable = true;
+  programs.dconf.enable = lib.mkDefault true;
   security.polkit.enable = true;
   security.pam.services.swaylock = { };
   security.rtkit.enable = true;
@@ -44,7 +46,9 @@
 
   xdg.portal = {
     enable = true;
-    config.common.default = lib.mkDefault [ "gtk" "wlr" ];
+    config.common.default = lib.mkDefault [ "gtk" ];
+    config.common."org.freedesktop.impl.portal.ScreenCast" = lib.mkDefault [ "wlr" ];
+    config.common."org.freedesktop.impl.portal.Screenshot" = lib.mkDefault [ "wlr" ];
     extraPortals = [
       pkgs.xdg-desktop-portal-wlr
       pkgs.xdg-desktop-portal-gtk
@@ -62,5 +66,8 @@
     neovim
     git
     python3
+    pciutils
+    usbutils
+    efibootmgr
   ];
 }

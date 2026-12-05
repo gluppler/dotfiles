@@ -9,7 +9,23 @@ in
 {
   home.packages = with pkgs; [ brightnessctl wl-clipboard grim slurp ];
 
-  services.polkit-gnome.enable = true;
+  systemd.user.services.polkit-agent = {
+    Unit = {
+      Description = "Graphical PolicyKit authentication agent";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.lxqt.lxqt-policykit}/bin/lxqt-policykit-agent";
+      Environment = [
+        "QT_QPA_PLATFORM=wayland"
+        "QT_QPA_PLATFORMTHEME=generic"
+      ];
+      Restart = "on-failure";
+      RestartSec = 1;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
 
   programs.swaylock = {
     enable = true;
@@ -99,7 +115,7 @@ in
       slowdown 0.85
     }
 
-    spawn-at-startup "quickshell"
+    spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"
 
     binds {
       XF86AudioRaiseVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }

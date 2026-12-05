@@ -71,6 +71,8 @@
           "host-vm",
           "host-nixos",
           "home-shell",
+          "home-kh-assets",
+          "home-kh-theme",
           "home-quickshell",
           "compositor-niri"
         ],
@@ -111,7 +113,8 @@
       "dependencies": {
         "first_party": [
           "system-memory",
-          "system-vpn"
+          "system-vpn",
+          "system-kh-boot"
         ],
         "upstream": [
           "nixpkgs"
@@ -322,6 +325,66 @@
         "upstream": [
           "python3-stdlib",
           "qemu"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "system-kh-boot",
+      "responsibility": "Declarative Kingdom Hearts Limine theme, Plymouth boot splash, and Wayland SDDM Light KH Title-Screen greeter.",
+      "interface": "NixOS module imported by modules/system/base.nix exposing workstation.khBoot.enableGreeter.",
+      "tests": [
+        "tests/test_system_kh_boot.py"
+      ],
+      "source": [
+        "modules/system/kh-boot.nix"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "home-kh-assets",
+      "responsibility": "Local Kingdom Hearts asset staging script and optional declarative XDG data wiring without committing copyrighted assets.",
+      "interface": "Home Manager module exposing workstation.khAssets.{sourceDir,wallpaper,enableSounds} and kh-stage-assets CLI.",
+      "tests": [
+        "tests/test_home_kh_assets.py"
+      ],
+      "source": [
+        "modules/home/kh-assets.nix"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "home-manager",
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "home-kh-theme",
+      "responsibility": "Declarative Kingdom Hearts GTK3/4 CSS, Bibata-Modern-Amber cursor, Qt stylesheet, and LibreWolf userChrome/userContent.",
+      "interface": "Home Manager module consuming khPalette.",
+      "tests": [
+        "tests/test_home_kh_theme.py"
+      ],
+      "source": [
+        "modules/home/kh-theme.nix"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "home-manager",
+          "nixpkgs"
         ]
       },
       "outputs": []

@@ -11,6 +11,7 @@
   boot.loader.limine.enable = lib.mkDefault true;
   boot.loader.limine.efiSupport = lib.mkDefault true;
   boot.loader.efi.canTouchEfiVariables = false;
+  workstation.khBoot.enableGreeter = lib.mkDefault false;
   boot.kernelParams = lib.mkDefault (
     if pkgs.stdenv.hostPlatform.isAarch64 then
       [ "console=ttyAMA0,115200" ]
@@ -42,6 +43,7 @@
 
   specialisation.recovery.configuration = {
     boot.plymouth.enable = lib.mkForce false;
+    services.displayManager.sddm.enable = lib.mkForce false;
   };
 
   system.stateVersion = "24.11";

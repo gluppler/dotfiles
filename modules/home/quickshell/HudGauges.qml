@@ -1,14 +1,23 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Services.UPower
+import Quickshell.Services.Pipewire
 
 Rectangle {
     id: root
     required property var palette
     required property var adapter
-    property real hpRatio: 1.0
-    property real mpRatio: 0.85
+    readonly property bool onBattery: UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery
+    readonly property real hpRatio: onBattery ? UPower.displayDevice.percentage : 1.0
+    readonly property var audioSink: Pipewire.defaultAudioSink
+    readonly property bool audioMuted: audioSink && audioSink.audio ? audioSink.audio.muted : false
+    readonly property real mpRatio: audioSink && audioSink.audio ? (audioMuted ? 0.0 : Math.min(1.0, audioSink.audio.volume)) : 0.85
     property real driveLoad: adapter ? adapter.driveGauge : 0.0
     readonly property string lockedId: adapter && adapter.lockOnTargetId ? adapter.lockOnTargetId : ""
+
+    PwObjectTracker {
+        objects: [ Pipewire.defaultAudioSink ]
+    }
 
     width: 300
     height: 116
@@ -64,7 +73,7 @@ Rectangle {
             spacing: 6
             Text {
                 text: "HP"
-                color: root.palette.gaugeHpEmerald
+                color: root.onBattery && root.hpRatio < 0.2 ? root.palette.stateDanger : root.palette.gaugeHpEmerald
                 font.family: root.palette.fontGummi || root.palette.fontMono
                 font.pixelSize: 10
                 font.bold: true
@@ -79,7 +88,7 @@ Rectangle {
                     width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.hpRatio)))
                     height: parent.height
                     radius: 2
-                    color: root.palette.gaugeHpEmerald
+                    color: root.onBattery && root.hpRatio < 0.2 ? root.palette.stateDanger : root.palette.gaugeHpEmerald
                 }
             }
         }
@@ -89,7 +98,7 @@ Rectangle {
             spacing: 6
             Text {
                 text: "MP"
-                color: root.palette.gaugeMpCobalt
+                color: root.audioMuted ? root.palette.textMuted : root.palette.gaugeMpCobalt
                 font.family: root.palette.fontGummi || root.palette.fontMono
                 font.pixelSize: 10
                 font.bold: true
@@ -104,7 +113,7 @@ Rectangle {
                     width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.mpRatio)))
                     height: parent.height
                     radius: 2
-                    color: root.palette.gaugeMpCobalt
+                    color: root.audioMuted ? root.palette.textMuted : root.palette.gaugeMpCobalt
                 }
             }
         }
