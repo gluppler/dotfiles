@@ -55,3 +55,11 @@ See [docs/engineering/qemu-benchmark-report.md](qemu-benchmark-report.md) for th
   - `nixosConfigurations.niri` -> `/nix/store/mph4rfrzm98al5j75548rhrcalgvk1h7-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
   - `nixosConfigurations.nixos` -> `/nix/store/mph4rfrzm98al5j75548rhrcalgvk1h7-nixos-system-nixos-27.05.20261201.c555305.drv` (`RC=0`)
   - `nix flake check --no-build --no-write-lock-file path:/mnt/dotfiles` -> `FLAKE_CHECK_RC=0` (checked `nixosConfigurations.vm-niri`, `nixosConfigurations.vm-niri-x86_64`, `nixosConfigurations.niri`, and `checks.aarch64-linux.vm-niri`).
+
+## 7. Phase 11 installed desktop checks
+
+The Phase 11 candidate built and booted in the shared AArch64 VM. The installed
+session passed lock, clipboard, screenshot, and XWayland checks. Headless idle
+memory exceeded the Phase 11 target. See the
+[Phase 11 session validation report](phase-11-session-validation.md) for the
+rendered results and the outstanding acceptance checks.
