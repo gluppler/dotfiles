@@ -64,6 +64,34 @@ already account for system memory, so use PSS to describe process groups
 separately. Direct rendered idle acceptance and the ThinkPad power, GPU, and
 latency measurements remain open.
 
+## XWayland startup diagnosis
+
+A startup trace on the same installed closure identified PipeWire 1.6.11 as the
+first client to connect to Niri's X11 socket. Niri started XWayland immediately
+after the connection. The running PipeWire server listed
+`libpipewire-module-x11-bell` among its loaded modules.
+
+The Phase 11 adjustment sets `module.x11.bell = false` through a NixOS PipeWire
+drop-in. This turns off the legacy X11 audible bell. The targeted guest test
+applied that property to the same PipeWire version, then started a new Niri
+session. The trace showed zero X11 socket connections, and PipeWire and
+WirePlumber stayed active. XWayland stayed stopped until XTerm connected.
+Niri then listed the XTerm window. [PipeWire 1.6.11 module configuration](https://github.com/PipeWire/pipewire/blob/1.6.11/src/daemon/pipewire.conf.in#L220-L229)
+
+Nix built the 63-byte drop-in from the candidate. The rendered VM check used
+that generated file through `/etc/pipewire`. PipeWire and WirePlumber were
+active and `wpctl status` succeeded. XWayland started when XTerm connected.
+All four flake outputs evaluated. The AArch64 `vm-niri` closure built at
+4.4 GiB and contained the same generated file.
+
+The no-output guest used 415.84–425.71 MiB of RAM and 0.075–0.100% CPU across
+three ten-second idle windows with the property set. The RAM range remains
+above 384 MiB. The original samples and these samples came from separate boots
+without an interleaved comparison.
+
+The no-bell startup trace also captured one PipeWire connection from
+`xdg-desktop-portal` and four from separate `xdg-desktop-portal-wlr` invocations.
+
 The guest powered off normally. The shared evaluator removed the disposable
 disk and released the VM lock. Raw sample summaries and the measurement script
 are in the shared Git directory under
