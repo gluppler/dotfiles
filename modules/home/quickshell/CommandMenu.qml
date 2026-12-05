@@ -5,6 +5,7 @@ Rectangle {
     id: root
     required property var palette
     required property var adapter
+    property var soundCue: null
     property int selectedIndex: 0
     readonly property var slots: [
         { label: "Attack", desc: "Open foot terminal (OpenMono Nerd Font)", command: ["foot"] },
@@ -36,6 +37,9 @@ Rectangle {
 
     function activateSlot(idx) {
         if (adapter && idx >= 0 && idx < slots.length) {
+            if (soundCue) {
+                soundCue.play("button-pressed")
+            }
             adapter.spawnCommand(slots[idx].command)
             adapter.toggleCommandMenu()
         }

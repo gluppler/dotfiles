@@ -13,4 +13,6 @@ in
   xdg.configFile."quickshell/HudGauges.qml".source = ./HudGauges.qml;
   xdg.configFile."quickshell/PauseMenu.qml".source = ./PauseMenu.qml;
   xdg.configFile."quickshell/Notifications.qml".source = ./Notifications.qml;
+  xdg.configFile."quickshell/SoundCue.qml".source = ./SoundCue.qml;
+  xdg.configFile."quickshell/SituationCommand.qml".source = ./SituationCommand.qml;
 }

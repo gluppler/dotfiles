@@ -5,21 +5,24 @@ Rectangle {
     id: root
     required property var palette
     required property var adapter
+    property var soundCue: null
     signal closeRequested()
     property int selectedIndex: 0
     property int pendingConfirmIndex: -1
+    property bool keyMapOpen: false
     readonly property var slots: [
         { label: "Lock", desc: "Lock the session", confirm: false, command: ["systemctl", "--user", "start", "swaylock.service"] },
         { label: "Log Out", desc: "Exit Niri session and return to greeter", confirm: true, command: ["niri", "msg", "action", "quit", "--skip-confirmation"] },
         { label: "Suspend", desc: "Lock the session and suspend to RAM", confirm: false,
           command: ["sh", "-c", "systemctl --user start swaylock.service && systemctl suspend"] },
         { label: "Reboot", desc: "Restart system cleanly", confirm: true, command: ["systemctl", "reboot"] },
-        { label: "Power Off", desc: "Shut down system cleanly", confirm: true, command: ["systemctl", "poweroff"] }
+        { label: "Power Off", desc: "Shut down system cleanly", confirm: true, command: ["systemctl", "poweroff"] },
+        { label: "Key Map", desc: "Show workstation keyboard shortcuts", confirm: false, action: "keymap", command: [] }
     ]
 
     focus: true
     width: 280
-    height: slots.length * 36 + 76
+    height: keyMapOpen ? 268 : (slots.length * 36 + 76)
     color: palette.surface1
     border.color: palette.accentGold
     border.width: palette.borderWidth
@@ -39,10 +42,16 @@ Rectangle {
     function triggerSlot(idx) {
         if (idx < 0 || idx >= slots.length) return
         var item = slots[idx]
+        if (item.action === "keymap") {
+            keyMapOpen = !keyMapOpen
+            if (soundCue) soundCue.play("button-pressed")
+            return
+        }
         if (item.confirm && pendingConfirmIndex !== idx) {
             pendingConfirmIndex = idx
             return
         }
+        if (soundCue) soundCue.play("button-pressed")
         if (adapter) {
             adapter.spawnCommand(item.command)
         }
@@ -60,7 +69,9 @@ Rectangle {
     }
     Keys.onReturnPressed: triggerSlot(selectedIndex)
     Keys.onEscapePressed: {
-        if (pendingConfirmIndex >= 0) {
+        if (keyMapOpen) {
+            keyMapOpen = false
+        } else if (pendingConfirmIndex >= 0) {
             pendingConfirmIndex = -1
         } else {
             closeRequested()
@@ -85,7 +96,7 @@ Rectangle {
 
         Text {
             Layout.fillWidth: true
-            text: "PAUSE"
+            text: root.keyMapOpen ? "KEY MAP (ESC BACK)" : "PAUSE"
             color: root.palette.accentGold
             font.family: root.palette.fontMenu || root.palette.fontUi
             font.pixelSize: 12
@@ -93,8 +104,36 @@ Rectangle {
             font.letterSpacing: 2.0
         }
 
+        Column {
+            visible: root.keyMapOpen
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 4
+            Repeater {
+                model: [
+                    "Mod+Space  Command Menu",
+                    "Mod+Esc    Pause Menu",
+                    "Mod+N      Notifications",
+                    "Mod+R      Situation Run",
+                    "Mod+Shift+R Situation Dismiss",
+                    "Mod+T      Lock-On Cycle",
+                    "Mod+W      Overview",
+                    "Mod+Shift+N DND Audio Toggle",
+                    "Mod+Shift+F Drive Form Cycle",
+                    "Mod+1..9   Workspaces"
+                ]
+                delegate: Text {
+                    required property string modelData
+                    text: modelData
+                    color: root.palette.textPrimary
+                    font.family: root.palette.fontMono
+                    font.pixelSize: 11
+                }
+            }
+        }
+
         Repeater {
-            model: root.slots
+            model: root.keyMapOpen ? [] : root.slots
             delegate: Rectangle {
                 required property var modelData
                 required property int index

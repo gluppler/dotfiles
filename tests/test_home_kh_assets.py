@@ -16,6 +16,7 @@ class HomeKhAssetsTests(unittest.TestCase):
             "dialog-information.wav",
             "button-pressed.wav",
             "active.jpg",
+            "openMonoDir",
         ):
             self.assertIn(token, src)
         self.assertNotIn("/Users/", src)

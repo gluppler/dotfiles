@@ -135,6 +135,10 @@ in
       Mod+D { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Escape { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }
       Mod+N { spawn "quickshell" "ipc" "call" "notifications" "toggle"; }
+      Mod+R { spawn "quickshell" "ipc" "call" "situation" "trigger"; }
+      Mod+Shift+R { spawn "quickshell" "ipc" "call" "situation" "dismiss"; }
+      Mod+Shift+N { spawn "quickshell" "ipc" "call" "dnd" "toggle"; }
+      Mod+Shift+F { spawn "quickshell" "ipc" "call" "driveForm" "cycle"; }
       Mod+T { spawn "quickshell" "ipc" "call" "lockOn" "cycle"; }
       Mod+W { toggle-overview; }
       Mod+Left { focus-column-left; }

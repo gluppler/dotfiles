@@ -60,6 +60,10 @@ in
       type = lib.types.nullOr lib.types.path;
       default = null;
     };
+    openMonoDir = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+    };
     wallpaper = lib.mkOption {
       type = lib.types.str;
       default = "KH2FM Title Wallpaper.jpg";
@@ -74,6 +78,10 @@ in
     {
       home.packages = [ stageScript ];
     }
+
+    (lib.mkIf (cfg.openMonoDir != null) {
+      xdg.dataFile."fonts/openmono".source = cfg.openMonoDir;
+    })
 
     (lib.mkIf (cfg.sourceDir != null) (
       let

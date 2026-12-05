@@ -9,6 +9,9 @@ ShellRoot {
     property var palette: ({})
     property bool paletteReady: false
     property bool pauseMenuOpen: false
+    property bool dnd: false
+    property int driveFormIndex: 0
+    readonly property var driveForms: ["ENGINEERING", "RESEARCH", "FOCUS", "PRESENTATION"]
 
     FileView {
         id: paletteFile
@@ -31,12 +34,28 @@ ShellRoot {
         windows: compositorAdapter.windows
     }
 
+    SoundCue {
+        id: soundCue
+        muted: root.dnd
+    }
+
+    SituationCommand {
+        id: situationCommand
+        palette: root.palette
+        ready: root.paletteReady
+        adapter: compositorAdapter
+        soundCue: soundCue
+    }
+
     IpcHandler {
         target: "commandMenu"
         function toggle(): void {
             root.pauseMenuOpen = false
             notifications.open = false
             compositorAdapter.toggleCommandMenu()
+            if (compositorAdapter.commandMenuOpen) {
+                soundCue.play("window-attention")
+            }
         }
     }
 
@@ -48,6 +67,9 @@ ShellRoot {
             }
             notifications.open = false
             root.pauseMenuOpen = !root.pauseMenuOpen
+            if (root.pauseMenuOpen) {
+                soundCue.play("window-attention")
+            }
         }
     }
 
@@ -69,11 +91,41 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "situation"
+        function trigger(): void {
+            situationCommand.trigger()
+        }
+        function dismiss(): void {
+            situationCommand.dismiss()
+        }
+        function push(title: string, detail: string, cmd: string): void {
+            situationCommand.push(title, detail, cmd ? ["sh", "-c", cmd] : [], 12000)
+        }
+    }
+
+    IpcHandler {
+        target: "dnd"
+        function toggle(): void {
+            root.dnd = !root.dnd
+        }
+    }
+
+    IpcHandler {
+        target: "driveForm"
+        function cycle(): void {
+            root.driveFormIndex = (root.driveFormIndex + 1) % root.driveForms.length
+            soundCue.play("button-pressed")
+        }
+    }
+
     Component {
         id: hudComp
         HudGauges {
             palette: root.palette
             adapter: compositorAdapter
+            driveForm: root.driveForms[root.driveFormIndex]
+            dnd: root.dnd
         }
     }
 
@@ -82,6 +134,7 @@ ShellRoot {
         CommandMenu {
             palette: root.palette
             adapter: compositorAdapter
+            soundCue: soundCue
         }
     }
 
@@ -90,6 +143,7 @@ ShellRoot {
         PauseMenu {
             palette: root.palette
             adapter: compositorAdapter
+            soundCue: soundCue
             onCloseRequested: root.pauseMenuOpen = false
         }
     }
@@ -132,6 +186,8 @@ ShellRoot {
         palette: root.palette
         ready: root.paletteReady
         menuOpen: root.pauseMenuOpen || compositorAdapter.commandMenuOpen
+        dnd: root.dnd
+        soundCue: soundCue
     }
 
     PanelWindow {

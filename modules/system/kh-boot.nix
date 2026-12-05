@@ -151,6 +151,7 @@ let
                         KeyNavigation.tab: passwordInput
                         KeyNavigation.backtab: powerOffBtn
                         Keys.onReturnPressed: passwordInput.forceActiveFocus()
+                        Keys.onEnterPressed: passwordInput.forceActiveFocus()
                     }
                 }
             }
@@ -175,6 +176,7 @@ let
                     KeyNavigation.tab: sessionBox
                     KeyNavigation.backtab: userInput
                     Keys.onReturnPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
+                    Keys.onEnterPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
                 }
             }
 
@@ -202,6 +204,7 @@ let
                     KeyNavigation.tab: rebootBtn
                     KeyNavigation.backtab: sessionBox
                     Keys.onReturnPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
+                    Keys.onEnterPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
                     Keys.onSpacePressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
                     Text {
                         anchors.centerIn: parent
@@ -227,6 +230,7 @@ let
                     KeyNavigation.tab: powerOffBtn
                     KeyNavigation.backtab: loadBtn
                     Keys.onReturnPressed: sddm.reboot()
+                    Keys.onEnterPressed: sddm.reboot()
                     Keys.onSpacePressed: sddm.reboot()
                     Text {
                         anchors.centerIn: parent
@@ -252,6 +256,7 @@ let
                     KeyNavigation.tab: userInput
                     KeyNavigation.backtab: rebootBtn
                     Keys.onReturnPressed: sddm.powerOff()
+                    Keys.onEnterPressed: sddm.powerOff()
                     Keys.onSpacePressed: sddm.powerOff()
                     Text {
                         anchors.centerIn: parent

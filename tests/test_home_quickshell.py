@@ -42,6 +42,9 @@ class HomeQuickshellTests(unittest.TestCase):
             'target: "pauseMenu"',
             'target: "notifications"',
             'target: "lockOn"',
+            'target: "situation"',
+            'target: "dnd"',
+            'target: "driveForm"',
             "paletteReady",
             "pauseMenuOpen",
             "Component {",
@@ -53,8 +56,16 @@ class HomeQuickshellTests(unittest.TestCase):
             self.assertIn(token, shell_src)
 
         notif_src = (ROOT / "modules/home/quickshell/Notifications.qml").read_text("utf-8")
-        for token in ("NotificationServer", "workstation-notifications", "trackedNotifications"):
+        for token in ("NotificationServer", "workstation-notifications", "trackedNotifications", "dnd", "soundCue"):
             self.assertIn(token, notif_src)
+
+        sound_src = (ROOT / "modules/home/quickshell/SoundCue.qml").read_text("utf-8")
+        for token in ("canberra-gtk-play", "muted", "function play"):
+            self.assertIn(token, sound_src)
+
+        sit_src = (ROOT / "modules/home/quickshell/SituationCommand.qml").read_text("utf-8")
+        for token in ("workstation-situation", "Loader {", "function trigger()", "function dismiss()", "function push("):
+            self.assertIn(token, sit_src)
 
         menu_src = (ROOT / "modules/home/quickshell/CommandMenu.qml").read_text("utf-8")
         for token in (
@@ -72,6 +83,8 @@ class HomeQuickshellTests(unittest.TestCase):
             "Quickshell.Services.Pipewire",
             "PwObjectTracker",
             "adapter.driveGauge",
+            "driveForm",
+            "dnd",
             "gaugeHpEmerald",
             "gaugeMpCobalt",
             "gaugeDriveCyan",
@@ -80,7 +93,7 @@ class HomeQuickshellTests(unittest.TestCase):
         self.assertNotIn("Timer {", hud_src)
 
         pause_src = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
-        for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()"):
+        for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()", "Key Map", "keyMapOpen"):
             self.assertIn(token, pause_src)
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")

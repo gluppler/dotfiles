@@ -7,6 +7,8 @@ Rectangle {
     id: root
     required property var palette
     required property var adapter
+    property string driveForm: "ENGINEERING"
+    property bool dnd: false
     readonly property bool onBattery: UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery
     readonly property real hpRatio: onBattery ? UPower.displayDevice.percentage : 1.0
     readonly property var audioSink: Pipewire.defaultAudioSink
@@ -51,10 +53,18 @@ Rectangle {
             }
             Item { Layout.fillWidth: true }
             Text {
-                text: "WS " + (adapter && adapter.activeWorkspace > 0 ? adapter.activeWorkspace : "—")
+                visible: root.dnd
+                text: "DND"
+                color: root.palette.textMuted
+                font.family: root.palette.fontData || root.palette.fontMono
+                font.pixelSize: 10
+                font.bold: true
+            }
+            Text {
+                text: root.driveForm + " · WS " + (adapter && adapter.activeWorkspace > 0 ? adapter.activeWorkspace : "—")
                 color: root.palette.textHighlight
                 font.family: root.palette.fontGummi || root.palette.fontMono
-                font.pixelSize: 12
+                font.pixelSize: 11
                 font.bold: true
             }
         }

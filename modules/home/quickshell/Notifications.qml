@@ -9,6 +9,8 @@ Scope {
     required property var palette
     required property bool ready
     required property bool menuOpen
+    property bool dnd: false
+    property var soundCue: null
     property bool open: false
     property Notification latest: null
     property Notification selected: null
@@ -38,8 +40,11 @@ Scope {
             }
             message.tracked = true
             root.latest = message
-            if (!root.open && !root.menuOpen) {
+            if (!root.open && !root.menuOpen && !root.dnd) {
                 bannerTimeout.restart()
+            }
+            if (!root.dnd && root.soundCue) {
+                root.soundCue.play("dialog-information")
             }
         }
     }

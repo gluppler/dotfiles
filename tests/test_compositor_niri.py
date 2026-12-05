@@ -97,6 +97,10 @@ assert.equal(state._actionProc.running, false);
             "lxqt-policykit",
             "QT_QPA_PLATFORMTHEME=generic",
             'spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"',
+            "Mod+R",
+            "Mod+Shift+R",
+            "Mod+Shift+N",
+            "Mod+Shift+F",
         ):
             self.assertIn(token, niri_src)
         self.assertNotIn("services.polkit-gnome.enable = true", niri_src)
