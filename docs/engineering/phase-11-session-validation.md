@@ -96,3 +96,33 @@ The guest powered off normally. The shared evaluator removed the disposable
 disk and released the VM lock. Raw sample summaries and the measurement script
 are in the shared Git directory under
 `daily-driver-state/validation/53ca1ae353aaec99c3204fabb1ee3f4361eb2352/`.
+
+## Phase 11b/12/13 tuned validation
+
+Candidate `89f629e21c760061bb8a9fc3ca7a40b8ec7b67b4` added idle RAM tuning
+(`MALLOC_ARENA_MAX=2` globally and via systemd user/system manager
+defaults, `lxqt-policykit-agent` replacing `polkit-gnome`,
+`QT_QPA_PLATFORMTHEME=generic` on Quickshell and the polkit agent,
+`xdg.portal.config.common` routed with `gtk` default and `wlr` scoped to
+`ScreenCast`/`Screenshot`, `gnome-keyring` disabled, and `speechd` forced
+off), Phase 12 Kingdom Hearts boot/theming (`kh-boot.nix`, `kh-assets.nix`,
+`kh-theme.nix`), and Phase 13 daily tools plus event-driven
+`UPower`/`Pipewire` gauges in `HudGauges.qml`.
+
+`nix flake check --no-build --no-write-lock-file` exited `0` across all
+outputs, `nixos-install --flake ...#vm-niri` succeeded (`5.5 GiB` closure),
+and UEFI disk boot reported `0` failed systemd units (`NIRI_VALIDATE_RC=0`,
+`polkit-agent.service` active, `swayidle.service` active, `xwayland` idle
+count `0`, `gnome-keyring` idle count `0`).
+
+| Workload | System RAM (Before -> Tuned) | Target / Ceiling | CPU busy | Status |
+| --- | ---: | ---: | ---: | --- |
+| Console idle | `248.14–248.43 MiB` -> `317.88 MiB` | `<= 384 MiB` / `< 512 MiB` | — | PASS |
+| Live Niri + Quickshell idle (60s) | `415.84–425.71 MiB` -> **`340.97 MiB`** | `<= 384 MiB` / `< 512 MiB` | **`0.025%`** | PASS |
+| Core-active workload | `384.0+ MiB` -> **`355.68 MiB`** | `<= 640 MiB` / `< 900 MiB` | `0.100%` | PASS |
+| Post-interaction idle (15s) | `367.90 MiB` -> **`347.90 MiB`** | `<= 384 MiB` / `< 512 MiB` | — | PASS |
+
+Per-component PSS at 60s idle: `compositor` (`niri`) `57.06 MiB`,
+`quickshell` `71.28 MiB`, core/session `services` `125.17 MiB` excluding
+`nix-daemon` (`27.28 MiB` from pre-session `nix path-info`). The disposable
+QEMU disk was purged with zero stray QEMU processes remaining.
