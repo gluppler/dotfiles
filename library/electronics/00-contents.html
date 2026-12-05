@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="00-contents.html">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ciK6QXguOml5jS8YZeb3AxT2TNtxN23tA5xOJ3+IDCQ='; base-uri 'none'; form-action 'none'"/>
 <title>Electronics guide</title>
 <style>
 :root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
@@ -143,6 +143,25 @@ details.in3d figure { margin: 10px 0 0; }
 .codes > input:nth-of-type(7):checked ~ div.pane:nth-of-type(7) { display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 @media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.quiz { border: 1px solid var(--line); padding: 14px 16px; margin: 16px 0; }
+.quiz p { margin: 0 0 10px; }
+.quiz .choices { list-style: none; padding: 0; margin: 0 0 10px; }
+.quiz .choices li { margin: 4px 0; }
+.quiz .choices label { display: inline-flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.quiz .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.quiz input[type="text"] { font: 13px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 8px; min-width: 140px; }
+.quiz button, .exam button.attempt, button.forget { font: 12px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 12px; cursor: pointer; }
+.quiz button:hover, .exam button.attempt:hover, button.forget:hover { background: var(--fg); color: var(--bg); }
+.quiz .verdict { font-size: 12.5px; color: var(--dim); }
+.quiz.right .verdict { color: var(--fg); }
+.quiz.wrong .verdict { color: var(--fg); text-decoration: underline; }
+.quiz details { margin-top: 8px; font-size: 12.5px; color: var(--dim); }
+.quiz details summary { cursor: pointer; color: var(--text); }
+.exam { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 18px; }
+.exam-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 14px; font-size: 12.5px; color: var(--dim); }
+.exam.running details.hint, .exam.running details.solution, .exam.running .verdict { display: none; }
+.progress { display: inline-block; margin-left: 8px; font-size: 11.5px; color: var(--dim); }
+html:not(.live) .exam-bar, html:not(.live) .quiz .controls button, html:not(.live) button.forget { display: none; }
 </style>
 </head>
 <body>
@@ -151,9 +170,557 @@ details.in3d figure { margin: 10px 0 0; }
 <h1>Electronics guide</h1>
 <p class="lede">Circuits, electronics, digital logic, control, robotics and board design, drawn: what each symbol means, what the laws say, and how current and signals move. Every figure is drawn in the page; moving dots show conventional current, faster where more current flows.</p>
 <ul class="toc"><li><a href="#chapters">Chapters</a></li><li><a href="#reading">Reading the figures</a></li><li><a href="#units">Units and prefixes</a></li><li><a href="#keys">Reading with the keyboard</a></li></ul>
-<section id="chapters"><h2>Chapters</h2><ul class="chapters"><li><a href="01-symbols.html">Schematic symbols</a><p>What each part looks like on a schematic, what it does, and the one equation that defines it. Both drawing styles are shown where they differ: the zigzag and curved-gate style (ANSI and IEEE) and the box style (IEC).</p></li><li><a href="02-dc.html">DC circuits and their laws</a><p>Charge, current, voltage and power; Ohm's law and Kirchhoff's two laws, watched as they happen; and the methods that solve any network of resistors: dividers, equivalent circuits, superposition and node analysis.</p></li><li><a href="03-ac.html">Capacitors, inductors and AC</a><p>Parts that store energy and the time they take to fill and empty; sine waves, phasors and impedance; filters and their Bode plots; resonance and AC power.</p></li><li><a href="04-semiconductors.html">Diodes and transistors</a><p>How a PN junction conducts one way; diodes in rectifiers, references and protection; bipolar and MOS transistors as switches and amplifiers; the CMOS inverter inside every logic chip; and the H-bridge that drives a motor both ways.</p></li><li><a href="05-opamps.html">Op-amps and comparators</a><p>The amplifier with two inputs and enormous gain, tamed by negative feedback into precise gains, sums, differences, integrals and filters; comparators and the Schmitt trigger; and the limits of real parts.</p></li><li><a href="06-digital.html">Digital logic</a><p>Logic levels and noise margins; gates, Boolean algebra and Karnaugh maps; adding in binary; latches, flip-flops, counters and shift registers; timing; and state machines.</p></li><li><a href="07-signals.html">Signals, sampling and control</a><p>PWM and the spectrum of a square wave; sampling, aliasing and ADC resolution; smoothing noisy readings; poles and stability; and feedback control with a PID loop, simulated on this page.</p></li><li><a href="08-robotics.html">Robotics mathematics</a><p>Frames, rotations and transforms; arm kinematics forwards and backwards; wheeled robots and odometry; motors, encoders, servos and steppers; fusing sensors and the Kalman filter; and planning a path with A*.</p></li><li><a href="09-interfaces.html">Microcontroller hardware</a><p>Driving and reading pins; buttons and debouncing; level shifting; UART, I2C and SPI on the wire; regulators and battery life; decoupling, clocks and protection; and reading sensors.</p></li><li><a href="10-pcb.html">PCB design</a><p>From circuit to board: the design steps, layers and stack-ups, how wide a track must be, where return currents flow, placing decoupling capacitors, controlled impedance, footprints, the files a fab needs, and bringing a new board to life.</p></li><li><a href="11-badges.html">Badges and projects</a><p>Electronic badges and other boards made for fun: what a badge is built from, board art, add-on connectors and Tildagon hexpansions, LED tricks, key matrices, touch pads and charging a lithium cell, with project ideas.</p></li><li><a href="13-transmission-lines.html">Transmission lines</a><p>When a trace or cable is long compared with the edges it carries, it stops behaving as a wire: signals travel along it at a finite speed, see an impedance set by its shape, and reflect wherever that impedance changes. The line model, impedance from geometry, reflections, standing waves, input impedance, losses, steps and bounce diagrams, terminations and discontinuities, with every calculation in C, Rust, Go, Python and Verilog.</p></li><li><a href="14-resistors.html">Resistors</a><p>The commonest part on a board and its many kinds: what resistors are made of, the standard values and how they are marked, chip sizes, the limits on power, voltage and temperature, noise, behaviour at high frequency, current-sense shunts, networks, potentiometers, and resistors that measure.</p></li><li><a href="15-capacitors.html">Capacitors</a><p>The part found beside every chip and in every power supply, in all its kinds: how capacitors are built, what ceramic, film, electrolytic and supercapacitors are each good for, the surprises of each, their behaviour at high frequency, decoupling, energy storage, capacitors across the mains, and how to read their markings.</p></li><li><a href="16-inductors.html">Inductors, ferrites and transformers</a><p>The magnetic parts: what inductance is and how a coil stores energy, what a core adds and why it saturates, the kinds of inductor and how a real one behaves at high frequency, the inductor in a switching supply, ferrite beads, common-mode chokes, and transformers from the mains to signals, with their ratings and markings.</p></li><li><a href="17-discretes.html">Diodes, transistors and power switches</a><p>The discrete semiconductors as parts: the kinds of diode and what each is for, Zener and TVS diodes, bipolar transistors, MOSFETs and how to drive their gates, IGBTs, silicon carbide and gallium nitride, thyristors, optocouplers and solid-state relays, and the heat, safe operating area, packages and markings that decide whether a part survives its job.</p></li><li><a href="18-ics.html">Integrated circuits, microcontrollers and SoCs</a><p>Integrated circuits as parts: how chips are made, tested and priced, the kinds on offer, standard logic families and how to mix them, where a chip's power goes, microcontrollers, application processors and systems on chip, programmable logic, clocks and resets, what sits behind every pin, packages, reliability, and how to read the documents that come with a chip.</p></li><li><a href="19-memory.html">Memory: SRAM, DRAM, flash and the rest</a><p>Memory as parts: the hierarchy from registers to disks and the caches that make it work, static and dynamic RAM from the cell up, the DDR generations, modules and how a board carries them, error correction, ROM and EEPROM, flash and the controllers that hide its habits in SD cards, eMMC, UFS and SSDs, the newer non-volatile memories, and how to choose among them.</p></li><li><a href="20-parts.html">Other parts: crystals, protection, switches, relays, connectors, displays, antennas and batteries</a><p>The rest of the parts on a board: crystals and oscillators that keep time, the fuses, TVS diodes and other parts that protect a circuit, switches and relays, connectors and cables, indicators and displays, antennas, and batteries, each with its variants, ratings and the numbers that decide a choice.</p></li><li><a href="12-formulas.html">Formula sheet</a><p>Every named equation in the guide, chapter by chapter. Each name links to the place it is explained, beside its figures.</p></li></ul></section><section id="reading"><h2>Reading the figures</h2><figure><svg class="figure" viewBox="0 0 720 250" width="720" height="250" role="img" aria-labelledby="f1-title"><title id="f1-title">How the figures are drawn</title><path class="w" d="M 30 60 L 170 60"/><path class="w" d="M 100 60 L 100 120"/><circle class="fill" cx="100" cy="60" r="3.2"/><text class="t" x="100" y="140" text-anchor="middle">dot: joined</text><path class="w" d="M 30 190 L 170 190"/><path class="w" d="M 100 160 L 100 225"/><text class="t s" x="100" y="244" text-anchor="middle">no dot: not joined</text><path class="w" d="M 250 60 L 250 96"/><path class="w" d="M 250 104 L 250 140"/><g transform="translate(250 100) rotate(90)"><path class="w" d="M -4 -12 V 12"/><path class="w heavy" d="M 4 -6 V 6"/></g><path class="w thin" d="M 260.5 90 H 267.5 M 264 86.5 V 93.5"/><path class="w" d="M 250 60 L 250 40 L 420 40 L 420 70"/><path class="w" d="M 420 70 L 420 92"/><path class="w" d="M 420 128 L 420 150"/><g transform="translate(420 110) rotate(90)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="434" y="106.5" text-anchor="start">R</text><text class="t" x="434" y="121.5" text-anchor="start">load</text><path class="w" d="M 420 150 L 420 180 L 250 180 L 250 140"/><path class="flow-halo" d="M 250 60 L 250 40 L 420 40 L 420 70" style="--t:1.1s"/><path class="flow" d="M 250 60 L 250 40 L 420 40 L 420 70" style="--t:1.1s"/><path class="flow-halo" d="M 420 150 L 420 180 L 250 180 L 250 140" style="--t:1.1s"/><path class="flow" d="M 420 150 L 420 180 L 250 180 L 250 140" style="--t:1.1s"/><text class="t" x="335" y="222" text-anchor="middle">current leaves + and returns to −</text><path class="w" d="M 560 70 V 60 M 551 60 H 569"/><text class="t" x="560" y="53" text-anchor="middle">+3V3</text><path class="w" d="M 560 70 L 560 100"/><path class="w" d="M 560 100 L 560 112"/><path class="w" d="M 560 148 L 560 160"/><g transform="translate(560 130) rotate(90)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="574" y="134" text-anchor="start">R1</text><path class="w" d="M 560 160 V 170 M 549 170 H 571 M 553 174.5 H 567 M 557 179 H 563"/><circle class="w hollow" cx="660" cy="110" r="3.2"/><path class="w thin" d="M 660 160 L 660 125.6"/><path class="fill" d="M 660 120 L 663.15 127 L 656.85 127 Z"/><text class="t s" x="660" y="190" text-anchor="middle">terminal</text><text class="t s" x="560" y="214" text-anchor="middle">named rail, ground</text></svg><figcaption>A dot joins crossing wires; without one they pass. Dots moving along a wire are conventional current, from the positive terminal through the circuit and back.</figcaption></figure><p>Current is drawn as conventional current: positive charge leaving the + terminal of the source and returning to its − terminal. In metal wires the electrons actually drift the other way; every law here works the same either way as long as one direction is used throughout.</p><p>A voltage is always between two points. A + and − beside a part mark the reference direction: <math><mi>v</mi></math> is the potential at + minus the potential at −. With the current arrow entering the + terminal (the passive sign convention) the power <math><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi></math> is the power the part absorbs; a negative result means the part delivers power, as a source does.</p><p>Ground is the node every other voltage is measured from, 0 V by definition. A rail symbol such as +3V3 names a supply node; every symbol with that name is the same wire.</p></section><section id="units"><h2>Units and prefixes</h2><table><thead><tr><th>Quantity</th><th>Symbol</th><th>Unit</th><th>In base units</th></tr></thead><tbody><tr><td>Charge</td><td><math><mi>q</mi></math></td><td>coulomb, C</td><td>A·s</td></tr><tr><td>Current</td><td><span class="nowrap"><math><mi>i</mi></math>,</span> <math><mi>I</mi></math></td><td>ampere, A</td><td>C/s</td></tr><tr><td>Voltage</td><td><span class="nowrap"><math><mi>v</mi></math>,</span> <math><mi>V</mi></math></td><td>volt, V</td><td>J/C</td></tr><tr><td>Resistance</td><td><math><mi>R</mi></math></td><td>ohm, Ω</td><td>V/A</td></tr><tr><td>Conductance</td><td><math><mi>G</mi></math></td><td>siemens, S</td><td>A/V</td></tr><tr><td>Capacitance</td><td><math><mi>C</mi></math></td><td>farad, F</td><td>C/V</td></tr><tr><td>Inductance</td><td><math><mi>L</mi></math></td><td>henry, H</td><td>V·s/A</td></tr><tr><td>Power</td><td><math><mi>P</mi></math></td><td>watt, W</td><td>J/s = V·A</td></tr><tr><td>Energy</td><td><span class="nowrap"><math><mi>W</mi></math>,</span> <math><mi>E</mi></math></td><td>joule, J</td><td>W·s</td></tr><tr><td>Frequency</td><td><math><mi>f</mi></math></td><td>hertz, Hz</td><td>1/s</td></tr><tr><td>Angular frequency</td><td><math><mi>ω</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi></math></td><td>rad/s</td><td>1/s</td></tr></tbody></table><table><thead><tr><th>Prefix</th><th>Factor</th><th>Example</th></tr></thead><tbody><tr><td>p (pico)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></math></td><td>22 pF crystal load capacitor</td></tr><tr><td>n (nano)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></math></td><td>100 nF decoupling capacitor; 10 ns gate delay</td></tr><tr><td>µ (micro)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></math></td><td>10 µF bulk capacitor; 5 µA sleep current</td></tr><tr><td>m (milli)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></math></td><td>20 mA LED current; 1 ms debounce</td></tr><tr><td>k (kilo)</td><td><math><msup><mn>10</mn><mn>3</mn></msup></math></td><td>10 kΩ pull-up resistor</td></tr><tr><td>M (mega)</td><td><math><msup><mn>10</mn><mn>6</mn></msup></math></td><td>1 MΩ input resistance; 16 MHz clock</td></tr><tr><td>G (giga)</td><td><math><msup><mn>10</mn><mn>9</mn></msup></math></td><td>2.4 GHz radio</td></tr></tbody></table><p>Lower-case letters are values that change with time, <math><mi>v</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> and <span class="nowrap"><math><mi>i</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>;</span> capitals are steady (DC) values or amplitudes.</p></section><section id="keys"><h2>Reading with the keyboard</h2><ul><li><kbd>j</kbd> and <kbd>k</kbd> scroll; <kbd>gg</kbd> and <kbd>G</kbd> go to the top and bottom.</li><li><kbd>f</kbd> labels every link and control; type a label to follow it. <kbd>H</kbd> and <kbd>L</kbd> go back and forward.</li><li><kbd>/</kbd> searches the page; <kbd>n</kbd> and <kbd>N</kbd> step through matches.</li><li><kbd>+</kbd>, <kbd>-</kbd> and <kbd>=</kbd> zoom in, out and back; the figures stay sharp.</li><li><em>Pause motion</em> at the top of every page freezes every figure where it is. With reduced motion preferred, the figures stay on their first frame.</li></ul><p>The DOCS menu reaches every chapter under ELECTRONICS GUIDE. Each chapter is complete on its own, with its figures, equations and programs on the page. Start with <a href="01-symbols.html">Schematic symbols</a> or <a href="02-dc.html">DC circuits</a>.</p></section>
+<section id="chapters"><h2>Chapters</h2><ul class="chapters"><li><a href="01-symbols.html">Schematic symbols</a><p>What each part looks like on a schematic, what it does, and the one equation that defines it. Both drawing styles are shown where they differ: the zigzag and curved-gate style (ANSI and IEEE) and the box style (IEC).</p></li><li><a href="02-dc.html">DC circuits and their laws</a><span class="progress" data-progress="02-dc.html" data-total="3">0 of 3 questions answered</span><p>Charge, current, voltage and power; Ohm's law and Kirchhoff's two laws, watched as they happen; and the methods that solve any network of resistors: dividers, equivalent circuits, superposition and node analysis.</p></li><li><a href="03-ac.html">Capacitors, inductors and AC</a><span class="progress" data-progress="03-ac.html" data-total="3">0 of 3 questions answered</span><p>Parts that store energy and the time they take to fill and empty; sine waves, phasors and impedance; filters and their Bode plots; resonance and AC power.</p></li><li><a href="04-semiconductors.html">Diodes and transistors</a><span class="progress" data-progress="04-semiconductors.html" data-total="2">0 of 2 questions answered</span><p>How a PN junction conducts one way; diodes in rectifiers, references and protection; bipolar and MOS transistors as switches and amplifiers; the CMOS inverter inside every logic chip; and the H-bridge that drives a motor both ways.</p></li><li><a href="05-opamps.html">Op-amps and comparators</a><span class="progress" data-progress="05-opamps.html" data-total="3">0 of 3 questions answered</span><p>The amplifier with two inputs and enormous gain, tamed by negative feedback into precise gains, sums, differences, integrals and filters; comparators and the Schmitt trigger; and the limits of real parts.</p></li><li><a href="06-digital.html">Digital logic</a><span class="progress" data-progress="06-digital.html" data-total="3">0 of 3 questions answered</span><p>Logic levels and noise margins; gates, Boolean algebra and Karnaugh maps; adding in binary; latches, flip-flops, counters and shift registers; timing; and state machines.</p></li><li><a href="07-signals.html">Signals, sampling and control</a><span class="progress" data-progress="07-signals.html" data-total="2">0 of 2 questions answered</span><p>PWM and the spectrum of a square wave; sampling, aliasing and ADC resolution; smoothing noisy readings; poles and stability; and feedback control with a PID loop, simulated on this page.</p></li><li><a href="08-robotics.html">Robotics mathematics</a><span class="progress" data-progress="08-robotics.html" data-total="2">0 of 2 questions answered</span><p>Frames, rotations and transforms; arm kinematics forwards and backwards; wheeled robots and odometry; motors, encoders, servos and steppers; fusing sensors and the Kalman filter; and planning a path with A*.</p></li><li><a href="09-interfaces.html">Microcontroller hardware</a><span class="progress" data-progress="09-interfaces.html" data-total="2">0 of 2 questions answered</span><p>Driving and reading pins; buttons and debouncing; level shifting; UART, I2C and SPI on the wire; regulators and battery life; decoupling, clocks and protection; and reading sensors.</p></li><li><a href="10-pcb.html">PCB design</a><span class="progress" data-progress="10-pcb.html" data-total="2">0 of 2 questions answered</span><p>From circuit to board: the design steps, layers and stack-ups, how wide a track must be, where return currents flow, placing decoupling capacitors, controlled impedance, footprints, the files a fab needs, and bringing a new board to life.</p></li><li><a href="11-badges.html">Badges and projects</a><p>Electronic badges and other boards made for fun: what a badge is built from, board art, add-on connectors and Tildagon hexpansions, LED tricks, key matrices, touch pads and charging a lithium cell, with project ideas.</p></li><li><a href="13-transmission-lines.html">Transmission lines</a><span class="progress" data-progress="13-transmission-lines.html" data-total="2">0 of 2 questions answered</span><p>When a trace or cable is long compared with the edges it carries, it stops behaving as a wire: signals travel along it at a finite speed, see an impedance set by its shape, and reflect wherever that impedance changes. The line model, impedance from geometry, reflections, standing waves, input impedance, losses, steps and bounce diagrams, terminations and discontinuities, with every calculation in C, Rust, Go, Python and Verilog.</p></li><li><a href="14-resistors.html">Resistors</a><span class="progress" data-progress="14-resistors.html" data-total="2">0 of 2 questions answered</span><p>The commonest part on a board and its many kinds: what resistors are made of, the standard values and how they are marked, chip sizes, the limits on power, voltage and temperature, noise, behaviour at high frequency, current-sense shunts, networks, potentiometers, and resistors that measure.</p></li><li><a href="15-capacitors.html">Capacitors</a><span class="progress" data-progress="15-capacitors.html" data-total="2">0 of 2 questions answered</span><p>The part found beside every chip and in every power supply, in all its kinds: how capacitors are built, what ceramic, film, electrolytic and supercapacitors are each good for, the surprises of each, their behaviour at high frequency, decoupling, energy storage, capacitors across the mains, and how to read their markings.</p></li><li><a href="16-inductors.html">Inductors, ferrites and transformers</a><span class="progress" data-progress="16-inductors.html" data-total="2">0 of 2 questions answered</span><p>The magnetic parts: what inductance is and how a coil stores energy, what a core adds and why it saturates, the kinds of inductor and how a real one behaves at high frequency, the inductor in a switching supply, ferrite beads, common-mode chokes, and transformers from the mains to signals, with their ratings and markings.</p></li><li><a href="17-discretes.html">Diodes, transistors and power switches</a><p>The discrete semiconductors as parts: the kinds of diode and what each is for, Zener and TVS diodes, bipolar transistors, MOSFETs and how to drive their gates, IGBTs, silicon carbide and gallium nitride, thyristors, optocouplers and solid-state relays, and the heat, safe operating area, packages and markings that decide whether a part survives its job.</p></li><li><a href="18-ics.html">Integrated circuits, microcontrollers and SoCs</a><p>Integrated circuits as parts: how chips are made, tested and priced, the kinds on offer, standard logic families and how to mix them, where a chip's power goes, microcontrollers, application processors and systems on chip, programmable logic, clocks and resets, what sits behind every pin, packages, reliability, and how to read the documents that come with a chip.</p></li><li><a href="19-memory.html">Memory: SRAM, DRAM, flash and the rest</a><p>Memory as parts: the hierarchy from registers to disks and the caches that make it work, static and dynamic RAM from the cell up, the DDR generations, modules and how a board carries them, error correction, ROM and EEPROM, flash and the controllers that hide its habits in SD cards, eMMC, UFS and SSDs, the newer non-volatile memories, and how to choose among them.</p></li><li><a href="20-parts.html">Other parts: crystals, protection, switches, relays, connectors, displays, antennas and batteries</a><p>The rest of the parts on a board: crystals and oscillators that keep time, the fuses, TVS diodes and other parts that protect a circuit, switches and relays, connectors and cables, indicators and displays, antennas, and batteries, each with its variants, ratings and the numbers that decide a choice.</p></li><li><a href="12-formulas.html">Formula sheet</a><p>Every named equation in the guide, chapter by chapter. Each name links to the place it is explained, beside its figures.</p></li></ul><p><button type="button" class="forget">Reset saved progress</button></p></section><section id="reading"><h2>Reading the figures</h2><figure><svg class="figure" viewBox="0 0 720 250" width="720" height="250" role="img" aria-labelledby="f1-title"><title id="f1-title">How the figures are drawn</title><path class="w" d="M 30 60 L 170 60"/><path class="w" d="M 100 60 L 100 120"/><circle class="fill" cx="100" cy="60" r="3.2"/><text class="t" x="100" y="140" text-anchor="middle">dot: joined</text><path class="w" d="M 30 190 L 170 190"/><path class="w" d="M 100 160 L 100 225"/><text class="t s" x="100" y="244" text-anchor="middle">no dot: not joined</text><path class="w" d="M 250 60 L 250 96"/><path class="w" d="M 250 104 L 250 140"/><g transform="translate(250 100) rotate(90)"><path class="w" d="M -4 -12 V 12"/><path class="w heavy" d="M 4 -6 V 6"/></g><path class="w thin" d="M 260.5 90 H 267.5 M 264 86.5 V 93.5"/><path class="w" d="M 250 60 L 250 40 L 420 40 L 420 70"/><path class="w" d="M 420 70 L 420 92"/><path class="w" d="M 420 128 L 420 150"/><g transform="translate(420 110) rotate(90)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="434" y="106.5" text-anchor="start">R</text><text class="t" x="434" y="121.5" text-anchor="start">load</text><path class="w" d="M 420 150 L 420 180 L 250 180 L 250 140"/><path class="flow-halo" d="M 250 60 L 250 40 L 420 40 L 420 70" style="--t:1.1s"/><path class="flow" d="M 250 60 L 250 40 L 420 40 L 420 70" style="--t:1.1s"/><path class="flow-halo" d="M 420 150 L 420 180 L 250 180 L 250 140" style="--t:1.1s"/><path class="flow" d="M 420 150 L 420 180 L 250 180 L 250 140" style="--t:1.1s"/><text class="t" x="335" y="222" text-anchor="middle">current leaves + and returns to −</text><path class="w" d="M 560 70 V 60 M 551 60 H 569"/><text class="t" x="560" y="53" text-anchor="middle">+3V3</text><path class="w" d="M 560 70 L 560 100"/><path class="w" d="M 560 100 L 560 112"/><path class="w" d="M 560 148 L 560 160"/><g transform="translate(560 130) rotate(90)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="574" y="134" text-anchor="start">R1</text><path class="w" d="M 560 160 V 170 M 549 170 H 571 M 553 174.5 H 567 M 557 179 H 563"/><circle class="w hollow" cx="660" cy="110" r="3.2"/><path class="w thin" d="M 660 160 L 660 125.6"/><path class="fill" d="M 660 120 L 663.15 127 L 656.85 127 Z"/><text class="t s" x="660" y="190" text-anchor="middle">terminal</text><text class="t s" x="560" y="214" text-anchor="middle">named rail, ground</text></svg><figcaption>A dot joins crossing wires; without one they pass. Dots moving along a wire are conventional current, from the positive terminal through the circuit and back.</figcaption></figure><p>Current is drawn as conventional current: positive charge leaving the + terminal of the source and returning to its − terminal. In metal wires the electrons actually drift the other way; every law here works the same either way as long as one direction is used throughout.</p><p>A voltage is always between two points. A + and − beside a part mark the reference direction: <math><mi>v</mi></math> is the potential at + minus the potential at −. With the current arrow entering the + terminal (the passive sign convention) the power <math><mi>p</mi><mo>=</mo><mi>v</mi><mi>i</mi></math> is the power the part absorbs; a negative result means the part delivers power, as a source does.</p><p>Ground is the node every other voltage is measured from, 0 V by definition. A rail symbol such as +3V3 names a supply node; every symbol with that name is the same wire.</p></section><section id="units"><h2>Units and prefixes</h2><table><thead><tr><th>Quantity</th><th>Symbol</th><th>Unit</th><th>In base units</th></tr></thead><tbody><tr><td>Charge</td><td><math><mi>q</mi></math></td><td>coulomb, C</td><td>A·s</td></tr><tr><td>Current</td><td><span class="nowrap"><math><mi>i</mi></math>,</span> <math><mi>I</mi></math></td><td>ampere, A</td><td>C/s</td></tr><tr><td>Voltage</td><td><span class="nowrap"><math><mi>v</mi></math>,</span> <math><mi>V</mi></math></td><td>volt, V</td><td>J/C</td></tr><tr><td>Resistance</td><td><math><mi>R</mi></math></td><td>ohm, Ω</td><td>V/A</td></tr><tr><td>Conductance</td><td><math><mi>G</mi></math></td><td>siemens, S</td><td>A/V</td></tr><tr><td>Capacitance</td><td><math><mi>C</mi></math></td><td>farad, F</td><td>C/V</td></tr><tr><td>Inductance</td><td><math><mi>L</mi></math></td><td>henry, H</td><td>V·s/A</td></tr><tr><td>Power</td><td><math><mi>P</mi></math></td><td>watt, W</td><td>J/s = V·A</td></tr><tr><td>Energy</td><td><span class="nowrap"><math><mi>W</mi></math>,</span> <math><mi>E</mi></math></td><td>joule, J</td><td>W·s</td></tr><tr><td>Frequency</td><td><math><mi>f</mi></math></td><td>hertz, Hz</td><td>1/s</td></tr><tr><td>Angular frequency</td><td><math><mi>ω</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>f</mi></math></td><td>rad/s</td><td>1/s</td></tr></tbody></table><table><thead><tr><th>Prefix</th><th>Factor</th><th>Example</th></tr></thead><tbody><tr><td>p (pico)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></math></td><td>22 pF crystal load capacitor</td></tr><tr><td>n (nano)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></math></td><td>100 nF decoupling capacitor; 10 ns gate delay</td></tr><tr><td>µ (micro)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></math></td><td>10 µF bulk capacitor; 5 µA sleep current</td></tr><tr><td>m (milli)</td><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></math></td><td>20 mA LED current; 1 ms debounce</td></tr><tr><td>k (kilo)</td><td><math><msup><mn>10</mn><mn>3</mn></msup></math></td><td>10 kΩ pull-up resistor</td></tr><tr><td>M (mega)</td><td><math><msup><mn>10</mn><mn>6</mn></msup></math></td><td>1 MΩ input resistance; 16 MHz clock</td></tr><tr><td>G (giga)</td><td><math><msup><mn>10</mn><mn>9</mn></msup></math></td><td>2.4 GHz radio</td></tr></tbody></table><p>Lower-case letters are values that change with time, <math><mi>v</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> and <span class="nowrap"><math><mi>i</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>;</span> capitals are steady (DC) values or amplitudes.</p></section><section id="keys"><h2>Reading with the keyboard</h2><ul><li><kbd>j</kbd> and <kbd>k</kbd> scroll; <kbd>gg</kbd> and <kbd>G</kbd> go to the top and bottom.</li><li><kbd>f</kbd> labels every link and control; type a label to follow it. <kbd>H</kbd> and <kbd>L</kbd> go back and forward.</li><li><kbd>/</kbd> searches the page; <kbd>n</kbd> and <kbd>N</kbd> step through matches.</li><li><kbd>+</kbd>, <kbd>-</kbd> and <kbd>=</kbd> zoom in, out and back; the figures stay sharp.</li><li><em>Pause motion</em> at the top of every page freezes every figure where it is. With reduced motion preferred, the figures stay on their first frame.</li></ul><p>The DOCS menu reaches every chapter under ELECTRONICS GUIDE. Each chapter is complete on its own, with its figures, equations and programs on the page. Start with <a href="01-symbols.html">Schematic symbols</a> or <a href="02-dc.html">DC circuits</a>.</p></section>
 <nav class="pager"><span></span><a href="01-symbols.html">Schematic symbols →</a></nav>
 </main>
+<script>//<![CDATA[
+/* The electronics guide's page script. A page works without it: every figure is
+ * drawn, every answer and hint is in the page. With it, calculators recompute,
+ * questions are checked, figures follow their controls and progress is kept in
+ * this browser's own storage. It loads nothing and sends nothing.
+ * The arithmetic follows .install/electronics/expr.py operation for operation. */
+(function () {
+'use strict';
 
+const TINY = 1e-12;
+const PREFIXES = {f: -15, p: -12, n: -9, u: -6, 'µ': -6, 'μ': -6, m: -3, k: 3, K: 3, M: 6, G: 9, T: 12};
+const SHOWN = {'-15': 'f', '-12': 'p', '-9': 'n', '-6': 'µ', '-3': 'm', '0': '', '3': 'k', '6': 'M', '9': 'G',
+  '12': 'T'};
+const PLAIN = ['', '%', 'dB', 'dBm', 'dBi', 'dBc', '°', '°C', 'rad', 'bit', 'bits', 'turns', 'ppm', 'V/V',
+  'A/A', 'LSB', 'steps', 'kg', 'rpm', 'x'];
+
+function Bad(message) { this.message = message; }
+
+function real(z, what) {
+  if (Math.abs(z[1]) > TINY * Math.max(1, Math.abs(z[0]))) throw new Bad(what + ' needs a real number');
+  return z[0];
+}
+function mul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+function divide(a, b) {
+  if (b[0] === 0 && b[1] === 0) throw new Bad('division by zero');
+  if (a[1] === 0 && b[1] === 0) return [a[0] / b[0], 0];
+  // Smith's method, as C and Python divide complex numbers.
+  if (Math.abs(b[0]) >= Math.abs(b[1])) {
+    const ratio = b[1] / b[0], den = b[0] + b[1] * ratio;
+    return [(a[0] + a[1] * ratio) / den, (a[1] - a[0] * ratio) / den];
+  }
+  const ratio = b[0] / b[1], den = b[0] * ratio + b[1];
+  return [(a[0] * ratio + a[1]) / den, (a[1] * ratio - a[0]) / den];
+}
+function log(z, what) {
+  if (z[0] === 0 && z[1] === 0) throw new Bad(what + ' of zero');
+  return [Math.log(Math.hypot(z[0], z[1])), Math.atan2(z[1], z[0])];
+}
+function exp(z) {
+  const size = Math.exp(z[0]);
+  return z[1] === 0 ? [size, 0] : [size * Math.cos(z[1]), size * Math.sin(z[1])];
+}
+function sqrt(z) {
+  if (z[1] === 0) return z[0] >= 0 ? [Math.sqrt(z[0]), 0] : [0, Math.sqrt(-z[0])];
+  const size = Math.hypot(z[0], z[1]);
+  const re = Math.sqrt((size + z[0]) / 2), im = Math.sqrt((size - z[0]) / 2);
+  return [re, z[1] < 0 ? -im : im];
+}
+function power(a, b) {
+  if (a[0] === 0 && a[1] === 0) {
+    if (b[0] > 0) return [0, 0];
+    if (b[0] === 0 && b[1] === 0) return [1, 0];
+    throw new Bad('zero to a negative power');
+  }
+  if (a[1] === 0 && b[1] === 0 && (a[0] > 0 || b[0] === Math.trunc(b[0]))) return [Math.pow(a[0], b[0]), 0];
+  return exp(mul(b, log(a, 'power')));
+}
+function parallel(a, b) {
+  if ((a[0] === 0 && a[1] === 0) || (b[0] === 0 && b[1] === 0)) return [0, 0];
+  return divide(mul(a, b), [a[0] + b[0], a[1] + b[1]]);
+}
+function scale(z, k) { return [z[0] * k, z[1] * k]; }
+
+const UNARY = {
+  neg: (a) => [-a[0], -a[1]],
+  sqrt: sqrt,
+  exp: exp,
+  ln: (a) => log(a, 'ln'),
+  log10: (a) => scale(log(a, 'log10'), 1 / Math.log(10)),
+  log2: (a) => scale(log(a, 'log2'), 1 / Math.log(2)),
+  sin: (a) => [Math.sin(real(a, 'sin')), 0],
+  cos: (a) => [Math.cos(real(a, 'cos')), 0],
+  tan: (a) => [Math.tan(real(a, 'tan')), 0],
+  asin: (a) => [Math.asin(real(a, 'asin')), 0],
+  acos: (a) => [Math.acos(real(a, 'acos')), 0],
+  atan: (a) => [Math.atan(real(a, 'atan')), 0],
+  sinh: (a) => [Math.sinh(real(a, 'sinh')), 0],
+  cosh: (a) => [Math.cosh(real(a, 'cosh')), 0],
+  tanh: (a) => [Math.tanh(real(a, 'tanh')), 0],
+  abs: (a) => [Math.hypot(a[0], a[1]), 0],
+  arg: (a) => [Math.atan2(a[1], a[0]), 0],
+  deg: (a) => [real(a, 'deg') * 180 / Math.PI, 0],
+  rad: (a) => [real(a, 'rad') * Math.PI / 180, 0],
+  re: (a) => [a[0], 0],
+  im: (a) => [a[1], 0],
+  conj: (a) => [a[0], -a[1]],
+  floor: (a) => [Math.floor(real(a, 'floor')), 0],
+  ceil: (a) => [Math.ceil(real(a, 'ceil')), 0],
+  round: (a) => [Math.floor(real(a, 'round') + 0.5), 0],
+  db: (a) => [(a[0] === 0 && a[1] === 0) ? -Infinity : 20 * Math.log10(Math.hypot(a[0], a[1])), 0],
+  db10: (a) => [real(a, 'db10') > 0 ? 10 * Math.log10(a[0]) : -Infinity, 0],
+  undb: (a) => [Math.pow(10, real(a, 'undb') / 20), 0],
+  undb10: (a) => [Math.pow(10, real(a, 'undb10') / 10), 0]
+};
+const BINARY = {
+  '+': (a, b) => [a[0] + b[0], a[1] + b[1]],
+  '-': (a, b) => [a[0] - b[0], a[1] - b[1]],
+  '*': mul,
+  '/': divide,
+  '^': power,
+  atan2: (a, b) => [Math.atan2(real(a, 'atan2'), real(b, 'atan2')), 0],
+  hypot: (a, b) => [Math.hypot(real(a, 'hypot'), real(b, 'hypot')), 0],
+  min: (a, b) => [Math.min(real(a, 'min'), real(b, 'min')), 0],
+  max: (a, b) => [Math.max(real(a, 'max'), real(b, 'max')), 0],
+  par: parallel
+};
+
+/* A postfix program on complex values [re, im]; values maps names to such pairs. */
+function evaluate(program, values) {
+  const stack = [];
+  for (const token of program) {
+    if (typeof token === 'number') stack.push([token, 0]);
+    else if (token.charAt(0) === '$') {
+      const found = values[token.slice(1)];
+      if (!found) throw new Bad('no value for ' + token.slice(1));
+      stack.push(found);
+    } else if (token === 'pi') stack.push([Math.PI, 0]);
+    else if (token === 'j') stack.push([0, 1]);
+    else if (UNARY[token]) stack.push(UNARY[token](stack.pop()));
+    else {
+      const b = stack.pop(), a = stack.pop();
+      stack.push(BINARY[token](a, b));
+    }
+  }
+  if (stack.length !== 1) throw new Bad('malformed program');
+  return stack[0];
+}
+function isReal(z) { return Math.abs(z[1]) <= TINY * Math.max(1, Math.abs(z[0])); }
+
+/* What the reader typed: 5, 4.7k, 100n, 2.2M, 1e-6, with or without the unit. */
+function typed(text, unit) {
+  let body = String(text).trim().replace(/−/g, '-').replace(',', '.');
+  if (unit && body.length > unit.length && body.slice(-unit.length) === unit) body = body.slice(0, -unit.length).trim();
+  let scale = 0;
+  const last = body.slice(-1);
+  if (body.length > 1 && Object.prototype.hasOwnProperty.call(PREFIXES, last)) {
+    scale = PREFIXES[last];
+    body = body.slice(0, -1).trim();
+  }
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(body)) return NaN;
+  return Number(body) * Number('1e' + scale);
+}
+
+function magnitude(x) {
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  if (Math.abs(x) / Number('1e' + e) >= 10) e += 1;
+  else if (Math.abs(x) / Number('1e' + e) < 1) e -= 1;
+  return e;
+}
+function digits(x) {
+  if (x === 0) return '0';
+  let text = x.toFixed(Math.min(20, Math.max(0, 3 - magnitude(x))));
+  if (text.indexOf('.') >= 0) text = text.replace(/0+$/, '').replace(/\.$/, '');
+  if (Number(text) === 0) return '0';
+  return text.replace('-', '−');
+}
+function plain(x) {
+  if (x === 0) return '0';
+  if (Math.abs(x) < 1e9 && x === Math.round(x)) return String(x).replace('-', '−');
+  if (Math.abs(x) >= 1e-3 && Math.abs(x) < 1e6) return digits(x);
+  let e = magnitude(x);
+  let mantissa = Number(digits(x / Number('1e' + e)).replace('−', '-'));
+  if (Math.abs(mantissa) >= 10) { mantissa /= 10; e += 1; }
+  return (digits(mantissa) + '×10^' + e).replace(/-/g, '−');
+}
+function counted(unit) { return PLAIN.indexOf(unit) >= 0 || /[²³^]/.test(unit); }
+function split(z, unit) {
+  const whole = isReal(z);
+  const parts = whole ? [z[0]] : z;
+  if (parts.some((part) => !isFinite(part))) return ['—', ''];
+  const size = whole ? Math.abs(z[0]) : Math.hypot(z[0], z[1]);
+  const pair = (re, im) => '(' + re + ' ' + (z[1] < 0 ? '−' : '+') + ' j' + im + ')';
+  if (counted(unit) || (size !== 0 && !(size >= 1e-15 && size < 1e15))) {
+    return [whole ? plain(z[0]) : pair(plain(z[0]), plain(Math.abs(z[1]))), ''];
+  }
+  let e = 0;
+  if (size !== 0) {
+    e = Math.max(-15, Math.min(12, 3 * Math.floor(magnitude(size) / 3)));
+    if (e < 12 && Number(digits(size / Number('1e' + e))) >= 1000) e += 3;
+  }
+  const factor = Number('1e' + e);
+  return [whole ? digits(z[0] / factor) : pair(digits(z[0] / factor), digits(Math.abs(z[1]) / factor)), SHOWN[e]];
+}
+function show(z, unit) {
+  const found = split(z, unit || '');
+  if (found[0] === '—' || !unit) return found[0];
+  return found[0] + (unit === '°' || unit === '%' ? '' : ' ') + found[1] + unit;
+}
+
+/* Is the typed answer the expected one? tol is relative unless absolute is given. */
+function near(given, wanted, tol, absolute) {
+  if (!isFinite(given)) return false;
+  if (absolute !== undefined && absolute !== null) return Math.abs(given - wanted) <= absolute;
+  if (wanted === 0) return Math.abs(given) <= (tol || 0.01);
+  return Math.abs(given - wanted) <= Math.abs(wanted) * (tol || 0.01);
+}
+
+const GATES = {
+  AND: (v) => v.every(Boolean), OR: (v) => v.some(Boolean), NOT: (v) => !v[0], BUF: (v) => !!v[0],
+  NAND: (v) => !v.every(Boolean), NOR: (v) => !v.some(Boolean),
+  XOR: (v) => v.filter(Boolean).length % 2 === 1, XNOR: (v) => v.filter(Boolean).length % 2 === 0,
+  MUX: (v) => !!(v[0] ? v[2] : v[1])
+};
+/* One settled state of a netlist. state holds every net; DFF and constants keep their value. */
+function settle(spec, state) {
+  for (let pass = 0; pass < 16; pass++) {
+    let changed = false;
+    for (const gate of spec.gates) {
+      if (gate[1] === 'DFF') continue;
+      const next = GATES[gate[1]](gate[2].map((net) => !!state[net]));
+      if (!!state[gate[0]] !== next) { state[gate[0]] = next; changed = true; }
+    }
+    if (!changed) return true;
+  }
+  return false;
+}
+/* A rising clock edge: every flip-flop takes its D at once, then the logic settles. */
+function clock(spec, state) {
+  const taken = spec.gates.filter((gate) => gate[1] === 'DFF').map((gate) => [gate[0], !!state[gate[2][0]]]);
+  for (const pair of taken) state[pair[0]] = pair[1];
+  return settle(spec, state);
+}
+
+const core = {evaluate: evaluate, typed: typed, show: show, near: near, settle: settle, clock: clock,
+  isReal: isReal};
+if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
+
+/* ---- the page ---- */
+const page = document.documentElement.getAttribute('data-page') || '';
+const store = {
+  get: function (key, fallback) {
+    try { const found = window.localStorage.getItem('guide:' + key); return found === null ? fallback : JSON.parse(found); }
+    catch (error) { return fallback; }
+  },
+  set: function (key, value) {
+    try { window.localStorage.setItem('guide:' + key, JSON.stringify(value)); } catch (error) { /* private mode */ }
+  },
+  clear: function () {
+    try {
+      Object.keys(window.localStorage).filter((key) => key.indexOf('guide:') === 0)
+        .forEach((key) => window.localStorage.removeItem(key));
+    } catch (error) { /* nothing kept */ }
+  }
+};
+function spec(node, name) { return JSON.parse(node.getAttribute('data-' + name)); }
+function each(root, selector, fn) { Array.prototype.forEach.call(root.querySelectorAll(selector), fn); }
+
+/* Inputs by name, then the outputs in order; a later output may use an earlier one. */
+function compute(form, data) {
+  const values = {};
+  let good = true;
+  for (const entry of data.in) {
+    const field = form.querySelector('input[data-in="' + entry[0] + '"]');
+    const x = field.type === 'range' ? knob(field, entry) : typed(field.value, entry[1]);
+    field.setAttribute('aria-invalid', isFinite(x) ? 'false' : 'true');
+    if (!isFinite(x)) good = false;
+    values[entry[0]] = [x, 0];
+    const echo = form.querySelector('output[data-echo="' + entry[0] + '"]');
+    if (echo) echo.textContent = show([x, 0], entry[1]);
+  }
+  for (const entry of data.out) {
+    let result = null;
+    if (good) { try { result = evaluate(entry[2], values); } catch (error) { result = null; } }
+    values[entry[0]] = result || [NaN, 0];
+    const field = form.querySelector('output[data-out="' + entry[0] + '"]');
+    if (field) field.textContent = result ? show(result, entry[1]) : '—';
+  }
+  return values;
+}
+/* A slider runs 0..1000 over its range, evenly or by ratio. */
+function knob(field, entry) {
+  const range = entry[3], t = Number(field.value) / 1000;
+  return range[2] ? range[0] * Math.pow(range[1] / range[0], t) : range[0] + (range[1] - range[0]) * t;
+}
+function number(source, values) {
+  if (typeof source === 'number') return source;
+  const z = evaluate(source, values);
+  return isReal(z) ? z[0] : NaN;
+}
+function place(axis, lo, hi, v) {
+  const t = axis.log ? Math.log(v / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo);
+  return axis.at + axis.span * t;
+}
+function redraw(figure, plot, values) {
+  let x0, x1, y0, y1;
+  try {
+    x0 = number(plot.x.min, values); x1 = number(plot.x.max, values);
+    y0 = number(plot.y.min, values); y1 = number(plot.y.max, values);
+  } catch (error) { return; }
+  if (!(isFinite(x0) && isFinite(x1) && isFinite(y0) && isFinite(y1)) || x0 === x1 || y0 === y1) return;
+  const fit = (v, lo, hi) => Math.min(Math.max(v, Math.min(lo, hi)), Math.max(lo, hi));
+  const X = (v) => fit(place(plot.x, x0, x1, v), plot.x.at, plot.x.at + plot.x.span);
+  const Y = (v) => fit(place(plot.y, y0, y1, v), plot.y.at, plot.y.at + plot.y.span);
+  const point = (x, y) => X(x).toFixed(1) + ',' + Y(y).toFixed(1);
+  const scope = Object.assign({}, values);
+  (plot.curves || []).forEach(function (curve) {
+    const points = [];
+    for (let i = 0; i <= plot.samples; i++) {
+      const t = i / plot.samples;
+      const x = plot.x.log ? x0 * Math.pow(x1 / x0, t) : x0 + (x1 - x0) * t;
+      scope[plot.x.name] = [x, 0];
+      let y = NaN;
+      try { y = number(curve.rpn, scope); } catch (error) { y = NaN; }
+      if (isFinite(y)) points.push(point(x, y));
+    }
+    const line = figure.querySelector('[data-live="' + curve.id + '"]');
+    if (line) line.setAttribute('points', points.join(' '));
+  });
+  (plot.spots || []).forEach(function (spot) {
+    const dot = figure.querySelector('[data-live="' + spot.id + '"]');
+    let x = NaN, y = NaN;
+    try { x = number(spot.x, values); y = number(spot.y, values); } catch (error) { x = NaN; }
+    if (!dot) return;
+    dot.setAttribute('visibility', isFinite(x) && isFinite(y) ? 'visible' : 'hidden');
+    if (isFinite(x) && isFinite(y)) { dot.setAttribute('cx', X(x).toFixed(1)); dot.setAttribute('cy', Y(y).toFixed(1)); }
+  });
+  (plot.rings || []).forEach(function (ring) {
+    const circle = figure.querySelector('[data-live="' + ring.id + '"]');
+    let x = NaN, y = NaN, r = NaN;
+    try { x = number(ring.x, values); y = number(ring.y, values); r = number(ring.r, values); } catch (error) { r = NaN; }
+    if (!circle) return;
+    circle.setAttribute('visibility', isFinite(x + y + r) ? 'visible' : 'hidden');
+    if (isFinite(x + y + r)) {
+      circle.setAttribute('cx', X(x).toFixed(1)); circle.setAttribute('cy', Y(y).toFixed(1));
+      circle.setAttribute('r', Math.abs(r * plot.x.span / (x1 - x0)).toFixed(1));
+    }
+  });
+  (plot.segments || []).forEach(function (segment) {
+    const line = figure.querySelector('[data-live="' + segment.id + '"]');
+    let ends = [];
+    try { ends = [segment.x1, segment.y1, segment.x2, segment.y2].map((source) => number(source, values)); }
+    catch (error) { ends = [NaN]; }
+    if (!line) return;
+    const ok = ends.every(isFinite);
+    line.setAttribute('visibility', ok ? 'visible' : 'hidden');
+    if (ok) {
+      line.setAttribute('x1', X(ends[0]).toFixed(1)); line.setAttribute('y1', Y(ends[1]).toFixed(1));
+      line.setAttribute('x2', X(ends[2]).toFixed(1)); line.setAttribute('y2', Y(ends[3]).toFixed(1));
+    }
+  });
+  [['x', x0, x1], ['y', y0, y1]].forEach(function (axis) {
+    const ticks = plot[axis[0]].ticks || 0;
+    for (let i = 0; i <= ticks; i++) {
+      const label = figure.querySelector('[data-tick="' + axis[0] + i + '"]');
+      if (!label) continue;
+      const t = i / ticks;
+      const v = plot[axis[0]].log ? axis[1] * Math.pow(axis[2] / axis[1], t) : axis[1] + (axis[2] - axis[1]) * t;
+      label.textContent = show([Math.abs(v) < 1e-12 * Math.abs(axis[2] - axis[1]) ? 0 : v, 0], plot[axis[0]].unit);
+    }
+  });
+}
+function calculators() {
+  each(document, '[data-calc]', function (form) {
+    const data = spec(form, 'calc');
+    const figure = form.closest('figure') || form;
+    const run = function () {
+      const values = compute(form, data);
+      if (data.plot) redraw(figure, data.plot, values);
+    };
+    form.addEventListener('input', run);
+    form.addEventListener('submit', function (event) { event.preventDefault(); });
+    const reset = form.querySelector('button[type="reset"]');
+    if (reset) form.addEventListener('reset', function () { window.setTimeout(run, 0); });
+    run();
+  });
+}
+
+/* Questions. */
+function mark(form, data) {
+  if (data.kind === 'number') {
+    const field = form.querySelector('input[name="answer"]');
+    if (!field.value.trim()) return null;
+    return near(typed(field.value, data.unit), data.value, data.tol, data.abs);
+  }
+  const picked = [];
+  each(form, 'input[name="answer"]', function (box) { if (box.checked) picked.push(Number(box.value)); });
+  if (!picked.length) return null;
+  return picked.length === data.correct.length && picked.every((index) => data.correct.indexOf(index) >= 0);
+}
+function verdict(form, data, right) {
+  const line = form.querySelector('.verdict');
+  form.classList.toggle('right', right === true);
+  form.classList.toggle('wrong', right === false);
+  if (right === null) { line.textContent = 'Give an answer first.'; return; }
+  if (right) { line.textContent = 'Correct.'; return; }
+  let why = '';
+  if (data.kind !== 'number' && data.why) {
+    const first = form.querySelector('input[name="answer"]:checked');
+    if (first && data.why[Number(first.value)]) why = ' ' + data.why[Number(first.value)];
+  }
+  const hints = form.querySelectorAll('details.hint').length;
+  line.textContent = 'Not yet.' + why + (hints ? ' Open a hint and try again.' : ' Try again.');
+}
+function questions() {
+  const done = store.get('done:' + page, {});
+  each(document, 'form[data-quiz]', function (form) {
+    const data = spec(form, 'quiz');
+    if (done[form.id]) form.classList.add('done');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (form.closest('.exam.running')) return;
+      const right = mark(form, data);
+      verdict(form, data, right);
+      if (right !== null) form.classList.add('tried');
+      if (right) {
+        form.classList.add('done');
+        const kept = store.get('done:' + page, {});
+        kept[form.id] = true;
+        store.set('done:' + page, kept);
+      }
+    });
+  });
+}
+
+/* A timed attempt: hints, solutions and verdicts stay shut until it is finished. */
+function exams() {
+  each(document, 'section.exam, div.exam', function (exam) {
+    const data = spec(exam, 'exam');
+    const button = exam.querySelector('button.attempt');
+    const face = exam.querySelector('.clock');
+    const score = exam.querySelector('.score');
+    if (!button) return;
+    let timer = null, ends = 0;
+    const finish = function () {
+      window.clearInterval(timer);
+      timer = null;
+      exam.classList.remove('running');
+      exam.classList.add('marked');
+      let right = 0, total = 0;
+      const kept = store.get('done:' + page, {});
+      each(exam, 'form[data-quiz]', function (form) {
+        const item = spec(form, 'quiz');
+        const result = mark(form, item);
+        total += 1;
+        verdict(form, item, result === null ? false : result);
+        form.classList.add('tried');
+        if (result) { right += 1; form.classList.add('done'); kept[form.id] = true; }
+      });
+      store.set('done:' + page, kept);
+      store.set('exam:' + page + ':' + exam.id, {right: right, total: total});
+      score.textContent = right + ' of ' + total + ' correct. Hints and solutions are open below.';
+      button.textContent = 'Start another timed attempt';
+      face.textContent = '';
+    };
+    const tick = function () {
+      const left = Math.max(0, Math.round((ends - Date.now()) / 1000));
+      face.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2) + ' left';
+      if (left <= 0) finish();
+    };
+    button.addEventListener('click', function () {
+      if (timer) { finish(); return; }
+      each(exam, 'form[data-quiz]', function (form) {
+        form.reset();
+        form.classList.remove('right', 'wrong', 'tried');
+        form.querySelector('.verdict').textContent = '';
+        each(form, 'details', function (details) { details.open = false; });
+      });
+      exam.classList.remove('marked');
+      exam.classList.add('running');
+      score.textContent = '';
+      button.textContent = 'Finish and mark';
+      ends = Date.now() + data.minutes * 60000;
+      timer = window.setInterval(tick, 500);
+      tick();
+    });
+    const last = store.get('exam:' + page + ':' + exam.id, null);
+    if (last) score.textContent = 'Last attempt: ' + last.right + ' of ' + last.total + '.';
+  });
+}
+
+/* Code in several languages: choosing one chooses it everywhere it is offered. */
+function languages() {
+  const choose = function (name, except) {
+    each(document, '.langs input[data-lang]', function (radio) {
+      if (radio !== except && radio.getAttribute('data-lang') === name) radio.checked = true;
+    });
+  };
+  each(document, '.langs input[data-lang]', function (radio) {
+    radio.addEventListener('change', function () {
+      if (!radio.checked) return;
+      store.set('lang', radio.getAttribute('data-lang'));
+      choose(radio.getAttribute('data-lang'), radio);
+    });
+  });
+  const kept = store.get('lang', null);
+  if (kept) choose(kept, null);
+}
+
+/* Logic the reader switches: inputs, a clock where there are flip-flops, lit nets. */
+function logic() {
+  each(document, '[data-logic]', function (figure) {
+    const data = spec(figure, 'logic');
+    const state = {};
+    const paint = function () {
+      const stable = settle(data, state);
+      each(figure, '[data-net]', function (node) {
+        node.classList.toggle('hi', !!state[node.getAttribute('data-net')]);
+      });
+      each(figure, 'output[data-out]', function (lamp) {
+        const on = !!state[lamp.getAttribute('data-out')];
+        lamp.textContent = stable ? (on ? '1' : '0') : '?';
+        lamp.classList.toggle('hi', on);
+      });
+      let row = 0;
+      data.inputs.forEach(function (net) { row = row * 2 + (state[net] ? 1 : 0); });
+      each(figure, 'tr[data-row]', function (line) {
+        line.classList.toggle('now', Number(line.getAttribute('data-row')) === row);
+      });
+    };
+    each(figure, 'input[data-in]', function (box) {
+      state[box.getAttribute('data-in')] = box.checked;
+      box.addEventListener('change', function () { state[box.getAttribute('data-in')] = box.checked; paint(); });
+    });
+    const step = figure.querySelector('button.clock');
+    if (step) step.addEventListener('click', function () { settle(data, state); clock(data, state); paint(); });
+    const clear = figure.querySelector('button.clear');
+    if (clear) clear.addEventListener('click', function () {
+      data.gates.forEach(function (gate) { state[gate[0]] = false; });
+      paint();
+    });
+    paint();
+  });
+}
+
+/* The contents page: questions answered in each chapter, and a way to forget them. */
+function progress() {
+  each(document, '[data-progress]', function (node) {
+    const total = Number(node.getAttribute('data-total'));
+    const done = Object.keys(store.get('done:' + node.getAttribute('data-progress'), {})).length;
+    if (total) node.textContent = Math.min(done, total) + ' of ' + total + ' questions answered';
+  });
+  each(document, 'button.forget', function (button) {
+    button.addEventListener('click', function () { store.clear(); window.location.reload(); });
+  });
+}
+
+function start() {
+  document.documentElement.classList.add('live');
+  calculators();
+  questions();
+  exams();
+  languages();
+  logic();
+  progress();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
+})();
+//]]></script>
 </body>
 </html>

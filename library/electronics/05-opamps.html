@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="05-opamps.html">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ciK6QXguOml5jS8YZeb3AxT2TNtxN23tA5xOJ3+IDCQ='; base-uri 'none'; form-action 'none'"/>
 <title>Op-amps and comparators</title>
 <style>
 :root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
@@ -143,6 +143,25 @@ details.in3d figure { margin: 10px 0 0; }
 .codes > input:nth-of-type(7):checked ~ div.pane:nth-of-type(7) { display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 @media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.quiz { border: 1px solid var(--line); padding: 14px 16px; margin: 16px 0; }
+.quiz p { margin: 0 0 10px; }
+.quiz .choices { list-style: none; padding: 0; margin: 0 0 10px; }
+.quiz .choices li { margin: 4px 0; }
+.quiz .choices label { display: inline-flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.quiz .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.quiz input[type="text"] { font: 13px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 8px; min-width: 140px; }
+.quiz button, .exam button.attempt, button.forget { font: 12px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 12px; cursor: pointer; }
+.quiz button:hover, .exam button.attempt:hover, button.forget:hover { background: var(--fg); color: var(--bg); }
+.quiz .verdict { font-size: 12.5px; color: var(--dim); }
+.quiz.right .verdict { color: var(--fg); }
+.quiz.wrong .verdict { color: var(--fg); text-decoration: underline; }
+.quiz details { margin-top: 8px; font-size: 12.5px; color: var(--dim); }
+.quiz details summary { cursor: pointer; color: var(--text); }
+.exam { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 18px; }
+.exam-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 14px; font-size: 12.5px; color: var(--dim); }
+.exam.running details.hint, .exam.running details.solution, .exam.running .verdict { display: none; }
+.progress { display: inline-block; margin-left: 8px; font-size: 11.5px; color: var(--dim); }
+html:not(.live) .exam-bar, html:not(.live) .quiz .controls button, html:not(.live) button.forget { display: none; }
 </style>
 </head>
 <body>
@@ -150,7 +169,7 @@ details.in3d figure { margin: 10px 0 0; }
 <main>
 <h1>Op-amps and comparators</h1>
 <p class="lede">The amplifier with two inputs and enormous gain, tamed by negative feedback into precise gains, sums, differences, integrals and filters; comparators and the Schmitt trigger; and the limits of real parts.</p>
-<ul class="toc"><li><a href="#ideal">The op-amp</a></li><li><a href="#feedback">Negative feedback and the golden rules</a></li><li><a href="#inverting">The inverting amplifier</a></li><li><a href="#noninverting">The non-inverting amplifier and the follower</a></li><li><a href="#arithmetic">Sums and differences</a></li><li><a href="#integrator">Integrators and differentiators</a></li><li><a href="#active-filters">Active filters</a></li><li><a href="#comparators">Comparators and the Schmitt trigger</a></li><li><a href="#real">Real op-amps</a></li><li><a href="#sensors">Reading sensors</a></li></ul>
+<ul class="toc"><li><a href="#ideal">The op-amp</a></li><li><a href="#feedback">Negative feedback and the golden rules</a></li><li><a href="#inverting">The inverting amplifier</a></li><li><a href="#noninverting">The non-inverting amplifier and the follower</a></li><li><a href="#arithmetic">Sums and differences</a></li><li><a href="#integrator">Integrators and differentiators</a></li><li><a href="#active-filters">Active filters</a></li><li><a href="#comparators">Comparators and the Schmitt trigger</a></li><li><a href="#real">Real op-amps</a></li><li><a href="#sensors">Reading sensors</a></li><li><a href="#practice">Practice and timed exam</a></li></ul>
 <section id="ideal"><h2>The op-amp</h2><p>An operational amplifier has two inputs and one output. It amplifies the difference between its inputs by an enormous gain <span class="nowrap"><math><mi>A</mi></math>,</span> 100 000 or more, so a few microvolts of difference drive the output all the way to one of its supply rails.</p><div class="eq" id="eq-op-amp-open-loop"><math display="block"><msub><mi>v</mi><mi>out</mi></msub><mo>=</mo><mi>A</mi><mspace width="0.1667em"></mspace><mo stretchy="false">(</mo><msub><mi>v</mi><mo>+</mo></msub><mo>−</mo><msub><mi>v</mi><mo>−</mo></msub><mo stretchy="false">)</mo></math></div><figure><svg class="figure" viewBox="0 0 900 270" width="900" height="270" role="img" aria-labelledby="f1-title"><title id="f1-title">An op-amp and its open-loop transfer curve</title><path class="w" d="M 150 114 L 194 140 L 150 166 Z"/><path class="w" d="M 138 128 H 150 M 138 152 H 150 M 194 140 H 206"/><path class="w thin" d="M 153.5 128 H 160.5 M 157 124.5 V 131.5"/><path class="w thin" d="M 153.5 152 H 160.5"/><path class="w" d="M 170 124 V 110 M 170 156 V 170"/><path class="w" d="M 100 128 L 138 128"/><circle class="w hollow" cx="100" cy="128" r="3.2"/><text class="t" x="90" y="132" text-anchor="end">v<tspan dy="4" font-size="72%">+</tspan></text><path class="w" d="M 100 152 L 138 152"/><circle class="w hollow" cx="100" cy="152" r="3.2"/><text class="t" x="90" y="156" text-anchor="end">v<tspan dy="4" font-size="72%">−</tspan></text><path class="w" d="M 206 140 L 250 140"/><circle class="w hollow" cx="250" cy="140" r="3.2"/><text class="t" x="260" y="144" text-anchor="start">v<tspan dy="4" font-size="72%">out</tspan></text><path class="w" d="M 170 110 V 100 M 161 100 H 179"/><text class="t" x="170" y="93" text-anchor="middle">+V<tspan dy="4" font-size="72%">S</tspan></text><path class="w" d="M 170 170 V 180 M 161 180 H 179"/><text class="t" x="170" y="197" text-anchor="middle">−V<tspan dy="4" font-size="72%">S</tspan></text><path class="grid" d="M 420 30 L 420 240"/><path class="grid" d="M 520 30 L 520 240"/><path class="grid" d="M 720 30 L 720 240"/><path class="grid" d="M 820 30 L 820 240"/><path class="grid" d="M 420 219 L 820 219"/><path class="grid" d="M 420 51 L 820 51"/><path class="w thin" d="M 420 135 L 825.2 135"/><path class="fill" d="M 830 135 L 824 137.7 L 824 132.3 Z"/><path class="w thin" d="M 620 240 L 620 24.8"/><path class="fill" d="M 620 20 L 622.7 26 L 617.3 26 Z"/><path class="w thin" d="M 420 135 L 420 139"/><text class="t s" x="420" y="151" text-anchor="middle">−200</text><path class="w thin" d="M 520 135 L 520 139"/><text class="t s" x="520" y="151" text-anchor="middle">−100</text><path class="w thin" d="M 720 135 L 720 139"/><text class="t s" x="720" y="151" text-anchor="middle">100</text><path class="w thin" d="M 820 135 L 820 139"/><text class="t s" x="820" y="151" text-anchor="middle">200</text><path class="w thin" d="M 616 219 L 620 219"/><text class="t s" x="613" y="223" text-anchor="end">−12</text><path class="w thin" d="M 616 51 L 620 51"/><text class="t s" x="613" y="55" text-anchor="end">12</text><text class="t" x="620" y="12" text-anchor="middle">v<tspan dy="4" font-size="72%">out</tspan><tspan dy="-4"> (V)</tspan></text><path class="w curve" d="M 420 219 L 500 219 L 740 51 L 820 51"/><text class="t s" x="720" y="184" text-anchor="middle">v<tspan dy="4" font-size="72%">+</tspan><tspan dy="-4"> − v</tspan><tspan dy="4" font-size="72%">−</tspan><tspan dy="-4"> (µV)</tspan></text><text class="t s" x="780" y="43" text-anchor="middle">+V<tspan dy="4" font-size="72%">sat</tspan></text><text class="t s" x="460" y="237" text-anchor="middle">−V<tspan dy="4" font-size="72%">sat</tspan></text><text class="t s" x="606" y="93" text-anchor="end">gain A ≈ 100 000 →</text></svg><figcaption>Left: the symbol, with its supplies drawn; schematics often leave them off. Right: the output against the input difference. The slope is so steep that the output is almost always pinned at a rail unless feedback holds it in the narrow linear region.</figcaption></figure><p>Used like this, with no feedback, it is a comparator. Every other use wraps feedback around it.</p></section><section id="feedback"><h2>Negative feedback and the golden rules</h2><p>Feed a fraction <math><mi>β</mi></math> of the output back and subtract it from the input. The amplifier then works on the error, and with <math><mi>A</mi></math> huge the error shrinks almost to nothing: the gain depends only on <span class="nowrap"><math><mi>β</mi></math>,</span> set by resistors, and no longer on the transistors inside.</p><figure><svg class="figure" viewBox="0 0 900 210" width="900" height="210" role="img" aria-labelledby="f2-title"><title id="f2-title">Negative feedback: the output subtracts a fraction of itself from the input</title><circle class="w" cx="200" cy="80" r="14"/><path class="w thin" d="M 190 70 L 210 90 M 190 90 L 210 70"/><path class="w" d="M 70 80 L 179.6 80"/><path class="fill" d="M 186 80 L 178 83.6 L 178 76.4 Z"/><path class="w" d="M 214 80 L 313.6 80"/><path class="fill" d="M 320 80 L 312 83.6 L 312 76.4 Z"/><rect class="w" x="320" y="55" width="100" height="50"/><text class="t b" x="370" y="85" text-anchor="middle">A</text><path class="w" d="M 420 80 L 633.6 80"/><path class="fill" d="M 640 80 L 632 83.6 L 632 76.4 Z"/><circle class="fill" cx="540" cy="80" r="3.2"/><path class="w" d="M 540 80 L 540 160"/><path class="w" d="M 540 160 L 426.4 160"/><path class="fill" d="M 420 160 L 428 156.4 L 428 163.6 Z"/><rect class="w" x="320" y="135" width="100" height="50"/><text class="t b" x="370" y="165" text-anchor="middle">β</text><path class="w" d="M 320 160 L 200 160"/><path class="w" d="M 200 160 L 200 100.4"/><path class="fill" d="M 200 94 L 203.6 102 L 196.4 102 Z"/><text class="t b" x="60" y="84" text-anchor="end">x</text><text class="t" x="180" y="70" text-anchor="end">+</text><text class="t" x="190" y="120" text-anchor="end">−</text><text class="t s" x="267" y="70" text-anchor="middle">e = x − βy</text><text class="t b" x="650" y="84" text-anchor="start">y = A e</text><text class="t s" x="650" y="140" text-anchor="start">y = x A / (1 + Aβ)</text><text class="t s" x="650" y="158" text-anchor="start">≈ x / β when Aβ ≫ 1</text></svg><figcaption>The loop: the amplifier sees only the difference <math><mi>e</mi></math> between the input and the fed-back fraction of its output.</figcaption></figure><div class="eq" id="eq-negative-feedback"><math display="block"><mfrac><mi>y</mi><mi>x</mi></mfrac><mo>=</mo><mfrac><mi>A</mi><mrow><mn>1</mn><mo>+</mo><mi>A</mi><mi>β</mi></mrow></mfrac><mo>≈</mo><mfrac><mn>1</mn><mi>β</mi></mfrac></math></div><p>Two rules then solve almost every op-amp circuit:</p><ol><li>No current flows into either input.</li><li>With negative feedback, the output does whatever makes <span class="nowrap"><math><msub><mi>v</mi><mo>+</mo></msub><mo>=</mo><msub><mi>v</mi><mo>−</mo></msub></math>.</span></li></ol></section><section id="inverting"><h2>The inverting amplifier</h2><figure><svg class="figure" viewBox="0 0 900 270" width="900" height="270" role="img" aria-labelledby="f3-title"><title id="f3-title">An inverting amplifier: one current through both resistors, none into the input</title><style>@keyframes f3i0{0.000%{stroke-dashoffset:0px}1.667%{stroke-dashoffset:-0.12px}3.333%{stroke-dashoffset:-0.48px}5.000%{stroke-dashoffset:-1.08px}6.667%{stroke-dashoffset:-1.9px}8.333%{stroke-dashoffset:-2.95px}10.000%{stroke-dashoffset:-4.2px}11.667%{stroke-dashoffset:-5.65px}13.333%{stroke-dashoffset:-7.28px}15.000%{stroke-dashoffset:-9.07px}16.667%{stroke-dashoffset:-11px}18.333%{stroke-dashoffset:-13.05px}20.000%{stroke-dashoffset:-15.2px}21.667%{stroke-dashoffset:-17.43px}23.333%{stroke-dashoffset:-19.7px}25.000%{stroke-dashoffset:-22px}26.667%{stroke-dashoffset:-24.3px}28.333%{stroke-dashoffset:-26.57px}30.000%{stroke-dashoffset:-28.8px}31.667%{stroke-dashoffset:-30.95px}33.333%{stroke-dashoffset:-33px}35.000%{stroke-dashoffset:-34.93px}36.667%{stroke-dashoffset:-36.72px}38.333%{stroke-dashoffset:-38.35px}40.000%{stroke-dashoffset:-39.8px}41.667%{stroke-dashoffset:-41.05px}43.333%{stroke-dashoffset:-42.1px}45.000%{stroke-dashoffset:-42.92px}46.667%{stroke-dashoffset:-43.52px}48.333%{stroke-dashoffset:-43.88px}50.000%{stroke-dashoffset:-44px}51.667%{stroke-dashoffset:-43.88px}53.333%{stroke-dashoffset:-43.52px}55.000%{stroke-dashoffset:-42.92px}56.667%{stroke-dashoffset:-42.1px}58.333%{stroke-dashoffset:-41.05px}60.000%{stroke-dashoffset:-39.8px}61.667%{stroke-dashoffset:-38.35px}63.333%{stroke-dashoffset:-36.72px}65.000%{stroke-dashoffset:-34.93px}66.667%{stroke-dashoffset:-33px}68.333%{stroke-dashoffset:-30.95px}70.000%{stroke-dashoffset:-28.8px}71.667%{stroke-dashoffset:-26.57px}73.333%{stroke-dashoffset:-24.3px}75.000%{stroke-dashoffset:-22px}76.667%{stroke-dashoffset:-19.7px}78.333%{stroke-dashoffset:-17.43px}80.000%{stroke-dashoffset:-15.2px}81.667%{stroke-dashoffset:-13.05px}83.333%{stroke-dashoffset:-11px}85.000%{stroke-dashoffset:-9.07px}86.667%{stroke-dashoffset:-7.28px}88.333%{stroke-dashoffset:-5.65px}90.000%{stroke-dashoffset:-4.2px}91.667%{stroke-dashoffset:-2.95px}93.333%{stroke-dashoffset:-1.9px}95.000%{stroke-dashoffset:-1.08px}96.667%{stroke-dashoffset:-0.48px}98.333%{stroke-dashoffset:-0.12px}100.000%{stroke-dashoffset:0px}}.f3i0{animation:f3i0 4s linear infinite}@keyframes f3i1{0.000%{stroke-dashoffset:0px}1.667%{stroke-dashoffset:-0.12px}3.333%{stroke-dashoffset:-0.48px}5.000%{stroke-dashoffset:-1.08px}6.667%{stroke-dashoffset:-1.9px}8.333%{stroke-dashoffset:-2.95px}10.000%{stroke-dashoffset:-4.2px}11.667%{stroke-dashoffset:-5.65px}13.333%{stroke-dashoffset:-7.28px}15.000%{stroke-dashoffset:-9.07px}16.667%{stroke-dashoffset:-11px}18.333%{stroke-dashoffset:-13.05px}20.000%{stroke-dashoffset:-15.2px}21.667%{stroke-dashoffset:-17.43px}23.333%{stroke-dashoffset:-19.7px}25.000%{stroke-dashoffset:-22px}26.667%{stroke-dashoffset:-24.3px}28.333%{stroke-dashoffset:-26.57px}30.000%{stroke-dashoffset:-28.8px}31.667%{stroke-dashoffset:-30.95px}33.333%{stroke-dashoffset:-33px}35.000%{stroke-dashoffset:-34.93px}36.667%{stroke-dashoffset:-36.72px}38.333%{stroke-dashoffset:-38.35px}40.000%{stroke-dashoffset:-39.8px}41.667%{stroke-dashoffset:-41.05px}43.333%{stroke-dashoffset:-42.1px}45.000%{stroke-dashoffset:-42.92px}46.667%{stroke-dashoffset:-43.52px}48.333%{stroke-dashoffset:-43.88px}50.000%{stroke-dashoffset:-44px}51.667%{stroke-dashoffset:-43.88px}53.333%{stroke-dashoffset:-43.52px}55.000%{stroke-dashoffset:-42.92px}56.667%{stroke-dashoffset:-42.1px}58.333%{stroke-dashoffset:-41.05px}60.000%{stroke-dashoffset:-39.8px}61.667%{stroke-dashoffset:-38.35px}63.333%{stroke-dashoffset:-36.72px}65.000%{stroke-dashoffset:-34.93px}66.667%{stroke-dashoffset:-33px}68.333%{stroke-dashoffset:-30.95px}70.000%{stroke-dashoffset:-28.8px}71.667%{stroke-dashoffset:-26.57px}73.333%{stroke-dashoffset:-24.3px}75.000%{stroke-dashoffset:-22px}76.667%{stroke-dashoffset:-19.7px}78.333%{stroke-dashoffset:-17.43px}80.000%{stroke-dashoffset:-15.2px}81.667%{stroke-dashoffset:-13.05px}83.333%{stroke-dashoffset:-11px}85.000%{stroke-dashoffset:-9.07px}86.667%{stroke-dashoffset:-7.28px}88.333%{stroke-dashoffset:-5.65px}90.000%{stroke-dashoffset:-4.2px}91.667%{stroke-dashoffset:-2.95px}93.333%{stroke-dashoffset:-1.9px}95.000%{stroke-dashoffset:-1.08px}96.667%{stroke-dashoffset:-0.48px}98.333%{stroke-dashoffset:-0.12px}100.000%{stroke-dashoffset:0px}}.f3i1{animation:f3i1 4s linear infinite}@keyframes f3i2{0.000%{stroke-dashoffset:0px}1.667%{stroke-dashoffset:-0.12px}3.333%{stroke-dashoffset:-0.48px}5.000%{stroke-dashoffset:-1.08px}6.667%{stroke-dashoffset:-1.9px}8.333%{stroke-dashoffset:-2.95px}10.000%{stroke-dashoffset:-4.2px}11.667%{stroke-dashoffset:-5.65px}13.333%{stroke-dashoffset:-7.28px}15.000%{stroke-dashoffset:-9.07px}16.667%{stroke-dashoffset:-11px}18.333%{stroke-dashoffset:-13.05px}20.000%{stroke-dashoffset:-15.2px}21.667%{stroke-dashoffset:-17.43px}23.333%{stroke-dashoffset:-19.7px}25.000%{stroke-dashoffset:-22px}26.667%{stroke-dashoffset:-24.3px}28.333%{stroke-dashoffset:-26.57px}30.000%{stroke-dashoffset:-28.8px}31.667%{stroke-dashoffset:-30.95px}33.333%{stroke-dashoffset:-33px}35.000%{stroke-dashoffset:-34.93px}36.667%{stroke-dashoffset:-36.72px}38.333%{stroke-dashoffset:-38.35px}40.000%{stroke-dashoffset:-39.8px}41.667%{stroke-dashoffset:-41.05px}43.333%{stroke-dashoffset:-42.1px}45.000%{stroke-dashoffset:-42.92px}46.667%{stroke-dashoffset:-43.52px}48.333%{stroke-dashoffset:-43.88px}50.000%{stroke-dashoffset:-44px}51.667%{stroke-dashoffset:-43.88px}53.333%{stroke-dashoffset:-43.52px}55.000%{stroke-dashoffset:-42.92px}56.667%{stroke-dashoffset:-42.1px}58.333%{stroke-dashoffset:-41.05px}60.000%{stroke-dashoffset:-39.8px}61.667%{stroke-dashoffset:-38.35px}63.333%{stroke-dashoffset:-36.72px}65.000%{stroke-dashoffset:-34.93px}66.667%{stroke-dashoffset:-33px}68.333%{stroke-dashoffset:-30.95px}70.000%{stroke-dashoffset:-28.8px}71.667%{stroke-dashoffset:-26.57px}73.333%{stroke-dashoffset:-24.3px}75.000%{stroke-dashoffset:-22px}76.667%{stroke-dashoffset:-19.7px}78.333%{stroke-dashoffset:-17.43px}80.000%{stroke-dashoffset:-15.2px}81.667%{stroke-dashoffset:-13.05px}83.333%{stroke-dashoffset:-11px}85.000%{stroke-dashoffset:-9.07px}86.667%{stroke-dashoffset:-7.28px}88.333%{stroke-dashoffset:-5.65px}90.000%{stroke-dashoffset:-4.2px}91.667%{stroke-dashoffset:-2.95px}93.333%{stroke-dashoffset:-1.9px}95.000%{stroke-dashoffset:-1.08px}96.667%{stroke-dashoffset:-0.48px}98.333%{stroke-dashoffset:-0.12px}100.000%{stroke-dashoffset:0px}}.f3i2{animation:f3i2 4s linear infinite}@keyframes f3cursor{0.000%{transform:translateX(530px)}100.000%{transform:translateX(860px)}}.f3cursor{transform:translateX(530px);animation:f3cursor 8s linear infinite}</style><path class="w" d="M 310 124 L 354 150 L 310 176 Z"/><path class="w" d="M 298 138 H 310 M 298 162 H 310 M 354 150 H 366"/><path class="w thin" d="M 313.5 138 H 320.5"/><path class="w thin" d="M 313.5 162 H 320.5 M 317 158.5 V 165.5"/><circle class="w hollow" cx="80" cy="138" r="3.2"/><text class="t" x="70" y="142" text-anchor="end">v<tspan dy="4" font-size="72%">in</tspan></text><path class="w" d="M 80 138 L 110 138"/><path class="w" d="M 110 138 L 132 138"/><path class="w" d="M 168 138 L 190 138"/><g transform="translate(150 138) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="150" y="109" text-anchor="middle">R<tspan dy="4" font-size="72%">in</tspan></text><text class="t" x="150" y="124" text-anchor="middle">10 kΩ</text><path class="w" d="M 190 138 L 298 138"/><circle class="fill" cx="240" cy="138" r="3.2"/><path class="w" d="M 240 138 L 240 70 L 300 70"/><path class="w" d="M 300 70 L 322 70"/><path class="w" d="M 358 70 L 380 70"/><g transform="translate(340 70) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="340" y="41" text-anchor="middle">R<tspan dy="4" font-size="72%">f</tspan></text><text class="t" x="340" y="56" text-anchor="middle">20 kΩ</text><path class="w" d="M 380 70 L 400 70 L 400 150"/><path class="w" d="M 366 150 L 440 150"/><circle class="fill" cx="400" cy="150" r="3.2"/><circle class="w hollow" cx="440" cy="150" r="3.2"/><text class="t" x="450" y="154" text-anchor="start">v<tspan dy="4" font-size="72%">out</tspan></text><path class="w" d="M 298 162 L 280 162 L 280 196"/><path class="w" d="M 280 196 V 206 M 269 206 H 291 M 273 210.5 H 287 M 277 215 H 283"/><text class="t s" x="236" y="186" text-anchor="end">virtual ground, 0 V</text><path class="flow-halo f3i0" d="M 80 138 L 110 138"/><path class="flow f3i0" d="M 80 138 L 110 138"/><path class="flow-halo f3i1" d="M 190 138 L 240 138 L 240 70 L 300 70"/><path class="flow f3i1" d="M 190 138 L 240 138 L 240 70 L 300 70"/><path class="flow-halo f3i2" d="M 380 70 L 400 70 L 400 150 L 366 150"/><path class="flow f3i2" d="M 380 70 L 400 70 L 400 150 L 366 150"/><path class="grid" d="M 695 40 L 695 230"/><path class="grid" d="M 860 40 L 860 230"/><path class="grid" d="M 530 55.83 L 860 55.83"/><path class="grid" d="M 530 95.42 L 860 95.42"/><path class="grid" d="M 530 174.58 L 860 174.58"/><path class="grid" d="M 530 214.17 L 860 214.17"/><path class="w thin" d="M 530 135 L 865.2 135"/><path class="fill" d="M 870 135 L 864 137.7 L 864 132.3 Z"/><path class="w thin" d="M 530 230 L 530 34.8"/><path class="fill" d="M 530 30 L 532.7 36 L 527.3 36 Z"/><path class="w thin" d="M 695 135 L 695 139"/><path class="w thin" d="M 860 135 L 860 139"/><path class="w thin" d="M 526 55.83 L 530 55.83"/><text class="t s" x="523" y="59.83" text-anchor="end">2</text><path class="w thin" d="M 526 95.42 L 530 95.42"/><text class="t s" x="523" y="99.42" text-anchor="end">1</text><path class="w thin" d="M 526 174.58 L 530 174.58"/><text class="t s" x="523" y="178.58" text-anchor="end">−1</text><path class="w thin" d="M 526 214.17 L 530 214.17"/><text class="t s" x="523" y="218.17" text-anchor="end">−2</text><text class="t" x="874" y="139" text-anchor="start">t</text><path class="w curve dash" d="M 530 135 L 531.38 132.93 L 532.75 130.86 L 534.12 128.81 L 535.5 126.77 L 536.88 124.76 L 538.25 122.77 L 539.62 120.81 L 541 118.9 L 542.38 117.03 L 543.75 115.21 L 545.12 113.44 L 546.5 111.73 L 547.88 110.09 L 549.25 108.51 L 550.62 107.01 L 552 105.58 L 553.38 104.24 L 554.75 102.98 L 556.12 101.8 L 557.5 100.72 L 558.88 99.73 L 560.25 98.84 L 561.62 98.05 L 563 97.35 L 564.38 96.77 L 565.75 96.28 L 567.12 95.9 L 568.5 95.63 L 569.88 95.47 L 571.25 95.42 L 572.62 95.47 L 574 95.63 L 575.38 95.9 L 576.75 96.28 L 578.12 96.77 L 579.5 97.35 L 580.88 98.05 L 582.25 98.84 L 583.62 99.73 L 585 100.72 L 586.38 101.8 L 587.75 102.98 L 589.12 104.24 L 590.5 105.58 L 591.88 107.01 L 593.25 108.51 L 594.62 110.09 L 596 111.73 L 597.38 113.44 L 598.75 115.21 L 600.12 117.03 L 601.5 118.9 L 602.88 120.81 L 604.25 122.77 L 605.62 124.76 L 607 126.77 L 608.38 128.81 L 609.75 130.86 L 611.12 132.93 L 612.5 135 M 612.5 135 L 613.88 137.07 L 615.25 139.14 L 616.62 141.19 L 618 143.23 L 619.38 145.24 L 620.75 147.23 L 622.12 149.19 L 623.5 151.1 L 624.88 152.97 L 626.25 154.79 L 627.62 156.56 L 629 158.27 L 630.38 159.91 L 631.75 161.49 L 633.12 162.99 L 634.5 164.42 L 635.88 165.76 L 637.25 167.02 L 638.62 168.2 L 640 169.28 L 641.38 170.27 L 642.75 171.16 L 644.12 171.95 L 645.5 172.65 L 646.88 173.23 L 648.25 173.72 L 649.62 174.1 L 651 174.37 L 652.38 174.53 L 653.75 174.58 L 655.12 174.53 L 656.5 174.37 L 657.88 174.1 L 659.25 173.72 L 660.62 173.23 L 662 172.65 L 663.38 171.95 L 664.75 171.16 L 666.12 170.27 L 667.5 169.28 L 668.88 168.2 L 670.25 167.02 L 671.62 165.76 L 673 164.42 L 674.38 162.99 L 675.75 161.49 L 677.12 159.91 L 678.5 158.27 L 679.88 156.56 L 681.25 154.79 L 682.62 152.97 L 684 151.1 L 685.38 149.19 L 686.75 147.23 L 688.12 145.24 L 689.5 143.23 L 690.88 141.19 L 692.25 139.14 L 693.62 137.07 L 695 135 M 695 135 L 696.38 132.93 L 697.75 130.86 L 699.12 128.81 L 700.5 126.77 L 701.88 124.76 L 703.25 122.77 L 704.62 120.81 L 706 118.9 L 707.38 117.03 L 708.75 115.21 L 710.12 113.44 L 711.5 111.73 L 712.88 110.09 L 714.25 108.51 L 715.62 107.01 L 717 105.58 L 718.38 104.24 L 719.75 102.98 L 721.12 101.8 L 722.5 100.72 L 723.88 99.73 L 725.25 98.84 L 726.62 98.05 L 728 97.35 L 729.38 96.77 L 730.75 96.28 L 732.12 95.9 L 733.5 95.63 L 734.88 95.47 L 736.25 95.42 L 737.62 95.47 L 739 95.63 L 740.38 95.9 L 741.75 96.28 L 743.12 96.77 L 744.5 97.35 L 745.88 98.05 L 747.25 98.84 L 748.62 99.73 L 750 100.72 L 751.38 101.8 L 752.75 102.98 L 754.12 104.24 L 755.5 105.58 L 756.88 107.01 L 758.25 108.51 L 759.62 110.09 L 761 111.73 L 762.38 113.44 L 763.75 115.21 L 765.12 117.03 L 766.5 118.9 L 767.88 120.81 L 769.25 122.77 L 770.62 124.76 L 772 126.77 L 773.38 128.81 L 774.75 130.86 L 776.12 132.93 L 777.5 135 M 777.5 135 L 778.88 137.07 L 780.25 139.14 L 781.62 141.19 L 783 143.23 L 784.38 145.24 L 785.75 147.23 L 787.12 149.19 L 788.5 151.1 L 789.88 152.97 L 791.25 154.79 L 792.62 156.56 L 794 158.27 L 795.38 159.91 L 796.75 161.49 L 798.12 162.99 L 799.5 164.42 L 800.88 165.76 L 802.25 167.02 L 803.62 168.2 L 805 169.28 L 806.38 170.27 L 807.75 171.16 L 809.12 171.95 L 810.5 172.65 L 811.88 173.23 L 813.25 173.72 L 814.62 174.1 L 816 174.37 L 817.38 174.53 L 818.75 174.58 L 820.12 174.53 L 821.5 174.37 L 822.88 174.1 L 824.25 173.72 L 825.62 173.23 L 827 172.65 L 828.38 171.95 L 829.75 171.16 L 831.12 170.27 L 832.5 169.28 L 833.88 168.2 L 835.25 167.02 L 836.62 165.76 L 838 164.42 L 839.38 162.99 L 840.75 161.49 L 842.12 159.91 L 843.5 158.27 L 844.88 156.56 L 846.25 154.79 L 847.62 152.97 L 849 151.1 L 850.38 149.19 L 851.75 147.23 L 853.12 145.24 L 854.5 143.23 L 855.88 141.19 L 857.25 139.14 L 858.62 137.07 L 860 135"/><path class="w curve" d="M 530 135 L 531.38 139.14 L 532.75 143.28 L 534.12 147.38 L 535.5 151.46 L 536.88 155.49 L 538.25 159.46 L 539.62 163.37 L 541 167.2 L 542.38 170.94 L 543.75 174.58 L 545.12 178.12 L 546.5 181.53 L 547.88 184.82 L 549.25 187.97 L 550.62 190.98 L 552 193.83 L 553.38 196.52 L 554.75 199.05 L 556.12 201.39 L 557.5 203.56 L 558.88 205.54 L 560.25 207.32 L 561.62 208.91 L 563 210.29 L 564.38 211.47 L 565.75 212.44 L 567.12 213.19 L 568.5 213.73 L 569.88 214.06 L 571.25 214.17 L 572.62 214.06 L 574 213.73 L 575.38 213.19 L 576.75 212.44 L 578.12 211.47 L 579.5 210.29 L 580.88 208.91 L 582.25 207.32 L 583.62 205.54 L 585 203.56 L 586.38 201.39 L 587.75 199.05 L 589.12 196.52 L 590.5 193.83 L 591.88 190.98 L 593.25 187.97 L 594.62 184.82 L 596 181.53 L 597.38 178.12 L 598.75 174.58 L 600.12 170.94 L 601.5 167.2 L 602.88 163.37 L 604.25 159.46 L 605.62 155.49 L 607 151.46 L 608.38 147.38 L 609.75 143.28 L 611.12 139.14 L 612.5 135 M 612.5 135 L 613.88 130.86 L 615.25 126.72 L 616.62 122.62 L 618 118.54 L 619.38 114.51 L 620.75 110.54 L 622.12 106.63 L 623.5 102.8 L 624.88 99.06 L 626.25 95.42 L 627.62 91.88 L 629 88.47 L 630.38 85.18 L 631.75 82.03 L 633.12 79.02 L 634.5 76.17 L 635.88 73.48 L 637.25 70.95 L 638.62 68.61 L 640 66.44 L 641.38 64.46 L 642.75 62.68 L 644.12 61.09 L 645.5 59.71 L 646.88 58.53 L 648.25 57.56 L 649.62 56.81 L 651 56.27 L 652.38 55.94 L 653.75 55.83 L 655.12 55.94 L 656.5 56.27 L 657.88 56.81 L 659.25 57.56 L 660.62 58.53 L 662 59.71 L 663.38 61.09 L 664.75 62.68 L 666.12 64.46 L 667.5 66.44 L 668.88 68.61 L 670.25 70.95 L 671.62 73.48 L 673 76.17 L 674.38 79.02 L 675.75 82.03 L 677.12 85.18 L 678.5 88.47 L 679.88 91.88 L 681.25 95.42 L 682.62 99.06 L 684 102.8 L 685.38 106.63 L 686.75 110.54 L 688.12 114.51 L 689.5 118.54 L 690.88 122.62 L 692.25 126.72 L 693.62 130.86 L 695 135 M 695 135 L 696.38 139.14 L 697.75 143.28 L 699.12 147.38 L 700.5 151.46 L 701.88 155.49 L 703.25 159.46 L 704.62 163.37 L 706 167.2 L 707.38 170.94 L 708.75 174.58 L 710.12 178.12 L 711.5 181.53 L 712.88 184.82 L 714.25 187.97 L 715.62 190.98 L 717 193.83 L 718.38 196.52 L 719.75 199.05 L 721.12 201.39 L 722.5 203.56 L 723.88 205.54 L 725.25 207.32 L 726.62 208.91 L 728 210.29 L 729.38 211.47 L 730.75 212.44 L 732.12 213.19 L 733.5 213.73 L 734.88 214.06 L 736.25 214.17 L 737.62 214.06 L 739 213.73 L 740.38 213.19 L 741.75 212.44 L 743.12 211.47 L 744.5 210.29 L 745.88 208.91 L 747.25 207.32 L 748.62 205.54 L 750 203.56 L 751.38 201.39 L 752.75 199.05 L 754.12 196.52 L 755.5 193.83 L 756.88 190.98 L 758.25 187.97 L 759.62 184.82 L 761 181.53 L 762.38 178.12 L 763.75 174.58 L 765.12 170.94 L 766.5 167.2 L 767.88 163.37 L 769.25 159.46 L 770.62 155.49 L 772 151.46 L 773.38 147.38 L 774.75 143.28 L 776.12 139.14 L 777.5 135 M 777.5 135 L 778.88 130.86 L 780.25 126.72 L 781.62 122.62 L 783 118.54 L 784.38 114.51 L 785.75 110.54 L 787.12 106.63 L 788.5 102.8 L 789.88 99.06 L 791.25 95.42 L 792.62 91.88 L 794 88.47 L 795.38 85.18 L 796.75 82.03 L 798.12 79.02 L 799.5 76.17 L 800.88 73.48 L 802.25 70.95 L 803.62 68.61 L 805 66.44 L 806.38 64.46 L 807.75 62.68 L 809.12 61.09 L 810.5 59.71 L 811.88 58.53 L 813.25 57.56 L 814.62 56.81 L 816 56.27 L 817.38 55.94 L 818.75 55.83 L 820.12 55.94 L 821.5 56.27 L 822.88 56.81 L 824.25 57.56 L 825.62 58.53 L 827 59.71 L 828.38 61.09 L 829.75 62.68 L 831.12 64.46 L 832.5 66.44 L 833.88 68.61 L 835.25 70.95 L 836.62 73.48 L 838 76.17 L 839.38 79.02 L 840.75 82.03 L 842.12 85.18 L 843.5 88.47 L 844.88 91.88 L 846.25 95.42 L 847.62 99.06 L 849 102.8 L 850.38 106.63 L 851.75 110.54 L 853.12 114.51 L 854.5 118.54 L 855.88 122.62 L 857.25 126.72 L 858.62 130.86 L 860 135"/><text class="t s" x="695" y="22" text-anchor="middle">dashed: v<tspan dy="4" font-size="72%">in</tspan><tspan dy="-4">   solid: v</tspan><tspan dy="4" font-size="72%">out</tspan></text><g class="f3cursor"><path class="w thin" d="M 0 40 V 230"/></g></svg><figcaption>The + input is grounded, so the output holds the − input at 0 V too: a virtual ground. The input current <math><msub><mi>v</mi><mi>in</mi></msub><mo>/</mo><msub><mi>R</mi><mi>in</mi></msub></math> cannot enter the op-amp, so all of it flows on through <span class="nowrap"><math><msub><mi>R</mi><mi>f</mi></msub></math>,</span> swinging back and forth with the input. To push it through, the output must sit at <span class="nowrap"><math><mo>−</mo><msub><mi>v</mi><mi>in</mi></msub><msub><mi>R</mi><mi>f</mi></msub><mo>/</mo><msub><mi>R</mi><mi>in</mi></msub></math>:</span> twice the input, upside down.</figcaption></figure><div class="eq" id="eq-inverting-amplifier"><math display="block"><msub><mi>v</mi><mi>out</mi></msub><mo>=</mo><mo>−</mo><mfrac><msub><mi>R</mi><mi>f</mi></msub><msub><mi>R</mi><mi>in</mi></msub></mfrac><mspace width="0.1667em"></mspace><msub><mi>v</mi><mi>in</mi></msub><mspace width="2em"></mspace><msub><mi>Z</mi><mi>in</mi></msub><mo>=</mo><msub><mi>R</mi><mi>in</mi></msub></math></div><p>The input impedance is just <span class="nowrap"><math><msub><mi>R</mi><mi>in</mi></msub></math>,</span> since the far end of <math><msub><mi>R</mi><mi>in</mi></msub></math> sits at 0 V.</p></section><section id="noninverting"><h2>The non-inverting amplifier and the follower</h2><figure><svg class="figure" viewBox="0 0 900 290" width="900" height="290" role="img" aria-labelledby="f4-title"><title id="f4-title">A non-inverting amplifier and a voltage follower</title><path class="w" d="M 210 94 L 254 120 L 210 146 Z"/><path class="w" d="M 198 108 H 210 M 198 132 H 210 M 254 120 H 266"/><path class="w thin" d="M 213.5 108 H 220.5 M 217 104.5 V 111.5"/><path class="w thin" d="M 213.5 132 H 220.5"/><circle class="w hollow" cx="90" cy="108" r="3.2"/><text class="t" x="80" y="112" text-anchor="end">v<tspan dy="4" font-size="72%">in</tspan></text><path class="w" d="M 90 108 L 198 108"/><path class="w" d="M 266 120 L 330 120"/><circle class="w hollow" cx="330" cy="120" r="3.2"/><text class="t" x="340" y="124" text-anchor="start">v<tspan dy="4" font-size="72%">out</tspan></text><circle class="fill" cx="300" cy="120" r="3.2"/><path class="w" d="M 198 132 L 170 132 L 170 200"/><circle class="fill" cx="170" cy="190" r="3.2"/><path class="w" d="M 170 190 L 190 190"/><path class="w" d="M 190 190 L 212 190"/><path class="w" d="M 248 190 L 270 190"/><g transform="translate(230 190) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="230" y="176" text-anchor="middle">R<tspan dy="4" font-size="72%">f</tspan></text><path class="w" d="M 270 190 L 300 190 L 300 120"/><path class="w" d="M 170 200 L 170 207"/><path class="w" d="M 170 243 L 170 250"/><g transform="translate(170 225) rotate(90)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="156" y="229" text-anchor="end">R<tspan dy="4" font-size="72%">g</tspan></text><path class="w" d="M 170 250 V 260 M 159 260 H 181 M 163 264.5 H 177 M 167 269 H 173"/><text class="t s" x="230" y="285" text-anchor="middle">non-inverting: gain 1 + R<tspan dy="4" font-size="72%">f</tspan><tspan dy="-4"> / R</tspan><tspan dy="4" font-size="72%">g</tspan></text><path class="w" d="M 620 94 L 664 120 L 620 146 Z"/><path class="w" d="M 608 108 H 620 M 608 132 H 620 M 664 120 H 676"/><path class="w thin" d="M 623.5 108 H 630.5 M 627 104.5 V 111.5"/><path class="w thin" d="M 623.5 132 H 630.5"/><circle class="w hollow" cx="520" cy="108" r="3.2"/><text class="t" x="510" y="112" text-anchor="end">v<tspan dy="4" font-size="72%">in</tspan></text><path class="w" d="M 520 108 L 608 108"/><path class="w" d="M 676 120 L 750 120"/><circle class="w hollow" cx="750" cy="120" r="3.2"/><text class="t" x="760" y="124" text-anchor="start">v<tspan dy="4" font-size="72%">out</tspan></text><circle class="fill" cx="710" cy="120" r="3.2"/><path class="w" d="M 608 132 L 590 132 L 590 180 L 710 180 L 710 120"/><text class="t s" x="640" y="285" text-anchor="middle">follower: gain 1, a buffer for weak sources</text></svg><figcaption>Left: the output is divided by <math><msub><mi>R</mi><mi>f</mi></msub></math> and <math><msub><mi>R</mi><mi>g</mi></msub></math> and fed back, so the output must be larger than the input by the inverse of that division. Right: with all of the output fed back, the output simply copies the input.</figcaption></figure><div class="eq" id="eq-non-inverting-amplifier"><math display="block"><msub><mi>v</mi><mi>out</mi></msub><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>R</mi><mi>f</mi></msub><msub><mi>R</mi><mi>g</mi></msub></mfrac><mo>)</mo></mrow><msub><mi>v</mi><mi>in</mi></msub></math></div><p>Its input draws no current, so a non-inverting stage can read a weak source, a divider or a sensor without loading it. The follower, gain 1, does nothing else: it is a buffer.</p></section><section id="arithmetic"><h2>Sums and differences</h2><figure><svg class="figure" viewBox="0 0 900 300" width="900" height="300" role="img" aria-labelledby="f5-title"><title id="f5-title">A summing amplifier and a difference amplifier</title><path class="w" d="M 280 124 L 324 150 L 280 176 Z"/><path class="w" d="M 268 138 H 280 M 268 162 H 280 M 324 150 H 336"/><path class="w thin" d="M 283.5 138 H 290.5"/><path class="w thin" d="M 283.5 162 H 290.5 M 287 158.5 V 165.5"/><circle class="w hollow" cx="40" cy="80" r="3.2"/><text class="t" x="40" y="70" text-anchor="middle">v<tspan dy="4" font-size="72%">1</tspan></text><path class="w" d="M 40 80 L 60 80"/><path class="w" d="M 60 80 L 82 80"/><path class="w" d="M 118 80 L 140 80"/><g transform="translate(100 80) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="100" y="66" text-anchor="middle">R<tspan dy="4" font-size="72%">1</tspan></text><path class="w" d="M 140 80 L 200 80"/><circle class="w hollow" cx="40" cy="138" r="3.2"/><text class="t" x="40" y="128" text-anchor="middle">v<tspan dy="4" font-size="72%">2</tspan></text><path class="w" d="M 40 138 L 60 138"/><path class="w" d="M 60 138 L 82 138"/><path class="w" d="M 118 138 L 140 138"/><g transform="translate(100 138) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="100" y="124" text-anchor="middle">R<tspan dy="4" font-size="72%">2</tspan></text><path class="w" d="M 140 138 L 200 138"/><circle class="w hollow" cx="40" cy="196" r="3.2"/><text class="t" x="40" y="186" text-anchor="middle">v<tspan dy="4" font-size="72%">3</tspan></text><path class="w" d="M 40 196 L 60 196"/><path class="w" d="M 60 196 L 82 196"/><path class="w" d="M 118 196 L 140 196"/><g transform="translate(100 196) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="100" y="182" text-anchor="middle">R<tspan dy="4" font-size="72%">3</tspan></text><path class="w" d="M 140 196 L 200 196"/><path class="w" d="M 200 80 L 200 196"/><path class="w" d="M 200 138 L 268 138"/><circle class="fill" cx="200" cy="138" r="3.2"/><circle class="fill" cx="230" cy="138" r="3.2"/><path class="w" d="M 230 138 L 230 40 L 270 40"/><path class="w" d="M 270 40 L 292 40"/><path class="w" d="M 328 40 L 350 40"/><g transform="translate(310 40) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="310" y="26" text-anchor="middle">R<tspan dy="4" font-size="72%">f</tspan></text><path class="w" d="M 350 40 L 370 40 L 370 150"/><path class="w" d="M 336 150 L 400 150"/><circle class="fill" cx="370" cy="150" r="3.2"/><circle class="w hollow" cx="400" cy="150" r="3.2"/><text class="t" x="410" y="154" text-anchor="start">v<tspan dy="4" font-size="72%">out</tspan></text><path class="w" d="M 268 162 L 250 162 L 250 200"/><path class="w" d="M 250 200 V 210 M 239 210 H 261 M 243 214.5 H 257 M 247 219 H 253"/><text class="t s" x="220" y="292" text-anchor="middle">summing: v<tspan dy="4" font-size="72%">out</tspan><tspan dy="-4"> = −R</tspan><tspan dy="4" font-size="72%">f</tspan><tspan dy="-4"> (v</tspan><tspan dy="4" font-size="72%">1</tspan><tspan dy="-4">/R</tspan><tspan dy="4" font-size="72%">1</tspan><tspan dy="-4"> + v</tspan><tspan dy="4" font-size="72%">2</tspan><tspan dy="-4">/R</tspan><tspan dy="4" font-size="72%">2</tspan><tspan dy="-4"> + v</tspan><tspan dy="4" font-size="72%">3</tspan><tspan dy="-4">/R</tspan><tspan dy="4" font-size="72%">3</tspan><tspan dy="-4">)</tspan></text><path class="w" d="M 700 124 L 744 150 L 700 176 Z"/><path class="w" d="M 688 138 H 700 M 688 162 H 700 M 744 150 H 756"/><path class="w thin" d="M 703.5 138 H 710.5"/><path class="w thin" d="M 703.5 162 H 710.5 M 707 158.5 V 165.5"/><circle class="w hollow" cx="500" cy="138" r="3.2"/><text class="t" x="490" y="142" text-anchor="end">v<tspan dy="4" font-size="72%">1</tspan></text><path class="w" d="M 500 138 L 520 138"/><path class="w" d="M 520 138 L 542 138"/><path class="w" d="M 578 138 L 600 138"/><g transform="translate(560 138) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="560" y="124" text-anchor="middle">R<tspan dy="4" font-size="72%">1</tspan></text><path class="w" d="M 600 138 L 688 138"/><circle class="fill" cx="640" cy="138" r="3.2"/><path class="w" d="M 640 138 L 640 70 L 660 70"/><path class="w" d="M 660 70 L 682 70"/><path class="w" d="M 718 70 L 740 70"/><g transform="translate(700 70) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="700" y="56" text-anchor="middle">R<tspan dy="4" font-size="72%">2</tspan></text><path class="w" d="M 740 70 L 790 70 L 790 150"/><path class="w" d="M 756 150 L 830 150"/><circle class="fill" cx="790" cy="150" r="3.2"/><circle class="w hollow" cx="830" cy="150" r="3.2"/><text class="t" x="830" y="172" text-anchor="middle">v<tspan dy="4" font-size="72%">out</tspan></text><circle class="w hollow" cx="500" cy="220" r="3.2"/><text class="t" x="490" y="224" text-anchor="end">v<tspan dy="4" font-size="72%">2</tspan></text><path class="w" d="M 500 220 L 520 220"/><path class="w" d="M 520 220 L 542 220"/><path class="w" d="M 578 220 L 600 220"/><g transform="translate(560 220) rotate(0)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="560" y="243" text-anchor="middle">R<tspan dy="4" font-size="72%">1</tspan></text><path class="w" d="M 600 220 L 660 220 L 660 162 L 688 162"/><circle class="fill" cx="660" cy="220" r="3.2"/><path class="w" d="M 660 220 L 660 220"/><path class="w" d="M 660 256 L 660 256"/><g transform="translate(660 238) rotate(90)"><path class="w" d="M -18 0 L -15 -6 L -9 6 L -3 -6 L 3 6 L 9 -6 L 15 6 L 18 0"/></g><text class="t" x="674" y="242" text-anchor="start">R<tspan dy="4" font-size="72%">2</tspan></text><path class="w" d="M 660 256 V 266 M 649 266 H 671 M 653 270.5 H 667 M 657 275 H 663"/><text class="t s" x="690" y="292" text-anchor="middle">difference: v<tspan dy="4" font-size="72%">out</tspan><tspan dy="-4"> = (R</tspan><tspan dy="4" font-size="72%">2</tspan><tspan dy="-4">/R</tspan><tspan dy="4" font-size="72%">1</tspan><tspan dy="-4">)(v</tspan><tspan dy="4" font-size="72%">2</tspan><tspan dy="-4"> − v</tspan><tspan dy="4" font-size="72%">1</tspan><tspan dy="-4">)</tspan></text></svg><figcaption>Left: each input sends its own current into the virtual ground, and <math><msub><mi>R</mi><mi>f</mi></msub></math> carries their sum. Right: a matched pair of dividers subtracts one input from the other.</figcaption></figure><div class="eq" id="eq-summing-amplifier"><math display="block"><msub><mi>v</mi><mi>out</mi></msub><mo>=</mo><mo>−</mo><msub><mi>R</mi><mi>f</mi></msub><mrow><mo>(</mo><mfrac><msub><mi>v</mi><mn>1</mn></msub><msub><mi>R</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><msub><mi>v</mi><mn>2</mn></msub><msub><mi>R</mi><mn>2</mn></msub></mfrac><mo>+</mo><mfrac><msub><mi>v</mi><mn>3</mn></msub><msub><mi>R</mi><mn>3</mn></msub></mfrac><mo>)</mo></mrow></math></div><div class="eq" id="eq-difference-amplifier"><math display="block"><msub><mi>v</mi><mi>out</mi></msub><mo>=</mo><mfrac><msub><mi>R</mi><mn>2</mn></msub><msub><mi>R</mi><mn>1</mn></msub></mfrac><mspace width="0.1667em"></mspace><mo stretchy="false">(</mo><msub><mi>v</mi><mn>2</mn></msub><mo>−</mo><msub><mi>v</mi><mn>1</mn></msub><mo stretchy="false">)</mo></math></div><p>With inputs from four logic pins through <span class="nowrap"><math><mi>R</mi></math>,</span> <span class="nowrap"><math><mn>2</mn><mi>R</mi></math>,</span> <math><mn>4</mn><mi>R</mi></math> and <span class="nowrap"><math><mn>8</mn><mi>R</mi></math>,</span> the summing amplifier is a 4-bit digital-to-analog converter. The difference amplifier measures current through a small shunt resistor that sits above ground; its accuracy depends on matched resistor pairs.</p><div class="codes" id="code-amplifiers"><input type="radio" name="code-amplifiers" id="code-amplifiers-c" checked="checked"/><label for="code-amplifiers-c">C</label><input type="radio" name="code-amplifiers" id="code-amplifiers-rs"/><label for="code-amplifiers-rs">Rust</label><input type="radio" name="code-amplifiers" id="code-amplifiers-go"/><label for="code-amplifiers-go">Go</label><input type="radio" name="code-amplifiers" id="code-amplifiers-py"/><label for="code-amplifiers-py">Python</label><input type="radio" name="code-amplifiers" id="code-amplifiers-v"/><label for="code-amplifiers-v">Verilog</label><input type="radio" name="code-amplifiers" id="code-amplifiers-x86.s"/><label for="code-amplifiers-x86.s">x86-64</label><input type="radio" name="code-amplifiers" id="code-amplifiers-arm.s"/><label for="code-amplifiers-arm.s">AArch64</label><div class="pane"><pre><code>/* Inverting, non-inverting, summing and difference amplifiers, with ideal op-amps. */
 #include &lt;math.h&gt;
 #include &lt;stdio.h&gt;
@@ -2733,9 +2752,557 @@ AD620 with R_G  499.0 ohm: gain  100.0
 AD620 with R_G 5490.0 ohm: gain   10.0
 load cell at  0.0 kg: 0.000 mV in, 0.0000 V out at gain 100.0
 load cell at  2.5 kg: 2.500 mV in, 0.2500 V out at gain 100.0
-load cell at 10.0 kg: 10.000 mV in, 1.0000 V out at gain 100.0</code></pre><p class="label">A 1 MΩ feedback resistor turns each microampere into a volt; a gain of 100 turns the load cell's 10 mV into 1 V for an ADC.</p></div></section>
+load cell at 10.0 kg: 10.000 mV in, 1.0000 V out at gain 100.0</code></pre><p class="label">A 1 MΩ feedback resistor turns each microampere into a volt; a gain of 100 turns the load cell's 10 mV into 1 V for an ADC.</p></div></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-opamps" data-exam="{&quot;minutes&quot;: 10}"><h3>Op-Amps Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="op-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 10.0, &quot;unit&quot;: &quot;V/V&quot;, &quot;tol&quot;: 0.02}"><p>A non-inverting amplifier has <math><msub><mi>R</mi><mi>f</mi></msub><mo>=</mo><mn>90</mn><mspace width="0.1667em"></mspace><mi>kΩ</mi></math> and <span class="nowrap"><math><msub><mi>R</mi><mi>g</mi></msub><mo>=</mo><mn>10</mn><mspace width="0.1667em"></mspace><mi>kΩ</mi></math>.</span> What is its closed-loop voltage gain <span class="nowrap"><math><msub><mi>A</mi><mi>v</mi></msub></math>?</span></p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(V/V)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><msub><mi>A</mi><mi>v</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><msub><mi>R</mi><mi>f</mi></msub><mo>/</mo><msub><mi>R</mi><mi>g</mi></msub></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>A</mi><mi>v</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mn>90</mn><mspace width="0.1667em"></mspace><mi>kΩ</mi><mo>/</mo><mn>10</mn><mspace width="0.1667em"></mspace><mi>kΩ</mi><mo>=</mo><mn>10</mn><mspace width="0.1667em"></mspace><mi>V/V</mi></math>.</span></p></details></form><form class="quiz" id="op-q2" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 100000.0, &quot;unit&quot;: &quot;Hz&quot;, &quot;tol&quot;: 0.02}"><p>An op-amp with <math><mn>1</mn><mspace width="0.1667em"></mspace><mi>MHz</mi></math> gain-bandwidth product is wired for a gain of <span class="nowrap"><math><mn>10</mn></math>.</span> What is its <math><mo>−</mo><mn>3</mn><mspace width="0.1667em"></mspace><mi>dB</mi></math> closed-loop bandwidth?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(Hz)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Divide GBW by the noise/non-inverting gain.</p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>f</mi><mrow><mo>−</mo><mn>3</mn><mi>dB</mi></mrow></msub><mo>=</mo><mn>1</mn><mspace width="0.1667em"></mspace><mi>MHz</mi><mo>/</mo><mn>10</mn><mo>=</mo><mn>100</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math>.</span></p></details></form><form class="quiz" id="op-q3" data-quiz="{&quot;kind&quot;: &quot;choice&quot;, &quot;correct&quot;: [1]}"><p>Why is negative feedback used in linear op-amp stages?</p><ul class="choices"><li><label><input type="radio" name="answer" value="0"/><span>It forces the output to rail at the supply limits.</span></label></li><li><label><input type="radio" name="answer" value="1"/><span>It trades excess open-loop gain for accurate, stable closed-loop gain.</span></label></li><li><label><input type="radio" name="answer" value="2"/><span>It eliminates the need for power supply decoupling.</span></label></li></ul><div class="controls"><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Think about what happens to <math><msub><mi>v</mi><mo>+</mo></msub><mo>−</mo><msub><mi>v</mi><mo>−</mo></msub></math> when open-loop gain is huge.</p></details><details class="solution"><summary>Worked answer</summary><p>Negative feedback keeps <math><msub><mi>v</mi><mo>+</mo></msub><mo>≈</mo><msub><mi>v</mi><mo>−</mo></msub></math> and fixes gain by passive ratios.</p></details></form></div></section>
 <nav class="pager"><a href="04-semiconductors.html">← Diodes and transistors</a><a href="06-digital.html">Digital logic →</a></nav>
 </main>
+<script>//<![CDATA[
+/* The electronics guide's page script. A page works without it: every figure is
+ * drawn, every answer and hint is in the page. With it, calculators recompute,
+ * questions are checked, figures follow their controls and progress is kept in
+ * this browser's own storage. It loads nothing and sends nothing.
+ * The arithmetic follows .install/electronics/expr.py operation for operation. */
+(function () {
+'use strict';
 
+const TINY = 1e-12;
+const PREFIXES = {f: -15, p: -12, n: -9, u: -6, 'µ': -6, 'μ': -6, m: -3, k: 3, K: 3, M: 6, G: 9, T: 12};
+const SHOWN = {'-15': 'f', '-12': 'p', '-9': 'n', '-6': 'µ', '-3': 'm', '0': '', '3': 'k', '6': 'M', '9': 'G',
+  '12': 'T'};
+const PLAIN = ['', '%', 'dB', 'dBm', 'dBi', 'dBc', '°', '°C', 'rad', 'bit', 'bits', 'turns', 'ppm', 'V/V',
+  'A/A', 'LSB', 'steps', 'kg', 'rpm', 'x'];
+
+function Bad(message) { this.message = message; }
+
+function real(z, what) {
+  if (Math.abs(z[1]) > TINY * Math.max(1, Math.abs(z[0]))) throw new Bad(what + ' needs a real number');
+  return z[0];
+}
+function mul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+function divide(a, b) {
+  if (b[0] === 0 && b[1] === 0) throw new Bad('division by zero');
+  if (a[1] === 0 && b[1] === 0) return [a[0] / b[0], 0];
+  // Smith's method, as C and Python divide complex numbers.
+  if (Math.abs(b[0]) >= Math.abs(b[1])) {
+    const ratio = b[1] / b[0], den = b[0] + b[1] * ratio;
+    return [(a[0] + a[1] * ratio) / den, (a[1] - a[0] * ratio) / den];
+  }
+  const ratio = b[0] / b[1], den = b[0] * ratio + b[1];
+  return [(a[0] * ratio + a[1]) / den, (a[1] * ratio - a[0]) / den];
+}
+function log(z, what) {
+  if (z[0] === 0 && z[1] === 0) throw new Bad(what + ' of zero');
+  return [Math.log(Math.hypot(z[0], z[1])), Math.atan2(z[1], z[0])];
+}
+function exp(z) {
+  const size = Math.exp(z[0]);
+  return z[1] === 0 ? [size, 0] : [size * Math.cos(z[1]), size * Math.sin(z[1])];
+}
+function sqrt(z) {
+  if (z[1] === 0) return z[0] >= 0 ? [Math.sqrt(z[0]), 0] : [0, Math.sqrt(-z[0])];
+  const size = Math.hypot(z[0], z[1]);
+  const re = Math.sqrt((size + z[0]) / 2), im = Math.sqrt((size - z[0]) / 2);
+  return [re, z[1] < 0 ? -im : im];
+}
+function power(a, b) {
+  if (a[0] === 0 && a[1] === 0) {
+    if (b[0] > 0) return [0, 0];
+    if (b[0] === 0 && b[1] === 0) return [1, 0];
+    throw new Bad('zero to a negative power');
+  }
+  if (a[1] === 0 && b[1] === 0 && (a[0] > 0 || b[0] === Math.trunc(b[0]))) return [Math.pow(a[0], b[0]), 0];
+  return exp(mul(b, log(a, 'power')));
+}
+function parallel(a, b) {
+  if ((a[0] === 0 && a[1] === 0) || (b[0] === 0 && b[1] === 0)) return [0, 0];
+  return divide(mul(a, b), [a[0] + b[0], a[1] + b[1]]);
+}
+function scale(z, k) { return [z[0] * k, z[1] * k]; }
+
+const UNARY = {
+  neg: (a) => [-a[0], -a[1]],
+  sqrt: sqrt,
+  exp: exp,
+  ln: (a) => log(a, 'ln'),
+  log10: (a) => scale(log(a, 'log10'), 1 / Math.log(10)),
+  log2: (a) => scale(log(a, 'log2'), 1 / Math.log(2)),
+  sin: (a) => [Math.sin(real(a, 'sin')), 0],
+  cos: (a) => [Math.cos(real(a, 'cos')), 0],
+  tan: (a) => [Math.tan(real(a, 'tan')), 0],
+  asin: (a) => [Math.asin(real(a, 'asin')), 0],
+  acos: (a) => [Math.acos(real(a, 'acos')), 0],
+  atan: (a) => [Math.atan(real(a, 'atan')), 0],
+  sinh: (a) => [Math.sinh(real(a, 'sinh')), 0],
+  cosh: (a) => [Math.cosh(real(a, 'cosh')), 0],
+  tanh: (a) => [Math.tanh(real(a, 'tanh')), 0],
+  abs: (a) => [Math.hypot(a[0], a[1]), 0],
+  arg: (a) => [Math.atan2(a[1], a[0]), 0],
+  deg: (a) => [real(a, 'deg') * 180 / Math.PI, 0],
+  rad: (a) => [real(a, 'rad') * Math.PI / 180, 0],
+  re: (a) => [a[0], 0],
+  im: (a) => [a[1], 0],
+  conj: (a) => [a[0], -a[1]],
+  floor: (a) => [Math.floor(real(a, 'floor')), 0],
+  ceil: (a) => [Math.ceil(real(a, 'ceil')), 0],
+  round: (a) => [Math.floor(real(a, 'round') + 0.5), 0],
+  db: (a) => [(a[0] === 0 && a[1] === 0) ? -Infinity : 20 * Math.log10(Math.hypot(a[0], a[1])), 0],
+  db10: (a) => [real(a, 'db10') > 0 ? 10 * Math.log10(a[0]) : -Infinity, 0],
+  undb: (a) => [Math.pow(10, real(a, 'undb') / 20), 0],
+  undb10: (a) => [Math.pow(10, real(a, 'undb10') / 10), 0]
+};
+const BINARY = {
+  '+': (a, b) => [a[0] + b[0], a[1] + b[1]],
+  '-': (a, b) => [a[0] - b[0], a[1] - b[1]],
+  '*': mul,
+  '/': divide,
+  '^': power,
+  atan2: (a, b) => [Math.atan2(real(a, 'atan2'), real(b, 'atan2')), 0],
+  hypot: (a, b) => [Math.hypot(real(a, 'hypot'), real(b, 'hypot')), 0],
+  min: (a, b) => [Math.min(real(a, 'min'), real(b, 'min')), 0],
+  max: (a, b) => [Math.max(real(a, 'max'), real(b, 'max')), 0],
+  par: parallel
+};
+
+/* A postfix program on complex values [re, im]; values maps names to such pairs. */
+function evaluate(program, values) {
+  const stack = [];
+  for (const token of program) {
+    if (typeof token === 'number') stack.push([token, 0]);
+    else if (token.charAt(0) === '$') {
+      const found = values[token.slice(1)];
+      if (!found) throw new Bad('no value for ' + token.slice(1));
+      stack.push(found);
+    } else if (token === 'pi') stack.push([Math.PI, 0]);
+    else if (token === 'j') stack.push([0, 1]);
+    else if (UNARY[token]) stack.push(UNARY[token](stack.pop()));
+    else {
+      const b = stack.pop(), a = stack.pop();
+      stack.push(BINARY[token](a, b));
+    }
+  }
+  if (stack.length !== 1) throw new Bad('malformed program');
+  return stack[0];
+}
+function isReal(z) { return Math.abs(z[1]) <= TINY * Math.max(1, Math.abs(z[0])); }
+
+/* What the reader typed: 5, 4.7k, 100n, 2.2M, 1e-6, with or without the unit. */
+function typed(text, unit) {
+  let body = String(text).trim().replace(/−/g, '-').replace(',', '.');
+  if (unit && body.length > unit.length && body.slice(-unit.length) === unit) body = body.slice(0, -unit.length).trim();
+  let scale = 0;
+  const last = body.slice(-1);
+  if (body.length > 1 && Object.prototype.hasOwnProperty.call(PREFIXES, last)) {
+    scale = PREFIXES[last];
+    body = body.slice(0, -1).trim();
+  }
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(body)) return NaN;
+  return Number(body) * Number('1e' + scale);
+}
+
+function magnitude(x) {
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  if (Math.abs(x) / Number('1e' + e) >= 10) e += 1;
+  else if (Math.abs(x) / Number('1e' + e) < 1) e -= 1;
+  return e;
+}
+function digits(x) {
+  if (x === 0) return '0';
+  let text = x.toFixed(Math.min(20, Math.max(0, 3 - magnitude(x))));
+  if (text.indexOf('.') >= 0) text = text.replace(/0+$/, '').replace(/\.$/, '');
+  if (Number(text) === 0) return '0';
+  return text.replace('-', '−');
+}
+function plain(x) {
+  if (x === 0) return '0';
+  if (Math.abs(x) < 1e9 && x === Math.round(x)) return String(x).replace('-', '−');
+  if (Math.abs(x) >= 1e-3 && Math.abs(x) < 1e6) return digits(x);
+  let e = magnitude(x);
+  let mantissa = Number(digits(x / Number('1e' + e)).replace('−', '-'));
+  if (Math.abs(mantissa) >= 10) { mantissa /= 10; e += 1; }
+  return (digits(mantissa) + '×10^' + e).replace(/-/g, '−');
+}
+function counted(unit) { return PLAIN.indexOf(unit) >= 0 || /[²³^]/.test(unit); }
+function split(z, unit) {
+  const whole = isReal(z);
+  const parts = whole ? [z[0]] : z;
+  if (parts.some((part) => !isFinite(part))) return ['—', ''];
+  const size = whole ? Math.abs(z[0]) : Math.hypot(z[0], z[1]);
+  const pair = (re, im) => '(' + re + ' ' + (z[1] < 0 ? '−' : '+') + ' j' + im + ')';
+  if (counted(unit) || (size !== 0 && !(size >= 1e-15 && size < 1e15))) {
+    return [whole ? plain(z[0]) : pair(plain(z[0]), plain(Math.abs(z[1]))), ''];
+  }
+  let e = 0;
+  if (size !== 0) {
+    e = Math.max(-15, Math.min(12, 3 * Math.floor(magnitude(size) / 3)));
+    if (e < 12 && Number(digits(size / Number('1e' + e))) >= 1000) e += 3;
+  }
+  const factor = Number('1e' + e);
+  return [whole ? digits(z[0] / factor) : pair(digits(z[0] / factor), digits(Math.abs(z[1]) / factor)), SHOWN[e]];
+}
+function show(z, unit) {
+  const found = split(z, unit || '');
+  if (found[0] === '—' || !unit) return found[0];
+  return found[0] + (unit === '°' || unit === '%' ? '' : ' ') + found[1] + unit;
+}
+
+/* Is the typed answer the expected one? tol is relative unless absolute is given. */
+function near(given, wanted, tol, absolute) {
+  if (!isFinite(given)) return false;
+  if (absolute !== undefined && absolute !== null) return Math.abs(given - wanted) <= absolute;
+  if (wanted === 0) return Math.abs(given) <= (tol || 0.01);
+  return Math.abs(given - wanted) <= Math.abs(wanted) * (tol || 0.01);
+}
+
+const GATES = {
+  AND: (v) => v.every(Boolean), OR: (v) => v.some(Boolean), NOT: (v) => !v[0], BUF: (v) => !!v[0],
+  NAND: (v) => !v.every(Boolean), NOR: (v) => !v.some(Boolean),
+  XOR: (v) => v.filter(Boolean).length % 2 === 1, XNOR: (v) => v.filter(Boolean).length % 2 === 0,
+  MUX: (v) => !!(v[0] ? v[2] : v[1])
+};
+/* One settled state of a netlist. state holds every net; DFF and constants keep their value. */
+function settle(spec, state) {
+  for (let pass = 0; pass < 16; pass++) {
+    let changed = false;
+    for (const gate of spec.gates) {
+      if (gate[1] === 'DFF') continue;
+      const next = GATES[gate[1]](gate[2].map((net) => !!state[net]));
+      if (!!state[gate[0]] !== next) { state[gate[0]] = next; changed = true; }
+    }
+    if (!changed) return true;
+  }
+  return false;
+}
+/* A rising clock edge: every flip-flop takes its D at once, then the logic settles. */
+function clock(spec, state) {
+  const taken = spec.gates.filter((gate) => gate[1] === 'DFF').map((gate) => [gate[0], !!state[gate[2][0]]]);
+  for (const pair of taken) state[pair[0]] = pair[1];
+  return settle(spec, state);
+}
+
+const core = {evaluate: evaluate, typed: typed, show: show, near: near, settle: settle, clock: clock,
+  isReal: isReal};
+if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
+
+/* ---- the page ---- */
+const page = document.documentElement.getAttribute('data-page') || '';
+const store = {
+  get: function (key, fallback) {
+    try { const found = window.localStorage.getItem('guide:' + key); return found === null ? fallback : JSON.parse(found); }
+    catch (error) { return fallback; }
+  },
+  set: function (key, value) {
+    try { window.localStorage.setItem('guide:' + key, JSON.stringify(value)); } catch (error) { /* private mode */ }
+  },
+  clear: function () {
+    try {
+      Object.keys(window.localStorage).filter((key) => key.indexOf('guide:') === 0)
+        .forEach((key) => window.localStorage.removeItem(key));
+    } catch (error) { /* nothing kept */ }
+  }
+};
+function spec(node, name) { return JSON.parse(node.getAttribute('data-' + name)); }
+function each(root, selector, fn) { Array.prototype.forEach.call(root.querySelectorAll(selector), fn); }
+
+/* Inputs by name, then the outputs in order; a later output may use an earlier one. */
+function compute(form, data) {
+  const values = {};
+  let good = true;
+  for (const entry of data.in) {
+    const field = form.querySelector('input[data-in="' + entry[0] + '"]');
+    const x = field.type === 'range' ? knob(field, entry) : typed(field.value, entry[1]);
+    field.setAttribute('aria-invalid', isFinite(x) ? 'false' : 'true');
+    if (!isFinite(x)) good = false;
+    values[entry[0]] = [x, 0];
+    const echo = form.querySelector('output[data-echo="' + entry[0] + '"]');
+    if (echo) echo.textContent = show([x, 0], entry[1]);
+  }
+  for (const entry of data.out) {
+    let result = null;
+    if (good) { try { result = evaluate(entry[2], values); } catch (error) { result = null; } }
+    values[entry[0]] = result || [NaN, 0];
+    const field = form.querySelector('output[data-out="' + entry[0] + '"]');
+    if (field) field.textContent = result ? show(result, entry[1]) : '—';
+  }
+  return values;
+}
+/* A slider runs 0..1000 over its range, evenly or by ratio. */
+function knob(field, entry) {
+  const range = entry[3], t = Number(field.value) / 1000;
+  return range[2] ? range[0] * Math.pow(range[1] / range[0], t) : range[0] + (range[1] - range[0]) * t;
+}
+function number(source, values) {
+  if (typeof source === 'number') return source;
+  const z = evaluate(source, values);
+  return isReal(z) ? z[0] : NaN;
+}
+function place(axis, lo, hi, v) {
+  const t = axis.log ? Math.log(v / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo);
+  return axis.at + axis.span * t;
+}
+function redraw(figure, plot, values) {
+  let x0, x1, y0, y1;
+  try {
+    x0 = number(plot.x.min, values); x1 = number(plot.x.max, values);
+    y0 = number(plot.y.min, values); y1 = number(plot.y.max, values);
+  } catch (error) { return; }
+  if (!(isFinite(x0) && isFinite(x1) && isFinite(y0) && isFinite(y1)) || x0 === x1 || y0 === y1) return;
+  const fit = (v, lo, hi) => Math.min(Math.max(v, Math.min(lo, hi)), Math.max(lo, hi));
+  const X = (v) => fit(place(plot.x, x0, x1, v), plot.x.at, plot.x.at + plot.x.span);
+  const Y = (v) => fit(place(plot.y, y0, y1, v), plot.y.at, plot.y.at + plot.y.span);
+  const point = (x, y) => X(x).toFixed(1) + ',' + Y(y).toFixed(1);
+  const scope = Object.assign({}, values);
+  (plot.curves || []).forEach(function (curve) {
+    const points = [];
+    for (let i = 0; i <= plot.samples; i++) {
+      const t = i / plot.samples;
+      const x = plot.x.log ? x0 * Math.pow(x1 / x0, t) : x0 + (x1 - x0) * t;
+      scope[plot.x.name] = [x, 0];
+      let y = NaN;
+      try { y = number(curve.rpn, scope); } catch (error) { y = NaN; }
+      if (isFinite(y)) points.push(point(x, y));
+    }
+    const line = figure.querySelector('[data-live="' + curve.id + '"]');
+    if (line) line.setAttribute('points', points.join(' '));
+  });
+  (plot.spots || []).forEach(function (spot) {
+    const dot = figure.querySelector('[data-live="' + spot.id + '"]');
+    let x = NaN, y = NaN;
+    try { x = number(spot.x, values); y = number(spot.y, values); } catch (error) { x = NaN; }
+    if (!dot) return;
+    dot.setAttribute('visibility', isFinite(x) && isFinite(y) ? 'visible' : 'hidden');
+    if (isFinite(x) && isFinite(y)) { dot.setAttribute('cx', X(x).toFixed(1)); dot.setAttribute('cy', Y(y).toFixed(1)); }
+  });
+  (plot.rings || []).forEach(function (ring) {
+    const circle = figure.querySelector('[data-live="' + ring.id + '"]');
+    let x = NaN, y = NaN, r = NaN;
+    try { x = number(ring.x, values); y = number(ring.y, values); r = number(ring.r, values); } catch (error) { r = NaN; }
+    if (!circle) return;
+    circle.setAttribute('visibility', isFinite(x + y + r) ? 'visible' : 'hidden');
+    if (isFinite(x + y + r)) {
+      circle.setAttribute('cx', X(x).toFixed(1)); circle.setAttribute('cy', Y(y).toFixed(1));
+      circle.setAttribute('r', Math.abs(r * plot.x.span / (x1 - x0)).toFixed(1));
+    }
+  });
+  (plot.segments || []).forEach(function (segment) {
+    const line = figure.querySelector('[data-live="' + segment.id + '"]');
+    let ends = [];
+    try { ends = [segment.x1, segment.y1, segment.x2, segment.y2].map((source) => number(source, values)); }
+    catch (error) { ends = [NaN]; }
+    if (!line) return;
+    const ok = ends.every(isFinite);
+    line.setAttribute('visibility', ok ? 'visible' : 'hidden');
+    if (ok) {
+      line.setAttribute('x1', X(ends[0]).toFixed(1)); line.setAttribute('y1', Y(ends[1]).toFixed(1));
+      line.setAttribute('x2', X(ends[2]).toFixed(1)); line.setAttribute('y2', Y(ends[3]).toFixed(1));
+    }
+  });
+  [['x', x0, x1], ['y', y0, y1]].forEach(function (axis) {
+    const ticks = plot[axis[0]].ticks || 0;
+    for (let i = 0; i <= ticks; i++) {
+      const label = figure.querySelector('[data-tick="' + axis[0] + i + '"]');
+      if (!label) continue;
+      const t = i / ticks;
+      const v = plot[axis[0]].log ? axis[1] * Math.pow(axis[2] / axis[1], t) : axis[1] + (axis[2] - axis[1]) * t;
+      label.textContent = show([Math.abs(v) < 1e-12 * Math.abs(axis[2] - axis[1]) ? 0 : v, 0], plot[axis[0]].unit);
+    }
+  });
+}
+function calculators() {
+  each(document, '[data-calc]', function (form) {
+    const data = spec(form, 'calc');
+    const figure = form.closest('figure') || form;
+    const run = function () {
+      const values = compute(form, data);
+      if (data.plot) redraw(figure, data.plot, values);
+    };
+    form.addEventListener('input', run);
+    form.addEventListener('submit', function (event) { event.preventDefault(); });
+    const reset = form.querySelector('button[type="reset"]');
+    if (reset) form.addEventListener('reset', function () { window.setTimeout(run, 0); });
+    run();
+  });
+}
+
+/* Questions. */
+function mark(form, data) {
+  if (data.kind === 'number') {
+    const field = form.querySelector('input[name="answer"]');
+    if (!field.value.trim()) return null;
+    return near(typed(field.value, data.unit), data.value, data.tol, data.abs);
+  }
+  const picked = [];
+  each(form, 'input[name="answer"]', function (box) { if (box.checked) picked.push(Number(box.value)); });
+  if (!picked.length) return null;
+  return picked.length === data.correct.length && picked.every((index) => data.correct.indexOf(index) >= 0);
+}
+function verdict(form, data, right) {
+  const line = form.querySelector('.verdict');
+  form.classList.toggle('right', right === true);
+  form.classList.toggle('wrong', right === false);
+  if (right === null) { line.textContent = 'Give an answer first.'; return; }
+  if (right) { line.textContent = 'Correct.'; return; }
+  let why = '';
+  if (data.kind !== 'number' && data.why) {
+    const first = form.querySelector('input[name="answer"]:checked');
+    if (first && data.why[Number(first.value)]) why = ' ' + data.why[Number(first.value)];
+  }
+  const hints = form.querySelectorAll('details.hint').length;
+  line.textContent = 'Not yet.' + why + (hints ? ' Open a hint and try again.' : ' Try again.');
+}
+function questions() {
+  const done = store.get('done:' + page, {});
+  each(document, 'form[data-quiz]', function (form) {
+    const data = spec(form, 'quiz');
+    if (done[form.id]) form.classList.add('done');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (form.closest('.exam.running')) return;
+      const right = mark(form, data);
+      verdict(form, data, right);
+      if (right !== null) form.classList.add('tried');
+      if (right) {
+        form.classList.add('done');
+        const kept = store.get('done:' + page, {});
+        kept[form.id] = true;
+        store.set('done:' + page, kept);
+      }
+    });
+  });
+}
+
+/* A timed attempt: hints, solutions and verdicts stay shut until it is finished. */
+function exams() {
+  each(document, 'section.exam, div.exam', function (exam) {
+    const data = spec(exam, 'exam');
+    const button = exam.querySelector('button.attempt');
+    const face = exam.querySelector('.clock');
+    const score = exam.querySelector('.score');
+    if (!button) return;
+    let timer = null, ends = 0;
+    const finish = function () {
+      window.clearInterval(timer);
+      timer = null;
+      exam.classList.remove('running');
+      exam.classList.add('marked');
+      let right = 0, total = 0;
+      const kept = store.get('done:' + page, {});
+      each(exam, 'form[data-quiz]', function (form) {
+        const item = spec(form, 'quiz');
+        const result = mark(form, item);
+        total += 1;
+        verdict(form, item, result === null ? false : result);
+        form.classList.add('tried');
+        if (result) { right += 1; form.classList.add('done'); kept[form.id] = true; }
+      });
+      store.set('done:' + page, kept);
+      store.set('exam:' + page + ':' + exam.id, {right: right, total: total});
+      score.textContent = right + ' of ' + total + ' correct. Hints and solutions are open below.';
+      button.textContent = 'Start another timed attempt';
+      face.textContent = '';
+    };
+    const tick = function () {
+      const left = Math.max(0, Math.round((ends - Date.now()) / 1000));
+      face.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2) + ' left';
+      if (left <= 0) finish();
+    };
+    button.addEventListener('click', function () {
+      if (timer) { finish(); return; }
+      each(exam, 'form[data-quiz]', function (form) {
+        form.reset();
+        form.classList.remove('right', 'wrong', 'tried');
+        form.querySelector('.verdict').textContent = '';
+        each(form, 'details', function (details) { details.open = false; });
+      });
+      exam.classList.remove('marked');
+      exam.classList.add('running');
+      score.textContent = '';
+      button.textContent = 'Finish and mark';
+      ends = Date.now() + data.minutes * 60000;
+      timer = window.setInterval(tick, 500);
+      tick();
+    });
+    const last = store.get('exam:' + page + ':' + exam.id, null);
+    if (last) score.textContent = 'Last attempt: ' + last.right + ' of ' + last.total + '.';
+  });
+}
+
+/* Code in several languages: choosing one chooses it everywhere it is offered. */
+function languages() {
+  const choose = function (name, except) {
+    each(document, '.langs input[data-lang]', function (radio) {
+      if (radio !== except && radio.getAttribute('data-lang') === name) radio.checked = true;
+    });
+  };
+  each(document, '.langs input[data-lang]', function (radio) {
+    radio.addEventListener('change', function () {
+      if (!radio.checked) return;
+      store.set('lang', radio.getAttribute('data-lang'));
+      choose(radio.getAttribute('data-lang'), radio);
+    });
+  });
+  const kept = store.get('lang', null);
+  if (kept) choose(kept, null);
+}
+
+/* Logic the reader switches: inputs, a clock where there are flip-flops, lit nets. */
+function logic() {
+  each(document, '[data-logic]', function (figure) {
+    const data = spec(figure, 'logic');
+    const state = {};
+    const paint = function () {
+      const stable = settle(data, state);
+      each(figure, '[data-net]', function (node) {
+        node.classList.toggle('hi', !!state[node.getAttribute('data-net')]);
+      });
+      each(figure, 'output[data-out]', function (lamp) {
+        const on = !!state[lamp.getAttribute('data-out')];
+        lamp.textContent = stable ? (on ? '1' : '0') : '?';
+        lamp.classList.toggle('hi', on);
+      });
+      let row = 0;
+      data.inputs.forEach(function (net) { row = row * 2 + (state[net] ? 1 : 0); });
+      each(figure, 'tr[data-row]', function (line) {
+        line.classList.toggle('now', Number(line.getAttribute('data-row')) === row);
+      });
+    };
+    each(figure, 'input[data-in]', function (box) {
+      state[box.getAttribute('data-in')] = box.checked;
+      box.addEventListener('change', function () { state[box.getAttribute('data-in')] = box.checked; paint(); });
+    });
+    const step = figure.querySelector('button.clock');
+    if (step) step.addEventListener('click', function () { settle(data, state); clock(data, state); paint(); });
+    const clear = figure.querySelector('button.clear');
+    if (clear) clear.addEventListener('click', function () {
+      data.gates.forEach(function (gate) { state[gate[0]] = false; });
+      paint();
+    });
+    paint();
+  });
+}
+
+/* The contents page: questions answered in each chapter, and a way to forget them. */
+function progress() {
+  each(document, '[data-progress]', function (node) {
+    const total = Number(node.getAttribute('data-total'));
+    const done = Object.keys(store.get('done:' + node.getAttribute('data-progress'), {})).length;
+    if (total) node.textContent = Math.min(done, total) + ' of ' + total + ' questions answered';
+  });
+  each(document, 'button.forget', function (button) {
+    button.addEventListener('click', function () { store.clear(); window.location.reload(); });
+  });
+}
+
+function start() {
+  document.documentElement.classList.add('live');
+  calculators();
+  questions();
+  exams();
+  languages();
+  logic();
+  progress();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
+})();
+//]]></script>
 </body>
 </html>

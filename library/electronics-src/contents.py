@@ -1,5 +1,6 @@
 from draw import Figure, arrow, dot, flow, ground, rail, terminal, text, two, wire
 import page
+import quizzes
 from page import fig, link, mathify, p, table, ul
 
 NAME = '00-contents'
@@ -12,8 +13,11 @@ LEDE = ('Circuits, electronics, digital logic, control, robotics and board desig
 def chapters():
     rows = []
     for chapter in page.BOOK[1:]:
-        rows.append(f'<li><a href="{chapter.NAME}.html">{chapter.TITLE}</a><p>{mathify(chapter.LEDE)}</p></li>')
-    return '<ul class="chapters">' + ''.join(rows) + '</ul>'
+        total = quizzes.count_for(chapter.NAME)
+        prog = (f'<span class="progress" data-progress="{chapter.NAME}.html" data-total="{total}">'
+                f'0 of {total} questions answered</span>') if total else ''
+        rows.append(f'<li><a href="{chapter.NAME}.html">{chapter.TITLE}</a>{prog}<p>{mathify(chapter.LEDE)}</p></li>')
+    return '<ul class="chapters">' + ''.join(rows) + '</ul><p><button type="button" class="forget">Reset saved progress</button></p>'
 
 
 def legend():

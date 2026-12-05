@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="13-transmission-lines.html">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-tSuCqfB6ejVdw6S9NKccmWecrcDXmjmAyDzLONxcZfA='; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-uTu3bP8bAX3CYjzT92LeUsnJ71nZaqoys9kY9cMwSxM='; base-uri 'none'; form-action 'none'"/>
 <title>Transmission lines</title>
 <style>
 :root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
@@ -143,6 +143,25 @@ details.in3d figure { margin: 10px 0 0; }
 .codes > input:nth-of-type(7):checked ~ div.pane:nth-of-type(7) { display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 @media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.quiz { border: 1px solid var(--line); padding: 14px 16px; margin: 16px 0; }
+.quiz p { margin: 0 0 10px; }
+.quiz .choices { list-style: none; padding: 0; margin: 0 0 10px; }
+.quiz .choices li { margin: 4px 0; }
+.quiz .choices label { display: inline-flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.quiz .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.quiz input[type="text"] { font: 13px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 8px; min-width: 140px; }
+.quiz button, .exam button.attempt, button.forget { font: 12px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 12px; cursor: pointer; }
+.quiz button:hover, .exam button.attempt:hover, button.forget:hover { background: var(--fg); color: var(--bg); }
+.quiz .verdict { font-size: 12.5px; color: var(--dim); }
+.quiz.right .verdict { color: var(--fg); }
+.quiz.wrong .verdict { color: var(--fg); text-decoration: underline; }
+.quiz details { margin-top: 8px; font-size: 12.5px; color: var(--dim); }
+.quiz details summary { cursor: pointer; color: var(--text); }
+.exam { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 18px; }
+.exam-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 14px; font-size: 12.5px; color: var(--dim); }
+.exam.running details.hint, .exam.running details.solution, .exam.running .verdict { display: none; }
+.progress { display: inline-block; margin-left: 8px; font-size: 11.5px; color: var(--dim); }
+html:not(.live) .exam-bar, html:not(.live) .quiz .controls button, html:not(.live) button.forget { display: none; }
 </style>
 </head>
 <body>
@@ -150,7 +169,7 @@ details.in3d figure { margin: 10px 0 0; }
 <main>
 <h1>Transmission lines</h1>
 <p class="lede">When a trace or cable is long compared with the edges it carries, it stops behaving as a wire: signals travel along it at a finite speed, see an impedance set by its shape, and reflect wherever that impedance changes. The line model, impedance from geometry, reflections, standing waves, input impedance, losses, steps and bounce diagrams, terminations and discontinuities, with every calculation in C, Rust, Go, Python and Verilog.</p>
-<ul class="toc"><li><a href="#when">When a wire becomes a line</a></li><li><a href="#model">The line as a ladder</a></li><li><a href="#geometry">Impedance from shape</a></li><li><a href="#reflections">Reflections</a></li><li><a href="#standing">Standing waves, VSWR and return loss</a></li><li><a href="#input">Input impedance</a></li><li><a href="#quarter-wave">The quarter-wave transformer</a></li><li><a href="#power">Source, line and load</a></li><li><a href="#losses">Losses</a></li><li><a href="#transients">Steps on a line</a></li><li><a href="#terminations">Terminations</a></li><li><a href="#discontinuities">Discontinuities, stubs and loads</a></li><li><a href="#sources">Sources</a></li></ul>
+<ul class="toc"><li><a href="#when">When a wire becomes a line</a></li><li><a href="#model">The line as a ladder</a></li><li><a href="#geometry">Impedance from shape</a></li><li><a href="#reflections">Reflections</a></li><li><a href="#standing">Standing waves, VSWR and return loss</a></li><li><a href="#input">Input impedance</a></li><li><a href="#quarter-wave">The quarter-wave transformer</a></li><li><a href="#power">Source, line and load</a></li><li><a href="#losses">Losses</a></li><li><a href="#transients">Steps on a line</a></li><li><a href="#terminations">Terminations</a></li><li><a href="#discontinuities">Discontinuities, stubs and loads</a></li><li><a href="#sources">Sources</a></li><li><a href="#practice">Practice and timed exam</a></li></ul>
 <section id="when"><h2>When a wire becomes a line</h2><p>Nothing travels faster than light: about 300 mm per nanosecond in vacuum, and slower in the insulation around a conductor, by the square root of its relative permittivity. Every circuit-board trace therefore has a delay per unit length:</p><div class="eq" id="eq-signal-speed"><math display="block"><mi>v</mi><mo>=</mo><mfrac><mi>c</mi><msqrt><msub><mi>ε</mi><mi>eff</mi></msub></msqrt></mfrac><mspace width="2em"></mspace><msubsup><mi>t</mi><mi>d</mi><mi mathvariant="normal">′</mi></msubsup><mo>=</mo><mfrac><msqrt><msub><mi>ε</mi><mi>eff</mi></msub></msqrt><mi>c</mi></mfrac></math><span class="why">about 3.3 ps/mm in air, 5.8 ps/mm on an outer layer of FR-4, 6.9 ps/mm inside it</span></div><p>An inner-layer trace (stripline) is wrapped entirely in laminate, <math><msub><mi>ε</mi><mi>r</mi></msub><mo>≈</mo><mn>4.3</mn></math> for FR-4. An outer-layer trace (microstrip) has part of its field in the air above, so its effective permittivity is lower, around 3, and it is always faster than an inner trace of the same length.</p><p>What matters is not the clock frequency but how fast the edges are. The spectrum of a digital edge falls at 20 dB per decade up to a knee and much faster beyond it; the circuit's behaviour near the knee decides what it does to the edge, and above the knee it hardly matters. Two widely used estimates:</p><div class="eq" id="eq-knee-frequency-and-bandwidth"><math display="block"><msub><mi>F</mi><mi>knee</mi></msub><mo>=</mo><mfrac><mn>0.5</mn><msub><mi>t</mi><mi>r</mi></msub></mfrac><mspace width="2em"></mspace><mi>BW</mi><mo>≈</mo><mfrac><mn>0.35</mn><msub><mi>t</mi><mi>r</mi></msub></mfrac></math><span class="why">with <math><msub><mi>t</mi><mi>r</mi></msub></math> the 10–90% rise time; the 0.35 comes from a single RC pole</span></div><p>An edge with rise time <math><msub><mi>t</mi><mi>r</mi></msub></math> occupies a length of line while it travels: the edge length. A circuit much smaller than that is lumped, meaning every point on it sees the same voltage at once and Kirchhoff's laws hold as usual. A longer one is distributed, and must be treated as a transmission line:</p><div class="eq" id="eq-lumped-or-distributed"><math display="block"><msub><mi mathvariant="normal">ℓ</mi><mi>edge</mi></msub><mo>=</mo><mfrac><msub><mi>t</mi><mi>r</mi></msub><msubsup><mi>t</mi><mi>d</mi><mi mathvariant="normal">′</mi></msubsup></mfrac><mspace width="2em"></mspace><mtext>lumped if </mtext><mi mathvariant="normal">ℓ</mi><mo>&lt;</mo><mfrac><msub><mi mathvariant="normal">ℓ</mi><mi>edge</mi></msub><mn>6</mn></mfrac></math></div><figure class="views" id="view-edge"><input type="radio" name="view-edge" id="view-edge-0" checked="checked"/><label for="view-edge-0">Graph</label><input type="radio" name="view-edge" id="view-edge-1"/><label for="view-edge-1">On the board, 3D</label><div class="pane"><svg class="figure" viewBox="0 0 900 260" width="900" height="260" role="img" aria-labelledby="f2-title"><title id="f2-title">A 1 ns edge travelling along an outer-layer trace</title><style>@keyframes f2p0{0%{opacity:1}25.000%{opacity:0}100%{opacity:0}}.f2p0{animation:f2p0 8s step-end infinite}@keyframes f2p1{0%{opacity:0}25.000%{opacity:1}50.000%{opacity:0}100%{opacity:0}}.f2p1{animation:f2p1 8s step-end infinite}@keyframes f2p2{0%{opacity:0}50.000%{opacity:1}75.000%{opacity:0}100%{opacity:0}}.f2p2{animation:f2p2 8s step-end infinite}@keyframes f2p3{0%{opacity:0}75.000%{opacity:1}100%{opacity:1}}.f2p3{animation:f2p3 8s step-end infinite}</style><path class="grid" d="M 70 60 L 70 170"/><path class="grid" d="M 260 60 L 260 170"/><path class="grid" d="M 450 60 L 450 170"/><path class="grid" d="M 640 60 L 640 170"/><path class="grid" d="M 830 60 L 830 170"/><path class="grid" d="M 70 85.38 L 830 85.38"/><path class="w thin" d="M 70 170 L 835.2 170"/><path class="fill" d="M 840 170 L 834 172.7 L 834 167.3 Z"/><path class="w thin" d="M 70 170 L 70 54.8"/><path class="fill" d="M 70 50 L 72.7 56 L 67.3 56 Z"/><path class="w thin" d="M 70 170 L 70 174"/><text class="t s" x="70" y="186" text-anchor="middle">0</text><path class="w thin" d="M 260 170 L 260 174"/><text class="t s" x="260" y="186" text-anchor="middle">100</text><path class="w thin" d="M 450 170 L 450 174"/><text class="t s" x="450" y="186" text-anchor="middle">200</text><path class="w thin" d="M 640 170 L 640 174"/><text class="t s" x="640" y="186" text-anchor="middle">300</text><path class="w thin" d="M 830 170 L 830 174"/><text class="t s" x="830" y="186" text-anchor="middle">400</text><path class="w thin" d="M 66 85.38 L 70 85.38"/><text class="t s" x="63" y="89.38" text-anchor="end">V<tspan dy="4" font-size="72%">S</tspan></text><text class="t" x="844" y="174" text-anchor="start">x (mm)</text><text class="t" x="70" y="42" text-anchor="middle">v</text><g class="phase f2p0 first"><path class="w curve" d="M 70 116.22 L 279 170 L 830 170"/><text class="t s" x="830" y="30" text-anchor="end">636 ps after the driver switched</text></g><g class="phase f2p1"><path class="w curve" d="M 70 85.38 L 121.14 85.38 L 450 170 L 830 170"/><path class="w thin" d="M 121.14 72.69 L 450 72.69"/><path class="fill" d="M 121.14 72.69 L 127.14 69.99 L 127.14 75.39 Z"/><path class="fill" d="M 450 72.69 L 444 75.39 L 444 69.99 Z"/><text class="t s" x="285.57" y="66.69" text-anchor="middle">edge 173 mm</text><text class="t s" x="830" y="30" text-anchor="end">1155 ps after the driver switched</text></g><g class="phase f2p2"><path class="w curve" d="M 70 85.38 L 292.14 85.38 L 621 170 L 830 170"/><path class="w thin" d="M 292.14 72.69 L 621 72.69"/><path class="fill" d="M 292.14 72.69 L 298.14 69.99 L 298.14 75.39 Z"/><path class="fill" d="M 621 72.69 L 615 75.39 L 615 69.99 Z"/><text class="t s" x="456.57" y="66.69" text-anchor="middle">edge 173 mm</text><text class="t s" x="830" y="30" text-anchor="end">1675 ps after the driver switched</text></g><g class="phase f2p3"><path class="w curve" d="M 70 85.38 L 463.14 85.38 L 792 170 L 830 170"/><path class="w thin" d="M 463.14 72.69 L 792 72.69"/><path class="fill" d="M 463.14 72.69 L 469.14 69.99 L 469.14 75.39 Z"/><path class="fill" d="M 792 72.69 L 786 75.39 L 786 69.99 Z"/><text class="t s" x="627.57" y="66.69" text-anchor="middle">edge 173 mm</text><text class="t s" x="830" y="30" text-anchor="end">2195 ps after the driver switched</text></g><rect class="fill" x="70" y="215" width="54.81" height="10"/><text class="t s" x="132.81" y="224" text-anchor="start">shorter than 29 mm: lumped; every point sees the same voltage at once</text></svg></div><div class="pane"><figure class="v3d" id="m-edge-1"><svg viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="m-edge-1-title" tabindex="0"><title id="m-edge-1-title">The edge on a microstrip, in three dimensions</title><g class="scene"><path class="w faint" d="M 120.58 167.69 L 120.58 113.73"/><path d="M 114.64 224.68 L 758.63 289.98 L 785.44 246.24 L 141.46 180.93 Z" fill="#e5e5e5" stroke="#e5e5e5" stroke-width="0.6" stroke-linejoin="round"/><path d="M 114.64 231.95 L 758.63 297.26 L 758.63 289.98 L 114.64 224.68 Z" fill="#c5c5c5" stroke="#c5c5c5" stroke-width="0.6" stroke-linejoin="round"/><path d="M 758.63 297.26 L 785.44 253.52 L 785.44 246.24 L 758.63 289.98 Z" fill="#898989" stroke="#898989" stroke-width="0.6" stroke-linejoin="round"/><path d="M 114.64 224.68 L 758.63 289.98" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 141.46 180.93 L 785.44 246.24" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 114.64 224.68 L 141.46 180.93" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 758.63 289.98 L 785.44 246.24" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 114.64 231.95 L 758.63 297.26" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 758.63 297.26 L 785.44 253.52" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 114.64 231.95 L 114.64 224.68" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 758.63 297.26 L 758.63 289.98" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 785.44 253.52 L 785.44 246.24" fill="none" stroke="#000" stroke-width="0.8"/><path class="w curve" d="M 120.58 113.73 L 128.63 117.03"/><path class="w curve" d="M 128.63 117.03 L 136.68 120.27"/><path d="M 114.64 182.23 L 758.63 247.54 L 785.44 203.8 L 141.46 138.49 Z" fill="#3b3b3b" stroke="#3b3b3b" stroke-width="0.6" stroke-linejoin="round"/><path d="M 114.64 224.68 L 758.63 289.98 L 758.63 247.54 L 114.64 182.23 Z" fill="#313131" stroke="#313131" stroke-width="0.6" stroke-linejoin="round"/><path d="M 758.63 289.98 L 785.44 246.24 L 785.44 203.8 L 758.63 247.54 Z" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="0.6" stroke-linejoin="round"/><path d="M 114.64 182.23 L 758.63 247.54" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 141.46 138.49 L 785.44 203.8" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 114.64 182.23 L 141.46 138.49" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 758.63 247.54 L 785.44 203.8" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 114.64 224.68 L 758.63 289.98" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 758.63 289.98 L 785.44 246.24" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 114.64 224.68 L 114.64 182.23" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 758.63 289.98 L 758.63 247.54" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path d="M 785.44 246.24 L 785.44 203.8" fill="none" stroke="#6a6a6a" stroke-width="0.8"/><path class="w curve" d="M 136.68 120.27 L 144.73 123.58"/><path class="w curve" d="M 144.73 123.58 L 152.78 126.82"/><path d="M 116.57 174.24 L 760.55 239.55 L 768.58 226.45 L 124.6 161.14 Z" fill="#e5e5e5" stroke="#e5e5e5" stroke-width="0.6" stroke-linejoin="round"/><path d="M 116.57 179.09 L 760.55 244.4 L 760.55 239.55 L 116.57 174.24 Z" fill="#c5c5c5" stroke="#c5c5c5" stroke-width="0.6" stroke-linejoin="round"/><path d="M 760.55 244.4 L 768.58 231.3 L 768.58 226.45 L 760.55 239.55 Z" fill="#898989" stroke="#898989" stroke-width="0.6" stroke-linejoin="round"/><path d="M 116.57 174.24 L 760.55 239.55" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 124.6 161.14 L 768.58 226.45" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 116.57 174.24 L 124.6 161.14" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 760.55 239.55 L 768.58 226.45" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 116.57 179.09 L 760.55 244.4" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 760.55 244.4 L 768.58 231.3" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 116.57 179.09 L 116.57 174.24" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 760.55 244.4 L 760.55 239.55" fill="none" stroke="#000" stroke-width="0.8"/><path d="M 768.58 231.3 L 768.58 226.45" fill="none" stroke="#000" stroke-width="0.8"/><path class="w" d="M 144.73 162.86 L 267.96 175.36"/><path class="fill" d="M 273.53 175.93 L 266.25 178.35 L 266.88 172.09 Z"/><path class="w faint" d="M 152.78 170.96 L 152.78 126.82"/><path class="w thin" d="M 165.86 191.9 L 165.86 220.25"/><path class="fill" d="M 165.86 225.85 L 162.71 218.85 L 169.01 218.85 Z"/><path class="w curve" d="M 152.78 126.82 L 160.83 130.06"/><path class="w curve" d="M 160.83 130.06 L 168.88 133.36"/><path class="w curve" d="M 168.88 133.36 L 176.93 136.6"/><path class="w curve" d="M 176.93 136.6 L 184.98 139.9"/><path class="w faint" d="M 184.98 174.22 L 184.98 139.9"/><path class="w curve" d="M 184.98 139.9 L 193.03 143.15"/><path class="w curve" d="M 193.03 143.15 L 201.08 146.45"/><path class="w curve" d="M 201.08 146.45 L 209.13 149.69"/><path class="w curve" d="M 209.13 149.69 L 217.18 152.99"/><path class="w faint" d="M 217.18 177.49 L 217.18 152.99"/><path class="w curve" d="M 217.18 152.99 L 225.23 156.23"/><path class="w curve" d="M 225.23 156.23 L 233.28 159.48"/><path class="w curve" d="M 233.28 159.48 L 241.33 162.78"/><path class="w curve" d="M 241.33 162.78 L 249.38 166.02"/><path class="w faint" d="M 249.38 180.75 L 249.38 166.02"/><path class="w curve" d="M 249.38 166.02 L 257.43 169.31"/><path class="w curve" d="M 257.43 169.31 L 265.48 172.58"/><path class="w curve" d="M 265.48 172.58 L 273.53 175.85"/><path class="w curve" d="M 273.53 175.85 L 281.58 179.11"/><path class="w faint" d="M 281.58 184.02 L 281.58 179.11"/><path class="w curve" d="M 281.58 179.11 L 289.63 182.38"/><path class="w curve" d="M 289.63 182.38 L 297.68 185.65"/><path class="w curve" d="M 297.68 185.65 L 305.73 186.47"/><path class="w thin" d="M 249.46 200.38 L 249.46 228.73"/><path class="fill" d="M 249.46 234.33 L 246.31 227.33 L 252.61 227.33 Z"/><path class="w" d="M 267.11 244.61 L 143.88 232.11"/><path class="fill" d="M 138.31 231.55 L 145.59 229.12 L 144.96 235.39 Z"/><path class="w curve" d="M 305.73 186.47 L 313.78 187.28"/><path class="w curve" d="M 313.78 187.28 L 321.83 188.1"/><path class="w curve" d="M 321.83 188.1 L 329.88 188.92"/><path class="w curve" d="M 329.88 188.92 L 337.93 189.73"/><path class="w curve" d="M 337.93 189.73 L 345.98 190.55"/><path class="w curve" d="M 345.98 190.55 L 354.03 191.37"/><path class="w curve" d="M 354.03 191.37 L 362.08 192.18"/><path class="w curve" d="M 362.08 192.18 L 370.13 193"/><path class="w curve" d="M 370.13 193 L 378.18 193.81"/><path class="w curve" d="M 378.18 193.81 L 386.23 194.63"/><path class="w curve" d="M 386.23 194.63 L 394.28 195.45"/><path class="w curve" d="M 394.28 195.45 L 402.33 196.26"/><path class="w curve" d="M 402.33 196.26 L 410.38 197.08"/><path class="w curve" d="M 410.38 197.08 L 418.43 197.9"/><path class="w curve" d="M 418.43 197.9 L 426.48 198.71"/><path class="w curve" d="M 426.48 198.71 L 434.52 199.53"/><path class="w curve" d="M 434.52 199.53 L 442.57 200.34"/><path class="w curve" d="M 442.57 200.34 L 450.62 201.16"/><path class="w curve" d="M 450.62 201.16 L 458.67 201.98"/><path class="w curve" d="M 458.67 201.98 L 466.72 202.79"/><path class="w curve" d="M 466.72 202.79 L 474.77 203.61"/><path class="w curve" d="M 474.77 203.61 L 482.82 204.43"/><path class="w curve" d="M 482.82 204.43 L 490.87 205.24"/><path class="w curve" d="M 490.87 205.24 L 498.92 206.06"/><path class="w curve" d="M 498.92 206.06 L 506.97 206.88"/><path class="w curve" d="M 506.97 206.88 L 515.02 207.69"/><path class="w curve" d="M 515.02 207.69 L 523.07 208.51"/><path class="w curve" d="M 523.07 208.51 L 531.12 209.32"/><path class="w curve" d="M 531.12 209.32 L 539.17 210.14"/><path class="w curve" d="M 539.17 210.14 L 547.22 210.96"/><path class="w curve" d="M 547.22 210.96 L 555.27 211.77"/><path class="w curve" d="M 555.27 211.77 L 563.32 212.59"/><path class="w curve" d="M 563.32 212.59 L 571.37 213.41"/><path class="w curve" d="M 571.37 213.41 L 579.42 214.22"/><path class="w curve" d="M 579.42 214.22 L 587.47 215.04"/><path class="w curve" d="M 587.47 215.04 L 595.52 215.86"/><path class="w curve" d="M 595.52 215.86 L 603.57 216.67"/><path class="w curve" d="M 603.57 216.67 L 611.62 217.49"/><path class="w curve" d="M 611.62 217.49 L 619.67 218.3"/><path class="w curve" d="M 619.67 218.3 L 627.72 219.12"/><path class="w curve" d="M 627.72 219.12 L 635.77 219.94"/><path class="w curve" d="M 635.77 219.94 L 643.82 220.75"/><path class="w curve" d="M 643.82 220.75 L 651.87 221.57"/><path class="w curve" d="M 651.87 221.57 L 659.92 222.39"/><path class="w curve" d="M 659.92 222.39 L 667.97 223.2"/><path class="w curve" d="M 667.97 223.2 L 676.02 224.02"/><path class="w curve" d="M 676.02 224.02 L 684.07 224.84"/><path class="w curve" d="M 684.07 224.84 L 692.12 225.65"/><path class="w curve" d="M 692.12 225.65 L 700.17 226.47"/><path class="w curve" d="M 700.17 226.47 L 708.22 227.28"/><path class="w curve" d="M 708.22 227.28 L 716.27 228.1"/><path class="w curve" d="M 716.27 228.1 L 724.32 228.92"/><path class="w curve" d="M 724.32 228.92 L 732.37 229.73"/><path class="w curve" d="M 732.37 229.73 L 740.42 230.55"/><path class="w curve" d="M 740.42 230.55 L 748.47 231.37"/><path class="w curve" d="M 748.47 231.37 L 756.52 232.18"/><path class="w curve" d="M 756.52 232.18 L 764.57 233"/></g><g class="labels"><path class="w faint" d="M 758.63 293.62 L 770.63 307.62"/><text class="t s" x="774.63" y="311.62" text-anchor="start">return plane</text><path class="w faint" d="M 758.63 268.76 L 770.63 264.76"/><text class="t s" x="774.63" y="268.76" text-anchor="start">board, cut away</text><path class="w faint" d="M 764.57 233 L 776.57 223"/><text class="t s" x="780.57" y="227" text-anchor="start">trace</text></g></svg><script type="application/json">{"w":900,"h":380,"az":-14,"el":24,"s":66.37,"cx":449.8,"cy":173.4,"c":[5.0,0.45,1.03],"mats":{"metal":[[112,112,112],[250,250,250],"#000"],"board":[[22,22,22],[66,66,66],"#6a6a6a"],"jacket":[[30,30,30],[82,82,82],"#808080"],"foam":[[40,40,40],[115,115,115],"#8a8a8a"],"braid":[[70,70,70],[175,175,175],"#000"],"glass":[[20,20,20],[70,70,70],"#9a9a9a"]},"items":[["b","metal",0,-0.37,-0.12,10.0,1.3,0],["b","board",0,-0.37,0,10.0,1.3,0.7],["b","metal",0,-0.25,0.7,10.0,0.25,0.78],["t","t s",[10.0,-0.37,-0.06],"return plane",12,14,"start"],["t","t s",[10.0,-0.37,0.35],"board, cut away",12,-4,"start"],["t","t s",[10.0,0,0.78],"trace",12,-10,"start"]],"frames":[{"label":"636 ps","items":[["l","w faint",[0,0,0.78,0,0,1.67]],["l","w faint",[0.5,0,0.78,0.5,0,1.508]],["l","w faint",[1.0,0,0.78,1.0,0,1.346]],["l","w faint",[1.5,0,0.78,1.5,0,1.184]],["l","w faint",[2.0,0,0.78,2.0,0,1.023]],["l","w faint",[2.5,0,0.78,2.5,0,0.8609]],["l","w curve",[0,0,1.67,0.125,0,1.629,0.25,0,1.589,0.375,0,1.548,0.5,0,1.508,0.625,0,1.468,0.75,0,1.427,0.875,0,1.387,1.0,0,1.346,1.125,0,1.306,1.25,0,1.265,1.375,0,1.225,1.5,0,1.184,1.625,0,1.144,1.75,0,1.104,1.875,0,1.063,2.0,0,1.023,2.125,0,0.9822,2.25,0,0.9418,2.375,0,0.9013,2.5,0,0.8609,2.625,0,0.8204,2.75,0,0.78,2.875,0,0.78,3.0,0,0.78,3.125,0,0.78,3.25,0,0.78,3.375,0,0.78,3.5,0,0.78,3.625,0,0.78,3.75,0,0.78,3.875,0,0.78,4.0,0,0.78,4.125,0,0.78,4.25,0,0.78,4.375,0,0.78,4.5,0,0.78,4.625,0,0.78,4.75,0,0.78,4.875,0,0.78,5.0,0,0.78,5.125,0,0.78,5.25,0,0.78,5.375,0,0.78,5.5,0,0.78,5.625,0,0.78,5.75,0,0.78,5.875,0,0.78,6.0,0,0.78,6.125,0,0.78,6.25,0,0.78,6.375,0,0.78,6.5,0,0.78,6.625,0,0.78,6.75,0,0.78,6.875,0,0.78,7.0,0,0.78,7.125,0,0.78,7.25,0,0.78,7.375,0,0.78,7.5,0,0.78,7.625,0,0.78,7.75,0,0.78,7.875,0,0.78,8.0,0,0.78,8.125,0,0.78,8.25,0,0.78,8.375,0,0.78,8.5,0,0.78,8.625,0,0.78,8.75,0,0.78,8.875,0,0.78,9.0,0,0.78,9.125,0,0.78,9.25,0,0.78,9.375,0,0.78,9.5,0,0.78,9.625,0,0.78,9.75,0,0.78,9.875,0,0.78,10.0,0,0.78]],["a","w",[0.375,0,0.9,2.375,0,0.9]],["a","w",[2.375,-0.4,-0.06,0.375,-0.4,-0.06]],["a","w thin",[0.8028,-0.4,0.64,0.8028,-0.4,0.08]],["a","w thin",[2.101,-0.4,0.64,2.101,-0.4,0.08]]]},{"label":"1155 ps","items":[["l","w faint",[0,0,0.78,0,0,2.18]],["l","w faint",[0.5,0,0.78,0.5,0,2.18]],["l","w faint",[1.0,0,0.78,1.0,0,2.074]],["l","w faint",[1.5,0,0.78,1.5,0,1.912]],["l","w faint",[2.0,0,0.78,2.0,0,1.751]],["l","w faint",[2.5,0,0.78,2.5,0,1.589]],["l","w faint",[3.0,0,0.78,3.0,0,1.427]],["l","w faint",[3.5,0,0.78,3.5,0,1.265]],["l","w faint",[4.0,0,0.78,4.0,0,1.104]],["l","w faint",[4.5,0,0.78,4.5,0,0.9418]],["l","w curve",[0,0,2.18,0.125,0,2.18,0.25,0,2.18,0.375,0,2.18,0.5,0,2.18,0.625,0,2.18,0.75,0,2.155,0.875,0,2.115,1.0,0,2.074,1.125,0,2.034,1.25,0,1.993,1.375,0,1.953,1.5,0,1.912,1.625,0,1.872,1.75,0,1.832,1.875,0,1.791,2.0,0,1.751,2.125,0,1.71,2.25,0,1.67,2.375,0,1.629,2.5,0,1.589,2.625,0,1.548,2.75,0,1.508,2.875,0,1.468,3.0,0,1.427,3.125,0,1.387,3.25,0,1.346,3.375,0,1.306,3.5,0,1.265,3.625,0,1.225,3.75,0,1.184,3.875,0,1.144,4.0,0,1.104,4.125,0,1.063,4.25,0,1.023,4.375,0,0.9822,4.5,0,0.9418,4.625,0,0.9013,4.75,0,0.8609,4.875,0,0.8204,5.0,0,0.78,5.125,0,0.78,5.25,0,0.78,5.375,0,0.78,5.5,0,0.78,5.625,0,0.78,5.75,0,0.78,5.875,0,0.78,6.0,0,0.78,6.125,0,0.78,6.25,0,0.78,6.375,0,0.78,6.5,0,0.78,6.625,0,0.78,6.75,0,0.78,6.875,0,0.78,7.0,0,0.78,7.125,0,0.78,7.25,0,0.78,7.375,0,0.78,7.5,0,0.78,7.625,0,0.78,7.75,0,0.78,7.875,0,0.78,8.0,0,0.78,8.125,0,0.78,8.25,0,0.78,8.375,0,0.78,8.5,0,0.78,8.625,0,0.78,8.75,0,0.78,8.875,0,0.78,9.0,0,0.78,9.125,0,0.78,9.25,0,0.78,9.375,0,0.78,9.5,0,0.78,9.625,0,0.78,9.75,0,0.78,9.875,0,0.78,10.0,0,0.78]],["a","w",[1.836,0,0.9,3.836,0,0.9]],["a","w",[3.836,-0.4,-0.06,1.836,-0.4,-0.06]],["a","w thin",[1.755,-0.4,0.64,1.755,-0.4,0.08]],["a","w thin",[3.053,-0.4,0.64,3.053,-0.4,0.08]],["a","w thin",[4.351,-0.4,0.64,4.351,-0.4,0.08]]]},{"label":"1675 ps","items":[["l","w faint",[0,0,0.78,0,0,2.18]],["l","w faint",[0.5,0,0.78,0.5,0,2.18]],["l","w faint",[1.0,0,0.78,1.0,0,2.18]],["l","w faint",[1.5,0,0.78,1.5,0,2.18]],["l","w faint",[2.0,0,0.78,2.0,0,2.18]],["l","w faint",[2.5,0,0.78,2.5,0,2.18]],["l","w faint",[3.0,0,0.78,3.0,0,2.155]],["l","w faint",[3.5,0,0.78,3.5,0,1.993]],["l","w faint",[4.0,0,0.78,4.0,0,1.832]],["l","w faint",[4.5,0,0.78,4.5,0,1.67]],["l","w faint",[5.0,0,0.78,5.0,0,1.508]],["l","w faint",[5.5,0,0.78,5.5,0,1.346]],["l","w faint",[6.0,0,0.78,6.0,0,1.184]],["l","w faint",[6.5,0,0.78,6.5,0,1.023]],["l","w faint",[7.0,0,0.78,7.0,0,0.8609]],["l","w curve",[0,0,2.18,0.125,0,2.18,0.25,0,2.18,0.375,0,2.18,0.5,0,2.18,0.625,0,2.18,0.75,0,2.18,0.875,0,2.18,1.0,0,2.18,1.125,0,2.18,1.25,0,2.18,1.375,0,2.18,1.5,0,2.18,1.625,0,2.18,1.75,0,2.18,1.875,0,2.18,2.0,0,2.18,2.125,0,2.18,2.25,0,2.18,2.375,0,2.18,2.5,0,2.18,2.625,0,2.18,2.75,0,2.18,2.875,0,2.18,3.0,0,2.155,3.125,0,2.115,3.25,0,2.074,3.375,0,2.034,3.5,0,1.993,3.625,0,1.953,3.75,0,1.912,3.875,0,1.872,4.0,0,1.832,4.125,0,1.791,4.25,0,1.751,4.375,0,1.71,4.5,0,1.67,4.625,0,1.629,4.75,0,1.589,4.875,0,1.548,5.0,0,1.508,5.125,0,1.468,5.25,0,1.427,5.375,0,1.387,5.5,0,1.346,5.625,0,1.306,5.75,0,1.265,5.875,0,1.225,6.0,0,1.184,6.125,0,1.144,6.25,0,1.104,6.375,0,1.063,6.5,0,1.023,6.625,0,0.9822,6.75,0,0.9418,6.875,0,0.9013,7.0,0,0.8609,7.125,0,0.8204,7.25,0,0.78,7.375,0,0.78,7.5,0,0.78,7.625,0,0.78,7.75,0,0.78,7.875,0,0.78,8.0,0,0.78,8.125,0,0.78,8.25,0,0.78,8.375,0,0.78,8.5,0,0.78,8.625,0,0.78,8.75,0,0.78,8.875,0,0.78,9.0,0,0.78,9.125,0,0.78,9.25,0,0.78,9.375,0,0.78,9.5,0,0.78,9.625,0,0.78,9.75,0,0.78,9.875,0,0.78,10.0,0,0.78]],["a","w",[4.086,0,0.9,6.086,0,0.9]],["a","w",[6.086,-0.4,-0.06,4.086,-0.4,-0.06]],["a","w thin",[4.005,-0.4,0.64,4.005,-0.4,0.08]],["a","w thin",[5.303,-0.4,0.64,5.303,-0.4,0.08]],["a","w thin",[6.601,-0.4,0.64,6.601,-0.4,0.08]]]},{"label":"2195 ps","items":[["l","w faint",[0,0,0.78,0,0,2.18]],["l","w faint",[0.5,0,0.78,0.5,0,2.18]],["l","w faint",[1.0,0,0.78,1.0,0,2.18]],["l","w faint",[1.5,0,0.78,1.5,0,2.18]],["l","w faint",[2.0,0,0.78,2.0,0,2.18]],["l","w faint",[2.5,0,0.78,2.5,0,2.18]],["l","w faint",[3.0,0,0.78,3.0,0,2.18]],["l","w faint",[3.5,0,0.78,3.5,0,2.18]],["l","w faint",[4.0,0,0.78,4.0,0,2.18]],["l","w faint",[4.5,0,0.78,4.5,0,2.18]],["l","w faint",[5.0,0,0.78,5.0,0,2.18]],["l","w faint",[5.5,0,0.78,5.5,0,2.074]],["l","w faint",[6.0,0,0.78,6.0,0,1.912]],["l","w faint",[6.5,0,0.78,6.5,0,1.751]],["l","w faint",[7.0,0,0.78,7.0,0,1.589]],["l","w faint",[7.5,0,0.78,7.5,0,1.427]],["l","w faint",[8.0,0,0.78,8.0,0,1.265]],["l","w faint",[8.5,0,0.78,8.5,0,1.104]],["l","w faint",[9.0,0,0.78,9.0,0,0.9418]],["l","w curve",[0,0,2.18,0.125,0,2.18,0.25,0,2.18,0.375,0,2.18,0.5,0,2.18,0.625,0,2.18,0.75,0,2.18,0.875,0,2.18,1.0,0,2.18,1.125,0,2.18,1.25,0,2.18,1.375,0,2.18,1.5,0,2.18,1.625,0,2.18,1.75,0,2.18,1.875,0,2.18,2.0,0,2.18,2.125,0,2.18,2.25,0,2.18,2.375,0,2.18,2.5,0,2.18,2.625,0,2.18,2.75,0,2.18,2.875,0,2.18,3.0,0,2.18,3.125,0,2.18,3.25,0,2.18,3.375,0,2.18,3.5,0,2.18,3.625,0,2.18,3.75,0,2.18,3.875,0,2.18,4.0,0,2.18,4.125,0,2.18,4.25,0,2.18,4.375,0,2.18,4.5,0,2.18,4.625,0,2.18,4.75,0,2.18,4.875,0,2.18,5.0,0,2.18,5.125,0,2.18,5.25,0,2.155,5.375,0,2.115,5.5,0,2.074,5.625,0,2.034,5.75,0,1.993,5.875,0,1.953,6.0,0,1.912,6.125,0,1.872,6.25,0,1.832,6.375,0,1.791,6.5,0,1.751,6.625,0,1.71,6.75,0,1.67,6.875,0,1.629,7.0,0,1.589,7.125,0,1.548,7.25,0,1.508,7.375,0,1.468,7.5,0,1.427,7.625,0,1.387,7.75,0,1.346,7.875,0,1.306,8.0,0,1.265,8.125,0,1.225,8.25,0,1.184,8.375,0,1.144,8.5,0,1.104,8.625,0,1.063,8.75,0,1.023,8.875,0,0.9822,9.0,0,0.9418,9.125,0,0.9013,9.25,0,0.8609,9.375,0,0.8204,9.5,0,0.78,9.625,0,0.78,9.75,0,0.78,9.875,0,0.78,10.0,0,0.78]],["a","w",[6.336,0,0.9,8.336,0,0.9]],["a","w",[8.336,-0.4,-0.06,6.336,-0.4,-0.06]],["a","w thin",[6.255,-0.4,0.64,6.255,-0.4,0.08]],["a","w thin",[7.553,-0.4,0.64,7.553,-0.4,0.08]],["a","w thin",[8.851,-0.4,0.64,8.851,-0.4,0.08]]]}]}</script></figure></div><figcaption>A 1 ns edge on an outer-layer trace is 173 mm long. Any trace much shorter than that, below about 29 mm, charges and discharges as one node; any longer trace holds a visible slope of voltage along its length. The 3D view shows the same moment on the board: current flows only where the voltage is changing, out along the trace and back in the plane right underneath, and the loop closes through the board as displacement current at the edge.</figcaption></figure><p>Other rules give nearly the same answer. In inches and nanoseconds, a line longer than the rise time needs a termination to prevent excessive ringing: about 25 mm per nanosecond of rise time. For sine waves the test uses the wavelength <math><mi>λ</mi><mo>=</mo><mi>v</mi><mo>/</mo><mi>f</mi></math> instead: lines longer than about a tenth of a wavelength need transmission-line treatment.</p><p>A transmission line is two conductors, never one. The signal current goes out on one and returns on the other, as a loop that travels with the edge. For a trace, the return conductor is the plane underneath, and the return current flows in the plane directly below the trace. So think "return path", not "ground". Anything that interrupts the return path, such as a slot in the plane or a change of reference plane, raises the impedance the signal sees and creates noise. Large current loops also radiate, which is why wiring should be pressed close to its plane rather than bundled above it.</p><p>Distributed circuits always ring unless they are terminated. Lumped circuits can ring too, if their quality factor is high: a long point-to-point wire has a lot of inductance, and driving a heavy capacitive load through it makes a resonant circuit.</p><div class="codes" id="code-edge"><input type="radio" name="code-edge" id="code-edge-c" checked="checked"/><label for="code-edge-c">C</label><input type="radio" name="code-edge" id="code-edge-rs"/><label for="code-edge-rs">Rust</label><input type="radio" name="code-edge" id="code-edge-go"/><label for="code-edge-go">Go</label><input type="radio" name="code-edge" id="code-edge-py"/><label for="code-edge-py">Python</label><input type="radio" name="code-edge" id="code-edge-v"/><label for="code-edge-v">Verilog</label><div class="pane"><pre><code>/* How long is a rising edge, and how long can a trace be before it acts as a transmission line? */
 #include &lt;math.h&gt;
 #include &lt;stdio.h&gt;
@@ -1797,7 +1816,7 @@ module discontinuity;
     end
 endmodule</code></pre></div><p class="label">Output, the same from every language</p><pre class="out"><code>2 pF partway along a 50 ohm line, 500 ps edge: tau 50 ps, delay added 50 ps, limit 2.0 pF
 3 nH in series: tau 30 ps, limit 5.0 nH
-3 pF every 25 mm on a line with 120 pF/m: Z0 falls to 35.4 ohm, delay rises to 8.53 ns/m</code></pre></div></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#when">When a wire becomes a line</a></td><td><em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §1.1–1.3 (knee frequency, time and distance, lumped and distributed) and §4.1; <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §2.10 (p. 62) and §7.5 (p. 215); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.1.</td></tr><tr><td><a href="#model">The line as a ladder</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.1–2.2 (pp. 48–56) and §2.7 (p. 78); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §7.3–7.15 (pp. 212–257); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.2 (the infinite uniform line); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.3–2.7.</td></tr><tr><td><a href="#geometry">Impedance from shape</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §3.5 (coax, p. 130), §3.7 (stripline, p. 141) and §3.8 (microstrip, p. 147); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §7.9–7.10 (pp. 227–233) and §7.16–7.19 (pp. 262–279); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.5 (line impedance and propagation delay); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.2, §2.5–2.6 and §2.8.</td></tr><tr><td><a href="#reflections">Reflections</a></td><td><em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §8.1–8.3 (pp. 282–290); <em>Microwave Engineering</em> (Pozar, 4th ed.) §2.3 (p. 56); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.4 and §6.5; <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.9.</td></tr><tr><td><a href="#standing">Standing waves, VSWR and return loss</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.3 (p. 56) and the slotted line in §2.4 (p. 63); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.9.3 and §2.11.4.</td></tr><tr><td><a href="#input">Input impedance</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.3, "Special cases of lossless terminated lines" (p. 59), and §2.7 (p. 81); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.10; <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.4 (special transmission-line cases).</td></tr><tr><td><a href="#quarter-wave">The quarter-wave transformer</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.5 (p. 72) and §5.4 (p. 246); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.10.4.</td></tr><tr><td><a href="#power">Source, line and load</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.6 (p. 76); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.11.</td></tr><tr><td><a href="#losses">Losses</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.7 (p. 78) and §3.8 (p. 147); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) ch. 9 (pp. 337–404), especially §9.2, §9.11 and §9.14–9.16; <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.3; <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §4 for resistance and the skin effect.</td></tr><tr><td><a href="#transients">Steps on a line</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.8 (p. 85); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §7.11–7.12 (pp. 233–243) and §8.4–8.7 (pp. 290–299); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.3 (effects of source and load impedance); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.11.</td></tr><tr><td><a href="#terminations">Terminations</a></td><td><em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) ch. 6 §6.1–6.6 (end, source and middle terminators, AC biasing, resistor selection, crosstalk in terminators); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §8.9–8.10 (pp. 300–306).</td></tr><tr><td><a href="#discontinuities">Discontinuities, stubs and loads</a></td><td><em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §8.8–8.18 (pp. 299–333); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.4 (capacitive loads).</td></tr></tbody></table><ul><li><em>Microwave Engineering</em> (Pozar, 4th ed.): ch. 2, "Transmission line theory" (pp. 48–95); ch. 3 for coax, stripline and microstrip; ch. 5 for matching.</li><li><em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.): ch. 7–9 (pp. 209–404), transmission lines, reflections and lossy lines.</li><li><em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham): ch. 1 (fundamentals), ch. 4 (transmission lines) and ch. 6 (terminations).</li><li><em>RF Circuit Design</em> (Ludwig and Bretchko): ch. 2, "Transmission line analysis".</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.): appendix H, transmission lines, pp. 1116–1128.</li></ul></section>
+3 pF every 25 mm on a line with 120 pF/m: Z0 falls to 35.4 ohm, delay rises to 8.53 ns/m</code></pre></div></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#when">When a wire becomes a line</a></td><td><em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §1.1–1.3 (knee frequency, time and distance, lumped and distributed) and §4.1; <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §2.10 (p. 62) and §7.5 (p. 215); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.1.</td></tr><tr><td><a href="#model">The line as a ladder</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.1–2.2 (pp. 48–56) and §2.7 (p. 78); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §7.3–7.15 (pp. 212–257); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.2 (the infinite uniform line); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.3–2.7.</td></tr><tr><td><a href="#geometry">Impedance from shape</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §3.5 (coax, p. 130), §3.7 (stripline, p. 141) and §3.8 (microstrip, p. 147); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §7.9–7.10 (pp. 227–233) and §7.16–7.19 (pp. 262–279); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.5 (line impedance and propagation delay); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.2, §2.5–2.6 and §2.8.</td></tr><tr><td><a href="#reflections">Reflections</a></td><td><em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §8.1–8.3 (pp. 282–290); <em>Microwave Engineering</em> (Pozar, 4th ed.) §2.3 (p. 56); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.4 and §6.5; <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.9.</td></tr><tr><td><a href="#standing">Standing waves, VSWR and return loss</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.3 (p. 56) and the slotted line in §2.4 (p. 63); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.9.3 and §2.11.4.</td></tr><tr><td><a href="#input">Input impedance</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.3, "Special cases of lossless terminated lines" (p. 59), and §2.7 (p. 81); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.10; <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.4 (special transmission-line cases).</td></tr><tr><td><a href="#quarter-wave">The quarter-wave transformer</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.5 (p. 72) and §5.4 (p. 246); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.10.4.</td></tr><tr><td><a href="#power">Source, line and load</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.6 (p. 76); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.11.</td></tr><tr><td><a href="#losses">Losses</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.7 (p. 78) and §3.8 (p. 147); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) ch. 9 (pp. 337–404), especially §9.2, §9.11 and §9.14–9.16; <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.3; <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §4 for resistance and the skin effect.</td></tr><tr><td><a href="#transients">Steps on a line</a></td><td><em>Microwave Engineering</em> (Pozar, 4th ed.) §2.8 (p. 85); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §7.11–7.12 (pp. 233–243) and §8.4–8.7 (pp. 290–299); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.3 (effects of source and load impedance); <em>RF Circuit Design</em> (Ludwig and Bretchko) §2.11.</td></tr><tr><td><a href="#terminations">Terminations</a></td><td><em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) ch. 6 §6.1–6.6 (end, source and middle terminators, AC biasing, resistor selection, crosstalk in terminators); <em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §8.9–8.10 (pp. 300–306).</td></tr><tr><td><a href="#discontinuities">Discontinuities, stubs and loads</a></td><td><em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.) §8.8–8.18 (pp. 299–333); <em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham) §4.4 (capacitive loads).</td></tr></tbody></table><ul><li><em>Microwave Engineering</em> (Pozar, 4th ed.): ch. 2, "Transmission line theory" (pp. 48–95); ch. 3 for coax, stripline and microstrip; ch. 5 for matching.</li><li><em>Signal and Power Integrity — Simplified</em> (Bogatin, 2nd ed.): ch. 7–9 (pp. 209–404), transmission lines, reflections and lossy lines.</li><li><em>High-Speed Digital Design: A Handbook of Black Magic</em> (Johnson and Graham): ch. 1 (fundamentals), ch. 4 (transmission lines) and ch. 6 (terminations).</li><li><em>RF Circuit Design</em> (Ludwig and Bretchko): ch. 2, "Transmission line analysis".</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.): appendix H, transmission lines, pp. 1116–1128.</li></ul></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-tlines" data-exam="{&quot;minutes&quot;: 10}"><h3>Transmission Lines Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="tl-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 50.0, &quot;unit&quot;: &quot;\u03a9&quot;, &quot;tol&quot;: 0.02}"><p>A lossless transmission line has <math><mi>L</mi><mo>=</mo><mn>250</mn><mspace width="0.1667em"></mspace><mi>nH/m</mi></math> and <span class="nowrap"><math><mi>C</mi><mo>=</mo><mn>100</mn><mspace width="0.1667em"></mspace><mi>pF/m</mi></math>.</span> What is its characteristic impedance <span class="nowrap"><math><msub><mi>Z</mi><mn>0</mn></msub></math>?</span></p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(Ω)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><msub><mi>Z</mi><mn>0</mn></msub><mo>=</mo><msqrt><mrow><mi>L</mi><mo>/</mo><mi>C</mi></mrow></msqrt></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>Z</mi><mn>0</mn></msub><mo>=</mo><msqrt><mrow><mn>250</mn><mspace width="0.1667em"></mspace><mi>nH/m</mi><mo>/</mo><mn>100</mn><mspace width="0.1667em"></mspace><mi>pF/m</mi></mrow></msqrt><mo>=</mo><mn>50</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">Ω</mi></math>.</span></p></details></form><form class="quiz" id="tl-q2" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 0.5, &quot;unit&quot;: &quot;&quot;, &quot;tol&quot;: 0.02}"><p>A <math><mn>50</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">Ω</mi></math> line is terminated with <span class="nowrap"><math><msub><mi>Z</mi><mi>L</mi></msub><mo>=</mo><mn>150</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">Ω</mi></math>.</span> What is the load reflection coefficient <span class="nowrap"><math><mi mathvariant="normal">Γ</mi></math>?</span></p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><mi mathvariant="normal">Γ</mi><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>−</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow><mrow><msub><mi>Z</mi><mi>L</mi></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow></mfrac></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><mi mathvariant="normal">Γ</mi><mo>=</mo><mo stretchy="false">(</mo><mn>150</mn><mo>−</mo><mn>50</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>150</mn><mo>+</mo><mn>50</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.5</mn></math>.</span></p></details></form></div></section>
 <nav class="pager"><a href="11-badges.html">← Badges and projects</a><a href="14-resistors.html">Resistors →</a></nav>
 </main>
 <script>//<![CDATA[
@@ -2204,6 +2223,554 @@ endmodule</code></pre></div><p class="label">Output, the same from every languag
     }
   });
 }());
+
+/* The electronics guide's page script. A page works without it: every figure is
+ * drawn, every answer and hint is in the page. With it, calculators recompute,
+ * questions are checked, figures follow their controls and progress is kept in
+ * this browser's own storage. It loads nothing and sends nothing.
+ * The arithmetic follows .install/electronics/expr.py operation for operation. */
+(function () {
+'use strict';
+
+const TINY = 1e-12;
+const PREFIXES = {f: -15, p: -12, n: -9, u: -6, 'µ': -6, 'μ': -6, m: -3, k: 3, K: 3, M: 6, G: 9, T: 12};
+const SHOWN = {'-15': 'f', '-12': 'p', '-9': 'n', '-6': 'µ', '-3': 'm', '0': '', '3': 'k', '6': 'M', '9': 'G',
+  '12': 'T'};
+const PLAIN = ['', '%', 'dB', 'dBm', 'dBi', 'dBc', '°', '°C', 'rad', 'bit', 'bits', 'turns', 'ppm', 'V/V',
+  'A/A', 'LSB', 'steps', 'kg', 'rpm', 'x'];
+
+function Bad(message) { this.message = message; }
+
+function real(z, what) {
+  if (Math.abs(z[1]) > TINY * Math.max(1, Math.abs(z[0]))) throw new Bad(what + ' needs a real number');
+  return z[0];
+}
+function mul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+function divide(a, b) {
+  if (b[0] === 0 && b[1] === 0) throw new Bad('division by zero');
+  if (a[1] === 0 && b[1] === 0) return [a[0] / b[0], 0];
+  // Smith's method, as C and Python divide complex numbers.
+  if (Math.abs(b[0]) >= Math.abs(b[1])) {
+    const ratio = b[1] / b[0], den = b[0] + b[1] * ratio;
+    return [(a[0] + a[1] * ratio) / den, (a[1] - a[0] * ratio) / den];
+  }
+  const ratio = b[0] / b[1], den = b[0] * ratio + b[1];
+  return [(a[0] * ratio + a[1]) / den, (a[1] * ratio - a[0]) / den];
+}
+function log(z, what) {
+  if (z[0] === 0 && z[1] === 0) throw new Bad(what + ' of zero');
+  return [Math.log(Math.hypot(z[0], z[1])), Math.atan2(z[1], z[0])];
+}
+function exp(z) {
+  const size = Math.exp(z[0]);
+  return z[1] === 0 ? [size, 0] : [size * Math.cos(z[1]), size * Math.sin(z[1])];
+}
+function sqrt(z) {
+  if (z[1] === 0) return z[0] >= 0 ? [Math.sqrt(z[0]), 0] : [0, Math.sqrt(-z[0])];
+  const size = Math.hypot(z[0], z[1]);
+  const re = Math.sqrt((size + z[0]) / 2), im = Math.sqrt((size - z[0]) / 2);
+  return [re, z[1] < 0 ? -im : im];
+}
+function power(a, b) {
+  if (a[0] === 0 && a[1] === 0) {
+    if (b[0] > 0) return [0, 0];
+    if (b[0] === 0 && b[1] === 0) return [1, 0];
+    throw new Bad('zero to a negative power');
+  }
+  if (a[1] === 0 && b[1] === 0 && (a[0] > 0 || b[0] === Math.trunc(b[0]))) return [Math.pow(a[0], b[0]), 0];
+  return exp(mul(b, log(a, 'power')));
+}
+function parallel(a, b) {
+  if ((a[0] === 0 && a[1] === 0) || (b[0] === 0 && b[1] === 0)) return [0, 0];
+  return divide(mul(a, b), [a[0] + b[0], a[1] + b[1]]);
+}
+function scale(z, k) { return [z[0] * k, z[1] * k]; }
+
+const UNARY = {
+  neg: (a) => [-a[0], -a[1]],
+  sqrt: sqrt,
+  exp: exp,
+  ln: (a) => log(a, 'ln'),
+  log10: (a) => scale(log(a, 'log10'), 1 / Math.log(10)),
+  log2: (a) => scale(log(a, 'log2'), 1 / Math.log(2)),
+  sin: (a) => [Math.sin(real(a, 'sin')), 0],
+  cos: (a) => [Math.cos(real(a, 'cos')), 0],
+  tan: (a) => [Math.tan(real(a, 'tan')), 0],
+  asin: (a) => [Math.asin(real(a, 'asin')), 0],
+  acos: (a) => [Math.acos(real(a, 'acos')), 0],
+  atan: (a) => [Math.atan(real(a, 'atan')), 0],
+  sinh: (a) => [Math.sinh(real(a, 'sinh')), 0],
+  cosh: (a) => [Math.cosh(real(a, 'cosh')), 0],
+  tanh: (a) => [Math.tanh(real(a, 'tanh')), 0],
+  abs: (a) => [Math.hypot(a[0], a[1]), 0],
+  arg: (a) => [Math.atan2(a[1], a[0]), 0],
+  deg: (a) => [real(a, 'deg') * 180 / Math.PI, 0],
+  rad: (a) => [real(a, 'rad') * Math.PI / 180, 0],
+  re: (a) => [a[0], 0],
+  im: (a) => [a[1], 0],
+  conj: (a) => [a[0], -a[1]],
+  floor: (a) => [Math.floor(real(a, 'floor')), 0],
+  ceil: (a) => [Math.ceil(real(a, 'ceil')), 0],
+  round: (a) => [Math.floor(real(a, 'round') + 0.5), 0],
+  db: (a) => [(a[0] === 0 && a[1] === 0) ? -Infinity : 20 * Math.log10(Math.hypot(a[0], a[1])), 0],
+  db10: (a) => [real(a, 'db10') > 0 ? 10 * Math.log10(a[0]) : -Infinity, 0],
+  undb: (a) => [Math.pow(10, real(a, 'undb') / 20), 0],
+  undb10: (a) => [Math.pow(10, real(a, 'undb10') / 10), 0]
+};
+const BINARY = {
+  '+': (a, b) => [a[0] + b[0], a[1] + b[1]],
+  '-': (a, b) => [a[0] - b[0], a[1] - b[1]],
+  '*': mul,
+  '/': divide,
+  '^': power,
+  atan2: (a, b) => [Math.atan2(real(a, 'atan2'), real(b, 'atan2')), 0],
+  hypot: (a, b) => [Math.hypot(real(a, 'hypot'), real(b, 'hypot')), 0],
+  min: (a, b) => [Math.min(real(a, 'min'), real(b, 'min')), 0],
+  max: (a, b) => [Math.max(real(a, 'max'), real(b, 'max')), 0],
+  par: parallel
+};
+
+/* A postfix program on complex values [re, im]; values maps names to such pairs. */
+function evaluate(program, values) {
+  const stack = [];
+  for (const token of program) {
+    if (typeof token === 'number') stack.push([token, 0]);
+    else if (token.charAt(0) === '$') {
+      const found = values[token.slice(1)];
+      if (!found) throw new Bad('no value for ' + token.slice(1));
+      stack.push(found);
+    } else if (token === 'pi') stack.push([Math.PI, 0]);
+    else if (token === 'j') stack.push([0, 1]);
+    else if (UNARY[token]) stack.push(UNARY[token](stack.pop()));
+    else {
+      const b = stack.pop(), a = stack.pop();
+      stack.push(BINARY[token](a, b));
+    }
+  }
+  if (stack.length !== 1) throw new Bad('malformed program');
+  return stack[0];
+}
+function isReal(z) { return Math.abs(z[1]) <= TINY * Math.max(1, Math.abs(z[0])); }
+
+/* What the reader typed: 5, 4.7k, 100n, 2.2M, 1e-6, with or without the unit. */
+function typed(text, unit) {
+  let body = String(text).trim().replace(/−/g, '-').replace(',', '.');
+  if (unit && body.length > unit.length && body.slice(-unit.length) === unit) body = body.slice(0, -unit.length).trim();
+  let scale = 0;
+  const last = body.slice(-1);
+  if (body.length > 1 && Object.prototype.hasOwnProperty.call(PREFIXES, last)) {
+    scale = PREFIXES[last];
+    body = body.slice(0, -1).trim();
+  }
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(body)) return NaN;
+  return Number(body) * Number('1e' + scale);
+}
+
+function magnitude(x) {
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  if (Math.abs(x) / Number('1e' + e) >= 10) e += 1;
+  else if (Math.abs(x) / Number('1e' + e) < 1) e -= 1;
+  return e;
+}
+function digits(x) {
+  if (x === 0) return '0';
+  let text = x.toFixed(Math.min(20, Math.max(0, 3 - magnitude(x))));
+  if (text.indexOf('.') >= 0) text = text.replace(/0+$/, '').replace(/\.$/, '');
+  if (Number(text) === 0) return '0';
+  return text.replace('-', '−');
+}
+function plain(x) {
+  if (x === 0) return '0';
+  if (Math.abs(x) < 1e9 && x === Math.round(x)) return String(x).replace('-', '−');
+  if (Math.abs(x) >= 1e-3 && Math.abs(x) < 1e6) return digits(x);
+  let e = magnitude(x);
+  let mantissa = Number(digits(x / Number('1e' + e)).replace('−', '-'));
+  if (Math.abs(mantissa) >= 10) { mantissa /= 10; e += 1; }
+  return (digits(mantissa) + '×10^' + e).replace(/-/g, '−');
+}
+function counted(unit) { return PLAIN.indexOf(unit) >= 0 || /[²³^]/.test(unit); }
+function split(z, unit) {
+  const whole = isReal(z);
+  const parts = whole ? [z[0]] : z;
+  if (parts.some((part) => !isFinite(part))) return ['—', ''];
+  const size = whole ? Math.abs(z[0]) : Math.hypot(z[0], z[1]);
+  const pair = (re, im) => '(' + re + ' ' + (z[1] < 0 ? '−' : '+') + ' j' + im + ')';
+  if (counted(unit) || (size !== 0 && !(size >= 1e-15 && size < 1e15))) {
+    return [whole ? plain(z[0]) : pair(plain(z[0]), plain(Math.abs(z[1]))), ''];
+  }
+  let e = 0;
+  if (size !== 0) {
+    e = Math.max(-15, Math.min(12, 3 * Math.floor(magnitude(size) / 3)));
+    if (e < 12 && Number(digits(size / Number('1e' + e))) >= 1000) e += 3;
+  }
+  const factor = Number('1e' + e);
+  return [whole ? digits(z[0] / factor) : pair(digits(z[0] / factor), digits(Math.abs(z[1]) / factor)), SHOWN[e]];
+}
+function show(z, unit) {
+  const found = split(z, unit || '');
+  if (found[0] === '—' || !unit) return found[0];
+  return found[0] + (unit === '°' || unit === '%' ? '' : ' ') + found[1] + unit;
+}
+
+/* Is the typed answer the expected one? tol is relative unless absolute is given. */
+function near(given, wanted, tol, absolute) {
+  if (!isFinite(given)) return false;
+  if (absolute !== undefined && absolute !== null) return Math.abs(given - wanted) <= absolute;
+  if (wanted === 0) return Math.abs(given) <= (tol || 0.01);
+  return Math.abs(given - wanted) <= Math.abs(wanted) * (tol || 0.01);
+}
+
+const GATES = {
+  AND: (v) => v.every(Boolean), OR: (v) => v.some(Boolean), NOT: (v) => !v[0], BUF: (v) => !!v[0],
+  NAND: (v) => !v.every(Boolean), NOR: (v) => !v.some(Boolean),
+  XOR: (v) => v.filter(Boolean).length % 2 === 1, XNOR: (v) => v.filter(Boolean).length % 2 === 0,
+  MUX: (v) => !!(v[0] ? v[2] : v[1])
+};
+/* One settled state of a netlist. state holds every net; DFF and constants keep their value. */
+function settle(spec, state) {
+  for (let pass = 0; pass < 16; pass++) {
+    let changed = false;
+    for (const gate of spec.gates) {
+      if (gate[1] === 'DFF') continue;
+      const next = GATES[gate[1]](gate[2].map((net) => !!state[net]));
+      if (!!state[gate[0]] !== next) { state[gate[0]] = next; changed = true; }
+    }
+    if (!changed) return true;
+  }
+  return false;
+}
+/* A rising clock edge: every flip-flop takes its D at once, then the logic settles. */
+function clock(spec, state) {
+  const taken = spec.gates.filter((gate) => gate[1] === 'DFF').map((gate) => [gate[0], !!state[gate[2][0]]]);
+  for (const pair of taken) state[pair[0]] = pair[1];
+  return settle(spec, state);
+}
+
+const core = {evaluate: evaluate, typed: typed, show: show, near: near, settle: settle, clock: clock,
+  isReal: isReal};
+if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
+
+/* ---- the page ---- */
+const page = document.documentElement.getAttribute('data-page') || '';
+const store = {
+  get: function (key, fallback) {
+    try { const found = window.localStorage.getItem('guide:' + key); return found === null ? fallback : JSON.parse(found); }
+    catch (error) { return fallback; }
+  },
+  set: function (key, value) {
+    try { window.localStorage.setItem('guide:' + key, JSON.stringify(value)); } catch (error) { /* private mode */ }
+  },
+  clear: function () {
+    try {
+      Object.keys(window.localStorage).filter((key) => key.indexOf('guide:') === 0)
+        .forEach((key) => window.localStorage.removeItem(key));
+    } catch (error) { /* nothing kept */ }
+  }
+};
+function spec(node, name) { return JSON.parse(node.getAttribute('data-' + name)); }
+function each(root, selector, fn) { Array.prototype.forEach.call(root.querySelectorAll(selector), fn); }
+
+/* Inputs by name, then the outputs in order; a later output may use an earlier one. */
+function compute(form, data) {
+  const values = {};
+  let good = true;
+  for (const entry of data.in) {
+    const field = form.querySelector('input[data-in="' + entry[0] + '"]');
+    const x = field.type === 'range' ? knob(field, entry) : typed(field.value, entry[1]);
+    field.setAttribute('aria-invalid', isFinite(x) ? 'false' : 'true');
+    if (!isFinite(x)) good = false;
+    values[entry[0]] = [x, 0];
+    const echo = form.querySelector('output[data-echo="' + entry[0] + '"]');
+    if (echo) echo.textContent = show([x, 0], entry[1]);
+  }
+  for (const entry of data.out) {
+    let result = null;
+    if (good) { try { result = evaluate(entry[2], values); } catch (error) { result = null; } }
+    values[entry[0]] = result || [NaN, 0];
+    const field = form.querySelector('output[data-out="' + entry[0] + '"]');
+    if (field) field.textContent = result ? show(result, entry[1]) : '—';
+  }
+  return values;
+}
+/* A slider runs 0..1000 over its range, evenly or by ratio. */
+function knob(field, entry) {
+  const range = entry[3], t = Number(field.value) / 1000;
+  return range[2] ? range[0] * Math.pow(range[1] / range[0], t) : range[0] + (range[1] - range[0]) * t;
+}
+function number(source, values) {
+  if (typeof source === 'number') return source;
+  const z = evaluate(source, values);
+  return isReal(z) ? z[0] : NaN;
+}
+function place(axis, lo, hi, v) {
+  const t = axis.log ? Math.log(v / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo);
+  return axis.at + axis.span * t;
+}
+function redraw(figure, plot, values) {
+  let x0, x1, y0, y1;
+  try {
+    x0 = number(plot.x.min, values); x1 = number(plot.x.max, values);
+    y0 = number(plot.y.min, values); y1 = number(plot.y.max, values);
+  } catch (error) { return; }
+  if (!(isFinite(x0) && isFinite(x1) && isFinite(y0) && isFinite(y1)) || x0 === x1 || y0 === y1) return;
+  const fit = (v, lo, hi) => Math.min(Math.max(v, Math.min(lo, hi)), Math.max(lo, hi));
+  const X = (v) => fit(place(plot.x, x0, x1, v), plot.x.at, plot.x.at + plot.x.span);
+  const Y = (v) => fit(place(plot.y, y0, y1, v), plot.y.at, plot.y.at + plot.y.span);
+  const point = (x, y) => X(x).toFixed(1) + ',' + Y(y).toFixed(1);
+  const scope = Object.assign({}, values);
+  (plot.curves || []).forEach(function (curve) {
+    const points = [];
+    for (let i = 0; i <= plot.samples; i++) {
+      const t = i / plot.samples;
+      const x = plot.x.log ? x0 * Math.pow(x1 / x0, t) : x0 + (x1 - x0) * t;
+      scope[plot.x.name] = [x, 0];
+      let y = NaN;
+      try { y = number(curve.rpn, scope); } catch (error) { y = NaN; }
+      if (isFinite(y)) points.push(point(x, y));
+    }
+    const line = figure.querySelector('[data-live="' + curve.id + '"]');
+    if (line) line.setAttribute('points', points.join(' '));
+  });
+  (plot.spots || []).forEach(function (spot) {
+    const dot = figure.querySelector('[data-live="' + spot.id + '"]');
+    let x = NaN, y = NaN;
+    try { x = number(spot.x, values); y = number(spot.y, values); } catch (error) { x = NaN; }
+    if (!dot) return;
+    dot.setAttribute('visibility', isFinite(x) && isFinite(y) ? 'visible' : 'hidden');
+    if (isFinite(x) && isFinite(y)) { dot.setAttribute('cx', X(x).toFixed(1)); dot.setAttribute('cy', Y(y).toFixed(1)); }
+  });
+  (plot.rings || []).forEach(function (ring) {
+    const circle = figure.querySelector('[data-live="' + ring.id + '"]');
+    let x = NaN, y = NaN, r = NaN;
+    try { x = number(ring.x, values); y = number(ring.y, values); r = number(ring.r, values); } catch (error) { r = NaN; }
+    if (!circle) return;
+    circle.setAttribute('visibility', isFinite(x + y + r) ? 'visible' : 'hidden');
+    if (isFinite(x + y + r)) {
+      circle.setAttribute('cx', X(x).toFixed(1)); circle.setAttribute('cy', Y(y).toFixed(1));
+      circle.setAttribute('r', Math.abs(r * plot.x.span / (x1 - x0)).toFixed(1));
+    }
+  });
+  (plot.segments || []).forEach(function (segment) {
+    const line = figure.querySelector('[data-live="' + segment.id + '"]');
+    let ends = [];
+    try { ends = [segment.x1, segment.y1, segment.x2, segment.y2].map((source) => number(source, values)); }
+    catch (error) { ends = [NaN]; }
+    if (!line) return;
+    const ok = ends.every(isFinite);
+    line.setAttribute('visibility', ok ? 'visible' : 'hidden');
+    if (ok) {
+      line.setAttribute('x1', X(ends[0]).toFixed(1)); line.setAttribute('y1', Y(ends[1]).toFixed(1));
+      line.setAttribute('x2', X(ends[2]).toFixed(1)); line.setAttribute('y2', Y(ends[3]).toFixed(1));
+    }
+  });
+  [['x', x0, x1], ['y', y0, y1]].forEach(function (axis) {
+    const ticks = plot[axis[0]].ticks || 0;
+    for (let i = 0; i <= ticks; i++) {
+      const label = figure.querySelector('[data-tick="' + axis[0] + i + '"]');
+      if (!label) continue;
+      const t = i / ticks;
+      const v = plot[axis[0]].log ? axis[1] * Math.pow(axis[2] / axis[1], t) : axis[1] + (axis[2] - axis[1]) * t;
+      label.textContent = show([Math.abs(v) < 1e-12 * Math.abs(axis[2] - axis[1]) ? 0 : v, 0], plot[axis[0]].unit);
+    }
+  });
+}
+function calculators() {
+  each(document, '[data-calc]', function (form) {
+    const data = spec(form, 'calc');
+    const figure = form.closest('figure') || form;
+    const run = function () {
+      const values = compute(form, data);
+      if (data.plot) redraw(figure, data.plot, values);
+    };
+    form.addEventListener('input', run);
+    form.addEventListener('submit', function (event) { event.preventDefault(); });
+    const reset = form.querySelector('button[type="reset"]');
+    if (reset) form.addEventListener('reset', function () { window.setTimeout(run, 0); });
+    run();
+  });
+}
+
+/* Questions. */
+function mark(form, data) {
+  if (data.kind === 'number') {
+    const field = form.querySelector('input[name="answer"]');
+    if (!field.value.trim()) return null;
+    return near(typed(field.value, data.unit), data.value, data.tol, data.abs);
+  }
+  const picked = [];
+  each(form, 'input[name="answer"]', function (box) { if (box.checked) picked.push(Number(box.value)); });
+  if (!picked.length) return null;
+  return picked.length === data.correct.length && picked.every((index) => data.correct.indexOf(index) >= 0);
+}
+function verdict(form, data, right) {
+  const line = form.querySelector('.verdict');
+  form.classList.toggle('right', right === true);
+  form.classList.toggle('wrong', right === false);
+  if (right === null) { line.textContent = 'Give an answer first.'; return; }
+  if (right) { line.textContent = 'Correct.'; return; }
+  let why = '';
+  if (data.kind !== 'number' && data.why) {
+    const first = form.querySelector('input[name="answer"]:checked');
+    if (first && data.why[Number(first.value)]) why = ' ' + data.why[Number(first.value)];
+  }
+  const hints = form.querySelectorAll('details.hint').length;
+  line.textContent = 'Not yet.' + why + (hints ? ' Open a hint and try again.' : ' Try again.');
+}
+function questions() {
+  const done = store.get('done:' + page, {});
+  each(document, 'form[data-quiz]', function (form) {
+    const data = spec(form, 'quiz');
+    if (done[form.id]) form.classList.add('done');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (form.closest('.exam.running')) return;
+      const right = mark(form, data);
+      verdict(form, data, right);
+      if (right !== null) form.classList.add('tried');
+      if (right) {
+        form.classList.add('done');
+        const kept = store.get('done:' + page, {});
+        kept[form.id] = true;
+        store.set('done:' + page, kept);
+      }
+    });
+  });
+}
+
+/* A timed attempt: hints, solutions and verdicts stay shut until it is finished. */
+function exams() {
+  each(document, 'section.exam, div.exam', function (exam) {
+    const data = spec(exam, 'exam');
+    const button = exam.querySelector('button.attempt');
+    const face = exam.querySelector('.clock');
+    const score = exam.querySelector('.score');
+    if (!button) return;
+    let timer = null, ends = 0;
+    const finish = function () {
+      window.clearInterval(timer);
+      timer = null;
+      exam.classList.remove('running');
+      exam.classList.add('marked');
+      let right = 0, total = 0;
+      const kept = store.get('done:' + page, {});
+      each(exam, 'form[data-quiz]', function (form) {
+        const item = spec(form, 'quiz');
+        const result = mark(form, item);
+        total += 1;
+        verdict(form, item, result === null ? false : result);
+        form.classList.add('tried');
+        if (result) { right += 1; form.classList.add('done'); kept[form.id] = true; }
+      });
+      store.set('done:' + page, kept);
+      store.set('exam:' + page + ':' + exam.id, {right: right, total: total});
+      score.textContent = right + ' of ' + total + ' correct. Hints and solutions are open below.';
+      button.textContent = 'Start another timed attempt';
+      face.textContent = '';
+    };
+    const tick = function () {
+      const left = Math.max(0, Math.round((ends - Date.now()) / 1000));
+      face.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2) + ' left';
+      if (left <= 0) finish();
+    };
+    button.addEventListener('click', function () {
+      if (timer) { finish(); return; }
+      each(exam, 'form[data-quiz]', function (form) {
+        form.reset();
+        form.classList.remove('right', 'wrong', 'tried');
+        form.querySelector('.verdict').textContent = '';
+        each(form, 'details', function (details) { details.open = false; });
+      });
+      exam.classList.remove('marked');
+      exam.classList.add('running');
+      score.textContent = '';
+      button.textContent = 'Finish and mark';
+      ends = Date.now() + data.minutes * 60000;
+      timer = window.setInterval(tick, 500);
+      tick();
+    });
+    const last = store.get('exam:' + page + ':' + exam.id, null);
+    if (last) score.textContent = 'Last attempt: ' + last.right + ' of ' + last.total + '.';
+  });
+}
+
+/* Code in several languages: choosing one chooses it everywhere it is offered. */
+function languages() {
+  const choose = function (name, except) {
+    each(document, '.langs input[data-lang]', function (radio) {
+      if (radio !== except && radio.getAttribute('data-lang') === name) radio.checked = true;
+    });
+  };
+  each(document, '.langs input[data-lang]', function (radio) {
+    radio.addEventListener('change', function () {
+      if (!radio.checked) return;
+      store.set('lang', radio.getAttribute('data-lang'));
+      choose(radio.getAttribute('data-lang'), radio);
+    });
+  });
+  const kept = store.get('lang', null);
+  if (kept) choose(kept, null);
+}
+
+/* Logic the reader switches: inputs, a clock where there are flip-flops, lit nets. */
+function logic() {
+  each(document, '[data-logic]', function (figure) {
+    const data = spec(figure, 'logic');
+    const state = {};
+    const paint = function () {
+      const stable = settle(data, state);
+      each(figure, '[data-net]', function (node) {
+        node.classList.toggle('hi', !!state[node.getAttribute('data-net')]);
+      });
+      each(figure, 'output[data-out]', function (lamp) {
+        const on = !!state[lamp.getAttribute('data-out')];
+        lamp.textContent = stable ? (on ? '1' : '0') : '?';
+        lamp.classList.toggle('hi', on);
+      });
+      let row = 0;
+      data.inputs.forEach(function (net) { row = row * 2 + (state[net] ? 1 : 0); });
+      each(figure, 'tr[data-row]', function (line) {
+        line.classList.toggle('now', Number(line.getAttribute('data-row')) === row);
+      });
+    };
+    each(figure, 'input[data-in]', function (box) {
+      state[box.getAttribute('data-in')] = box.checked;
+      box.addEventListener('change', function () { state[box.getAttribute('data-in')] = box.checked; paint(); });
+    });
+    const step = figure.querySelector('button.clock');
+    if (step) step.addEventListener('click', function () { settle(data, state); clock(data, state); paint(); });
+    const clear = figure.querySelector('button.clear');
+    if (clear) clear.addEventListener('click', function () {
+      data.gates.forEach(function (gate) { state[gate[0]] = false; });
+      paint();
+    });
+    paint();
+  });
+}
+
+/* The contents page: questions answered in each chapter, and a way to forget them. */
+function progress() {
+  each(document, '[data-progress]', function (node) {
+    const total = Number(node.getAttribute('data-total'));
+    const done = Object.keys(store.get('done:' + node.getAttribute('data-progress'), {})).length;
+    if (total) node.textContent = Math.min(done, total) + ' of ' + total + ' questions answered';
+  });
+  each(document, 'button.forget', function (button) {
+    button.addEventListener('click', function () { store.clear(); window.location.reload(); });
+  });
+}
+
+function start() {
+  document.documentElement.classList.add('live');
+  calculators();
+  questions();
+  exams();
+  languages();
+  logic();
+  progress();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
+})();
 //]]></script>
 </body>
 </html>

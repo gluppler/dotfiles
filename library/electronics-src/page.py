@@ -9,11 +9,13 @@ import base64
 import contextlib
 import hashlib
 import io
+import json
 import re
 from html import escape
 from pathlib import Path
 
 import armref
+import expr
 from mathml import tex
 
 KEY = []
@@ -21,6 +23,7 @@ CODES = []
 MODELS = []        # 3D figures on the page being built
 IN3D = {}          # key, or (chapter NAME, key), -> function returning (solid.Model, caption); see in3d.py
 VIEWER = Path(__file__).resolve().parent / 'viewer.js'
+RUNTIME = Path(__file__).resolve().parent / 'runtime.js'
 CODE_DIR = Path(__file__).resolve().parent / 'code'
 LANGUAGES = (('c', 'C'), ('rs', 'Rust'), ('go', 'Go'), ('py', 'Python'), ('v', 'Verilog'), ('x86.s', 'x86-64'),
              ('arm.s', 'AArch64'))
@@ -164,6 +167,25 @@ details.in3d figure { margin: 10px 0 0; }
 .codes > input:nth-of-type(7):checked ~ div.pane:nth-of-type(7) { display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 @media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.quiz { border: 1px solid var(--line); padding: 14px 16px; margin: 16px 0; }
+.quiz p { margin: 0 0 10px; }
+.quiz .choices { list-style: none; padding: 0; margin: 0 0 10px; }
+.quiz .choices li { margin: 4px 0; }
+.quiz .choices label { display: inline-flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.quiz .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.quiz input[type="text"] { font: 13px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 8px; min-width: 140px; }
+.quiz button, .exam button.attempt, button.forget { font: 12px "Azeret Mono", monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--faint); padding: 4px 12px; cursor: pointer; }
+.quiz button:hover, .exam button.attempt:hover, button.forget:hover { background: var(--fg); color: var(--bg); }
+.quiz .verdict { font-size: 12.5px; color: var(--dim); }
+.quiz.right .verdict { color: var(--fg); }
+.quiz.wrong .verdict { color: var(--fg); text-decoration: underline; }
+.quiz details { margin-top: 8px; font-size: 12.5px; color: var(--dim); }
+.quiz details summary { cursor: pointer; color: var(--text); }
+.exam { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 18px; }
+.exam-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 14px; font-size: 12.5px; color: var(--dim); }
+.exam.running details.hint, .exam.running details.solution, .exam.running .verdict { display: none; }
+.progress { display: inline-block; margin-left: 8px; font-size: 11.5px; color: var(--dim); }
+html:not(.live) .exam-bar, html:not(.live) .quiz .controls button, html:not(.live) button.forget { display: none; }
 '''
 
 
@@ -244,7 +266,62 @@ def viewer():
     """The script element for 3D figures and its hash for the security policy."""
     script = '//<![CDATA[\n' + VIEWER.read_text(encoding='utf-8') + '//]]>'
     digest = base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode('ascii')
-    return f'<script>{script}</script>', f" script-src 'sha256-{digest}';"
+    return f'<script>{script}</script>', f"'sha256-{digest}'"
+
+
+def runtime():
+    """The inline page runtime script element and its CSP hash."""
+    script = '//<![CDATA[\n' + RUNTIME.read_text(encoding='utf-8') + '//]]>'
+    digest = base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode('ascii')
+    return f'<script>{script}</script>', f"'sha256-{digest}'"
+
+
+def quiz_num(qid, prompt, expr_src, env, unit='', tol=0.02, abs_tol=None, hint=None, solution=None):
+    val = expr.value(expr_src, env)
+    if abs(val.imag) > expr.TINY * max(1.0, abs(val.real)):
+        raise ValueError(f'{qid}: expected real value, got {val!r}')
+    spec = {'kind': 'number', 'value': float(val.real), 'unit': unit, 'tol': tol}
+    if abs_tol is not None:
+        spec['abs'] = abs_tol
+    unit_note = f' <span class="dim">({escape(unit)})</span>' if unit else ''
+    hint_html = f'<details class="hint"><summary>Hint</summary><p>{mathify(hint)}</p></details>' if hint else ''
+    shown = expr.show(val, unit)
+    sol_text = solution or f'Result: {shown}.'
+    sol_html = f'<details class="solution"><summary>Worked answer</summary><p>{mathify(sol_text)}</p></details>'
+    return (f'<form class="quiz" id="{escape(qid)}" data-quiz="{escape(json.dumps(spec), quote=True)}">'
+            f'<p>{mathify(prompt)}</p>'
+            f'<div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/>{unit_note}'
+            f'<button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div>'
+            f'{hint_html}{sol_html}</form>')
+
+
+def quiz_choice(qid, prompt, options, correct, why=None, hint=None, solution=None):
+    multi = len(correct) > 1
+    itype = 'checkbox' if multi else 'radio'
+    spec = {'kind': 'choice', 'correct': list(correct)}
+    if why:
+        spec['why'] = {str(k): v for k, v in why.items()}
+    items = ''.join(
+        f'<li><label><input type="{itype}" name="answer" value="{k}"/><span>{mathify(opt)}</span></label></li>'
+        for k, opt in enumerate(options)
+    )
+    hint_html = f'<details class="hint"><summary>Hint</summary><p>{mathify(hint)}</p></details>' if hint else ''
+    answer_text = ', '.join(options[i] for i in correct)
+    sol_text = solution or f'Correct choice: {answer_text}.'
+    sol_html = f'<details class="solution"><summary>Worked answer</summary><p>{mathify(sol_text)}</p></details>'
+    return (f'<form class="quiz" id="{escape(qid)}" data-quiz="{escape(json.dumps(spec), quote=True)}">'
+            f'<p>{mathify(prompt)}</p><ul class="choices">{items}</ul>'
+            f'<div class="controls"><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div>'
+            f'{hint_html}{sol_html}</form>')
+
+
+def exam(eid, title, minutes, *items):
+    spec = json.dumps({'minutes': int(minutes)})
+    return (f'<div class="exam" id="{escape(eid)}" data-exam="{escape(spec, quote=True)}">'
+            f'<h3>{mathify(title)}</h3>'
+            f'<div class="exam-bar"><button type="button" class="attempt">Start timed attempt ({int(minutes)} min)</button>'
+            f'<span class="clock"></span><span class="score"></span></div>'
+            f'{"".join(items)}</div>')
 
 
 def fig(figure, caption):
@@ -333,11 +410,23 @@ def render(chapter, index, chapters):
     global BOOK, CURRENT
     BOOK, CURRENT = chapters, chapter
     MODELS.clear()
-    sections = chapter.sections()
-    script, policy = viewer() if MODELS else ('', '')
+    import quizzes
+    sections = chapter.sections() + quizzes.for_chapter(chapter.NAME)
     toc = ''.join(f'<li><a href="#{sid}">{mathify(title)}</a></li>' for sid, title, _ in sections)
     body = ''.join(f'<section id="{sid}"><h2>{mathify(title)}</h2>{"".join(parts)}</section>'
                    for sid, title, parts in sections)
+    js_parts = []
+    if MODELS:
+        js_parts.append(VIEWER.read_text(encoding='utf-8'))
+    if any(tok in body for tok in ('data-quiz=', 'data-calc=', 'data-logic=', 'data-progress=', 'class="codes"')):
+        js_parts.append(RUNTIME.read_text(encoding='utf-8'))
+    if js_parts:
+        combined = '//<![CDATA[\n' + '\n'.join(js_parts) + '//]]>'
+        digest = base64.b64encode(hashlib.sha256(combined.encode('utf-8')).digest()).decode('ascii')
+        script = f'<script>{combined}</script>'
+        policy = f" script-src 'sha256-{digest}';"
+    else:
+        script, policy = '', ''
     previous = chapters[index - 1] if index else None
     following = chapters[index + 1] if index + 1 < len(chapters) else None
     pager = ('<nav class="pager">' +
@@ -351,7 +440,7 @@ def render(chapter, index, chapters):
         nav += f'<a href="{following.NAME}.html">next →</a>'
     toc_html = f'<ul class="toc">{toc}</ul>' if len(sections) > 1 and getattr(chapter, 'TOC', True) else ''
     return f'''<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="{escape(chapter.NAME)}.html">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
