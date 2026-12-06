@@ -1,11 +1,13 @@
 # MangoWC and Niri prototype evidence
 
-This source comparison prepares the prototype gate in the
-[architecture proposal](architecture-proposal.md). The revisions below were
-inspected on 2026-12-03. They are evidence points, with package pins and VM
-validation still pending.
+This historical comparison records the source revisions inspected on
+2026-12-03. The owner selected Niri in [Decision 0018](../decisions.md)
+and retired MangoWM on 2026-12-05. See the [Niri VM report](../engineering/qemu-benchmark-report.md)
+for the later runtime measurements.
 
 ## Open compositor decision
+
+The following records the open decision as of 2026-12-03.
 
 Select MangoWC or Niri as the sole daily-driver compositor after independent
 peer verdicts and comparable trials. The owner ruled out Hyprland because
@@ -114,6 +116,8 @@ gaps, borders and session startup are specific to its locked version.
 
 ## Equivalent trial
 
+This was the proposed comparison procedure before Decision 0018.
+
 1. Use the same Quickshell revision, asset pack, visual profile and keyboard
    bindings. Open a fixed set of applications with two same-title windows,
    two workspaces or tags, and the same output arrangement. Record the
@@ -137,5 +141,5 @@ gaps, borders and session startup are specific to its locked version.
    compositor decision follows the equivalent VM trials and authorized
    T14 measurements.
 
-This work verifies the source interfaces only. It leaves both candidate
-comparisons open and makes no runtime parity or resource claim.
+This comparison verified the source interfaces. It predates the Niri VM
+measurements and contains no runtime parity or resource measurements.

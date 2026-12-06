@@ -48,6 +48,13 @@ HYPRLAND_RE = re.compile(
     r"\b(hyprland|hyprpaper|hyprlock|hypridle|hyprpolkitagent|xdg-desktop-portal-hyprland|hyprctl|hyprpm|hyprcursor|HYPRLAND_INSTANCE_SIGNATURE)\b",
     re.IGNORECASE,
 )
+RETIRED_MANGO_RE = re.compile(r"\b(mangowm|mangowc|mmsg)\b", re.IGNORECASE)
+ACTIVE_DESKTOP_SPECS = (
+    "docs/proposal/architecture-proposal.md",
+    "docs/proposal/kingdom-hearts-interaction-architecture.md",
+    "docs/proposal/kingdom-hearts-visual-design.md",
+    "docs/engineering/resources.md",
+)
 ALLOWED_DIRECTIVES = (
     "SPDX-License-Identifier:",
     "Copyright",
@@ -260,6 +267,15 @@ def check_compositor_compliance(root: Path) -> list[str]:
         for idx, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if HYPRLAND_RE.search(line):
                 violations.append(f"{rel}:{idx}: obsolete Hyprland reference in active code")
+            if RETIRED_MANGO_RE.search(line):
+                violations.append(f"{rel}:{idx}: retired MangoWM reference in active code")
+
+    for rel in ACTIVE_DESKTOP_SPECS:
+        spec = root / rel
+        if spec.is_file():
+            for idx, line in enumerate(spec.read_text(encoding="utf-8").splitlines(), 1):
+                if RETIRED_MANGO_RE.search(line):
+                    violations.append(f"{rel}:{idx}: retired MangoWM reference in active specification")
 
     prop = root / "docs" / "proposal" / "architecture-proposal.md"
     if prop.is_file():

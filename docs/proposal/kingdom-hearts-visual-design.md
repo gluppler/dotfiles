@@ -39,7 +39,7 @@ Used for **Limine/GRUB boot menu**, **Plymouth LUKS prompt**, **SDDM login greet
 - **Diagnostics & Recovery (`B4`):**
   - Limine/GRUB always displays a visible countdown and full generation labels (`<short-sha> <host> <compositor> <date>`), plus a reachable **Recovery (Theme-Free)** `specialisation` entry with Plymouth off and stock TTY/greeter.
   - Plymouth switches to plain-text LUKS diagnostics immediately on `Esc`.
-  - SDDM runs on its own lightweight Wayland compositor (never Niri or MangoWM), shows explicit session/login errors in the lower description strip, and exposes power/reboot/shutdown controls.
+  - SDDM runs on its own lightweight Wayland compositor before the Niri session. The lower description strip shows session or login errors. The greeter exposes restart and power-off controls.
 
 ---
 
@@ -136,7 +136,7 @@ All desktop UI sounds play on a **dedicated PipeWire/libcanberra stream** with a
 | **Limine / GRUB** | System A (Light) | `KHMenu` / `KHTitle` | Static pre-scaled bitmap; theme-free recovery entry included |
 | **Plymouth (LUKS)** | System A (Light) | `KHMenu` | Minimal framebuffer script; `Esc` falls back to text |
 | **SDDM Greeter** | System A (Light) | `KHTitle` + `KHMenu` | Standalone lightweight compositor; zero background animations |
-| **Niri** (MangoWM fallback only) | System B (Dark) | Borders from `palette.nix` (`accentGold` / `border`) | Approved primary compositor (`D18`), tear-free spring animations + gradient rings within MiB ceiling |
+| **Niri** | System B (Dark) | Borders from `palette.nix` (`accentGold` / `border`) | Approved primary compositor (`D18`), tear-free spring animations + gradient rings within MiB ceiling |
 | **Quickshell UI** | System B (Dark) | `KHMenu`, `KHGummi`, `KHData`, `Inter` | Single QML process; `Loader { active: false }` when overlays closed; zero polling |
 | **Lock Screen (`swaylock`)** | System B (Dark) | `KHTitle` + `KHGummi` | Static pre-scaled wallpaper + crisp vector ring; exits cleanly on unlock |
 | **Terminal (`foot` + `tmux` + `Zsh`)** | System B (Dark) | **OpenMono Nerd Font + Symbols Nerd Font Mono** | `foot` single-instance/lightweight client; visual bell; fast Zsh prompt (`hyperfine`) |

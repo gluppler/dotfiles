@@ -6,13 +6,13 @@
 * **Inputs:** [Constitution](../CONSTITUTION.md), [historical charter](../CHARTER.md) (A1–A15), [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md), [enforcement design](engineering-enforcement.md), and [Kingdom Hearts Visual Design](kingdom-hearts-visual-design.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
-Home Manager in the single shared HVF QEMU NixOS VM (`D0016`); live `nix flake check --no-build` and `.drvPath` evaluation for all 6 `nixosConfigurations` passed cleanly (`docs/engineering/qemu-eval-report.md`).
+Home Manager in the single shared HVF QEMU NixOS VM (`D0016`); live `nix flake check --no-build` and `.drvPath` evaluation for the four active Niri configurations passed in QEMU ([evaluation report](../engineering/qemu-eval-report.md)).
 
 ## 1. What this system is
 
 One NixOS configuration, shared across machines, that boots into a complete
 desktop designed around Kingdom Hearts interactions from the boot menu to
-the terminal (A1, A4, A13). **Niri (`pkgs.niri`, Decision `0018`)** is the approved primary daily-driver compositor (with MangoWM retained strictly as an emergency fallback only if Niri fails a hard Non-Negotiable 4-Pillar Gate). It carries the offline engineering and hardware-hacking
+the terminal (A1, A4, A13). **Niri (`pkgs.niri`, Decision `0018`)** is the sole approved daily-driver compositor. It carries the offline engineering and hardware-hacking
 library (A2, A3), uses per-project development shells instead of global
 toolchains, and keeps security research tools in opt-in profiles.
 
@@ -41,7 +41,7 @@ if the owner asks for it.
 
 ## 3. Release and inputs
 
-**Release (`D3`, confirmed 2026-12-04).** Locked `nixos-unstable` (`flake.lock`) provides current `niri`, `mangowm`, `quickshell`, and `limine` support, with the option to evaluate a stable `nixos-26.11` base + pinned compositor inputs once `26.11` ships. `system.stateVersion` and `home.stateVersion` are set once per host at install time and never raised afterwards.
+**Release (`D3`, confirmed 2026-12-04).** Locked `nixos-unstable` (`flake.lock`) provides current `niri`, `quickshell`, and `limine` support, with the option to evaluate a stable `nixos-26.11` base + pinned compositor inputs once `26.11` ships. `system.stateVersion` and `home.stateVersion` are set once per host at install time and never raised afterwards.
 
 **Flake inputs:**
 
@@ -50,7 +50,6 @@ if the owner asks for it.
 | `nixpkgs` (`nixos-unstable`, pinned in `flake.lock`) | Packages and NixOS modules | Required |
 | `home-manager` (`inputs.nixpkgs.follows = "nixpkgs"`) | User configuration (`backupFileExtension` enabled per `M4`) | Required |
 | `quickshell` (`inputs.nixpkgs.follows = "nixpkgs"`) | Unified Kingdom Hearts QML shell (`v0.3.2`) | Required |
-| `mangowm` (`inputs.nixpkgs.follows = "nixpkgs"`) | Emergency fallback compositor only if Niri (`D18`) fails a hard gate | Fallback only (`Decision 0018`) |
 | `nixos-hardware` | Only if hardware discovery uncovers a quirk needing it | Not added by default |
 | `sops-nix` or `agenix` | Declared secrets | Not added: secrets stay outside Nix store |
 | `disko` | Declared disk partitioning (optional) | Not added unless needed |
@@ -72,7 +71,7 @@ hosts/
   vm/                QEMU test machine used by tests; x86_64 and aarch64
 modules/
   system/            base, boot, nix settings, networking, audio, desktop session, security, users
-  home/              zsh, foot, tmux, neovim, git, ssh, yazi, compositor (mangowm or niri), quickshell-ui, lock and idle, browser, library
+  home/              zsh, foot, tmux, neovim, git, ssh, yazi, Niri compositor, quickshell-ui, lock and idle, browser, library
   hardware/          intel-graphics, nvidia-prime, laptop-power
 profiles/            opt-in: virtualisation, security-research, embedded, electronics (KiCad)
 theme/
@@ -90,13 +89,13 @@ pass the few values both system and user modules need. No other abstraction.
 
 ## 5. Desktop session
 
-Hyprland is permanently excluded. **Niri (`pkgs.niri`, Decision `0018`)** + **Quickshell (`Qt6/QML`)** is the approved daily-driver desktop stack, verified against the **Non-Negotiable 4-Pillar Acceptance Gate** (exact Kingdom Hearts fidelity, full 12-mechanic keyboard interactivity, tear-free/lag-free presentation, and strict MiB-range idle & active RAM). MangoWM remains documented solely as an emergency fallback if Niri fails a hard gate. Monitor layouts remain host settings.
+Niri (`pkgs.niri`) and Quickshell (Qt 6 and QML) form the approved desktop stack under Decision 0018. The four acceptance criteria cover Kingdom Hearts visuals, keyboard interaction, display presentation, and resource use. The earlier VM checks covered only part of those criteria. See [the VM report](../engineering/qemu-benchmark-report.md).
 
 | Function | Component | Source | Note |
 | --- | --- | --- | --- |
-| Compositor, tiling, floating, workspaces, monitors, scaling, input | **Niri** (`pkgs.niri`, `D18`; MangoWM emergency fallback only; Hyprland superseded) | Constitution §3, Decision `0018` | Monitor layouts are per host |
+| Compositor, tiling, floating, workspaces, monitors, scaling, input | **Niri** (`pkgs.niri`, `D18`) | Constitution §3, Decision `0018` | Monitor layouts are per host |
 | Custom desktop UI, bar, launcher, notifications, Command Menu | Quickshell + QML unified desktop shell (shared state, gauges, notifications) | Constitution Sections 2, 8 | Single runtime; no per-widget daemons |
-| Login | SDDM on its own lightweight Wayland compositor with Light KH Title-Screen QML greeter (`B4`) and explicit error/power strip | A1, D0017 | Never runs inside Niri/MangoWM |
+| Login | SDDM on its own lightweight Wayland compositor with Light KH Title-Screen QML greeter (`B4`) and explicit error/power strip | A1, D0017 | Runs before the Niri session |
 | Boot splash | Plymouth Light KH script theme with `Esc` plain-text fallback | A1, B4 | Disabled in recovery `specialisation` |
 | Boot menu | Limine (`D2`, >= 1 GiB `/boot` ESP, countdown, commit-SHA labels, recovery `specialisation`); GRUB + ext4 documented fallback | Constitution §2, B2, B4, D2 | Theme-free recovery entry on every generation |
 | Terminal & Fonts | `foot` + **OpenMono Nerd Font / Symbols Nerd Font Mono**; visual bell only | A1, D6, D0017 | WCAG-checked dark KH terminal palette |
@@ -131,7 +130,7 @@ through small event-driven adapters. Keep visual profiles lightweight,
 balanced and cinematic while preserving command semantics and reduced-motion
 behavior. No mechanic needs its own daemon by default.
 
-Exercise the complete keyboard trace on **Niri** (`$NIRI_SOCKET` + Quickshell) — and on MangoWM only if the emergency fallback is triggered. Include
+Exercise the complete keyboard trace on Niri with `$NIRI_SOCKET` and Quickshell. Include
 menu open and cancel, directional navigation, target lock and invalidation
 on window close, multi-select and command confirmation, workspace switching,
 workflow mode and shortcut deck actions, notifications, and focus recovery
@@ -279,4 +278,4 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 | D15 | Browser | **Confirmed:** LibreWolf with local `file://` persistence & KH font overrides + unsigned KH theme add-on | Decision 0013 / 0017 |
 | D16 | Default search engine | **Confirmed:** DuckDuckGo / Startpage | Decision 0013 / 0017 |
 | D17 | Library new chapters | **Confirmed:** Transmission Lines + interactive Smith Chart first | Decision 0017 |
-| D18 | Compositor (`MangoWM` vs `Niri`) | **Confirmed:** **Niri** (`pkgs.niri`) + Quickshell (`Qt6/QML`); MangoWM emergency fallback only; **Non-Negotiable 4-Pillar Gate** (zero compromises) | Decision `0018` |
+| D18 | Compositor | Niri (`pkgs.niri`) with Quickshell. The four acceptance criteria apply. | Decision `0018`, updated 2026-12-05 |

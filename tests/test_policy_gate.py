@@ -72,7 +72,7 @@ class PolicyGateTests(unittest.TestCase):
             )
             (root / "docs" / "proposal").mkdir(parents=True)
             (root / "docs" / "proposal" / "architecture-proposal.md").write_text(
-                "| Compositor | MangoWM or Niri (Hyprland superseded) | D18 |\n",
+                "| Compositor | Niri (Hyprland superseded) | D18 |\n",
                 encoding="utf-8",
             )
             self.assertEqual(check_policy.check_compositor_compliance(root), [])
@@ -84,6 +84,28 @@ class PolicyGateTests(unittest.TestCase):
             errs = check_policy.check_compositor_compliance(root)
             self.assertEqual(len(errs), 1)
             self.assertIn("modules/bad.nix:1", errs[0])
+
+    def test_compositor_gate_rejects_retired_mangowm_fallback_and_active_files(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            proposal = root / "docs/proposal"
+            proposal.mkdir(parents=True)
+            (proposal / "compositor-prototype.md").write_text(
+                "# Historical MangoWC and Niri prototype evidence\n", encoding="utf-8"
+            )
+            self.assertEqual(check_policy.check_compositor_compliance(root), [])
+
+            (root / "flake.nix").write_text(
+                '{ inputs.mangowm.url = "github:mangowm/mango"; }\n', encoding="utf-8"
+            )
+            (proposal / "architecture-proposal.md").write_text(
+                "| Compositor | Niri, MangoWM emergency fallback | Decision 0018 |\n",
+                encoding="utf-8",
+            )
+            errors = check_policy.check_compositor_compliance(root)
+            self.assertEqual(len(errors), 2)
+            self.assertTrue(any("flake.nix:1" in error for error in errors))
+            self.assertTrue(any("architecture-proposal.md:1" in error for error in errors))
 
     def test_spec_drift_unknown_only_and_kingdom_hearts_discovery(self) -> None:
         with tempfile.TemporaryDirectory() as td:

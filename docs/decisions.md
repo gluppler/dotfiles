@@ -158,7 +158,8 @@ All agents (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the fol
 
 ## 0018 — Compositor selection (D18 = Niri), non-negotiable 4-pillar acceptance gate, and Design-Before-Build Gate approval (accepted by owner, 2026-12-04)
 
-- **Sole daily-driver compositor (`D18`):** **Niri** (`pkgs.niri`) + **Quickshell (`Qt6/QML`)** approved by owner; MangoWM retained strictly as an emergency fallback only if Niri fails any hard measurement gate; Hyprland remains permanently excluded.
+- **Initial compositor decision (2026-12-04).** **Niri** (`pkgs.niri`) + **Quickshell (`Qt6/QML`)** approved by owner; MangoWM retained strictly as an emergency fallback only if Niri fails any hard measurement gate; Hyprland remains permanently excluded.
+- **Compositor update (2026-12-05).** The owner retired MangoWM after the Phase 10b Niri VM run. Niri is the sole active compositor. The earlier fallback provision is superseded. Commit `9a06a3c37` records the removal. [Niri VM report](engineering/qemu-benchmark-report.md)
 - **Non-Negotiable 4-Pillar Acceptance Gate (Zero Compromises):** All four pillars are hard pass/fail gates — none may be weakened or traded off to satisfy another:
   1. **Exact Kingdom Hearts visual fidelity:** Full adherence to [docs/proposal/kingdom-hearts-visual-design.md](proposal/kingdom-hearts-visual-design.md) (System A Light Title-Screen + System B Dark Midnight HUD/Command Menu + OpenMono Nerd Font/Symbols + Televo Re:Collection assets).
   2. **Full 12-mechanic keyboard interactivity:** Atomic `$NIRI_SOCKET` JSON `EventStream`, built-in Overview World Map, Command Menu, Lock-On, Shotlock, Drive Forms, and Situation Commands.

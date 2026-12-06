@@ -3,7 +3,7 @@
 - **Status:** Working specification for EGM Goldfish review and owner approval (M0).
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 6, 7, 8, 9, 10, 11; [Decision 0017](../decisions.md#0017--mib-range-idle--active-ram-budgets-exact-kingdom-hearts-visual-fidelity-openmono-nerd-font-terminal-typography-and-design-before-build-gate-accepted-by-owner-2026-12-04).
 - **Visual Design & Asset Spec:** [kingdom-hearts-visual-design.md](kingdom-hearts-visual-design.md) and [kingdom-hearts-inventory.md](kingdom-hearts-inventory.md).
-- **Confirmed Baseline:** Quickshell + QML unified runtime, native keyboard-driven desktop, MangoWM or Niri (TBD, D18; Hyprland superseded), `foot` (`OpenMono Nerd Font / Symbols Nerd Font Mono`), `tmux`, `Zsh`, `Neovim`, `Yazi`, Televo Re:Collection assets (licensed/local-only), MiB-range idle (`<= 384 MiB` target, `< 512 MiB` ceiling) & active core desktop (`<= 640 MiB` target, `< 900 MiB` ceiling) RAM.
+- **Confirmed Baseline:** Quickshell + QML unified runtime, native keyboard-driven desktop, Niri (Decision 0018, updated 2026-12-05), `foot` (`OpenMono Nerd Font / Symbols Nerd Font Mono`), `tmux`, `Zsh`, `Neovim`, `Yazi`, Televo Re:Collection assets (licensed/local-only), MiB-range idle (`<= 384 MiB` target, `< 512 MiB` ceiling) & active core desktop (`<= 640 MiB` target, `< 900 MiB` ceiling) RAM.
 
 ---
 
@@ -48,14 +48,14 @@
 - **Runtime resource costs:** Negligible when `CLOSED` (surface hidden/unloaded); target `< 15 MiB` delta when open.
 - **Accessibility & reduced-motion:** High-contrast gold `#f4cf70` border + text indicator (`>`), no reliance on sound or slide animation, instant transitions when reduced motion is enabled.
 - **Failure & recovery behavior:** If command execution fails, surface a non-blocking alert in the lower strip and return focus cleanly to the prior window on `Esc`.
-- **Acceptance criteria:** Menu opens in `< 50 ms`, navigates all levels via keyboard only, and restores focus to the prior window on cancel across both MangoWM and Niri.
+- **Acceptance criteria:** Menu opens in `< 50 ms`, navigates all levels via keyboard only, and restores focus to the prior window on cancel in Niri.
 
 ### 2. Shortcut Menu / Command Deck (KH2 / KH3 / BBS)
 - **Original game & behavior:** Hold `L1` (KH2/KH3) to reveal 4 instant-cast shortcuts mapped to face buttons, or cycle a linear Command Deck (BBS) with cooldowns.
 - **Verified reference material:** `Kingdom Hearts ReCollection/Detailed/` & `Minimal/` ability/magic icons.
 - **Desktop equivalent:** Instant-cast shortcut deck (`Super+Alt+1..4`) for pinned actions (`foot`, `Yazi`, browser, audio mute) plus an explicit toggle overlay (`Super+Alt+Space`) or optional modifier hold-reveal.
 - **Practical productivity value:** Zero-menu-navigation muscle memory for frequent actions with discoverable on-screen hints.
-- **Input requirements:** `Super+Alt+1..4` triggers slots directly; `Super+Alt+Space` toggles deck visibility. Bare `Super` hold-release detection (`> 250 ms`) is *(unverified on MangoWM and Niri because unfocused Wayland layer surfaces do not receive global modifier events; only enable if compositor keybind press/release hooks are verified)*.
+- **Input requirements:** `Super+Alt+1..4` triggers slots directly; `Super+Alt+Space` toggles deck visibility. Bare `Super` hold-release detection (`> 250 ms`) is *(unverified on Niri because unfocused Wayland layer surfaces do not receive global modifier events; only enable if compositor keybind press/release hooks are verified)*.
 - **State transitions:** `IDLE -> REVEALED -> TRIGGERED -> IDLE` (or direct `IDLE -> TRIGGERED -> IDLE` on `Super+Alt+1..4`).
 - **Required compositor functionality:** Keybind pass-through for `Super+Alt+*`; optional compositor press/release hook if hold-to-reveal is enabled *(unverified)*.
 - **Required Quickshell functionality:** Lightweight `WlrLayershell` HUD anchored bottom-left (`KeyboardFocus.None` on direct chord, `OnDemand` when toggled).
@@ -71,7 +71,7 @@
 - **Practical productivity value:** Eliminates accidental actions on newly popped-up windows and enables reliable multi-window workflows (e.g., terminal + browser/doc).
 - **Input requirements:** `Super+T` locks/unlocks focused window; `Super+]` / `Super+[` cycles candidate targets.
 - **State transitions:** `UNLOCKED -> LOCKED(gen, id) -> UNLOCKED` (or `INVALIDATED -> UNLOCKED` on window close / IPC reconnect).
-- **Required compositor functionality:** Stable unique window IDs (`client_id` on MangoWM, `window.id` on Niri), focus-by-ID command (`focusid` / `FocusWindow`), close events.
+- **Required compositor functionality:** Stable unique window IDs (`window.id`), focus-by-ID command (`FocusWindow`), close events.
 - **Required Quickshell functionality:** `TargetModel` singleton keyed by `(generation, id)` with QML indicator badge on HUD.
 - **Runtime resource costs:** Event-driven state updates only; `< 1 MiB` overhead.
 - **Accessibility & reduced-motion:** Persistent text/title badge in HUD (`LOCKED: <app_id>`) so lock state is readable without color or reticle animation.
@@ -85,12 +85,12 @@
 - **Practical productivity value:** Fast workspace cleanup and multi-window rearrangement without mouse dragging.
 - **Input requirements:** `Super+Shift+T` enters multi-select; `Space` toggles mark on highlighted window; `Enter` opens batch action confirm; `Esc` clears selection.
 - **State transitions:** `IDLE -> SELECTING(set<id>) -> CONFIRMING(action) -> EXECUTING -> IDLE`.
-- **Required compositor functionality:** Focus-by-ID is verified on both candidates; per-ID window move/close/workspace actions are *(unverified on MangoWM `7489df10` and Niri `81367d1c` — capability-gated in `CompositorAdapter` and disabled if unsupported)*.
+- **Required compositor functionality:** The pinned Niri IPC supports focus by window ID. Verify each move, close, or workspace action separately before exposing it through `CompositorAdapter`.
 - **Required Quickshell functionality:** Shared `TargetModel` selection set + `CommandRegistry` batch action filter (exposes only actions verified on the active compositor).
 - **Runtime resource costs:** Bounded to open window count; zero background work when `IDLE`.
 - **Accessibility & reduced-motion:** Numbered selection badges (`[1]`, `[2]`) and explicit confirmation prompt before destructive batch close.
 - **Failure & recovery behavior:** If any selected window closes mid-selection, remove it from `set<id>` automatically; abort batch if set becomes empty.
-- **Acceptance criteria:** Multi-select accurately applies verified batch focus/gather actions across >= 2 windows on both compositors; unsupported batch actions are disabled rather than silently failing; closed windows are pruned before dispatch.
+- **Acceptance criteria:** Multi-select accurately applies verified batch focus/gather actions across >= 2 windows in Niri. Disable unverified batch actions and remove closed windows before dispatch.
 
 ### 5. Reaction & Situation Commands (KH2 / KH3)
 - **Original game & behavior:** Triangle (`Δ`) prompt appears contextually above the Command Menu for high-priority situational actions (e.g., open chest, parry, finisher) with a countdown bar.
@@ -131,8 +131,8 @@
 - **Required Quickshell functionality:** `WorkspaceModel` synchronized from `CompositorAdapter`.
 - **Runtime resource costs:** Rendered only while `WORLD_MAP` is open; zero background animation when hidden.
 - **Accessibility & reduced-motion:** Instant workspace switch when effects are disabled; clear numeric + name labels.
-- **Failure & recovery behavior:** Workspace reindexing (Niri) or multi-tag windows (MangoWM) reconcile from compositor stream without stale ghosts.
-- **Acceptance criteria:** World Map accurately reflects workspace/tag membership and active output on both compositors.
+- **Failure & recovery behavior:** After Niri reindexes workspaces, reconcile workspace IDs from the event stream.
+- **Acceptance criteria:** World Map reflects the workspace membership and active output that Niri reports.
 
 ### 8. HP, MP & Focus Resource Gauges (KH1 / KH2 / KH3)
 - **Original game & behavior:** Bottom-right HUD gauges: HP (green), MP (blue, recharge state), Focus (orange/yellow).

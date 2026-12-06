@@ -8,7 +8,7 @@ authorized hardware access.
 | --- | --- | --- | --- |
 | Full idle desktop (compositor + Quickshell + system services) | `<= 256–320 MiB` | `<= 384 MiB` | `< 512 MiB` |
 | Active core desktop (`foot`, `tmux`, `Zsh`, `Neovim`, `Yazi`, Quickshell Command Menu/HUD open) | `<= 512 MiB` | `<= 640 MiB` | `< 900 MiB` (strictly MiB-range) |
-| Compositor (Niri or MangoWM) | `<= 64 MiB` PSS | `<= 96 MiB` PSS | `<= 128 MiB` PSS |
+| Compositor (Niri) | `<= 64 MiB` PSS | `<= 96 MiB` PSS | `<= 128 MiB` PSS |
 | Quickshell Kingdom Hearts UI | `<= 80 MiB` PSS | `<= 128 MiB` PSS | `<= 160 MiB` PSS |
 | Desktop support services combined (`seatd`, `systemd`, `dbus`, `iwd`, `resolved`, `networkd`, `pipewire`, `polkit`) | `<= 80 MiB` PSS | `<= 128 MiB` PSS | `<= 160 MiB` PSS |
 | Opt-in heavy workloads (multi-tab `LibreWolf`, VMs, `KiCad`) | Tracked separately | — | Must not inflate idle base |
@@ -27,9 +27,9 @@ All computing resources share the exact same strict zero-spike, zero-ballooning,
 | **Battery & Thermals** | Minimal idle discharge & cool chassis | `thermald` + TLP governor scaling without lag | No unjustified wakeups or GPU spin keeping dGPU/iGPU awake |
 
 Capture the exact system build, hardware, kernel, display and refresh rate,
-power source and profile, enabled services and visual profile. Use identical
-inputs and test actions on MangoWC and Niri. Compare historical Hyprland
-measurements when their conditions and scope match. Run
+power source and profile, enabled services and visual profile. Use the same
+inputs and test actions for each Niri run. Compare earlier measurements only
+when their conditions and scope match. Run
 repeated cold starts, a settled idle sample (`60s` post-boot settle), an **active core desktop**
 sequence (`Command Menu` open, `foot` + `tmux` + `Zsh` + `Neovim` + `Yazi` active),
 a battery run and a sustained session. Exclude unrelated foreground apps,
