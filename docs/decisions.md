@@ -177,3 +177,11 @@ The owner explicitly rejected treating `384–512+ MiB` idle or `640–900 MiB` 
   1. Custom minimal Linux kernel configuration (stripping unused drivers, subsystems, debug, and slab overhead).
   2. Eliminating always-resident background daemons (socket/on-demand `nix-daemon`, `dbus-broker`, ultra-small `journald` runtime cap, no resident Qt6 `sddm` daemon, direct netlink/sysfs power and audio events without `upowerd`/portal bloat).
   3. Replacing resident Qt6/QML/V4 `Quickshell` (`55–76 MiB` PSS) with a lean compiled native Wayland `wlr-layer-shell` Kingdom Hearts HUD and native greeter delivering identical visual fidelity and full 12-mechanic interactivity at a fraction of the RAM.
+
+## 0020 — Non-negotiable autonomous execution, highest-to-lowest priority ordering, and zero-stall defect queueing (owner directive, 2026-12-07)
+
+All peers (Claude Code, Codex CLI, Google Antigravity CLI) must treat the following operating rules as **non-negotiable**:
+
+1. **No human-in-the-loop:** Do not pause or ask the owner which queued task to run next for authorized reversible repository and engineering work (physical hardware deployment, `/boot`/partition writes, `git push`, and `docs/CONSTITUTION.md` edits remain explicit owner-authorization gates).
+2. **Strict Highest -> Lowest priority ordering (`P0` -> `P1` -> `P2` -> ...):** Always claim and execute the highest-priority unblocked task next.
+3. **Immediate defect queueing & continuation:** Whenever a blocker, active peer lock, or defect is encountered in the loop or project, immediately log and queue it in [docs/PROGRESS.md](PROGRESS.md) with clear priority and acceptance criteria, and continue directly to the next unblocked task.
