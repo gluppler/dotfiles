@@ -1079,6 +1079,13 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertIn("No unit tests ran", empty.stderr)
             self.assertEqual(list(leases.glob("*")), [])
 
+            accepted = coord._load_state(sdir)["tasks"]["t-1"]
+            for owner in ("Gemini", "Codex"):
+                with self.subTest(owner=owner):
+                    with self.assertRaisesRegex(RuntimeError, "already integrated"):
+                        coord.claim_task(sdir, "t-1", owner, digest, cand_sha, "replayed task")
+                    self.assertEqual(coord._load_state(sdir)["tasks"]["t-1"], accepted)
+
     def test_conflicting_merge_aborts_safely(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
