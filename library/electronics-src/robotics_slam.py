@@ -1,5 +1,7 @@
+import math
+
 from books import AOE, sources
-from draw import Figure, arrow, circle, dot, line, rect, text, wire
+from draw import Figure, arrow, circle, dot, flow, line, num, path, rect, sampled, text, wire
 from page import eq, fig, p, table
 
 THRUN = '<em>Probabilistic Robotics</em> (Thrun, Burgard, and Fox)'
@@ -24,16 +26,31 @@ def box(f, x, y, w, h, label):
 
 
 def pursuit_diagram():
-    f = Figure(520, 190, 'Pure-pursuit lookahead L_d and heading error alpha to target waypoint')
-    rect(f, 45, 115, 70, 34)
-    text(f, 80, 136, 'Rear axle', 'middle', 't s')
-    line(f, 80, 132, 390, 132)
-    text(f, 400, 136, 'Heading', 'start', 't s')
-    line(f, 80, 132, 320, 50)
-    dot(f, 320, 50)
-    text(f, 330, 50, 'Target (L_d, alpha)', 'start', 't s')
-    text(f, 200, 82, 'L_d', 'middle', 't s')
-    text(f, 240, 165, 'Curvature kappa = 2 sin(alpha) / L_d', 'middle', 't s')
+    f = Figure(540, 200, 'Pure-pursuit lookahead L_d and robot tracking the circular arc toward waypoint')
+    arc_pts = [
+        (80 + 260 * (s := k / 24.0), 140 - 85 * (s ** 1.4))
+        for k in range(25)
+    ]
+    path(f, 'M ' + ' L '.join(f'{num(x)} {num(y)}' for x, y in arc_pts), 'w curve')
+    line(f, 80, 140, 410, 140, 'w thin faint')
+    text(f, 418, 144, 'Heading', 'start', 't s')
+    line(f, 80, 140, 340, 55, 'w thin dash')
+    dot(f, 340, 55, 5)
+    text(f, 348, 52, 'Target (L_d, alpha)', 'start', 't s')
+    text(f, 195, 92, 'L_d', 'middle', 't s')
+    mover = sampled(
+        f, 'pursuitMove',
+        lambda t: (
+            f'transform:translate({num(260 * (t / 5.0))}px,{num(-85 * ((t / 5.0) ** 1.4))}px)'
+            f' rotate({num(-24 * (t / 5.0))}deg)'
+        ),
+        5.0, samples=40, base='transform:translate(0px,0px)',
+    )
+    f.add(f'<g class="{mover}" style="transform-origin:80px 140px">')
+    rect(f, 62, 128, 36, 24, 'shade')
+    circle(f, 80, 140, 4, 'walker')
+    f.add('</g>')
+    text(f, 250, 178, 'Curvature kappa = 2 sin(alpha) / L_d', 'middle', 't s')
     return f
 
 
@@ -46,9 +63,13 @@ def slam_diagram():
     box(f, 325, 50, 110, 42, 'LiDAR ICP')
     wire(f, (435, 71), (465, 71))
     box(f, 465, 50, 80, 42, 'Graph Opt')
+    flow(f, [(130, 71), (170, 71)], period=1.3)
+    flow(f, [(285, 71), (325, 71)], period=1.3)
+    flow(f, [(435, 71), (465, 71)], period=1.3)
     line(f, 505, 92, 505, 125)
     line(f, 505, 125, 227, 125)
     arrow(f, 227, 125, 227, 92)
+    flow(f, [(505, 92), (505, 125), (227, 125), (227, 92)], period=1.6)
     text(f, 365, 138, 'Loop-closure drift correction', 'middle', 't s')
     return f
 

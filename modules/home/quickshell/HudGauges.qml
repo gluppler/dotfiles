@@ -14,7 +14,20 @@ Item {
     readonly property bool audioMuted: audioSink && audioSink.audio ? audioSink.audio.muted : false
     readonly property real mpRatio: audioSink && audioSink.audio ? (audioMuted ? 0.0 : Math.min(1.0, audioSink.audio.volume)) : 0.85
     property real driveLoad: adapter ? adapter.driveGauge : 0.0
+    property real animatedHp: hpRatio
+    property real animatedMp: mpRatio
+    property real animatedDrive: driveLoad
     readonly property string lockedId: adapter && adapter.lockOnTargetId ? adapter.lockOnTargetId : ""
+
+    Behavior on animatedHp {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
+    Behavior on animatedMp {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
+    Behavior on animatedDrive {
+        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+    }
 
     PwObjectTracker {
         objects: [ Pipewire.defaultAudioSink ]
@@ -23,9 +36,9 @@ Item {
     width: 360
     height: 160
 
-    onHpRatioChanged: hudCanvas.requestPaint()
-    onMpRatioChanged: hudCanvas.requestPaint()
-    onDriveLoadChanged: hudCanvas.requestPaint()
+    onAnimatedHpChanged: hudCanvas.requestPaint()
+    onAnimatedMpChanged: hudCanvas.requestPaint()
+    onAnimatedDriveChanged: hudCanvas.requestPaint()
     onDriveFormChanged: hudCanvas.requestPaint()
     onLockedIdChanged: hudCanvas.requestPaint()
     onAudioMutedChanged: hudCanvas.requestPaint()
@@ -48,9 +61,9 @@ Item {
             var ringY = cy + ringR
             var tailLeft = 40
             var totalHpLen = (cx - tailLeft) + Math.PI * ringR
-            var hpClamp = Math.min(1.0, Math.max(0.0, root.hpRatio))
-            var mpClamp = Math.min(1.0, Math.max(0.0, root.mpRatio))
-            var drClamp = Math.min(1.0, Math.max(0.0, root.driveLoad))
+            var hpClamp = Math.min(1.0, Math.max(0.0, root.animatedHp))
+            var mpClamp = Math.min(1.0, Math.max(0.0, root.animatedMp))
+            var drClamp = Math.min(1.0, Math.max(0.0, root.animatedDrive))
 
             var bevelGrad = ctx.createLinearGradient(0, cy - ringR - 10, 0, ringY + 12)
             bevelGrad.addColorStop(0.0, pal.lightCanvas)

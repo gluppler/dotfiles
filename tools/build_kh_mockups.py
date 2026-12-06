@@ -6,12 +6,50 @@ from __future__ import annotations
 import argparse
 import html
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 PALETTE_PATH = ROOT / "theme/kingdom-hearts/palette.nix"
 OUT_DIR = ROOT / "docs/mockups"
+WALLPAPERS = (
+    "KH2FM Title Wallpaper.jpg",
+    "Classic Style Wallpaper.jpg",
+    "ReMix Style Wallpaper.jpg",
+    "Dream Drop Style Wallpaper.jpg",
+    "Sleep Style Wallpaper.jpg",
+    "Tres Style Wallpaper.jpg",
+    "Anniversary Style Wallpaper.jpg",
+    "Melody Style Wallpaper.jpg",
+    "Elaborate Style Wallpaper.jpg",
+    "KH2FM Boxart Wallpaper.jpg",
+)
+DEFAULT_WALLPAPER = "KH2FM Title Wallpaper.jpg"
+REPO_WALLPAPER_BASE = "../../kingdom-hearts/Kingdom%20Hearts%20ReCollection/Wallpapers/"
+MOTION_CSS = """
+@keyframes khGloveBob {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(4px); }
+}
+@keyframes khSparkPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+@keyframes khReactPulse {
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+.kh-glove { animation: khGloveBob 1.1s ease-in-out infinite; }
+.kh-spark { animation: khSparkPulse 1.4s ease-in-out infinite; }
+.kh-react { animation: khReactPulse 1.8s ease-in-out infinite; }
+.kh-gauge { transition: stroke-dasharray 0.3s ease, stroke-dashoffset 0.3s ease, opacity 0.25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+"""
 
 
 def parse_palette(path: Path) -> dict[str, str]:
@@ -27,12 +65,47 @@ def parse_palette(path: Path) -> dict[str, str]:
     return tokens
 
 
+def wallpaper_layer(
+    base: str,
+    name: str,
+    w: int,
+    h: int,
+    scrim_color: str,
+    scrim_opacity: float,
+    blur: bool = False,
+    uid: str = "",
+) -> str:
+    filt = f' filter="url(#wpBlur{uid})"' if blur else ""
+    href = f"{base}{quote(name)}"
+    return (
+        f'<image class="kh-wallpaper" href="{href}" x="0" y="0" width="{w}" height="{h}" '
+        f'preserveAspectRatio="xMidYMid slice"{filt}/>\n  '
+        f'<rect width="{w}" height="{h}" fill="{scrim_color}" fill-opacity="{scrim_opacity}"/>'
+    )
+
+
+def wallpaper_picker_html(default_wp: str) -> str:
+    opts = "".join(
+        f'<option value="{html.escape(w)}"{" selected" if w == default_wp else ""}>{html.escape(w)}</option>'
+        for w in WALLPAPERS
+    )
+    return (
+        '<div class="controls" style="margin-bottom:10px;align-items:center">'
+        '<label for="wp-select" style="color:var(--textHighlight)">Re:Collection Wallpaper:</label>'
+        f'<select id="wp-select" class="kh-btn" onchange="setWallpaper(this.value)">{opts}</select>'
+        '<span style="font-size:13px;color:var(--textMuted)">'
+        'Wallpapers load from your local, git-ignored <code>kingdom-hearts/</code> folder in the primary worktree; '
+        'a drawn stand-in shows if it is absent.'
+        '</span></div>'
+    )
+
+
 def disney_glove(x: float, y: float, scale: float, p: dict[str, str]) -> str:
     ink = p["lightTextActive"]
     fill = p["lightCanvas"]
     shade = p["lightWatermark"]
     return (
-        f'<g transform="translate({x},{y}) scale({scale})">'
+        f'<g transform="translate({x},{y}) scale({scale})"><g class="kh-glove">'
         f'<g transform="translate(2,3)" opacity="0.32">'
         f'<path d="M 0,10 L 8,10 L 8,24 L 0,24 Z" fill="{ink}"/>'
         f'<path d="M 8,10 C 12,4 18,3 23,6 L 23,2 C 26,0 29,2 28,6 L 26,11 '
@@ -49,7 +122,7 @@ def disney_glove(x: float, y: float, scale: float, p: dict[str, str]) -> str:
         f'<path d="M 22,16 L 28,16 M 21,21 L 26,21" stroke="{ink}" stroke-width="1.5" stroke-linecap="round"/>'
         f'<path d="M 13,12 Q 16,13 18,15 M 12,16 Q 15,17 17,19 M 11,20 Q 14,21 15,22" '
         f'fill="none" stroke="{ink}" stroke-width="1.4" stroke-linecap="round"/>'
-        f'</g>'
+        f'</g></g>'
     )
 
 
@@ -200,6 +273,7 @@ code {{
   color: var(--textHighlight);
 }}
 .hidden {{ display: none; }}
+{MOTION_CSS}
 """
     js_block = f"<script>{script}</script>\n" if script else ""
     return (
@@ -246,7 +320,12 @@ def render_index(p: dict[str, str]) -> str:
 def _sys_a_defs(p: dict[str, str], uid: str) -> str:
     return f"""
   <defs>
-    <style>.hidden {{ display: none; }}</style>
+    <style>.hidden {{ display: none; }}{MOTION_CSS}</style>
+    <linearGradient id="wpFadeA{uid}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['lightCanvas']}" stop-opacity="0.94"/>
+      <stop offset="58%" stop-color="{p['lightCanvas']}" stop-opacity="0.94"/>
+      <stop offset="79%" stop-color="{p['lightCanvas']}" stop-opacity="0"/>
+    </linearGradient>
     <linearGradient id="kh3bar{uid}" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="{p['lightSelectBarStart']}"/>
       <stop offset="68%" stop-color="{p['lightSelectBarStart']}"/>
@@ -302,7 +381,7 @@ def _sys_a_top_right(p: dict[str, str], uid: str, label: str) -> str:
     )
 
 
-def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
+def render_system_a_svgs(p: dict[str, str], wp_base: str = REPO_WALLPAPER_BASE) -> dict[str, str]:
     f_title = f'{p["fontTitle"]}, {p["fontUi"]}, sans-serif'
     f_menu = f'{p["fontMenu"]}, {p["fontUi"]}, sans-serif'
     f_ui = f'{p["fontUi"]}, sans-serif'
@@ -313,6 +392,7 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
     limine = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
   {_sys_a_defs(p, "L")}
   <rect width="960" height="540" fill="{p['lightCanvas']}"/>
+  {wallpaper_layer(wp_base, "Classic Style Wallpaper.jpg", 960, 540, "url(#wpFadeAL)", 1.0)}
   {_sys_a_watermarks(p)}
   {_sys_a_top_right(p, "L", "UEFI · RECOVERY AVAILABLE")}
   {kh_crown_emblem(262, 92, p, 0.78)}
@@ -320,7 +400,7 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
   <text x="86" y="226" font-family="{f_menu}" font-size="11" fill="{p['lightTextActive']}" letter-spacing="4">DEVELOPED ON THINKPAD T14 GEN 2</text>
   <rect x="0" y="234" width="520" height="2" fill="url(#ruleFadeL)"/>
   <rect x="192" y="268" width="500" height="32" fill="url(#kh3barL)"/>
-  <circle cx="195" cy="284" r="11" fill="url(#amberSparkL)"/>
+  <circle class="kh-spark" cx="195" cy="284" r="11" fill="url(#amberSparkL)"/>
   <text x="212" y="290" font-family="{f_menu}" font-size="17" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">CONTINUE · NIXOS 26.05</text>
   <line x1="206" y1="302" x2="540" y2="302" stroke="{p['lightRule']}" stroke-width="1"/>
   <text x="212" y="328" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">PREVIOUS GENERATION (e9d44f5)</text>
@@ -359,6 +439,7 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
     greeter = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
   {_sys_a_defs(p, "G")}
   <rect width="960" height="540" fill="{p['lightCanvas']}"/>
+  {wallpaper_layer(wp_base, DEFAULT_WALLPAPER, 960, 540, "url(#wpFadeAG)", 1.0)}
   {_sys_a_watermarks(p)}
   {_sys_a_top_right(p, "G", "SESSION: NIRI · USER: GLUPPLER")}
   {kh_crown_emblem(262, 90, p, 0.78)}
@@ -368,7 +449,7 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
   <rect x="206" y="248" width="320" height="32" fill="{p['lightCanvas']}" stroke="{p['lightSelectBarStart']}" stroke-width="1.5"/>
   <text x="220" y="270" font-family="{f_mono}" font-size="16" fill="{p['lightTextActive']}">••••••••••••</text>
   <rect x="192" y="298" width="460" height="32" fill="url(#kh3barG)"/>
-  <circle cx="195" cy="314" r="11" fill="url(#amberSparkG)"/>
+  <circle class="kh-spark" cx="195" cy="314" r="11" fill="url(#amberSparkG)"/>
   <text x="212" y="320" font-family="{f_menu}" font-size="17" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">CONTINUE TO NIRI</text>
   <line x1="206" y1="332" x2="520" y2="332" stroke="{p['lightRule']}" stroke-width="1"/>
   <text x="212" y="358" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">SWITCH SESSION (NIRI / TTY)</text>
@@ -382,6 +463,7 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
     librewolf = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
   {_sys_a_defs(p, "W")}
   <rect width="960" height="540" fill="{p['lightCanvas']}"/>
+  {wallpaper_layer(wp_base, DEFAULT_WALLPAPER, 960, 540, "url(#wpFadeAW)", 1.0)}
   {_sys_a_watermarks(p)}
   <rect x="0" y="0" width="960" height="38" fill="{p['surface0']}"/>
   <rect x="16" y="6" width="186" height="32" fill="{p['surface1']}" stroke="{p['accentInfo']}" stroke-width="1"/>
@@ -389,7 +471,7 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
   {kh_crown_emblem(262, 100, p, 0.76)}
   <text x="262" y="184" text-anchor="middle" font-family="{f_title}" font-size="28" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="3">OFFLINE PORTAL</text>
   <rect x="192" y="230" width="600" height="32" fill="url(#kh3barW)"/>
-  <circle cx="195" cy="246" r="11" fill="url(#amberSparkW)"/>
+  <circle class="kh-spark" cx="195" cy="246" r="11" fill="url(#amberSparkW)"/>
   <text x="212" y="252" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">OPEN OFFLINE LIBRARY (84 NOTES · 27 ELECTRONICS)</text>
   <line x1="206" y1="264" x2="620" y2="264" stroke="{p['lightRule']}" stroke-width="1"/>
   <text x="212" y="292" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">ARM, C, C++, GO &amp; RUST REFERENCE SHELVES</text>
@@ -399,7 +481,7 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
   <text x="212" y="368" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}" letter-spacing="2">SEARCH DUCKDUCKGO / LOCAL INDEX</text>
   {disney_glove(136, 231, 1.0, p)}
   <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeW)"/>
-  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">file:///library/index.html · Zero network required</text>
+  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">Offline Portal · /library/index.html · Zero network required</text>
 </svg>"""
     return {
         "limine": limine,
@@ -411,8 +493,16 @@ def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
 
 def render_system_a(p: dict[str, str]) -> str:
     svgs = render_system_a_svgs(p)
-    script = """
-function setPlymouth(diag) {
+    wp_base = REPO_WALLPAPER_BASE
+    script = f"""
+var wpBase = '{wp_base}';
+function setWallpaper(name) {{
+  var imgs = document.querySelectorAll('image.kh-wallpaper');
+  for (var i = 0; i < imgs.length; i++) {{
+    imgs[i].setAttribute('href', wpBase + encodeURIComponent(name));
+  }}
+}}
+function setPlymouth(diag) {{
   var s = document.getElementById('plymouth-splash');
   var d = document.getElementById('plymouth-diag');
   var b1 = document.getElementById('btn-ply-splash');
@@ -422,9 +512,11 @@ function setPlymouth(diag) {
   d.classList.toggle('hidden', !diag);
   b1.classList.toggle('active', !diag);
   b2.classList.toggle('active', diag);
-}
+}}
 """
+    picker = wallpaper_picker_html(DEFAULT_WALLPAPER)
     body = f"""
+{picker}
 <section class="stage">
   <div class="stage-head">
     <h2>1. Limine Bootloader &amp; Recovery Entry</h2>
@@ -454,7 +546,7 @@ function setPlymouth(diag) {
     return page_shell("System A — Light Title-Screen Mockup", "system-a-title.html", body, p, script)
 
 
-def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
+def render_system_b_svgs(p: dict[str, str], wp_base: str = REPO_WALLPAPER_BASE) -> dict[str, str]:
     f_menu = f'{p["fontMenu"]}, {p["fontUi"]}, sans-serif'
     f_ui = f'{p["fontUi"]}, sans-serif'
     f_mono = f'{p["fontMono"]}, {p["fontMonoFallback"]}, monospace'
@@ -497,11 +589,12 @@ def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
     </linearGradient>"""
 
     desktop = f"""<svg viewBox="0 0 1120 630" xmlns="http://www.w3.org/2000/svg">
-  <defs>{checker_pat}</defs>
+  <defs><style>.hidden {{ display: none; }}{MOTION_CSS}</style>{checker_pat}</defs>
   <rect width="1120" height="630" fill="url(#bgSky)"/>
+  {wallpaper_layer(wp_base, DEFAULT_WALLPAPER, 1120, 630, p["surface0"], 0.42)}
 
   <g transform="translate(26,20)">
-    <rect width="654" height="330" fill="{p['surface0']}" fill-opacity="0.92" stroke="url(#metalBevel)" stroke-width="1.5"/>
+    <rect width="654" height="330" fill="{p['surface0']}" fill-opacity="0.88" stroke="url(#metalBevel)" stroke-width="1.5"/>
     <path d="M 0,10 L 0,0 L 10,0 M 644,0 L 654,0 L 654,10 M 0,320 L 0,330 L 10,330 M 644,330 L 654,330 L 654,320" fill="none" stroke="{p['accentGold']}" stroke-width="2"/>
     <rect x="0" y="0" width="654" height="24" fill="{p['surface1']}"/>
     <text x="14" y="16" font-family="{f_mono}" font-size="11" fill="{p['accentGold']}">foot · tmux [0:nvim*] · {p['fontMono']}</text>
@@ -515,7 +608,7 @@ def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
   </g>
 
   <g transform="translate(698,20)">
-    <rect width="396" height="240" fill="{p['surface0']}" fill-opacity="0.92" stroke="url(#metalBevel)" stroke-width="1.5"/>
+    <rect width="396" height="240" fill="{p['surface0']}" fill-opacity="0.88" stroke="url(#metalBevel)" stroke-width="1.5"/>
     <rect x="0" y="0" width="396" height="24" fill="{p['surface1']}"/>
     <text x="14" y="16" font-family="{f_mono}" font-size="11" fill="{p['textPrimary']}">yazi · ~/dotfiles</text>
     <text x="16" y="54" font-family="{f_mono}" font-size="12" fill="{p['accentGold']}">&gt; library/electronics/</text>
@@ -530,7 +623,7 @@ def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
     <text x="24" y="34" font-family="{f_ui}" font-size="11" fill="{p['textPrimary']}">All gates passed · DND Off · Mod+Shift+N</text>
   </g>
 
-  <g transform="translate(26,374)">
+  <g class="kh-react" transform="translate(26,374)">
     <polygon points="0,0 264,0 246,34 0,34" fill="url(#reactEm)" stroke="{p['gaugeHpEmerald']}" stroke-width="2"/>
     <circle cx="22" cy="17" r="11" fill="{p['surface0']}" stroke="{p['gaugeHpEmerald']}" stroke-width="1.5"/>
     <polygon points="22,10 29,22 15,22" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="2"/>
@@ -556,18 +649,18 @@ def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
     <path d="M 46,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['surface0']}" stroke-width="26" stroke-linecap="round"/>
     <path d="M 46,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="url(#metalBevel)" stroke-width="22" stroke-linecap="round"/>
     <path d="M 48,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['surface2']}" stroke-width="15" stroke-linecap="round"/>
-    <path d="M 64,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="14" stroke-linecap="round"/>
+    <path id="hud-hp-arc" class="kh-gauge" d="M 64,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="14" stroke-linecap="round" stroke-dasharray="450" stroke-dashoffset="0"/>
     <path d="M 68,161 L 306,161 A 59,59 0 1 0 306,43" fill="none" stroke="{p['lightCanvas']}" stroke-width="3" opacity="0.55" stroke-linecap="round"/>
     <text x="16" y="169" font-family="{f_data}" font-size="13" font-weight="700" font-style="italic" fill="{p['gaugeHpEmerald']}">HP</text>
 
     <path d="M 52,188 L 288,188" fill="none" stroke="{p['surface0']}" stroke-width="18" stroke-linecap="round"/>
     <path d="M 52,188 L 288,188" fill="none" stroke="url(#metalBevel)" stroke-width="15" stroke-linecap="round"/>
     <path d="M 54,188 L 288,188" fill="none" stroke="{p['surface2']}" stroke-width="11" stroke-linecap="round"/>
-    <path d="M 74,188 L 286,188" fill="none" stroke="{p['gaugeMpCobalt']}" stroke-width="10" stroke-linecap="round"/>
+    <path id="hud-mp-bar" class="kh-gauge" d="M 74,188 L 286,188" fill="none" stroke="{p['gaugeMpCobalt']}" stroke-width="10" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="0"/>
     <text x="16" y="193" font-family="{f_data}" font-size="13" font-weight="700" font-style="italic" fill="{p['accentInfo']}">MP</text>
 
     <path d="M 272,28 A 78,78 0 0 1 398,74" fill="none" stroke="url(#metalBevel)" stroke-width="12" stroke-linecap="round"/>
-    <path d="M 276,29 A 78,78 0 0 1 384,60" fill="none" stroke="{p['gaugeDriveCyan']}" stroke-width="7" stroke-linecap="round"/>
+    <path id="hud-drive-arc" class="kh-gauge" d="M 276,29 A 78,78 0 0 1 384,60" fill="none" stroke="{p['gaugeDriveCyan']}" stroke-width="7" stroke-linecap="round" stroke-dasharray="120" stroke-dashoffset="0"/>
 
     <circle cx="342" cy="102" r="46" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="4"/>
     <circle cx="342" cy="102" r="40" fill="none" stroke="{p['accentGold']}" stroke-width="1.5"/>
@@ -578,8 +671,13 @@ def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
 </svg>"""
 
     pause = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  <defs><style>.hidden {{ display: none; }}</style>{checker_pat}</defs>
+  <defs>
+    <style>.hidden {{ display: none; }}{MOTION_CSS}</style>
+    <filter id="wpBlurPause"><feGaussianBlur stdDeviation="6"/></filter>
+    {checker_pat}
+  </defs>
   <rect width="960" height="540" fill="{p['surface0']}"/>
+  {wallpaper_layer(wp_base, DEFAULT_WALLPAPER, 960, 540, p["surface0"], 0.62, blur=True, uid="Pause")}
   <rect x="160" y="54" width="640" height="432" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="2"/>
   <path d="M 160,72 L 160,54 L 178,54 M 782,54 L 800,54 L 800,72 M 160,468 L 160,486 L 178,486 M 782,486 L 800,486 L 800,468" fill="none" stroke="{p['accentGold']}" stroke-width="2.5"/>
   <text x="480" y="98" text-anchor="middle" font-family="{f_menu}" font-size="22" font-weight="700" fill="{p['accentGold']}" letter-spacing="4">PAUSE MENU (Mod+Escape)</text>
@@ -608,15 +706,39 @@ def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
 
 def render_system_b(p: dict[str, str]) -> str:
     svgs = render_system_b_svgs(p)
-    script = """
+    wp_base = REPO_WALLPAPER_BASE
+    script = f"""
+var wpBase = '{wp_base}';
+function setWallpaper(name) {{
+  var imgs = document.querySelectorAll('image.kh-wallpaper');
+  for (var i = 0; i < imgs.length; i++) {{
+    imgs[i].setAttribute('href', wpBase + encodeURIComponent(name));
+  }}
+}}
 var forms = ['ENGINEER', 'RESEARCH', 'FOCUS', 'PRESENT'];
 var formIdx = 0;
-function cycleDrive() {
+function cycleDrive() {{
   formIdx = (formIdx + 1) % forms.length;
   var el = document.getElementById('hud-drive-label');
   if (el) el.textContent = forms[formIdx];
-}
-function setPauseView(keymap) {
+}}
+var hpLow = false, mpLow = false, drMax = false;
+function toggleHpDemo() {{
+  hpLow = !hpLow;
+  var el = document.getElementById('hud-hp-arc');
+  if (el) el.setAttribute('stroke-dashoffset', hpLow ? '190' : '0');
+}}
+function toggleMpDemo() {{
+  mpLow = !mpLow;
+  var el = document.getElementById('hud-mp-bar');
+  if (el) el.setAttribute('stroke-dashoffset', mpLow ? '140' : '0');
+}}
+function toggleDriveDemo() {{
+  drMax = !drMax;
+  var el = document.getElementById('hud-drive-arc');
+  if (el) el.setAttribute('opacity', drMax ? '0.65' : '1');
+}}
+function setPauseView(keymap) {{
   var m = document.getElementById('pause-main');
   var k = document.getElementById('pause-keymap');
   var b1 = document.getElementById('btn-pause-main');
@@ -626,14 +748,19 @@ function setPauseView(keymap) {
   k.classList.toggle('hidden', !keymap);
   b1.classList.toggle('active', !keymap);
   b2.classList.toggle('active', keymap);
-}
+}}
 """
+    picker = wallpaper_picker_html(DEFAULT_WALLPAPER)
     body = f"""
+{picker}
 <section class="stage">
   <div class="stage-head">
     <h2>1. Niri Workspace, Command Menu, &Delta; Reaction Ribbon &amp; KH2 Curved Battle HUD</h2>
     <div class="controls">
       <button class="kh-btn active" onclick="cycleDrive()">Mod+Shift+F: Cycle Drive Form</button>
+      <button class="kh-btn" onclick="toggleHpDemo()">Pulse HP</button>
+      <button class="kh-btn" onclick="toggleMpDemo()">Pulse MP</button>
+      <button class="kh-btn" onclick="toggleDriveDemo()">Pulse Drive</button>
     </div>
   </div>
   <div class="svg-frame">{svgs['desktop']}</div>
@@ -660,16 +787,51 @@ def build_pages(p: dict[str, str]) -> dict[str, str]:
     }
 
 
+def resolve_kh_dir(explicit: Path | None) -> Path | None:
+    if explicit is not None:
+        return explicit
+    try:
+        proc = subprocess.run(
+            ["git", "worktree", "list", "--porcelain"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        for line in proc.stdout.splitlines():
+            if line.startswith("worktree "):
+                return Path(line.split(" ", 1)[1].strip()) / "kingdom-hearts"
+    except Exception:
+        return ROOT / "kingdom-hearts"
+    return None
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Build or check offline Kingdom Hearts mockups.")
     parser.add_argument("--check", action="store_true", help="Exit nonzero if docs/mockups differs or has stale HTML")
     parser.add_argument("--export-svg", type=Path, help="Export standalone SVG files to directory")
+    parser.add_argument("--kh-dir", type=Path, help="Override local kingdom-hearts/ assets folder for SVG export")
     args = parser.parse_args(argv)
 
     palette = parse_palette(PALETTE_PATH)
     if args.export_svg:
         args.export_svg.mkdir(parents=True, exist_ok=True)
-        for name, svg in {**render_system_a_svgs(palette), **render_system_b_svgs(palette)}.items():
+        wp_out = args.export_svg / "wallpapers"
+        wp_out.mkdir(parents=True, exist_ok=True)
+        kh_dir = resolve_kh_dir(args.kh_dir)
+        wp_src = kh_dir / "Kingdom Hearts ReCollection" / "Wallpapers" if kh_dir else None
+        if not wp_src or not wp_src.is_dir():
+            print(f"Warning: Re:Collection wallpapers not found at {wp_src}", file=sys.stderr)
+        else:
+            for name in WALLPAPERS:
+                src = wp_src / name
+                if src.is_file():
+                    shutil.copy2(src, wp_out / name)
+        svgs = {
+            **render_system_a_svgs(palette, wp_base="wallpapers/"),
+            **render_system_b_svgs(palette, wp_base="wallpapers/"),
+        }
+        for name, svg in svgs.items():
             (args.export_svg / f"{name}.svg").write_text(svg, encoding="utf-8")
         return 0
 

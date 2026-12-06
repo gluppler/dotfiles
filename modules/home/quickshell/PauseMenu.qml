@@ -160,6 +160,13 @@ Rectangle {
                     height: 18
                     visible: isSelected
                     onVisibleChanged: if (visible) requestPaint()
+
+                    SequentialAnimation on anchors.leftMargin {
+                        running: pauseGloveCursor.visible
+                        loops: Animation.Infinite
+                        NumberAnimation { from: 4; to: 8; duration: 420; easing.type: Easing.InOutSine }
+                        NumberAnimation { from: 8; to: 4; duration: 420; easing.type: Easing.InOutSine }
+                    }
                     onPaint: {
                         var ctx = getContext("2d")
                         ctx.clearRect(0, 0, width, height)

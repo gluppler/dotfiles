@@ -1,5 +1,7 @@
+import math
+
 from books import AOE, LUDWIG, POZAR, sources
-from draw import Figure, circle, dot, line, text
+from draw import Figure, arrow, begin, circle, dot, end, line, num, path, phases, sampled, text
 from page import eq, fig, p, table
 
 NAME = '21-smith-chart'
@@ -18,24 +20,43 @@ SOURCES = (
 
 
 def smith_diagram():
-    f = Figure(480, 320, 'Smith chart plane: constant-r circles, constant-x arcs, and L-match path')
+    f = Figure(560, 320, 'Smith chart plane: constant-r circles, rotating Gamma(z), and L-match steps')
     cx, cy, r = 175, 160, 125
-    circle(f, cx, cy, r)
-    circle(f, cx + r * 0.5, cy, r * 0.5)
-    circle(f, cx + r * 0.333, cy, r * 0.667)
-    line(f, cx - r, cy, cx + r, cy)
-    dot(f, cx, cy)
-    text(f, cx, cy - 10, 'match (1+j0)', 'middle', 't s')
-    dot(f, cx + 42, cy - 35)
-    text(f, cx + 50, cy - 42, 'load z_L', 'start', 't s')
-    line(f, cx + 42, cy - 35, cx + 42, cy)
-    line(f, cx + 42, cy, cx, cy)
-    text(f, 330, 85, 'center: Gamma = 0, Z = Z0', 'start', 't s')
-    text(f, 330, 115, 'rim: |Gamma| = 1 (pure jX)', 'start', 't s')
-    text(f, 330, 145, 'upper half: +jX inductive', 'start', 't s')
-    text(f, 330, 175, 'lower half: -jX capacitive', 'start', 't s')
-    text(f, 330, 205, '180 deg flip: y = 1 / z', 'start', 't s')
-    text(f, 330, 235, 'clockwise: toward generator', 'start', 't s')
+    circle(f, cx, cy, r, 'w')
+    circle(f, cx + r * 0.5, cy, r * 0.5, 'w thin faint')
+    circle(f, cx + r * 0.333, cy, r * 0.667, 'w thin faint')
+    path(f, f'M {num(cx)} {num(cy - r)} A {r} {r} 0 0 0 {num(cx + r)} {num(cy)}', 'w thin faint')
+    path(f, f'M {num(cx)} {num(cy + r)} A {r} {r} 0 0 1 {num(cx + r)} {num(cy)}', 'w thin faint')
+    line(f, cx - r, cy, cx + r, cy, 'w thin faint')
+    vswr_r = 58
+    circle(f, cx, cy, vswr_r, 'w thin dash')
+    dot(f, cx, cy, 4)
+    text(f, cx, cy - 12, 'match (1+j0)', 'middle', 't s')
+    spin = sampled(
+        f, 'gammaSpin',
+        lambda t: f'transform:rotate({num(360 * t / 6.0)}deg)',
+        6.0, samples=48, base='transform:rotate(0deg)',
+    )
+    f.add(f'<g class="{spin}" style="transform-origin:{num(cx)}px {num(cy)}px">')
+    arrow(f, cx, cy, cx + vswr_r - 2, cy, 'w')
+    dot(f, cx + vswr_r, cy, 4)
+    f.add('</g>')
+    steps = (
+        ('1: load z_L', cx + 44, cy - 38),
+        ('2: +shunt B', cx + 24, cy + 44),
+        ('3: match 1+j0', cx, cy),
+    )
+    for cls, (lbl, px, py) in zip(phases(f, 3, 6.0), steps):
+        begin(f, cls)
+        dot(f, px, py, 5, 'walker')
+        text(f, px + 8, py - 8, lbl, 'start', 't b')
+        end(f)
+    text(f, 336, 82, 'center: Gamma = 0, Z = Z0', 'start', 't s')
+    text(f, 336, 112, 'dashed: constant VSWR |Gamma|', 'start', 't s')
+    text(f, 336, 142, 'upper half: +jX inductive', 'start', 't s')
+    text(f, 336, 172, 'lower half: -jX capacitive', 'start', 't s')
+    text(f, 336, 202, '180 deg flip: y = 1 / z', 'start', 't s')
+    text(f, 336, 232, 'clockwise: toward generator', 'start', 't s')
     return f
 
 

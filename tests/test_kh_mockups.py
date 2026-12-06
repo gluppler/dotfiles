@@ -21,16 +21,24 @@ class KhMockupsTests(unittest.TestCase):
         palette = build_kh_mockups.parse_palette(ROOT / "theme/kingdom-hearts/palette.nix")
         for name in ("index.html", "system-a-title.html", "system-b-desktop.html"):
             html_text = (ROOT / "docs/mockups" / name).read_text("utf-8")
-            self.assertNotIn('href="http', html_text.lower())
-            self.assertNotIn('src="http', html_text.lower())
-            self.assertNotIn("<img", html_text.lower())
-            self.assertNotIn("kingdom hearts recollection", html_text.lower())
+            low = html_text.lower()
+            self.assertNotIn('href="http', low)
+            self.assertNotIn('src="http', low)
+            self.assertNotIn("<img", low)
+            self.assertNotIn("data:image", low)
+            self.assertNotIn("base64,", low)
+            self.assertNotIn("file:///", low)
             self.assertIn(palette["surface0"], html_text)
             self.assertIn(palette["fontMono"], html_text)
             self.assertIn(palette["fontMonoFallback"], html_text)
             self.assertIn(f"border-radius: {palette['radius']}px", html_text)
+            self.assertIn("khGloveBob", html_text)
+            self.assertIn("prefers-reduced-motion", html_text)
             if name != "index.html":
                 self.assertIn("<svg", html_text)
+                self.assertIn('class="kh-wallpaper"', html_text)
+                self.assertIn(build_kh_mockups.REPO_WALLPAPER_BASE, html_text)
+                self.assertIn("wp-select", html_text)
 
         sys_a = (ROOT / "docs/mockups/system-a-title.html").read_text("utf-8")
         for token in (

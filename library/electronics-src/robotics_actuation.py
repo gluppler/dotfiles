@@ -1,5 +1,7 @@
+import math
+
 from books import AOE, sources
-from draw import Figure, arrow, circle, dot, line, rect, text, wire
+from draw import Figure, arrow, circle, dot, flow, line, num, path, rect, sampled, sweep, text, wire
 from page import eq, fig, p, table
 
 MOHAN = '<em>Electric Drives: An Integrative Approach</em> (Mohan)'
@@ -32,10 +34,40 @@ def foc_diagram():
     box(f, 285, 50, 95, 42, 'SVPWM Inv')
     wire(f, (380, 71), (420, 71))
     box(f, 420, 50, 110, 42, 'PMSM + Enc')
+    flow(f, [(110, 71), (150, 71)], period=1.2)
+    flow(f, [(245, 71), (285, 71)], period=1.2)
+    flow(f, [(380, 71), (420, 71)], period=1.2)
     line(f, 475, 92, 475, 130)
     line(f, 475, 130, 65, 130)
     arrow(f, 65, 130, 65, 92)
+    flow(f, [(475, 92), (475, 130), (65, 130), (65, 92)], period=1.5)
     text(f, 270, 144, 'Clarke + Park feedback (theta_e, ia, ib)', 'middle', 't s')
+    return f
+
+
+def stator_flux_diagram():
+    f = Figure(560, 185, 'Rotating stator flux vector synchronized with balanced 3-phase currents ia, ib, ic')
+    cx, cy, r = 105, 92, 54
+    circle(f, cx, cy, r, 'w thin faint')
+    line(f, cx - r - 8, cy, cx + r + 8, cy, 'w thin faint')
+    line(f, cx, cy - r - 8, cx, cy + r + 8, 'w thin faint')
+    spin = sampled(
+        f, 'fluxSpin',
+        lambda t: f'transform:rotate({num(-360 * t / 4.0)}deg)',
+        4.0, samples=48, base='transform:rotate(0deg)',
+    )
+    f.add(f'<g class="{spin}" style="transform-origin:{num(cx)}px {num(cy)}px">')
+    arrow(f, cx, cy, cx + r - 3, cy, 'w bold', 7)
+    dot(f, cx + r, cy, 4)
+    f.add('</g>')
+    text(f, cx, 168, 'alpha-beta stator vector', 'middle', 't s')
+    x0, y0, span = 215, 92, 310
+    line(f, x0, y0, x0 + span, y0, 'w thin faint')
+    for shift, cls in ((0.0, 'w curve'), (2 * math.pi / 3, 'w thin dash'), (4 * math.pi / 3, 'w thin faint')):
+        pts = [(x0 + k * span / 48.0, y0 - 46 * math.sin(2 * math.pi * k / 48.0 - shift)) for k in range(49)]
+        path(f, 'M ' + ' L '.join(f'{num(x)} {num(y)}' for x, y in pts), cls)
+    sweep(f, 'phaseSweep', x0, x0 + span, 36, 148, 4.0)
+    text(f, x0 + span / 2, 168, 'Balanced 3-phase currents ia, ib, ic over one electrical cycle', 'middle', 't s')
     return f
 
 
@@ -66,6 +98,7 @@ def sections():
         ]),
         ('foc', 'Field-Oriented Control (Clarke and Park transforms)', [
             fig(foc_diagram(), 'Rotating d-q frame turns sinusoidal AC phase currents into DC quantities for zero-lag PI control.'),
+            fig(stator_flux_diagram(), 'Balanced 3-phase currents generate a constant-magnitude rotating stator flux vector in alpha-beta coordinates.'),
             p('Clarke projection maps balanced three-phase currents ($i_a + i_b + i_c = 0$) to stationary orthogonal '
               '$(\\alpha, \\beta)$ axes; Park rotation aligns with rotor electrical angle $\\theta_e = p\\theta_m$.'),
             eq('\\begin{bmatrix}i_d\\\\ i_q\\end{bmatrix} = \\begin{bmatrix}\\cos\\theta_e & \\sin\\theta_e\\\\ -\\sin\\theta_e & \\cos\\theta_e\\end{bmatrix} \\begin{bmatrix}i_\\alpha\\\\ i_\\beta\\end{bmatrix}',

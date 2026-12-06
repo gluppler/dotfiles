@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ciK6QXguOml5jS8YZeb3AxT2TNtxN23tA5xOJ3+IDCQ='; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-uTu3bP8bAX3CYjzT92LeUsnJ71nZaqoys9kY9cMwSxM='; base-uri 'none'; form-action 'none'"/>
 <title>Robotics dynamics, trajectories and control</title>
 <style>
 :root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
@@ -170,10 +170,414 @@ html:not(.live) .exam-bar, html:not(.live) .quiz .controls button, html:not(.liv
 <h1>Robotics dynamics, trajectories and control</h1>
 <p class="lede">Manipulator Jacobians and singularities, Euler-Lagrange rigid-body dynamics, cubic and trapezoidal trajectory planning, and computed-torque, PID, LQR, and MPC feedback controllers.</p>
 <ul class="toc"><li><a href="#jacobian">Manipulator Jacobians, singularities, and statics</a></li><li><a href="#dynamics">Euler-Lagrange rigid-body dynamics</a></li><li><a href="#trajectories">Smooth trajectory generation</a></li><li><a href="#control">PID, computed-torque, LQR, and MPC</a></li><li><a href="#sources">Sources</a></li><li><a href="#practice">Practice and timed exam</a></li></ul>
-<section id="jacobian"><h2>Manipulator Jacobians, singularities, and statics</h2><figure><svg class="figure" viewBox="0 0 540 190" width="540" height="190" role="img" aria-labelledby="f1-title"><title id="f1-title">2-DOF planar arm mapping joint torque tau = J^T F to end-effector force F</title><circle class="fill" cx="80" cy="150" r="3.2"/><text class="t s" x="80" y="170" text-anchor="middle">base q1</text><path class="w" d="M 80 150 L 200 95"/><circle class="fill" cx="200" cy="95" r="3.2"/><text class="t s" x="200" y="82" text-anchor="middle">elbow q2</text><path class="w" d="M 200 95 L 340 75"/><circle class="fill" cx="340" cy="75" r="3.2"/><path class="w thin" d="M 340 75 L 414.76 46.97"/><path class="fill" d="M 420 45 L 414.55 50.41 L 412.34 44.51 Z"/><text class="t s" x="430" y="48" text-anchor="start">F, v = J qdot</text><text class="t s" x="280" y="145" text-anchor="middle">Singular when sin(q2) = 0: rank(J) drops</text></svg><figcaption>The manipulator Jacobian J(q) links joint rates to task-space twist and end-effector wrench to joint torque.</figcaption></figure><p>Differentiating forward kinematics <math><mi>x</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></math> yields the analytical Jacobian <span class="nowrap"><math><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">∂</mi><mi>f</mi><mo>/</mo><mi mathvariant="normal">∂</mi><mi>q</mi></math>.</span> By virtual work <span class="nowrap">(<math><msup><mi>τ</mi><mi>T</mi></msup><mi>δ</mi><mi>q</mi><mo>=</mo><msup><mi>F</mi><mi>T</mi></msup><mi>δ</mi><mi>x</mi></math>),</span> static joint torques balance an external end-effector force <math><mi>F</mi></math> via the transpose Jacobian.</p><div class="eq" id="eq-jacobian-velocity-and-force-duality"><math display="block"><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo>,</mo><mspace width="2em"></mspace><mi>τ</mi><mo>=</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mi>T</mi></msup><mi>F</mi></math><span class="why">Maps joint velocity to task velocity and static wrench to required joint torque.</span></div><p><strong>Worked example:</strong> For a 2-link planar arm with <math><msub><mi>L</mi><mn>1</mn></msub><mo>=</mo><msub><mi>L</mi><mn>2</mn></msub><mo>=</mo><mn>0.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">m</mi></math> at <span class="nowrap"><math><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></math>,</span> <span class="nowrap"><math><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mi>π</mi><mo>/</mo><mn>2</mn></math>,</span> the tip is at <math><mo stretchy="false">(</mo><mn>0.5</mn><mo>,</mo><mn>0.5</mn><mo stretchy="false">)</mo><mspace width="0.1667em"></mspace><mi mathvariant="normal">m</mi></math> and <span class="nowrap"><math><mi>J</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mo>−</mo><mn>0.5</mn></mrow></mtd><mtd><mrow><mo>−</mo><mn>0.5</mn></mrow></mtd></mtr><mtr><mtd><mn>0.5</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>.</span> Pushing in <math><mo>+</mo><mi>y</mi></math> with <math><mi>F</mi><mo>=</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>20</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup><mspace width="0.1667em"></mspace><mi mathvariant="normal">N</mi></math> requires <span class="nowrap"><math><mi>τ</mi><mo>=</mo><msup><mi>J</mi><mi>T</mi></msup><mi>F</mi><mo>=</mo><mo stretchy="false">[</mo><mn>10</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math>.</span> <strong>Try:</strong> Show that <math><mi>det</mi><mo stretchy="false">(</mo><mi>J</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>L</mi><mn>2</mn></msub><mi>sin</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">)</mo></math> vanishes at full extension <span class="nowrap"><math><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></math>.</span></p><div class="eq" id="eq-yoshikawa-manipulability"><math display="block"><mi>w</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mi>det</mi><mspace width="0.1667em"></mspace><mrow><mo>(</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mi>T</mi></msup><mo>)</mo></mrow></mrow></msqrt></math><span class="why">Scalar measure of distance from kinematic singularities (zero at singular poses).</span></div></section><section id="dynamics"><h2>Euler-Lagrange rigid-body dynamics</h2><p>Joint accelerations couple through configuration-dependent inertia <span class="nowrap"><math><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></math>,</span> Coriolis/centrifugal forces <span class="nowrap"><math><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover></math>,</span> and gravity <span class="nowrap"><math><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></math>.</span></p><div class="eq" id="eq-manipulator-equation-of-motion"><math display="block"><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi></math><span class="why">Standard rigid-body inverse and forward dynamics for serial mechanisms.</span></div><p><strong>Worked example:</strong> A single-link arm of inertia <span class="nowrap"><math><mi>I</mi><mo>=</mo><mn>0.08</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>,</span> mass <span class="nowrap"><math><mi>m</mi><mo>=</mo><mn>1.5</mn><mspace width="0.1667em"></mspace><mi>kg</mi></math>,</span> CoM <math><msub><mi>l</mi><mi>c</mi></msub><mo>=</mo><mn>0.25</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">m</mi></math> held horizontally <span class="nowrap">(<math><mi>θ</mi><mo>=</mo><mn>0</mn></math>)</span> with <math><mover accent="true"><mi>θ</mi><mo>¨</mo></mover><mo>=</mo><mn>4</mn><mspace width="0.1667em"></mspace><mi>rad/s^2</mi></math> needs <span class="nowrap"><math><mi>τ</mi><mo>=</mo><mn>0.08</mn><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1.5</mn><mo stretchy="false">(</mo><mn>9.81</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.25</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.32</mn><mo>+</mo><mn>3.68</mn><mo>=</mo><mn>4.00</mn><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math>.</span> <strong>Try:</strong> Compute the holding torque when the link hangs straight down <span class="nowrap">(<math><mi>θ</mi><mo>=</mo><mo>−</mo><mi>π</mi><mo>/</mo><mn>2</mn></math>).</span></p></section><section id="trajectories"><h2>Smooth trajectory generation</h2><p>Step setpoints excite structural resonances and saturate current loops. Time-parameterized polynomials or trapezoidal velocity profiles bound velocity, acceleration, and jerk.</p><div class="eq" id="eq-quintic-rest-to-rest-trajectory"><math display="block"><mi>q</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mi>t</mi><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mi>t</mi><mn>2</mn></msup><mo>+</mo><msub><mi>a</mi><mn>3</mn></msub><msup><mi>t</mi><mn>3</mn></msup><mo>+</mo><msub><mi>a</mi><mn>4</mn></msub><msup><mi>t</mi><mn>4</mn></msup><mo>+</mo><msub><mi>a</mi><mn>5</mn></msub><msup><mi>t</mi><mn>5</mn></msup></math><span class="why">Satisfies boundary position, velocity, and acceleration for zero-jerk steps at endpoints.</span></div><p><strong>Worked example:</strong> A symmetric trapezoidal profile moving <math><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>rad</mi></math> with <math><msub><mi>v</mi><mi>max</mi></msub><mo>=</mo><mn>1.0</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and <math><msub><mi>a</mi><mi>max</mi></msub><mo>=</mo><mn>2.0</mn><mspace width="0.1667em"></mspace><mi>rad/s^2</mi></math> takes ramp time <math><msub><mi>t</mi><mi>a</mi></msub><mo>=</mo><msub><mi>v</mi><mi>max</mi></msub><mo>/</mo><msub><mi>a</mi><mi>max</mi></msub><mo>=</mo><mn>0.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">s</mi></math> and total time <span class="nowrap"><math><mi>T</mi><mo>=</mo><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>/</mo><msub><mi>v</mi><mi>max</mi></msub><mo>+</mo><msub><mi>t</mi><mi>a</mi></msub><mo>=</mo><mn>1.7</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">s</mi></math>.</span> <strong>Try:</strong> Check when a move becomes triangular <span class="nowrap">(<math><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>&lt;</mo><msubsup><mi>v</mi><mi>max</mi><mn>2</mn></msubsup><mo>/</mo><msub><mi>a</mi><mi>max</mi></msub></math>).</span></p></section><section id="control"><h2>PID, computed-torque, LQR, and MPC</h2><figure><svg class="figure" viewBox="0 0 560 150" width="560" height="150" role="img" aria-labelledby="f2-title"><title id="f2-title">Computed-torque inverse-dynamics control loop linearizes manipulator dynamics</title><rect class="w" x="20" y="50" width="95" height="42"/><text class="t s" x="67.5" y="75" text-anchor="middle">q<tspan dy="4" font-size="72%">d</tspan><tspan dy="-4">, qdot</tspan><tspan dy="4" font-size="72%">d</tspan></text><path class="w" d="M 115 71 L 155 71"/><rect class="w" x="155" y="50" width="110" height="42"/><text class="t s" x="210" y="75" text-anchor="middle">PD + qddot<tspan dy="4" font-size="72%">d</tspan></text><path class="w" d="M 265 71 L 305 71"/><rect class="w" x="305" y="50" width="115" height="42"/><text class="t s" x="362.5" y="75" text-anchor="middle">M(q)u + C + G</text><path class="w" d="M 420 71 L 460 71"/><rect class="w" x="460" y="50" width="80" height="42"/><text class="t s" x="500" y="75" text-anchor="middle">Plant q</text><path class="w" d="M 500 92 L 500 125"/><path class="w" d="M 500 125 L 210 125"/><path class="w thin" d="M 210 125 L 210 97.6"/><path class="fill" d="M 210 92 L 213.15 99 L 206.85 99 Z"/><text class="t s" x="355" y="138" text-anchor="middle">State feedback (q, qdot)</text></svg><figcaption>Feedforward inverse dynamics cancels nonlinear coupling so the outer PD loop sees unit double integrators.</figcaption></figure><div class="eq" id="eq-linear-quadratic-regulator-lqr"><math display="block"><mi>J</mi><mo>=</mo><msubsup><mo largeop="true">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mrow><mo>(</mo><msup><mi>x</mi><mi>T</mi></msup><mi>Q</mi><mi>x</mi><mo>+</mo><msup><mi>u</mi><mi>T</mi></msup><mi>R</mi><mi>u</mi><mo>)</mo></mrow><mspace width="0.1667em"></mspace><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="2em"></mspace><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi>x</mi></math><span class="why">Optimal state-feedback gain balancing tracking error (Q) against actuator effort (R).</span></div><p><strong>Worked example:</strong> With a 1-DOF joint model <math><mi>I</mi><mover accent="true"><mi>q</mi><mo>¨</mo></mover><mo>=</mo><mi>τ</mi></math> <span class="nowrap">(<math><mi>I</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>)</span> and PD gains <span class="nowrap"><math><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>4.5</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/rad</mi></math>,</span> <span class="nowrap"><math><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mn>0.9</mn><mspace width="0.1667em"></mspace><mi>N⋅ m⋅ s/rad</mi></math>,</span> natural frequency is <math><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><msqrt><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><mi>I</mi></mrow></msqrt><mo>=</mo><mn>9.49</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and damping <span class="nowrap"><math><mi>ζ</mi><mo>=</mo><msub><mi>K</mi><mi>d</mi></msub><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msqrt><mrow><msub><mi>K</mi><mi>p</mi></msub><mi>I</mi></mrow></msqrt><mo stretchy="false">)</mo><mo>=</mo><mn>0.95</mn></math>.</span> <strong>Try:</strong> Explain why MPC handles torque and joint-limit constraints explicitly whereas LQR does not.</p><table><thead><tr><th>Controller</th><th>Model needed</th><th>Constraint handling</th><th>Typical rate</th></tr></thead><tbody><tr><td>Decentralized PID</td><td>None (empirical)</td><td>Anti-windup clamp only</td><td>1–10 kHz</td></tr><tr><td>Computed Torque</td><td>Full M(q), C, G</td><td>Torque clamp post-law</td><td>500 Hz–2 kHz</td></tr><tr><td>LQR</td><td>Linearized (A, B)</td><td>Indirect via R weighting</td><td>200 Hz–2 kHz</td></tr><tr><td>MPC</td><td>Discrete dynamics</td><td>Explicit state/input bounds</td><td>50–500 Hz</td></tr></tbody></table></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#jacobian">Manipulator Jacobians, singularities, and statics</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 5; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 3.</td></tr><tr><td><a href="#dynamics">Euler-Lagrange rigid-body dynamics</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 8; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 7.</td></tr><tr><td><a href="#trajectories">Smooth trajectory generation</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 9; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 4.</td></tr><tr><td><a href="#control">PID, computed-torque, LQR, and MPC</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 11; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 8; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 82–90.</td></tr></tbody></table><ul><li><em>Modern Robotics</em> (Lynch and Park)</li><li><em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.)</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)</li></ul></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-robotics-dyn" data-exam="{&quot;minutes&quot;: 10}"><h3>Robotics Dynamics and Control Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="rd-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 9.486832980505138, &quot;unit&quot;: &quot;rad/s&quot;, &quot;tol&quot;: 0.02}"><p>A 1-DOF joint has inertia <math><mi>I</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math> and PD proportional gain <span class="nowrap"><math><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>4.5</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/rad</mi></math>.</span> What is the natural frequency <math><msub><mi>ω</mi><mi>n</mi></msub></math> in rad/s?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(rad/s)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><msqrt><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><mi>I</mi></mrow></msqrt></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><msqrt><mrow><mn>4.5</mn><mo>/</mo><mn>0.05</mn></mrow></msqrt><mo>=</mo><msqrt><mn>90</mn></msqrt><mo>≈</mo><mn>9.49</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math>.</span></p></details></form><form class="quiz" id="rd-q2" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 1.7, &quot;unit&quot;: &quot;s&quot;, &quot;tol&quot;: 0.02}"><p>A trapezoidal velocity profile moves <math><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>rad</mi></math> with <math><msub><mi>v</mi><mi>max</mi></msub><mo>=</mo><mn>1.0</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and <span class="nowrap"><math><msub><mi>a</mi><mi>max</mi></msub><mo>=</mo><mn>2.0</mn><mspace width="0.1667em"></mspace><mi>rad/s^2</mi></math>.</span> What is total move time <span class="nowrap"><math><mi>T</mi></math>?</span></p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(s)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><mi>T</mi><mo>=</mo><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>/</mo><msub><mi>v</mi><mi>max</mi></msub><mo>+</mo><msub><mi>v</mi><mi>max</mi></msub><mo>/</mo><msub><mi>a</mi><mi>max</mi></msub></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><mi>T</mi><mo>=</mo><mn>1.2</mn><mo>/</mo><mn>1.0</mn><mo>+</mo><mn>1.0</mn><mo>/</mo><mn>2.0</mn><mo>=</mo><mn>1.7</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">s</mi></math>.</span></p></details></form></div></section>
+<section id="jacobian"><h2>Manipulator Jacobians, singularities, and statics</h2><figure><svg class="figure" viewBox="0 0 560 210" width="560" height="210" role="img" aria-labelledby="f1-title"><title id="f1-title">2-DOF planar arm sweeping from well-conditioned q2=90 deg to near-singular q2=10 deg</title><style>@keyframes f1elbowSweep{0.000%{transform:rotate(0deg)}2.083%{transform:rotate(0.34deg)}4.167%{transform:rotate(1.36deg)}6.250%{transform:rotate(3.04deg)}8.333%{transform:rotate(5.36deg)}10.417%{transform:rotate(8.27deg)}12.500%{transform:rotate(11.72deg)}14.583%{transform:rotate(15.65deg)}16.667%{transform:rotate(20deg)}18.750%{transform:rotate(24.69deg)}20.833%{transform:rotate(29.65deg)}22.917%{transform:rotate(34.78deg)}25.000%{transform:rotate(40deg)}27.083%{transform:rotate(45.22deg)}29.167%{transform:rotate(50.35deg)}31.250%{transform:rotate(55.31deg)}33.333%{transform:rotate(60deg)}35.417%{transform:rotate(64.35deg)}37.500%{transform:rotate(68.28deg)}39.583%{transform:rotate(71.73deg)}41.667%{transform:rotate(74.64deg)}43.750%{transform:rotate(76.96deg)}45.833%{transform:rotate(78.64deg)}47.917%{transform:rotate(79.66deg)}50.000%{transform:rotate(80deg)}52.083%{transform:rotate(79.66deg)}54.167%{transform:rotate(78.64deg)}56.250%{transform:rotate(76.96deg)}58.333%{transform:rotate(74.64deg)}60.417%{transform:rotate(71.73deg)}62.500%{transform:rotate(68.28deg)}64.583%{transform:rotate(64.35deg)}66.667%{transform:rotate(60deg)}68.750%{transform:rotate(55.31deg)}70.833%{transform:rotate(50.35deg)}72.917%{transform:rotate(45.22deg)}75.000%{transform:rotate(40deg)}77.083%{transform:rotate(34.78deg)}79.167%{transform:rotate(29.65deg)}81.250%{transform:rotate(24.69deg)}83.333%{transform:rotate(20deg)}85.417%{transform:rotate(15.65deg)}87.500%{transform:rotate(11.72deg)}89.583%{transform:rotate(8.27deg)}91.667%{transform:rotate(5.36deg)}93.750%{transform:rotate(3.04deg)}95.833%{transform:rotate(1.36deg)}97.917%{transform:rotate(0.34deg)}100.000%{transform:rotate(0deg)}}.f1elbowSweep{transform:rotate(0deg);animation:f1elbowSweep 6s linear infinite}</style><circle class="fill" cx="120" cy="155" r="5"/><text class="t s" x="120" y="173" text-anchor="middle">base q1</text><path class="w bold" d="M 120 155 L 232.58 90"/><circle class="walker" cx="232.58" cy="90" r="5"/><text class="t s" x="232.58" y="76" text-anchor="middle">elbow q2 sweeps 90 -&gt; 10 deg</text><g class="f1elbowSweep" style="transform-origin:232.58px 90px"><path class="w bold" d="M 232.58 90 L 287.58 185.26"/><circle class="fill" cx="287.58" cy="185.26" r="5"/><path class="w thin" d="M 287.58 185.26 L 334.65 159.92"/><path class="fill" d="M 339.58 157.26 L 334.91 163.35 L 331.93 157.81 Z"/><text class="t s" x="343.58" y="159.26" text-anchor="start">F, v = J qdot</text></g><text class="t s" x="310" y="190" text-anchor="middle">Singular as sin(q2) -&gt; 0: manipulability sqrt(det(J J<tspan dy="-6" font-size="72%">T</tspan><tspan dy="6">)) collapses</tspan></text></svg><figcaption>The manipulator Jacobian J(q) links joint rates to task-space twist and end-effector wrench to joint torque.</figcaption></figure><p>Differentiating forward kinematics <math><mi>x</mi><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></math> yields the analytical Jacobian <span class="nowrap"><math><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">∂</mi><mi>f</mi><mo>/</mo><mi mathvariant="normal">∂</mi><mi>q</mi></math>.</span> By virtual work <span class="nowrap">(<math><msup><mi>τ</mi><mi>T</mi></msup><mi>δ</mi><mi>q</mi><mo>=</mo><msup><mi>F</mi><mi>T</mi></msup><mi>δ</mi><mi>x</mi></math>),</span> static joint torques balance an external end-effector force <math><mi>F</mi></math> via the transpose Jacobian.</p><div class="eq" id="eq-jacobian-velocity-and-force-duality"><math display="block"><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo>,</mo><mspace width="2em"></mspace><mi>τ</mi><mo>=</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mi>T</mi></msup><mi>F</mi></math><span class="why">Maps joint velocity to task velocity and static wrench to required joint torque.</span></div><details class="in3d"><summary>See it in 3D</summary><figure class="v3d" id="m-eq-jacobian-velocity-and-force-duality-3d"><svg viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="m-eq-jacobian-velocity-and-force-duality-3d-title" tabindex="0"><title id="m-eq-jacobian-velocity-and-force-duality-3d-title">2-link arm Jacobian and joint torque axis tau_z</title><g class="scene"></g><g class="labels"><text class="t s" x="50%" y="50%" text-anchor="middle">This view needs the page’s own script to draw.</text></g></svg><script type="application/json">{"w":900,"h":420,"az":-35,"el":28,"s":194.1,"cx":502.9,"cy":167.8,"c":[1.637,0.9,0.6],"mats":{"metal":[[112,112,112],[250,250,250],"#000"],"board":[[22,22,22],[66,66,66],"#6a6a6a"],"jacket":[[30,30,30],[82,82,82],"#808080"],"foam":[[40,40,40],[115,115,115],"#8a8a8a"],"braid":[[70,70,70],[175,175,175],"#000"],"glass":[[20,20,20],[70,70,70],"#9a9a9a"]},"items":[["a","w thin",[0,0,0,0.7,0,0]],["t","t",[0.7,0,0],"x",0,-8,"middle"],["a","w thin",[0,0,0,0,0.7,0]],["t","t",[0,0.7,0],"y",0,-8,"middle"],["a","w thin",[0,0,0,0,0,0.7]],["t","t",[0,0,0.7],"tau\u003ctspan dy=\"4\" font-size=\"72%\"\u003ez\u003c/tspan\u003e",0,-8,"middle"]],"frames":[{"label":"q2 = 90 deg (well-conditioned)","items":[["l","w bold",[0,0,0,1.5,0,0,1.5,1.2,0]],["p","fill",[1.5,0,0],5],["p","fill",[1.5,1.2,0],5],["a","w",[0,0,0,0,0,1.1]],["t","t",[0,0,1.2],"tau = J\u003ctspan dy=\"-6\" font-size=\"72%\"\u003eT\u003c/tspan\u003e\u003ctspan dy=\"6\"\u003e F\u003c/tspan\u003e",0,-6,"middle"],["a","w",[1.5,1.2,0,2.1,1.8,0]],["t","t",[2.1,1.8,0],"F",0,-8,"middle"]]},{"label":"q2 = 12 deg (near-singular)","items":[["l","w bold",[0,0,0,1.5,0,0,2.674,0.2495,0]],["p","fill",[1.5,0,0],5],["p","fill",[2.674,0.2495,0],5],["a","w",[0,0,0,0,0,0.35]],["t","t",[0,0,1.2],"tau = J\u003ctspan dy=\"-6\" font-size=\"72%\"\u003eT\u003c/tspan\u003e\u003ctspan dy=\"6\"\u003e F\u003c/tspan\u003e",0,-6,"middle"],["a","w",[2.674,0.2495,0,3.274,0.8495,0]],["t","t",[3.274,0.8495,0],"F",0,-8,"middle"]]}]}</script><figcaption>End-effector wrench F projects through J^T onto vertical joint torque tau_z. Near full extension (q2 = 12 deg), radial force passes through the elbow axis and loses leverage.</figcaption></figure></details><p><strong>Worked example:</strong> For a 2-link planar arm with <math><msub><mi>L</mi><mn>1</mn></msub><mo>=</mo><msub><mi>L</mi><mn>2</mn></msub><mo>=</mo><mn>0.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">m</mi></math> at <span class="nowrap"><math><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></math>,</span> <span class="nowrap"><math><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mi>π</mi><mo>/</mo><mn>2</mn></math>,</span> the tip is at <math><mo stretchy="false">(</mo><mn>0.5</mn><mo>,</mo><mn>0.5</mn><mo stretchy="false">)</mo><mspace width="0.1667em"></mspace><mi mathvariant="normal">m</mi></math> and <span class="nowrap"><math><mi>J</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mo>−</mo><mn>0.5</mn></mrow></mtd><mtd><mrow><mo>−</mo><mn>0.5</mn></mrow></mtd></mtr><mtr><mtd><mn>0.5</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow></math>.</span> Pushing in <math><mo>+</mo><mi>y</mi></math> with <math><mi>F</mi><mo>=</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>20</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup><mspace width="0.1667em"></mspace><mi mathvariant="normal">N</mi></math> requires <span class="nowrap"><math><mi>τ</mi><mo>=</mo><msup><mi>J</mi><mi>T</mi></msup><mi>F</mi><mo>=</mo><mo stretchy="false">[</mo><mn>10</mn><mo>,</mo><mn>0</mn><msup><mo stretchy="false">]</mo><mi>T</mi></msup><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math>.</span> <strong>Try:</strong> Show that <math><mi>det</mi><mo stretchy="false">(</mo><mi>J</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>L</mi><mn>1</mn></msub><msub><mi>L</mi><mn>2</mn></msub><mi>sin</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mn>2</mn></msub><mo stretchy="false">)</mo></math> vanishes at full extension <span class="nowrap"><math><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></math>.</span></p><div class="eq" id="eq-yoshikawa-manipulability"><math display="block"><mi>w</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mi>det</mi><mspace width="0.1667em"></mspace><mrow><mo>(</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mi>J</mi><mo stretchy="false">(</mo><mi>q</mi><msup><mo stretchy="false">)</mo><mi>T</mi></msup><mo>)</mo></mrow></mrow></msqrt></math><span class="why">Scalar measure of distance from kinematic singularities (zero at singular poses).</span></div></section><section id="dynamics"><h2>Euler-Lagrange rigid-body dynamics</h2><p>Joint accelerations couple through configuration-dependent inertia <span class="nowrap"><math><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></math>,</span> Coriolis/centrifugal forces <span class="nowrap"><math><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover></math>,</span> and gravity <span class="nowrap"><math><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></math>.</span></p><div class="eq" id="eq-manipulator-equation-of-motion"><math display="block"><mi>M</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>¨</mo></mover><mo>+</mo><mi>C</mi><mo stretchy="false">(</mo><mi>q</mi><mo>,</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo stretchy="false">)</mo><mover accent="true"><mi>q</mi><mo>˙</mo></mover><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>τ</mi></math><span class="why">Standard rigid-body inverse and forward dynamics for serial mechanisms.</span></div><p><strong>Worked example:</strong> A single-link arm of inertia <span class="nowrap"><math><mi>I</mi><mo>=</mo><mn>0.08</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>,</span> mass <span class="nowrap"><math><mi>m</mi><mo>=</mo><mn>1.5</mn><mspace width="0.1667em"></mspace><mi>kg</mi></math>,</span> CoM <math><msub><mi>l</mi><mi>c</mi></msub><mo>=</mo><mn>0.25</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">m</mi></math> held horizontally <span class="nowrap">(<math><mi>θ</mi><mo>=</mo><mn>0</mn></math>)</span> with <math><mover accent="true"><mi>θ</mi><mo>¨</mo></mover><mo>=</mo><mn>4</mn><mspace width="0.1667em"></mspace><mi>rad/s^2</mi></math> needs <span class="nowrap"><math><mi>τ</mi><mo>=</mo><mn>0.08</mn><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1.5</mn><mo stretchy="false">(</mo><mn>9.81</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>0.25</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.32</mn><mo>+</mo><mn>3.68</mn><mo>=</mo><mn>4.00</mn><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math>.</span> <strong>Try:</strong> Compute the holding torque when the link hangs straight down <span class="nowrap">(<math><mi>θ</mi><mo>=</mo><mo>−</mo><mi>π</mi><mo>/</mo><mn>2</mn></math>).</span></p></section><section id="trajectories"><h2>Smooth trajectory generation</h2><p>Step setpoints excite structural resonances and saturate current loops. Time-parameterized polynomials or trapezoidal velocity profiles bound velocity, acceleration, and jerk.</p><div class="eq" id="eq-quintic-rest-to-rest-trajectory"><math display="block"><mi>q</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mi>t</mi><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mi>t</mi><mn>2</mn></msup><mo>+</mo><msub><mi>a</mi><mn>3</mn></msub><msup><mi>t</mi><mn>3</mn></msup><mo>+</mo><msub><mi>a</mi><mn>4</mn></msub><msup><mi>t</mi><mn>4</mn></msup><mo>+</mo><msub><mi>a</mi><mn>5</mn></msub><msup><mi>t</mi><mn>5</mn></msup></math><span class="why">Satisfies boundary position, velocity, and acceleration for zero-jerk steps at endpoints.</span></div><p><strong>Worked example:</strong> A symmetric trapezoidal profile moving <math><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>rad</mi></math> with <math><msub><mi>v</mi><mi>max</mi></msub><mo>=</mo><mn>1.0</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and <math><msub><mi>a</mi><mi>max</mi></msub><mo>=</mo><mn>2.0</mn><mspace width="0.1667em"></mspace><mi>rad/s^2</mi></math> takes ramp time <math><msub><mi>t</mi><mi>a</mi></msub><mo>=</mo><msub><mi>v</mi><mi>max</mi></msub><mo>/</mo><msub><mi>a</mi><mi>max</mi></msub><mo>=</mo><mn>0.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">s</mi></math> and total time <span class="nowrap"><math><mi>T</mi><mo>=</mo><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>/</mo><msub><mi>v</mi><mi>max</mi></msub><mo>+</mo><msub><mi>t</mi><mi>a</mi></msub><mo>=</mo><mn>1.7</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">s</mi></math>.</span> <strong>Try:</strong> Check when a move becomes triangular <span class="nowrap">(<math><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>&lt;</mo><msubsup><mi>v</mi><mi>max</mi><mn>2</mn></msubsup><mo>/</mo><msub><mi>a</mi><mi>max</mi></msub></math>).</span></p></section><section id="control"><h2>PID, computed-torque, LQR, and MPC</h2><figure><svg class="figure" viewBox="0 0 560 150" width="560" height="150" role="img" aria-labelledby="f2-title"><title id="f2-title">Computed-torque inverse-dynamics control loop linearizes manipulator dynamics</title><rect class="w" x="20" y="50" width="95" height="42"/><text class="t s" x="67.5" y="75" text-anchor="middle">q<tspan dy="4" font-size="72%">d</tspan><tspan dy="-4">, qdot</tspan><tspan dy="4" font-size="72%">d</tspan></text><path class="w" d="M 115 71 L 155 71"/><rect class="w" x="155" y="50" width="110" height="42"/><text class="t s" x="210" y="75" text-anchor="middle">PD + qddot<tspan dy="4" font-size="72%">d</tspan></text><path class="w" d="M 265 71 L 305 71"/><rect class="w" x="305" y="50" width="115" height="42"/><text class="t s" x="362.5" y="75" text-anchor="middle">M(q)u + C + G</text><path class="w" d="M 420 71 L 460 71"/><rect class="w" x="460" y="50" width="80" height="42"/><text class="t s" x="500" y="75" text-anchor="middle">Plant q</text><path class="w" d="M 500 92 L 500 125"/><path class="w" d="M 500 125 L 210 125"/><path class="w thin" d="M 210 125 L 210 97.6"/><path class="fill" d="M 210 92 L 213.15 99 L 206.85 99 Z"/><path class="flow-halo" d="M 500 92 L 500 125 L 210 125 L 210 92" style="--t:1.5s"/><path class="flow" d="M 500 92 L 500 125 L 210 125 L 210 92" style="--t:1.5s"/><text class="t s" x="355" y="138" text-anchor="middle">State feedback (q, qdot)</text></svg><figcaption>Feedforward inverse dynamics cancels nonlinear coupling so the outer PD loop sees unit double integrators.</figcaption></figure><div class="eq" id="eq-linear-quadratic-regulator-lqr"><math display="block"><mi>J</mi><mo>=</mo><msubsup><mo largeop="true">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mrow><mo>(</mo><msup><mi>x</mi><mi>T</mi></msup><mi>Q</mi><mi>x</mi><mo>+</mo><msup><mi>u</mi><mi>T</mi></msup><mi>R</mi><mi>u</mi><mo>)</mo></mrow><mspace width="0.1667em"></mspace><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="2em"></mspace><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi>x</mi></math><span class="why">Optimal state-feedback gain balancing tracking error (Q) against actuator effort (R).</span></div><p><strong>Worked example:</strong> With a 1-DOF joint model <math><mi>I</mi><mover accent="true"><mi>q</mi><mo>¨</mo></mover><mo>=</mo><mi>τ</mi></math> <span class="nowrap">(<math><mi>I</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>)</span> and PD gains <span class="nowrap"><math><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>4.5</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/rad</mi></math>,</span> <span class="nowrap"><math><msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mn>0.9</mn><mspace width="0.1667em"></mspace><mi>N⋅ m⋅ s/rad</mi></math>,</span> natural frequency is <math><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><msqrt><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><mi>I</mi></mrow></msqrt><mo>=</mo><mn>9.49</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and damping <span class="nowrap"><math><mi>ζ</mi><mo>=</mo><msub><mi>K</mi><mi>d</mi></msub><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msqrt><mrow><msub><mi>K</mi><mi>p</mi></msub><mi>I</mi></mrow></msqrt><mo stretchy="false">)</mo><mo>=</mo><mn>0.95</mn></math>.</span> <strong>Try:</strong> Explain why MPC handles torque and joint-limit constraints explicitly whereas LQR does not.</p><table><thead><tr><th>Controller</th><th>Model needed</th><th>Constraint handling</th><th>Typical rate</th></tr></thead><tbody><tr><td>Decentralized PID</td><td>None (empirical)</td><td>Anti-windup clamp only</td><td>1–10 kHz</td></tr><tr><td>Computed Torque</td><td>Full M(q), C, G</td><td>Torque clamp post-law</td><td>500 Hz–2 kHz</td></tr><tr><td>LQR</td><td>Linearized (A, B)</td><td>Indirect via R weighting</td><td>200 Hz–2 kHz</td></tr><tr><td>MPC</td><td>Discrete dynamics</td><td>Explicit state/input bounds</td><td>50–500 Hz</td></tr></tbody></table></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#jacobian">Manipulator Jacobians, singularities, and statics</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 5; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 3.</td></tr><tr><td><a href="#dynamics">Euler-Lagrange rigid-body dynamics</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 8; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 7.</td></tr><tr><td><a href="#trajectories">Smooth trajectory generation</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 9; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 4.</td></tr><tr><td><a href="#control">PID, computed-torque, LQR, and MPC</a></td><td><em>Modern Robotics</em> (Lynch and Park) ch. 11; <em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 8; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 82–90.</td></tr></tbody></table><ul><li><em>Modern Robotics</em> (Lynch and Park)</li><li><em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.)</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)</li></ul></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-robotics-dyn" data-exam="{&quot;minutes&quot;: 10}"><h3>Robotics Dynamics and Control Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="rd-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 9.486832980505138, &quot;unit&quot;: &quot;rad/s&quot;, &quot;tol&quot;: 0.02}"><p>A 1-DOF joint has inertia <math><mi>I</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math> and PD proportional gain <span class="nowrap"><math><msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mn>4.5</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/rad</mi></math>.</span> What is the natural frequency <math><msub><mi>ω</mi><mi>n</mi></msub></math> in rad/s?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(rad/s)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><msqrt><mrow><msub><mi>K</mi><mi>p</mi></msub><mo>/</mo><mi>I</mi></mrow></msqrt></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>ω</mi><mi>n</mi></msub><mo>=</mo><msqrt><mrow><mn>4.5</mn><mo>/</mo><mn>0.05</mn></mrow></msqrt><mo>=</mo><msqrt><mn>90</mn></msqrt><mo>≈</mo><mn>9.49</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math>.</span></p></details></form><form class="quiz" id="rd-q2" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 1.7, &quot;unit&quot;: &quot;s&quot;, &quot;tol&quot;: 0.02}"><p>A trapezoidal velocity profile moves <math><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>rad</mi></math> with <math><msub><mi>v</mi><mi>max</mi></msub><mo>=</mo><mn>1.0</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and <span class="nowrap"><math><msub><mi>a</mi><mi>max</mi></msub><mo>=</mo><mn>2.0</mn><mspace width="0.1667em"></mspace><mi>rad/s^2</mi></math>.</span> What is total move time <span class="nowrap"><math><mi>T</mi></math>?</span></p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(s)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><mi>T</mi><mo>=</mo><mi mathvariant="normal">Δ</mi><mi>q</mi><mo>/</mo><msub><mi>v</mi><mi>max</mi></msub><mo>+</mo><msub><mi>v</mi><mi>max</mi></msub><mo>/</mo><msub><mi>a</mi><mi>max</mi></msub></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><mi>T</mi><mo>=</mo><mn>1.2</mn><mo>/</mo><mn>1.0</mn><mo>+</mo><mn>1.0</mn><mo>/</mo><mn>2.0</mn><mo>=</mo><mn>1.7</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">s</mi></math>.</span></p></details></form></div></section>
 <nav class="pager"><a href="23-verilog-and-fpgas.html">← Verilog, FPGAs, timing and Logisim components</a><a href="25-mobile-robotics-slam-planning.html">Mobile robotics localization, SLAM and planning →</a></nav>
 </main>
 <script>//<![CDATA[
+// Turnable 3D figures for the electronics guide. Each figure.v3d holds an SVG drawn when the page
+// was built and a JSON description of the same model; this redraws the model whenever the reader
+// drags it, presses an arrow key, zooms or picks a frame. It must draw exactly as solid.py does.
+// No network, no storage, nothing outside the figure.
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var RAD = Math.PI / 180;
+  var LIGHT = unit([-0.35, 0.55, 0.75]);
+
+  function unit(v) {
+    var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+
+  function num(v) {
+    var t = v.toFixed(2).replace(/\.?0+$/, '');
+    return t === '-0' || t === '' ? '0' : t;
+  }
+
+  function triples(values) {
+    var out = [];
+    for (var i = 0; i + 2 < values.length; i += 3) out.push([values[i], values[i + 1], values[i + 2]]);
+    return out;
+  }
+
+  function newell(p) {
+    var n = [0, 0, 0];
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], b = p[(i + 1) % p.length];
+      n[0] += (a[1] - b[1]) * (a[2] + b[2]);
+      n[1] += (a[2] - b[2]) * (a[0] + b[0]);
+      n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    return n;
+  }
+
+  function boxPieces(it) {
+    var m = it[1], x0 = it[2], y0 = it[3], z0 = it[4], x1 = it[5], y1 = it[6], z1 = it[7];
+    var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, out = [], normals = [];
+    [[[x0, y0, z1], [dx, 0, 0], [0, dy, 0]], [[x0, y0, z0], [0, dy, 0], [dx, 0, 0]],
+     [[x0, y0, z0], [dx, 0, 0], [0, 0, dz]], [[x0, y1, z0], [0, 0, dz], [dx, 0, 0]],
+     [[x0, y0, z0], [0, 0, dz], [0, dy, 0]], [[x1, y0, z0], [0, dy, 0], [0, 0, dz]]].forEach(function (f) {
+      var o = f[0], u = f[1], v = f[2];
+      var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      normals.push(n);
+      out.push({k: 'poly', p: [o, [o[0] + u[0], o[1] + u[1], o[2] + u[2]],
+                               [o[0] + u[0] + v[0], o[1] + u[1] + v[1], o[2] + u[2] + v[2]],
+                               [o[0] + v[0], o[1] + v[1], o[2] + v[2]]], n: n, m: m, dbl: 0, stroke: 'self'});
+    });
+    var t = normals[0], b = normals[1], fr = normals[2], bk = normals[3], l = normals[4], r = normals[5];
+    [[[x0, y0, z1], [x1, y0, z1], t, fr], [[x0, y1, z1], [x1, y1, z1], t, bk], [[x0, y0, z1], [x0, y1, z1], t, l],
+     [[x1, y0, z1], [x1, y1, z1], t, r], [[x0, y0, z0], [x1, y0, z0], b, fr], [[x0, y1, z0], [x1, y1, z0], b, bk],
+     [[x0, y0, z0], [x0, y1, z0], b, l], [[x1, y0, z0], [x1, y1, z0], b, r], [[x0, y0, z0], [x0, y0, z1], fr, l],
+     [[x1, y0, z0], [x1, y0, z1], fr, r], [[x0, y1, z0], [x0, y1, z1], bk, l], [[x1, y1, z0], [x1, y1, z1], bk, r]
+    ].forEach(function (e) {
+      out.push({k: 'edge', p: [e[0], e[1]], n: [e[2], e[3]], m: m});
+    });
+    return out;
+  }
+
+  function cylinderPieces(it) {
+    var m = it[1], x0 = it[2], x1 = it[3], cy = it[4], cz = it[5], r = it[6], sides = it[7], ring = [], out = [], k;
+    for (k = 0; k < sides; k++) {
+      ring.push([cy + r * Math.cos(2 * Math.PI * k / sides), cz + r * Math.sin(2 * Math.PI * k / sides)]);
+    }
+    for (k = 0; k < sides; k++) {
+      var a = ring[k], b = ring[(k + 1) % sides], mid = 2 * Math.PI * (k + 0.5) / sides;
+      out.push({k: 'poly', p: [[x0, a[0], a[1]], [x0, b[0], b[1]], [x1, b[0], b[1]], [x1, a[0], a[1]]],
+                n: [0, Math.cos(mid), Math.sin(mid)], m: m, dbl: 0, stroke: 'self'});
+    }
+    out.push({k: 'poly', p: ring.map(function (q) { return [x1, q[0], q[1]]; }), n: [1, 0, 0], m: m, dbl: 0,
+              stroke: 'edge'});
+    out.push({k: 'poly', p: ring.slice().reverse().map(function (q) { return [x0, q[0], q[1]]; }), n: [-1, 0, 0],
+              m: m, dbl: 0, stroke: 'edge'});
+    return out;
+  }
+
+  // One solid, face, segment, arrow or dot, with its bounding box in model space; painted whole.
+  function group(pieces) {
+    var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    pieces.forEach(function (d) {
+      d.p.forEach(function (q) {
+        for (var k = 0; k < 3; k++) {
+          lo[k] = Math.min(lo[k], q[k]);
+          hi[k] = Math.max(hi[k], q[k]);
+        }
+      });
+    });
+    return {lo: lo, hi: hi, pieces: pieces};
+  }
+
+  function expand(items) {
+    var out = [];
+    items.forEach(function (it) {
+      var kind = it[0], p, i;
+      if (kind === 'f') {
+        p = triples(it[3]);
+        out.push(group([{k: 'poly', p: p, n: newell(p), m: it[1], dbl: it[2], stroke: 'edge'}]));
+      } else if (kind === 'b') {
+        out.push(group(boxPieces(it)));
+      } else if (kind === 'c') {
+        out.push(group(cylinderPieces(it)));
+      } else if (kind === 'l') {
+        p = triples(it[2]);
+        for (i = 0; i + 1 < p.length; i++) out.push(group([{k: 'seg', p: [p[i], p[i + 1]], cls: it[1]}]));
+      } else if (kind === 'a') {
+        out.push(group([{k: 'arrow', p: triples(it[2]), cls: it[1]}]));
+      } else if (kind === 'p') {
+        out.push(group([{k: 'dot', p: triples(it[2]), cls: it[1], r: it[3]}]));
+      } else if (kind === 't') {
+        out.push({lo: null, text: {p: triples(it[2]), cls: it[1], html: it[3], dx: it[4], dy: it[5], anchor: it[6]}});
+      }
+    });
+    return out;
+  }
+
+  // Which of two groups hides the other, from a plane between their boxes: 0 for a, 1 for b, -1 if none.
+  function inFront(a, b, towards) {
+    for (var k = 0; k < 3; k++) {
+      if (Math.abs(towards[k]) < 1e-12) continue;
+      if (a.hi[k] <= b.lo[k] + 1e-9) return towards[k] > 0 ? 1 : 0;
+      if (b.hi[k] <= a.lo[k] + 1e-9) return towards[k] > 0 ? 0 : 1;
+    }
+    return -1;
+  }
+
+  // Painter's order: a group is painted after every group it hides; otherwise farthest first.
+  function paintOrder(drawn, towards) {
+    var n = drawn.length, later = [], waiting = [], done = [], order = [], i, j, k;
+    for (i = 0; i < n; i++) {
+      later.push([]);
+      waiting.push(0);
+      done.push(false);
+    }
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        var p = drawn[i].screen, q = drawn[j].screen;
+        if (p[2] < q[0] || q[2] < p[0] || p[3] < q[1] || q[3] < p[1]) continue;
+        var front = inFront(drawn[i], drawn[j], towards);
+        if (front < 0) continue;
+        var back = front === 1 ? i : j, ahead = front === 1 ? j : i;
+        later[back].push(ahead);
+        waiting[ahead] += 1;
+      }
+    }
+    for (var step = 0; step < n; step++) {
+      var best = -1;
+      for (k = 0; k < n; k++) {
+        if (!done[k] && waiting[k] === 0 && (best < 0 || drawn[k].depth > drawn[best].depth)) best = k;
+      }
+      if (best < 0) {
+        for (k = 0; k < n; k++) {
+          if (!done[k] && (best < 0 || drawn[k].depth > drawn[best].depth)) best = k;
+        }
+      }
+      done[best] = true;
+      order.push(best);
+      later[best].forEach(function (x) { waiting[x] -= 1; });
+    }
+    return order;
+  }
+
+  function make(name, attrs) {
+    var e = document.createElementNS(NS, name);
+    for (var key in attrs) if (Object.prototype.hasOwnProperty.call(attrs, key)) e.setAttribute(key, attrs[key]);
+    return e;
+  }
+
+  function polyPath(points, close) {
+    return 'M ' + points.map(function (q) { return num(q[0]) + ' ' + num(q[1]); }).join(' L ') + (close ? ' Z' : '');
+  }
+
+  function Viewer(figure) {
+    var svg = figure.querySelector('svg');
+    var data = JSON.parse(figure.querySelector('script[type="application/json"]').textContent);
+    var mats = data.mats;
+    var shared = expand(data.items);
+    var frames = (data.frames || []).map(function (f) { return expand(f.items); });
+    var state = {az: data.az, el: data.el, s: data.s, frame: 0};
+    var pending = false;
+
+    function view() {
+      var ca = Math.cos(state.az * RAD), sa = Math.sin(state.az * RAD);
+      var ce = Math.cos(state.el * RAD), se = Math.sin(state.el * RAD), c = data.c, s = state.s;
+      return {
+        P: function (p) {
+          var x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2];
+          var x1 = x * ca - y * sa, y1 = x * sa + y * ca;
+          return [data.cx + s * x1, data.cy - s * (z * ce + y1 * se), y1 * ce - z * se];
+        },
+        camera: function (n) {
+          var x1 = n[0] * ca - n[1] * sa, y1 = n[0] * sa + n[1] * ca;
+          return [x1, n[2] * ce + y1 * se, -(y1 * ce - n[2] * se)];
+        },
+        towards: [-sa * ce, -ca * ce, se]
+      };
+    }
+
+    function shade(m, normal, v, dbl) {
+      var n = unit(v.camera(normal));
+      if (n[2] <= 0) {
+        if (!dbl) return null;
+        n = [-n[0], -n[1], -n[2]];
+      }
+      var b = 0.18 + 0.82 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+      b = Math.min(b, 1);
+      var dark = mats[m][0], light = mats[m][1], hex = '#';
+      for (var i = 0; i < 3; i++) {
+        var c = Math.round(dark[i] + (light[i] - dark[i]) * b).toString(16);
+        hex += c.length === 1 ? '0' + c : c;
+      }
+      return hex;
+    }
+
+    function draw() {
+      pending = false;
+      var v = view(), list = shared.concat(frames.length ? frames[state.frame] : []);
+      var drawn = [], labels = [];
+      list.forEach(function (g) {
+        if (g.lo === null) {
+          labels.push(g.text);
+          return;
+        }
+        var elements = [];
+        g.pieces.forEach(function (d) {
+          var q = d.p.map(v.P);
+          if (d.k === 'poly') {
+            var fill = shade(d.m, d.n, v, d.dbl);
+            if (fill === null) return;
+            elements.push(make('path', {d: polyPath(q, true), fill: fill, stroke: d.stroke === 'self' ? fill : mats[d.m][2],
+                                        'stroke-width': d.stroke === 'self' ? 0.6 : 0.8, 'stroke-linejoin': 'round'}));
+          } else if (d.k === 'edge') {
+            if (!(v.camera(d.n[0])[2] > 1e-9 || v.camera(d.n[1])[2] > 1e-9)) return;
+            elements.push(make('path', {d: polyPath(q, false), fill: 'none', stroke: mats[d.m][2], 'stroke-width': 0.8}));
+          } else if (d.k === 'seg') {
+            elements.push(make('path', {'class': d.cls, d: polyPath(q, false)}));
+          } else if (d.k === 'arrow') {
+            var a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]);
+            var tx = q[1][0] - 5.6 * Math.cos(a), ty = q[1][1] - 5.6 * Math.sin(a);
+            var bx = q[1][0] - 7 * Math.cos(a), by = q[1][1] - 7 * Math.sin(a), px = -Math.sin(a) * 3.15,
+                py = Math.cos(a) * 3.15;
+            elements.push(make('path', {'class': d.cls, d: 'M ' + num(q[0][0]) + ' ' + num(q[0][1]) + ' L ' + num(tx) +
+                                        ' ' + num(ty)}));
+            elements.push(make('path', {'class': 'fill', d: 'M ' + num(q[1][0]) + ' ' + num(q[1][1]) + ' L ' +
+                                        num(bx + px) + ' ' + num(by + py) + ' L ' + num(bx - px) + ' ' + num(by - py) +
+                                        ' Z'}));
+          } else if (d.k === 'dot') {
+            elements.push(make('circle', {'class': d.cls, cx: num(q[0][0]), cy: num(q[0][1]), r: num(d.r)}));
+          }
+        });
+        if (!elements.length) return;
+        var xs = [], ys = [];
+        [g.lo[0], g.hi[0]].forEach(function (x) {
+          [g.lo[1], g.hi[1]].forEach(function (y) {
+            [g.lo[2], g.hi[2]].forEach(function (z) {
+              var r = v.P([x, y, z]);
+              xs.push(r[0]);
+              ys.push(r[1]);
+            });
+          });
+        });
+        drawn.push({depth: v.P([(g.lo[0] + g.hi[0]) / 2, (g.lo[1] + g.hi[1]) / 2, (g.lo[2] + g.hi[2]) / 2])[2],
+                    screen: [Math.min.apply(null, xs) - 8, Math.min.apply(null, ys) - 8, Math.max.apply(null, xs) + 8,
+                             Math.max.apply(null, ys) + 8],
+                    lo: g.lo, hi: g.hi, elements: elements});
+      });
+      var scene = make('g', {'class': 'scene'}), top = make('g', {'class': 'labels'});
+      paintOrder(drawn, v.towards).forEach(function (k) {
+        drawn[k].elements.forEach(function (e) { scene.appendChild(e); });
+      });
+      labels.forEach(function (d) {
+        var r = v.P(d.p[0]), shift = 0;
+        if (d.dx || d.dy) {
+          top.appendChild(make('path', {'class': 'w faint', d: 'M ' + num(r[0]) + ' ' + num(r[1]) + ' L ' +
+                                        num(r[0] + d.dx) + ' ' + num(r[1] + d.dy)}));
+          shift = d.anchor === 'start' ? 4 : d.anchor === 'end' ? -4 : 0;
+        }
+        var t = make('text', {'class': d.cls, x: num(r[0] + d.dx + shift), y: num(r[1] + d.dy + 4),
+                              'text-anchor': d.anchor});
+        t.innerHTML = d.html;
+        top.appendChild(t);
+      });
+      Array.prototype.slice.call(svg.childNodes).forEach(function (node) {
+        if (node.nodeName !== 'title') svg.removeChild(node);
+      });
+      svg.appendChild(scene);
+      svg.appendChild(top);
+    }
+
+    function redraw() {
+      if (!pending) {
+        pending = true;
+        window.requestAnimationFrame(draw);
+      }
+    }
+
+    function turn(dAz, dEl) {
+      state.az = (state.az + dAz) % 360;
+      state.el = Math.max(-89, Math.min(89, state.el + dEl));
+      redraw();
+    }
+
+    function reset() {
+      state.az = data.az;
+      state.el = data.el;
+      state.s = data.s;
+      redraw();
+    }
+
+    function zoom(factor) {
+      state.s = Math.max(data.s / 4, Math.min(data.s * 6, state.s * factor));
+      redraw();
+    }
+
+    var dragging = null;
+    svg.addEventListener('pointerdown', function (event) {
+      dragging = {x: event.clientX, y: event.clientY};
+      svg.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      turn((event.clientX - dragging.x) * 0.5, (event.clientY - dragging.y) * 0.5);
+      dragging = {x: event.clientX, y: event.clientY};
+    });
+    function stop() { dragging = null; }
+    svg.addEventListener('pointerup', stop);
+    svg.addEventListener('pointercancel', stop);
+    svg.addEventListener('dblclick', reset);
+    svg.addEventListener('keydown', function (event) {
+      var keys = {ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6]};
+      if (keys[event.key]) {
+        turn(keys[event.key][0], keys[event.key][1]);
+      } else if (event.key === '+' || event.key === '=') {
+        zoom(1.2);
+      } else if (event.key === '-') {
+        zoom(1 / 1.2);
+      } else if (event.key === '0') {
+        reset();
+      } else {
+        return;
+      }
+      event.preventDefault();
+    });
+
+    var controls = document.createElement('div');
+    controls.className = 'controls';
+    function button(words, action, pressed) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = words;
+      if (pressed !== undefined) b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      b.addEventListener('click', action);
+      controls.appendChild(b);
+      return b;
+    }
+    if (frames.length > 1) {
+      var choices = [];
+      data.frames.forEach(function (f, k) {
+        choices.push(button(f.label, function () {
+          state.frame = k;
+          choices.forEach(function (c, n) { c.setAttribute('aria-pressed', n === k ? 'true' : 'false'); });
+          redraw();
+        }, k === 0));
+      });
+      var gap = document.createElement('span');
+      gap.className = 'gap';
+      controls.appendChild(gap);
+    }
+    button('−', function () { zoom(1 / 1.2); });
+    button('+', function () { zoom(1.2); });
+    button('Reset', reset);
+    var hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = 'drag to turn · arrow keys · double-click resets';
+    controls.appendChild(hint);
+    svg.parentNode.insertBefore(controls, svg.nextSibling);
+    figure.classList.add('live');
+    draw();
+  }
+
+  function start(figure) {
+    try {
+      Viewer(figure);
+    } catch (error) {
+      figure.setAttribute('data-error', String(error));
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('figure.v3d'), function (figure) {
+    var details = figure.closest('details');
+    if (details && !details.open) {
+      details.addEventListener('toggle', function once() {
+        if (!details.open) return;
+        details.removeEventListener('toggle', once);
+        start(figure);
+      });
+    } else {
+      start(figure);
+    }
+  });
+}());
+
 /* The electronics guide's page script. A page works without it: every figure is
  * drawn, every answer and hint is in the page. With it, calculators recompute,
  * questions are checked, figures follow their controls and progress is kept in

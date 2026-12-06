@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ciK6QXguOml5jS8YZeb3AxT2TNtxN23tA5xOJ3+IDCQ='; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-uTu3bP8bAX3CYjzT92LeUsnJ71nZaqoys9kY9cMwSxM='; base-uri 'none'; form-action 'none'"/>
 <title>Robotics actuation, BLDC FOC and real-time systems</title>
 <style>
 :root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
@@ -170,10 +170,414 @@ html:not(.live) .exam-bar, html:not(.live) .quiz .controls button, html:not(.liv
 <h1>Robotics actuation, BLDC FOC and real-time systems</h1>
 <p class="lede">Three-phase inverters and PMSM/BLDC Field-Oriented Control (Clarke/Park, SVPWM), gearbox reflected inertia and thermal limits, CAN-FD/EtherCAT fieldbuses, Zephyr rate-monotonic scheduling, and hardware E-stop safety.</p>
 <ul class="toc"><li><a href="#bldc">Three-phase inverters and PMSM fundamentals</a></li><li><a href="#foc">Field-Oriented Control (Clarke and Park transforms)</a></li><li><a href="#sizing">Gear ratios, reflected inertia, and thermal limits</a></li><li><a href="#realtime">Fieldbuses, deterministic RTOS loops, and E-stop safety</a></li><li><a href="#sources">Sources</a></li><li><a href="#practice">Practice and timed exam</a></li></ul>
-<section id="bldc"><h2>Three-phase inverters and PMSM fundamentals</h2><p>Brushless DC and permanent-magnet synchronous motors (PMSM) replace mechanical commutators with a three-phase MOSFET bridge driven by complementary PWM with hardware dead-time to prevent shoot-through.</p><div class="eq" id="eq-motor-torque-and-back-emf"><math display="block"><mi>τ</mi><mo>=</mo><msub><mi>K</mi><mi>t</mi></msub><msub><mi>i</mi><mi>q</mi></msub><mo>,</mo><mspace width="2em"></mspace><mi>e</mi><mo>=</mo><msub><mi>K</mi><mi>e</mi></msub><msub><mi>ω</mi><mi>m</mi></msub></math><span class="why">Electromagnetic torque scales with quadrature current and back-EMF scales with speed.</span></div><p><strong>Worked example:</strong> A gimbal/actuator PMSM with <math><msub><mi>K</mi><mi>t</mi></msub><mo>=</mo><mn>0.095</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/A</mi></math> <span class="nowrap">(<math><msub><mi>K</mi><mi>e</mi></msub><mo>≈</mo><mn>0.095</mn><mspace width="0.1667em"></mspace><mi>V⋅ s/rad</mi></math>)</span> running at <math><msub><mi>ω</mi><mi>m</mi></msub><mo>=</mo><mn>100</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and <math><msub><mi>i</mi><mi>q</mi></msub><mo>=</mo><mn>6.0</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">A</mi></math> outputs <math><mi>τ</mi><mo>=</mo><mn>0.57</mn><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math> <span class="nowrap">(<math><mn>57</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">W</mi></math></span> shaft power) against <math><mn>9.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">V</mi></math> back-EMF. <strong>Try:</strong> Compute minimum DC bus voltage if <span class="nowrap"><math><msub><mi>R</mi><mi>ϕ</mi></msub><mo>=</mo><mn>0.25</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">Ω</mi></math>.</span></p></section><section id="foc"><h2>Field-Oriented Control (Clarke and Park transforms)</h2><figure><svg class="figure" viewBox="0 0 560 160" width="560" height="160" role="img" aria-labelledby="f1-title"><title id="f1-title">Field-Oriented Control transforms 3-phase currents ia, ib into decoupled d-q PI loops</title><rect class="w" x="20" y="50" width="90" height="42"/><text class="t s" x="65" y="75" text-anchor="middle">id*, iq* PI</text><path class="w" d="M 110 71 L 150 71"/><rect class="w" x="150" y="50" width="95" height="42"/><text class="t s" x="197.5" y="75" text-anchor="middle">Inv Park</text><path class="w" d="M 245 71 L 285 71"/><rect class="w" x="285" y="50" width="95" height="42"/><text class="t s" x="332.5" y="75" text-anchor="middle">SVPWM Inv</text><path class="w" d="M 380 71 L 420 71"/><rect class="w" x="420" y="50" width="110" height="42"/><text class="t s" x="475" y="75" text-anchor="middle">PMSM + Enc</text><path class="w" d="M 475 92 L 475 130"/><path class="w" d="M 475 130 L 65 130"/><path class="w thin" d="M 65 130 L 65 97.6"/><path class="fill" d="M 65 92 L 68.15 99 L 61.85 99 Z"/><text class="t s" x="270" y="144" text-anchor="middle">Clarke + Park feedback (theta<tspan dy="4" font-size="72%">e</tspan><tspan dy="-4">, ia, ib)</tspan></text></svg><figcaption>Rotating d-q frame turns sinusoidal AC phase currents into DC quantities for zero-lag PI control.</figcaption></figure><p>Clarke projection maps balanced three-phase currents <span class="nowrap">(<math><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></math>)</span> to stationary orthogonal <math><mo stretchy="false">(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo stretchy="false">)</mo></math> axes; Park rotation aligns with rotor electrical angle <span class="nowrap"><math><msub><mi>θ</mi><mi>e</mi></msub><mo>=</mo><mi>p</mi><msub><mi>θ</mi><mi>m</mi></msub></math>.</span></p><div class="eq" id="eq-park-rotating-frame-transform"><math display="block"><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>i</mi><mi>d</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>q</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mi>cos</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd><mtd><mrow><mi>sin</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mi>sin</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd><mtd><mrow><mi>cos</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>i</mi><mi>α</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>β</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow></math><span class="why">Decouples flux-producing current (d) from torque-producing current (q).</span></div><p><strong>Worked example:</strong> For a surface-mounted PMSM, holding <math><msubsup><mi>i</mi><mi>d</mi><mo>∗</mo></msubsup><mo>=</mo><mn>0</mn></math> achieves Maximum Torque Per Ampere (MTPA), minimizing <math><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi></math> winding heat. Space-Vector PWM (SVPWM) utilizes <math><mn>15.5</mn><mo>%</mo></math> higher line-to-line voltage than pure sinusoidal PWM <span class="nowrap">(<math><msub><mi>V</mi><mrow><mi>L</mi><mi>L</mi><mo>,</mo><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>dc</mi></msub><mo>/</mo><msqrt><mn>2</mn></msqrt></math></span> vs <span class="nowrap"><math><mn>0.612</mn><mspace width="0.1667em"></mspace><msub><mi>V</mi><mi>dc</mi></msub></math>).</span> <strong>Try:</strong> Why must current-loop bandwidth <span class="nowrap">(<math><mn>1</mn><mo>–</mo><mn>3</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math>)</span> stay at least <math><mn>5</mn><mo>–</mo><mn>10</mn><mo>×</mo></math> slower than PWM frequency <span class="nowrap">(<math><mn>20</mn><mo>–</mo><mn>40</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math>)?</span></p></section><section id="sizing"><h2>Gear ratios, reflected inertia, and thermal limits</h2><p>A transmission of ratio <math><mi>N</mi></math> multiplies torque by <math><mi>η</mi><mi>N</mi></math> while scaling load inertia back to the motor shaft by <span class="nowrap"><math><mn>1</mn><mo>/</mo><msup><mi>N</mi><mn>2</mn></msup></math>.</span></p><div class="eq" id="eq-reflected-inertia"><math display="block"><msub><mi>J</mi><mi>eq</mi></msub><mo>=</mo><msub><mi>J</mi><mi>m</mi></msub><mo>+</mo><mfrac><msub><mi>J</mi><mi>L</mi></msub><msup><mi>N</mi><mn>2</mn></msup></mfrac></math><span class="why">Optimal acceleration matching occurs when reflected load inertia approaches motor rotor inertia.</span></div><p><strong>Worked example:</strong> A load of <math><msub><mi>J</mi><mi>L</mi></msub><mo>=</mo><mn>0.04</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math> driven through a <math><mi>N</mi><mo>=</mo><mn>10</mn></math> planetary gearbox reflects as <span class="nowrap"><math><mn>0.04</mn><mo>/</mo><mn>100</mn><mo>=</mo><mn>4.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>.</span> <strong>Try:</strong> Compute winding copper loss <math><msub><mi>P</mi><mi>cu</mi></msub><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><msubsup><mi>i</mi><mi>q</mi><mn>2</mn></msubsup><msub><mi>R</mi><mi>ϕ</mi></msub></math> at <math><mn>10</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">A</mi></math> and <span class="nowrap"><math><msub><mi>R</mi><mi>ϕ</mi></msub><mo>=</mo><mn>0.12</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">Ω</mi></math>.</span></p></section><section id="realtime"><h2>Fieldbuses, deterministic RTOS loops, and E-stop safety</h2><figure><svg class="figure" viewBox="0 0 540 150" width="540" height="150" role="img" aria-labelledby="f2-title"><title id="f2-title">Deterministic 1 kHz MCU/RTOS control loop paired with hardware STO E-stop path</title><rect class="w" x="25" y="45" width="115" height="42"/><text class="t s" x="82.5" y="70" text-anchor="middle">CAN-FD / EtherCAT</text><path class="w" d="M 140 66 L 180 66"/><rect class="w" x="180" y="45" width="125" height="42"/><text class="t s" x="242.5" y="70" text-anchor="middle">RTOS 1 kHz Loop</text><path class="w" d="M 305 66 L 345 66"/><rect class="w" x="345" y="45" width="160" height="42"/><text class="t s" x="425" y="70" text-anchor="middle">Gate Driver + STO Pin</text><path class="w thin" d="M 425 118 L 425 92.6"/><path class="fill" d="M 425 87 L 428.15 94 L 421.85 94 Z"/><text class="t s" x="425" y="134" text-anchor="middle">Hardwired E-Stop cuts gate power (no SW dependency)</text></svg><figcaption>Safe Torque Off (STO) hardware interlocks isolate actuator power independently of software faults.</figcaption></figure><div class="eq" id="eq-rate-monotonic-schedulability-bound"><math display="block"><mi>U</mi><mo>=</mo><munderover><mo largeop="true">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><msub><mi>C</mi><mi>i</mi></msub><msub><mi>T</mi><mi>i</mi></msub></mfrac><mo>≤</mo><mi>n</mi><mrow><mo>(</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math><span class="why">Liu-Layland utilization bound guaranteeing hard real-time deadlines for n periodic tasks.</span></div><p><strong>Worked example:</strong> Three periodic tasks <span class="nowrap">(<math><mi>n</mi><mo>=</mo><mn>3</mn></math>)</span> have bound <span class="nowrap"><math><mn>3</mn><mo stretchy="false">(</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mn>3</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>77.98</mn><mo>%</mo></math>.</span> A <math><mn>20</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math> FOC ISR <span class="nowrap">(<math><mn>8</mn><mspace width="0.1667em"></mspace><mi>μ</mi><mi mathvariant="normal">s</mi><mo>⇒</mo><mn>16</mn><mo>%</mo></math>),</span> <math><mn>1</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math> trajectory loop <span class="nowrap">(<math><mn>180</mn><mspace width="0.1667em"></mspace><mi>μ</mi><mi mathvariant="normal">s</mi><mo>⇒</mo><mn>18</mn><mo>%</mo></math>),</span> and <math><mn>200</mn><mspace width="0.1667em"></mspace><mi>Hz</mi></math> CAN-FD telemetry <span class="nowrap">(<math><mn>400</mn><mspace width="0.1667em"></mspace><mi>μ</mi><mi mathvariant="normal">s</mi><mo>⇒</mo><mn>8</mn><mo>%</mo></math>)</span> total <span class="nowrap"><math><mn>42</mn><mo>%</mo><mo>&lt;</mo><mn>77.98</mn><mo>%</mo></math>,</span> guaranteeing schedulability. <strong>Try:</strong> Explain why E-stop must cut gate-drive Safe Torque Off (STO) in hardware rather than sending a CAN frame.</p><table><thead><tr><th>Bus / Mechanism</th><th>Cycle / Bitrate</th><th>Determinism</th><th>Primary Robotics Use</th></tr></thead><tbody><tr><td>CAN-FD</td><td>1 Mbps arb / 5–8 Mbps data</td><td>Priority arbitration</td><td>Actuator nodes, BMS, IMUs</td></tr><tr><td>EtherCAT</td><td>100 Mbps, &lt;1 us jitter</td><td>Distributed Clocks</td><td>Multi-axis industrial/humanoid arms</td></tr><tr><td>SPI + DMA</td><td>10–40 MHz</td><td>Hardware timer trigger</td><td>14–16 bit magnetic encoders</td></tr><tr><td>Hardware STO + WDT</td><td>Sub-microsecond</td><td>Fail-safe relay / gate disable</td><td>SIL-2 / PL-d emergency stop</td></tr></tbody></table></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#bldc">Three-phase inverters and PMSM fundamentals</a></td><td><em>Electric Drives: An Integrative Approach</em> (Mohan) ch. 1–4; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 180–196.</td></tr><tr><td><a href="#foc">Field-Oriented Control (Clarke and Park transforms)</a></td><td><em>Electric Drives: An Integrative Approach</em> (Mohan) ch. 9–11.</td></tr><tr><td><a href="#sizing">Gear ratios, reflected inertia, and thermal limits</a></td><td><em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 5; <em>Electric Drives: An Integrative Approach</em> (Mohan) ch. 6.</td></tr><tr><td><a href="#realtime">Fieldbuses, deterministic RTOS loops, and E-stop safety</a></td><td><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 940–965.</td></tr></tbody></table><ul><li><em>Electric Drives: An Integrative Approach</em> (Mohan)</li><li><em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.)</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)</li></ul></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-robotics-act" data-exam="{&quot;minutes&quot;: 10}"><h3>Robotics Actuation and Real-Time Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="ra-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 0.5700000000000001, &quot;unit&quot;: &quot;N\u00b7m&quot;, &quot;tol&quot;: 0.02}"><p>A PMSM with <math><msub><mi>K</mi><mi>t</mi></msub><mo>=</mo><mn>0.095</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/A</mi></math> operates with <math><msub><mi>i</mi><mi>q</mi></msub><mo>=</mo><mn>6.0</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">A</mi></math> under FOC. What shaft torque <math><mi>τ</mi></math> is produced?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(N·m)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><mi>τ</mi><mo>=</mo><msub><mi>K</mi><mi>t</mi></msub><msub><mi>i</mi><mi>q</mi></msub></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><mi>τ</mi><mo>=</mo><mn>0.095</mn><mo>×</mo><mn>6.0</mn><mo>=</mo><mn>0.57</mn><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math>.</span></p></details></form><form class="quiz" id="ra-q2" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 0.05, &quot;unit&quot;: &quot;kg\u00b7m\u00b2&quot;, &quot;tol&quot;: 0.02}"><p>A load of inertia <math><msub><mi>J</mi><mi>L</mi></msub><mo>=</mo><mn>0.8</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math> is driven through a <math><mi>N</mi><mo>=</mo><mn>4</mn></math> gearbox. What is the reflected inertia <math><msub><mi>J</mi><mi>L</mi></msub><mo>/</mo><msup><mi>N</mi><mn>2</mn></msup></math> at the motor shaft?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(kg·m²)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Divide <math><msub><mi>J</mi><mi>L</mi></msub></math> by <span class="nowrap"><math><msup><mi>N</mi><mn>2</mn></msup></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>J</mi><mi>ref</mi></msub><mo>=</mo><mn>0.8</mn><mo>/</mo><mn>16</mn><mo>=</mo><mn>0.05</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>.</span></p></details></form></div></section>
+<section id="bldc"><h2>Three-phase inverters and PMSM fundamentals</h2><p>Brushless DC and permanent-magnet synchronous motors (PMSM) replace mechanical commutators with a three-phase MOSFET bridge driven by complementary PWM with hardware dead-time to prevent shoot-through.</p><div class="eq" id="eq-motor-torque-and-back-emf"><math display="block"><mi>τ</mi><mo>=</mo><msub><mi>K</mi><mi>t</mi></msub><msub><mi>i</mi><mi>q</mi></msub><mo>,</mo><mspace width="2em"></mspace><mi>e</mi><mo>=</mo><msub><mi>K</mi><mi>e</mi></msub><msub><mi>ω</mi><mi>m</mi></msub></math><span class="why">Electromagnetic torque scales with quadrature current and back-EMF scales with speed.</span></div><p><strong>Worked example:</strong> A gimbal/actuator PMSM with <math><msub><mi>K</mi><mi>t</mi></msub><mo>=</mo><mn>0.095</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/A</mi></math> <span class="nowrap">(<math><msub><mi>K</mi><mi>e</mi></msub><mo>≈</mo><mn>0.095</mn><mspace width="0.1667em"></mspace><mi>V⋅ s/rad</mi></math>)</span> running at <math><msub><mi>ω</mi><mi>m</mi></msub><mo>=</mo><mn>100</mn><mspace width="0.1667em"></mspace><mi>rad/s</mi></math> and <math><msub><mi>i</mi><mi>q</mi></msub><mo>=</mo><mn>6.0</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">A</mi></math> outputs <math><mi>τ</mi><mo>=</mo><mn>0.57</mn><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math> <span class="nowrap">(<math><mn>57</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">W</mi></math></span> shaft power) against <math><mn>9.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">V</mi></math> back-EMF. <strong>Try:</strong> Compute minimum DC bus voltage if <span class="nowrap"><math><msub><mi>R</mi><mi>ϕ</mi></msub><mo>=</mo><mn>0.25</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">Ω</mi></math>.</span></p></section><section id="foc"><h2>Field-Oriented Control (Clarke and Park transforms)</h2><figure><svg class="figure" viewBox="0 0 560 160" width="560" height="160" role="img" aria-labelledby="f1-title"><title id="f1-title">Field-Oriented Control transforms 3-phase currents ia, ib into decoupled d-q PI loops</title><rect class="w" x="20" y="50" width="90" height="42"/><text class="t s" x="65" y="75" text-anchor="middle">id*, iq* PI</text><path class="w" d="M 110 71 L 150 71"/><rect class="w" x="150" y="50" width="95" height="42"/><text class="t s" x="197.5" y="75" text-anchor="middle">Inv Park</text><path class="w" d="M 245 71 L 285 71"/><rect class="w" x="285" y="50" width="95" height="42"/><text class="t s" x="332.5" y="75" text-anchor="middle">SVPWM Inv</text><path class="w" d="M 380 71 L 420 71"/><rect class="w" x="420" y="50" width="110" height="42"/><text class="t s" x="475" y="75" text-anchor="middle">PMSM + Enc</text><path class="flow-halo" d="M 110 71 L 150 71" style="--t:1.2s"/><path class="flow" d="M 110 71 L 150 71" style="--t:1.2s"/><path class="flow-halo" d="M 245 71 L 285 71" style="--t:1.2s"/><path class="flow" d="M 245 71 L 285 71" style="--t:1.2s"/><path class="flow-halo" d="M 380 71 L 420 71" style="--t:1.2s"/><path class="flow" d="M 380 71 L 420 71" style="--t:1.2s"/><path class="w" d="M 475 92 L 475 130"/><path class="w" d="M 475 130 L 65 130"/><path class="w thin" d="M 65 130 L 65 97.6"/><path class="fill" d="M 65 92 L 68.15 99 L 61.85 99 Z"/><path class="flow-halo" d="M 475 92 L 475 130 L 65 130 L 65 92" style="--t:1.5s"/><path class="flow" d="M 475 92 L 475 130 L 65 130 L 65 92" style="--t:1.5s"/><text class="t s" x="270" y="144" text-anchor="middle">Clarke + Park feedback (theta<tspan dy="4" font-size="72%">e</tspan><tspan dy="-4">, ia, ib)</tspan></text></svg><figcaption>Rotating d-q frame turns sinusoidal AC phase currents into DC quantities for zero-lag PI control.</figcaption></figure><figure><svg class="figure" viewBox="0 0 560 185" width="560" height="185" role="img" aria-labelledby="f2-title"><title id="f2-title">Rotating stator flux vector synchronized with balanced 3-phase currents ia, ib, ic</title><style>@keyframes f2fluxSpin{0.000%{transform:rotate(0deg)}2.083%{transform:rotate(-7.5deg)}4.167%{transform:rotate(-15deg)}6.250%{transform:rotate(-22.5deg)}8.333%{transform:rotate(-30deg)}10.417%{transform:rotate(-37.5deg)}12.500%{transform:rotate(-45deg)}14.583%{transform:rotate(-52.5deg)}16.667%{transform:rotate(-60deg)}18.750%{transform:rotate(-67.5deg)}20.833%{transform:rotate(-75deg)}22.917%{transform:rotate(-82.5deg)}25.000%{transform:rotate(-90deg)}27.083%{transform:rotate(-97.5deg)}29.167%{transform:rotate(-105deg)}31.250%{transform:rotate(-112.5deg)}33.333%{transform:rotate(-120deg)}35.417%{transform:rotate(-127.5deg)}37.500%{transform:rotate(-135deg)}39.583%{transform:rotate(-142.5deg)}41.667%{transform:rotate(-150deg)}43.750%{transform:rotate(-157.5deg)}45.833%{transform:rotate(-165deg)}47.917%{transform:rotate(-172.5deg)}50.000%{transform:rotate(-180deg)}52.083%{transform:rotate(-187.5deg)}54.167%{transform:rotate(-195deg)}56.250%{transform:rotate(-202.5deg)}58.333%{transform:rotate(-210deg)}60.417%{transform:rotate(-217.5deg)}62.500%{transform:rotate(-225deg)}64.583%{transform:rotate(-232.5deg)}66.667%{transform:rotate(-240deg)}68.750%{transform:rotate(-247.5deg)}70.833%{transform:rotate(-255deg)}72.917%{transform:rotate(-262.5deg)}75.000%{transform:rotate(-270deg)}77.083%{transform:rotate(-277.5deg)}79.167%{transform:rotate(-285deg)}81.250%{transform:rotate(-292.5deg)}83.333%{transform:rotate(-300deg)}85.417%{transform:rotate(-307.5deg)}87.500%{transform:rotate(-315deg)}89.583%{transform:rotate(-322.5deg)}91.667%{transform:rotate(-330deg)}93.750%{transform:rotate(-337.5deg)}95.833%{transform:rotate(-345deg)}97.917%{transform:rotate(-352.5deg)}100.000%{transform:rotate(-360deg)}}.f2fluxSpin{transform:rotate(0deg);animation:f2fluxSpin 4s linear infinite}@keyframes f2phaseSweep{0.000%{transform:translateX(215px)}100.000%{transform:translateX(525px)}}.f2phaseSweep{transform:translateX(215px);animation:f2phaseSweep 4s linear infinite}</style><circle class="w thin faint" cx="105" cy="92" r="54"/><path class="w thin faint" d="M 43 92 L 167 92"/><path class="w thin faint" d="M 105 30 L 105 154"/><g class="f2fluxSpin" style="transform-origin:105px 92px"><path class="w bold" d="M 105 92 L 150.4 92"/><path class="fill" d="M 156 92 L 149 95.15 L 149 88.85 Z"/><circle class="fill" cx="159" cy="92" r="4"/></g><text class="t s" x="105" y="168" text-anchor="middle">alpha-beta stator vector</text><path class="w thin faint" d="M 215 92 L 525 92"/><path class="w curve" d="M 215 92 L 221.46 86 L 227.92 80.09 L 234.38 74.4 L 240.83 69 L 247.29 64 L 253.75 59.47 L 260.21 55.51 L 266.67 52.16 L 273.12 49.5 L 279.58 47.57 L 286.04 46.39 L 292.5 46 L 298.96 46.39 L 305.42 47.57 L 311.88 49.5 L 318.33 52.16 L 324.79 55.51 L 331.25 59.47 L 337.71 64 L 344.17 69 L 350.62 74.4 L 357.08 80.09 L 363.54 86 L 370 92 L 376.46 98 L 382.92 103.91 L 389.38 109.6 L 395.83 115 L 402.29 120 L 408.75 124.53 L 415.21 128.49 L 421.67 131.84 L 428.12 134.5 L 434.58 136.43 L 441.04 137.61 L 447.5 138 L 453.96 137.61 L 460.42 136.43 L 466.88 134.5 L 473.33 131.84 L 479.79 128.49 L 486.25 124.53 L 492.71 120 L 499.17 115 L 505.62 109.6 L 512.08 103.91 L 518.54 98 L 525 92"/><path class="w thin dash" d="M 215 131.84 L 221.46 134.5 L 227.92 136.43 L 234.38 137.61 L 240.83 138 L 247.29 137.61 L 253.75 136.43 L 260.21 134.5 L 266.67 131.84 L 273.12 128.49 L 279.58 124.53 L 286.04 120 L 292.5 115 L 298.96 109.6 L 305.42 103.91 L 311.88 98 L 318.33 92 L 324.79 86 L 331.25 80.09 L 337.71 74.4 L 344.17 69 L 350.62 64 L 357.08 59.47 L 363.54 55.51 L 370 52.16 L 376.46 49.5 L 382.92 47.57 L 389.38 46.39 L 395.83 46 L 402.29 46.39 L 408.75 47.57 L 415.21 49.5 L 421.67 52.16 L 428.12 55.51 L 434.58 59.47 L 441.04 64 L 447.5 69 L 453.96 74.4 L 460.42 80.09 L 466.88 86 L 473.33 92 L 479.79 98 L 486.25 103.91 L 492.71 109.6 L 499.17 115 L 505.62 120 L 512.08 124.53 L 518.54 128.49 L 525 131.84"/><path class="w thin faint" d="M 215 52.16 L 221.46 55.51 L 227.92 59.47 L 234.38 64 L 240.83 69 L 247.29 74.4 L 253.75 80.09 L 260.21 86 L 266.67 92 L 273.12 98 L 279.58 103.91 L 286.04 109.6 L 292.5 115 L 298.96 120 L 305.42 124.53 L 311.88 128.49 L 318.33 131.84 L 324.79 134.5 L 331.25 136.43 L 337.71 137.61 L 344.17 138 L 350.62 137.61 L 357.08 136.43 L 363.54 134.5 L 370 131.84 L 376.46 128.49 L 382.92 124.53 L 389.38 120 L 395.83 115 L 402.29 109.6 L 408.75 103.91 L 415.21 98 L 421.67 92 L 428.12 86 L 434.58 80.09 L 441.04 74.4 L 447.5 69 L 453.96 64 L 460.42 59.47 L 466.88 55.51 L 473.33 52.16 L 479.79 49.5 L 486.25 47.57 L 492.71 46.39 L 499.17 46 L 505.62 46.39 L 512.08 47.57 L 518.54 49.5 L 525 52.16"/><g class="f2phaseSweep"><path class="w thin" d="M 0 36 V 148"/></g><text class="t s" x="370" y="168" text-anchor="middle">Balanced 3-phase currents ia, ib, ic over one electrical cycle</text></svg><figcaption>Balanced 3-phase currents generate a constant-magnitude rotating stator flux vector in alpha-beta coordinates.</figcaption></figure><p>Clarke projection maps balanced three-phase currents <span class="nowrap">(<math><msub><mi>i</mi><mi>a</mi></msub><mo>+</mo><msub><mi>i</mi><mi>b</mi></msub><mo>+</mo><msub><mi>i</mi><mi>c</mi></msub><mo>=</mo><mn>0</mn></math>)</span> to stationary orthogonal <math><mo stretchy="false">(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo stretchy="false">)</mo></math> axes; Park rotation aligns with rotor electrical angle <span class="nowrap"><math><msub><mi>θ</mi><mi>e</mi></msub><mo>=</mo><mi>p</mi><msub><mi>θ</mi><mi>m</mi></msub></math>.</span></p><div class="eq" id="eq-park-rotating-frame-transform"><math display="block"><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>i</mi><mi>d</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>q</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mrow><mi>cos</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd><mtd><mrow><mi>sin</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mi>sin</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd><mtd><mrow><mi>cos</mi><mspace width="0.1667em"></mspace><msub><mi>θ</mi><mi>e</mi></msub></mrow></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>i</mi><mi>α</mi></msub></mtd></mtr><mtr><mtd><msub><mi>i</mi><mi>β</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow></math><span class="why">Decouples flux-producing current (d) from torque-producing current (q).</span></div><details class="in3d"><summary>See it in 3D</summary><figure class="v3d" id="m-eq-park-rotating-frame-transform-3d"><svg viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="m-eq-park-rotating-frame-transform-3d-title" tabindex="0"><title id="m-eq-park-rotating-frame-transform-3d-title">Stator alpha-beta current helix and rotating (d, q) rotor frame</title><g class="scene"></g><g class="labels"><text class="t s" x="50%" y="50%" text-anchor="middle">This view needs the page’s own script to draw.</text></g></svg><script type="application/json">{"w":900,"h":420,"az":-36,"el":24,"s":94.29,"cx":439.3,"cy":215.0,"c":[2.9,0.15,0.15],"mats":{"metal":[[112,112,112],[250,250,250],"#000"],"board":[[22,22,22],[66,66,66],"#6a6a6a"],"jacket":[[30,30,30],[82,82,82],"#808080"],"foam":[[40,40,40],[115,115,115],"#8a8a8a"],"braid":[[70,70,70],[175,175,175],"#000"],"glass":[[20,20,20],[70,70,70],"#9a9a9a"]},"items":[["l","w curve",[0,1.1,0,0.04583,1.094,0.115,0.09167,1.076,0.2287,0.1375,1.046,0.3399,0.1833,1.005,0.4474,0.2292,0.9526,0.55,0.275,0.8899,0.6466,0.3208,0.8175,0.736,0.3667,0.736,0.8175,0.4125,0.6466,0.8899,0.4583,0.55,0.9526,0.5042,0.4474,1.005,0.55,0.3399,1.046,0.5958,0.2287,1.076,0.6417,0.115,1.094,0.6875,3.116e-16,1.1,0.7333,-0.115,1.094,0.7792,-0.2287,1.076,0.825,-0.3399,1.046,0.8708,-0.4474,1.005,0.9167,-0.55,0.9526,0.9625,-0.6466,0.8899,1.008,-0.736,0.8175,1.054,-0.8175,0.736,1.1,-0.8899,0.6466,1.146,-0.9526,0.55,1.192,-1.005,0.4474,1.238,-1.046,0.3399,1.283,-1.076,0.2287,1.329,-1.094,0.115,1.375,-1.1,6.232e-16,1.421,-1.094,-0.115,1.467,-1.076,-0.2287,1.512,-1.046,-0.3399,1.558,-1.005,-0.4474,1.604,-0.9526,-0.55,1.65,-0.8899,-0.6466,1.696,-0.8175,-0.736,1.742,-0.736,-0.8175,1.788,-0.6466,-0.8899,1.833,-0.55,-0.9526,1.879,-0.4474,-1.005,1.925,-0.3399,-1.046,1.971,-0.2287,-1.076,2.017,-0.115,-1.094,2.062,-2.021e-16,-1.1,2.108,0.115,-1.094,2.154,0.2287,-1.076,2.2,0.3399,-1.046,2.246,0.4474,-1.005,2.292,0.55,-0.9526,2.337,0.6466,-0.8899,2.383,0.736,-0.8175,2.429,0.8175,-0.736,2.475,0.8899,-0.6466,2.521,0.9526,-0.55,2.567,1.005,-0.4474,2.612,1.046,-0.3399,2.658,1.076,-0.2287,2.704,1.094,-0.115,2.75,1.1,-1.246e-15,2.796,1.094,0.115,2.842,1.076,0.2287,2.888,1.046,0.3399,2.933,1.005,0.4474,2.979,0.9526,0.55,3.025,0.8899,0.6466,3.071,0.8175,0.736,3.117,0.736,0.8175,3.163,0.6466,0.8899,3.208,0.55,0.9526,3.254,0.4474,1.005,3.3,0.3399,1.046,3.346,0.2287,1.076,3.392,0.115,1.094,3.438,3.368e-16,1.1,3.483,-0.115,1.094,3.529,-0.2287,1.076,3.575,-0.3399,1.046,3.621,-0.4474,1.005,3.667,-0.55,0.9526,3.712,-0.6466,0.8899,3.758,-0.736,0.8175,3.804,-0.8175,0.736,3.85,-0.8899,0.6466,3.896,-0.9526,0.55,3.942,-1.005,0.4474,3.987,-1.046,0.3399,4.033,-1.076,0.2287,4.079,-1.094,0.115,4.125,-1.1,4.041e-16,4.171,-1.094,-0.115,4.217,-1.076,-0.2287,4.263,-1.046,-0.3399,4.308,-1.005,-0.4474,4.354,-0.9526,-0.55,4.4,-0.8899,-0.6466,4.446,-0.8175,-0.736,4.492,-0.736,-0.8175,4.537,-0.6466,-0.8899,4.583,-0.55,-0.9526,4.629,-0.4474,-1.005,4.675,-0.3399,-1.046,4.721,-0.2287,-1.076,4.767,-0.115,-1.094,4.812,-4.715e-16,-1.1,4.858,0.115,-1.094,4.904,0.2287,-1.076,4.95,0.3399,-1.046,4.996,0.4474,-1.005,5.042,0.55,-0.9526,5.088,0.6466,-0.8899,5.133,0.736,-0.8175,5.179,0.8175,-0.736,5.225,0.8899,-0.6466,5.271,0.9526,-0.55,5.317,1.005,-0.4474,5.362,1.046,-0.3399,5.408,1.076,-0.2287,5.454,1.094,-0.115,5.5,1.1,-2.493e-15]],["a","w thin",[0,0,0,5.8,0,0]],["t","t",[5.8,0,0],"theta\u003ctspan dy=\"4\" font-size=\"72%\"\u003ee\u003c/tspan\u003e",0,-8,"middle"],["a","w thin",[0,0,0,0,1.4,0]],["t","t",[0,1.4,0],"i\u003ctspan dy=\"4\" font-size=\"72%\"\u003ealpha\u003c/tspan\u003e",0,-8,"middle"],["a","w thin",[0,0,0,0,0,1.4]],["t","t",[0,0,1.4],"i\u003ctspan dy=\"4\" font-size=\"72%\"\u003ebeta\u003c/tspan\u003e",0,-8,"middle"]],"frames":[{"label":"theta_e = 0 deg","items":[["a","w",[0,0,0,1.0,0,0]],["a","w",[0,0,0,0,1.0,0]],["t","t",[0,1.0,0],"d",0,-8,"middle"],["a","w",[0,0,0,0,0,1.0]],["t","t",[0,0,1.0],"q",0,-8,"middle"]]},{"label":"theta_e = 180 deg","items":[["a","w",[1.375,0,0,2.375,0,0]],["a","w",[1.375,0,0,1.375,-1.0,1.225e-16]],["t","t",[1.375,-1.0,1.225e-16],"d",0,-8,"middle"],["a","w",[1.375,0,0,1.375,-1.225e-16,-1.0]],["t","t",[1.375,-1.225e-16,-1.0],"q",0,-8,"middle"]]},{"label":"theta_e = 360 deg","items":[["a","w",[2.75,0,0,3.75,0,0]],["a","w",[2.75,0,0,2.75,1.0,-2.449e-16]],["t","t",[2.75,1.0,-2.449e-16],"d",0,-8,"middle"],["a","w",[2.75,0,0,2.75,2.449e-16,1.0]],["t","t",[2.75,2.449e-16,1.0],"q",0,-8,"middle"]]}]}</script><figcaption>Three-phase sinusoidal currents project onto the stationary (alpha, beta) circle as a helix; rotating the rotor-locked (d, q) triad synchronously turns AC currents into steady DC values.</figcaption></figure></details><p><strong>Worked example:</strong> For a surface-mounted PMSM, holding <math><msubsup><mi>i</mi><mi>d</mi><mo>∗</mo></msubsup><mo>=</mo><mn>0</mn></math> achieves Maximum Torque Per Ampere (MTPA), minimizing <math><msup><mi>I</mi><mn>2</mn></msup><mi>R</mi></math> winding heat. Space-Vector PWM (SVPWM) utilizes <math><mn>15.5</mn><mo>%</mo></math> higher line-to-line voltage than pure sinusoidal PWM <span class="nowrap">(<math><msub><mi>V</mi><mrow><mi>L</mi><mi>L</mi><mo>,</mo><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>=</mo><msub><mi>V</mi><mi>dc</mi></msub><mo>/</mo><msqrt><mn>2</mn></msqrt></math></span> vs <span class="nowrap"><math><mn>0.612</mn><mspace width="0.1667em"></mspace><msub><mi>V</mi><mi>dc</mi></msub></math>).</span> <strong>Try:</strong> Why must current-loop bandwidth <span class="nowrap">(<math><mn>1</mn><mo>–</mo><mn>3</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math>)</span> stay at least <math><mn>5</mn><mo>–</mo><mn>10</mn><mo>×</mo></math> slower than PWM frequency <span class="nowrap">(<math><mn>20</mn><mo>–</mo><mn>40</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math>)?</span></p></section><section id="sizing"><h2>Gear ratios, reflected inertia, and thermal limits</h2><p>A transmission of ratio <math><mi>N</mi></math> multiplies torque by <math><mi>η</mi><mi>N</mi></math> while scaling load inertia back to the motor shaft by <span class="nowrap"><math><mn>1</mn><mo>/</mo><msup><mi>N</mi><mn>2</mn></msup></math>.</span></p><div class="eq" id="eq-reflected-inertia"><math display="block"><msub><mi>J</mi><mi>eq</mi></msub><mo>=</mo><msub><mi>J</mi><mi>m</mi></msub><mo>+</mo><mfrac><msub><mi>J</mi><mi>L</mi></msub><msup><mi>N</mi><mn>2</mn></msup></mfrac></math><span class="why">Optimal acceleration matching occurs when reflected load inertia approaches motor rotor inertia.</span></div><p><strong>Worked example:</strong> A load of <math><msub><mi>J</mi><mi>L</mi></msub><mo>=</mo><mn>0.04</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math> driven through a <math><mi>N</mi><mo>=</mo><mn>10</mn></math> planetary gearbox reflects as <span class="nowrap"><math><mn>0.04</mn><mo>/</mo><mn>100</mn><mo>=</mo><mn>4.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>.</span> <strong>Try:</strong> Compute winding copper loss <math><msub><mi>P</mi><mi>cu</mi></msub><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><msubsup><mi>i</mi><mi>q</mi><mn>2</mn></msubsup><msub><mi>R</mi><mi>ϕ</mi></msub></math> at <math><mn>10</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">A</mi></math> and <span class="nowrap"><math><msub><mi>R</mi><mi>ϕ</mi></msub><mo>=</mo><mn>0.12</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">Ω</mi></math>.</span></p></section><section id="realtime"><h2>Fieldbuses, deterministic RTOS loops, and E-stop safety</h2><figure><svg class="figure" viewBox="0 0 540 150" width="540" height="150" role="img" aria-labelledby="f3-title"><title id="f3-title">Deterministic 1 kHz MCU/RTOS control loop paired with hardware STO E-stop path</title><rect class="w" x="25" y="45" width="115" height="42"/><text class="t s" x="82.5" y="70" text-anchor="middle">CAN-FD / EtherCAT</text><path class="w" d="M 140 66 L 180 66"/><rect class="w" x="180" y="45" width="125" height="42"/><text class="t s" x="242.5" y="70" text-anchor="middle">RTOS 1 kHz Loop</text><path class="w" d="M 305 66 L 345 66"/><rect class="w" x="345" y="45" width="160" height="42"/><text class="t s" x="425" y="70" text-anchor="middle">Gate Driver + STO Pin</text><path class="w thin" d="M 425 118 L 425 92.6"/><path class="fill" d="M 425 87 L 428.15 94 L 421.85 94 Z"/><text class="t s" x="425" y="134" text-anchor="middle">Hardwired E-Stop cuts gate power (no SW dependency)</text></svg><figcaption>Safe Torque Off (STO) hardware interlocks isolate actuator power independently of software faults.</figcaption></figure><div class="eq" id="eq-rate-monotonic-schedulability-bound"><math display="block"><mi>U</mi><mo>=</mo><munderover><mo largeop="true">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><msub><mi>C</mi><mi>i</mi></msub><msub><mi>T</mi><mi>i</mi></msub></mfrac><mo>≤</mo><mi>n</mi><mrow><mo>(</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math><span class="why">Liu-Layland utilization bound guaranteeing hard real-time deadlines for n periodic tasks.</span></div><p><strong>Worked example:</strong> Three periodic tasks <span class="nowrap">(<math><mi>n</mi><mo>=</mo><mn>3</mn></math>)</span> have bound <span class="nowrap"><math><mn>3</mn><mo stretchy="false">(</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mn>3</mn></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>77.98</mn><mo>%</mo></math>.</span> A <math><mn>20</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math> FOC ISR <span class="nowrap">(<math><mn>8</mn><mspace width="0.1667em"></mspace><mi>μ</mi><mi mathvariant="normal">s</mi><mo>⇒</mo><mn>16</mn><mo>%</mo></math>),</span> <math><mn>1</mn><mspace width="0.1667em"></mspace><mi>kHz</mi></math> trajectory loop <span class="nowrap">(<math><mn>180</mn><mspace width="0.1667em"></mspace><mi>μ</mi><mi mathvariant="normal">s</mi><mo>⇒</mo><mn>18</mn><mo>%</mo></math>),</span> and <math><mn>200</mn><mspace width="0.1667em"></mspace><mi>Hz</mi></math> CAN-FD telemetry <span class="nowrap">(<math><mn>400</mn><mspace width="0.1667em"></mspace><mi>μ</mi><mi mathvariant="normal">s</mi><mo>⇒</mo><mn>8</mn><mo>%</mo></math>)</span> total <span class="nowrap"><math><mn>42</mn><mo>%</mo><mo>&lt;</mo><mn>77.98</mn><mo>%</mo></math>,</span> guaranteeing schedulability. <strong>Try:</strong> Explain why E-stop must cut gate-drive Safe Torque Off (STO) in hardware rather than sending a CAN frame.</p><table><thead><tr><th>Bus / Mechanism</th><th>Cycle / Bitrate</th><th>Determinism</th><th>Primary Robotics Use</th></tr></thead><tbody><tr><td>CAN-FD</td><td>1 Mbps arb / 5–8 Mbps data</td><td>Priority arbitration</td><td>Actuator nodes, BMS, IMUs</td></tr><tr><td>EtherCAT</td><td>100 Mbps, &lt;1 us jitter</td><td>Distributed Clocks</td><td>Multi-axis industrial/humanoid arms</td></tr><tr><td>SPI + DMA</td><td>10–40 MHz</td><td>Hardware timer trigger</td><td>14–16 bit magnetic encoders</td></tr><tr><td>Hardware STO + WDT</td><td>Sub-microsecond</td><td>Fail-safe relay / gate disable</td><td>SIL-2 / PL-d emergency stop</td></tr></tbody></table></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#bldc">Three-phase inverters and PMSM fundamentals</a></td><td><em>Electric Drives: An Integrative Approach</em> (Mohan) ch. 1–4; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 180–196.</td></tr><tr><td><a href="#foc">Field-Oriented Control (Clarke and Park transforms)</a></td><td><em>Electric Drives: An Integrative Approach</em> (Mohan) ch. 9–11.</td></tr><tr><td><a href="#sizing">Gear ratios, reflected inertia, and thermal limits</a></td><td><em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.) ch. 5; <em>Electric Drives: An Integrative Approach</em> (Mohan) ch. 6.</td></tr><tr><td><a href="#realtime">Fieldbuses, deterministic RTOS loops, and E-stop safety</a></td><td><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 940–965.</td></tr></tbody></table><ul><li><em>Electric Drives: An Integrative Approach</em> (Mohan)</li><li><em>Robotics: Modelling, Planning and Control</em> (Siciliano et al.)</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)</li></ul></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-robotics-act" data-exam="{&quot;minutes&quot;: 10}"><h3>Robotics Actuation and Real-Time Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="ra-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 0.5700000000000001, &quot;unit&quot;: &quot;N\u00b7m&quot;, &quot;tol&quot;: 0.02}"><p>A PMSM with <math><msub><mi>K</mi><mi>t</mi></msub><mo>=</mo><mn>0.095</mn><mspace width="0.1667em"></mspace><mi>N⋅ m/A</mi></math> operates with <math><msub><mi>i</mi><mi>q</mi></msub><mo>=</mo><mn>6.0</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">A</mi></math> under FOC. What shaft torque <math><mi>τ</mi></math> is produced?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(N·m)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><mi>τ</mi><mo>=</mo><msub><mi>K</mi><mi>t</mi></msub><msub><mi>i</mi><mi>q</mi></msub></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><mi>τ</mi><mo>=</mo><mn>0.095</mn><mo>×</mo><mn>6.0</mn><mo>=</mo><mn>0.57</mn><mspace width="0.1667em"></mspace><mi>N⋅ m</mi></math>.</span></p></details></form><form class="quiz" id="ra-q2" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 0.05, &quot;unit&quot;: &quot;kg\u00b7m\u00b2&quot;, &quot;tol&quot;: 0.02}"><p>A load of inertia <math><msub><mi>J</mi><mi>L</mi></msub><mo>=</mo><mn>0.8</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math> is driven through a <math><mi>N</mi><mo>=</mo><mn>4</mn></math> gearbox. What is the reflected inertia <math><msub><mi>J</mi><mi>L</mi></msub><mo>/</mo><msup><mi>N</mi><mn>2</mn></msup></math> at the motor shaft?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(kg·m²)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Divide <math><msub><mi>J</mi><mi>L</mi></msub></math> by <span class="nowrap"><math><msup><mi>N</mi><mn>2</mn></msup></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>J</mi><mi>ref</mi></msub><mo>=</mo><mn>0.8</mn><mo>/</mo><mn>16</mn><mo>=</mo><mn>0.05</mn><mspace width="0.1667em"></mspace><mi>kg⋅ m^2</mi></math>.</span></p></details></form></div></section>
 <nav class="pager"><a href="25-mobile-robotics-slam-planning.html">← Mobile robotics localization, SLAM and planning</a><a href="12-formulas.html">Formula sheet →</a></nav>
 </main>
 <script>//<![CDATA[
+// Turnable 3D figures for the electronics guide. Each figure.v3d holds an SVG drawn when the page
+// was built and a JSON description of the same model; this redraws the model whenever the reader
+// drags it, presses an arrow key, zooms or picks a frame. It must draw exactly as solid.py does.
+// No network, no storage, nothing outside the figure.
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var RAD = Math.PI / 180;
+  var LIGHT = unit([-0.35, 0.55, 0.75]);
+
+  function unit(v) {
+    var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+
+  function num(v) {
+    var t = v.toFixed(2).replace(/\.?0+$/, '');
+    return t === '-0' || t === '' ? '0' : t;
+  }
+
+  function triples(values) {
+    var out = [];
+    for (var i = 0; i + 2 < values.length; i += 3) out.push([values[i], values[i + 1], values[i + 2]]);
+    return out;
+  }
+
+  function newell(p) {
+    var n = [0, 0, 0];
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], b = p[(i + 1) % p.length];
+      n[0] += (a[1] - b[1]) * (a[2] + b[2]);
+      n[1] += (a[2] - b[2]) * (a[0] + b[0]);
+      n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    return n;
+  }
+
+  function boxPieces(it) {
+    var m = it[1], x0 = it[2], y0 = it[3], z0 = it[4], x1 = it[5], y1 = it[6], z1 = it[7];
+    var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, out = [], normals = [];
+    [[[x0, y0, z1], [dx, 0, 0], [0, dy, 0]], [[x0, y0, z0], [0, dy, 0], [dx, 0, 0]],
+     [[x0, y0, z0], [dx, 0, 0], [0, 0, dz]], [[x0, y1, z0], [0, 0, dz], [dx, 0, 0]],
+     [[x0, y0, z0], [0, 0, dz], [0, dy, 0]], [[x1, y0, z0], [0, dy, 0], [0, 0, dz]]].forEach(function (f) {
+      var o = f[0], u = f[1], v = f[2];
+      var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      normals.push(n);
+      out.push({k: 'poly', p: [o, [o[0] + u[0], o[1] + u[1], o[2] + u[2]],
+                               [o[0] + u[0] + v[0], o[1] + u[1] + v[1], o[2] + u[2] + v[2]],
+                               [o[0] + v[0], o[1] + v[1], o[2] + v[2]]], n: n, m: m, dbl: 0, stroke: 'self'});
+    });
+    var t = normals[0], b = normals[1], fr = normals[2], bk = normals[3], l = normals[4], r = normals[5];
+    [[[x0, y0, z1], [x1, y0, z1], t, fr], [[x0, y1, z1], [x1, y1, z1], t, bk], [[x0, y0, z1], [x0, y1, z1], t, l],
+     [[x1, y0, z1], [x1, y1, z1], t, r], [[x0, y0, z0], [x1, y0, z0], b, fr], [[x0, y1, z0], [x1, y1, z0], b, bk],
+     [[x0, y0, z0], [x0, y1, z0], b, l], [[x1, y0, z0], [x1, y1, z0], b, r], [[x0, y0, z0], [x0, y0, z1], fr, l],
+     [[x1, y0, z0], [x1, y0, z1], fr, r], [[x0, y1, z0], [x0, y1, z1], bk, l], [[x1, y1, z0], [x1, y1, z1], bk, r]
+    ].forEach(function (e) {
+      out.push({k: 'edge', p: [e[0], e[1]], n: [e[2], e[3]], m: m});
+    });
+    return out;
+  }
+
+  function cylinderPieces(it) {
+    var m = it[1], x0 = it[2], x1 = it[3], cy = it[4], cz = it[5], r = it[6], sides = it[7], ring = [], out = [], k;
+    for (k = 0; k < sides; k++) {
+      ring.push([cy + r * Math.cos(2 * Math.PI * k / sides), cz + r * Math.sin(2 * Math.PI * k / sides)]);
+    }
+    for (k = 0; k < sides; k++) {
+      var a = ring[k], b = ring[(k + 1) % sides], mid = 2 * Math.PI * (k + 0.5) / sides;
+      out.push({k: 'poly', p: [[x0, a[0], a[1]], [x0, b[0], b[1]], [x1, b[0], b[1]], [x1, a[0], a[1]]],
+                n: [0, Math.cos(mid), Math.sin(mid)], m: m, dbl: 0, stroke: 'self'});
+    }
+    out.push({k: 'poly', p: ring.map(function (q) { return [x1, q[0], q[1]]; }), n: [1, 0, 0], m: m, dbl: 0,
+              stroke: 'edge'});
+    out.push({k: 'poly', p: ring.slice().reverse().map(function (q) { return [x0, q[0], q[1]]; }), n: [-1, 0, 0],
+              m: m, dbl: 0, stroke: 'edge'});
+    return out;
+  }
+
+  // One solid, face, segment, arrow or dot, with its bounding box in model space; painted whole.
+  function group(pieces) {
+    var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    pieces.forEach(function (d) {
+      d.p.forEach(function (q) {
+        for (var k = 0; k < 3; k++) {
+          lo[k] = Math.min(lo[k], q[k]);
+          hi[k] = Math.max(hi[k], q[k]);
+        }
+      });
+    });
+    return {lo: lo, hi: hi, pieces: pieces};
+  }
+
+  function expand(items) {
+    var out = [];
+    items.forEach(function (it) {
+      var kind = it[0], p, i;
+      if (kind === 'f') {
+        p = triples(it[3]);
+        out.push(group([{k: 'poly', p: p, n: newell(p), m: it[1], dbl: it[2], stroke: 'edge'}]));
+      } else if (kind === 'b') {
+        out.push(group(boxPieces(it)));
+      } else if (kind === 'c') {
+        out.push(group(cylinderPieces(it)));
+      } else if (kind === 'l') {
+        p = triples(it[2]);
+        for (i = 0; i + 1 < p.length; i++) out.push(group([{k: 'seg', p: [p[i], p[i + 1]], cls: it[1]}]));
+      } else if (kind === 'a') {
+        out.push(group([{k: 'arrow', p: triples(it[2]), cls: it[1]}]));
+      } else if (kind === 'p') {
+        out.push(group([{k: 'dot', p: triples(it[2]), cls: it[1], r: it[3]}]));
+      } else if (kind === 't') {
+        out.push({lo: null, text: {p: triples(it[2]), cls: it[1], html: it[3], dx: it[4], dy: it[5], anchor: it[6]}});
+      }
+    });
+    return out;
+  }
+
+  // Which of two groups hides the other, from a plane between their boxes: 0 for a, 1 for b, -1 if none.
+  function inFront(a, b, towards) {
+    for (var k = 0; k < 3; k++) {
+      if (Math.abs(towards[k]) < 1e-12) continue;
+      if (a.hi[k] <= b.lo[k] + 1e-9) return towards[k] > 0 ? 1 : 0;
+      if (b.hi[k] <= a.lo[k] + 1e-9) return towards[k] > 0 ? 0 : 1;
+    }
+    return -1;
+  }
+
+  // Painter's order: a group is painted after every group it hides; otherwise farthest first.
+  function paintOrder(drawn, towards) {
+    var n = drawn.length, later = [], waiting = [], done = [], order = [], i, j, k;
+    for (i = 0; i < n; i++) {
+      later.push([]);
+      waiting.push(0);
+      done.push(false);
+    }
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        var p = drawn[i].screen, q = drawn[j].screen;
+        if (p[2] < q[0] || q[2] < p[0] || p[3] < q[1] || q[3] < p[1]) continue;
+        var front = inFront(drawn[i], drawn[j], towards);
+        if (front < 0) continue;
+        var back = front === 1 ? i : j, ahead = front === 1 ? j : i;
+        later[back].push(ahead);
+        waiting[ahead] += 1;
+      }
+    }
+    for (var step = 0; step < n; step++) {
+      var best = -1;
+      for (k = 0; k < n; k++) {
+        if (!done[k] && waiting[k] === 0 && (best < 0 || drawn[k].depth > drawn[best].depth)) best = k;
+      }
+      if (best < 0) {
+        for (k = 0; k < n; k++) {
+          if (!done[k] && (best < 0 || drawn[k].depth > drawn[best].depth)) best = k;
+        }
+      }
+      done[best] = true;
+      order.push(best);
+      later[best].forEach(function (x) { waiting[x] -= 1; });
+    }
+    return order;
+  }
+
+  function make(name, attrs) {
+    var e = document.createElementNS(NS, name);
+    for (var key in attrs) if (Object.prototype.hasOwnProperty.call(attrs, key)) e.setAttribute(key, attrs[key]);
+    return e;
+  }
+
+  function polyPath(points, close) {
+    return 'M ' + points.map(function (q) { return num(q[0]) + ' ' + num(q[1]); }).join(' L ') + (close ? ' Z' : '');
+  }
+
+  function Viewer(figure) {
+    var svg = figure.querySelector('svg');
+    var data = JSON.parse(figure.querySelector('script[type="application/json"]').textContent);
+    var mats = data.mats;
+    var shared = expand(data.items);
+    var frames = (data.frames || []).map(function (f) { return expand(f.items); });
+    var state = {az: data.az, el: data.el, s: data.s, frame: 0};
+    var pending = false;
+
+    function view() {
+      var ca = Math.cos(state.az * RAD), sa = Math.sin(state.az * RAD);
+      var ce = Math.cos(state.el * RAD), se = Math.sin(state.el * RAD), c = data.c, s = state.s;
+      return {
+        P: function (p) {
+          var x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2];
+          var x1 = x * ca - y * sa, y1 = x * sa + y * ca;
+          return [data.cx + s * x1, data.cy - s * (z * ce + y1 * se), y1 * ce - z * se];
+        },
+        camera: function (n) {
+          var x1 = n[0] * ca - n[1] * sa, y1 = n[0] * sa + n[1] * ca;
+          return [x1, n[2] * ce + y1 * se, -(y1 * ce - n[2] * se)];
+        },
+        towards: [-sa * ce, -ca * ce, se]
+      };
+    }
+
+    function shade(m, normal, v, dbl) {
+      var n = unit(v.camera(normal));
+      if (n[2] <= 0) {
+        if (!dbl) return null;
+        n = [-n[0], -n[1], -n[2]];
+      }
+      var b = 0.18 + 0.82 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+      b = Math.min(b, 1);
+      var dark = mats[m][0], light = mats[m][1], hex = '#';
+      for (var i = 0; i < 3; i++) {
+        var c = Math.round(dark[i] + (light[i] - dark[i]) * b).toString(16);
+        hex += c.length === 1 ? '0' + c : c;
+      }
+      return hex;
+    }
+
+    function draw() {
+      pending = false;
+      var v = view(), list = shared.concat(frames.length ? frames[state.frame] : []);
+      var drawn = [], labels = [];
+      list.forEach(function (g) {
+        if (g.lo === null) {
+          labels.push(g.text);
+          return;
+        }
+        var elements = [];
+        g.pieces.forEach(function (d) {
+          var q = d.p.map(v.P);
+          if (d.k === 'poly') {
+            var fill = shade(d.m, d.n, v, d.dbl);
+            if (fill === null) return;
+            elements.push(make('path', {d: polyPath(q, true), fill: fill, stroke: d.stroke === 'self' ? fill : mats[d.m][2],
+                                        'stroke-width': d.stroke === 'self' ? 0.6 : 0.8, 'stroke-linejoin': 'round'}));
+          } else if (d.k === 'edge') {
+            if (!(v.camera(d.n[0])[2] > 1e-9 || v.camera(d.n[1])[2] > 1e-9)) return;
+            elements.push(make('path', {d: polyPath(q, false), fill: 'none', stroke: mats[d.m][2], 'stroke-width': 0.8}));
+          } else if (d.k === 'seg') {
+            elements.push(make('path', {'class': d.cls, d: polyPath(q, false)}));
+          } else if (d.k === 'arrow') {
+            var a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]);
+            var tx = q[1][0] - 5.6 * Math.cos(a), ty = q[1][1] - 5.6 * Math.sin(a);
+            var bx = q[1][0] - 7 * Math.cos(a), by = q[1][1] - 7 * Math.sin(a), px = -Math.sin(a) * 3.15,
+                py = Math.cos(a) * 3.15;
+            elements.push(make('path', {'class': d.cls, d: 'M ' + num(q[0][0]) + ' ' + num(q[0][1]) + ' L ' + num(tx) +
+                                        ' ' + num(ty)}));
+            elements.push(make('path', {'class': 'fill', d: 'M ' + num(q[1][0]) + ' ' + num(q[1][1]) + ' L ' +
+                                        num(bx + px) + ' ' + num(by + py) + ' L ' + num(bx - px) + ' ' + num(by - py) +
+                                        ' Z'}));
+          } else if (d.k === 'dot') {
+            elements.push(make('circle', {'class': d.cls, cx: num(q[0][0]), cy: num(q[0][1]), r: num(d.r)}));
+          }
+        });
+        if (!elements.length) return;
+        var xs = [], ys = [];
+        [g.lo[0], g.hi[0]].forEach(function (x) {
+          [g.lo[1], g.hi[1]].forEach(function (y) {
+            [g.lo[2], g.hi[2]].forEach(function (z) {
+              var r = v.P([x, y, z]);
+              xs.push(r[0]);
+              ys.push(r[1]);
+            });
+          });
+        });
+        drawn.push({depth: v.P([(g.lo[0] + g.hi[0]) / 2, (g.lo[1] + g.hi[1]) / 2, (g.lo[2] + g.hi[2]) / 2])[2],
+                    screen: [Math.min.apply(null, xs) - 8, Math.min.apply(null, ys) - 8, Math.max.apply(null, xs) + 8,
+                             Math.max.apply(null, ys) + 8],
+                    lo: g.lo, hi: g.hi, elements: elements});
+      });
+      var scene = make('g', {'class': 'scene'}), top = make('g', {'class': 'labels'});
+      paintOrder(drawn, v.towards).forEach(function (k) {
+        drawn[k].elements.forEach(function (e) { scene.appendChild(e); });
+      });
+      labels.forEach(function (d) {
+        var r = v.P(d.p[0]), shift = 0;
+        if (d.dx || d.dy) {
+          top.appendChild(make('path', {'class': 'w faint', d: 'M ' + num(r[0]) + ' ' + num(r[1]) + ' L ' +
+                                        num(r[0] + d.dx) + ' ' + num(r[1] + d.dy)}));
+          shift = d.anchor === 'start' ? 4 : d.anchor === 'end' ? -4 : 0;
+        }
+        var t = make('text', {'class': d.cls, x: num(r[0] + d.dx + shift), y: num(r[1] + d.dy + 4),
+                              'text-anchor': d.anchor});
+        t.innerHTML = d.html;
+        top.appendChild(t);
+      });
+      Array.prototype.slice.call(svg.childNodes).forEach(function (node) {
+        if (node.nodeName !== 'title') svg.removeChild(node);
+      });
+      svg.appendChild(scene);
+      svg.appendChild(top);
+    }
+
+    function redraw() {
+      if (!pending) {
+        pending = true;
+        window.requestAnimationFrame(draw);
+      }
+    }
+
+    function turn(dAz, dEl) {
+      state.az = (state.az + dAz) % 360;
+      state.el = Math.max(-89, Math.min(89, state.el + dEl));
+      redraw();
+    }
+
+    function reset() {
+      state.az = data.az;
+      state.el = data.el;
+      state.s = data.s;
+      redraw();
+    }
+
+    function zoom(factor) {
+      state.s = Math.max(data.s / 4, Math.min(data.s * 6, state.s * factor));
+      redraw();
+    }
+
+    var dragging = null;
+    svg.addEventListener('pointerdown', function (event) {
+      dragging = {x: event.clientX, y: event.clientY};
+      svg.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      turn((event.clientX - dragging.x) * 0.5, (event.clientY - dragging.y) * 0.5);
+      dragging = {x: event.clientX, y: event.clientY};
+    });
+    function stop() { dragging = null; }
+    svg.addEventListener('pointerup', stop);
+    svg.addEventListener('pointercancel', stop);
+    svg.addEventListener('dblclick', reset);
+    svg.addEventListener('keydown', function (event) {
+      var keys = {ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6]};
+      if (keys[event.key]) {
+        turn(keys[event.key][0], keys[event.key][1]);
+      } else if (event.key === '+' || event.key === '=') {
+        zoom(1.2);
+      } else if (event.key === '-') {
+        zoom(1 / 1.2);
+      } else if (event.key === '0') {
+        reset();
+      } else {
+        return;
+      }
+      event.preventDefault();
+    });
+
+    var controls = document.createElement('div');
+    controls.className = 'controls';
+    function button(words, action, pressed) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = words;
+      if (pressed !== undefined) b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      b.addEventListener('click', action);
+      controls.appendChild(b);
+      return b;
+    }
+    if (frames.length > 1) {
+      var choices = [];
+      data.frames.forEach(function (f, k) {
+        choices.push(button(f.label, function () {
+          state.frame = k;
+          choices.forEach(function (c, n) { c.setAttribute('aria-pressed', n === k ? 'true' : 'false'); });
+          redraw();
+        }, k === 0));
+      });
+      var gap = document.createElement('span');
+      gap.className = 'gap';
+      controls.appendChild(gap);
+    }
+    button('−', function () { zoom(1 / 1.2); });
+    button('+', function () { zoom(1.2); });
+    button('Reset', reset);
+    var hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = 'drag to turn · arrow keys · double-click resets';
+    controls.appendChild(hint);
+    svg.parentNode.insertBefore(controls, svg.nextSibling);
+    figure.classList.add('live');
+    draw();
+  }
+
+  function start(figure) {
+    try {
+      Viewer(figure);
+    } catch (error) {
+      figure.setAttribute('data-error', String(error));
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('figure.v3d'), function (figure) {
+    var details = figure.closest('details');
+    if (details && !details.open) {
+      details.addEventListener('toggle', function once() {
+        if (!details.open) return;
+        details.removeEventListener('toggle', once);
+        start(figure);
+      });
+    } else {
+      start(figure);
+    }
+  });
+}());
+
 /* The electronics guide's page script. A page works without it: every figure is
  * drawn, every answer and hint is in the page. With it, calculators recompute,
  * questions are checked, figures follow their controls and progress is kept in

@@ -66,10 +66,27 @@ Scope {
             active: promptWindow.visible
             anchors.fill: parent
             sourceComponent: Rectangle {
+                id: ribbonCard
                 color: root.palette.surface1
                 radius: root.palette.radius
-                border.color: root.palette.accentInfo
+                border.color: root.palette.gaugeHpEmerald
                 border.width: root.palette.borderWidth
+                opacity: 0.94
+
+                NumberAnimation on scale {
+                    from: 0.96
+                    to: 1.0
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                    running: promptWindow.visible
+                }
+
+                SequentialAnimation on opacity {
+                    running: promptWindow.visible
+                    loops: Animation.Infinite
+                    NumberAnimation { from: 0.9; to: 1.0; duration: 750; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 1.0; to: 0.9; duration: 750; easing.type: Easing.InOutSine }
+                }
 
                 RowLayout {
                     anchors.fill: parent
@@ -80,13 +97,13 @@ Scope {
                         width: 24
                         height: 24
                         radius: 4
-                        color: root.palette.surface2
-                        border.color: root.palette.accentGold
-                        border.width: 1
+                        color: root.palette.surface0
+                        border.color: root.palette.gaugeHpEmerald
+                        border.width: 1.5
                         Text {
                             anchors.centerIn: parent
                             text: "Δ"
-                            color: root.palette.accentGold
+                            color: root.palette.gaugeHpEmerald
                             font.family: root.palette.fontMenu || root.palette.fontUi
                             font.pixelSize: 14
                             font.bold: true

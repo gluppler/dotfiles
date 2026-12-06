@@ -1,5 +1,5 @@
 from books import AOE, KANG, MANO, sources
-from draw import Figure, arrow, line, rect, text, wire
+from draw import Figure, arrow, begin, circle, end, flow, line, phases, rect, sweep, text, wire
 from page import eq, fig, p, table
 
 
@@ -22,18 +22,25 @@ SOURCES = (
 
 
 def cdc_diagram():
-    f = Figure(560, 150, 'Two-flip-flop synchronizer isolates asynchronous inputs from downstream logic')
-    box(f, 30, 50, 95, 42, 'Async In')
-    wire(f, (125, 71), (170, 71))
-    box(f, 170, 50, 100, 42, 'FF1 (meta)')
-    wire(f, (270, 71), (320, 71))
-    box(f, 320, 50, 100, 42, 'FF2 (clean)')
-    wire(f, (420, 71), (465, 71))
-    box(f, 465, 50, 70, 42, 'Logic')
-    line(f, 220, 118, 370, 118)
-    arrow(f, 220, 118, 220, 92)
-    arrow(f, 370, 118, 370, 92)
-    text(f, 295, 134, 'Shared destination clk', 'middle', 't s')
+    f = Figure(560, 175, 'Two-flip-flop synchronizer resolves metastability across destination clock edges')
+    box(f, 30, 35, 95, 42, 'Async In')
+    wire(f, (125, 56), (170, 56))
+    box(f, 170, 35, 100, 42, 'FF1 (meta)')
+    wire(f, (270, 56), (320, 56))
+    box(f, 320, 35, 100, 42, 'FF2 (clean)')
+    wire(f, (420, 56), (465, 56))
+    box(f, 465, 35, 70, 42, 'Logic')
+    line(f, 220, 102, 370, 102)
+    arrow(f, 220, 102, 220, 77)
+    arrow(f, 370, 102, 370, 77)
+    text(f, 295, 118, 'Shared destination clk', 'middle', 't s')
+    line(f, 60, 146, 510, 146, 'w thin faint')
+    sweep(f, 'cdcClk', 60, 500, 128, 164, 4.0)
+    for cls, (px, msg) in zip(phases(f, 3, 6.0), ((77, 'async edge arrives'), (220, 'clk1: FF1 resolves'), (370, 'clk2: FF2 stable'))):
+        begin(f, cls)
+        circle(f, px, 56, 8, 'walker')
+        text(f, 295, 166, msg, 'middle', 't b')
+        end(f)
     return f
 
 
@@ -55,6 +62,12 @@ def sections():
               'surrounded by block RAM (BRAM), hardware multipliers (DSP), and PLL clock tiles. The open toolchain '
               'runs <code>yosys</code> for RTL synthesis, <code>nextpnr</code> for place-and-route and timing analysis, and <code>icepack</code> / '
               '<code>ecppack</code> + <code>openFPGALoader</code> for bitstream programming (Lattice iCE40 and ECP5).'),
+            eq('f(a,b,c) = \\sum_{i=0}^{7} m_i \\, L_i',
+               '3-input LUT mapping',
+               'An 8-bit SRAM lookup table realizes any 3-input Boolean function on the unit cube.'),
+            p('<strong>Worked example:</strong> A 3-input majority voter sets truth bits $L = \\{0,0,0,1,0,1,1,1\\}$ '
+              '(hex <code>0xE8</code>) so vertices with two or three ones evaluate high in zero gate stages of extra logic. '
+              '<strong>Try:</strong> Write the 8-bit LUT initialization word for 3-input odd parity ($a \\oplus b \\oplus c$).'),
             table(['Resource', 'Typical role', 'Synthesis tip'],
                   ['LUT4 / LUT6', 'Any $k$-input Boolean function', 'Keep combinational depth shallow for high $F_{max}$'],
                   ['Block RAM (BRAM)', 'FIFOs, frame buffers, ROMs', 'Use synchronous read (<code>@(posedge clk)</code>) to infer BRAM'],
