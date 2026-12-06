@@ -9,7 +9,42 @@
   - `Kingdom Hearts ReCollection/` (`Preview.png`, `Fonts/Font Info.txt`, `Fonts/`, `Detailed/`, `Minimal/`, `Sound Effects/Menu/`, `Wallpapers/`, `Read Me.txt`)
 
 > [!IMPORTANT]
-> Generic dark rectangles using fallback `Inter` typography do **not** satisfy this specification. Every boot, login, desktop, terminal, browser, and shell surface must match the exact reference geometry, dual Light/Dark color systems, cursor treatments, gauges, typography, and audio cues below while remaining strictly within the **MiB-range** idle (`<= 384 MiB` target, `< 512 MiB` ceiling) and core-active (`<= 640 MiB` target, `< 900 MiB` ceiling) RAM budgets.
+> Use the references below to carry a consistent visual system through boot, login, the active desktop, terminal and browser. Preserve readable controls and keyboard focus in every graphical profile. Compare idle and active resource use with equivalent functionality, following [Decision 0019](../decisions.md#0019--rejection-of-500-mib--384640-mib-ram-floors-and-mandate-for-kib-level-footprint-overhaul-owner-directive-2026-12-07).
+
+## Desktop look and feel references
+
+The owner supplied Hyper Aero and ProjectNier as desktop references. Hyper
+Aero shows how the running workspace can feel cohesive with applications
+open. ProjectNier shows how a game-inspired shell can organize real desktop
+actions. The local Kingdom Hearts references guide the Command Menu, HUD,
+typography, selection feedback and motion. Use Niri and Quickshell for the
+desktop implementation.
+
+**Hyper Aero.** Its desktop capture shows a navy and cyan workspace with
+illuminated edges, segmented workspace and status controls, a right-side
+telemetry column and clear space for windows. Use these cues for the
+resting desktop. Keep persistent controls compact, place detailed status
+in an on-demand panel and carry the same surface treatment through menus
+and notifications. [Pinned Hyper Aero desktop capture](https://github.com/jotaperom/hyper-aero/blob/7a446d33397ba4d66351eae5315b8564efd60e62/assets/screenshots/desktop.png) ·
+[Feature tour](https://github.com/jotaperom/hyper-aero/blob/7a446d33397ba4d66351eae5315b8564efd60e62/docs/en/FEATURES.md).
+
+**ProjectNier.** Its showcase groups functions into top-level tabs with
+a left-side action list, a short description and a work area where an
+action has a real result. Use that hierarchy for more involved Kingdom
+Hearts surfaces such as the Pause Menu, Journal and system controls.
+Keep selection apparent as focus moves between areas and return focus to
+the prior window on dismissal. [Pinned ProjectNier showcase](https://github.com/minthiex/NierProjectLinux/blob/2dac734bf125c6ac751a3c3cb50678b443f5dbbc/docs/showcase/poster.png) ·
+[Shell overview](https://github.com/minthiex/NierProjectLinux/tree/2dac734bf125c6ac751a3c3cb50678b443f5dbbc#projectnier).
+
+For mockup review, show the resting desktop, a working layout with
+applications open, and an expanded shell surface with a visible keyboard
+selection. Use shared edge, fill and highlight tokens and reserve the
+Kingdom Hearts gold, emerald and cobalt accents for actionable states.
+Check legibility over light and dark backgrounds, keyboard focus return and
+layout on small displays. Use local gradients and translucent fills in the
+lightweight profile. Gate richer effects behind profile selection and suspend
+their work when hidden. Measure idle and active behavior with the same
+keyboard functionality in each profile.
 
 ---
 
