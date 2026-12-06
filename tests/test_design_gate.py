@@ -189,6 +189,112 @@ class DesignGateTests(unittest.TestCase):
         qml = {"glob": "qml/*.qml", "exempt": [{"path": "Adapter.qml", "reason": "No visual output."}]}
         self.assertTrue(self.run_gate(manifest(coverage=cover, qml=qml))["ok"])
 
+    def test_zero_inert_and_never_applied_motion_is_static(self) -> None:
+        static = [
+            "transition: 0.0s", "transition: all 0s", "transition: color 0s", "animation: x 0s",
+            "transition: inherit", "transition: initial", "transition: unset", "transition: NONE",
+            "animation: ghost 1s", "animation: go 1s; animation-play-state: paused",
+        ]
+        for decl in static:
+            css = f".c {{ {decl}; }} @keyframes go {{}} {REDUCED}"
+            self.assertEqual(check_design.html_violations("p", f"<style>{css}</style>")[0]["detail"],
+                             "no transition, keyframes or animation frame", decl)
+        for wrapper in ("@media print {{ {} }}", "@media (max-width: 0) {{ {} }}", "{}"):
+            css = wrapper.format("@keyframes go {} ") + REDUCED
+            self.assertEqual(len(check_design.html_violations("p", f"<style>{css}</style>")), 1, wrapper)
+        for wrapper in ("@media print {{ {} }}", "@media (max-width: 0) {{ {} }}"):
+            css = wrapper.format(".c { transition: opacity 1s; }") + REDUCED
+            self.assertEqual(len(check_design.html_violations("p", f"<style>{css}</style>")), 1, wrapper)
+
+    def test_real_motion_counts_wherever_it_is_written(self) -> None:
+        live = [
+            "<style>@media (prefers-reduced-motion: no-preference) { .c { transition: opacity .2s; } }</style>",
+            "<style>:root { --t: 180ms; } .c { transition: opacity var(--t); } " + REDUCED + "</style>",
+            "<style>" + REDUCED + "</style><script>el.style.transition = 'opacity .3s';</script>",
+        ]
+        for page in live:
+            details = [v["detail"] for v in check_design.html_violations("p", page)]
+            self.assertNotIn("no transition, keyframes or animation frame", details, page)
+        inert = "<script type='text/plain'>requestAnimationFrame(f)</script><template><style>.c{transition:opacity 1s}</style></template>"
+        self.assertEqual(check_design.html_violations("p", inert)[0]["detail"], "no transition, keyframes or animation frame")
+
+    def test_figures_count_only_animation_that_runs_by_itself(self) -> None:
+        css = "@keyframes go {} " + REDUCED
+        never = [
+            (".x:not(.spin) { animation: go 1s; }", '<g class="spin"></g>'),
+            (".spin:hover { animation: go 1s; }", '<g class="spin"></g>'),
+            (".spin { animation: go 1s; animation-play-state: paused; }", '<g class="spin"></g>'),
+            (".spin { animation: go 0s; }", '<g class="spin"></g>'),
+            (".spin { animation: missing 1s; }", '<g class="spin"></g>'),
+            ("@media print { .spin { animation: go 1s; } }", '<g class="spin"></g>'),
+            (".spin { animation: go 1s; }", '<g class="spin" hidden></g>'),
+            (".spin { animation: go 1s; }", '<g class="spin" style="display:none"></g>'),
+            (".spin { animation: go 1s; }", "<text>spin</text>"),
+            ("", '<animate begin="click" dur="1s"/>'),
+            ("", '<animate dur="0s"/>'),
+        ]
+        for rule, body in never:
+            html = f"<style>{rule} {css}</style><figure><svg>{body}</svg></figure>"
+            self.assertEqual(check_design.animated_figures(html), (1, 0), (rule, body))
+        runs = f"<style>.spin {{ animation: go 1s; }} {css}</style><figure><svg><g class='spin'></g></svg></figure>"
+        self.assertEqual(check_design.animated_figures(runs), (1, 1))
+        smil = '<figure><svg><animate attributeName="x" begin="0.5s" dur="2s"/></svg></figure>'
+        self.assertEqual(check_design.animated_figures(smil), (1, 1))
+        v3d = f"<style>.spin {{ animation: go 1s; }} {css}</style><figure class='v3d'><g class='spin'></g></figure>"
+        self.assertEqual(check_design.animated_figures(v3d), (1, 0))
+
+    def test_3d_and_network_detection_cover_every_spelling(self) -> None:
+        for css in (".c { rotate: x 30deg; }", ".c { rotate: 1 0 0 30deg; }", ".c { scale: 1 1 2; }",
+                    ".c { translate: 0 0 4px; }", "navigator.gpu"):
+            self.assertIn("three_d", [v["rule"] for v in check_design.html_violations("p", f"<style>{css}</style>")], css)
+        for flat in (".c { rotate: 30deg; }", ".c { scale: 1.02; }", ".c { translate: 4px 2px; }"):
+            self.assertNotIn("three_d", [v["rule"] for v in check_design.html_violations("p", f"<style>{flat}</style>")], flat)
+        for markup in ('<img srcset="https://x/a.png 1x">', '<img src="//cdn.x/a.png">',
+                       '<svg><image href="https://x/a.png"/></svg>', "<script>fetch('https://x/api')</script>"):
+            self.assertIn("offline", [v["rule"] for v in check_design.html_violations("p", markup)], markup)
+        self.assertEqual(len(check_design.v3d_figures('<figure title="a>b" class=v3d id=f></figure>')), 1)
+
+    def test_qml_loop_bindings_cannot_be_constant(self) -> None:
+        for running in ("true ? visible : false", "true || visible", "!false", "(true)", "1 === 1", "alwaysOn", "visible || true"):
+            qml = "Item {\n property bool reducedMotion\n Behavior on x { NumberAnimation {} }\n SequentialAnimation { loops: Animation.Infinite; running: " + running + " } }"
+            self.assertEqual(len(check_design.qml_violations("q", qml)), 1, running)
+        for loop in ("loops: 1000000", "Timer { repeat: !false", "QtQuick.Timer { repeat: true", "FrameAnimation {"):
+            qml = "Item {\n property bool reducedMotion\n Behavior on x { NumberAnimation {} }\n " + loop + " } }"
+            self.assertEqual(len(check_design.qml_violations("q", qml)), 1, loop)
+        strings = 'Item { property string a: "reducedMotion NumberAnimation" }'
+        self.assertEqual(len(check_design.qml_violations("q", strings)), 2)
+
+    def test_undrawn_3d_figures_cannot_hide_behind_invisible_shapes(self) -> None:
+        for shape in ('<path hidden d="M0 0"/>', '<rect width="0" height="4"/>', '<template><path d="M0 0"/></template>',
+                      '<path style="display:none" d="M0 0"/>'):
+            self.assertFalse(check_design._drawn(check_design._markup(shape)), shape)
+        self.assertTrue(check_design._drawn('<path d="M0 0L4 4"/>'))
+
+    def test_coverage_reaches_nested_and_root_pages_and_needs_roots(self) -> None:
+        self.write("loose.html", "<p></p>")
+        (self.root / "notes" / "deep").mkdir()
+        self.write("notes/deep/page.html", "<p></p>")
+        found = {v["path"] for v in self.run_gate(manifest())["violations"] if v["rule"] == "coverage"}
+        self.assertEqual(found, {"loose.html", "notes/deep/page.html"})
+        excluded = manifest(coverage={"html_roots": ["."], "qml_roots": ["**/*.qml"], "excluded": [
+            {"path": "loose.html", "reason": "fixture"}, {"path": "notes/deep", "reason": "fixture"}]})
+        self.assertNotIn("coverage", [v["rule"] for v in self.run_gate(excluded)["violations"]])
+        for bad in ({"html_roots": [], "qml_roots": ["**/*.qml"]}, {"html_roots": ["missing"], "qml_roots": ["**/*.qml"]}):
+            self.assertTrue(self.run_gate(manifest(coverage=bad))["errors"], bad)
+        no_cover = manifest()
+        del no_cover["coverage"]
+        self.assertTrue(self.run_gate(no_cover)["errors"])
+
+    def test_one_pending_detail_covers_one_violation(self) -> None:
+        loops = "Item {\n property bool reducedMotion\n Behavior on x { NumberAnimation {} }\n" + \
+            " A { loops: Animation.Infinite }\n B { loops: Animation.Infinite } }"
+        self.write("qml/a.qml", loops)
+        detail = "repeating animation or timer without a bound running:"
+        one = self.run_gate(manifest(pending=[pending("qml/a.qml", "qml_motion", detail)]))
+        self.assertFalse(one["ok"])
+        two = self.run_gate(manifest(pending=[pending("qml/a.qml", "qml_motion", detail, detail)]))
+        self.assertTrue(two["ok"], two)
+
     def test_repository_gate_passes(self) -> None:
         res = subprocess.run([sys.executable, "-B", str(ROOT / "tools/check_design.py")], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)

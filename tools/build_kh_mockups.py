@@ -98,7 +98,8 @@ color:var(--text-primary);cursor:pointer;transition:transform var(--fast) var(--
 .btn:active{transform:translateY(1px) scale(.98)}
 .btn[aria-pressed="true"]{border-color:var(--accent-gold);color:var(--text-highlight)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:1ms!important;
-animation-iteration-count:1!important;transition-duration:1ms!important}}
+animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color,fill,stroke!important}}
+html.away *,html.away *::before,html.away *::after{animation-play-state:paused!important}
 """
 
 
@@ -119,7 +120,7 @@ def page(p: dict[str, str], name: str, title: str, body: str, css: str = "", scr
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>{title}</title><style>{base}{css}</style></head><body>"
         f'{glove_symbol(p)}<header class="site"><b>NixOS · Niri · Kingdom Hearts</b><nav aria-label="Mockups">{links}</nav></header>'
-        f"{body}<script>{script}</script></body></html>\n"
+        f"{body}<script>document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('away',document.hidden));{script}</script></body></html>\n"
     )
 
 
@@ -167,11 +168,11 @@ def render_index(p: dict[str, str]) -> str:
         for k, v in p.items() if v.startswith("#")
     )
     motion = [
-        ("Command cursor", "Selection slab and glove glide to the next command", "160 ms", "Colour change only"),
+        ("Command cursor", "Selection slab and glove glide to the next command", "140 ms", "Colour change only"),
         ("Gauge change", "HP drains at once; the damage segment follows after 450 ms", "200 ms + 600 ms", "Value changes without travel"),
         ("Panel entry", "Each surface enters from the edge it belongs to and leaves faster", "220 ms in, 140 ms out", "Fade only"),
         ("World travel", "Workspaces move vertically, as Niri stacks them", "420 ms", "Instant switch"),
-        ("Drive Form", "Screen edge washes in the form colour once", "600 ms", "Border colour change"),
+        ("Drive Form", "Screen edge washes in the form colour once", "600 ms", "Status label takes the form colour"),
         ("Ambient", "Light motes rise behind the windows in the Cinematic profile only", "14 to 24 s loops, paused when hidden", "Off"),
     ]
     rows = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in motion)

@@ -33,12 +33,12 @@ background:linear-gradient(180deg,#bfe6ff,#6ab0f3);transition:transform var(--sl
 .status{display:flex;gap:.2cqw;margin:0;padding:0;list-style:none}
 .status li{padding:.35cqw .7cqw;border-left:1px solid #76b5ed33;color:var(--text-muted);font:500 .74cqw/1 var(--f-mono)}
 .status b{color:var(--text-primary);font-weight:600}
-.status .form{color:var(--accent-gold)}
+.status .mode{color:var(--accent-gold);transition:color var(--base)}
 .track{position:absolute;left:0;right:0;top:0;height:300%;z-index:2;transition:transform var(--slow) var(--ease)}
 .travelling .track{filter:blur(.12cqw)}
 .world{position:relative;height:33.333%;}
 .world h3{position:absolute;left:2cqw;top:5cqw;margin:0;font:400 .8cqw var(--f-menu);letter-spacing:.2em;color:#ffffff55}
-.cols{position:absolute;left:2cqw;top:5cqw;bottom:12.5cqw;display:flex;gap:1cqw;transition:transform var(--slow) var(--ease)}
+.cols{position:absolute;left:2cqw;top:5cqw;bottom:17.5cqw;display:flex;gap:1cqw;transition:transform var(--slow) var(--ease)}
 .win{position:relative;flex:none;border-radius:.6cqw;overflow:hidden;border:1px solid #76b5ed40;
 background:#0a1222f2;box-shadow:0 .8cqw 2cqw #00000066;transition:border-color var(--base),box-shadow var(--base),opacity var(--base),filter var(--base)}
 .win.focus{border-color:var(--accent-gold);box-shadow:0 0 0 1px var(--accent-gold),0 .8cqw 2.4cqw #00000080}
@@ -47,6 +47,7 @@ background:#0a1222f2;box-shadow:0 .8cqw 2cqw #00000066;transition:border-color v
 .win pre{margin:0;padding:.8cqw;font:.78cqw/1.55 var(--f-mono);color:#d9e2f2;white-space:pre}
 .k{color:#76b5ed}.s{color:#9fe0a7}.c{color:#8f9bb8}.g{color:#f4cf70}
 .win.spawn{animation:spawn var(--slow) var(--ease)}
+.win.out{opacity:0;transform:scale(.96);transition:opacity var(--fast) ease-in,transform var(--fast) ease-in}
 @keyframes spawn{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
 .stage[data-form="focus"] .win:not(.focus){opacity:.35;filter:saturate(.4)}
 .reticle{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity var(--fast)}
@@ -63,7 +64,6 @@ background:var(--accent-gold);color:var(--surface0);border-radius:.3cqw;transiti
 .toast span{color:var(--text-muted)}
 .toast::after{content:"";position:absolute;left:1cqw;right:1cqw;bottom:.35cqw;height:2px;background:var(--accent-info);
 transform-origin:left;animation:ttl 6s linear forwards}
-.toast:hover::after{animation-play-state:paused}
 .toast.out{animation:tout var(--fast) ease-in forwards}
 @keyframes tin{from{transform:translateX(110%);opacity:0}}
 @keyframes tout{to{transform:translateX(110%);opacity:0}}
@@ -86,13 +86,14 @@ filter:drop-shadow(0 .2cqw .3cqw #00000080)}
 .glove.tap{animation:tap var(--fast) ease-out}
 @keyframes tap{50%{translate:.6cqw 0}}
 .cmd .sub{position:absolute;left:19.6cqw;bottom:0;width:17cqw;opacity:0;transform:translateX(-1cqw);pointer-events:none;
-transition:transform var(--base) var(--ease),opacity var(--base)}
-.sub.open{opacity:1;transform:none}
-.situation{position:absolute;left:3.6cqw;bottom:22.4cqw;z-index:8;display:flex;align-items:center;gap:.8cqw;height:2.6cqw;
+transition:transform var(--fast) ease-in,opacity var(--fast)}
+.sub.open{opacity:1;transform:none;transition-duration:var(--base);transition-timing-function:var(--ease)}
+.situation{position:absolute;left:3.6cqw;bottom:13.6cqw;z-index:8;display:flex;align-items:center;gap:.8cqw;height:2.6cqw;
 padding:0 1.2cqw 0 .8cqw;font:400 1cqw var(--f-menu);letter-spacing:.12em;color:var(--surface0);
 background:linear-gradient(90deg,#f4cf70,#fff5cd);clip-path:polygon(0 0,100% 0,95% 100%,0 100%);
-transform:translateX(calc(-100% - 4cqw));transition:transform var(--base) var(--ease)}
-.situation.on{transform:none;animation:beckon 2.8s ease-in-out infinite}
+transform:translateX(calc(-100% - 4cqw));transition:transform var(--fast) ease-in}
+.situation.on{transform:none;transition-duration:var(--base);transition-timing-function:var(--ease);animation:beckon 2.8s ease-in-out infinite}
+.stage:has(.cmd:not(.closed)) .situation.on{transform:translateY(-5.4cqw)}
 .situation svg{width:1.4cqw;height:1.4cqw}
 .situation kbd{font-size:.6cqw}
 @keyframes beckon{50%{filter:brightness(1.15) drop-shadow(0 0 .6cqw #f4cf70)}}
@@ -102,15 +103,15 @@ background:linear-gradient(90deg,transparent,#0b1a36e6 20%,#0b1a36e6 80%,transpa
 .strip span{transition:opacity var(--fast)}
 .strip.swap span{opacity:0}
 .hud{position:absolute;right:1.4cqw;bottom:3.8cqw;z-index:8;width:30cqw;transition:opacity var(--base),transform var(--base) var(--ease)}
-.stage.zen .hud{opacity:0;transform:translateY(1cqw)}
+.stage.zen .hud{opacity:0;transform:translateY(1cqw);transition-duration:var(--fast)}
 .hud svg{display:block;width:100%;overflow:visible}
 .hud .lbl{font:400 13px var(--f-data);letter-spacing:.12em;fill:var(--text-primary)}
 .hud .num{font:600 13px var(--f-mono);fill:var(--text-highlight)}
 .g-hp{transition:stroke-dasharray 200ms var(--ease)}
 .g-trail{transition:stroke-dasharray 600ms var(--ease) 450ms}
 .g-mp,.g-focus{transition:stroke-dasharray var(--slow) var(--ease)}
-.low .g-hp{animation:low 2.6s ease-in-out infinite}
-@keyframes low{50%{stroke:#ef4444}}
+.low .g-hp{stroke:var(--state-danger);animation:low 2.6s ease-in-out infinite}
+@keyframes low{50%{opacity:.55}}
 .medal{transition:transform var(--base) var(--ease)}
 .medal.flash{animation:flash 600ms var(--ease)}
 @keyframes flash{30%{transform:scale(1.12)}}
@@ -118,10 +119,10 @@ background:linear-gradient(90deg,transparent,#0b1a36e6 20%,#0b1a36e6 80%,transpa
 .wash.go{animation:wash 600ms var(--ease)}
 @keyframes wash{30%{opacity:1}}
 .ov{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:#040a18aa;opacity:0;pointer-events:none;
-transition:opacity var(--base)}
-.ov.open{opacity:1;pointer-events:auto}
-.ov>.panel{transform:translateY(1.2cqw) scale(.985);transition:transform var(--base) var(--ease)}
-.ov.open>.panel{transform:none}
+transition:opacity var(--fast) ease-in}
+.ov.open{opacity:1;pointer-events:auto;transition-duration:var(--base)}
+.ov>.panel{transform:translateY(1.2cqw) scale(.985);transition:transform var(--fast) ease-in}
+.ov.open>.panel{transform:none;transition-duration:var(--base);transition-timing-function:var(--ease)}
 .panel{border-radius:1.2cqw;padding:1.6cqw}
 .panel h4{margin:0 0 1cqw;font:400 1.3cqw var(--f-menu);letter-spacing:.24em;color:var(--text-highlight)}
 .maps{display:flex;gap:1.2cqw}
@@ -359,15 +360,19 @@ function execute(){const c=D.commands[D.order[state.sub]][state.subIdx];glove.cl
 toggleCmd(false);const name=c[0];
 if(c[3]){spawn(c[3],c[1]);say('Opened '+c[1]+' in '+D.worlds[state.world]);return}
 if(name==='Lock-On'){state.target=0;state.targetWorld=state.world;placeReticle()}else if(name==='Next target')lockStep(1)
-else if(name==='Close target'){const t=$$('.world')[state.world].querySelectorAll('.win')[state.target??0];if(t){t.classList.add('out');t.remove();state.target=null;placeReticle()}}
+else if(name==='Close target'){const t=$$('.world')[state.world].querySelectorAll('.win')[state.target??0];if(t)closeWin(t)}
 else if(name==='World Map')overlay('map');else if(name==='Next world')travel(state.world+1);
 else if(name==='Pause Menu')overlay('pause');else if(name==='Drive Form')overlay('drive')}
-function overlay(id){$$('.ov').forEach(o=>o.classList.toggle('open',o.id===id));state.mode=id||'desk';
+function closeWin(t){const rest=[...t.parentNode.querySelectorAll('.win')].filter(n=>n!==t);t.classList.add('out');state.target=null;placeReticle();
+setTimeout(()=>{const before=new Map(rest.map(n=>[n,n.getBoundingClientRect().left]));t.remove();
+if(!still())before.forEach((x,n)=>{const dx=x-n.getBoundingClientRect().left;if(dx)n.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})});say('Closed '+(t.dataset.title||'window'))},still()?0:140)}
+function overlay(id){if(id==='drive')state.form2=state.form;$$('.ov').forEach(o=>o.classList.toggle('open',o.id===id));state.mode=id||'desk';
 if(id==='pause')renderPause(true);if(id==='map')renderMap();if(id==='drive')renderForms();if(!id)say('Back to '+D.worlds[state.world])}
 function renderMap(){$$('.map').forEach((m,i)=>m.classList.toggle('on',i===state.map));say('World Map · '+D.worlds[state.map]+' · Enter travels')}
-function renderForms(){$$('.form').forEach((m,i)=>m.classList.toggle('on',i===state.form2));say(D.forms[state.form2][3])}
-function drive(i){state.form=i;const f=D.forms[i];st.dataset.form=f[0];$('#formName').textContent=f[1].toUpperCase();
-$('.status .form').textContent=f[1].toUpperCase();const w=$('#wash');w.style.setProperty('--wash',f[2]);w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
+function renderForms(){$$('.forms .form').forEach((m,i)=>m.classList.toggle('on',i===state.form2));say(D.forms[state.form2][3])}
+function drive(i){state.form=i;const f=D.forms[i];st.dataset.form=f[0];const n=$('#formName');n.textContent=f[1].toUpperCase();
+if(f[1].length>8){n.setAttribute('textLength','62');n.setAttribute('lengthAdjust','spacingAndGlyphs')}else n.removeAttribute('textLength');
+const sm=$('.status .mode');sm.textContent=f[1].toUpperCase();sm.style.color=f[2];const w=$('#wash');w.style.setProperty('--wash',f[2]);w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
 const m=$('.medal');m.classList.remove('flash');void m.getBBox();m.classList.add('flash');
 setProfile(f[0]==='research'?'cinematic':f[0]==='focus'||f[0]==='presentation'?'lightweight':'balanced');
 st.classList.toggle('zen',f[0]==='presentation');overlay(null);say('Drive Form: '+f[1]+'. '+f[3])}
@@ -394,8 +399,8 @@ else if(a[3]==='motion'){st.classList.toggle('rm');renderPause()}
 else if(a[3]==='power'&&a[0]!=='Lock'){if(state.confirm===state.act){say(a[0]+' confirmed (mockup: nothing happens)');state.confirm=-1}
 else{state.confirm=state.act;renderPause();$('#confirm').classList.add('show');setTimeout(()=>{state.confirm=-1;const c=$('#confirm');c&&c.classList.remove('show')},3000)}}
 else say('Runs: '+a[2])}
-const keys={desk:{' ':()=>toggleCmd(true),Escape:()=>overlay('pause'),w:()=>{state.map=state.world;overlay('map')},d:()=>{state.form2=state.form;overlay('drive')},
-t:()=>{state.target=state.target===null?0:null;state.targetWorld=state.world;placeReticle()},']':()=>lockStep(1),'[':()=>lockStep(-1),
+const keys={desk:{' ':()=>toggleCmd(true),Escape:()=>overlay('pause'),w:()=>{state.map=state.world;overlay('map')},d:()=>overlay('drive'),
+t:()=>{state.target=state.target===null||state.targetWorld!==state.world?0:null;state.targetWorld=state.world;placeReticle()},']':()=>lockStep(1),'[':()=>lockStep(-1),
 r:runSituation,n:()=>dismiss(),h:()=>st.classList.toggle('zen'),ArrowDown:()=>travel(state.world+1),ArrowUp:()=>travel(state.world-1)},
 cmd:{ArrowDown:()=>step(1),j:()=>step(1),ArrowUp:()=>step(-1),k:()=>step(-1),Enter:()=>state.sub<0?openSub():execute(),l:()=>state.sub<0?openSub():execute(),
 ArrowRight:()=>state.sub<0&&openSub(),Escape:()=>state.sub<0?toggleCmd(false):closeSub(),h:()=>state.sub<0?toggleCmd(false):closeSub(),ArrowLeft:()=>state.sub>=0&&closeSub(),' ':()=>toggleCmd(false)},
@@ -465,7 +470,7 @@ def render(p: dict[str, str]) -> tuple[str, str, str]:
         f'<nav class="bar glass" aria-label="Status bar"><svg aria-hidden="true"><use href="#crest"/></svg>'
         f'<ol class="worlds"><span class="worlds-pill"></span>{worlds}</ol><time class="clock" id="clock"></time>'
         '<ul class="status"><li>NET <b>wlan0</b></li><li>BT <b>on</b></li><li>VOL <b>40</b></li>'
-        '<li>BAT <b id="bat">72%</b></li><li class="form">BASE</li></ul></nav>'
+        '<li>BAT <b id="bat">72%</b></li><li class="mode">BASE</li></ul></nav>'
         '<div class="reticle" id="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>'
         '<div class="toasts" id="toasts" aria-live="polite"></div>'
         f'<div class="situation" id="situation">{tri}<span></span><kbd>Super+R</kbd></div>'

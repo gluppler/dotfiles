@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import argparse
-import fnmatch
 import json
 import math
+import os
 import re
 import sys
+from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -15,33 +16,51 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "docs/engineering/design-quality.json"
 
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+TEMPLATE_RE = re.compile(r"<template\b.*?</template\s*>", re.S | re.I)
 BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
-CODE_RE = re.compile(r"<(style|script)\b[^>]*>(.*?)</\1>", re.S | re.I)
+STYLE_RE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.S | re.I)
+SCRIPT_RE = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.S | re.I)
+SCRIPT_TYPE_RE = re.compile(r"""\btype\s*=\s*["']?([^"'\s>]+)""", re.I)
+JS_TYPES = {"", "module", "text/javascript", "application/javascript"}
 STYLE_ATTR_RE = re.compile(r"""\sstyle\s*=\s*("[^"]*"|'[^']*')""", re.I)
-MOTION_RE = re.compile(
-    r"@keyframes\s+[\w-]+|\btransition\s*:\s*(?!\s*(?:none|0m?s)\b)|"
-    r"\banimation(?:-name)?\s*:\s*(?!\s*none\b)|requestAnimationFrame|\.animate\("
-)
+DECL_RE = re.compile(r"(?<![\w-])(transition|animation)(-duration)?\s*:\s*([^;{}]*)", re.I)
+JS_DECL_RE = re.compile(r"""\.style\.(transition|animation)(Duration)?\s*=\s*["'`]([^"'`]*)""")
+VAR_RE = re.compile(r"var\(\s*(--[\w-]+)")
+TIME_RE = re.compile(r"(?<![\w.-])(\d*\.?\d+)(ms|s)\b", re.I)
+SCRIPT_MOTION_RE = re.compile(r"requestAnimationFrame|\.animate\(")
 REDUCED_RE = re.compile(r"prefers-reduced-motion")
 VISIBILITY_RE = re.compile(r"visibilitychange|document\.hidden|IntersectionObserver")
+URL = r"(?:https?:)?//"
 NETWORK_RE = re.compile(
-    r"""\bsrc\s*=\s*["']https?:|<link\b[^>]*\bhref\s*=\s*["']https?:|url\(\s*["']?https?:|@import\s+["']?https?:""", re.I
+    rf"""\b(?:src|srcset)\s*=\s*["']?[^"'>]*?{URL}|<link\b[^>]*\bhref\s*=\s*["']?{URL}|<image\b[^>]*\bhref\s*=\s*["']?{URL}|"""
+    rf"""url\(\s*["']?{URL}|@import\s+(?:url\()?["']?{URL}|\bfetch\(\s*["'`]{URL}|\bimportScripts\(""",
+    re.I,
 )
 THREE_D_RE = re.compile(
-    r"webgl|preserve-3d|\bperspective\s*[:(]|\brotate[XY]\s*\(|\brotate3d\b|\btranslateZ\b|"
-    r"\btranslate3d\b|\bscale3d\b|\bscaleZ\b|\bmatrix3d\b|\bTHREE\.",
+    r"webgl|webgpu|navigator\.gpu|preserve-3d|\bperspective\s*[:(]|\brotate[XY]\s*\(|\brotate3d\b|\btranslateZ\b|"
+    r"\btranslate3d\b|\bscale3d\b|\bscaleZ\b|\bmatrix3d\b|\bTHREE\.|"
+    r"(?<![\w-])rotate\s*:\s*(?:[xyz]\b|[-\d.]+\s+[-\d.]+\s+[-\d.]+)|"
+    r"(?<![\w-])(?:scale|translate)\s*:\s*[^\s;{}]+\s+[^\s;{}]+\s+[^\s;{}]+",
     re.I,
 )
 QML_MOTION_RE = re.compile(
     r"\b(NumberAnimation|ColorAnimation|SpringAnimation|SmoothedAnimation|PropertyAnimation|"
     r"RotationAnimation|SequentialAnimation|ParallelAnimation|Behavior\s+on)\b"
 )
-FIGURE_TAG_RE = re.compile(r"<figure\b[^>]*>|</figure\s*>", re.I)
-ATTR_RE = re.compile(r"""([\w-]+)\s*=\s*("[^"]*"|'[^']*')""")
-ANIMATED_RULE_RE = re.compile(r"([^{}]+)\{[^{}]*?\banimation(?:-name)?\s*:\s*(?!\s*none\b)[^{}]*\}")
-CLASS_ATTR_RE = re.compile(r"""\sclass\s*=\s*("[^"]*"|'[^']*')""", re.I)
-SMIL_RE = re.compile(r"<animate(?:Transform|Motion)?\b(?![^>]*\bbegin\s*=\s*[\"']indefinite)", re.I)
-DRAWN_RE = re.compile(r"<(?:path|polygon|polyline|line|circle|ellipse|rect)\b", re.I)
+TAG = r"""(?:"[^"]*"|'[^']*'|[^'">])*"""
+FIGURE_TAG_RE = re.compile(rf"<figure\b{TAG}>|</figure\s*>", re.I)
+ATTR_RE = re.compile(r"""([\w:-]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?""")
+ELEMENT_RE = re.compile(rf"<([a-zA-Z][\w-]*)\b({TAG})>")
+RULE_RE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+KEYFRAMES_RE = re.compile(r"@keyframes\s+([\w-]+)", re.I)
+USER_PSEUDO_RE = re.compile(r":(?:hover|focus|focus-visible|focus-within|active|target|checked)\b")
+NOT_RE = re.compile(r":not\([^)]*\)")
+SMIL_RE = re.compile(rf"<animate(?:Transform|Motion)?\b({TAG})>", re.I)
+HIDDEN_STYLE_RE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
+DRAWN_RE = re.compile(rf"<(path|polygon|polyline|line|circle|ellipse|rect)\b({TAG})>", re.I)
+NEVER_MEDIA_RE = re.compile(
+    r"@media[^{]*(?:\bprint\b|prefers-reduced-motion\s*:\s*reduce|max-(?:width|height)\s*:\s*0(?:px)?\s*\))[^{]*\{", re.I
+)
 GLOB_CHARS = set("*?[")
 
 
@@ -70,9 +89,9 @@ def _closing_brace(text: str, open_index: int) -> int:
     return len(text) - 1
 
 
-def strip_reduced_motion(css: str) -> str:
+def strip_inactive_media(css: str) -> str:
     out, pos = [], 0
-    for match in re.finditer(r"@media[^{]*prefers-reduced-motion[^{]*\{", css):
+    for match in NEVER_MEDIA_RE.finditer(css):
         if match.start() < pos:
             continue
         out.append(css[pos:match.start()])
@@ -81,19 +100,70 @@ def strip_reduced_motion(css: str) -> str:
     return "".join(out)
 
 
-def code_of(html: str) -> str:
-    html = HTML_COMMENT_RE.sub("", html)
-    parts = [body for _, body in CODE_RE.findall(html)]
-    parts += [value[1:-1] for value in STYLE_ATTR_RE.findall(html)]
-    return BLOCK_COMMENT_RE.sub("", "\n".join(parts))
+def _markup(html: str) -> str:
+    return TEMPLATE_RE.sub("", HTML_COMMENT_RE.sub("", html))
 
 
 def _attrs(tag: str) -> dict[str, str]:
-    return {name.lower(): value[1:-1] for name, value in ATTR_RE.findall(tag)}
+    return {name.lower(): value.strip("\"'") for name, value in ATTR_RE.findall(tag)}
+
+
+def css_of(html: str) -> str:
+    html = _markup(html)
+    parts = STYLE_RE.findall(html) + ["[style] {" + value[1:-1] + "}" for value in STYLE_ATTR_RE.findall(html)]
+    return BLOCK_COMMENT_RE.sub("", "\n".join(parts))
+
+
+def script_of(html: str) -> str:
+    parts = []
+    for attrs, body in SCRIPT_RE.findall(_markup(html)):
+        kind = SCRIPT_TYPE_RE.search(attrs)
+        if (kind.group(1).lower() if kind else "") in JS_TYPES:
+            parts.append(body)
+    return "\n".join(parts)
+
+
+def code_of(html: str) -> str:
+    return css_of(html) + "\n" + script_of(html)
+
+
+def _resolve(value: str, css: str, depth: int = 0) -> str:
+    if depth > 4:
+        return value
+    def sub(match: re.Match) -> str:
+        found = re.findall(rf"(?<![\w-]){re.escape(match.group(1))}\s*:\s*([^;{{}}]*)", css)
+        return " ".join(_resolve(v, css, depth + 1) for v in found)
+    return VAR_RE.sub(sub, value)
+
+
+def _moving(value: str, css: str = "") -> bool:
+    value = _resolve(value, css)
+    if re.match(r"\s*(?:none|inherit|initial|unset|revert)\b", value, re.I) or re.search(r"\bpaused\b", value, re.I):
+        return False
+    return any(float(number) > 0 for number, _ in TIME_RE.findall(value))
+
+
+def _defined_animation(value: str, defined: set[str]) -> bool:
+    return any(name in defined for name in re.findall(r"[A-Za-z_][\w-]*", value))
+
+
+def css_motion(css: str, script: str = "") -> bool:
+    live = strip_inactive_media(css)
+    defined = set(KEYFRAMES_RE.findall(live))
+    decls = list(JS_DECL_RE.findall(script))
+    for _, body in RULE_RE.findall(live):
+        if not re.search(r"\banimation-play-state\s*:\s*paused", body, re.I):
+            decls += DECL_RE.findall(body)
+    for prop, suffix, value in decls:
+        if not _moving(value, live):
+            continue
+        if prop.lower() == "transition" or suffix or _defined_animation(value, defined):
+            return True
+    return False
 
 
 def figures(html: str) -> list[dict[str, Any]]:
-    html = HTML_COMMENT_RE.sub("", html)
+    html = _markup(html)
     found, stack = [], []
     for match in FIGURE_TAG_RE.finditer(html):
         if match.group().startswith("</"):
@@ -106,13 +176,39 @@ def figures(html: str) -> list[dict[str, Any]]:
 
 
 def animated_classes(html: str) -> set[str]:
-    css = strip_reduced_motion("\n".join(body for kind, body in CODE_RE.findall(HTML_COMMENT_RE.sub("", html))
-                                         if kind.lower() == "style"))
+    css = strip_inactive_media(css_of(html))
+    defined = set(KEYFRAMES_RE.findall(css))
     names: set[str] = set()
-    for match in ANIMATED_RULE_RE.finditer(BLOCK_COMMENT_RE.sub("", css)):
-        for selector in match.group(1).split(","):
-            subject = re.split(r"[\s>+~]+", selector.strip())[-1]
+    for selectors, body in RULE_RE.findall(css):
+        if selectors.strip().startswith("@") or re.search(r"\banimation-play-state\s*:\s*paused", body, re.I):
+            continue
+        values = [value for prop, suffix, value in DECL_RE.findall(body) if prop.lower() == "animation" and not suffix]
+        if not any(_moving(v, css) and _defined_animation(v, defined) for v in values):
+            continue
+        for selector in selectors.split(","):
+            if USER_PSEUDO_RE.search(selector):
+                continue
+            subject = re.split(r"[\s>+~]+", NOT_RE.sub("", selector).strip())[-1]
             names.update(re.findall(r"\.([A-Za-z_][\w-]*)", subject))
+    return names
+
+
+def _runs_alone(tag: str) -> bool:
+    attrs = _attrs(tag)
+    begin = attrs.get("begin", "0s").strip()
+    return re.fullmatch(r"-?\d*\.?\d+(?:ms|s|min|h)?", begin) is not None and _moving(attrs.get("dur", "0s"))
+
+
+def _hidden(attrs: dict[str, str]) -> bool:
+    return "hidden" in attrs or bool(HIDDEN_STYLE_RE.search(attrs.get("style", "")))
+
+
+def _visible_classes(fragment: str) -> set[str]:
+    names: set[str] = set()
+    for _, raw in ELEMENT_RE.findall(fragment):
+        attrs = _attrs(raw)
+        if not _hidden(attrs):
+            names.update(attrs.get("class", "").split())
     return names
 
 
@@ -121,22 +217,24 @@ def animated_figures(html: str) -> tuple[int, int]:
     top = [f for f in figures(html) if f["top"]]
     count = 0
     for figure in top:
-        classes = {n for value in CLASS_ATTR_RE.findall(figure["html"]) for n in value[1:-1].split()}
-        if classes & moving or SMIL_RE.search(figure["html"]):
+        if "v3d" in figure["attrs"].get("class", "").split():
+            continue
+        if _visible_classes(figure["html"]) & moving or any(_runs_alone(t) for t in SMIL_RE.findall(figure["html"])):
             count += 1
     return len(top), count
 
 
 def html_violations(rel: str, html: str) -> list[dict[str, str]]:
     found = []
-    code = code_of(html)
-    if not MOTION_RE.search(strip_reduced_motion(code)):
+    css, script = css_of(html), script_of(html)
+    code = css + "\n" + script
+    if not (css_motion(css, script) or SCRIPT_MOTION_RE.search(script)):
         found.append({"path": rel, "rule": "html_motion", "detail": "no transition, keyframes or animation frame"})
     elif not REDUCED_RE.search(code):
         found.append({"path": rel, "rule": "html_motion", "detail": "motion without a prefers-reduced-motion path"})
-    if "requestAnimationFrame" in code and not VISIBILITY_RE.search(code):
+    if "requestAnimationFrame" in script and not VISIBILITY_RE.search(script):
         found.append({"path": rel, "rule": "html_motion", "detail": "animation frame loop not bound to visibility"})
-    if NETWORK_RE.search(HTML_COMMENT_RE.sub("", html)):
+    if NETWORK_RE.search(_markup(html)):
         found.append({"path": rel, "rule": "offline", "detail": "fetches a network resource"})
     if THREE_D_RE.search(code):
         found.append({"path": rel, "rule": "three_d", "detail": "3D transform or WebGL outside a listed figure"})
@@ -200,12 +298,18 @@ def _own_bindings(block: str) -> str:
 
 
 def strip_qml_comments(qml: str) -> str:
-    return re.sub(r"//[^\n]*", "", BLOCK_COMMENT_RE.sub("", qml))
+    qml = re.sub(r"//[^\n]*", "", BLOCK_COMMENT_RE.sub("", qml))
+    return re.sub(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', '""', qml)
 
 
 def _bound_running(own: str) -> bool:
     match = re.search(r"(?m)(?:^|;)\s*running\s*:\s*([^;\n]+)", own)
-    return bool(match) and match.group(1).strip() not in {"true", "1"}
+    if not match:
+        return False
+    expression = match.group(1)
+    if re.search(r"\btrue\b|\|\||!\s*false\b|\?", expression):
+        return False
+    return bool(re.search(r"\bvisible\b|\bVisible\b", expression))
 
 
 def qml_violations(rel: str, qml: str) -> list[dict[str, str]]:
@@ -215,8 +319,10 @@ def qml_violations(rel: str, qml: str) -> list[dict[str, str]]:
         found.append({"path": rel, "rule": "qml_motion", "detail": "no animation or Behavior on state changes"})
     if not re.search(r"\breducedMotion\b", code):
         found.append({"path": rel, "rule": "qml_motion", "detail": "does not read the shared reducedMotion setting"})
-    loops = [m.start() for m in re.finditer(r"\bloops\s*:\s*(?:Animation\.Infinite|-1)\b", code)]
-    loops += [m.start() for m in re.finditer(r"\brepeat\s*:\s*true\b", code) if _object_type(code, m.start()) == "Timer"]
+    loops = [m.start() for m in re.finditer(r"\bloops\s*:\s*(?!1\s*(?:[;\n}]|$))", code)]
+    loops += [m.start() for m in re.finditer(r"\brepeat\s*:\s*(?!false\s*(?:[;\n}]|$))", code)
+              if _object_type(code, m.start()).split(".")[-1] == "Timer"]
+    loops += [m.end() for m in re.finditer(r"\bFrameAnimation\s*\{", code)]
     for index in loops:
         if not _bound_running(_own_bindings(_block_around(code, index))):
             found.append({"path": rel, "rule": "qml_motion", "detail": "repeating animation or timer without a bound running:"})
@@ -227,6 +333,17 @@ def v3d_figures(html: str) -> list[dict[str, Any]]:
     return [f for f in figures(html) if "v3d" in f["attrs"].get("class", "").split()]
 
 
+def _drawn(fragment: str) -> bool:
+    for kind, raw in DRAWN_RE.findall(fragment):
+        attrs = _attrs(raw)
+        if _hidden(attrs):
+            continue
+        if kind.lower() == "rect" and any(attrs.get(k, "1").strip() in {"0", "0px"} for k in ("width", "height")):
+            continue
+        return True
+    return False
+
+
 def three_d_violations(root: Path, pages: list[Path], listed: list[dict[str, Any]]) -> list[dict[str, str]]:
     found = []
     present: set[tuple[str, str]] = set()
@@ -235,7 +352,7 @@ def three_d_violations(root: Path, pages: list[Path], listed: list[dict[str, Any
         for figure in v3d_figures(page.read_text("utf-8")):
             ident = figure["attrs"].get("id", "")
             present.add((rel, ident))
-            if not DRAWN_RE.search(figure["html"]):
+            if not _drawn(figure["html"]):
                 found.append({"path": f"{rel}#{ident}", "rule": "three_d", "detail": "3D figure without a static drawing"})
     allowed = {(entry["page"], entry["id"]) for entry in listed}
     for rel, ident in sorted(present - allowed):
@@ -247,39 +364,49 @@ def three_d_violations(root: Path, pages: list[Path], listed: list[dict[str, Any
 
 def coverage_violations(root: Path, manifest: dict[str, Any]) -> list[dict[str, str]]:
     found = []
-    cover = manifest.get("coverage", {})
-    patterns = manifest["html_surfaces"] + [manifest["chapters"]["glob"]]
-    excluded = {entry["path"] for entry in cover.get("excluded", [])}
-    for parent in cover.get("html_roots", []):
-        for directory in sorted(p for p in (root / parent).iterdir() if p.is_dir()):
-            rel = _rel(directory, root)
-            pages = [_rel(p, root) for p in directory.glob("*.html")]
-            if not pages or rel in excluded:
+    cover = manifest["coverage"]
+    checked = {_rel(p, root) for p in _expand(root, manifest["html_surfaces"] + [manifest["chapters"]["glob"]])}
+    excluded = [entry["path"].rstrip("/") for entry in cover.get("excluded", [])]
+    for parent in cover["html_roots"]:
+        for directory, subdirs, files in os.walk(root / parent):
+            rel_dir = Path(directory).relative_to(root).as_posix()
+            if any(rel_dir == e or rel_dir.startswith(e + "/") for e in excluded):
+                subdirs[:] = []
                 continue
-            for page in pages:
-                if not any(fnmatch.fnmatchcase(page, pattern) for pattern in patterns):
-                    found.append({"path": page, "rule": "coverage", "detail": "page outside every surface and exclusion"})
+            subdirs[:] = sorted(d for d in subdirs if not d.startswith("."))
+            for name in sorted(files):
+                rel = name if rel_dir == "." else f"{rel_dir}/{name}"
+                if name.endswith(".html") and rel not in excluded and rel not in checked:
+                    found.append({"path": rel, "rule": "coverage", "detail": "page outside every surface and exclusion"})
     qml = manifest["qml"]
     known = {entry["path"] for entry in qml.get("exempt", [])}
-    for path in _expand(root, cover.get("qml_roots", [])):
+    qml_checked = {_rel(p, root) for p in _expand(root, [qml["glob"]])}
+    for path in _expand(root, cover["qml_roots"]):
         rel = _rel(path, root)
-        if rel not in known and not fnmatch.fnmatchcase(rel, qml["glob"]):
+        if rel not in known and rel not in qml_checked:
             found.append({"path": rel, "rule": "coverage", "detail": "QML file outside the checked glob and exemptions"})
     return found
 
 
-def validate_manifest(manifest: Any) -> list[str]:
+def validate_manifest(manifest: Any, root: Path | None = None) -> list[str]:
     errors = []
     if not isinstance(manifest, dict) or manifest.get("version") != 2:
         return ["manifest must be an object with version 2"]
-    for key in ("html_surfaces", "chapters", "qml", "three_d", "pending"):
+    for key in ("html_surfaces", "chapters", "qml", "three_d", "pending", "coverage"):
         if key not in manifest:
             errors.append(f"manifest missing {key}")
+    cover = manifest.get("coverage", {})
+    for key in ("html_roots", "qml_roots"):
+        if not cover.get(key):
+            errors.append(f"coverage needs a non-empty {key}")
+    for parent in cover.get("html_roots", []) if root is not None else []:
+        if not (root / parent).is_dir():
+            errors.append(f"coverage root does not exist: {parent}")
     for entry in manifest.get("three_d", []):
         if not str(entry.get("reason", "")).strip():
             errors.append(f"3D entry {entry.get('id')} has no reason")
     exempts = manifest.get("chapters", {}).get("exempt", []) + manifest.get("qml", {}).get("exempt", [])
-    for entry in exempts + manifest.get("coverage", {}).get("excluded", []):
+    for entry in exempts + cover.get("excluded", []):
         if not str(entry.get("reason", "")).strip():
             errors.append(f"exemption {entry.get('path')} has no reason")
     seen: set[tuple[str, str]] = set()
@@ -320,22 +447,24 @@ def collect(root: Path, manifest: dict[str, Any]) -> list[dict[str, str]]:
 
 def check_design(root: Path, manifest_path: Path) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text("utf-8"))
-    errors = validate_manifest(manifest)
+    errors = validate_manifest(manifest, root)
     if errors:
         return {"ok": False, "errors": errors, "violations": [], "pending": [], "stale_pending": []}
     violations = collect(root, manifest)
-    pending = {(e["path"], e["rule"]): e for e in manifest["pending"]}
+    allowance = Counter((e["path"], e["rule"], d) for e in manifest["pending"] for d in e["details"])
+    tasks = {(e["path"], e["rule"]): e["task"] for e in manifest["pending"]}
+    used: Counter = Counter()
     unlisted, tracked = [], []
     for item in violations:
-        entry = pending.get((item["path"], item["rule"]))
-        if entry and item["detail"] in entry["details"]:
-            tracked.append(item | {"task": entry["task"]})
+        key = (item["path"], item["rule"], item["detail"])
+        if used[key] < allowance[key]:
+            used[key] += 1
+            tracked.append(item | {"task": tasks[key[:2]]})
         else:
             unlisted.append(item)
-    present = {(v["path"], v["rule"], v["detail"]) for v in violations}
     stale = [
-        {"path": e["path"], "rule": e["rule"], "task": e["task"], "detail": d}
-        for e in manifest["pending"] for d in e["details"] if (e["path"], e["rule"], d) not in present
+        {"path": p, "rule": r, "task": tasks[(p, r)], "detail": d}
+        for (p, r, d), n in sorted(allowance.items()) for _ in range(n - used[(p, r, d)])
     ]
     return {"ok": not unlisted and not stale, "errors": [], "violations": unlisted, "pending": tracked, "stale_pending": stale}
 
