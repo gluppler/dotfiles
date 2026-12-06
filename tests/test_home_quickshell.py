@@ -76,7 +76,10 @@ class HomeQuickshellTests(unittest.TestCase):
             '["foot", "-e", "yazi"]',
             '["foot", "-e", "tmux"]',
             "forceActiveFocus()",
-            "lightCursorGlow",
+            "gloveCursor",
+            "lightCanvas",
+            "lightTextActive",
+            "lightSelectBarStart",
             "COMMAND",
         ):
             self.assertIn(token, menu_src)
@@ -95,17 +98,18 @@ class HomeQuickshellTests(unittest.TestCase):
             "Canvas {",
             "requestPaint()",
             "DRIVE FORM",
-            "width: 340",
-            "height: 152",
+            "bevelGrad",
+            "width: 360",
+            "height: 160",
         ):
             self.assertIn(token, hud_src)
-        self.assertIn("implicitWidth: 340", shell_src)
-        self.assertIn("implicitHeight: 152", shell_src)
+        self.assertIn("implicitWidth: 360", shell_src)
+        self.assertIn("implicitHeight: 160", shell_src)
         self.assertNotIn("Timer {", hud_src)
         self.assertNotIn("Timer {", shell_src)
 
         pause_src = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
-        for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()", "Key Map", "keyMapOpen"):
+        for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()", "Key Map", "keyMapOpen", "pauseGloveCursor"):
             self.assertIn(token, pause_src)
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")

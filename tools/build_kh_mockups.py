@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build offline, asset-free Kingdom Hearts desktop mockups from theme/kingdom-hearts/palette.nix."""
+"""Build offline, asset-free Kingdom Hearts mockups from theme/kingdom-hearts/palette.nix."""
 
 from __future__ import annotations
 
@@ -25,6 +25,44 @@ def parse_palette(path: Path) -> dict[str, str]:
         if m_num:
             tokens[m_num.group(1)] = m_num.group(2)
     return tokens
+
+
+def disney_glove(x: float, y: float, scale: float, p: dict[str, str]) -> str:
+    ink = p["lightTextActive"]
+    fill = p["lightCanvas"]
+    shade = p["lightWatermark"]
+    return (
+        f'<g transform="translate({x},{y}) scale({scale})">'
+        f'<g transform="translate(2,3)" opacity="0.32">'
+        f'<path d="M 0,10 L 8,10 L 8,24 L 0,24 Z" fill="{ink}"/>'
+        f'<path d="M 8,10 C 12,4 18,3 23,6 L 23,2 C 26,0 29,2 28,6 L 26,11 '
+        f'L 42,11 C 46,11 46,16 42,16 L 28,16 C 31,17 31,21 27,21 '
+        f'C 30,22 29,26 25,26 C 27,27 25,30 20,29 L 9,25 Z" fill="{ink}"/>'
+        f'</g>'
+        f'<rect x="0" y="10" width="8" height="14" rx="2" fill="{fill}" stroke="{ink}" stroke-width="2"/>'
+        f'<line x1="4" y1="10" x2="4" y2="24" stroke="{ink}" stroke-width="1.4"/>'
+        f'<path d="M 8,10 C 11,4 17,3 22,7 L 23,2 C 25,0 29,1 28,5 L 25,11 '
+        f'L 42,11 C 46,11 46,16 42,16 L 27,16 C 31,16 31,21 26,21 '
+        f'C 30,21 29,26 24,26 C 26,27 24,30 19,29 L 8,24 Z" '
+        f'fill="{fill}" stroke="{ink}" stroke-width="2" stroke-linejoin="round"/>'
+        f'<path d="M 11,22 L 19,26 C 22,27 24,25 23,23 L 12,19 Z" fill="{shade}" opacity="0.65"/>'
+        f'<path d="M 22,16 L 28,16 M 21,21 L 26,21" stroke="{ink}" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<path d="M 13,12 Q 16,13 18,15 M 12,16 Q 15,17 17,19 M 11,20 Q 14,21 15,22" '
+        f'fill="none" stroke="{ink}" stroke-width="1.4" stroke-linecap="round"/>'
+        f'</g>'
+    )
+
+
+def kh_crown_emblem(cx: float, cy: float, p: dict[str, str], scale: float = 1.0) -> str:
+    return (
+        f'<g transform="translate({cx},{cy}) scale({scale})">'
+        f'<path d="M 0,-36 C -26,-36 -44,-18 -44,4 C -44,32 0,58 0,58 '
+        f'C 0,58 44,32 44,4 C 44,-18 26,-36 0,-36 Z" '
+        f'fill="none" stroke="{p["lightSelectBarStart"]}" stroke-width="7"/>'
+        f'<path d="M -18,-38 L -10,-22 L 0,-42 L 10,-22 L 18,-38 L 15,-18 L -15,-18 Z" '
+        f'fill="{p["accentGold"]}" stroke="{p["lightTextActive"]}" stroke-width="2" stroke-linejoin="round"/>'
+        f'</g>'
+    )
 
 
 def page_shell(title: str, active: str, body: str, p: dict[str, str], script: str = "") -> str:
@@ -69,6 +107,8 @@ def page_shell(title: str, active: str, body: str, p: dict[str, str], script: st
   --lightDescStrip: {p['lightDescStrip']};
 }}
 * {{ box-sizing: border-box; }}
+::selection {{ background: var(--accentInfo); color: var(--surface0); }}
+html {{ scrollbar-color: var(--border) var(--surface0); }}
 body {{
   margin: 0;
   background: var(--surface0);
@@ -81,47 +121,59 @@ header.topbar {{
   flex-wrap: wrap;
   align-items: center;
   gap: {p['spacing']}px;
-  padding: {pad}px {pad + 8}px;
-  background: var(--surface1);
-  border-bottom: {bw}px solid var(--border);
+  padding: 12px {pad + 8}px;
+  background-color: var(--surface0);
+  background-image:
+    linear-gradient(45deg, var(--surface1) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--surface1) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--surface1) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--surface1) 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  border-bottom: 1px solid var(--accentInfo);
 }}
 header.topbar .brand {{
   font-weight: 700;
   color: var(--accentGold);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   margin-right: auto;
 }}
 header.topbar a.nav, button.kh-btn {{
   color: var(--textPrimary);
-  background: var(--surface2);
+  background: var(--surface1);
   text-decoration: none;
-  padding: {p['spacing']}px {pad}px;
+  padding: 6px 14px;
   border-radius: {rad}px;
-  border: {bw}px solid var(--border);
+  border: 1px solid var(--border);
   cursor: pointer;
   font: inherit;
 }}
-header.topbar a.nav.active, header.topbar a.nav:hover, button.kh-btn.active, button.kh-btn:hover {{
+header.topbar a.nav.active, header.topbar a.nav:hover, button.kh-btn.active, button.kh-btn:hover,
+header.topbar a.nav:focus-visible, button.kh-btn:focus-visible {{
   background: var(--surface3);
   border-color: var(--accentGold);
   color: var(--textHighlight);
+  outline: none;
 }}
-main {{ max-width: 1220px; margin: 0 auto; padding: {pad + 8}px; }}
-h1, h2, h3 {{ color: var(--textHighlight); margin-top: 0; }}
-.card {{
-  background: var(--surface1);
-  border: {bw}px solid var(--border);
-  border-radius: {rad}px;
-  padding: {pad}px;
-  margin-bottom: {pad + 4}px;
+main {{ max-width: 1400px; margin: 0 auto; padding: {pad}px {pad + 8}px; }}
+section.stage {{ margin-bottom: {pad * 2}px; }}
+.stage-head {{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: {p['spacing']}px;
+  margin-bottom: {p['spacing']}px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
 }}
-.controls {{ display: flex; flex-wrap: wrap; gap: {p['spacing']}px; margin-bottom: {pad}px; }}
+.stage-head h2 {{ margin: 0; color: var(--textHighlight); font-size: 18px; letter-spacing: 0.04em; }}
+.controls {{ display: flex; flex-wrap: wrap; gap: {p['spacing']}px; }}
 .svg-frame {{
   width: 100%;
   overflow: hidden;
-  border-radius: {rad}px;
-  border: {bw}px solid var(--border);
+  border: 1px solid var(--border);
   background: var(--surface0);
 }}
 svg {{ display: block; width: 100%; height: auto; }}
@@ -157,7 +209,7 @@ code {{
         f"<title>{html.escape(title)}</title>\n"
         f"<style>{css}</style>\n"
         "</head>\n<body>\n"
-        f'<header class="topbar"><span class="brand">Kingdom Hearts NixOS + Niri Mockups</span>{nav_html}</header>\n'
+        f'<header class="topbar"><span class="brand">Kingdom Hearts NixOS + Niri</span>{nav_html}</header>\n'
         f"<main>\n{body}\n</main>\n{js_block}</body>\n</html>\n"
     )
 
@@ -171,17 +223,17 @@ def render_index(p: dict[str, str]) -> str:
             cell = f"<code>{html.escape(v)}</code>"
         rows.append(f"<tr><td><code>{html.escape(k)}</code></td><td>{cell}</td></tr>")
     body = f"""
-<section class="card">
-  <h1>Kingdom Hearts NixOS + Niri Environment Mockups</h1>
-  <p>Asset-free, offline visual reference generated strictly from <code>theme/kingdom-hearts/palette.nix</code>.
-  Designed to resolve the Phase 15 visual critique: System A uses airy KH1/KHFM/KH3 title-screen geometry
-  (Limine, Plymouth, Wayland Greeter, LibreWolf Start Page), while System B replaces flat bordered status cards
-  with sculpted curved battle gauges, metallic-beveled command bars, Situation Ribbon, and PauseMenu + Key Map.</p>
-  <p><strong>Views:</strong> <a href="system-a-title.html" style="color:var(--accentInfo)">System A: Light Title-Screen</a>
-  &middot; <a href="system-b-desktop.html" style="color:var(--accentInfo)">System B: Dark Midnight Battle &amp; HUD</a></p>
+<section class="stage">
+  <div class="stage-head">
+    <h2>Kingdom Hearts NixOS + Niri Environment Mockups</h2>
+    <span>Driven strictly from <code>theme/kingdom-hearts/palette.nix</code></span>
+  </div>
+  <p>Asset-free, offline visual reference implementing both KH visual worlds with the iconic white Disney pointing glove cursor:
+  <a href="system-a-title.html" style="color:var(--accentInfo)">System A: Light Title-Screen</a> (Limine, Plymouth, Wayland Greeter, LibreWolf Start Page)
+  and <a href="system-b-desktop.html" style="color:var(--accentInfo)">System B: Dark Midnight Battle &amp; HUD</a> (Niri workspace, Command Menu, emerald &Delta; Reaction ribbon, continuous KH2 curved HP/MP/Drive HUD, and Pause Menu + Key Map).</p>
 </section>
-<section class="card">
-  <h2>Canonical Palette &amp; Typography Tokens (<code>theme/kingdom-hearts/palette.nix</code>)</h2>
+<section class="stage">
+  <div class="stage-head"><h2>Canonical Palette &amp; Typography Tokens</h2></div>
   <table class="tokens">
     <thead><tr><th>Token</th><th>Value</th></tr></thead>
     <tbody>{''.join(rows)}</tbody>
@@ -191,116 +243,174 @@ def render_index(p: dict[str, str]) -> str:
     return page_shell("Kingdom Hearts Mockups — Overview", "index.html", body, p)
 
 
-def render_system_a(p: dict[str, str]) -> str:
-    r = p["radius"]
-    bw = p["borderWidth"]
+def _sys_a_defs(p: dict[str, str], uid: str) -> str:
+    return f"""
+  <defs>
+    <style>.hidden {{ display: none; }}</style>
+    <linearGradient id="kh3bar{uid}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['lightSelectBarStart']}"/>
+      <stop offset="68%" stop-color="{p['lightSelectBarStart']}"/>
+      <stop offset="88%" stop-color="{p['lightSelectBarMid']}"/>
+      <stop offset="100%" stop-color="{p['lightCanvas']}" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ruleFade{uid}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['lightTextActive']}" stop-opacity="0.7"/>
+      <stop offset="75%" stop-color="{p['lightRule']}" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="{p['lightCanvas']}" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stripFade{uid}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['lightDescStrip']}" stop-opacity="0"/>
+      <stop offset="16%" stop-color="{p['lightTextMuted']}" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="{p['lightSelectBarStart']}" stop-opacity="0.52"/>
+      <stop offset="84%" stop-color="{p['lightTextMuted']}" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="{p['lightDescStrip']}" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="topBadge{uid}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['surface0']}" stop-opacity="0"/>
+      <stop offset="40%" stop-color="{p['surface1']}" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="{p['surface0']}" stop-opacity="0.96"/>
+    </linearGradient>
+    <radialGradient id="amberSpark{uid}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{p['lightCanvas']}"/>
+      <stop offset="38%" stop-color="{p['lightCursorGlow']}"/>
+      <stop offset="100%" stop-color="{p['lightCursorGlow']}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>"""
+
+
+def _sys_a_watermarks(p: dict[str, str]) -> str:
+    wm = p["lightWatermark"]
+    return f"""
+  <g fill="none" stroke="{wm}" stroke-width="5" opacity="0.85">
+    <path d="M 38,52 L 52,82 L 74,56 L 70,104 L 18,104 L 14,56 L 36,82 Z" transform="rotate(-14 44 78)"/>
+    <path d="M 48,148 C 28,148 16,162 16,178 C 16,202 48,224 48,224 C 48,224 80,202 80,178 C 80,162 68,148 48,148 Z" transform="rotate(-18 48 186)"/>
+    <circle cx="52" cy="316" r="24"/>
+    <path d="M 40,336 L 34,376 L 70,376 L 64,336"/>
+    <path d="M 28,452 L 42,482 L 64,456 L 60,504 L 8,504 L 4,456 L 26,482 Z" transform="rotate(12 34 478)"/>
+  </g>"""
+
+
+def _sys_a_top_right(p: dict[str, str], uid: str, label: str) -> str:
+    f_ui = f'{p["fontUi"]}, sans-serif'
+    est_w = int(len(label) * 6.8) + 20
+    icon_cx = 940 - est_w
+    return (
+        f'<rect x="580" y="18" width="380" height="24" fill="url(#topBadge{uid})"/>'
+        f'<circle cx="{icon_cx}" cy="30" r="8" fill="{p["surface0"]}" stroke="{p["gaugeHpEmerald"]}" stroke-width="1.5"/>'
+        f'<polygon points="{icon_cx},25 {icon_cx + 5},34 {icon_cx - 5},34" fill="none" stroke="{p["gaugeHpEmerald"]}" stroke-width="1.5"/>'
+        f'<text x="940" y="34" text-anchor="end" font-family="{f_ui}" font-size="11" fill="{p["lightCanvas"]}">{label}</text>'
+    )
+
+
+def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
     f_title = f'{p["fontTitle"]}, {p["fontUi"]}, sans-serif'
     f_menu = f'{p["fontMenu"]}, {p["fontUi"]}, sans-serif'
     f_ui = f'{p["fontUi"]}, sans-serif'
     f_mono = f'{p["fontMono"]}, {p["fontMonoFallback"]}, monospace'
+    bw = p["borderWidth"]
+    r = p["radius"]
 
-    limine_svg = f"""
-<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="kh3bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['lightSelectBarStart']}"/>
-      <stop offset="55%" stop-color="{p['lightSelectBarMid']}"/>
-      <stop offset="100%" stop-color="{p['lightCanvas']}" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{p['accentGold']}"/>
-      <stop offset="65%" stop-color="{p['lightCursorGlow']}"/>
-      <stop offset="100%" stop-color="{p['lightCursorBevel']}"/>
-    </radialGradient>
-  </defs>
+    limine = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  {_sys_a_defs(p, "L")}
   <rect width="960" height="540" fill="{p['lightCanvas']}"/>
-  <g fill="none" stroke="{p['lightWatermark']}" stroke-width="4" opacity="0.8">
-    <path d="M740,120 L760,160 L795,125 L790,195 L700,195 L695,125 L730,160 Z"/>
-    <circle cx="745" cy="285" r="78"/>
-    <path d="M745,235 C715,235 695,258 695,282 C695,318 745,355 745,355 C745,355 795,318 795,282 C795,258 775,235 745,235 Z"/>
-  </g>
-  <text x="72" y="96" font-family="{f_title}" font-size="36" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="3">NIXOS · NIRI</text>
-  <line x1="72" y1="112" x2="490" y2="112" stroke="{p['lightRule']}" stroke-width="{bw}"/>
-  <text x="72" y="132" font-family="{f_menu}" font-size="12" fill="{p['lightTextMuted']}" letter-spacing="3">DEVELOPED ON THINKPAD T14 GEN 2 · LIMINE BOOT</text>
-  <rect x="66" y="196" width="430" height="38" rx="{r}" fill="url(#kh3bar)"/>
-  <rect x="74" y="206" width="18" height="18" rx="{r}" fill="{p['lightCursorBevel']}"/>
-  <circle cx="83" cy="215" r="6" fill="url(#amberGlow)"/>
-  <text x="108" y="221" font-family="{f_menu}" font-size="18" font-weight="700" fill="{p['lightTextActive']}">NixOS 26.05 · Niri (28fa23d)</text>
-  <text x="108" y="264" font-family="{f_menu}" font-size="18" fill="{p['lightTextActive']}">Previous Generation (e9d44f5)</text>
-  <text x="108" y="306" font-family="{f_menu}" font-size="18" fill="{p['lightTextActive']}">Recovery (Theme-Free TTY)</text>
-  <text x="108" y="348" font-family="{f_menu}" font-size="18" fill="{p['lightTextMuted']}">Firmware Setup (UEFI)</text>
-  <rect x="110" y="458" width="740" height="44" rx="{r}" fill="{p['lightDescStrip']}" opacity="0.9"/>
-  <text x="480" y="485" text-anchor="middle" font-family="{f_ui}" font-size="14" fill="{p['lightTextActive']}">Boot Linux 7.3.6 · Btrfs zstd · Niri Wayland Session · Auto-boot in 4s</text>
-</svg>
-"""
-    plymouth_svg = f"""
-<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  {_sys_a_watermarks(p)}
+  {_sys_a_top_right(p, "L", "UEFI · RECOVERY AVAILABLE")}
+  {kh_crown_emblem(262, 92, p, 0.78)}
+  <text x="262" y="184" text-anchor="middle" font-family="{f_title}" font-size="34" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="4">NIXOS · NIRI</text>
+  <text x="86" y="226" font-family="{f_menu}" font-size="11" fill="{p['lightTextActive']}" letter-spacing="4">DEVELOPED ON THINKPAD T14 GEN 2</text>
+  <rect x="0" y="234" width="520" height="2" fill="url(#ruleFadeL)"/>
+  <rect x="192" y="268" width="500" height="32" fill="url(#kh3barL)"/>
+  <circle cx="195" cy="284" r="11" fill="url(#amberSparkL)"/>
+  <text x="212" y="290" font-family="{f_menu}" font-size="17" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">CONTINUE · NIXOS 26.05</text>
+  <line x1="206" y1="302" x2="540" y2="302" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="328" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">PREVIOUS GENERATION (e9d44f5)</text>
+  <line x1="206" y1="338" x2="540" y2="338" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="364" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">RECOVERY (THEME-FREE TTY)</text>
+  <line x1="206" y1="374" x2="540" y2="374" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="400" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}" letter-spacing="2">UEFI FIRMWARE SETUP</text>
+  {disney_glove(136, 269, 1.0, p)}
+  <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeL)"/>
+  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">Boot Linux 7.3.6 · Btrfs zstd · Niri Wayland Session · Auto-boot in 4s</text>
+</svg>"""
+
+    plymouth = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  {_sys_a_defs(p, "P")}
   <rect width="960" height="540" fill="{p['lightCanvas']}"/>
+  {_sys_a_watermarks(p)}
   <g id="plymouth-splash">
-    <circle cx="480" cy="210" r="68" fill="none" stroke="{p['lightRule']}" stroke-width="{bw}"/>
-    <path d="M480,175 C455,175 440,192 440,210 C440,236 480,262 480,262 C480,262 520,236 520,210 C520,192 505,175 480,175 Z" fill="none" stroke="{p['lightSelectBarStart']}" stroke-width="3"/>
-    <text x="480" y="318" text-anchor="middle" font-family="{f_title}" font-size="22" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="4">UNLOCK ROOT VOLUME</text>
-    <rect x="310" y="340" width="340" height="36" rx="{r}" fill="{p['lightCanvas']}" stroke="{p['lightSelectBarStart']}" stroke-width="{bw}"/>
-    <text x="480" y="364" text-anchor="middle" font-family="{f_mono}" font-size="16" fill="{p['lightTextActive']}">••••••••••</text>
-    <rect x="160" y="458" width="640" height="40" rx="{r}" fill="{p['lightDescStrip']}"/>
-    <text x="480" y="483" text-anchor="middle" font-family="{f_ui}" font-size="13" fill="{p['lightTextActive']}">Plymouth Graphical Splash · Press Esc for plain-text boot diagnostics</text>
+    {kh_crown_emblem(480, 178, p)}
+    <text x="480" y="282" text-anchor="middle" font-family="{f_title}" font-size="24" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="4">UNLOCK ROOT VOLUME</text>
+    <rect x="290" y="302" width="380" height="2" fill="url(#ruleFadeP)"/>
+    <rect x="300" y="324" width="360" height="34" fill="url(#kh3barP)"/>
+    {disney_glove(242, 326, 0.95, p)}
+    <text x="480" y="347" text-anchor="middle" font-family="{f_mono}" font-size="17" fill="{p['lightCanvas']}">••••••••••••</text>
+    <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeP)"/>
+    <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">Plymouth Splash · Press Esc for plain-text LUKS diagnostics</text>
   </g>
   <g id="plymouth-diag" class="hidden">
-    <rect x="40" y="40" width="880" height="460" rx="{r}" fill="{p['surface0']}" stroke="{p['border']}" stroke-width="{bw}"/>
+    <rect x="36" y="36" width="888" height="468" rx="{r}" fill="{p['surface0']}" stroke="{p['border']}" stroke-width="{bw}"/>
     <text x="64" y="84" font-family="{f_mono}" font-size="14" fill="{p['gaugeHpEmerald']}">[  OK  ] Started Plymouth Boot Screen (Diagnostic TTY View)</text>
     <text x="64" y="114" font-family="{f_mono}" font-size="14" fill="{p['textPrimary']}">[  OK  ] Found device /dev/disk/by-label/root (Btrfs zstd)</text>
     <text x="64" y="144" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">[ INFO ] Passphrase prompt bypassed when LUKS2 deferred</text>
     <text x="64" y="174" font-family="{f_mono}" font-size="14" fill="{p['accentInfo']}">[  OK  ] Reached target Multi-User System / Graphical Session</text>
   </g>
-</svg>
-"""
-    greeter_svg = f"""
-<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="kh3barG" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['lightSelectBarStart']}"/>
-      <stop offset="60%" stop-color="{p['lightSelectBarMid']}"/>
-      <stop offset="100%" stop-color="{p['lightCanvas']}" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
+</svg>"""
+
+    greeter = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  {_sys_a_defs(p, "G")}
   <rect width="960" height="540" fill="{p['lightCanvas']}"/>
-  <circle cx="740" cy="255" r="110" fill="none" stroke="{p['lightWatermark']}" stroke-width="5"/>
-  <text x="72" y="96" font-family="{f_title}" font-size="34" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">WAYLAND GREETER</text>
-  <line x1="72" y1="112" x2="470" y2="112" stroke="{p['lightRule']}" stroke-width="{bw}"/>
-  <text x="72" y="132" font-family="{f_menu}" font-size="12" fill="{p['lightTextMuted']}" letter-spacing="2">USER: GLUPPLER · SESSION: NIRI</text>
-  <rect x="72" y="185" width="380" height="40" rx="{r}" fill="{p['lightCanvas']}" stroke="{p['lightSelectBarStart']}" stroke-width="{bw}"/>
-  <text x="88" y="210" font-family="{f_mono}" font-size="16" fill="{p['lightTextActive']}">••••••••••••</text>
-  <rect x="66" y="252" width="390" height="36" rx="{r}" fill="url(#kh3barG)"/>
-  <rect x="74" y="261" width="16" height="16" rx="{r}" fill="{p['lightCursorBevel']}"/>
-  <circle cx="82" cy="269" r="5" fill="{p['lightCursorGlow']}"/>
-  <text x="104" y="276" font-family="{f_menu}" font-size="17" font-weight="700" fill="{p['lightTextActive']}">Continue to Niri</text>
-  <text x="104" y="316" font-family="{f_menu}" font-size="16" fill="{p['lightTextActive']}">Switch Session (Niri / TTY)</text>
-  <text x="104" y="352" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}">Suspend · Reboot · Power Off</text>
-  <rect x="110" y="458" width="740" height="44" rx="{r}" fill="{p['lightDescStrip']}" opacity="0.9"/>
-  <text x="480" y="485" text-anchor="middle" font-family="{f_ui}" font-size="14" fill="{p['lightTextActive']}">Enter passphrase and press Return · Tab cycles actions cleanly</text>
-</svg>
-"""
-    librewolf_svg = f"""
-<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  {_sys_a_watermarks(p)}
+  {_sys_a_top_right(p, "G", "SESSION: NIRI · USER: GLUPPLER")}
+  {kh_crown_emblem(262, 90, p, 0.78)}
+  <text x="262" y="180" text-anchor="middle" font-family="{f_title}" font-size="30" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="3">WAYLAND GREETER</text>
+  <text x="86" y="218" font-family="{f_menu}" font-size="11" fill="{p['lightTextActive']}" letter-spacing="4">DEVELOPED FOR NIRI WAYLAND</text>
+  <rect x="0" y="226" width="520" height="2" fill="url(#ruleFadeG)"/>
+  <rect x="206" y="248" width="320" height="32" fill="{p['lightCanvas']}" stroke="{p['lightSelectBarStart']}" stroke-width="1.5"/>
+  <text x="220" y="270" font-family="{f_mono}" font-size="16" fill="{p['lightTextActive']}">••••••••••••</text>
+  <rect x="192" y="298" width="460" height="32" fill="url(#kh3barG)"/>
+  <circle cx="195" cy="314" r="11" fill="url(#amberSparkG)"/>
+  <text x="212" y="320" font-family="{f_menu}" font-size="17" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">CONTINUE TO NIRI</text>
+  <line x1="206" y1="332" x2="520" y2="332" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="358" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">SWITCH SESSION (NIRI / TTY)</text>
+  <line x1="206" y1="368" x2="520" y2="368" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="394" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}" letter-spacing="2">SUSPEND · REBOOT · POWER OFF</text>
+  {disney_glove(136, 299, 1.0, p)}
+  <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeG)"/>
+  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">Enter passphrase and press Return · Tab cycles actions cleanly</text>
+</svg>"""
+
+    librewolf = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  {_sys_a_defs(p, "W")}
   <rect width="960" height="540" fill="{p['lightCanvas']}"/>
-  <rect x="0" y="0" width="960" height="44" fill="{p['surface1']}"/>
-  <rect x="18" y="8" width="180" height="36" rx="{r}" fill="{p['surface0']}" stroke="{p['accentGold']}" stroke-width="{bw}"/>
-  <text x="34" y="30" font-family="{f_menu}" font-size="12" fill="{p['textHighlight']}">New Tab · Start Page</text>
-  <text x="72" y="114" font-family="{f_title}" font-size="30" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">LIBREWOLF · OFFLINE PORTAL</text>
-  <line x1="72" y1="128" x2="520" y2="128" stroke="{p['lightRule']}" stroke-width="{bw}"/>
-  <rect x="72" y="156" width="520" height="42" rx="{r}" fill="{p['lightCanvas']}" stroke="{p['lightSelectBarStart']}" stroke-width="{bw}"/>
-  <text x="90" y="182" font-family="{f_ui}" font-size="14" fill="{p['lightTextMuted']}">Search DuckDuckGo or open local file:///library/index.html ...</text>
-  <rect x="72" y="232" width="240" height="92" rx="{r}" fill="{p['lightDescStrip']}" stroke="{p['lightRule']}" stroke-width="{bw}"/>
-  <text x="92" y="266" font-family="{f_menu}" font-size="15" font-weight="700" fill="{p['lightTextActive']}">Offline Library</text>
-  <text x="92" y="292" font-family="{f_ui}" font-size="12" fill="{p['lightTextActive']}">84 notes · 27 electronics pages</text>
-  <rect x="336" y="232" width="240" height="92" rx="{r}" fill="{p['lightDescStrip']}" stroke="{p['lightRule']}" stroke-width="{bw}"/>
-  <text x="356" y="266" font-family="{f_menu}" font-size="15" font-weight="700" fill="{p['lightTextActive']}">Arm &amp; Language Shelves</text>
-  <text x="356" y="292" font-family="{f_ui}" font-size="12" fill="{p['lightTextActive']}">Arm, C, C++, Go, Rust offline</text>
-  <rect x="600" y="232" width="240" height="92" rx="{r}" fill="{p['lightDescStrip']}" stroke="{p['lightRule']}" stroke-width="{bw}"/>
-  <text x="620" y="266" font-family="{f_menu}" font-size="15" font-weight="700" fill="{p['lightTextActive']}">Practice Exercises</text>
-  <text x="620" y="292" font-family="{f_ui}" font-size="12" fill="{p['lightTextActive']}">Rustlings, Golings, Verilog</text>
-</svg>
-"""
+  {_sys_a_watermarks(p)}
+  <rect x="0" y="0" width="960" height="38" fill="{p['surface0']}"/>
+  <rect x="16" y="6" width="186" height="32" fill="{p['surface1']}" stroke="{p['accentInfo']}" stroke-width="1"/>
+  <text x="32" y="26" font-family="{f_menu}" font-size="12" fill="{p['textHighlight']}">New Tab · Start Page</text>
+  {kh_crown_emblem(262, 100, p, 0.76)}
+  <text x="262" y="184" text-anchor="middle" font-family="{f_title}" font-size="28" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="3">OFFLINE PORTAL</text>
+  <rect x="192" y="230" width="600" height="32" fill="url(#kh3barW)"/>
+  <circle cx="195" cy="246" r="11" fill="url(#amberSparkW)"/>
+  <text x="212" y="252" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">OPEN OFFLINE LIBRARY (84 NOTES · 27 ELECTRONICS)</text>
+  <line x1="206" y1="264" x2="620" y2="264" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="292" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">ARM, C, C++, GO &amp; RUST REFERENCE SHELVES</text>
+  <line x1="206" y1="302" x2="620" y2="302" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="330" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">RUSTLINGS, GOLINGS &amp; VERILOG PRACTICE</text>
+  <line x1="206" y1="340" x2="620" y2="340" stroke="{p['lightRule']}" stroke-width="1"/>
+  <text x="212" y="368" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}" letter-spacing="2">SEARCH DUCKDUCKGO / LOCAL INDEX</text>
+  {disney_glove(136, 231, 1.0, p)}
+  <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeW)"/>
+  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">file:///library/index.html · Zero network required</text>
+</svg>"""
+    return {
+        "limine": limine,
+        "plymouth": plymouth,
+        "greeter": greeter,
+        "librewolf": librewolf,
+    }
+
+
+def render_system_a(p: dict[str, str]) -> str:
+    svgs = render_system_a_svgs(p)
     script = """
 function setPlymouth(diag) {
   var s = document.getElementById('plymouth-splash');
@@ -315,150 +425,189 @@ function setPlymouth(diag) {
 }
 """
     body = f"""
-<section class="card">
-  <h1>Visual System A — Light Title-Screen System</h1>
-  <p>Used for Limine Boot Menu, Plymouth LUKS Prompt, Wayland Greeter, and LibreWolf Start Page.
-  Features <code>{p['lightCanvas']}</code> canvas, luminous sky-blue gradient bars (<code>{p['lightSelectBarStart']}</code> &rarr; <code>{p['lightSelectBarMid']}</code>),
-  glowing amber cursor (<code>{p['lightCursorGlow']}</code>), and bottom slate-blue description strip (<code>{p['lightDescStrip']}</code>).</p>
-</section>
-<section class="card">
-  <h2>1. Limine Bootloader &amp; Recovery Entry</h2>
-  <div class="svg-frame">{limine_svg}</div>
-</section>
-<section class="card">
-  <h2>2. Plymouth Boot &amp; LUKS Prompt</h2>
-  <div class="controls">
-    <button id="btn-ply-splash" class="kh-btn active" onclick="setPlymouth(false)">Graphical Splash</button>
-    <button id="btn-ply-diag" class="kh-btn" onclick="setPlymouth(true)">Esc: Diagnostic TTY</button>
+<section class="stage">
+  <div class="stage-head">
+    <h2>1. Limine Bootloader &amp; Recovery Entry</h2>
+    <span>Light canvas <code>{p['lightCanvas']}</code> · KH3 sky bar <code>{p['lightSelectBarStart']}</code> · Disney glove cursor</span>
   </div>
-  <div class="svg-frame">{plymouth_svg}</div>
+  <div class="svg-frame">{svgs['limine']}</div>
 </section>
-<section class="card">
-  <h2>3. Wayland Kingdom Hearts Greeter</h2>
-  <div class="svg-frame">{greeter_svg}</div>
+<section class="stage">
+  <div class="stage-head">
+    <h2>2. Plymouth Boot &amp; LUKS Prompt</h2>
+    <div class="controls">
+      <button id="btn-ply-splash" class="kh-btn active" onclick="setPlymouth(false)">Graphical Splash</button>
+      <button id="btn-ply-diag" class="kh-btn" onclick="setPlymouth(true)">Esc: Diagnostic TTY</button>
+    </div>
+  </div>
+  <div class="svg-frame">{svgs['plymouth']}</div>
 </section>
-<section class="card">
-  <h2>4. LibreWolf Start Page</h2>
-  <div class="svg-frame">{librewolf_svg}</div>
+<section class="stage">
+  <div class="stage-head"><h2>3. Wayland Kingdom Hearts Greeter</h2></div>
+  <div class="svg-frame">{svgs['greeter']}</div>
+</section>
+<section class="stage">
+  <div class="stage-head"><h2>4. LibreWolf Offline Portal Start Page</h2></div>
+  <div class="svg-frame">{svgs['librewolf']}</div>
 </section>
 """
     return page_shell("System A — Light Title-Screen Mockup", "system-a-title.html", body, p, script)
 
 
-def render_system_b(p: dict[str, str]) -> str:
-    r = p["radius"]
-    bw = p["borderWidth"]
+def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
     f_menu = f'{p["fontMenu"]}, {p["fontUi"]}, sans-serif'
     f_ui = f'{p["fontUi"]}, sans-serif'
     f_mono = f'{p["fontMono"]}, {p["fontMonoFallback"]}, monospace'
     f_data = f'{p["fontData"]}, {p["fontMono"]}, monospace'
 
-    desktop_svg = f"""
-<svg viewBox="0 0 1120 630" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="cmdSel" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['accentInfo']}" stop-opacity="0.88"/>
-      <stop offset="65%" stop-color="{p['border']}" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="{p['surface1']}" stop-opacity="0"/>
+    checker_pat = f"""
+    <pattern id="khChecker" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="{p['surface0']}"/>
+      <rect width="12" height="12" fill="{p['surface1']}" opacity="0.65"/>
+      <rect x="12" y="12" width="12" height="12" fill="{p['surface1']}" opacity="0.65"/>
+    </pattern>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{p['surface0']}"/>
+      <stop offset="55%" stop-color="{p['surface1']}"/>
+      <stop offset="100%" stop-color="{p['surface0']}"/>
     </linearGradient>
-    <linearGradient id="sitRibbon" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['accentGold']}"/>
-      <stop offset="100%" stop-color="{p['accentInfo']}"/>
+    <linearGradient id="metalBevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{p['lightCanvas']}"/>
+      <stop offset="50%" stop-color="{p['lightTextMuted']}"/>
+      <stop offset="100%" stop-color="{p['border']}"/>
     </linearGradient>
-  </defs>
-  <rect width="1120" height="630" fill="{p['surface0']}"/>
+    <linearGradient id="cmdHeader" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['gaugeMpCobalt']}"/>
+      <stop offset="100%" stop-color="{p['surface2']}"/>
+    </linearGradient>
+    <linearGradient id="cmdActive" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['gaugeMpCobalt']}"/>
+      <stop offset="55%" stop-color="{p['lightSelectBarStart']}"/>
+      <stop offset="100%" stop-color="{p['gaugeMpCobalt']}" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="reactEm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['surface1']}"/>
+      <stop offset="50%" stop-color="{p['gaugeHpEmerald']}" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="{p['surface0']}" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="hpGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{p['textHighlight']}"/>
+      <stop offset="35%" stop-color="{p['gaugeHpEmerald']}"/>
+      <stop offset="100%" stop-color="{p['surface0']}" stop-opacity="0.4"/>
+    </linearGradient>"""
 
-  <g transform="translate(26,22)">
-    <rect width="650" height="336" rx="{r}" fill="{p['surface1']}" stroke="{p['accentGold']}" stroke-width="{bw}"/>
-    <rect x="0" y="0" width="650" height="28" rx="{r}" fill="{p['surface2']}"/>
-    <text x="14" y="19" font-family="{f_mono}" font-size="12" fill="{p['accentGold']}">foot · tmux [0:nvim*] · {p['fontMono']}</text>
-    <text x="18" y="60" font-family="{f_mono}" font-size="14" fill="{p['accentInfo']}">fn control_loop(&amp;mut self, dt: f32) -&gt; Torque {{</text>
-    <text x="34" y="84" font-family="{f_mono}" font-size="14" fill="{p['textPrimary']}">let err = self.q_ref - self.q_meas;</text>
-    <text x="34" y="108" font-family="{f_mono}" font-size="14" fill="{p['textPrimary']}">let tau = self.kp * err - self.kd * self.dq;</text>
-    <text x="34" y="132" font-family="{f_mono}" font-size="14" fill="{p['gaugeHpEmerald']}">tau.clamp(-self.max_tau, self.max_tau)</text>
-    <text x="18" y="156" font-family="{f_mono}" font-size="14" fill="{p['accentInfo']}">}}</text>
-    <rect x="0" y="312" width="650" height="24" fill="{p['surface2']}"/>
-    <text x="14" y="328" font-family="{f_mono}" font-size="12" fill="{p['textHighlight']}">NORMAL  src/foc_loop.rs  utf-8  ln 42  WS 1 [Engineering]</text>
+    desktop = f"""<svg viewBox="0 0 1120 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>{checker_pat}</defs>
+  <rect width="1120" height="630" fill="url(#bgSky)"/>
+
+  <g transform="translate(26,20)">
+    <rect width="654" height="330" fill="{p['surface0']}" fill-opacity="0.92" stroke="url(#metalBevel)" stroke-width="1.5"/>
+    <path d="M 0,10 L 0,0 L 10,0 M 644,0 L 654,0 L 654,10 M 0,320 L 0,330 L 10,330 M 644,330 L 654,330 L 654,320" fill="none" stroke="{p['accentGold']}" stroke-width="2"/>
+    <rect x="0" y="0" width="654" height="24" fill="{p['surface1']}"/>
+    <text x="14" y="16" font-family="{f_mono}" font-size="11" fill="{p['accentGold']}">foot · tmux [0:nvim*] · {p['fontMono']}</text>
+    <text x="18" y="54" font-family="{f_mono}" font-size="13" fill="{p['accentInfo']}">fn control_loop(&amp;mut self, dt: f32) -&gt; Torque {{</text>
+    <text x="34" y="78" font-family="{f_mono}" font-size="13" fill="{p['textPrimary']}">let err = self.q_ref - self.q_meas;</text>
+    <text x="34" y="102" font-family="{f_mono}" font-size="13" fill="{p['textPrimary']}">let tau = self.kp * err - self.kd * self.dq;</text>
+    <text x="34" y="126" font-family="{f_mono}" font-size="13" fill="{p['gaugeHpEmerald']}">tau.clamp(-self.max_tau, self.max_tau)</text>
+    <text x="18" y="150" font-family="{f_mono}" font-size="13" fill="{p['accentInfo']}">}}</text>
+    <rect x="0" y="306" width="654" height="24" fill="{p['surface1']}"/>
+    <text x="14" y="322" font-family="{f_mono}" font-size="11" fill="{p['textHighlight']}">NORMAL  src/foc_loop.rs  utf-8  ln 42  WS 1 [ENGINEER]</text>
   </g>
 
-  <g transform="translate(694,22)">
-    <rect width="400" height="246" rx="{r}" fill="{p['surface1']}" stroke="{p['border']}" stroke-width="{bw}"/>
-    <rect x="0" y="0" width="400" height="28" rx="{r}" fill="{p['surface2']}"/>
-    <text x="14" y="19" font-family="{f_mono}" font-size="12" fill="{p['textPrimary']}">yazi · ~/dotfiles</text>
-    <text x="16" y="58" font-family="{f_mono}" font-size="13" fill="{p['accentGold']}">&gt; library/electronics/</text>
-    <text x="16" y="82" font-family="{f_mono}" font-size="13" fill="{p['textPrimary']}">  modules/system/</text>
-    <text x="16" y="106" font-family="{f_mono}" font-size="13" fill="{p['textPrimary']}">  tools/mem_kib_audit.py</text>
-    <text x="16" y="130" font-family="{f_mono}" font-size="13" fill="{p['textMuted']}">  docs/mockups/</text>
+  <g transform="translate(698,20)">
+    <rect width="396" height="240" fill="{p['surface0']}" fill-opacity="0.92" stroke="url(#metalBevel)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="396" height="24" fill="{p['surface1']}"/>
+    <text x="14" y="16" font-family="{f_mono}" font-size="11" fill="{p['textPrimary']}">yazi · ~/dotfiles</text>
+    <text x="16" y="54" font-family="{f_mono}" font-size="12" fill="{p['accentGold']}">&gt; library/electronics/</text>
+    <text x="16" y="78" font-family="{f_mono}" font-size="12" fill="{p['textPrimary']}">  modules/home/quickshell/</text>
+    <text x="16" y="102" font-family="{f_mono}" font-size="12" fill="{p['textPrimary']}">  tools/mem_kib_audit.py</text>
+    <text x="16" y="126" font-family="{f_mono}" font-size="12" fill="{p['textMuted']}">  docs/mockups/</text>
   </g>
 
-  <g transform="translate(730,284)">
-    <polygon points="18,0 364,0 350,46 4,46" fill="{p['surface2']}" stroke="{p['accentInfo']}" stroke-width="{bw}"/>
-    <text x="26" y="21" font-family="{f_menu}" font-size="12" font-weight="700" fill="{p['accentGold']}">NIXOS-EVAL COMPLETE</text>
-    <text x="26" y="37" font-family="{f_ui}" font-size="11" fill="{p['textPrimary']}">90 tests passed · DND Off · Mod+Shift+N to mute</text>
+  <g transform="translate(724,274)">
+    <polygon points="16,0 370,0 356,42 2,42" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="1.5"/>
+    <text x="24" y="18" font-family="{f_menu}" font-size="11" font-weight="700" fill="{p['accentGold']}" letter-spacing="1">NIXOS-EVAL COMPLETE</text>
+    <text x="24" y="34" font-family="{f_ui}" font-size="11" fill="{p['textPrimary']}">All gates passed · DND Off · Mod+Shift+N</text>
   </g>
 
   <g transform="translate(26,374)">
-    <polygon points="0,0 245,0 228,34 0,34" fill="url(#sitRibbon)"/>
-    <polygon points="16,8 28,26 4,26" fill="{p['surface0']}"/>
-    <text x="38" y="22" font-family="{f_menu}" font-size="13" font-weight="700" fill="{p['surface0']}">Δ  REBUILD / VERIFY (Mod+R)</text>
+    <polygon points="0,0 264,0 246,34 0,34" fill="url(#reactEm)" stroke="{p['gaugeHpEmerald']}" stroke-width="2"/>
+    <circle cx="22" cy="17" r="11" fill="{p['surface0']}" stroke="{p['gaugeHpEmerald']}" stroke-width="1.5"/>
+    <polygon points="22,10 29,22 15,22" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="2"/>
+    <text x="44" y="22" font-family="{f_menu}" font-size="13" font-weight="700" font-style="italic" fill="{p['textHighlight']}" letter-spacing="1">REBUILD / VERIFY (Mod+R)</text>
   </g>
 
-  <g transform="translate(26,418)">
-    <polygon points="0,0 210,0 198,24 0,24" fill="{p['surface2']}" stroke="{p['accentMutedGold']}" stroke-width="{bw}"/>
-    <text x="14" y="16" font-family="{f_menu}" font-size="12" font-weight="700" fill="{p['accentGold']}" letter-spacing="2">COMMAND</text>
-    <polygon points="0,30 248,30 236,64 0,64" fill="url(#cmdSel)" stroke="{p['accentGold']}" stroke-width="{bw}"/>
-    <circle cx="18" cy="47" r="6" fill="{p['lightCursorGlow']}"/>
-    <text x="34" y="52" font-family="{f_menu}" font-size="15" font-weight="700" fill="{p['textHighlight']}">LAUNCH / ATTACK</text>
-    <polygon points="0,70 232,70 220,102 0,102" fill="{p['surface1']}" stroke="{p['border']}" stroke-width="{bw}"/>
-    <text x="34" y="91" font-family="{f_menu}" font-size="14" fill="{p['textPrimary']}">WINDOWS / MAGIC</text>
-    <polygon points="0,108 232,108 220,140 0,140" fill="{p['surface1']}" stroke="{p['border']}" stroke-width="{bw}"/>
-    <text x="34" y="129" font-family="{f_menu}" font-size="14" fill="{p['textPrimary']}">WORKSPACES / ITEMS</text>
-    <polygon points="0,146 232,146 220,178 0,178" fill="{p['surface1']}" stroke="{p['border']}" stroke-width="{bw}"/>
-    <text x="34" y="167" font-family="{f_menu}" font-size="14" fill="{p['accentInfo']}">SYSTEM / DRIVE FORM</text>
+  <g transform="translate(26,416)">
+    <polygon points="0,0 250,0 236,184 0,184" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="2.5"/>
+    <polygon points="4,4 220,4 214,28 4,28" fill="url(#cmdHeader)" stroke="{p['accentInfo']}" stroke-width="1"/>
+    <text x="16" y="21" font-family="{f_menu}" font-size="13" font-weight="700" font-style="italic" fill="{p['lightCanvas']}" letter-spacing="3">COMMAND</text>
+    <polygon points="4,34 242,34 234,66 4,66" fill="url(#cmdActive)" stroke="{p['lightCanvas']}" stroke-width="1.5"/>
+    <text x="36" y="55" font-family="{f_menu}" font-size="15" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="1">ATTACK · FOOT</text>
+    <polygon points="4,72 234,72 228,102 4,102" fill="{p['surface1']}" fill-opacity="0.88" stroke="{p['border']}" stroke-width="1"/>
+    <text x="36" y="92" font-family="{f_menu}" font-size="14" fill="{p['textPrimary']}" letter-spacing="1">MAGIC · YAZI</text>
+    <polygon points="4,108 230,108 224,138 4,138" fill="{p['surface1']}" fill-opacity="0.88" stroke="{p['border']}" stroke-width="1"/>
+    <text x="36" y="128" font-family="{f_menu}" font-size="14" fill="{p['textPrimary']}" letter-spacing="1">ITEMS · LIBREWOLF</text>
+    <polygon points="4,144 226,144 220,174 4,174" fill="{p['surface1']}" fill-opacity="0.88" stroke="{p['border']}" stroke-width="1"/>
+    <text x="36" y="164" font-family="{f_menu}" font-size="14" fill="{p['accentInfo']}" letter-spacing="1">DRIVE · TMUX</text>
+    {disney_glove(-14, 34, 0.96, p)}
   </g>
 
-  <g transform="translate(740,400)">
-    <path d="M 28 148 A 140 140 0 0 1 248 92" fill="none" stroke="{p['surface2']}" stroke-width="14" stroke-linecap="round"/>
-    <path d="M 28 148 A 140 140 0 0 1 226 95" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="10" stroke-linecap="round"/>
-    <path d="M 48 174 A 118 118 0 0 1 244 126" fill="none" stroke="{p['surface2']}" stroke-width="12" stroke-linecap="round"/>
-    <path d="M 48 174 A 118 118 0 0 1 214 134" fill="none" stroke="{p['gaugeMpCobalt']}" stroke-width="8" stroke-linecap="round"/>
-    <path d="M 76 198 L 236 198" fill="none" stroke="{p['surface2']}" stroke-width="10" stroke-linecap="round"/>
-    <path d="M 76 198 L 202 198" fill="none" stroke="{p['gaugeDriveCyan']}" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="294" cy="148" r="44" fill="{p['surface1']}" stroke="{p['accentGold']}" stroke-width="{bw}"/>
-    <text x="294" y="142" text-anchor="middle" font-family="{f_data}" font-size="11" fill="{p['accentGold']}">DRIVE FORM</text>
-    <text id="hud-drive-label" x="294" y="160" text-anchor="middle" font-family="{f_menu}" font-size="13" font-weight="700" fill="{p['textHighlight']}">ENGINEER</text>
-    <text x="98" y="148" font-family="{f_data}" font-size="12" fill="{p['gaugeHpEmerald']}">HP 94% AC</text>
-    <text x="98" y="168" font-family="{f_data}" font-size="12" fill="{p['accentInfo']}">MP 118 MiB USED</text>
-    <text x="76" y="218" font-family="{f_data}" font-size="11" fill="{p['gaugeDriveCyan']}">DRIVE 78% · WS 1 · LOCKED: nvim</text>
+  <g transform="translate(650,398)">
+    <path d="M 46,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['surface0']}" stroke-width="26" stroke-linecap="round"/>
+    <path d="M 46,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="url(#metalBevel)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M 48,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['surface2']}" stroke-width="15" stroke-linecap="round"/>
+    <path d="M 64,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="14" stroke-linecap="round"/>
+    <path d="M 68,161 L 306,161 A 59,59 0 1 0 306,43" fill="none" stroke="{p['lightCanvas']}" stroke-width="3" opacity="0.55" stroke-linecap="round"/>
+    <text x="16" y="169" font-family="{f_data}" font-size="13" font-weight="700" font-style="italic" fill="{p['gaugeHpEmerald']}">HP</text>
+
+    <path d="M 52,188 L 288,188" fill="none" stroke="{p['surface0']}" stroke-width="18" stroke-linecap="round"/>
+    <path d="M 52,188 L 288,188" fill="none" stroke="url(#metalBevel)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M 54,188 L 288,188" fill="none" stroke="{p['surface2']}" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 74,188 L 286,188" fill="none" stroke="{p['gaugeMpCobalt']}" stroke-width="10" stroke-linecap="round"/>
+    <text x="16" y="193" font-family="{f_data}" font-size="13" font-weight="700" font-style="italic" fill="{p['accentInfo']}">MP</text>
+
+    <path d="M 272,28 A 78,78 0 0 1 398,74" fill="none" stroke="url(#metalBevel)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M 276,29 A 78,78 0 0 1 384,60" fill="none" stroke="{p['gaugeDriveCyan']}" stroke-width="7" stroke-linecap="round"/>
+
+    <circle cx="342" cy="102" r="46" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="4"/>
+    <circle cx="342" cy="102" r="40" fill="none" stroke="{p['accentGold']}" stroke-width="1.5"/>
+    <text x="342" y="90" text-anchor="middle" font-family="{f_data}" font-size="9" fill="{p['accentGold']}" letter-spacing="1">DRIVE FORM</text>
+    <text id="hud-drive-label" x="342" y="110" text-anchor="middle" font-family="{f_menu}" font-size="14" font-weight="700" fill="{p['lightCanvas']}">ENGINEER</text>
+    <text x="342" y="128" text-anchor="middle" font-family="{f_data}" font-size="10" fill="{p['accentInfo']}">WS 1</text>
   </g>
-</svg>
-"""
-    pause_svg = f"""
-<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+</svg>"""
+
+    pause = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  <defs><style>.hidden {{ display: none; }}</style>{checker_pat}</defs>
   <rect width="960" height="540" fill="{p['surface0']}"/>
-  <rect x="180" y="64" width="600" height="412" rx="{r}" fill="{p['surface1']}" stroke="{p['accentGold']}" stroke-width="{bw}"/>
-  <text x="480" y="112" text-anchor="middle" font-family="{f_menu}" font-size="22" font-weight="700" fill="{p['accentGold']}" letter-spacing="4">PAUSE MENU (Mod+Escape)</text>
-  <line x1="220" y1="128" x2="740" y2="128" stroke="{p['border']}" stroke-width="{bw}"/>
+  <rect x="160" y="54" width="640" height="432" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="2"/>
+  <path d="M 160,72 L 160,54 L 178,54 M 782,54 L 800,54 L 800,72 M 160,468 L 160,486 L 178,486 M 782,486 L 800,486 L 800,468" fill="none" stroke="{p['accentGold']}" stroke-width="2.5"/>
+  <text x="480" y="98" text-anchor="middle" font-family="{f_menu}" font-size="22" font-weight="700" fill="{p['accentGold']}" letter-spacing="4">PAUSE MENU (Mod+Escape)</text>
+  <line x1="200" y1="114" x2="760" y2="114" stroke="{p['accentInfo']}" stroke-width="1"/>
   <g id="pause-main">
-    <rect x="240" y="154" width="480" height="40" rx="{r}" fill="{p['surface3']}" stroke="{p['accentGold']}" stroke-width="{bw}"/>
-    <circle cx="262" cy="174" r="6" fill="{p['lightCursorGlow']}"/>
-    <text x="284" y="180" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['textHighlight']}">Key Map · Niri &amp; Quickshell Controls</text>
-    <text x="284" y="226" font-family="{f_menu}" font-size="16" fill="{p['textPrimary']}">Lock Session (swaylock)</text>
-    <text x="284" y="268" font-family="{f_menu}" font-size="16" fill="{p['textPrimary']}">Suspend (confirm lock first)</text>
-    <text x="284" y="310" font-family="{f_menu}" font-size="16" fill="{p['textMuted']}">Log Out · Reboot · Power Off</text>
-    <rect x="240" y="388" width="480" height="52" rx="{r}" fill="{p['surface2']}"/>
-    <text x="480" y="419" text-anchor="middle" font-family="{f_ui}" font-size="13" fill="{p['accentInfo']}">Enter opens Key Map · Destructive power actions require confirmation</text>
+    <rect x="236" y="148" width="488" height="38" fill="url(#cmdActive)" stroke="{p['lightCanvas']}" stroke-width="1.5"/>
+    {disney_glove(182, 151, 1.0, p)}
+    <text x="256" y="173" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightCanvas']}">KEY MAP · NIRI &amp; QUICKSHELL</text>
+    <text x="256" y="220" font-family="{f_menu}" font-size="16" fill="{p['textPrimary']}">LOCK SESSION (swaylock)</text>
+    <text x="256" y="264" font-family="{f_menu}" font-size="16" fill="{p['textPrimary']}">SUSPEND (confirm lock first)</text>
+    <text x="256" y="308" font-family="{f_menu}" font-size="16" fill="{p['textMuted']}">LOG OUT · REBOOT · POWER OFF</text>
+    <rect x="200" y="408" width="560" height="42" fill="{p['surface1']}" stroke="{p['border']}" stroke-width="1"/>
+    <text x="480" y="434" text-anchor="middle" font-family="{f_ui}" font-size="13" fill="{p['accentInfo']}">Enter opens Key Map · Destructive power actions require confirmation</text>
   </g>
   <g id="pause-keymap" class="hidden">
-    <text x="236" y="168" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Return</text><text x="410" y="168" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Open foot terminal</text>
-    <text x="236" y="200" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Space</text><text x="410" y="200" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Toggle Command Menu</text>
-    <text x="236" y="232" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+R / Shift+R</text><text x="410" y="232" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Execute / Dismiss Δ Situation Command</text>
-    <text x="236" y="264" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Shift+F</text><text x="410" y="264" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Cycle Drive Form</text>
-    <text x="236" y="296" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Shift+N</text><text x="410" y="296" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Toggle Notifications DND</text>
-    <text x="236" y="328" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Escape</text><text x="410" y="328" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Pause Menu / Close Key Map</text>
+    <text x="220" y="164" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Return</text><text x="404" y="164" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Open foot terminal</text>
+    <text x="220" y="198" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Space</text><text x="404" y="198" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Toggle Command Menu</text>
+    <text x="220" y="232" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+R / Shift+R</text><text x="404" y="232" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Execute / Dismiss Δ Reaction Command</text>
+    <text x="220" y="266" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Shift+F</text><text x="404" y="266" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Cycle Drive Form (Workspace + DND)</text>
+    <text x="220" y="300" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Shift+N</text><text x="404" y="300" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Toggle Notifications DND</text>
+    <text x="220" y="334" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Escape</text><text x="404" y="334" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Pause Menu / Close Key Map</text>
   </g>
-</svg>
-"""
+</svg>"""
+    return {"desktop": desktop, "pause": pause}
+
+
+def render_system_b(p: dict[str, str]) -> str:
+    svgs = render_system_b_svgs(p)
     script = """
 var forms = ['ENGINEER', 'RESEARCH', 'FOCUS', 'PRESENT'];
 var formIdx = 0;
@@ -480,26 +629,24 @@ function setPauseView(keymap) {
 }
 """
     body = f"""
-<section class="card">
-  <h1>Visual System B — Dark Midnight Battle &amp; HUD</h1>
-  <p>Full Niri + native Wayland HUD composition using <code>{p['surface0']}</code> midnight canvas,
-  angled metallic Command Menu, angled <code>&Delta;</code> Situation Command ribbon, OpenMono Nerd Font terminal panes,
-  sculpted curved HP/MP/Drive arcs (replacing the flat bordered card criticized in Phase 15), and PauseMenu + Key Map.</p>
-</section>
-<section class="card">
-  <h2>1. Niri Scrollable Workspace, Command Deck, Situation Ribbon &amp; Curved Battle HUD</h2>
-  <div class="controls">
-    <button class="kh-btn active" onclick="cycleDrive()">Mod+Shift+F: Cycle Drive Form</button>
+<section class="stage">
+  <div class="stage-head">
+    <h2>1. Niri Workspace, Command Menu, &Delta; Reaction Ribbon &amp; KH2 Curved Battle HUD</h2>
+    <div class="controls">
+      <button class="kh-btn active" onclick="cycleDrive()">Mod+Shift+F: Cycle Drive Form</button>
+    </div>
   </div>
-  <div class="svg-frame">{desktop_svg}</div>
+  <div class="svg-frame">{svgs['desktop']}</div>
 </section>
-<section class="card">
-  <h2>2. PauseMenu &amp; Key Map Overlay</h2>
-  <div class="controls">
-    <button id="btn-pause-main" class="kh-btn active" onclick="setPauseView(false)">Pause Menu</button>
-    <button id="btn-pause-keymap" class="kh-btn" onclick="setPauseView(true)">Key Map View</button>
+<section class="stage">
+  <div class="stage-head">
+    <h2>2. PauseMenu &amp; Key Map Overlay</h2>
+    <div class="controls">
+      <button id="btn-pause-main" class="kh-btn active" onclick="setPauseView(false)">Pause Menu</button>
+      <button id="btn-pause-keymap" class="kh-btn" onclick="setPauseView(true)">Key Map View</button>
+    </div>
   </div>
-  <div class="svg-frame">{pause_svg}</div>
+  <div class="svg-frame">{svgs['pause']}</div>
 </section>
 """
     return page_shell("System B — Dark Midnight HUD Mockup", "system-b-desktop.html", body, p, script)
@@ -516,9 +663,16 @@ def build_pages(p: dict[str, str]) -> dict[str, str]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Build or check offline Kingdom Hearts mockups.")
     parser.add_argument("--check", action="store_true", help="Exit nonzero if docs/mockups differs or has stale HTML")
+    parser.add_argument("--export-svg", type=Path, help="Export standalone SVG files to directory")
     args = parser.parse_args(argv)
 
     palette = parse_palette(PALETTE_PATH)
+    if args.export_svg:
+        args.export_svg.mkdir(parents=True, exist_ok=True)
+        for name, svg in {**render_system_a_svgs(palette), **render_system_b_svgs(palette)}.items():
+            (args.export_svg / f"{name}.svg").write_text(svg, encoding="utf-8")
+        return 0
+
     pages = build_pages(palette)
     existing = {f.name for f in OUT_DIR.glob("*.html")} if OUT_DIR.is_dir() else set()
     stale = sorted(existing - set(pages))

@@ -32,6 +32,8 @@
   --lightDescStrip: #d7e2ef;
 }
 * { box-sizing: border-box; }
+::selection { background: var(--accentInfo); color: var(--surface0); }
+html { scrollbar-color: var(--border) var(--surface0); }
 body {
   margin: 0;
   background: var(--surface0);
@@ -44,47 +46,59 @@ header.topbar {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 16px 24px;
-  background: var(--surface1);
-  border-bottom: 2px solid var(--border);
+  padding: 12px 24px;
+  background-color: var(--surface0);
+  background-image:
+    linear-gradient(45deg, var(--surface1) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--surface1) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--surface1) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--surface1) 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  border-bottom: 1px solid var(--accentInfo);
 }
 header.topbar .brand {
   font-weight: 700;
   color: var(--accentGold);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   margin-right: auto;
 }
 header.topbar a.nav, button.kh-btn {
   color: var(--textPrimary);
-  background: var(--surface2);
+  background: var(--surface1);
   text-decoration: none;
-  padding: 8px 16px;
+  padding: 6px 14px;
   border-radius: 4px;
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   cursor: pointer;
   font: inherit;
 }
-header.topbar a.nav.active, header.topbar a.nav:hover, button.kh-btn.active, button.kh-btn:hover {
+header.topbar a.nav.active, header.topbar a.nav:hover, button.kh-btn.active, button.kh-btn:hover,
+header.topbar a.nav:focus-visible, button.kh-btn:focus-visible {
   background: var(--surface3);
   border-color: var(--accentGold);
   color: var(--textHighlight);
+  outline: none;
 }
-main { max-width: 1220px; margin: 0 auto; padding: 24px; }
-h1, h2, h3 { color: var(--textHighlight); margin-top: 0; }
-.card {
-  background: var(--surface1);
-  border: 2px solid var(--border);
-  border-radius: 4px;
-  padding: 16px;
-  margin-bottom: 20px;
+main { max-width: 1400px; margin: 0 auto; padding: 16px 24px; }
+section.stage { margin-bottom: 32px; }
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
 }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.stage-head h2 { margin: 0; color: var(--textHighlight); font-size: 18px; letter-spacing: 0.04em; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .svg-frame {
   width: 100%;
   overflow: hidden;
-  border-radius: 4px;
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   background: var(--surface0);
 }
 svg { display: block; width: 100%; height: auto; }
@@ -114,20 +128,20 @@ code {
 </style>
 </head>
 <body>
-<header class="topbar"><span class="brand">Kingdom Hearts NixOS + Niri Mockups</span><a class="nav active" href="index.html">Overview &amp; Tokens</a><a class="nav" href="system-a-title.html">System A: Light Title-Screen</a><a class="nav" href="system-b-desktop.html">System B: Dark Midnight HUD</a></header>
+<header class="topbar"><span class="brand">Kingdom Hearts NixOS + Niri</span><a class="nav active" href="index.html">Overview &amp; Tokens</a><a class="nav" href="system-a-title.html">System A: Light Title-Screen</a><a class="nav" href="system-b-desktop.html">System B: Dark Midnight HUD</a></header>
 <main>
 
-<section class="card">
-  <h1>Kingdom Hearts NixOS + Niri Environment Mockups</h1>
-  <p>Asset-free, offline visual reference generated strictly from <code>theme/kingdom-hearts/palette.nix</code>.
-  Designed to resolve the Phase 15 visual critique: System A uses airy KH1/KHFM/KH3 title-screen geometry
-  (Limine, Plymouth, Wayland Greeter, LibreWolf Start Page), while System B replaces flat bordered status cards
-  with sculpted curved battle gauges, metallic-beveled command bars, Situation Ribbon, and PauseMenu + Key Map.</p>
-  <p><strong>Views:</strong> <a href="system-a-title.html" style="color:var(--accentInfo)">System A: Light Title-Screen</a>
-  &middot; <a href="system-b-desktop.html" style="color:var(--accentInfo)">System B: Dark Midnight Battle &amp; HUD</a></p>
+<section class="stage">
+  <div class="stage-head">
+    <h2>Kingdom Hearts NixOS + Niri Environment Mockups</h2>
+    <span>Driven strictly from <code>theme/kingdom-hearts/palette.nix</code></span>
+  </div>
+  <p>Asset-free, offline visual reference implementing both KH visual worlds with the iconic white Disney pointing glove cursor:
+  <a href="system-a-title.html" style="color:var(--accentInfo)">System A: Light Title-Screen</a> (Limine, Plymouth, Wayland Greeter, LibreWolf Start Page)
+  and <a href="system-b-desktop.html" style="color:var(--accentInfo)">System B: Dark Midnight Battle &amp; HUD</a> (Niri workspace, Command Menu, emerald &Delta; Reaction ribbon, continuous KH2 curved HP/MP/Drive HUD, and Pause Menu + Key Map).</p>
 </section>
-<section class="card">
-  <h2>Canonical Palette &amp; Typography Tokens (<code>theme/kingdom-hearts/palette.nix</code>)</h2>
+<section class="stage">
+  <div class="stage-head"><h2>Canonical Palette &amp; Typography Tokens</h2></div>
   <table class="tokens">
     <thead><tr><th>Token</th><th>Value</th></tr></thead>
     <tbody><tr><td><code>surface0</code></td><td><span class="swatch" style="background:#10182b"></span><code>#10182b</code></td></tr><tr><td><code>surface1</code></td><td><span class="swatch" style="background:#18233c"></span><code>#18233c</code></td></tr><tr><td><code>surface2</code></td><td><span class="swatch" style="background:#202d4a"></span><code>#202d4a</code></td></tr><tr><td><code>surface3</code></td><td><span class="swatch" style="background:#263553"></span><code>#263553</code></td></tr><tr><td><code>border</code></td><td><span class="swatch" style="background:#334b78"></span><code>#334b78</code></td></tr><tr><td><code>textPrimary</code></td><td><span class="swatch" style="background:#f3f1e8"></span><code>#f3f1e8</code></td></tr><tr><td><code>textHighlight</code></td><td><span class="swatch" style="background:#fff5cd"></span><code>#fff5cd</code></td></tr><tr><td><code>textMuted</code></td><td><span class="swatch" style="background:#8f9bb8"></span><code>#8f9bb8</code></td></tr><tr><td><code>accentGold</code></td><td><span class="swatch" style="background:#f4cf70"></span><code>#f4cf70</code></td></tr><tr><td><code>accentMutedGold</code></td><td><span class="swatch" style="background:#c5a659"></span><code>#c5a659</code></td></tr><tr><td><code>accentInfo</code></td><td><span class="swatch" style="background:#76b5ed"></span><code>#76b5ed</code></td></tr><tr><td><code>gaugeHpEmerald</code></td><td><span class="swatch" style="background:#46d66d"></span><code>#46d66d</code></td></tr><tr><td><code>gaugeMpCobalt</code></td><td><span class="swatch" style="background:#3b82f6"></span><code>#3b82f6</code></td></tr><tr><td><code>gaugeDriveCyan</code></td><td><span class="swatch" style="background:#38bdf8"></span><code>#38bdf8</code></td></tr><tr><td><code>stateDanger</code></td><td><span class="swatch" style="background:#ef4444"></span><code>#ef4444</code></td></tr><tr><td><code>ansiBlack</code></td><td><span class="swatch" style="background:#2b395c"></span><code>#2b395c</code></td></tr><tr><td><code>ansiBrightBlack</code></td><td><span class="swatch" style="background:#6d7ea8"></span><code>#6d7ea8</code></td></tr><tr><td><code>lightCanvas</code></td><td><span class="swatch" style="background:#f8f9fb"></span><code>#f8f9fb</code></td></tr><tr><td><code>lightWatermark</code></td><td><span class="swatch" style="background:#e4e9f2"></span><code>#e4e9f2</code></td></tr><tr><td><code>lightRule</code></td><td><span class="swatch" style="background:#d2dce2"></span><code>#d2dce2</code></td></tr><tr><td><code>lightTextActive</code></td><td><span class="swatch" style="background:#181923"></span><code>#181923</code></td></tr><tr><td><code>lightTextMuted</code></td><td><span class="swatch" style="background:#9aa3b2"></span><code>#9aa3b2</code></td></tr><tr><td><code>lightSelectBarStart</code></td><td><span class="swatch" style="background:#6ab0f3"></span><code>#6ab0f3</code></td></tr><tr><td><code>lightSelectBarMid</code></td><td><span class="swatch" style="background:#bfe6ff"></span><code>#bfe6ff</code></td></tr><tr><td><code>lightCursorBevel</code></td><td><span class="swatch" style="background:#181923"></span><code>#181923</code></td></tr><tr><td><code>lightCursorGlow</code></td><td><span class="swatch" style="background:#ffaa33"></span><code>#ffaa33</code></td></tr><tr><td><code>lightDescStrip</code></td><td><span class="swatch" style="background:#d7e2ef"></span><code>#d7e2ef</code></td></tr><tr><td><code>fontMono</code></td><td><code>OpenMono Nerd Font</code></td></tr><tr><td><code>fontMonoFallback</code></td><td><code>Symbols Nerd Font Mono</code></td></tr><tr><td><code>fontMenu</code></td><td><code>KHMenu</code></td></tr><tr><td><code>fontGummi</code></td><td><code>KHGummi</code></td></tr><tr><td><code>fontTitle</code></td><td><code>KHTitle</code></td></tr><tr><td><code>fontData</code></td><td><code>KHData</code></td></tr><tr><td><code>fontUi</code></td><td><code>Inter</code></td></tr><tr><td><code>radius</code></td><td><code>4</code></td></tr><tr><td><code>borderWidth</code></td><td><code>2</code></td></tr><tr><td><code>spacing</code></td><td><code>8</code></td></tr></tbody>

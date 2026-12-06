@@ -223,8 +223,8 @@ ShellRoot {
             left: 12
         }
         visible: root.paletteReady
-        implicitWidth: 340
-        implicitHeight: 152
+        implicitWidth: 360
+        implicitHeight: 160
         color: "transparent"
 
         Loader {

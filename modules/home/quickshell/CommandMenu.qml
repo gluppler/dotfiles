@@ -92,41 +92,67 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 radius: root.palette.radius
-                border.color: isSelected ? root.palette.accentInfo : root.palette.border
-                border.width: 1
+                border.color: isSelected ? root.palette.lightCanvas : root.palette.border
+                border.width: isSelected ? 2 : 1
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: isSelected ? root.palette.accentInfo : root.palette.surface2 }
-                    GradientStop { position: 0.65; color: isSelected ? root.palette.surface3 : root.palette.surface2 }
-                    GradientStop { position: 1.0; color: isSelected ? "transparent" : root.palette.surface2 }
+                    GradientStop { position: 0.0; color: isSelected ? root.palette.gaugeMpCobalt : root.palette.surface1 }
+                    GradientStop { position: 0.55; color: isSelected ? root.palette.lightSelectBarStart : root.palette.surface2 }
+                    GradientStop { position: 1.0; color: isSelected ? root.palette.gaugeMpCobalt : root.palette.surface1 }
                 }
 
-                Rectangle {
-                    id: cursorTile
-                    width: 12
-                    height: 12
+                Canvas {
+                    id: gloveCursor
+                    width: 24
+                    height: 18
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 8
-                    radius: 2
+                    anchors.leftMargin: 4
                     visible: isSelected
-                    color: root.palette.lightCursorBevel
-                    border.color: root.palette.accentGold
-                    border.width: 1
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 6
-                        height: 6
-                        radius: 1
-                        color: root.palette.lightCursorGlow
+                    onVisibleChanged: if (visible) requestPaint()
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.save()
+                        ctx.scale(0.46, 0.46)
+                        ctx.fillStyle = root.palette.lightCanvas
+                        ctx.strokeStyle = root.palette.lightTextActive
+                        ctx.lineWidth = 2.6
+                        ctx.lineJoin = "round"
+                        ctx.fillRect(1, 12, 8, 14)
+                        ctx.strokeRect(1, 12, 8, 14)
+                        ctx.beginPath()
+                        ctx.moveTo(9, 12)
+                        ctx.bezierCurveTo(12, 6, 18, 5, 22, 8)
+                        ctx.lineTo(23, 3)
+                        ctx.bezierCurveTo(25, 1, 29, 2, 28, 6)
+                        ctx.lineTo(25, 12)
+                        ctx.lineTo(43, 12)
+                        ctx.bezierCurveTo(47, 12, 47, 17, 43, 17)
+                        ctx.lineTo(28, 17)
+                        ctx.bezierCurveTo(32, 17, 32, 22, 27, 22)
+                        ctx.bezierCurveTo(31, 22, 30, 27, 25, 27)
+                        ctx.bezierCurveTo(27, 28, 25, 31, 20, 30)
+                        ctx.lineTo(9, 25)
+                        ctx.closePath()
+                        ctx.fill()
+                        ctx.stroke()
+                        ctx.strokeStyle = root.palette.lightTextActive
+                        ctx.lineWidth = 1.8
+                        ctx.beginPath()
+                        ctx.moveTo(13, 14)
+                        ctx.lineTo(18, 17)
+                        ctx.moveTo(12, 18)
+                        ctx.lineTo(17, 21)
+                        ctx.stroke()
+                        ctx.restore()
                     }
                 }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    anchors.leftMargin: 28
+                    anchors.leftMargin: 32
                     text: (index + 1) + "  " + modelData.label.toUpperCase()
                     color: isSelected ? root.palette.textHighlight : root.palette.textPrimary
                     font.family: root.palette.fontMenu || root.palette.fontUi

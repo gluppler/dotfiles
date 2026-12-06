@@ -36,10 +36,13 @@ class KhMockupsTests(unittest.TestCase):
         for token in (
             palette["lightCanvas"],
             palette["lightSelectBarStart"],
-            "LIMINE BOOT",
+            "NIXOS · NIRI",
             "Plymouth",
             "WAYLAND GREETER",
-            "LIBREWOLF",
+            "OFFLINE PORTAL",
+            'x="940" y="34" text-anchor="end"',
+            "L 42,11 C 46,11 46,16 42,16",
+            ".hidden { display: none; }",
         ):
             self.assertIn(token, sys_a)
 
@@ -48,6 +51,8 @@ class KhMockupsTests(unittest.TestCase):
             palette["gaugeHpEmerald"],
             palette["gaugeMpCobalt"],
             palette["gaugeDriveCyan"],
+            "khChecker",
+            "L 42,11 C 46,11 46,16 42,16",
             "COMMAND",
             "DRIVE FORM",
             "Mod+R",
