@@ -232,7 +232,7 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 | Level | Check | Proves | Where it runs |
 | --- | --- | --- | --- |
 | 0 | `tools/check_size.py`, `tools/check_policy.py`, `tests/`, `build.py --check` | Size/policy gates (`<= 65,536 B`), unit tests, offline library sync | Mac host |
-| 1 | `nix flake check --no-build --no-write-lock-file` | Locked flake & all 6 `nixosConfigurations` evaluate | Single shared HVF QEMU NixOS VM (`D0016`) |
+| 1 | `nix flake check --no-build --no-write-lock-file` | Locked flake & all 4 active Niri `nixosConfigurations` evaluate | Single shared HVF QEMU NixOS VM (`D0016`) |
 | 2–3 | Single-VM boot, Limine + recovery `specialisation`, stand-in assets, Niri idle + active MiB RAM & 4-pillar gate (`D0017`–`D0018`), `vpn-switch` | Full 4-pillar acceptance, exact KH Quickshell UI, MiB budgets on `aarch64` | Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleaned up after every session) |
 | 4 | Native `x86_64-linux` closure build & live USB test (`t14-niri`) | Real `x86_64` closure & drivers before wiping disk | ThinkPad T14 live USB + external SSD store (`B6`) |
 | 5 | Physical acceptance: iGPU, Wi-Fi, sleep, battery, T14 MiB idle/active RAM | Real hardware acceptance | ThinkPad T14, then HP Omen 15 (authorized) |

@@ -59,7 +59,7 @@ Both compositor prototypes must expose an identical QML/JS interface to the shar
 
 ## 4. Controlled Validation & Benchmark Protocol (Constitution §38)
 
-Both prototypes will be evaluated using identical controlled inputs: same Nixpkgs revision, Linux kernel, Mesa version, hardware, display resolution and refresh rate, system services, Quickshell version, UI prototype, asset set, and workload (`foot` + browser + Yazi). Note: upstream Pstack `benchmark-checklist` (§38) is currently **BLOCKED** pending upstream Pstack installation (`docs/engineering/telemetry.md`).
+Both prototypes will be evaluated using identical controlled inputs: same Nixpkgs revision, Linux kernel, Mesa version, hardware, display resolution and refresh rate, system services, Quickshell version, UI prototype, asset set, and workload (`foot` + browser + Yazi). Upstream Pstack 0.9.176 (including `benchmark-checklist`, §38) is installed across Claude Code, Codex, and Antigravity CLI; live subagent dispatch remains gated by quota eligibility (`docs/engineering/telemetry.md`).
 
 | Metric / Capability | Measurement Method | Acceptance / Comparison Gate |
 | --- | --- | --- |
