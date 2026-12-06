@@ -1,29 +1,31 @@
 {
-  "version": 1,
+  "version": 2,
   "html_surfaces": [
     "docs/mockups/*.html",
-    "library/index.html",
+    "library/arm-reference/*.html",
     "library/assembly-reference/*.html",
     "library/boards-and-cyberdecks-reference/*.html",
+    "library/c-reference/*.html",
     "library/computer-architecture-reference/*.html",
+    "library/cpp-reference/*.html",
     "library/embedded-reference/*.html",
+    "library/go-reference/*.html",
     "library/hardware-hacking-reference/*.html",
     "library/hardware-optimization-reference/*.html",
+    "library/index.html",
     "library/kicad-reference/*.html",
     "library/neovim-reference/*.html",
     "library/nixos-reference/*.html",
     "library/ports-cables-wireless-reference/*.html",
     "library/python-reference/*.html",
+    "library/rust-reference/*.html",
+    "library/secret-knowledge/*.html",
     "library/security-hardening-reference/*.html",
     "library/shell-reference/*.html",
     "library/system-design-reference/*.html",
     "library/systemd-network-reference/*.html",
     "library/wayland-desktop-reference/*.html",
-    "library/zephyr-reference/*.html",
-    "library/secret-knowledge/*.html"
-  ],
-  "flat_surfaces": [
-    "docs/mockups/*.html"
+    "library/zephyr-reference/*.html"
   ],
   "chapters": {
     "glob": "library/electronics/[0-9][0-9]-*.html",
@@ -49,6 +51,10 @@
       {
         "path": "modules/home/quickshell/TargetModel.qml",
         "reason": "Data model with no visual output."
+      },
+      {
+        "path": "modules/home/compositor/niri/Adapter.qml",
+        "reason": "QtObject adapter for Niri IPC; it has no visual output."
       }
     ]
   },
@@ -64,11 +70,6 @@
       "reason": "e^{jθ} has a real part, an imaginary part and the angle θ; the helix makes all three visible together."
     },
     {
-      "page": "library/electronics/03-ac.html",
-      "id": "m-eq-impedance-3d",
-      "reason": "Impedance is a complex number that moves with frequency, so it needs Re Z, Im Z and f."
-    },
-    {
       "page": "library/electronics/06-digital.html",
       "id": "m-eq-full-adder-3d",
       "reason": "A full adder is a Boolean function of three inputs, whose input space is the vertices of a cube."
@@ -80,18 +81,8 @@
     },
     {
       "page": "library/electronics/08-robotics.html",
-      "id": "m-eq-rotation-matrix-3d",
-      "reason": "The rotation axis of a planar rotation points out of the plane; showing it introduces the 3D rotations that follow."
-    },
-    {
-      "page": "library/electronics/08-robotics.html",
       "id": "m-eq-homogeneous-transform-3d",
       "reason": "Homogeneous coordinates lift the plane to height 1, which is a 3D construction."
-    },
-    {
-      "page": "library/electronics/08-robotics.html",
-      "id": "m-eq-chained-transforms-3d",
-      "reason": "Chained coordinate frames are rigid bodies in space."
     },
     {
       "page": "library/electronics/08-robotics.html",
@@ -121,7 +112,7 @@
     {
       "page": "library/electronics/08-robotics.html",
       "id": "m-eq-odometry-3d",
-      "reason": "A planar robot pose has three coordinates, x, y and heading, so its path lives in three dimensions."
+      "reason": "A planar pose is (x, y, θ); drawing θ as height shows the path through configuration space, where a heading jump is a vertical step a flat path with ticks hides."
     },
     {
       "page": "library/electronics/08-robotics.html",
@@ -142,233 +133,1980 @@
       "page": "library/electronics/16-inductors.html",
       "id": "m-eq-bead-impedance-3d",
       "reason": "Ferrite bead impedance turns from inductive to resistive as frequency rises: Re Z, Im Z and f."
-    },
-    {
-      "page": "library/electronics/13-transmission-lines.html",
-      "id": "m-lines-0",
-      "reason": "Coax, twin-lead, microstrip and stripline differ in how conductors and dielectric surround each other, which a cutaway in space shows and a flat section hides."
-    },
-    {
-      "page": "library/electronics/13-transmission-lines.html",
-      "id": "m-edge-1",
-      "reason": "The edge travels along a microstrip trace above its return plane; position along the line, height and the field between them need three axes."
-    },
-    {
-      "page": "library/electronics/13-transmission-lines.html",
-      "id": "m-lattice-1",
-      "reason": "Voltage on the line is a function of two variables, position and time, which is a surface."
-    },
-    {
-      "page": "library/electronics/13-transmission-lines.html",
-      "id": "m-standing-1",
-      "reason": "Voltage along the line through one cycle is a function of position and time, which is a surface."
     }
   ],
   "pending": [
     {
       "path": "docs/mockups/index.html",
       "rule": "html_motion",
-      "task": "phase-24a-desktop-mockup-redesign"
+      "task": "phase-24a-desktop-mockup-redesign",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
       "path": "docs/mockups/system-a-title.html",
       "rule": "html_motion",
-      "task": "phase-24a-desktop-mockup-redesign"
+      "task": "phase-24a-desktop-mockup-redesign",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
       "path": "docs/mockups/system-b-desktop.html",
       "rule": "html_motion",
-      "task": "phase-24a-desktop-mockup-redesign"
+      "task": "phase-24a-desktop-mockup-redesign",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
       "path": "modules/home/quickshell/CommandMenu.qml",
       "rule": "qml_motion",
-      "task": "phase-24b-quickshell-motion"
+      "task": "phase-24b-quickshell-motion",
+      "details": [
+        "no animation or Behavior on state changes",
+        "does not read the shared reducedMotion setting"
+      ]
     },
     {
       "path": "modules/home/quickshell/HudGauges.qml",
       "rule": "qml_motion",
-      "task": "phase-24b-quickshell-motion"
+      "task": "phase-24b-quickshell-motion",
+      "details": [
+        "no animation or Behavior on state changes",
+        "does not read the shared reducedMotion setting"
+      ]
     },
     {
       "path": "modules/home/quickshell/Notifications.qml",
       "rule": "qml_motion",
-      "task": "phase-24b-quickshell-motion"
+      "task": "phase-24b-quickshell-motion",
+      "details": [
+        "no animation or Behavior on state changes",
+        "does not read the shared reducedMotion setting"
+      ]
     },
     {
       "path": "modules/home/quickshell/PauseMenu.qml",
       "rule": "qml_motion",
-      "task": "phase-24b-quickshell-motion"
+      "task": "phase-24b-quickshell-motion",
+      "details": [
+        "no animation or Behavior on state changes",
+        "does not read the shared reducedMotion setting"
+      ]
     },
     {
       "path": "modules/home/quickshell/SituationCommand.qml",
       "rule": "qml_motion",
-      "task": "phase-24b-quickshell-motion"
+      "task": "phase-24b-quickshell-motion",
+      "details": [
+        "no animation or Behavior on state changes",
+        "does not read the shared reducedMotion setting"
+      ]
     },
     {
       "path": "modules/home/quickshell/shell.qml",
       "rule": "qml_motion",
-      "task": "phase-24b-quickshell-motion"
+      "task": "phase-24b-quickshell-motion",
+      "details": [
+        "no animation or Behavior on state changes",
+        "does not read the shared reducedMotion setting"
+      ]
+    },
+    {
+      "path": "library/electronics/13-transmission-lines.html",
+      "rule": "chapter_motion",
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "2 of 11 figures animated; need 3"
+      ]
+    },
+    {
+      "path": "library/electronics/14-resistors.html",
+      "rule": "chapter_motion",
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "2 of 11 figures animated; need 3"
+      ]
     },
     {
       "path": "library/electronics/15-capacitors.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 10 figures animated; need 3"
+      ]
     },
     {
       "path": "library/electronics/16-inductors.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 13 figures animated; need 4"
+      ]
     },
     {
       "path": "library/electronics/17-discretes.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 14 figures animated; need 4"
+      ]
     },
     {
       "path": "library/electronics/18-ics.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 14 figures animated; need 4"
+      ]
     },
     {
       "path": "library/electronics/19-memory.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 16 figures animated; need 4"
+      ]
     },
     {
       "path": "library/electronics/20-parts.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 19 figures animated; need 5"
+      ]
     },
     {
       "path": "library/electronics/21-smith-chart.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 1 figures animated; need 1"
+      ]
     },
     {
       "path": "library/electronics/22-rf-and-em.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 2 figures animated; need 1"
+      ]
     },
     {
       "path": "library/electronics/23-verilog-and-fpgas.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 1 figures animated; need 1"
+      ]
     },
     {
       "path": "library/electronics/24-robotics-dynamics-control.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 2 figures animated; need 1"
+      ]
     },
     {
       "path": "library/electronics/25-mobile-robotics-slam-planning.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 2 figures animated; need 1"
+      ]
     },
     {
       "path": "library/electronics/26-robotics-actuation-realtime.html",
       "rule": "chapter_motion",
-      "task": "phase-24c-library-chapter-motion"
+      "task": "phase-24c-library-chapter-motion",
+      "details": [
+        "0 of 2 figures animated; need 1"
+      ]
     },
     {
-      "path": "library/electronics/06-digital.html#m-eq-two-s-complement-3d",
-      "rule": "three_d",
-      "task": "phase-24c-library-chapter-motion"
+      "path": "library/arm-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/assembly-reference/aarch64-essentials.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/assembly-reference/calling-conventions.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/assembly-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/assembly-reference/toolchain-and-disassembly.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/assembly-reference/x86-64-essentials.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/boards-and-cyberdecks-reference/cyberdecks.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/boards-and-cyberdecks-reference/esp32-family.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/boards-and-cyberdecks-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/boards-and-cyberdecks-reference/raspberry-pi-and-arduino.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/boards-and-cyberdecks-reference/stm32-family.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/11.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/17.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/23.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/95.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/99.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/algorithm.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/atomic.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/chrono.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/comment.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/compiler_support.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/contents.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/current_status.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/error.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/experimental.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/header.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/io.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/keyword.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/language.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/links.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/locale.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/memory.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/numeric.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/preprocessor.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/program.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/string.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/thread.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/topic-index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/types.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/utility.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/c-reference/variadic.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/computer-architecture-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/computer-architecture-reference/memory-hierarchy-and-coherence.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/computer-architecture-reference/out-of-order-and-simd.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/computer-architecture-reference/pipelines-and-branch-prediction.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/11.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/14.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/17.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/20.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/23.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/26.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/algorithm.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/atomic.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/chrono.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/comment.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/comments.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/compiler_support.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/concepts.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/container.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/contents.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/coroutine.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/current_status.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/error.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/execution.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/experimental.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/feature_test.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/filesystem.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/freestanding.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/header.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/headers.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/io.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/iterator.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/keyword.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/keywords.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/language.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/links.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/locale.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/memory.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/meta.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/named_req.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/numeric.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/preprocessor.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/ranges.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/regex.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/standard_library.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/string.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/symbol_index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/text.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/thread.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/topic-index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/types.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/cpp-reference/utility.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/embedded-reference/buses-and-protocols.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/embedded-reference/debugging-and-flashing.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/embedded-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/embedded-reference/mcus-and-boards.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/embedded-reference/nixos-toolchain.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/go-reference/assembler.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/go-reference/godebug.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/go-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/go-reference/memory.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/go-reference/modules.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/go-reference/spec.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-hacking-reference/fault-injection-and-rf.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-hacking-reference/flash-and-bus-analysis.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-hacking-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-hacking-reference/serial-and-debug-interfaces.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-optimization-reference/cpu-gpu-power.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-optimization-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-optimization-reference/kernel-and-boot.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-optimization-reference/memory-and-rss.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/hardware-optimization-reference/storage-and-btrfs.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
       "path": "library/index.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/assembly-reference/*.html",
+      "path": "library/kicad-reference/cli-and-fabrication.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/boards-and-cyberdecks-reference/*.html",
+      "path": "library/kicad-reference/index.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/computer-architecture-reference/*.html",
+      "path": "library/kicad-reference/pcb-layout-and-drc.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/embedded-reference/*.html",
+      "path": "library/kicad-reference/project-and-schematic.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/hardware-hacking-reference/*.html",
+      "path": "library/neovim-reference/editing-and-motions.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/hardware-optimization-reference/*.html",
+      "path": "library/neovim-reference/index.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/kicad-reference/*.html",
+      "path": "library/neovim-reference/lsp-and-diagnostics.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/neovim-reference/*.html",
+      "path": "library/neovim-reference/offline-help-and-config.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/nixos-reference/*.html",
+      "path": "library/nixos-reference/boot-storage-and-vm.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/ports-cables-wireless-reference/*.html",
+      "path": "library/nixos-reference/flakes-and-evaluation.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/python-reference/*.html",
+      "path": "library/nixos-reference/home-manager-and-modules.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/security-hardening-reference/*.html",
+      "path": "library/nixos-reference/index.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/shell-reference/*.html",
+      "path": "library/nixos-reference/system-and-closures.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/system-design-reference/*.html",
+      "path": "library/ports-cables-wireless-reference/index.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/systemd-network-reference/*.html",
+      "path": "library/ports-cables-wireless-reference/networking-cables.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/wayland-desktop-reference/*.html",
+      "path": "library/ports-cables-wireless-reference/ports-and-interfaces.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/zephyr-reference/*.html",
+      "path": "library/ports-cables-wireless-reference/wifi-bluetooth-ble.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
     },
     {
-      "path": "library/secret-knowledge/*.html",
+      "path": "library/python-reference/concurrency-and-tooling.html",
       "rule": "html_motion",
-      "task": "phase-24d-library-notes-motion"
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/python-reference/files-and-context.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/python-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/python-reference/stdlib-and-cli.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/complement-design-faq.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/complement-lang-faq.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/complement-project-faq.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/error-index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/grammar.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-crates.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-error-handling.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-ffi.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-macros.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-ownership.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-plugins.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-pointers.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-strings.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-tasks.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-testing.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide-unsafe.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/guide.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/help.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/intro.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/not_found.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/reference.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/releases.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/rust.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/rustdoc.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/settings.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/tutorial.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/rust-reference/version_info.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/LICENSE.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/howtos.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/lists.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/networks.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/one-liners.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/services.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/shell-tricks.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/secret-knowledge/tools.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/security-hardening-reference/auditing-and-backups.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/security-hardening-reference/disk-encryption-luks2.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/security-hardening-reference/firewall-and-network.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/security-hardening-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/security-hardening-reference/systemd-sandboxing.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/shell-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/shell-reference/posix-idioms-and-traps.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/shell-reference/text-and-process-tools.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/shell-reference/zsh-and-tmux.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/system-design-reference/architecture-patterns.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/system-design-reference/distributed-systems.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/system-design-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/system-design-reference/reliability-and-scaling.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/systemd-network-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/systemd-network-reference/networkd-resolved-iwd.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/systemd-network-reference/systemd-units-and-journal.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/systemd-network-reference/vpn-alternatives.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/wayland-desktop-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/wayland-desktop-reference/niri-and-mangowm-ipc.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/wayland-desktop-reference/quickshell-and-qml.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/wayland-desktop-reference/wayland-primitives.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/zephyr-reference/gpio-and-devicetree.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/zephyr-reference/index.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/zephyr-reference/kconfig-and-west.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/zephyr-reference/kernel-and-drivers.html",
+      "rule": "html_motion",
+      "task": "phase-24d-library-notes-motion",
+      "details": [
+        "no transition, keyframes or animation frame"
+      ]
+    },
+    {
+      "path": "library/electronics/03-ac.html#m-eq-euler-s-formula-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/03-ac.html#m-eq-impedance-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing",
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/03-ac.html#m-eq-sinusoid-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/06-digital.html#m-eq-full-adder-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/06-digital.html#m-eq-multiplexer-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/06-digital.html#m-eq-two-s-complement-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing",
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-chained-transforms-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing",
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-denavit-hartenberg-transform-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-homogeneous-transform-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-microstepping-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-odometry-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-quaternion-product-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-quaternion-rotation-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-roll-pitch-and-yaw-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-rotation-matrix-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing",
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/08-robotics.html#m-eq-rotations-about-the-axes-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/13-transmission-lines.html#m-edge-1",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/13-transmission-lines.html#m-lattice-1",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/13-transmission-lines.html#m-lines-0",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/13-transmission-lines.html#m-standing-1",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a listed reason"
+      ]
+    },
+    {
+      "path": "library/electronics/14-resistors.html#m-eq-resistor-impedance-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/15-capacitors.html#m-eq-anti-resonance-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
+    },
+    {
+      "path": "library/electronics/16-inductors.html#m-eq-bead-impedance-3d",
+      "rule": "three_d",
+      "task": "phase-24e-justified-3d-figures",
+      "details": [
+        "3D figure without a static drawing"
+      ]
     }
-  ]
+  ],
+  "coverage": {
+    "html_roots": [
+      "library",
+      "docs"
+    ],
+    "qml_roots": [
+      "modules/**/*.qml"
+    ],
+    "excluded": []
+  }
 }

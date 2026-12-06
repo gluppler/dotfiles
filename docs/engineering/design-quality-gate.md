@@ -22,19 +22,21 @@ Every surface moves when its state changes. A static render cannot pass.
 
 A figure uses 3D only when the third axis carries information that a flat drawing loses.
 
-- Use 3D for perpendicular vector fields, rigid-body orientation and coordinate frames, functions of two variables, Boolean functions of three inputs, and quantities that rotate over time.
-- Do not use 3D for a quantity that a flat chart already shows. Do not tilt a 2D diagram for depth.
-- Each 3D figure has a `three_d` entry in the manifest with a one-sentence reason. The gate fails on any unlisted 3D figure and on any listed figure that no longer renders.
-- Each 3D figure renders on demand and can be turned with the keyboard. It has a flat fallback without JavaScript.
-- The desktop shell uses no 3D.
+- Use 3D for perpendicular vector fields, rigid-body orientation and coordinate frames in space, paths of a complex quantity against frequency, Boolean functions of three inputs, and quantities that rotate over time.
+- A function of two variables stays a 2D graph: a heatmap, contours or small multiples. As a folded surface it reads worse.
+- Do not use 3D for a quantity that a flat chart already shows. Do not tilt a 2D diagram for depth, and do not draw a planar scene in 3D to introduce an axis.
+- Each 3D figure has a `three_d` entry in the manifest with a one-sentence reason that is true of the figure as drawn. The gate fails on any unlisted 3D figure and on any listed figure that no longer renders.
+- Each 3D figure can be turned with the keyboard and carries a static drawing for reading without JavaScript.
+- A 3D figure is not motion. A chapter meets the motion rule with figures that animate on their own.
+- No other surface uses 3D transforms or WebGL.
 
 ## Coherence
 
 Every element has a job that a person can name.
 
-- A label names the action and its target, for example **Attack · Terminal**.
+- A label names the action and its target, for example **Launch · Terminal**.
 - A Kingdom Hearts mechanic maps to a desktop action with the same role. The mapping lives in the [interaction architecture](../proposal/kingdom-hearts-interaction-architecture.md).
-- The desktop keeps one composition. Status sits on the top edge, commands sit on the left edge, telemetry opens on demand on the right edge, and the center stays free for windows. Surfaces do not overlap.
+- The desktop keeps one composition. Status sits on the top edge, the Command Menu and Situation Command on the left edge, the HP, MP and Focus gauges in the bottom right, notifications in the top right, and the center stays free for windows. Shell surfaces do not overlap one another. An overlay sits above windows only while it is open.
 - Every color, radius and font comes from `theme/kingdom-hearts/palette.nix`.
 
 ## References
@@ -47,10 +49,14 @@ Every element has a job that a person can name.
 
 | Surface | Rule | Check |
 | --- | --- | --- |
-| HTML mockups | Motion, reduced-motion path, no network fetches, no 3D | `@keyframes`, `transition` or `requestAnimationFrame`. `prefers-reduced-motion`. No `http` sources. |
-| Library chapters | At least one animated figure, at least 25% of figures animated, reduced-motion path | A figure counts when it holds an element whose class has a CSS animation, an SVG `<animate>`, or a `v3d` viewer |
-| Library 3D | Only figures in the `three_d` list | Every `<figure class="v3d">` id is listed with a reason, and every listed id exists |
-| Quickshell QML | Animated state changes, shared reduced-motion setting, loops bound to visibility | An animation type or `Behavior`, a reference to `reducedMotion`, and `running:` on every infinite loop |
+| Every HTML surface | Motion, reduced-motion path, visible-only animation frames, no network loads, no 3D | Reads only `<style>`, `<script>` and `style=` code with comments removed. Motion is `@keyframes`, a `transition` or `animation` other than `none` or zero, `requestAnimationFrame` or `.animate(`, found outside the `prefers-reduced-motion` block. Loads are `src`, `<link href>`, CSS `url()` and `@import` over `http`; plain links are allowed. 3D is `perspective`, `rotateX`/`rotateY`, `translateZ`, the `*3d` transforms, `preserve-3d`, WebGL or Three.js. |
+| Library chapters | At least one animated figure and at least the manifest share, reduced-motion path | Top-level figures count once, nested panes included. A figure is animated when an element inside it is the subject of a running CSS animation, or it holds SVG `<animate>` that starts on its own. A 3D viewer does not count. The share is an exact ceiling. |
+| 3D figures | Only listed figures, each with a static drawing | Any `<figure>` whose class list holds `v3d`, in any attribute order, needs a `three_d` entry, and every entry must exist |
+| Quickshell QML | Animated state changes, shared reduced-motion setting, loops bound to visibility | Comments are removed. An animation type or `Behavior`, a `reducedMotion` reference, and on every `loops: Animation.Infinite`, `loops: -1` or repeating `Timer`, its own `running:` binding that is not a literal `true` |
+| Coverage | No unchecked surface | Every page directly under a `library/` or `docs/` directory, and every `.qml` file under `modules/`, is checked, exempted or excluded with a reason |
+| Open violations | Can only shrink | Each `pending` entry names one exact path, one rule and the exact violation details. A new page, a new detail or a swapped detail fails. A fixed detail fails until its entry is removed. |
+
+The library shelves are checked at their top level. Deeper pages, such as the per-instruction pages of `arm-reference/` and the generated pages of `rust-reference/`, are not read yet; phase-24d covers them.
 
 Run the checker:
 
