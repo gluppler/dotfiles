@@ -36,6 +36,9 @@ Keep selection apparent as focus moves between areas and return focus to
 the prior window on dismissal. [Pinned ProjectNier showcase](https://github.com/minthiex/NierProjectLinux/blob/2dac734bf125c6ac751a3c3cb50678b443f5dbbc/docs/showcase/poster.png) ·
 [Shell overview](https://github.com/minthiex/NierProjectLinux/tree/2dac734bf125c6ac751a3c3cb50678b443f5dbbc#projectnier).
 
+Hyper Aero is GPL-3.0 and ProjectNier is MIT. Both serve as visual references. Copy no code from Hyper Aero.
+Every surface must also meet the [design quality gate](../engineering/design-quality-gate.md): purposeful motion on each state change with a reduced-motion path, 3D only where it carries information, and one composition in which every element has a job.
+
 For mockup review, show the resting desktop, a working layout with
 applications open, and an expanded shell surface with a visible keyboard
 selection. Use shared edge, fill and highlight tokens and reserve the
