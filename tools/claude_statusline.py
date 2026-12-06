@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Record Claude Code status-line rate limits as coord.py quota observations."""
-
 from __future__ import annotations
 
 import json
