@@ -130,7 +130,7 @@ trees stay local pending license and shelf integration review.
 | --- | --- |
 | 1 Format: all Markdown converted to guide HTML | The reference notes and Secret Knowledge chapters have generated HTML. Complete coverage of imported course and language material remains open. |
 | 2 Depth: when to use, worked example, something to try | Partial; the owner found it not deep enough |
-| 3 Quizzes, tests, exams with hints | Interactive `Practice and timed exam` suites (`runtime.js` + `expr.py`) wired for all 22 chapters (`01-symbols`–`11-badges` and `13-transmission-lines`–`23-verilog-and-fpgas`, 52 unique quiz IDs, with `00-contents.html` progress tracker). |
+| 3 Quizzes, tests, exams with hints | Interactive `Practice and timed exam` suites (`runtime.js` + `expr.py`) wired for all 25 chapters (`01-symbols`–`11-badges` and `13-transmission-lines`–`26-robotics-actuation-realtime`, 58 unique quiz IDs, with `00-contents.html` progress tracker). |
 | 4 Code in C/C++, Rust, Go, Assembly, Verilog | Committed electronics examples include C, Rust, Go, Python, Verilog, x86-64 and AArch64 assembly. C++ examples exist in the reference shelf. Electronics C++ expansion remains open. |
 | 5 Rustlings and Golings format | Offline practice sets created under `library/practice/{rust,go,verilog}/` with solutions and `verify.py`. |
 | 6 Smith chart, RF, electromagnetism, FPGAs, signals depth | Chapters `13-transmission-lines`, `21-smith-chart`, `22-rf-and-em`, and `23-verilog-and-fpgas` implemented with worked L-match/stub/skin-depth/Friis/CDC/timing labs, SVGs, and tables. |

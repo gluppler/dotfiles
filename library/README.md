@@ -17,7 +17,7 @@ be read independently of the system configuration.
 | Path | Contents | License |
 | --- | --- | --- |
 | `index.html` | The library's home page: open it first. It links the offline reference collections below. | Project-authored |
-| `electronics/` | Illustrated, animated electronics guide in 24 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, parts chapters (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and other parts), Smith chart, RF/signal integrity/electromagnetism, Verilog/FPGAs/timing/Logisim components, and a formula sheet. Interactive quizzes and timed exams run via a single CSP-hashed inline script (`runtime.js` + `expr.py`), and every page reads without it. | Project-authored |
+| `electronics/` | Illustrated, animated electronics guide in 27 HTML pages: schematic symbols, DC, AC, semiconductors, op-amps, digital logic, signals and control, robotics mathematics plus expanded robotics dynamics/control, mobile SLAM/planning, and BLDC FOC/real-time actuation, microcontroller interfaces, PCB design, badges and hardware projects, transmission lines, parts chapters (resistors, capacitors, inductors and transformers, diodes and transistors, ICs and SoCs, memory, and other parts), Smith chart, RF/signal integrity/electromagnetism, Verilog/FPGAs/timing/Logisim components, and a formula sheet. Interactive quizzes and timed exams run via a single CSP-hashed inline script (`runtime.js` + `expr.py`), and every page reads without it. | Project-authored |
 | `electronics-src/` | Python generator for `electronics/` (standard library only). `code/` holds the worked programs and their conventions (`code/README.md`). `asmvm.py` builds and runs the x86-64 and AArch64 programs with gcc in small Alpine Linux virtual machines; `asmvm.lock` pins what they are made from. `armref.py` checks every AArch64 instruction against Jon's Arm Reference and links it there. `quizzes.py`, `quizzes_parts.py`, `runtime.js` and `expr.py` power the interactive practice and timed exam layer. | Project-authored |
 | `practice/` | Offline Rustlings-format Rust exercises (`practice/rust/`), Golings-format Go exercises (`practice/go/`), and Verilog exercises with `verify.py` (`practice/verilog/`). | Project-authored |
 | `notes-src/` | Python generator (standard library only) for the 17 top-level `<topic>-reference/` directories (`notes-src/topics/`), `secret-knowledge/`, and `index.html`. Markdown stays the source; web addresses appear as text, not links. | Project-authored |
@@ -32,8 +32,8 @@ be read independently of the system configuration.
 
 `electronics-src/runtime.js` checks numeric and multiple-choice answers,
 runs timed exams with hidden hints/verdicts until completion, and tracks
-chapter progress in `00-contents.html`. All 22 chapters (`01-symbols`–`11-badges`
-and `13-transmission-lines`–`23-verilog-and-fpgas`, 52 unique quiz IDs) ship
+chapter progress in `00-contents.html`. All 25 chapters (`01-symbols`–`11-badges`
+and `13-transmission-lines`–`26-robotics-actuation-realtime`, 58 unique quiz IDs) ship
 interactive `Practice and timed exam` suites, while keeping full offline
 readability when JavaScript is disabled. Offline code drills sit in
 `library/practice/{rust,go,verilog}/`.
