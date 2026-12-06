@@ -56,7 +56,13 @@ def sections():
                'Skin depth',
                'Current crowds near the copper surface as frequency rises.'),
             p('<strong>Worked example:</strong> In copper at $100\\,\\mathrm{MHz}$, $\\delta \\approx 6.6\\,\\mu\\mathrm{m}$. '
-              '<strong>Try:</strong> Compute copper skin depth at $2.4\\,\\mathrm{GHz}$.'),
+              'At $2.4\\,\\mathrm{GHz}$, $\\delta \\approx 1.35\\,\\mu\\mathrm{m}$ — thinner than standard PCB surface roughness, '
+              'increasing conductor attenuation. <strong>Try:</strong> Verify how $\\delta$ scales by $1/\\sqrt{f}$ from $10\\,\\mathrm{MHz}$ ($20.9\\,\\mu\\mathrm{m}$) to $1\\,\\mathrm{GHz}$ ($2.09\\,\\mu\\mathrm{m}$).'),
+            table(['Frequency', 'Copper skin depth', 'Design implication'],
+                  ['10 MHz', '20.9 um', 'Comparable to 1 oz (35 um) copper foil'],
+                  ['100 MHz', '6.61 um', 'Return current hugs trace footprint'],
+                  ['1 GHz', '2.09 um', 'ENIG nickel layer loss starts to matter'],
+                  ['2.4 GHz', '1.35 um', 'Copper surface roughness raises insertion loss']),
         ]),
         ('si', 'High-speed signal integrity and ground bounce', [
             p('Digital edge rate, not clock rate, sets required bandwidth and transmission-line behaviour.'),

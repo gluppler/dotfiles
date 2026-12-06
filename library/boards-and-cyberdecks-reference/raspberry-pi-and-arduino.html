@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Raspberry Pi &amp; Arduino Platforms</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Boards &amp; Cyberdecks</a><span class="grow"></span><a href="stm32-family.html">← previous</a><a href="cyberdecks.html">next →</a></header>
+<main>
+<h1>Raspberry Pi &amp; Arduino Platforms</h1>
+<ul class="toc"><li><a href="#raspberry-pi-boot-device-tree">Raspberry Pi Boot &amp; Device Tree</a></li><li><a href="#arduino-architecture-comparison">Arduino Architecture Comparison</a></li><li><a href="#register-level-timing-level-shifting">Register-Level Timing &amp; Level Shifting</a></li></ul>
+<p>Raspberry Pi SBCs run full Linux (or bare-metal AArch64) with VideoCore firmware initialization, while Arduino boards span 8-bit AVR (<code>ATmega328P</code>), 32-bit SAMD/RP2040, and ESP/STM32 targets.</p>
+<h2 id="raspberry-pi-boot-device-tree">Raspberry Pi Boot &amp; Device Tree</h2>
+<ol><li>SoC ROM loads <code>bootcode.bin</code> (Pi 3/4 EEPROM) and <code>start4.elf</code> / <code>start.elf</code> from the FAT32 boot partition.</li><li>Firmware reads <code>config.txt</code> and applies device-tree blobs (<code>.dtb</code>) and overlays (<code>dtoverlay=...</code>) before starting the kernel (<code>kernel8.img</code>) with <code>cmdline.txt</code>.</li></ol>
+<p>Key <code>config.txt</code> directives for embedded hardware:</p>
+<pre><code>enable_uart=1
+dtparam=i2c_arm=on,i2c_arm_baudrate=400000
+dtparam=spi=on
+dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4</code></pre>
+<ul><li><strong>GPIO electrical limit</strong>: All 40-pin header GPIOs are <strong>strictly 3.3 V</strong> (<code>16 mA</code> max per pin, <code>~50 mA</code> total bank). Applying 5 V permanently damages the SoC.</li><li><strong>Pi 5 RP1 Southbridge</strong>: On Raspberry Pi 5, GPIO, USB, Ethernet, and CSI/DSI route through the RP1 I/O controller over PCIe Gen 2 x4, moving GPIO base addresses and requiring <code>libgpiod</code> (<code>gpioset</code>/<code>gpioget</code>) instead of legacy <code>/sys/class/gpio</code>.</li></ul>
+<h2 id="arduino-architecture-comparison">Arduino Architecture Comparison</h2>
+<div class="wide"><table><thead><tr><th>Board</th><th>MCU</th><th>Logic V</th><th>Flash / SRAM</th><th>Hardware Timers / Special</th></tr></thead><tbody><tr><td>Arduino Uno R3</td><td>ATmega328P (AVR 8-bit, 16 MHz)</td><td>5.0 V</td><td>32 KB / 2 KB</td><td>3 timers (<code>Timer0/1/2</code>), 10-bit ADC</td></tr><tr><td>Arduino Mega 2560</td><td>ATmega2560 (AVR 8-bit, 16 MHz)</td><td>5.0 V</td><td>256 KB / 8 KB</td><td>4 hardware UARTs, 54 digital I/O</td></tr><tr><td>Arduino Zero / MKR</td><td>SAMD21 (Cortex-M0+, 48 MHz)</td><td>3.3 V</td><td>256 KB / 32 KB</td><td>SERCOM configurable UART/SPI/I2C, 12-bit ADC/DAC</td></tr><tr><td>Raspberry Pi Pico / Pico 2</td><td>RP2040 (2x M0+) / RP2350 (2x M33)</td><td>3.3 V</td><td>2–4 MB XIP / 264–520 KB</td><td>8–12 PIO state machines for cycle-accurate bit-banging</td></tr></tbody></table></div>
+<h2 id="register-level-timing-level-shifting">Register-Level Timing &amp; Level Shifting</h2>
+<p>On AVR (<code>16 MHz</code>), <code>digitalWrite()</code> takes ~<code>3–4 us</code>, whereas direct port manipulation (<code>PORTB |= (1 &lt;&lt; PB5);</code>) executes in <code>125 ns</code> (2 cycles).</p>
+<p>For 10-bit ADC voltage conversion:</p>
+<p><code>V_in = (ADC_raw / 1024) * V_ref</code></p>
+<p>When interfacing a 5 V Arduino (<code>ATmega328P</code>) to a 3.3 V sensor or Raspberry Pi:</p>
+<ul><li><strong>I2C / open-drain bidirectional</strong>: BSS138 N-channel MOSFET level shifter with pull-ups to 3.3 V on the low side and 5 V on the high side.</li><li><strong>High-speed SPI / push-pull (&gt;1 MHz)</strong>: Dedicated directional buffer (<code>74LVC245</code> powered at 3.3 V with 5 V-tolerant inputs for 5 V -&gt; 3.3 V, or <code>74AHCT125</code> powered at 5 V for 3.3 V -&gt; 5 V). Avoid simple resistor dividers above ~<code>100 kHz</code> due to <code>RC</code> edge rounding against parasitic pin capacitance.</li></ul>
+<nav class="pager"><a href="stm32-family.html">← STM32 Clock Trees, DMA &amp; Timers</a><a href="cyberdecks.html">Cyberdeck Hardware Architecture →</a></nav>
+<footer>Boards &amp; Cyberdecks Reference. Offline reference built from <code>notes-src/topics/boards-and-cyberdecks/raspberry-pi-and-arduino.md</code>.</footer>
+</main>
+</body>
+</html>

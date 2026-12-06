@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Reliability Math, Queues &amp; Tail Latency</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">System Design</a><span class="grow"></span><a href="distributed-systems.html">← previous</a></header>
+<main>
+<h1>Reliability Math, Queues &amp; Tail Latency</h1>
+<ul class="toc"><li><a href="#availability-nines-composition">Availability Nines &amp; Composition</a></li><li><a href="#little-s-law-queueing-saturation">Little's Law &amp; Queueing Saturation</a></li><li><a href="#tail-latency-amplification-hedged-requests">Tail-Latency Amplification &amp; Hedged Requests</a></li></ul>
+<p>Capacity planning and reliability targets rely on queueing laws, probability composition, and isolating tail-latency amplification.</p>
+<h2 id="availability-nines-composition">Availability Nines &amp; Composition</h2>
+<div class="wide"><table><thead><tr><th>Availability</th><th>Max Downtime / Year</th><th>Max Downtime / Month</th></tr></thead><tbody><tr><td><code>99%</code> (two nines)</td><td><code>3.65 days</code></td><td><code>7.31 hours</code></td></tr><tr><td><code>99.9%</code> (three nines)</td><td><code>8.77 hours</code></td><td><code>43.8 minutes</code></td></tr><tr><td><code>99.99%</code> (four nines)</td><td><code>52.6 minutes</code></td><td><code>4.38 minutes</code></td></tr><tr><td><code>99.999%</code> (five nines)</td><td><code>5.26 minutes</code></td><td><code>26.3 seconds</code></td></tr></tbody></table></div>
+<ul><li><strong>Series components</strong> (<code>k</code> critical dependencies): <code>A_total = prod(A_i)</code>. Five <code>99.9%</code> services in series yield <code>0.999^5 = 99.5%</code>.</li><li><strong>Parallel redundant components</strong>: <code>A_total = 1 - prod(1 - A_i)</code>. Two independent <code>99%</code> paths yield <code>1 - 0.01^2 = 99.99%</code>.</li></ul>
+<h2 id="little-s-law-queueing-saturation">Little's Law &amp; Queueing Saturation</h2>
+<p><code>L = lambda * W</code></p>
+<p>where <code>L</code> is average in-flight requests, <code>lambda</code> is arrival rate (<code>req/s</code>), and <code>W</code> is mean residence time (<code>s</code>).</p>
+<p>For an <code>M/M/1</code> queue with utilization <code>rho = lambda / mu &lt; 1</code>:</p>
+<p><code>W = 1 / (mu - lambda) = W_service / (1 - rho)</code></p>
+<p>At <code>rho = 50%</code>, queue wait doubles latency (<code>2x</code>). At <code>rho = 90%</code>, latency jumps <code>10x</code>. Keep steady-state utilization below <code>~60–70%</code> so burst arrivals do not cause unbounded queue buildup.</p>
+<h2 id="tail-latency-amplification-hedged-requests">Tail-Latency Amplification &amp; Hedged Requests</h2>
+<p>If one user request fans out in parallel to <code>N</code> backend shards and each shard has <code>p99</code> slow rate (<code>1%</code>), the probability that <em>at least one</em> shard is slow is:</p>
+<p><code>P(slow) = 1 - (1 - 0.01)^N</code></p>
+<p>For <code>N = 50</code> shards: <code>1 - 0.99^50 = 39.5%</code> of user requests hit the <code>p99</code> tail! Mitigate with <strong>hedged requests</strong> (send a backup read after <code>p95</code> delay if the first hasn't returned, capped by a retry budget) and <strong>early load shedding</strong> based on queue sojourn time (<code>CoDel</code>/LIFO drop) rather than FIFO tail-drop.</p>
+<nav class="pager"><a href="distributed-systems.html">← Distributed Systems, Clocks &amp; Consensus</a><span></span></nav>
+<footer>System Design &amp; Distributed Systems Reference. Offline reference built from <code>notes-src/topics/system-design/reliability-and-scaling.md</code>.</footer>
+</main>
+</body>
+</html>

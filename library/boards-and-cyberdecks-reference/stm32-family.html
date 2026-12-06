@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>STM32 Clock Trees, DMA &amp; Timers</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Boards &amp; Cyberdecks</a><span class="grow"></span><a href="esp32-family.html">← previous</a><a href="raspberry-pi-and-arduino.html">next →</a></header>
+<main>
+<h1>STM32 Clock Trees, DMA &amp; Timers</h1>
+<ul class="toc"><li><a href="#family-overview">Family Overview</a></li><li><a href="#clock-tree-calculation">Clock Tree Calculation</a></li><li><a href="#boot-pins-swd-recovery">Boot Pins &amp; SWD Recovery</a></li><li><a href="#dma-cache-coherency-pitfalls">DMA &amp; Cache Coherency Pitfalls</a></li><li><a href="#advanced-timers-pwm-math">Advanced Timers &amp; PWM Math</a></li></ul>
+<p>STM32 microcontrollers pair ARM Cortex-M cores with deterministic peripheral buses (<code>AHB</code>, <code>APB1</code>, <code>APB2</code>), multi-channel DMA controllers, and hardware timers capable of complementary PWM with programmable dead-time.</p>
+<h2 id="family-overview">Family Overview</h2>
+<div class="wide"><table><thead><tr><th>Series</th><th>Core</th><th>Typical Max Clock</th><th>Key Peripherals</th><th>Typical Use</th></tr></thead><tbody><tr><td>STM32F103</td><td>Cortex-M3</td><td>72 MHz</td><td>USB FS, CAN, 12-bit ADC</td><td>Legacy motor/CNC boards (Blue Pill)</td></tr><tr><td>STM32F405 / F411</td><td>Cortex-M4F</td><td>168 / 100 MHz</td><td>Single-precision FPU, SDIO, USB OTG</td><td>Flight controllers, audio DSP</td></tr><tr><td>STM32G431 / G474</td><td>Cortex-M4F</td><td>170 MHz</td><td>High-res timer (<code>184 ps</code>), CORDIC, FMAC, CAN-FD</td><td>FOC motor drives, digital power</td></tr><tr><td>STM32H743 / H750</td><td>Cortex-M7</td><td>480 MHz</td><td>Double-precision FPU, L1 I/D cache, FMC, LTDC</td><td>SDR, displays, high-rate acquisition</td></tr><tr><td>STM32U5</td><td>Cortex-M33</td><td>160 MHz</td><td>TrustZone, LPBAM, ultra-low stop current</td><td>Battery-powered instrumentation</td></tr></tbody></table></div>
+<h2 id="clock-tree-calculation">Clock Tree Calculation</h2>
+<p>Every peripheral clock derives from <code>HSI</code> (internal RC, typically 8 or 16 MHz) or <code>HSE</code> (external crystal, 8–25 MHz) fed through a PLL:</p>
+<p><code>f_SYSCLK = (f_IN / M) * (N / P)</code></p>
+<p><strong>Worked example (STM32F405 with 8 MHz HSE to 168 MHz):</strong> Set <code>M = 8</code> (<code>f_VCO_in = 1 MHz</code>), <code>N = 336</code> (<code>f_VCO_out = 336 MHz</code>), <code>P = 2</code> (<code>f_SYSCLK = 168 MHz</code>), <code>Q = 7</code> (<code>f_USB = 48 MHz</code>). Set flash wait states (<code>5 WS</code> at 3.3 V, 168 MHz) <em>before</em> switching <code>SYSCLK</code> to the PLL, or the CPU faults on instruction fetch.</p>
+<h2 id="boot-pins-swd-recovery">Boot Pins &amp; SWD Recovery</h2>
+<div class="wide"><table><thead><tr><th><code>BOOT0</code></th><th><code>BOOT1</code> (<code>PB2</code>)</th><th>Boot Target</th></tr></thead><tbody><tr><td><code>0</code></td><td><code>X</code></td><td>Main User Flash (<code>0x08000000</code>)</td></tr><tr><td><code>1</code></td><td><code>0</code></td><td>ST System Bootloader (UART/USB DFU/I2C/SPI)</td></tr><tr><td><code>1</code></td><td><code>1</code></td><td>Embedded SRAM</td></tr></tbody></table></div>
+<p>If firmware disables <code>SWDIO</code>/<code>SWCLK</code> (<code>PA13</code>/<code>PA14</code>) or enters <code>STOP</code>/<code>STANDBY</code> immediately at boot, hold <code>NRST</code> low while connecting via SWD (<code>connect_under_reset</code>) or strap <code>BOOT0 = 1</code> to recover with <code>probe-rs</code> or <code>openocd</code>.</p>
+<pre><code>openocd -f interface/stlink.cfg -c "transport select hla_swd" -f target/stm32f4x.cfg -c "reset_config srst_only connect_assert_srst"
+probe-rs erase --chip STM32F405RGTx --connect-under-reset</code></pre>
+<h2 id="dma-cache-coherency-pitfalls">DMA &amp; Cache Coherency Pitfalls</h2>
+<ul><li><strong>STM32F4/H7 DMA alignment</strong>: On Cortex-M7 (H7), DMA writes directly to SRAM while the CPU reads stale lines from D-Cache. Either place DMA buffers in non-cacheable MPU regions (<code>DTCM</code> or configured SRAM) or call <code>SCB_InvalidateDCache_by_Addr</code> aligned to 32-byte cache lines before reading RX buffers.</li><li><strong>Circular + Half-Transfer interrupts</strong>: Use double-buffering (<code>HT</code> + <code>TC</code> IRQ) for continuous ADC/I2S/UART streams so the CPU processes one half while DMA fills the other with zero dropped samples.</li></ul>
+<h2 id="advanced-timers-pwm-math">Advanced Timers &amp; PWM Math</h2>
+<p>For center-aligned or edge-aligned PWM on <code>TIM1</code>/<code>TIM8</code>:</p>
+<p><code>f_PWM = f_TIM_CLK / ((PSC + 1) * (ARR + 1))</code></p>
+<p><strong>Worked example:</strong> With <code>f_TIM_CLK = 168 MHz</code>, <code>PSC = 0</code>, and <code>ARR = 8399</code>, edge-aligned <code>f_PWM = 168e6 / 8400 = 20 kHz</code> with <code>13.0 bits</code> (<code>8400</code> steps) of duty resolution. Hardware <code>BDTR</code> dead-time insertion prevents shoot-through in H-bridge MOSFETs, and <code>BKIN</code> (Break Input) asynchronously tri-states outputs within nanoseconds on overcurrent without waiting for software.</p>
+<nav class="pager"><a href="esp32-family.html">← ESP32, ESP32-S3, C3 &amp; C6</a><a href="raspberry-pi-and-arduino.html">Raspberry Pi &amp; Arduino Platforms →</a></nav>
+<footer>Boards &amp; Cyberdecks Reference. Offline reference built from <code>notes-src/topics/boards-and-cyberdecks/stm32-family.md</code>.</footer>
+</main>
+</body>
+</html>

@@ -3,6 +3,93 @@ from page import exam, p, quiz_choice, quiz_num
 
 def build_extra_chapters():
     return {
+        '01-symbols': (
+            'practice',
+            'Practice and timed exam',
+            [
+                p('Check individual questions immediately, or start a timed attempt.'),
+                exam(
+                    'exam-symbols',
+                    'Schematic Symbols and Conventions Timed Check',
+                    10,
+                    quiz_choice(
+                        'sym-q1',
+                        'Which two-terminal semiconductor symbol shows an arrow pointing toward the cathode bar and blocks reverse current below breakdown?',
+                        [
+                            'Standard PN junction diode (anode to cathode in arrow direction).',
+                            'Unpolarized ceramic capacitor.',
+                            'Air-core inductor.',
+                        ],
+                        [0],
+                        hint='Conventional current flows in the direction of the triangle arrow.',
+                        solution='Conventional forward current flows from anode (triangle base) to cathode (bar).',
+                    ),
+                    quiz_choice(
+                        'sym-q2',
+                        'What do standard schematic reference designator prefixes <code>R</code>, <code>C</code>, <code>L</code>, <code>D</code>, <code>Q</code>, and <code>U</code> denote?',
+                        [
+                            'Resistor, Capacitor, Inductor, Diode, Transistor, Integrated Circuit.',
+                            'Relay, Crystal, Lamp, Driver, Quartz, UART.',
+                            'Regulator, Choke, Load, Drain, Quiescent, Unit.',
+                        ],
+                        [0],
+                        hint='IEEE 315 / ANSI Y32.2 standard reference designators.',
+                        solution='<code>R</code>=resistor, <code>C</code>=capacitor, <code>L</code>=inductor, <code>D</code>=diode, <code>Q</code>=transistor, <code>U</code>=IC.',
+                    ),
+                    quiz_num(
+                        'sym-q3',
+                        'If $24\\,\\mathrm{V}$ appears across a $1.2\\,\\mathrm{k}\\Omega$ resistor following the passive sign convention, what current enters the positive terminal?',
+                        'V / R',
+                        {'V': 24.0, 'R': 1200.0},
+                        unit='A',
+                        hint='Apply $I = V / R$.',
+                        solution='$I = 24 / 1200 = 0.02\\,\\mathrm{A}$ ($20\\,\\mathrm{mA}$).',
+                    ),
+                ),
+            ],
+        ),
+        '11-badges': (
+            'practice',
+            'Practice and timed exam',
+            [
+                p('Check individual questions immediately, or start a timed attempt.'),
+                exam(
+                    'exam-badges',
+                    'Hardware Badges and Bring-Up Timed Check',
+                    10,
+                    quiz_num(
+                        'bdg-q1',
+                        'A $3.3\\,\\mathrm{V}$ badge draws $85\\,\\mathrm{mA}$ average from a $3.7\\,\\mathrm{V}$, $1200\\,\\mathrm{mAh}$ LiPo cell via an LDO. How many hours will it run?',
+                        'C / I',
+                        {'C': 1.2, 'I': 0.085},
+                        unit='h',
+                        hint='In an LDO, input current equals output current ($I_{in} \\approx I_{out}$), so $T = C / I$.',
+                        solution='$T = 1200\\,\\mathrm{mAh} / 85\\,\\mathrm{mA} \\approx 14.1\\,\\mathrm{h}$.',
+                    ),
+                    quiz_num(
+                        'bdg-q2',
+                        'Using a $4 \\times 4$ key matrix instead of 16 individual GPIO pins, how many total GPIO pins (rows + columns) are required?',
+                        'rows + cols',
+                        {'rows': 4.0, 'cols': 4.0},
+                        unit='pins',
+                        hint='Sum row outputs and column inputs.',
+                        solution='$4 + 4 = 8$ GPIO pins scan $16$ switches.',
+                    ),
+                    quiz_choice(
+                        'bdg-q3',
+                        'What is the safest first check on a newly assembled PCB before connecting power?',
+                        [
+                            'Measure resistance across every power rail to GND to rule out dead shorts.',
+                            'Immediately attach a full-current LiPo battery.',
+                            'Reflow all ICs a second time.',
+                        ],
+                        [0],
+                        hint='Prevent magic smoke during initial board bring-up.',
+                        solution='Check rail-to-GND continuity/resistance first, then power up with a current-limited bench supply.',
+                    ),
+                ),
+            ],
+        ),
         '17-discretes': (
             'practice',
             'Practice and timed exam',

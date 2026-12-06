@@ -166,3 +166,14 @@ All agents (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the fol
   3. **Zero screen tearing and zero lag:** Atomic DRM/KMS Wayland presentation, VRR-capable, smooth spring animations, and zero idle polling wakeups.
   4. **Strict Whole-System Computing Resource Efficiency (Non-Negotiable):** Every computing resource — RAM (MiB), CPU & per-core utilization, timer/IRQ wakeups, GPU/iGPU/VRAM, disk I/O, network, and battery/thermals — is governed by the exact same non-negotiable zero-spike, zero-ballooning, justified-only mandate without losing quality, interactivity, or experience: Idle RAM `<= 384 MiB` target (`< 512 MiB` hard ceiling), Core Active RAM `<= 640 MiB` target (`< 900 MiB` hard ceiling), Idle CPU `<= 1%` total across all cores, zero first-party idle polling wakeups, and lowest possible sustained multi-process active CPU/GPU/I/O usage ([docs/engineering/resources.md](engineering/resources.md)).
 - **Design-Before-Build Gate Status:** **APPROVED by owner (2026-12-04)** — Phase 10 implementation and single-VM verification are authorized.
+
+## 0019 — Rejection of 500+ MiB / 384–640 MiB RAM floors and mandate for KiB-level footprint overhaul (owner directive, 2026-12-07)
+
+The owner explicitly rejected treating `384–512+ MiB` idle or `640–900 MiB` active as an acceptable floor for a full-featured desktop environment:
+
+- **Superseded interim baselines:** The numeric MiB ceilings in Decisions `0017` and `0018` (`384`/`512`/`640`/`900 MiB`) are **superseded interim baselines only**, never accepted floors.
+- **KiB-level accounting:** All memory measurements must report kernel footprint (`Slab`/`SReclaimable`/`SUnreclaim`, `PageTables`, `KernelStack`, `Shmem`, `MemTotal - MemAvailable`) and per-process `Pss_Anon`, `Pss_File`, and `Pss_Shmem` in **KiB**.
+- **Architectural overhaul (`phase-20-ultra-low-ram-overhaul`):** Aggressively reduce both idle and active desktop footprint far below the interim baselines with zero compromises on features, Kingdom Hearts visual fidelity, or tear-free/zero-lag interactivity:
+  1. Custom minimal Linux kernel configuration (stripping unused drivers, subsystems, debug, and slab overhead).
+  2. Eliminating always-resident background daemons (socket/on-demand `nix-daemon`, `dbus-broker`, ultra-small `journald` runtime cap, no resident Qt6 `sddm` daemon, direct netlink/sysfs power and audio events without `upowerd`/portal bloat).
+  3. Replacing resident Qt6/QML/V4 `Quickshell` (`55–76 MiB` PSS) with a lean compiled native Wayland `wlr-layer-shell` Kingdom Hearts HUD and native greeter delivering identical visual fidelity and full 12-mechanic interactivity at a fraction of the RAM.

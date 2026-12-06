@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>ESP32, ESP32-S3, C3 &amp; C6</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Boards &amp; Cyberdecks</a><span class="grow"></span><a href="stm32-family.html">next →</a></header>
+<main>
+<h1>ESP32, ESP32-S3, C3 &amp; C6</h1>
+<ul class="toc"><li><a href="#variant-comparison">Variant Comparison</a></li><li><a href="#strapping-pins-boot-modes">Strapping Pins &amp; Boot Modes</a></li><li><a href="#flash-psram-partition-tables">Flash, PSRAM &amp; Partition Tables</a></li><li><a href="#power-modes-adc-brownout-pitfalls">Power Modes, ADC &amp; Brownout Pitfalls</a></li></ul>
+<p>The Espressif ESP32 line spans Xtensa LX6/LX7 and RISC-V (RV32IMC/RV32IMAC) SoCs with integrated 2.4 GHz radios. Match the exact target chip before compiling because register maps, USB-JTAG support, and strapping pins differ across variants.</p>
+<h2 id="variant-comparison">Variant Comparison</h2>
+<div class="wide"><table><thead><tr><th>Chip</th><th>Core &amp; ISA</th><th>Max Clock</th><th>Radio</th><th>USB Support</th><th>Key Differentiator</th></tr></thead><tbody><tr><td>ESP32</td><td>Dual Xtensa LX6</td><td>240 MHz</td><td>Wi-Fi 4 + BT 4.2 BR/EDR/BLE</td><td>External UART bridge</td><td>Classic dual-core, 2x DAC, Ethernet MAC</td></tr><tr><td>ESP32-S3</td><td>Dual Xtensa LX7 + SIMD</td><td>240 MHz</td><td>Wi-Fi 4 + BLE 5.0</td><td>Native USB-OTG + USB-JTAG</td><td>Octal PSRAM/Flash, LCD/Camera DVP, vector instructions</td></tr><tr><td>ESP32-C3</td><td>Single RV32IMC</td><td>160 MHz</td><td>Wi-Fi 4 + BLE 5.0</td><td>Native USB-Serial/JTAG</td><td>Pin-compatible small QFN32, low BOM</td></tr><tr><td>ESP32-C6</td><td>Single RV32IMAC + LP core</td><td>160 MHz</td><td>Wi-Fi 6 + BLE 5.3 + 802.15.4</td><td>Native USB-Serial/JTAG</td><td>Thread/Zigbee/Matter + Wi-Fi 6 TWT</td></tr></tbody></table></div>
+<h2 id="strapping-pins-boot-modes">Strapping Pins &amp; Boot Modes</h2>
+<p>Boot mode is sampled on the rising edge of <code>CHIP_PU</code> (<code>EN</code>). External pull-ups or pull-downs on strapping pins can prevent normal flash boot.</p>
+<div class="wide"><table><thead><tr><th>Pin (ESP32)</th><th>Normal SPI Flash Boot</th><th>Download Mode (<code>esptool</code>)</th><th>Pitfall</th></tr></thead><tbody><tr><td><code>GPIO0</code></td><td>High (internal pull-up)</td><td>Low (hold to GND at reset)</td><td>Capacitive load delays rising edge</td></tr><tr><td><code>GPIO2</code></td><td>Don't care / Low</td><td>Must be Low or floating</td><td>Connected to onboard LED on many devkits</td></tr><tr><td><code>GPIO12</code> (<code>MTDI</code>)</td><td>Low = 3.3 V flash</td><td>—</td><td>Pulling High selects 1.8 V flash LDO and browns out 3.3 V flash</td></tr><tr><td><code>GPIO15</code> (<code>MTDO</code>)</td><td>High = normal boot log</td><td>—</td><td>Pulling Low silences ROM UART0 boot messages</td></tr></tbody></table></div>
+<p>On ESP32-S3 and ESP32-C3/C6, holding <code>GPIO0</code> (S3) or <code>GPIO9</code> (C3/C6) Low during reset enters the ROM USB/UART bootloader.</p>
+<h2 id="flash-psram-partition-tables">Flash, PSRAM &amp; Partition Tables</h2>
+<p>Default 4 MB / 8 MB / 16 MB SPI NOR flash uses a partition table at offset <code>0x8000</code>:</p>
+<ul><li><code>nvs</code> (Non-Volatile Storage): key-value Wi-Fi calibration and user settings.</li><li><code>otadata</code>: 8 KiB active OTA slot selector (<code>ota_0</code> vs <code>ota_1</code>).</li><li><code>phy_init</code>: RF calibration data.</li><li><code>factory</code> / <code>ota_0</code> / <code>ota_1</code>: application images (1 MB+ each).</li></ul>
+<pre><code>esptool.py --chip esp32s3 --port /dev/ttyACM0 flash_id
+esptool.py --chip esp32s3 --port /dev/ttyACM0 write_flash 0x0 bootloader.bin 0x8000 partition-table.bin 0x10000 app.bin</code></pre>
+<h2 id="power-modes-adc-brownout-pitfalls">Power Modes, ADC &amp; Brownout Pitfalls</h2>
+<ul><li><strong>Peak TX current</strong>: Wi-Fi TX bursts draw <code>300–500 mA</code> for milliseconds; a weak LDO or long jumper wire triggers <code>Brownout detector was triggered</code>. Add a <code>100 uF</code> bulk capacitor + <code>0.1 uF</code> ceramic close to <code>3V3</code>/<code>VDD3P3</code>.</li><li><strong>Deep sleep</strong>: Main CPU and SRAM power down (<code>10–20 uA</code> on bare module; devkits draw <code>1–10 mA</code> because of the USB-UART bridge and LDO quiescent current). Only RTC GPIOs can wake the chip.</li><li><strong>ADC nonlinearity</strong>: ESP32 SAR ADC is nonlinear near <code>0 V</code> and <code>3.3 V</code> and depends on attenuation (<code>ADC_ATTEN_DB_11</code> / <code>DB_12</code> for ~<code>0.15–2.5 V</code> usable range). Always read factory eFuse <code>Vref</code> two-point calibration rather than assuming ideal <code>3.3 V / 4095</code>.</li></ul>
+<nav class="pager"><span></span><a href="stm32-family.html">STM32 Clock Trees, DMA &amp; Timers →</a></nav>
+<footer>Boards &amp; Cyberdecks Reference. Offline reference built from <code>notes-src/topics/boards-and-cyberdecks/esp32-family.md</code>.</footer>
+</main>
+</body>
+</html>

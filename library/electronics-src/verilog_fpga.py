@@ -64,14 +64,18 @@ def sections():
             fig(cdc_diagram(), 'A 2-FF synchronizer gives FF1 one full clock period to resolve metastability before FF2 samples it.'),
             eq('t_{slack,su} = T_{clk} - t_{cq} - t_{comb} - t_{su}',
                'Setup slack',
-               'Must stay >= 0 for the capture flip-flop to sample stable data.'),
+               'Must stay &gt;= 0 for the capture flip-flop to sample stable data.'),
             p('<strong>Worked example:</strong> $T_{clk}=10\\,\\mathrm{ns}$, $t_{cq}=1.2\\,\\mathrm{ns}$, $t_{comb}=6.5\\,\\mathrm{ns}$, $t_{su}=0.8\\,\\mathrm{ns}$ gives $1.5\\,\\mathrm{ns}$ slack. '
-              '<strong>Try:</strong> Compute $F_{max} = 1 / (t_{cq} + t_{comb} + t_{su})$.'),
+              '<strong>Try:</strong> Compute $F_{max} = 1 / (t_{cq} + t_{comb} + t_{su}) = 1 / 8.5\\,\\mathrm{ns} = 117.6\\,\\mathrm{MHz}$.'),
             eq('t_{slack,hold} = t_{cq,min} + t_{comb,min} - t_{hold} - t_{skew}',
                'Hold slack',
-               'Must stay >= 0 regardless of clock frequency.'),
+               'Must stay &gt;= 0 regardless of clock frequency.'),
             p('<strong>Worked example:</strong> Lowering $F_{clk}$ never fixes a hold violation; add combinational delay or reduce skew. '
               '<strong>Try:</strong> Explain why multi-bit buses across clock domains need Gray coding or an async FIFO.'),
+            table(['CDC pattern', 'Data type', 'Why it is safe'],
+                  ['2-FF synchronizer', 'Single-bit level / slow pulse', 'Resolves metastability within 1 destination clock'],
+                  ['Pulse toggle + edge detect', 'Single-cycle strobe (fast->slow/slow->fast)', 'Toggles a bit so fast pulses are never missed'],
+                  ['Async FIFO + Gray pointers', 'Multi-bit streaming data', 'Only 1 bit changes per Gray increment; zero multi-bit skew']),
         ]),
         ('logisim', 'Logisim component reference', [
             p('Offline schematic-capture reference for digital logic building blocks organized by library category.'),

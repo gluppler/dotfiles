@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Power Analysis, Glitching &amp; SDR Basics</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Hardware Hacking</a><span class="grow"></span><a href="flash-and-bus-analysis.html">← previous</a></header>
+<main>
+<h1>Power Analysis, Glitching &amp; SDR Basics</h1>
+<ul class="toc"><li><a href="#power-analysis-spa-dpa">Power Analysis (SPA &amp; DPA)</a></li><li><a href="#fault-injection-voltage-clock-glitching">Fault Injection (Voltage &amp; Clock Glitching)</a></li><li><a href="#sdr-sub-ghz-rf-inspection">SDR &amp; Sub-GHz RF Inspection</a></li></ul>
+<p>Side-channel measurements, fault injection, and software-defined radio (SDR) expose physical-layer behavior on authorized lab hardware and test benches.</p>
+<h2 id="power-analysis-spa-dpa">Power Analysis (SPA &amp; DPA)</h2>
+<p>CMOS logic draws dynamic current <code>I_dd</code> proportional to bit transitions (<code>0 -&gt; 1</code> and <code>1 -&gt; 0</code> switching capacitance). Inserting a small <code>1–10 Ohm</code> non-inductive shunt resistor in series with <code>VDD</code> (or <code>GND</code> return) after removing decoupling capacitors near the core pin lets an oscilloscope capture instruction-dependent current traces:</p>
+<ul><li><strong>SPA (Simple Power Analysis)</strong>: Visually distinguishes branch outcomes (e.g., square-and-multiply vs always-multiply in RSA/ECC) from a single trace.</li><li><strong>DPA / CPA (Differential / Correlation Power Analysis)</strong>: Collects hundreds or thousands of traces and correlates instantaneous power against Hamming weight (<code>HW(SBox(pt ^ key_guess))</code>) at each sample point.</li><li><strong>Countermeasures</strong>: Constant-time algorithms, masking/blinding, dual-rail precharge logic, and local decoupling + clock jitter.</li></ul>
+<h2 id="fault-injection-voltage-clock-glitching">Fault Injection (Voltage &amp; Clock Glitching)</h2>
+<p>A brief under-voltage pulse ("crowbar" MOSFET shorting <code>VCC</code> to <code>GND</code> for <code>10–100 ns</code>) or a narrow extra clock edge violates setup/hold timing in the CPU fetch/execute pipeline, causing an instruction skip or corrupted comparison (<code>BNE</code> / <code>BEQ</code> bypass).</p>
+<ul><li><strong>Timing precision</strong>: FPGA-based crowbar controllers (<code>ChipWhisperer</code> / <code>PicoEMP</code> / <code>RP2040</code> PIO) sweep two parameters: <code>offset</code> (delay from trigger edge) and <code>width</code> (pulse duration).</li><li><strong>Safety</strong>: Limit crowbar current with a small series resistor on the supply side so the glitch MOSFET only discharges local board capacitance rather than shorting a high-current bench supply.</li></ul>
+<h2 id="sdr-sub-ghz-rf-inspection">SDR &amp; Sub-GHz RF Inspection</h2>
+<div class="wide"><table><thead><tr><th>Frequency Band</th><th>Common Devices</th><th>Typical Modulation</th></tr></thead><tbody><tr><td><code>315 / 433.92 MHz</code></td><td>Key fobs, weather sensors, garage remotes</td><td>OOK / ASK / 2-FSK</td></tr><tr><td><code>868 / 915 MHz</code></td><td>LoRa, Zigbee (US), smart meters</td><td>CSS (LoRa), O-QPSK, FSK</td></tr><tr><td><code>2.4 GHz</code></td><td>BLE, Wi-Fi, Zigbee, proprietary 2.4G</td><td>GFSK, OFDM, DSSS</td></tr></tbody></table></div>
+<pre><code>rtl_433 -f 433.92M -s 1024k</code></pre>
+<p>Always conduct RF transmissions inside a shielded Faraday box or directly over coax with inline attenuators (<code>20–30 dB</code>) to avoid interfering with licensed or ISM spectrum outside the test bench, and work strictly on hardware and spectrum you own or are explicitly authorized to test.</p>
+<nav class="pager"><a href="flash-and-bus-analysis.html">← Flash Extraction, Logic Analysis &amp; Firmware</a><span></span></nav>
+<footer>Hardware Hacking &amp; Reverse Engineering Reference. Offline reference built from <code>notes-src/topics/hardware-hacking/fault-injection-and-rf.md</code>.</footer>
+</main>
+</body>
+</html>

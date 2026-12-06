@@ -79,7 +79,14 @@ def sections():
                'L-network match',
                'L-network component reactances when $R_L > R_S$.'),
             p('<strong>Worked example:</strong> Match $R_S = 50\\,\\Omega$ to $R_L = 200\\,\\Omega$: $Q = \\sqrt{3} \\approx 1.732$, '
-              '$X_s = 86.6\\,\\Omega$, $X_p = 115.5\\,\\Omega$. <strong>Try:</strong> Compute $L$ and $C$ at $433\\,\\mathrm{MHz}$.'),
+              '$X_s = 86.6\\,\\Omega$, $X_p = 115.5\\,\\Omega$. At $433\\,\\mathrm{MHz}$, low-pass topology uses series '
+              '$L = X_s / (2\\pi f) = 31.8\\,\\mathrm{nH}$ and shunt $C = 1 / (2\\pi f X_p) = 3.18\\,\\mathrm{pF}$. '
+              '<strong>Try:</strong> Swap $L$ and $C$ for a high-pass DC-blocking match at the same frequency.'),
+            table(['VSWR', '|Gamma|', 'Return Loss (dB)', 'Mismatch Loss (dB)'],
+                  ['1.2 : 1', '0.091', '20.8 dB', '0.036 dB'],
+                  ['1.5 : 1', '0.200', '14.0 dB', '0.177 dB'],
+                  ['2.0 : 1', '0.333', '9.54 dB', '0.512 dB'],
+                  ['3.0 : 1', '0.500', '6.02 dB', '1.249 dB']),
         ]),
         ('quarter', 'Quarter-wave transformer', [
             p('A $\\lambda/4$ section of impedance $Z_q$ transforms a real load $R_L$ to $Z_{in} = Z_q^2 / R_L$. '
@@ -94,6 +101,11 @@ def sections():
             p('Move from the load along the $Z_0$ line until normalized conductance $g = 1$ (real part of $y$ equals '
               '$1/Z_0$), then attach a shunt open- or short-circuited stub whose susceptance cancels $-jb$. '
               'Stub matching requires zero lumped inductors or capacitors at microwave frequencies.'),
+            p('<strong>Worked example:</strong> At $2.4\\,\\mathrm{GHz}$ on FR4 ($\\varepsilon_{eff} \\approx 3.4$, '
+              '$\\lambda_g = c / (f \\sqrt{\\varepsilon_{eff}}) \\approx 67.8\\,\\mathrm{mm}$), if $g = 1$ is reached at '
+              '$d = 0.14\\lambda_g = 9.5\\,\\mathrm{mm}$ with $y = 1 + j0.8$, an open stub of length '
+              '$l = \\arctan(-0.8) / (2\\pi) + 0.5\\lambda_g \\approx 0.39\\lambda_g = 26.4\\,\\mathrm{mm}$ presents $-j0.8$ '
+              'and completes the match.'),
         ]),
     ]
     books = [POZAR, LUDWIG, AOE]

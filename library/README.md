@@ -32,10 +32,11 @@ be read independently of the system configuration.
 
 `electronics-src/runtime.js` checks numeric and multiple-choice answers,
 runs timed exams with hidden hints/verdicts until completion, and tracks
-chapter progress in `00-contents.html`. Twenty chapters (`02-dc`–`10-pcb` and
-`13-transmission-lines`–`23-verilog-and-fpgas`) ship interactive `Practice and
-timed exam` suites, while keeping full offline readability when JavaScript is
-disabled. Offline code drills sit in `library/practice/{rust,go,verilog}/`.
+chapter progress in `00-contents.html`. All 22 chapters (`01-symbols`–`11-badges`
+and `13-transmission-lines`–`23-verilog-and-fpgas`, 52 unique quiz IDs) ship
+interactive `Practice and timed exam` suites, while keeping full offline
+readability when JavaScript is disabled. Offline code drills sit in
+`library/practice/{rust,go,verilog}/`.
 
 ## Regenerate or check the electronics guide
 
@@ -71,10 +72,12 @@ python3 -B build.py           # rewrite them
 
 Non-electronics references use the layout from the local Jon’s Arm Reference
 edition, defined in `reference_layout.py`. Every topic now has its own top-level
-`<topic>-reference/` directory (`assembly-reference/`, `embedded-reference/`,
-`hardware-optimization-reference/`, `kicad-reference/`, `neovim-reference/`,
-`nixos-reference/`, `python-reference/`, `security-hardening-reference/`,
-`shell-reference/`, `systemd-network-reference/`, `wayland-desktop-reference/`,
+`<topic>-reference/` directory (`assembly-reference/`, `boards-and-cyberdecks-reference/`,
+`computer-architecture-reference/`, `embedded-reference/`,
+`hardware-hacking-reference/`, `hardware-optimization-reference/`, `kicad-reference/`,
+`neovim-reference/`, `nixos-reference/`, `ports-cables-wireless-reference/`,
+`python-reference/`, `security-hardening-reference/`, `shell-reference/`,
+`system-design-reference/`, `systemd-network-reference/`, `wayland-desktop-reference/`,
 `zephyr-reference/` alongside `arm-reference/`, `c-reference/`, `cpp-reference/`,
 `go-reference/`, and `rust-reference/`). The C, C++, Go and Rust shelves build
 into separate local directories; generate them before opening their `index.html` files.

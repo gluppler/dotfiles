@@ -9,6 +9,8 @@ class ElectronicsPartsQuizzesTests(unittest.TestCase):
     def test_all_chapters_14_to_23_have_quizzes_and_unique_ids(self) -> None:
         contents_html = (ROOT / "library/electronics/00-contents.html").read_text("utf-8")
         for chapter in (
+            "01-symbols.html",
+            "11-badges.html",
             "14-resistors.html",
             "15-capacitors.html",
             "16-inductors.html",
@@ -27,7 +29,7 @@ class ElectronicsPartsQuizzesTests(unittest.TestCase):
             for qid in re.findall(r'class="quiz" id="([^"]+)"', html.read_text("utf-8")):
                 self.assertNotIn(qid, seen, f"duplicate quiz id {qid}")
                 seen.add(qid)
-        self.assertGreaterEqual(len(seen), 45)
+        self.assertGreaterEqual(len(seen), 52)
 
 
 if __name__ == "__main__":

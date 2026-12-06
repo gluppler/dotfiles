@@ -1,5 +1,7 @@
 # Desktop resource budgets
 
+> **Notice (Decision `0019`, 2026-12-07):** The numeric MiB budgets in the table below are **superseded interim baselines only**, not accepted floors. The owner rejected `384–512+ MiB` idle / `640–900 MiB` active floors and mandated `phase-20-ultra-low-ram-overhaul` to drive footprint down to the lowest achievable KiB/low-MiB range via a custom minimal kernel, daemon elimination, and a compiled native Wayland `wlr-layer-shell` Kingdom Hearts HUD.
+
 The physical reference is the ThinkPad T14 Gen 2 Intel with 24 GB RAM.
 These initial budgets are pending measurement and the acquisition of
 authorized hardware access.
@@ -38,9 +40,10 @@ VMs and development workloads from idle and core-active runs, and track
 method, duration, sample counts and ranges. Record unavailable counters with
 their reason.
 
-For the initial Linux measurement, use `MemTotal - MemAvailable` for the
-system idle figure and report `MemAvailable`, reclaimable caches and swap
-separately. Use PSS and private memory from `smaps_rollup` for process groups.
+For the initial Linux measurement, use `MemTotal - MemAvailable` (in **KiB** and MiB) for the
+system idle figure and report `MemAvailable`, `Slab` (`SReclaimable`/`SUnreclaim`), `Shmem`,
+`PageTables`, `KernelStack`, reclaimable caches, and swap separately. Use `Pss`, `Pss_Anon`,
+`Pss_File`, `Pss_Shmem`, and private memory from `smaps_rollup` in **KiB** for process groups.
 Record iGPU allocations and GPU load separately and identify any shared DRAM
 in the OS accounting. Never add process PSS or shared GPU allocations to
 system RAM usage. Report idle and active CPU, GPU use, wakeups, input latency,

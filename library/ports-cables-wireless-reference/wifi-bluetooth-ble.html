@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Wi-Fi, Bluetooth &amp; BLE</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Ports, Cables &amp; Wireless</a><span class="grow"></span><a href="networking-cables.html">← previous</a></header>
+<main>
+<h1>Wi-Fi, Bluetooth &amp; BLE</h1>
+<ul class="toc"><li><a href="#wi-fi-standards-channels">Wi-Fi Standards &amp; Channels</a></li><li><a href="#bluetooth-classic-vs-ble">Bluetooth Classic vs BLE</a></li><li><a href="#ble-gatt-connection-timing-math">BLE GATT &amp; Connection Timing Math</a></li><li><a href="#pcb-antenna-keep-out-rf-link-budget">PCB Antenna Keep-Out &amp; RF Link Budget</a></li></ul>
+<p>Unlicensed ISM bands (<code>2.4 GHz</code>, <code>5 GHz</code>, <code>6 GHz</code>) share spectrum across Wi-Fi, Bluetooth Classic, BLE, and 802.15.4. Understanding channels, PHY rates, and antenna keep-outs prevents link instability.</p>
+<h2 id="wi-fi-standards-channels">Wi-Fi Standards &amp; Channels</h2>
+<div class="wide"><table><thead><tr><th>Standard</th><th>Band(s)</th><th>Channel Widths</th><th>Key Feature</th></tr></thead><tbody><tr><td>802.11n (Wi-Fi 4)</td><td>2.4 / 5 GHz</td><td>20 / 40 MHz</td><td>MIMO + frame aggregation</td></tr><tr><td>802.11ac (Wi-Fi 5)</td><td>5 GHz</td><td>20 / 40 / 80 / 160 MHz</td><td>256-QAM, MU-MIMO downlink</td></tr><tr><td>802.11ax (Wi-Fi 6 / 6E)</td><td>2.4 / 5 / 6 GHz</td><td>20–160 MHz</td><td>OFDMA, 1024-QAM, BSS coloring, TWT</td></tr><tr><td>802.11be (Wi-Fi 7)</td><td>2.4 / 5 / 6 GHz</td><td>Up to 320 MHz</td><td>Multi-Link Operation (MLO), 4096-QAM</td></tr></tbody></table></div>
+<ul><li><strong>2.4 GHz non-overlapping channels</strong>: Use only <strong>1 (<code>2412 MHz</code>), 6 (<code>2437 MHz</code>), and 11 (<code>2462 MHz</code>)</strong> at <code>20 MHz</code> width. Using <code>40 MHz</code> on 2.4 GHz overlaps almost the entire band and harms neighbors and Bluetooth coexistence.</li><li><strong>Security</strong>: Prefer <code>WPA3-SAE</code> (Simultaneous Authentication of Equals) with Protected Management Frames (<code>802.11w</code> / <code>PMF</code> required) to block offline dictionary and deauthentication attacks.</li></ul>
+<h2 id="bluetooth-classic-vs-ble">Bluetooth Classic vs BLE</h2>
+<div class="wide"><table><thead><tr><th>Property</th><th>Bluetooth Classic (BR/EDR)</th><th>Bluetooth Low Energy (BLE 4.2 / 5.x)</th></tr></thead><tbody><tr><td>Channels</td><td>79 x 1 MHz (AFH hopping)</td><td>40 x 2 MHz (37/38/39 advertising, 0–36 data)</td></tr><tr><td>Modulation</td><td>GFSK / pi/4-DQPSK / 8DPSK</td><td>GFSK (<code>1M</code>, <code>2M</code>, <code>Coded</code> S=2/S=8)</td></tr><tr><td>Typical Throughput</td><td>~1–2.1 Mbps</td><td>~0.2–1.4 Mbps (2M PHY + DLE)</td></tr><tr><td>Architecture</td><td>L2CAP / RFCOMM / A2DP / HFP</td><td>GAP (Advertise/Scan) + GATT (Services/Characteristics)</td></tr><tr><td>Power</td><td>Continuous streaming (<code>10–30 mA</code>)</td><td>Duty-cycled bursts (<code>uA</code> average)</td></tr></tbody></table></div>
+<h2 id="ble-gatt-connection-timing-math">BLE GATT &amp; Connection Timing Math</h2>
+<ul><li><strong>Advertising</strong>: Peripheral transmits beacons on primary channels <strong>37 (<code>2402 MHz</code>), 38 (<code>2426 MHz</code>), and 39 (<code>2480 MHz</code>)</strong> — intentionally placed between Wi-Fi channels 1, 6, and 11.</li><li><strong>Connection parameters</strong>:
+<ul><li><code>connInterval</code>: <code>7.5 ms</code> to <code>4.0 s</code> (in <code>1.25 ms</code> steps).</li><li><code>slaveLatency</code>: number of connection events the peripheral may skip if it has no data to send.</li><li><code>supervisionTimeout</code>: must satisfy <code>timeout &gt; (1 + slaveLatency) * connInterval * 2</code>.</li></ul></li><li><strong>Throughput formula (BLE 5 2M PHY with Data Length Extension <code>251 B</code> PDU, <code>244 B</code> ATT payload):</strong> At <code>7.5 ms</code> interval sending 4 packets/event: <code>4 * 244 * 8 / 0.0075 = 1.04 Mbps</code> application throughput.</li></ul>
+<h2 id="pcb-antenna-keep-out-rf-link-budget">PCB Antenna Keep-Out &amp; RF Link Budget</h2>
+<ol><li>Place chip or PCB meander antennas at a board corner with <strong>zero copper</strong> (no ground plane, no traces, no silkscreen/solder-mask if specified) in the antenna keep-out zone on <strong>all</strong> layers.</li><li>Connect the RF pin to the antenna via a <code>50 Ohm</code> coplanar waveguide with a <code>pi</code> matching network (<code>C_shunt - L_series - C_shunt</code> or <code>0 Ohm</code> + DNP pads) for VNA tuning inside the final plastic enclosure.</li><li>Free-space path loss: <code>FSPL(dB) = 20*log10(d_m) + 20*log10(f_MHz) - 27.55</code>. At <code>2440 MHz</code> over <code>10 m</code>: <code>20 + 67.75 - 27.55 = 60.2 dB</code>. With <code>+4 dBm</code> TX power and <code>-92 dBm</code> RX sensitivity (<code>1M</code> BLE), link margin is <code>4 - 60.2 - (-92) = 35.8 dB</code>.</li></ol>
+<nav class="pager"><a href="networking-cables.html">← Ethernet Twisted-Pair, PoE &amp; Fiber</a><span></span></nav>
+<footer>Ports, Cables &amp; Wireless Reference. Offline reference built from <code>notes-src/topics/ports-cables-wireless/wifi-bluetooth-ble.md</code>.</footer>
+</main>
+</body>
+</html>

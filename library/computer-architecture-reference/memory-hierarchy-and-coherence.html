@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Caches, Virtual Memory, Coherence &amp; DRAM</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="index.html">Computer Architecture</a><span class="grow"></span><a href="out-of-order-and-simd.html">← previous</a></header>
+<main>
+<h1>Caches, Virtual Memory, Coherence &amp; DRAM</h1>
+<ul class="toc"><li><a href="#cache-addressing-amat">Cache Addressing &amp; AMAT</a></li><li><a href="#virtual-memory-page-tables-tlb">Virtual Memory, Page Tables &amp; TLB</a></li><li><a href="#mesi-coherence-false-sharing">MESI Coherence &amp; False Sharing</a></li><li><a href="#dram-organization-row-buffers">DRAM Organization &amp; Row Buffers</a></li></ul>
+<p>Bridging the 100x+ latency gap between a 0.25 ns CPU cycle and ~60–100 ns DRAM access requires set-associative caches, virtual-to-physical translation, hardware coherence, and bank-aware DRAM scheduling.</p>
+<h2 id="cache-addressing-amat">Cache Addressing &amp; AMAT</h2>
+<p>A <code>C</code>-byte cache with <code>B</code>-byte blocks and <code>A</code>-way associativity has <code>S = C / (B * A)</code> sets:</p>
+<ul><li><strong>Block offset</strong>: <code>log2(B)</code> bits (<code>6 bits</code> for <code>64 B</code> cache line).</li><li><strong>Set index</strong>: <code>log2(S)</code> bits.</li><li><strong>Tag</strong>: remaining upper address bits.</li></ul>
+<p><strong>Average Memory Access Time (AMAT):</strong></p>
+<p><code>AMAT = T_hit + MR * MissPenalty</code></p>
+<p><strong>Worked example:</strong> <code>L1 hit = 1 ns</code>, <code>L1 miss rate = 4%</code>, <code>L2 hit = 4 ns</code>, <code>L2 local miss rate = 25%</code>, <code>DRAM penalty = 80 ns</code>. <code>AMAT = 1 + 0.04 * (4 + 0.25 * 80) = 1 + 0.04 * 24 = 1.96 ns</code>.</p>
+<h2 id="virtual-memory-page-tables-tlb">Virtual Memory, Page Tables &amp; TLB</h2>
+<ul><li>A <code>4 KiB</code> page (<code>12-bit</code> offset) on 48-bit virtual addresses walks a 4-level radix page table (<code>PGD -&gt; PUD -&gt; PMD -&gt; PTE</code>). A <strong>TLB miss</strong> costs <code>4</code> dependent memory references (<code>~20–200</code> cycles) unless cached in intermediate paging-structure caches or coalesced with <strong>2 MiB / 1 GiB hugepages</strong>.</li><li><strong>VIPT (Virtually Indexed, Physically Tagged)</strong> L1 caches perform TLB lookup in parallel with cache indexing; this stays alias-free when <code>C / A &lt;= PageSize</code> (e.g., <code>32 KiB</code>, 8-way with <code>4 KiB</code> pages: <code>32 KiB / 8 = 4 KiB</code>).</li></ul>
+<h2 id="mesi-coherence-false-sharing">MESI Coherence &amp; False Sharing</h2>
+<p>Multi-core snooping or directory coherence tracks each <code>64 B</code> cache line in four states:</p>
+<div class="wide"><table><thead><tr><th>State</th><th>Valid</th><th>Clean/Dirty</th><th>Exclusive</th><th>Permitted Local Ops</th></tr></thead><tbody><tr><td><strong>M</strong> (Modified)</td><td>Yes</td><td>Dirty</td><td>Yes</td><td>Read &amp; Write silently; must supply on remote read</td></tr><tr><td><strong>E</strong> (Exclusive)</td><td>Yes</td><td>Clean</td><td>Yes</td><td>Read silently; upgrades to M on write without bus traffic</td></tr><tr><td><strong>S</strong> (Shared)</td><td>Yes</td><td>Clean</td><td>No</td><td>Read silently; write requires invalidating peers (<code>RFO</code>)</td></tr><tr><td><strong>I</strong> (Invalid)</td><td>No</td><td>—</td><td>No</td><td>Miss; triggers bus/directory transaction</td></tr></tbody></table></div>
+<p><strong>False sharing:</strong> Two threads modifying <em>different</em> variables that happen to sit in the <em>same</em> <code>64 B</code> cache line bounce the line back and forth between <code>M</code> and <code>I</code> across cores. Pad per-thread counters to <code>64 B</code> (<code>alignas(64)</code>) to eliminate coherence ping-pong.</p>
+<h2 id="dram-organization-row-buffers">DRAM Organization &amp; Row Buffers</h2>
+<p>DRAM is organized into channels -&gt; ranks -&gt; bank groups -&gt; banks -&gt; rows (<code>~8 KiB</code>) x columns. Accessing an already-open row (<strong>row-buffer hit</strong>, <code>tCAS ~ 14 ns</code>) is much faster than closing an open row (<code>tRP</code>, precharge) and opening another (<code>tRCD</code>, activate). Strided/sequential access maximizes row-buffer hits; random pointer chasing suffers full <code>tRP + tRCD + tCAS</code>.</p>
+<nav class="pager"><a href="out-of-order-and-simd.html">← Out-of-Order Execution, SIMD &amp; Roofline</a><span></span></nav>
+<footer>Computer Architecture Reference. Offline reference built from <code>notes-src/topics/computer-architecture/memory-hierarchy-and-coherence.md</code>.</footer>
+</main>
+</body>
+</html>
