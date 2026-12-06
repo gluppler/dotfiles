@@ -24,4 +24,4 @@ Even in 24/7 autonomous mode, no peer may bypass:
 | --- | --- | --- |
 | **Antigravity CLI (Gemini)** | Recurring `schedule` daemon (`*/15 * * * *`, `IsDaemon: true`) checking `evaluate-route`, VM lock, and `docs/PROGRESS.md` | Must self-cancel (`manage_task` `kill`) immediately at `<= 5%` reserve, latch, or empty queue |
 | **Codex CLI** | `tools/codex_wake.py` remains **disabled** for scheduled goal activation pending a verified pre-request quota gate unless explicitly owner-authorized for a single-shot wake | [telemetry.md](telemetry.md#codex-automatic-goal-continuation) |
-| **Claude Code** | Post-reactivation resume on `claude` worktree once owner-verified quota reset clears latch | Never probed while `quota_exhausted` |
+| **Claude Code** | Recurring session `CronCreate` wake (`7,22,37,52 * * * *`) running this same cycle, armed after owner reactivation | Step 1 reads `5h` and `weekly` windows recorded by `tools/claude_statusline.py` from the documented status-line `rate_limits` payload. The wake self-deletes (`CronDelete`) at `<= 5%`, on a latch, or on missing telemetry. Never probed while `quota_exhausted` |
